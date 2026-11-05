@@ -111,6 +111,140 @@
       "errors": [],
       "transactions": [
         {
+          "type": "DIVIDENDS",
+          "date": "2024-06-10T00:00",
+          "currency": "EUR",
+          "amount": "7976",
+          "shares": "20665186900",
+          "fees": "0",
+          "taxes": "1943",
+          "isin": "DE000ETFL482",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1698",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "93",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "152",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Dividende21.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-01-01T00:00",
+          "currency": "EUR",
+          "amount": "51",
+          "shares": "158092500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1875395870",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Dividende26.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2026-01-01T00:00",
+          "currency": "EUR",
+          "amount": "6271",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "1471",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1471",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-InformeDeIntereses01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-10-02T00:00",
+          "currency": "EUR",
+          "amount": "147",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-InterestInvoice01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2024-07-01T00:00",
+          "currency": "EUR",
+          "amount": "1866",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-InterestInvoice02.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
           "type": "BUY",
           "date": "2019-05-13T12:14",
           "currency": "EUR",
@@ -198,6 +332,83 @@
       "errors": [],
       "transactions": [
         {
+          "type": "INTEREST",
+          "date": "2024-02-01T00:00",
+          "currency": "EUR",
+          "amount": "9",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-RapportDInterets01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-02-01T00:00",
+          "currency": "EUR",
+          "amount": "69",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "29",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "16",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "13",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-RapportDInterets02.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-06-01T00:00",
+          "currency": "EUR",
+          "amount": "12",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-RescontoInteressiMaturati01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
           "type": "BUY",
           "date": "2026-10-02T00:00",
           "currency": "EUR",
@@ -213,6 +424,179 @@
         }
       ],
       "file": "traderepublic-Sparplan13.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-11-23T00:00",
+          "currency": "EUR",
+          "amount": "426",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steuerabrechnung01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-04-11T00:00",
+          "currency": "EUR",
+          "amount": "221",
+          "shares": "40000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000HS33QJ0",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steuerabrechnung02.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-09-01T00:00",
+          "currency": "EUR",
+          "amount": "565",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BKM4GZ66",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steuerabrechnung03.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-10-09T00:00",
+          "currency": "EUR",
+          "amount": "96",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B652H904",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steuerabrechnung04.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2023-11-02T00:00",
+          "currency": "EUR",
+          "amount": "630",
+          "shares": "3845970000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US92936U1097",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "630",
+              "forexCurrency": "USD",
+              "forexAmount": "694",
+              "exchangeRate": "0.9073957289"
+            }
+          ],
+          "grossValue": "630",
+          "forexGrossValue": "694",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9073957289",
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steuerkorrektur01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-07-18T00:00",
+          "currency": "EUR",
+          "amount": "77613",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steueroptimierung01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-07-30T00:00",
+          "currency": "EUR",
+          "amount": "2072",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steueroptimierung02.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2024-09-28T00:00",
+          "currency": "EUR",
+          "amount": "27",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Steueroptimierung03.txt"
     },
     {
       "errors": [],
@@ -380,6 +764,452 @@
         }
       ],
       "file": "traderepublic-Verkauf16.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-02-01T00:00",
+          "currency": "EUR",
+          "amount": "88",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung01.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-02-01T00:00",
+          "currency": "EUR",
+          "amount": "258",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung02.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-11-01T00:00",
+          "currency": "EUR",
+          "amount": "11240",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "4027",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3817",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "210",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung03.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2024-07-01T00:00",
+          "currency": "EUR",
+          "amount": "11817",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "4233",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4013",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "220",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-07-01T00:00",
+          "currency": "EUR",
+          "amount": "277",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "99",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "94",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung04.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2024-06-01T00:00",
+          "currency": "EUR",
+          "amount": "2528",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "905",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "858",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "47",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung05.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2024-10-01T00:00",
+          "currency": "EUR",
+          "amount": "7495",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "2684",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2545",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "139",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-10-01T00:00",
+          "currency": "EUR",
+          "amount": "1184",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "424",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "402",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "22",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung06.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2024-07-01T00:00",
+          "currency": "EUR",
+          "amount": "7308",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung07.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-01-01T00:00",
+          "currency": "EUR",
+          "amount": "3336",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "1195",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1133",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "62",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2025-01-01T00:00",
+          "currency": "EUR",
+          "amount": "6610",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "2368",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2245",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "123",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung08.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-03-07T00:00",
+          "currency": "EUR",
+          "amount": "9732",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "3782",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3304",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "181",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "297",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung09.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-12-01T00:00",
+          "currency": "EUR",
+          "amount": "2888",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "963",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "963",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "traderepublic-Zinsabrechnung10.txt"
     }
   ],
   "provenance": {
@@ -399,6 +1229,26 @@
         "sha256": "072867bbd0e6c6be64075dbf5f58c8bad6740ae450ad98bc635950c44deecfeb"
       },
       {
+        "file": "traderepublic-Dividende21.txt",
+        "sha256": "68699177b90dcde3e7b5cc6077ccf7cc605e953bc344e8c6680fb852ce89f7b6"
+      },
+      {
+        "file": "traderepublic-Dividende26.txt",
+        "sha256": "a866645b5ad052207dd39506f785cf2a5164118779b988d33d42ab1b6619d80a"
+      },
+      {
+        "file": "traderepublic-InformeDeIntereses01.txt",
+        "sha256": "ed3c734e6e2d043159a409859b3c3acb52f3eb2e8be8078404991e71427abc19"
+      },
+      {
+        "file": "traderepublic-InterestInvoice01.txt",
+        "sha256": "1a9c40bd0457b162f0ec570dac78020392f4a7dc6bb8ea7a3113d11925235411"
+      },
+      {
+        "file": "traderepublic-InterestInvoice02.txt",
+        "sha256": "c32f5b647b99dc8350096ab73cbdfb104b0c504f0c098ab7cfdc2248c5cf071e"
+      },
+      {
         "file": "traderepublic-Kauf01.txt",
         "sha256": "63aee2d71015d078638264e00343167e6234d1cf46b820ff94bc6f8ba715fd43"
       },
@@ -411,8 +1261,52 @@
         "sha256": "68df1350a785c885e4a720ba283c01d8b77db5fa026bde386cc2c76028c69843"
       },
       {
+        "file": "traderepublic-RapportDInterets01.txt",
+        "sha256": "05670b84f59163e897d250098ae8769fe57593b12cdc99551e9fa4b46b708384"
+      },
+      {
+        "file": "traderepublic-RapportDInterets02.txt",
+        "sha256": "0ee6ef2822e2b55509d792be7a2677749f2e8697e36daa1a470b593a016240ac"
+      },
+      {
+        "file": "traderepublic-RescontoInteressiMaturati01.txt",
+        "sha256": "14f2a259f66df71852a6b0dffc1a98332723720886270432d3bac73ec0cb8ba6"
+      },
+      {
         "file": "traderepublic-Sparplan13.txt",
         "sha256": "fd6958e83832f96b0a95ecfce9b9e76c2f6865ecd5468af50e8b8de4a705a0e3"
+      },
+      {
+        "file": "traderepublic-Steuerabrechnung01.txt",
+        "sha256": "06652bb302e4a001e00866a6e028052f675fc66e185a24204c0b07992a214074"
+      },
+      {
+        "file": "traderepublic-Steuerabrechnung02.txt",
+        "sha256": "2cd68547cfdc8e8769f05d2222b5c3df3cea5f7e3373dd249d0c4ddbbeefacbf"
+      },
+      {
+        "file": "traderepublic-Steuerabrechnung03.txt",
+        "sha256": "8d3c18e394e50709a8f09189a65fa461cd2e614c31b7cc21cc2389b2df26aa90"
+      },
+      {
+        "file": "traderepublic-Steuerabrechnung04.txt",
+        "sha256": "345973a8f24305e4f2ac3d3f288e964a6708ac05844da58297ff979f05cd6d8a"
+      },
+      {
+        "file": "traderepublic-Steuerkorrektur01.txt",
+        "sha256": "f7c13cd8de06bb2e060dcf7eefc693f331f1156161804a1701ae92cce02711dc"
+      },
+      {
+        "file": "traderepublic-Steueroptimierung01.txt",
+        "sha256": "969f33b31b7261543416ea0f3f4a8c6a156eaa260abf80b1824148d1cfb36e67"
+      },
+      {
+        "file": "traderepublic-Steueroptimierung02.txt",
+        "sha256": "5ff12834d9645d4a55da0b59ee810fb6831a9166d65d7c3aa89ba374e397180f"
+      },
+      {
+        "file": "traderepublic-Steueroptimierung03.txt",
+        "sha256": "9bd60e9b7ba1608398f33dd2f88900125bc056156452e6f5db18e69a1d0868a4"
       },
       {
         "file": "traderepublic-Verkauf01.txt",
@@ -429,8 +1323,48 @@
       {
         "file": "traderepublic-Verkauf16.txt",
         "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung01.txt",
+        "sha256": "0a19279cf05d49ceee446ab08b9361a1d630596fa54760074d586ac12066def5"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung02.txt",
+        "sha256": "d104a7ade6822b2ffbdeac6bd93b9a8cd9c169cc7ccf2d407bd36268cbb4414d"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung03.txt",
+        "sha256": "0f53863b65990846bc5abd0da040881b8a6907ef85072e7ebaafad69c3100e79"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung04.txt",
+        "sha256": "a3af2bbb094adb6004aa6891fa9ad1a3c3e920862436ce736bcd0b7b74f35261"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung05.txt",
+        "sha256": "c9f11c05912655800f4e500131f86cee079b0731e87d2138191fac627d4cb96a"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung06.txt",
+        "sha256": "29ab855f078523b2fb84b174cb72b48c5f683f6373c79ac31def1941b08fcb9a"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung07.txt",
+        "sha256": "3b1552f468fd128590fe1a1b4db8022aff52f737b6dfafc73f8274b7be34df45"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung08.txt",
+        "sha256": "42f12493d4c5d91846893bd1c79f8c533ccc16ce4b684df770e7c1266e99c42f"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung09.txt",
+        "sha256": "01de3ab0fb16b357f2353886483514f910eb9ad1b09ade0699bc15663bf3b36d"
+      },
+      {
+        "file": "traderepublic-Zinsabrechnung10.txt",
+        "sha256": "4c2a2bc0198dd6efbce9e051f13eba6f09e4c18d6accf5a065c2512b9d73efe5"
       }
     ],
-    "executedAt": "2026-11-05T22:20:27.600648+00:00"
+    "executedAt": "2026-11-05T22:33:35.219396+00:00"
   }
 }

@@ -2,7 +2,7 @@
   "bank": "baaderbank",
   "cases": [
     {
-      "errors": [],
+      "file": "baaderbank-Dividende01.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -52,10 +52,10 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Dividende01.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Dividende02.txt",
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -72,10 +72,10 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Dividende02.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Dividende03.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -129,10 +129,10 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Dividende03.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Dividende13.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -186,10 +186,10 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Dividende13.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Kauf01.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -215,10 +215,30 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Kauf01.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Kauf10.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-03-09T00:00",
+          "currency": "EUR",
+          "amount": "101200",
+          "shares": "4600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A3H3MG0",
+          "wkn": "A3H3MG",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "baaderbank-Kauf31.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -248,10 +268,10 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Kauf31.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Kauf37.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -281,10 +301,10 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Kauf37.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Verkauf01.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -310,10 +330,10 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Verkauf01.txt"
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "baaderbank-Verkauf20.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -347,7 +367,7 @@
           "failure": null
         }
       ],
-      "file": "baaderbank-Verkauf20.txt"
+      "errors": []
     }
   ],
   "provenance": {
@@ -379,6 +399,10 @@
         "sha256": "197815979f2417b734511d6e64356ad8be2c395aa6bc0e0e968ce293947aca10"
       },
       {
+        "file": "baaderbank-Kauf10.txt",
+        "sha256": "d2f8ebf86ebee0a284406eac31ab2806af989377f1436177ecd636e025d70076"
+      },
+      {
         "file": "baaderbank-Kauf31.txt",
         "sha256": "1d9da9d795a0947729bdeb00d0b5d642a00287c4265b8d91176d4cc5b42ffe82"
       },
@@ -395,6 +419,6 @@
         "sha256": "16c964d1fdb6d8c1397f413091cf979344f8437f1868ca75dcff082f8e471b20"
       }
     ],
-    "executedAt": "2026-11-05T22:20:29.901786+00:00"
+    "executedAt": "2026-11-05T22:33:37.453566+00:00"
   }
 }

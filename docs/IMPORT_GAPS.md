@@ -1,6 +1,6 @@
 # Native Importgrenzen und nächste Schritte
 
-Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sind `datatransfer/ibflex/IBFlexStatementExtractor.java`, die sieben jeweiligen `datatransfer/pdf/*PDFExtractor.java` und die öffentlichen Test-Fixtures. Ein Parsername belegt keine vollständige Adapterparität. Jede Vorschau mit Fehlern darf insgesamt nicht übernommen werden.
+Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sind `datatransfer/ibflex/IBFlexStatementExtractor.java`, die acht jeweiligen `datatransfer/pdf/*PDFExtractor.java` und die öffentlichen Test-Fixtures. Ein Parsername belegt keine vollständige Adapterparität. Jede Vorschau mit Fehlern darf insgesamt nicht übernommen werden.
 
 | Bereich | Tatsächlich implementiert | Noch offen / Verhalten |
 |---|---|---|
@@ -15,6 +15,12 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Ausübungen/Zuteilungen und Wertpapierleihe benötigen eigene Buchungsregeln. |
 
-Der PDF-Korpus belegt derzeit 413 von 497 Varianten: TR 77/87, Scalable 41/41, Baader 88/94, ING 56/57, DKB 37/43, Comdirect 42/96 und Consors 72/79. Akzeptierte Fälle stimmen mit Originalbetrag, Buchungsanzahl, Datum, Mengen und sämtlichen finanziellen Unit-Feldern überein. Jede zuvor akzeptierte Datei ist gegen Regression geschützt. Ausdrücklich nicht unterstützte Varianten sind im maschinenlesbaren Bericht einzeln mit Fehlergrund aufgeführt.
+Der PDF-Korpus belegt derzeit 443 von 539 Varianten: TR 79/87, Scalable 41/41, Baader 89/94, ING 56/57, DKB 37/43, Comdirect 42/96 Consors 72/79 und S Broker/Sparkasse 27/42. Akzeptierte Fälle stimmen mit Originalbetrag, Buchungsanzahl, Datum, Mengen und sämtlichen finanziellen Unit-Feldern überein. Jede zuvor akzeptierte Datei ist gegen Regression geschützt. Ausdrücklich nicht unterstützte Varianten sind im maschinenlesbaren Bericht einzeln mit Fehlergrund aufgeführt.
 
 Vollständige Comdirect-Ertragsabrechnungen einschließlich Quellensteuer/FX sind anhand der belegten Layouts implementiert. Separate Comdirect-Steuermitteilungen benötigen weitere Arbeit: Originalbelege können eine spätere separate Steuerbehandlung voraussetzen. Der Originalparser addiert dann einbehaltene Quellensteuer zum Buchungsbetrag zurück; bei einigen FX-Belegen entstehen mehrere GROSS_VALUE-Einheiten. Eine isolierte Nettodividende wäre keine belegte Nachbildung. Vor Unterstützung müssen zusammengehörige Dokumente und die nachgelieferte Steuerbehandlung eindeutig zugeordnet werden. DKB-Belege ohne erkennbare Bankkennung werden nicht durch generische Layout-Heuristiken einer Bank zugeschlagen; Belege mit mehreren ISINs, Stornos und ungeklärten Summen bleiben ebenfalls Fehler.
+
+Zusätzlich zu diesem ausgewählten Korpus sind 16 TR-Zinslayouts und eine eigenständige FX-Steuerkorrektur geprüft. Originalseitig abgewiesene Korrektur-/Übertragsbelege werden nicht als vollständige native Adapterunterstützung gezählt. Die Reinvestierungs-Sonderabrechnung und die widersprüchlichen gegenläufigen Steuerzeilen benötigen weitere Klärung; aus fehlenden Summen oder widersprüchlichen Beträgen werden keine Ersatzbuchungen abgeleitet.
+
+Sieben separate TR-Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge werden als TAXES/TAX_REFUND importiert. Die 114 akzeptierten öffentlichen Bankbelege enthalten diese sowie die zusätzlichen Zinsfälle; die zwei gesperrten Gegenbeispiele sind separat gekennzeichnet.
+
+S Broker/Sparkasse: Absenderzeile plus bekannter Dokumenttitel bestimmen den Adapter; ein BIC allein genügt nicht. Unterstützt sind belegte klassische und aktuelle Kauf-/Verkaufsabrechnungen, Fondsrabatte, Dividenden und Wertpapierzinsen (letztere wie PP als DIVIDENDS). Zusätzliche Steuerausgleiche, Thesaurierungen, Giroauszüge und verbleibende Fremdwährungsvarianten bleiben gesperrt.

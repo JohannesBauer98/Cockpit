@@ -2,6 +2,8 @@
   "bank": "dkb",
   "cases": [
     {
+      "file": "dkb-Dividende10.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -38,11 +40,11 @@
           "exchangeRate": "0.8488964346",
           "failure": null
         }
-      ],
-      "file": "dkb-Dividende10.txt",
-      "errors": []
+      ]
     },
     {
+      "file": "dkb-Dividende12.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -95,11 +97,11 @@
           "exchangeRate": "0.0081287596",
           "failure": null
         }
-      ],
-      "file": "dkb-Dividende12.txt",
-      "errors": []
+      ]
     },
     {
+      "file": "dkb-Kauf01.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
@@ -124,11 +126,11 @@
           ],
           "failure": null
         }
-      ],
-      "file": "dkb-Kauf01.txt",
-      "errors": []
+      ]
     },
     {
+      "file": "dkb-Kauf10.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
@@ -181,11 +183,11 @@
           "exchangeRate": "0.9273856997",
           "failure": null
         }
-      ],
-      "file": "dkb-Kauf10.txt",
-      "errors": []
+      ]
     },
     {
+      "file": "dkb-Verkauf14.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "SELL",
@@ -273,9 +275,7 @@
           "exchangeRate": "0.8463100880",
           "failure": null
         }
-      ],
-      "file": "dkb-Verkauf14.txt",
-      "errors": []
+      ]
     }
   ],
   "provenance": {
@@ -307,6 +307,6 @@
         "sha256": "d89eacaac0718665dec1d1ce6b9f92ea8a81d14c2e7fc56d01d63ed4817799f8"
       }
     ],
-    "executedAt": "2026-11-05T22:20:32.351871+00:00"
+    "executedAt": "2026-11-05T22:33:39.658193+00:00"
   }
 }

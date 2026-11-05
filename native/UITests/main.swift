@@ -50,6 +50,79 @@ try require(blankTime == "2025-03-12", "Neue Uhrzeit ist optional")
 let invalidTime = try? WorkbenchFormat.transactionDate(referenceDate, time: "24:00")
 try require(invalidTime == nil, "Ungültige Uhrzeit verworfen")
 
+let fxPair = ForeignGrossDraft.pair(type: "BUY", securityCurrency: "USD", bookingCurrency: "eur")
+try require(
+  fxPair == CurrencyPair(base: "USD", quote: "EUR")
+    && ForeignGrossDraft.pair(type: "DIVIDENDS", securityCurrency: "EUR", bookingCurrency: "EUR")
+      == nil,
+  "Fremdwährungsfelder erscheinen mit der Belegwährung und Kursrichtung")
+var foreignBuy = PortfolioCore.Transaction(
+  id: "fxBuy", ownerType: "portfolio", ownerId: "depot", type: "BUY", date: "2025-03-12",
+  amount: "105.00", currency: "EUR", shares: "1", securityId: "usd",
+  units: [TransactionUnit(type: "FEE", amount: "5.00", currency: "EUR")])
+var grossInput = ForeignGrossDraft()
+grossInput.amount = "110,00"
+grossInput.rate = "0,909090909091"
+try grossInput.apply(to: &foreignBuy, original: nil, pair: fxPair)
+try require(
+  foreignBuy.units.last?.amount == "100" && foreignBuy.units.last?.forexAmount == "110"
+    && foreignBuy.units.last?.exchangeRate == "0.909090909091",
+  "FX-Kauf speichert Belegkurs und Brutto ohne Gebühren")
+var foreignDividend = PortfolioCore.Transaction(
+  id: "fxDiv", ownerType: "account", ownerId: "konto", type: "DIVIDENDS", date: "2025-03-12",
+  amount: "90", currency: "EUR", shares: "1", securityId: "usd",
+  units: [TransactionUnit(type: "TAX", amount: "10", currency: "EUR")])
+try grossInput.apply(to: &foreignDividend, original: nil, pair: fxPair)
+try require(
+  foreignDividend.units.last?.amount == "100" && foreignDividend.units.last?.forexAmount == "110",
+  "FX-Dividende speichert Brutto einschließlich Steuer")
+var foreignSale = foreignBuy
+foreignSale.type = "SELL"
+foreignSale.amount = "95"
+try grossInput.apply(to: &foreignSale, original: nil, pair: fxPair)
+try require(
+  foreignSale.units.last?.amount == "100", "FX-Verkauf berücksichtigt Kosten vor Gutschrift")
+var preserved = foreignBuy
+preserved.units.reverse()
+preserved.units[0].exchangeRate = "0.909090909090909090"
+var noteEdit = preserved
+noteEdit.note = "Geänderte Notiz"
+noteEdit.units = try editedTransactionCharges(
+  noteEdit.units, fee: "5,00", tax: "", currency: "EUR")
+try ForeignGrossDraft(original: preserved, pair: fxPair)
+  .apply(to: &noteEdit, original: preserved, pair: fxPair)
+try require(noteEdit.units == preserved.units, "Notizänderung erhält Originaleinheiten exakt")
+var inconsistent = preserved
+inconsistent.amount = "125"
+let invalidGross: Void? = try? ForeignGrossDraft(original: preserved, pair: fxPair)
+  .apply(to: &inconsistent, original: preserved, pair: fxPair)
+try require(invalidGross == nil, "Widersprüchliche Änderungen an FX-Beträgen werden abgewiesen")
+var missingGross = foreignBuy
+missingGross.units.removeAll { $0.type == "GROSS_VALUE" }
+let missingFXFields: Void? = try? ForeignGrossDraft().apply(
+  to: &missingGross, original: nil, pair: fxPair)
+try require(missingFXFields == nil, "Neue Fremdwährungsbuchung benötigt ausdrückliche Belegdaten")
+
+let matrixWithGap = PaymentMatrix(
+  [
+    PaymentSample(vehicleId: "old", date: "2024-12-31", amount: "999", transactionId: "excluded"),
+    PaymentSample(vehicleId: "a", date: "2025-01-02", amount: "10", transactionId: "first"),
+    PaymentSample(vehicleId: "b", date: "2025-02-01", amount: nil, transactionId: "gap"),
+    PaymentSample(vehicleId: "c", date: "2025-03-15", amount: "-2.05", transactionId: "charge"),
+  ], from: "2024-12-31", to: "2025-03-16", grouping: .month,
+  names: ["a": "Aktiv", "b": "Früher B", "c": "Früher C"], retired: ["b", "c"])
+try require(
+  matrixWithGap.periods.map(\.id) == ["2025-01-01", "2025-02-01", "2025-03-01"]
+    && matrixWithGap.rows.count == 2
+    && matrixWithGap.totals["2025-01-01"] == .known(10)
+    && matrixWithGap.totals["2025-02-01"] == .unknown
+    && matrixWithGap.total == .unknown,
+  "Zahlungsmatrix gruppiert den Berichtszeitraum und erhält fehlende Beträge")
+try require(
+  matrixWithGap.transactionIds == ["first", "gap", "charge"]
+    && matrixWithGap.csv("EUR").contains("\"Inaktive Anlagen\";0;Unbekannt;-2.05;Unbekannt"),
+  "CSV und Buchungsreferenzen der Zahlungsmatrix")
+
 let savedRates = [
   ExchangeRate(date: "2024-11-02", baseCurrency: "EUR", currency: "USD", rate: "1.005000000"),
   ExchangeRate(date: "2025-05-09", baseCurrency: "EUR", currency: "USD", rate: "1.1234567890"),
@@ -188,12 +261,58 @@ var edited = security
 edited.latest = Price(date: "2025-01-03", value: "119")
 applyPriceCSV(csv.prices, to: &edited)
 try require(
-  edited.latest?.value == "121.25"
-    && mergedQuotes(edited).map(\.value) == ["100.12345678", "121.25"],
-  "Vorschauübernahme ersetzt historischen und gleichdatierten neuesten Kurs")
+  edited.latest?.value == "119"
+    && edited.prices.map(\.value) == ["100.12345678", "121.25"],
+  "Historien-CSV lässt den gleichdatierten letzten Kurs unverändert")
 try require(
-  parsePriceCSV(exportPriceCSV(mergedQuotes(edited))).prices == mergedQuotes(edited),
-  "Kurs-CSV-Export lässt sich verlustfrei lesen")
+  parsePriceCSV(exportPriceCSV(edited.prices)).prices == edited.prices,
+  "Historien-CSV lässt sich verlustfrei lesen")
+try require(
+  WorkbenchFormat.quote("0.12345678", "EUR") == "0,12345678 EUR",
+  "Kursansicht zeigt acht Nachkommastellen")
+let historicalOne = edited.prices[0]
+let historicalTwo = edited.prices[1]
+let originalLatest = edited.latest
+var latestEdit = edited
+try applyManualPrice(
+  Price(date: historicalTwo.date, value: "119.87654321"), original: originalLatest,
+  target: .latest, to: &latestEdit)
+try require(
+  latestEdit.latest?.value == "119.87654321" && latestEdit.prices == edited.prices,
+  "Letzten Kurs getrennt am selben Datum bearbeiten")
+try applyManualPrice(nil, original: latestEdit.latest, target: .latest, to: &latestEdit)
+try require(
+  latestEdit.latest == nil && latestEdit.prices == edited.prices,
+  "Löschen des letzten Kurses erhält alle historischen Kurse")
+var historyEdit = edited
+try applyManualPrice(nil, original: historicalTwo, target: .history, to: &historyEdit)
+try require(
+  historyEdit.latest == originalLatest && historyEdit.prices == [historicalOne],
+  "Löschen eines historischen Kurses erhält gleichdatierten letzten Kurs")
+let replacement = Price(date: historicalTwo.date, value: "118")
+var conflicting = edited
+let unconfirmedCreation: Void? = try? applyManualPrice(
+  replacement, original: nil, target: .history, to: &conflicting)
+let unconfirmedMove: Void? = try? applyManualPrice(
+  replacement, original: historicalOne, target: .history, to: &conflicting)
+try require(
+  unconfirmedCreation == nil && unconfirmedMove == nil && conflicting == edited,
+  "Belegter Kurstag erfordert Bestätigung beim Anlegen und Verschieben")
+try applyManualPrice(
+  replacement, original: historicalOne, target: .history, replacing: historicalTwo,
+  to: &conflicting)
+try require(
+  conflicting.prices == [replacement] && conflicting.latest == originalLatest,
+  "Bestätigter Ersatz betrifft nur die Historie")
+let outdatedConfirmation: Void? = try? applyManualPrice(
+  Price(date: historicalTwo.date, value: "117"), original: nil, target: .history,
+  replacing: historicalTwo, to: &conflicting)
+let outdatedLatest: Void? = try? applyManualPrice(
+  nil, original: Price(date: historicalTwo.date, value: "1"), target: .latest, to: &conflicting)
+try require(
+  outdatedConfirmation == nil && outdatedLatest == nil
+    && conflicting.prices == [replacement] && conflicting.latest == originalLatest,
+  "Zwischenzeitlich aktualisierte Kurse bleiben erhalten")
 let bookingCSV = exportCSV(document)
 let importedBookings = parseCSV(
   bookingCSV, context: ImportContext(accountId: account.id, baseCurrency: "EUR"))
@@ -389,6 +508,16 @@ if FileManager.default.fileExists(atPath: syntheticURL.path) {
   }
 
   let reportOptions = OverviewOptions(date: "2025-06-30", from: "2024-12-31")
+  let fees = try calculatePayments(synthetic, options: reportOptions, mode: .fees, gross: false)
+  let feeMatrix = PaymentMatrix(
+    fees.entries.map {
+      PaymentSample(
+        vehicleId: $0.vehicleId, date: $0.date, amount: $0.amount, transactionId: $0.transactionId)
+    }, from: "2024-12-31", to: "2025-06-30", grouping: .quarter, names: ledgerNames(synthetic))
+  try require(
+    feeMatrix.totals["2025-01-01"]?.csv == "-5"
+      && feeMatrix.totals["2025-04-01"]?.csv == "-1.23" && feeMatrix.total.csv == "-6.23",
+    "Quartalsweise Zahlungskosten entsprechen Original-PP")
   let syntheticOverview = try calculateOverview(synthetic, options: reportOptions)
   let riskSeries = RiskReturnSeries.portfolio(
     syntheticOverview, name: "Gesamtportfolio", risk: calculateRisk(syntheticOverview.timeline))
@@ -428,6 +557,22 @@ if FileManager.default.fileExists(atPath: syntheticURL.path) {
   try require(
     tradeRows.filter { $0.matches(.all, .all, search: "unbekannt", names: tradeNames) }.isEmpty,
     "Trade-Suche schränkt Wertpapier- und Depotnamen ein")
+}
+
+let groupURL = URL(fileURLWithPath: "reference/multi-group.xml")
+if FileManager.default.fileExists(atPath: groupURL.path) {
+  let groupDocument = try parsePortfolioXML(String(contentsOf: groupURL, encoding: .utf8))
+  let exampleGroup = PortfolioGroup(
+    id: "sample-group", name: "Gemeinsame Anlagen",
+    portfolioIds: groupDocument.portfolios.map(\.id),
+    accountIds: ["22222222-2222-4222-8222-222222222222"])
+  let groupedOverview = try calculateGroupOverview(
+    groupDocument, group: exampleGroup,
+    options: OverviewOptions(date: "2025-06-30", from: "2024-12-31"))
+  try require(
+    groupedOverview.totalValue == "2494.8" && groupedOverview.balances.count == 1
+      && approximate(groupedOverview.twr, 13.165332848398958),
+    "Gemeinsam ausgewählte Konten und Depots zeigen PP-Gruppenvermögen und Rendite")
 }
 
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

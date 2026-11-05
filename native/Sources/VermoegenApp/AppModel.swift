@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 enum AppSection: String, CaseIterable, Identifiable {
   case overview, securities, accounts, transactions, performance, allocation, plans, dashboards,
-    watchlists, trades, currencies, transfer, settings
+    watchlists, trades, payments, groups, currencies, transfer, settings
   var id: String { rawValue }
   var title: String {
     switch self {
@@ -22,6 +22,8 @@ enum AppSection: String, CaseIterable, Identifiable {
     case .dashboards: "Dashboards"
     case .watchlists: "Watchlists"
     case .trades: "Trades"
+    case .payments: "Zahlungen"
+    case .groups: "Kontengruppen"
     case .currencies: "Währungen"
     case .transfer: "Import & Export"
     case .settings: "Einstellungen"
@@ -39,6 +41,8 @@ enum AppSection: String, CaseIterable, Identifiable {
     case .dashboards: "rectangle.3.group"
     case .watchlists: "star"
     case .trades: "arrow.left.arrow.right"
+    case .payments: "banknote"
+    case .groups: "folder"
     case .currencies: "dollarsign.arrow.circlepath"
     case .transfer: "arrow.up.arrow.down.document"
     case .settings: "slider.horizontal.3"
@@ -289,6 +293,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
     do {
       try LedgerCommands.validate(updated)
+      try validatePortfolioGroupReferences(updated)
       let savedRevision = try store.save(
         updated, name: projectName, description: description, expectedRevision: revision)
       document = updated
@@ -330,21 +335,23 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     updateDocument("Buchung gelöscht") { LedgerCommands.deleteTransaction(id, in: &$0) }
   }
   func undo() {
+    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
     do {
-      try store?.undo(expectedRevision: revision)
+      try store.undo(expectedRevision: revision)
       reload()
       status = "Letzte Änderung rückgängig gemacht"
     } catch { self.error = error.localizedDescription }
   }
   func redo() {
+    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
     do {
-      try store?.redo(expectedRevision: revision)
+      try store.redo(expectedRevision: revision)
       reload()
       status = "Änderung wiederholt"
     } catch { self.error = error.localizedDescription }
   }
   func importXML(_ url: URL) {
-    guard let store else { return }
+    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
     do {
       guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 64 * 1024 * 1024
       else { throw LedgerError.invalid("Die Importdatei ist größer als 64 MB.") }
@@ -352,6 +359,19 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       var imported = try parsePortfolioXML(xml)
       imported.exchangeRates = document.exchangeRates
       try LedgerCommands.validate(imported)
+      if document.rawXml != nil || !document.transactions.isEmpty
+        || !document.accounts.isEmpty || !document.securities.isEmpty
+        || !document.portfolios.isEmpty
+      {
+        let alert = NSAlert()
+        alert.messageText = "Geöffnetes Portfolio ersetzen?"
+        alert.informativeText =
+          "Die Datei „\(url.lastPathComponent)“ enthält \(imported.securities.count) Wertpapiere und \(imported.transactions.count) Buchungen. Sie ersetzt die Daten in „\(projectName)“. Der bisherige Stand bleibt über Rückgängig erreichbar."
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "Abbrechen")
+        alert.addButton(withTitle: "Portfolio ersetzen")
+        guard alert.runModal() == .alertSecondButtonReturn else { return }
+      }
       try store.save(
         imported, name: url.deletingPathExtension().lastPathComponent,
         description: "PP-XML importiert", expectedRevision: revision)
@@ -374,6 +394,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     } catch { self.error = error.localizedDescription }
   }
   func chooseImport() {
+    guard store != nil else { error = "Die Datenbank ist nicht verfügbar."; return }
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.xml]
     panel.canChooseDirectories = false
@@ -388,16 +409,19 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     if panel.runModal() == .OK, let url = panel.url { exportXML(url) }
   }
   func chooseBackup() {
+    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
     let panel = NSSavePanel()
     panel.nameFieldStringValue = "Vermoegen-\(Self.day(Date())).sqlite"
     if panel.runModal() == .OK, let url = panel.url {
       do {
-        try store?.backup(to: url)
+        try store.backup(to: url)
+        error = nil
         status = "Datenbanksicherung erstellt"
       } catch { self.error = error.localizedDescription }
     }
   }
   func chooseRestore() {
+    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
     let panel = NSOpenPanel()
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
@@ -407,7 +431,6 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     if panel.runModal() == .OK, let url = panel.url {
       do {
         let restored = try PortfolioStore.readBackup(url)
-        guard let store else { return }
         try store.save(
           restored.document, name: restored.name,
           description: "Datenbanksicherung wiederhergestellt", expectedRevision: revision)

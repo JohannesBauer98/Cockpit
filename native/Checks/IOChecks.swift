@@ -72,5 +72,5 @@ func runIOChecks() throws -> Int {
         try require(try parsePortfolioXML(exported).transactions.count == real.transactions.count, "Private graph roundtrip")
         try exported.write(to: local.appendingPathComponent("native-example.xml"), atomically: true, encoding: .utf8)
     }
-    return 23 + (try runNativeImportChecks()) + (try runXMLTriviaChecks()) + (try runSecurityAttributeChecks())
+    return 23 + (try runPortfolioGroupIOChecks()) + (try runNativeImportChecks()) + (try runXMLTriviaChecks()) + (try runSecurityAttributeChecks())
 }

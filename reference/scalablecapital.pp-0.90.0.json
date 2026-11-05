@@ -55,8 +55,8 @@
           "failure": null
         }
       ],
-      "file": "scalablecapital-Dividende02.txt",
-      "errors": []
+      "errors": [],
+      "file": "scalablecapital-Dividende02.txt"
     },
     {
       "transactions": [
@@ -84,8 +84,8 @@
           "failure": null
         }
       ],
-      "file": "scalablecapital-Kauf01.txt",
-      "errors": []
+      "errors": [],
+      "file": "scalablecapital-Kauf01.txt"
     },
     {
       "transactions": [
@@ -113,8 +113,8 @@
           "failure": null
         }
       ],
-      "file": "scalablecapital-Verkauf01.txt",
-      "errors": []
+      "errors": [],
+      "file": "scalablecapital-Verkauf01.txt"
     }
   ],
   "provenance": {
@@ -138,6 +138,6 @@
         "sha256": "6d33bb280de0f0558a63a97aaccf7d00222374f4d423f7a21e1d780a992795a9"
       }
     ],
-    "executedAt": "2026-11-05T22:20:28.731454+00:00"
+    "executedAt": "2026-11-05T22:33:36.322627+00:00"
   }
 }

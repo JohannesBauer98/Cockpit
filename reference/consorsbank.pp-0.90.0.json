@@ -2,7 +2,6 @@
   "bank": "consorsbank",
   "cases": [
     {
-      "file": "consorsbank-Dividende03.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -56,10 +55,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Dividende03.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Dividende09.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -113,10 +112,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Dividende09.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Dividende11.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -178,10 +177,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Dividende11.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Dividende12.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -223,10 +222,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Dividende12.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Dividende27.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -256,10 +255,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Dividende27.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Dividende30.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -301,10 +300,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Dividende30.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Kauf05.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -338,10 +337,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Kauf05.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Kauf09.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -367,10 +366,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Kauf09.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Kauf19_partial_execution_2.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -408,10 +407,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Kauf19_partial_execution_2.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Kauf23.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -449,10 +448,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Kauf23.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Kauf26.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -478,10 +477,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Kauf26.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Kauf30.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -511,10 +510,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Kauf30.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Verkauf03.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -548,10 +547,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Verkauf03.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Verkauf07.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -585,10 +584,10 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Verkauf07.txt",
       "errors": []
     },
     {
-      "file": "consorsbank-Verkauf11.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -630,6 +629,7 @@
           "failure": null
         }
       ],
+      "file": "consorsbank-Verkauf11.txt",
       "errors": []
     }
   ],
@@ -702,6 +702,6 @@
         "sha256": "21e0df230acf0a4b01da1c1534e3eceec427806363918d9a27c00d2fc9f562d0"
       }
     ],
-    "executedAt": "2026-11-05T22:20:34.802860+00:00"
+    "executedAt": "2026-11-05T22:33:41.946524+00:00"
   }
 }

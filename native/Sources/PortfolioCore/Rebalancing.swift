@@ -33,6 +33,12 @@ public func calculateSimpleRebalancing(
   }
   let allocation = try calculateTaxonomyAllocation(
     document, taxonomyId: taxonomyId, options: options)
+  guard
+    !allocation.warnings.contains("Einige Wertpapiere oder Konten sind nur teilweise zugeordnet.")
+  else {
+    throw PortfolioCalculationError.unsupported(
+      "Für das Rebalancing müssen alle Positionen vollständig zugeordnet sein.")
+  }
   guard let totalText = allocation.totalValue, let total = try? decimal(totalText), total >= 0,
     let rootValue = allocation.items.first?.actualValue, try decimal(rootValue) == total
   else {

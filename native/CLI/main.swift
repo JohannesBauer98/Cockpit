@@ -60,7 +60,8 @@ do {
     }
     let security = Security(
       id: "public-feed-check", name: arguments[2], currency: arguments[3], ticker: arguments[2],
-      feed: arguments[1])
+      feed: arguments[1],
+      feedProperties: arguments[1] == "MFAPI" ? ["SCHEMECODE": arguments[2]] : nil)
     let result = try await downloadQuotes(
       for: security, from: arguments.count >= 5 ? arguments[4] : "2026-01-01",
       apiKey: arguments.contains("--demo") ? "demo" : nil)

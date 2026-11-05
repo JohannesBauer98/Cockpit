@@ -16,6 +16,7 @@ func pdfISIN(_ text: String) throws -> String {
     guard ids.count == 1 else { throw PortfolioIOError.invalid("Genau eine ISIN erwartet, \(ids.count) erkannt") }; return ids.first!
 }
 public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview {
+    if isSBrokerDocument(raw) { return parseSBrokerPDF(raw, context: context) }
     if let bank = additionalPDFBank(raw) { return parseAdditionalBankPDF(raw, bank: bank, context: context) }
     var text = normalizePDFLayout(raw).replacingOccurrences(of: "\r", with: "").replacingOccurrences(of: "\u{00a0}", with: " ")
     let split = "^(\(pdfNumber))\\s*\\n(Ordergeb.hren|Steuern)\\s*\\n([A-Z]{3})\\s*$"
@@ -25,6 +26,11 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     do {
         guard bank != "PDF (unbekannt)" else { throw PortfolioIOError.invalid("Kein unterstützter PDF-Anbieter erkannt") }
         guard regexFirst(text, "Storno|Stornierung|Reklassifizierung", options: .caseInsensitive) == nil else { throw PortfolioIOError.invalid("Storno/Reklassifizierung benötigt die ursprüngliche Buchung") }
+        if bank == "Trade Republic", regexFirst(text, "^(?:ABRECHNUNG ZINSEN|ZINSZAHLUNG|INTEREST INVOICE|RESOCONTO INTERESSI MATURATI|RAPPORT D.INTÉRÊTS|INFORME DE INTERESES)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicInterest(text, context: context, result: &result); return result }
+        if bank == "Trade Republic", regexFirst(text, "^(?:STEUERABRECHNUNG|STEUERLICHE OPTIMIERUNG|AUSSCHÜTTUNG / AUSSCHÜTTUNGSGLEICHER ERTRAG)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxStatement(text, context: context, result: &result); return result }
+        if bank == "Trade Republic", regexFirst(text, "^STEUERKORREKTUR$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxCorrection(text, context: context, result: &result); return result }
+        if bank == "Trade Republic", text.contains("STEUERKORREKTUREN") { throw PortfolioIOError.invalid("Reine Steuerkorrektur: Original-PP markiert diesen Beleg als nicht unterstützt; keine Verkaufsbuchung erzeugt") }
+        if bank == "Baader Bank", regexFirst(text, "^Zeichnung$", options: .anchorsMatchLines) != nil { try appendBaaderSubscription(text, context: context, result: &result); return result }
         if bank == "Baader Bank", regexFirst(text, "^\\s*(?:Spitzenregulierung|Ablauf der Optionsfrist|Obligatorische Barabfindung|Gesamtr.ckzahlung)(?: KOPIE)?\\s*$", options: .anchorsMatchLines) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context, redemption: true); return result }
         if bank == "Scalable Capital", regexFirst(text, "^\\s*(?:Laufzeitende|Knock Out)\\s*$", options: .anchorsMatchLines) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context, redemption: true); return result }
         if regexFirst(text, "^\\s*(?:Aussch.ttung|Fondsaussch.ttung|Dividende|Dividendenabrechnung|Zinszahlung|Zinsabrechnung|Ertragsthesaurierung|Kapitalr.ckzahlung|Wahldividende Cash-Anteil|Ertragsgutschrift|Dividendengutschrift)\\b", options: [.anchorsMatchLines, .caseInsensitive]) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context); return result }

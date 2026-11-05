@@ -1,0 +1,49 @@
+import Foundation
+import PortfolioCore
+
+enum PriceEditTarget: String {
+  case history
+  case latest
+}
+
+enum PriceEditError: LocalizedError {
+  case changed
+  case dateOccupied(Price)
+
+  var errorDescription: String? {
+    switch self {
+    case .changed: "Der Kurs wurde inzwischen geändert. Öffne die Bearbeitung erneut."
+    case .dateOccupied: "An diesem Datum ist bereits ein historischer Kurs gespeichert."
+    }
+  }
+}
+
+func applyManualPrice(
+  _ replacement: Price?, original: Price?, target: PriceEditTarget,
+  replacing confirmed: Price? = nil, to security: inout Security
+) throws {
+  switch target {
+  case .latest:
+    guard security.latest == original else { throw PriceEditError.changed }
+    security.latest = replacement
+  case .history:
+    if let original {
+      guard security.prices.filter({ $0.date == original.date }) == [original] else {
+        throw PriceEditError.changed
+      }
+    }
+    if let replacement, replacement.date != original?.date {
+      let matching = security.prices.filter { $0.date == replacement.date }
+      guard matching.count <= 1 else { throw PriceEditError.changed }
+      let occupied = matching.first
+      if let confirmed {
+        guard occupied == confirmed else { throw PriceEditError.changed }
+      } else if let occupied {
+        throw PriceEditError.dateOccupied(occupied)
+      }
+    }
+    security.prices.removeAll { $0.date == original?.date || $0.date == replacement?.date }
+    if let replacement { security.prices.append(replacement) }
+    security.prices.sort { $0.date < $1.date }
+  }
+}

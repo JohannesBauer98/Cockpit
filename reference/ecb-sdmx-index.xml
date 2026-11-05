@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Data xmlns:generic="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic">
+  <generic:Series>
+    <generic:SeriesKey><generic:Value id="FREQ" value="B"/></generic:SeriesKey>
+    <generic:Obs><generic:ObsDimension value="2019-10-01"/><generic:ObsValue value="100"/></generic:Obs>
+    <generic:Obs><generic:ObsDimension value="2019-10-02"/><generic:ObsValue value="100.123456789"/></generic:Obs>
+  </generic:Series>
+</Data>

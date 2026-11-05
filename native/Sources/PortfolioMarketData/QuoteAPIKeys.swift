@@ -3,12 +3,14 @@ import Foundation
 public enum QuoteAPIProvider: String, CaseIterable, Identifiable, Sendable {
   case alphaVantage = "ALPHAVANTAGE"
   case eodHistoricalData = "EODHISTORICALDATA"
+  case twelveData = "TWELVEDATA"
   case coinGecko = "COINGECKO"
   public var id: String { rawValue }
   public var title: String {
     switch self {
     case .alphaVantage: "Alpha Vantage"
     case .eodHistoricalData: "EOD Historical Data"
+    case .twelveData: "Twelve Data"
     case .coinGecko: "CoinGecko Demo API"
     }
   }

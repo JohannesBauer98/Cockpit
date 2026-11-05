@@ -43,6 +43,13 @@ public class PortfolioOracle {
             }
         }
         Client client = ClientFactory.load(Files.newBufferedReader(Path.of(args[0])));
+        var clientFilterDefinitions = client.getSettings().getConfigurationSet(ConfigurationSet.WellKnownConfigurationSets.CLIENT_FILTER_DEFINITIONS).getConfigurations().map(c -> Map.of("id", c.getUUID(), "name", c.getName(), "data", c.getData())).toList();
+        String weightedFixture = System.getenv("PP_ORACLE_MAKE_WEIGHTED_TRANSFER");
+        if (weightedFixture != null) {
+            var a=client.getAccounts().get(0);var b=client.getAccounts().get(1);b.setCurrencyCode("USD");for(var t:b.getTransactions())t.setCurrencyCode("USD");
+            var cash=new AccountTransferEntry(a,b);cash.setDate(LocalDate.of(2025,2,1).atStartOfDay());cash.getSourceTransaction().setCurrencyCode("EUR");cash.getSourceTransaction().setAmount(10000);cash.getTargetTransaction().setCurrencyCode("USD");cash.getTargetTransaction().setAmount(12000);cash.getSourceTransaction().addUnit(new Transaction.Unit(Transaction.Unit.Type.GROSS_VALUE,Money.of("EUR",10000),Money.of("USD",12000),new BigDecimal("0.8333333333")));cash.insert();
+            var securities=new PortfolioTransferEntry(client.getPortfolios().get(0),client.getPortfolios().get(1));securities.setDate(LocalDate.of(2025,4,1).atStartOfDay());securities.setCurrencyCode("EUR");securities.setAmount(10000);securities.setShares(100000000L);securities.setSecurity(client.getSecurities().get(0));securities.insert();ClientFactory.save(client,Path.of(weightedFixture).toFile());
+        }
         String unusualFixture = System.getenv("PP_ORACLE_MAKE_UNUSUAL_PAIR");
         if (unusualFixture != null) {
             var entry=new BuySellEntry(client.getPortfolios().get(0),client.getAccounts().get(0));
@@ -58,11 +65,17 @@ public class PortfolioOracle {
             ClientFactory.save(client, Path.of(transferFixture).toFile());
         }
         String portfolioFilter=System.getenv("PP_ORACLE_PORTFOLIO"), accountFilter=System.getenv("PP_ORACLE_ACCOUNT");
-        if(portfolioFilter!=null) {var p=client.getPortfolios().stream().filter(x->x.getUUID().equals(portfolioFilter)).findFirst().orElseThrow(); client=new PortfolioClientFilter(p,p.getReferenceAccount()).filter(client);}
+        String portfolioFilters=System.getenv("PP_ORACLE_PORTFOLIOS"), accountFilters=System.getenv("PP_ORACLE_ACCOUNTS");
+        if(portfolioFilters!=null || accountFilters!=null) {
+            var pids=new HashSet<>(Arrays.asList((portfolioFilters==null?"":portfolioFilters).split(",")));var aids=new HashSet<>(Arrays.asList((accountFilters==null?"":accountFilters).split(",")));
+            var selectedPortfolios=client.getPortfolios().stream().filter(x->pids.contains(x.getUUID())).toList();var selectedAccounts=client.getAccounts().stream().filter(x->aids.contains(x.getUUID())).toList();var weights=new HashMap<Object,Integer>();var rawWeights=System.getenv("PP_ORACLE_WEIGHTS");if(rawWeights!=null)for(var item:rawWeights.split(",")){var parts=item.split(":");var id=parts[0];var weight=Integer.parseInt(parts[1]);for(var x:selectedPortfolios)if(x.getUUID().equals(id))weights.put(x,weight);for(var x:selectedAccounts)if(x.getUUID().equals(id))weights.put(x,weight);}client=new PortfolioClientFilter(selectedPortfolios,selectedAccounts,weights).filter(client);
+        }
+        else if(portfolioFilter!=null) {var p=client.getPortfolios().stream().filter(x->x.getUUID().equals(portfolioFilter)).findFirst().orElseThrow(); client=new PortfolioClientFilter(p,p.getReferenceAccount()).filter(client);}
         else if(accountFilter!=null) {var a=client.getAccounts().stream().filter(x->x.getUUID().equals(accountFilter)).findFirst().orElseThrow();client=new PortfolioClientFilter(Collections.emptyList(),List.of(a)).filter(client);}
 
         LocalDate date = LocalDate.parse(args[1]);
         var result = new LinkedHashMap<String,Object>();
+        result.put("clientFilterDefinitions", clientFilterDefinitions);
         result.put("date", date.toString());
         result.put("baseCurrency", client.getBaseCurrency());
         result.put("units", Map.of("money", "minor units (10^2)", "shares", "10^8", "quote", "10^8"));
@@ -157,6 +170,38 @@ public class PortfolioOracle {
             var trades=new ArrayList<Object>();var tradeErrors=new ArrayList<Object>();var collector=new TradeCollector(client,new NativeCurrency(client.getBaseCurrency()));
             for (var security:client.getSecurities()) try { for(var trade:collector.collect(security)) if(trade.getEnd().isPresent()) {var item=new LinkedHashMap<String,Object>();item.put("securityId",security.getUUID());item.put("portfolioId",trade.getPortfolio().getUUID());item.put("start",trade.getStart().toString());item.put("end",trade.getEnd().get().toString());item.put("shares",Long.toString(trade.getShares()));item.put("entryValue",Long.toString(trade.getEntryValue().getAmount()));item.put("exitValue",Long.toString(trade.getExitValue().getAmount()));item.put("profitLoss",Long.toString(trade.getProfitLoss().getAmount()));item.put("return",Double.toString(trade.getReturn()));item.put("irr",Double.toString(trade.getIRR()));item.put("holdingDays",trade.getHoldingPeriod());trades.add(item);} } catch (Exception e) {tradeErrors.add(Map.of("securityId",security.getUUID(),"type",e.getClass().getSimpleName(),"message",e.getMessage()));}
             result.put("trades",trades); result.put("tradeErrors",tradeErrors);
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_IRR"))) {
+            var cases=new ArrayList<Object>();var dates=List.of(LocalDate.parse("2021-01-01"),LocalDate.parse("2022-01-01"),LocalDate.parse("2023-01-01"));
+            for(var values:List.of(List.of(-100d,230d,-132d),List.of(-100d,0d,121d),List.of(-100d,90d,0d),List.of(-100d,0d,1d),List.of(-100d,0d,100000d),List.of(100d,0d,10d),List.of(-100d,0d,0d))) cases.add(Map.of("values",values,"irr",Double.toString(name.abuchen.portfolio.math.IRR.calculate(dates,values))));
+            cases.add(Map.of("values",List.of(-100d,100d),"sameDay",true,"irr",Double.toString(name.abuchen.portfolio.math.IRR.calculate(List.of(dates.get(0),dates.get(0)),List.of(-100d,100d)))));result.put("irrCases",cases);
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_EONIA"))) {
+            var converter=new name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter(name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.InterestRateType.ACT_360);var ratesList=new ArrayList<name.abuchen.portfolio.util.Pair<LocalDate,BigDecimal>>();
+            String[][] input={{"2019-09-26","0.1"},{"2019-09-27","0.12"},{"2019-09-30","0.15"},{"2019-10-01","0.2"},{"2019-10-02","0.21"},{"2019-10-03","0"}};
+            for(var point:input)ratesList.add(new name.abuchen.portfolio.util.Pair<>(LocalDate.parse(point[0]),new BigDecimal(point[1]).subtract(new BigDecimal("0.085"))));
+            var index=converter.convertBigDecimal(ratesList,name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.Interval.DAILY,name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.Maturity.OVER_NIGHT);var anchor=index.stream().filter(p->!p.getLeft().isBefore(LocalDate.parse("2019-10-01"))).findFirst().orElseThrow().getRight();var factor=new BigDecimal("10000000000").divide(anchor,20,java.math.RoundingMode.HALF_EVEN);
+            var prices=index.stream().filter(p->p.getLeft().isBefore(LocalDate.parse("2019-10-01"))).map(p->Map.of("date",p.getLeft().toString(),"value",Long.toString(name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.toLatestSecurityPrice(p.getLeft(),p.getRight().multiply(factor)).getValue()))).toList();result.put("eoniaPrices",prices);
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_PAYMENTS"))) {
+            var outputs=new ArrayList<Object>();
+            for(var mode:List.of(name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.DIVIDENDS,name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.INTEREST,name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.EARNINGS,name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.TAXES,name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.FEES,name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.SAVING,name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.TRADES,name.abuchen.portfolio.ui.views.payments.PaymentsViewModel.Mode.ALL)) for(boolean gross:List.of(false,true)) {
+                var model=new name.abuchen.portfolio.ui.views.payments.PaymentsViewModel(new NativeCurrency(client.getBaseCurrency()),client);model.configure(2024,mode,gross,false,CostMethod.FIFO);var rows=new ArrayList<Object>();for(var line:model.getLines())for(int i=0;i<line.getNoOfMonths();i++)if(line.getValue(i)!=0)rows.add(Map.of("vehicleId",line.getVehicle().getUUID(),"month",LocalDate.of(2024,1,1).plusMonths(i).toString().substring(0,7),"amount",Long.toString(line.getValue(i))));rows.sort(Comparator.comparing(Object::toString));outputs.add(Map.of("mode",mode.name(),"gross",gross,"rows",rows));
+            }result.put("payments",outputs);result.put("paymentsDate",LocalDate.now().toString());
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_INTEREST_LONG"))) {
+            var converter=new name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter(name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.InterestRateType.ACT_360);var results=new ArrayList<Object>();
+            for(var maturity:List.of(name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.Maturity.OVER_NIGHT,name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.Maturity.TEN_YEARS)) {
+                var ratesList=new ArrayList<name.abuchen.portfolio.util.Pair<LocalDate,BigDecimal>>();for(int i=0;i<240;i++)ratesList.add(new name.abuchen.portfolio.util.Pair<>(LocalDate.parse("2000-01-01").plusMonths(i),BigDecimal.valueOf((i%41)-20,1)));
+                var rows=converter.convert(ratesList,name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.Interval.MONTHLY,maturity).stream().map(p->Map.of("date",p.getDate().toString(),"value",Long.toString(p.getValue()))).toList();results.add(Map.of("maturity",maturity.name(),"prices",rows));
+            }result.put("longInterestRatePrices",results);
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_INTEREST"))) {
+            var converter=new name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter(name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.InterestRateType.ACT_360);var results=new ArrayList<Object>();
+            for(var maturity:name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.Maturity.values()) for(var interval:name.abuchen.portfolio.online.InterestRateToSecurityPricesConverter.Interval.values()) {
+                var ratesList=new ArrayList<name.abuchen.portfolio.util.Pair<LocalDate,BigDecimal>>();ratesList.add(new name.abuchen.portfolio.util.Pair<>(LocalDate.parse("2024-01-02"),new BigDecimal("-0.25")));ratesList.add(new name.abuchen.portfolio.util.Pair<>(LocalDate.parse("2024-01-05"),new BigDecimal("1.75")));ratesList.add(new name.abuchen.portfolio.util.Pair<>(LocalDate.parse("2024-03-01"),new BigDecimal("3.25")));ratesList.add(new name.abuchen.portfolio.util.Pair<>(LocalDate.parse("2024-07-01"),new BigDecimal("2.50")));
+                var rows=converter.convert(ratesList,interval,maturity).stream().map(p->Map.of("date",p.getDate().toString(),"value",Long.toString(p.getValue()))).toList();results.add(Map.of("maturity",maturity.name(),"interval",interval.name(),"prices",rows));
+            }result.put("interestRatePrices",results);
         }
         if ("1".equals(System.getenv("PP_ORACLE_FX_TOLERANCE"))) {
             var cases = new ArrayList<Object>();

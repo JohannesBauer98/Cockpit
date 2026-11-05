@@ -22,32 +22,81 @@ private func plusDay(_ date: String, _ n: Int = 1) -> String {
 private func days(_ a: String, _ b: String) -> Double {
   parseDay(b)!.timeIntervalSince(parseDay(a)!) / 86400
 }
+/// PP 0.90.0 uses halving for a negative-return initial guess and a numerical
+/// Newton goal seek for the final root. This also reproduces its root choice
+/// when cash flows have more than one mathematically valid solution.
 func solveIRR(_ flows: [(String, Double)]) -> Double? {
-  guard flows.contains(where: { $0.1 < 0 }), flows.contains(where: { $0.1 > 0 }),
-    let first = flows.first
-  else { return nil }
-  let discounted = flows.map { (days(first.0, $0.0) / 365, $0.1) }
-  func npv(_ x: Double) -> Double { discounted.reduce(0) { $0 + $1.1 * exp(-x * $1.0) } }
-  var left = -20.0
-  var lv = npv(-20)
-  var roots: [(Double, Double)] = []
-  for i in 1...160 {
-    let right = -20.0 + Double(i) * 0.25
-    let rv = npv(right)
-    if lv.isFinite && rv.isFinite && ((lv < 0 && rv > 0) || (lv > 0 && rv < 0) || rv == 0) {
-      roots.append((left, right))
+  guard let first = flows.first else { return nil }
+  let terms = flows.map { (days(first.0, $0.0) / 365, $0.1) }
+  func npv(_ factor: Double) -> Double {
+    terms.reduce(0) { $0 + $1.1 / pow(factor, $1.0) }
+  }
+  func sign(_ value: Double) -> Int { value > 0 ? 1 : value < 0 ? -1 : 0 }
+  var sum = 0.0
+  var compensation = 0.0
+  for (_, value) in flows {
+    let adjusted = value - compensation
+    let next = sum + adjusted
+    compensation = (next - sum) - adjusted
+    sum = next
+  }
+  let fRight = sum - compensation
+  let fLeft = flows.last!.1
+  var guess: Double
+  if sign(fLeft) == sign(fRight) {
+    guess = 1.05
+  } else {
+    var left = 0.0
+    var right = 1.0
+    var rightValue = fRight
+    while true {
+      let center = (left + right) / 2
+      if right - left < 0.001 {
+        guess = center
+        break
+      }
+      let value = npv(center)
+      if value == 0 {
+        guess = center
+        break
+      }
+      if sign(value) == sign(rightValue) {
+        right = center
+        rightValue = value
+      } else {
+        left = center
+      }
     }
-    left = right
-    lv = rv
   }
-  guard roots.count == 1 else { return nil }
-  var (a, b) = roots[0]
-  for _ in 0..<100 {
-    let mid = (a + b) / 2
-    if npv(a).sign == npv(mid).sign { a = mid } else { b = mid }
+  var delta = 1.0
+  for _ in 0..<500 {
+    if !(delta > 0.00001) { break }
+    let step = abs(guess) / 1_000_000
+    let derivative = (npv(guess + step) - npv(guess - step)) / (2 * step)
+    let next = guess - npv(guess) / derivative
+    delta = abs(next - guess)
+    guess = next
   }
-  let result = exp((a + b) / 2) - 1
+  let result = guess - 1
   return result.isFinite ? result : nil
+}
+
+public struct IRRCashFlow: Sendable, Equatable {
+  public var date: String
+  public var amount: String
+  public init(date: String, amount: String) {
+    self.date = date
+    self.amount = amount
+  }
+}
+/// Internal rate of return in percentage points; undefined PP results return nil.
+public func calculateIRR(_ cashFlows: [IRRCashFlow]) throws -> Double? {
+  var flows: [(String, Double)] = []
+  for flow in cashFlows {
+    guard validDay(flow.date) else { throw PortfolioCalculationError.invalidDate(flow.date) }
+    flows.append((flow.date, asDouble(try decimal(flow.amount))))
+  }
+  return solveIRR(flows).map { $0 * 100 }
 }
 
 func scopedTransactions(_ doc: PortfolioDocument, _ options: OverviewOptions) -> (

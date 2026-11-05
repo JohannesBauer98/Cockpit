@@ -15,10 +15,11 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage.",
+      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage. Ungewichtete benannte PP-Gruppen typed gelesen/gespeichert; gewichtete/unklare Gruppen geschützt erhalten. Legacy-Hydrierung und Referenzschutz vor Save geprüft.",
       "evidence": [
         "reference/security-attributes.pp-0.90.0.json",
-        "native/Checks/SecurityAttributeChecks.swift"
+        "native/Checks/SecurityAttributeChecks.swift",
+        "reference/portfolio-groups.pp-0.90.0.json"
       ]
     },
     {
@@ -27,12 +28,13 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage.",
+      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage. Ungewichtete benannte PP-Gruppen typed gelesen/gespeichert; gewichtete/unklare Gruppen geschützt erhalten. Legacy-Hydrierung und Referenzschutz vor Save geprüft.",
       "evidence": [
         "reference/xml-trivia.pp-0.90.0.json",
         "reference/security-attributes-edited.pp-0.90.0.json",
         "native/Checks/XMLTriviaChecks.swift",
-        "native/Checks/SecurityAttributeChecks.swift"
+        "native/Checks/SecurityAttributeChecks.swift",
+        "reference/portfolio-groups.pp-0.90.0.json"
       ]
     },
     {
@@ -267,7 +269,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Textparser und Vorschau für sieben Banken; 413/497 Originalfälle belegt, Fehler blockieren Import. 135 weitere registrierte Adapter noch nicht implementiert.",
+      "scope": "Native Textparser und Vorschau für acht Bankfamilien; 443/539 ausgewählte Originalfälle belegt, Fehler blockieren Import. 134 weitere registrierte Adapter noch nicht implementiert. 114 öffentliche Bankbelege einschließlich zusätzlicher TR-Zins-/Steuerlayouts separat geprüft.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -328,8 +330,10 @@
       "area": "storage",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Lokale autoritative Datenbank; PP nutzt XML als Dateiformat.",
-      "evidence": []
+      "scope": "Lokale autoritative Datenbank; PP nutzt XML als Dateiformat. Komprimierter echter XML/SQLite/XML-Rundlauf mit Original-PP-Bericht verglichen; alle7 geprüften Sektionen identisch.",
+      "evidence": [
+        "reference/native-compressed-roundtrip.comparison.json"
+      ]
     },
     {
       "id": "ui.workbench",
@@ -454,7 +458,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:45",
-      "scope": "Native Swift-Regeln: 88 von 94 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 89 von 94 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zeichnung mit ausdrücklich gekennzeichnetem Zielpapier trotz mehrerer ISINs unterstützt.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1299,10 +1303,13 @@
       "id": "pdf.SBrokerPDFExtractor",
       "title": "SBroker",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:138",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "27 von 42 ausgewählten Kauf-/Verkauf-/Dividenden-Fixtures gegen Originalbetrag, Datum, Mengen, Währungen und vollständige Units geprüft. Fondsrabatte, Fremdwährungsdividenden und Wertpapierzinsen enthalten. Storno, Thesaurierung, Giroauszüge und weitere FX-/Steuerausgleichlayouts noch nicht unterstützt.",
+      "evidence": [
+        "reference/sbroker.pp-0.90.0.json",
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.ScalableCapitalPDFExtractor",
@@ -1483,9 +1490,10 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
-      "scope": "Native Swift-Regeln: 77 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft.",
       "evidence": [
-        "reference/native-pdf-corpus.comparison.json"
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/traderepublic.pp-0.90.0.json"
       ]
     },
     {

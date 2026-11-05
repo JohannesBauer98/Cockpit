@@ -96,6 +96,7 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
     try g.reconcile("securities", "security", document.securities.map(\.id), &g.securities)
     try g.reconcile("accounts", "account", document.accounts.map(\.id), &g.accounts)
     try g.reconcile("portfolios", "portfolio", document.portfolios.map(\.id), &g.portfolios)
+    try exportPortfolioGroups(root, document: document, original: original)
     root.set("baseCurrency", document.baseCurrency)
     if let properties = document.properties {
         let parent = root.container("properties")
@@ -234,7 +235,7 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
 }
 
 private func normalized(_ original: PortfolioDocument) -> PortfolioDocument {
-    var d = original; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.properties?.isEmpty == true { d.properties = nil }
+    var d = original; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
     d.securityAttributeDefinitions = d.securityAttributeDefinitions?.isEmpty == true ? nil : d.securityAttributeDefinitions?.map { var value = $0; value.sourcePath = nil; return value }.sorted { $0.id < $1.id }
     for i in d.securities.indices {
         d.securities[i].typedAttributes = d.securities[i].typedAttributes?.isEmpty == true ? nil : d.securities[i].typedAttributes?.mapValues { var value = $0; value.sourcePath = nil; return value }

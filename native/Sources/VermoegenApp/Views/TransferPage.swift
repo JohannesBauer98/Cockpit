@@ -8,7 +8,6 @@ import UniformTypeIdentifiers
 
 struct TransferPage: View {
   @ObservedObject var model: AppModel
-  @State private var confirm = false
   @State private var restore = false
 
   var body: some View {
@@ -20,17 +19,8 @@ struct TransferPage: View {
           symbol: "doc.badge.plus", title: "Portfolio-Performance-XML",
           detail: "Übernimmt Wertpapiere, Konten, Depots, Buchungen und gespeicherte Konfiguration."
         ) {
-          Button("XML-Datei auswählen …") {
-            let document = model.document
-            if document.rawXml != nil || !document.transactions.isEmpty
-              || !document.accounts.isEmpty || !document.securities.isEmpty
-              || !document.portfolios.isEmpty
-            {
-              confirm = true
-            } else {
-              model.chooseImport()
-            }
-          }.buttonStyle(.borderedProminent)
+          Button("XML-Datei auswählen …", action: model.chooseImport)
+            .buttonStyle(.borderedProminent)
         }
         DataWarnings(title: "Importhinweise", messages: model.document.warnings)
       }.padding(14)
@@ -62,14 +52,6 @@ struct TransferPage: View {
           Button("Wiederherstellen …") { restore = true }
         }
       }.padding(14)
-    }
-    Color.clear.frame(height: 0).confirmationDialog(
-      "Aktuelles Portfolio ersetzen?", isPresented: $confirm, titleVisibility: .visible
-    ) {
-      Button("Datei auswählen und ersetzen", role: .destructive, action: model.chooseImport)
-      Button("Abbrechen", role: .cancel) {}
-    } message: {
-      Text("Der XML-Import ersetzt die derzeit geöffneten Portfoliodaten.")
     }
     Color.clear.frame(height: 0).confirmationDialog(
       "Datenbanksicherung wiederherstellen?", isPresented: $restore, titleVisibility: .visible
@@ -138,7 +120,7 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
       "CSV mit Spaltenüberschriften für Datum, Typ und Betrag. Abweichende Spalten lassen sich zuordnen."
     case .flex: "Export aus einer Flex Query mit Trades und Cash Transactions."
     case .pdf:
-      "Textbasierte Kauf- und Verkaufsabrechnungen ausgewählter Formate von Baader Bank, Scalable Capital und Trade Republic."
+      "Textbasierte Belege von Baader Bank, Scalable Capital, Trade Republic, ING, DKB, comdirect, Consorsbank und S Broker/Sparkasse. Die unterstützten Kauf-, Verkaufs- und Ertragsbelege unterscheiden sich je Anbieter."
     }
   }
 }
@@ -161,6 +143,7 @@ private struct BookingImportPanel: View {
   @State private var kind: ImportKind = .csv
   @State private var account = ""
   @State private var portfolio = ""
+  @State private var currencyAccounts: [String: String] = [:]
   @State private var columns: [String: String] = [:]
   @State private var delimiter = ""
   @State private var decimal = ""
@@ -211,6 +194,7 @@ private struct BookingImportPanel: View {
           ForEach(model.document.portfolios) { Text($0.name).tag($0.id) }
         }
       }
+      if kind == .flex { flexAccountMapping }
       if kind == .csv {
         DisclosureGroup("CSV-Spalten und Trennzeichen") {
           Text("Leere Felder verwenden die angezeigten Standardüberschriften.").font(.caption)
@@ -253,6 +237,37 @@ private struct BookingImportPanel: View {
     }
   }
 
+  private var flexAccountMapping: some View {
+    let accounts = model.document.accounts
+    let base = accounts.first { $0.id == account }?.currency
+    let alternatives = Dictionary(grouping: accounts.filter { $0.currency != base }, by: \.currency)
+    return DisclosureGroup("IB-Konten nach Buchungswährung") {
+      VStack(alignment: .leading, spacing: 7) {
+        Text(
+          "Das Zielkonto gilt für seine Währung. Ordne für weitere Buchungswährungen ein vorhandenes Konto zu."
+        ).font(.caption).foregroundStyle(.secondary)
+        if alternatives.isEmpty {
+          Text("Weitere Konten kannst du unter Konten & Depots anlegen.")
+            .font(.caption).foregroundStyle(.secondary)
+        } else {
+          ForEach(alternatives.keys.sorted(), id: \.self) { currency in
+            Picker(
+              "Konto in \(currency)",
+              selection: Binding(
+                get: { currencyAccounts[currency] ?? "" },
+                set: { currencyAccounts[currency] = optional($0) })
+            ) {
+              Text("Bitte wählen").tag("")
+              ForEach(alternatives[currency, default: []]) { target in
+                Text(target.name).tag(target.id)
+              }
+            }.frame(maxWidth: 365, alignment: .leading)
+          }
+        }
+      }.padding(.top, 6)
+    }
+  }
+
   private func pickFile() {
     let panel = NSOpenPanel()
     panel.allowedContentTypes = kind.formats
@@ -267,9 +282,17 @@ private struct BookingImportPanel: View {
   private func analyze() {
     let document = model.document
     guard let url, let target = document.accounts.first(where: { $0.id == account }) else { return }
+    let mappedAccounts =
+      kind == .flex
+      ? currencyAccounts.filter { currency, id in
+        currency != target.currency
+          && document.accounts.contains { $0.id == id && $0.currency == currency }
+      }
+      : [:]
     let context = ImportContext(
       accountId: target.id, portfolioId: optional(portfolio), baseCurrency: document.baseCurrency,
-      existingSecurities: document.securities, accountCurrency: target.currency)
+      existingSecurities: document.securities, accountCurrency: target.currency,
+      currencyAccountIds: mappedAccounts)
     let mapping = CSVMapping(
       columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
       delimiter: delimiter.first, decimalSeparator: decimal.first)

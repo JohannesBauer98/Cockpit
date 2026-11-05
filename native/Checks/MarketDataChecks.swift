@@ -195,5 +195,69 @@ func runMarketDataChecks() throws -> Int {
   try require(
     try parseEODQuotes(eod).prices == [.init(date: "2026-01-02", value: "2.3456789")],
     "EOD verwendet wie PP den unbereinigten Schlusskurs")
-  return 38
+  // Binance's published kline example: opening epoch in milliseconds and close in column 4.
+  let binance = Data(
+    #"[[1499040000000,"0.01634790","0.80000000","0.01575800","0.01577100","148976.11427815",1499644799999,"2434.19055334",308, "1756.87402397", "28.46694368", "0"]]"#
+      .utf8)
+  try require(
+    try parseBinanceQuotes(binance).prices == [.init(date: "2017-07-03", value: "0.015771")],
+    "Binance verwendet UTC-Eröffnungsdatum und Schlusskurs der Kerze")
+  let singleBinance = Data(
+    #"[1499040000000,"0.01634790","0.80000000","0.01575800","0.01577100","148976.11427815"]"#.utf8)
+  try require(
+    try parseBinanceQuotes(singleBinance, futures: true).prices
+      == parseBinanceQuotes(binance).prices,
+    "Binance-Futures und einzelne PP-Kerzen verwenden dieselbe Kurskodierung")
+  rejected = false
+  do { _ = try parseBinanceQuotes(Data(#"{"code":-1121,"msg":"Invalid symbol."}"#.utf8)) } catch {
+    rejected = true
+  }
+  try require(rejected, "Binance-API-Fehler werden nicht als Kursdaten übernommen")
+  let fund = Data(
+    #"{"meta":{"scheme_code":119551},"status":"SUCCESS","data":[{"date":"03-01-2026","nav":"105.12345"},{"date":"02-01-2026","nav":"104.98765"}]}"#
+      .utf8)
+  try require(
+    try parseMFAPIQuotes(fund).prices == [
+      .init(date: "2026-01-02", value: "104.98765"), .init(date: "2026-01-03", value: "105.12345"),
+    ],
+    "MFAPI übernimmt NAV und Tag-Monat-Jahr in aufsteigender Reihenfolge")
+  let twelve = Data(
+    #"{"meta":{"symbol":"AAPL","currency":"USD"},"values":[{"datetime":"2021-09-16","open":"148","close":"148.79000"},{"datetime":"2021-09-15","close":"149.03000"}],"status":"ok"}"#
+      .utf8)
+  try require(
+    try parseTwelveDataQuotes(twelve, currency: "USD").prices == [
+      .init(date: "2021-09-15", value: "149.03"), .init(date: "2021-09-16", value: "148.79"),
+    ],
+    "Twelve Data verwendet Tages-Schlusskurse und erhält Datumsreihenfolge")
+  rejected = false
+  do { _ = try parseTwelveDataQuotes(twelve, currency: "EUR") } catch { rejected = true }
+  try require(
+    rejected, "Abweichende Twelve-Data-Währung wird nicht still als andere Währung gespeichert")
+  rejected = false
+  do {
+    _ = try parseTwelveDataQuotes(Data(#"{"status":"error","code":429,"message":"quota"}"#.utf8))
+  } catch { rejected = true }
+  try require(rejected, "Twelve-Data-Kontingentfehler erzeugt keine Kursdaten")
+  struct MergeInput: Decodable { var existing: [Price]; var incoming: [Price] }
+  struct MergeOracle: Decodable { var quotes: [Price]; var executionDate: String }
+  let mergeInput = try JSONDecoder().decode(MergeInput.self,
+    from: Data(contentsOf: URL(fileURLWithPath: "reference/quote-merge.json")))
+  let mergeOracle = try JSONDecoder().decode(MergeOracle.self,
+    from: Data(contentsOf: URL(fileURLWithPath: "reference/quote-merge.pp-0.90.0.json")))
+  func unscale(_ prices: [Price]) -> [Price] {
+    prices.map { Price(date: $0.date,
+      value: NSDecimalNumber(decimal: Decimal(string: $0.value)! / 100_000_000).stringValue) }
+  }
+  let oldHistory = Security(
+    id: "history", name: "Historie", currency: "EUR", ticker: "TEST", feed: "YAHOO",
+    prices: unscale(mergeInput.existing))
+  var newHistory = oldHistory
+  try mergeDownloadedQuotes(
+    QuoteResult(prices: unscale(mergeInput.incoming), source: "Test"),
+    snapshot: oldHistory, into: &newHistory, today: mergeOracle.executionDate)
+  try require(
+    newHistory.prices == unscale(mergeOracle.quotes),
+    "Automatischer Kursabruf bewahrt alte Werte, ersetzt Nullen/letzten Tag und ignoriert Zukunftskurse wie PP"
+  )
+  return 46 + (try runECBQuoteChecks()) + (try runEurostatQuoteChecks())
 }

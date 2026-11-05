@@ -26,18 +26,23 @@ enum WorkbenchFormat {
     return Decimal(string: raw, locale: posix)
   }
 
-  static func localizedDecimal(_ raw: String, label: String) throws -> String {
+  static func localizedDecimal(
+    _ raw: String, label: String, fractionDigits: Int = 8
+  ) throws -> String {
     var source = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    let fraction = "[0-9]{1,\(fractionDigits)}"
     if source.contains(",") {
       guard
-        source.range(of: #"^(\d+|\d{1,3}(\.\d{3})+),\d{1,8}$"#, options: .regularExpression) != nil
+        source.range(
+          of: #"^([0-9]+|[0-9]{1,3}(\.[0-9]{3})+),\#(fraction)$"#,
+          options: .regularExpression) != nil
       else {
         throw ViewInputError("\(label): Gib eine gültige Dezimalzahl ein.")
       }
       source = source.replacingOccurrences(of: ".", with: "").replacingOccurrences(
         of: ",", with: ".")
     }
-    guard source.range(of: #"^\d{1,20}(\.\d{1,8})?$"#, options: .regularExpression) != nil,
+    guard source.range(of: #"^[0-9]{1,20}(\.\#(fraction))?$"#, options: .regularExpression) != nil,
       var result = decimal(source), result >= 0
     else {
       throw ViewInputError("\(label): Gib eine positive Dezimalzahl ein.")
@@ -52,6 +57,12 @@ enum WorkbenchFormat {
 
   static func money(_ value: Double, _ currency: String) -> String {
     value.formatted(.currency(code: currency).locale(locale))
+  }
+
+  static func quote(_ raw: String?, _ currency: String) -> String {
+    guard let value = decimal(raw) else { return "—" }
+    return value.formatted(.number.precision(.fractionLength(2...8)).locale(locale)) + " "
+      + currency
   }
 
   static func number(_ raw: String?) -> String {

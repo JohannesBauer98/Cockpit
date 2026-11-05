@@ -12,7 +12,7 @@ import sys
 root = Path(__file__).resolve().parents[2]
 source = root / 'work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf'
 reports = []
-for bank in ('traderepublic', 'scalablecapital', 'baaderbank', 'ingdiba', 'dkb', 'comdirect', 'consorsbank'):
+for bank in ('traderepublic', 'scalablecapital', 'baaderbank', 'ingdiba', 'dkb', 'comdirect', 'consorsbank', 'sbroker'):
     files = sorted(p for p in (source / bank).glob('*.txt') if p.name.startswith(('Kauf', 'Verkauf', 'Sparplan', 'Dividende')))
     if not files:
         raise SystemExit(f'Fehlendes Tag-0.90.0-Fixture-Verzeichnis: {source / bank}')

@@ -2,6 +2,7 @@
   "bank": "ibflex",
   "cases": [
     {
+      "errors": [],
       "file": "synthetic-flex-actions.xml",
       "transactions": [
         {
@@ -88,10 +89,10 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
+      "errors": [],
       "file": "synthetic-flex-fx.xml",
       "transactions": [
         {
@@ -218,10 +219,10 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
+      "errors": [],
       "file": "synthetic-flex.xml",
       "transactions": [
         {
@@ -323,8 +324,7 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     }
   ],
   "provenance": {
@@ -348,6 +348,6 @@
         "sha256": "1f86c8ee5d91edc4057c1e408c3da57119dcf60b4594d9d4fd9709b29812b11a"
       }
     ],
-    "executedAt": "2026-11-05T22:20:35.917135+00:00"
+    "executedAt": "2026-11-05T22:33:43.017687+00:00"
   }
 }

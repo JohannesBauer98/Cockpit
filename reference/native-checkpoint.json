@@ -1,21 +1,21 @@
 {
-  "checkedAt": "2026-11-05T22:25:20.260253+00:00",
+  "checkedAt": "2026-11-05T22:54:21.034480+00:00",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
-  "sourceTreeSha256": "5661faf51142a4ee268255e8b61c0a7603e8848385223e3a173ccf662f202084",
-  "releaseBinarySha256": "1b87427fc712be24725f63fe8cc8ba52239f409c830ec0fa6e8db7cf9c103af3",
+  "sourceTreeSha256": "ef1c2162a5d508401d4bf1f118a90f38707249fadbe31b918ec32f335cbd4ac1",
+  "releaseBinarySha256": "4e29e331ad45ea862974046ba5eb66dcb725ff3ac1d8386edc7816ecd37022c9",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 791,
-    "core": 67,
-    "xmlAndImports": 564,
-    "sqlite": 47,
-    "marketData": 38,
+    "total": 952,
+    "core": 93,
+    "xmlAndImports": 670,
+    "sqlite": 50,
+    "marketData": 61,
     "authentication": 7,
-    "privateOriginalComparisons": 68
+    "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 61,
+  "nativeViewAssertions": 79,
   "dashboardCatalog": {
     "originalTypes": 63,
     "knownNativeTypes": 63,
@@ -23,8 +23,8 @@
   },
   "calendarComparisonCases": 384605,
   "pdfOriginalCorpus": {
-    "matched": 413,
-    "total": 497,
+    "matched": 443,
+    "total": 539,
     "mismatchesAmongAccepted": 0
   },
   "factoryChecks": "passed",
@@ -35,18 +35,28 @@
     "Kraken": "XBTEUR:36 prices",
     "CoinGecko": "BTC/EUR:36 prices",
     "EODHistoricalData": "MCD.US with public demo key:26 prices",
-    "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified"
+    "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified",
+    "BinanceSpot": "BTCEUR:36 prices",
+    "BinanceUSDSMFutures": "BTCUSDT:36 prices",
+    "MFAPI": "119551:3344 prices",
+    "TwelveData": "AAPL with public demo key:26 prices",
+    "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
+    "EurostatHICP": "DE:370 monthly prices, all matched to original"
   },
   "limitations": [
     "Full product parity is not established.",
     "Interactive app appearance and workflows await an unlocked Mac.",
     "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
     "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
-    "PDF support covers seven banks partially; remaining registered PP importers are pending.",
-    "FX transaction editor and explicit multi-currency Flex target selection are not yet exposed in the UI.",
-    "Restricted rebalancing is a tested Core API; UI integration remains pending.",
+    "PDF support covers eight banks partially; remaining registered PP importers are pending.",
+    "Weighted groups have tested Core calculations; XML and UI integration are pending.",
+    "Payments trade earnings and rebalancing support explicit restricted cases; unsupported variants are reported.",
+    "Online latest quotes including OHLC metadata and independent latest-feed settings are pending; historical quote downloads are implemented.",
     "GitHub Actions workflow is configured but has not run remotely."
   ],
   "privateSourceUnchanged": true,
-  "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded"
+  "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
+  "originalPublicIndexValues": 15604,
+  "publicIndexEvidence": "reference/native-public-indices.comparison.json",
+  "compressedXMLRoundtripEvidence": "reference/native-compressed-roundtrip.comparison.json"
 }

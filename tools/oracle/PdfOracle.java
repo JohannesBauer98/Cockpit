@@ -20,6 +20,7 @@ public class PdfOracle {
                 case "dkb" -> new DkbPDFExtractor(client);
                 case "comdirect" -> new ComdirectPDFExtractor(client);
                 case "consorsbank" -> new ConsorsbankPDFExtractor(client);
+                case "sbroker" -> new SBrokerPDFExtractor(client);
                 case "ibflex" -> new IBFlexStatementExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
             };

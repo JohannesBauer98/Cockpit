@@ -1,0 +1,313 @@
+import AppKit
+import Charts
+import Foundation
+import PortfolioCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct PaymentsPage: View {
+  @ObservedObject var model: AppModel
+  let edit: (PortfolioCore.Transaction) -> Void
+  let onSecurity: (String) -> Void
+  @State private var mode: PaymentMode = .earnings
+  @State private var gross = true
+  @State private var consolidateRetired = false
+  @State private var grouping: PaymentGrouping = .month
+  @State private var view: Presentation = .chart
+  @State private var cumulative = false
+  @State private var previousPage = 0
+  @State private var selectedYear: Int?
+  @State private var report: PaymentReport?
+  @State private var pending = false
+  @State private var error: String?
+
+  private enum Presentation: String, CaseIterable, Identifiable {
+    case chart = "Verlauf"
+    case matrix = "Matrix"
+    case calendar = "Kalender"
+    case bookings = "Buchungen"
+    var id: Self { self }
+  }
+
+  var body: some View {
+    let options = explicitStart(model.options, document: model.document)
+    PageTitle(
+      title: "Zahlungen", subtitle: "Erträge, Kosten und Sparbeträge im gewählten Zeitraum."
+    ) { PortfolioPicker(model: model) }
+    ViewThatFits(in: .horizontal) {
+      HStack { controls }
+      VStack(alignment: .leading) { controls }
+    }
+    if [.trades, .all].contains(mode) {
+      Text(
+        "Handelsergebnisse unterstützen FIFO mit einem Depot je Wertpapier und einzelnen Einstiegen in Berichtswährung."
+      )
+      .font(.caption).foregroundStyle(.secondary)
+    }
+    if let error {
+      DataWarnings(title: "Zahlungen konnten nicht berechnet werden", messages: [error])
+    }
+    if pending {
+      Panel {
+        ProgressView("Zahlungen werden berechnet").frame(maxWidth: .infinity, minHeight: 125)
+      }
+    } else if let report, let start = options.from {
+      let matrix = presentation(report, from: start, to: options.date)
+      DataWarnings(title: "Hinweise zu Zahlungen", messages: report.warnings)
+      if matrix.rows.isEmpty {
+        Panel {
+          EmptyPanel(
+            "Keine Zahlungen im Zeitraum",
+            "Wähle eine andere Zahlungsart, einen Zeitraum oder ein anderes Depot.",
+            symbol: "banknote")
+        }
+      } else {
+        results(report, matrix: matrix)
+      }
+    }
+    Color.clear.frame(height: 0)
+      .task(id: AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)")) { await load(options) }
+      .onChange(of: grouping) { _, _ in previousPage = 0 }
+  }
+
+  @ViewBuilder private var controls: some View {
+    Picker("Zahlungsart", selection: $mode) {
+      ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
+    }.frame(maxWidth: 200)
+    if mode.usesGross {
+      Toggle("Brutto", isOn: $gross).help("Erträge vor Gebühren und Steuern")
+    }
+    Spacer(minLength: 0)
+    PeriodPicker(model: model)
+  }
+
+  @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
+    HStack {
+      Picker("Zahlungsansicht", selection: $view) {
+        ForEach(Presentation.allCases) { Text($0.rawValue).tag($0) }
+      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 340)
+      Spacer()
+      if view == .chart || view == .matrix {
+        Picker("Gruppierung", selection: $grouping) {
+          ForEach(PaymentGrouping.allCases) { Text($0.rawValue).tag($0) }
+        }.frame(maxWidth: 170)
+      }
+    }
+    switch view {
+    case .chart: chartPanel(matrix, currency: report.currency)
+    case .matrix: matrixPanel(matrix, currency: report.currency)
+    case .calendar: calendarPanel(matrix, currency: report.currency)
+    case .bookings:
+      let rows = model.document.transactions.filter { matrix.transactionIds.contains($0.id) }
+      Panel {
+        VStack(alignment: .leading, spacing: 8) {
+          PanelTitle("Zugehörige Buchungen", "\(rows.count) Buchungen mit Beiträgen zur Auswertung")
+            .padding([.horizontal, .top], 14)
+          if rows.isEmpty {
+            EmptyPanel(
+              "Keine zugehörigen Buchungen", "Für diese Zahlungen fehlen Buchungsreferenzen.")
+          } else {
+            BookingTable(rows: rows, document: model.document, edit: edit)
+          }
+        }
+      }
+    }
+  }
+
+  private func presentation(_ report: PaymentReport, from: String, to: String) -> PaymentMatrix {
+    let document = model.document
+    let retired =
+      consolidateRetired
+      ? Set(
+        document.securities.filter { $0.retired == true }.map(\.id)
+          + document.accounts.filter { $0.retired == true }.map(\.id))
+      : []
+    return PaymentMatrix(
+      report.entries.map {
+        PaymentSample(
+          vehicleId: $0.vehicleId, date: $0.date, amount: $0.amount, transactionId: $0.transactionId
+        )
+      }, from: from, to: to, grouping: view == .calendar ? .month : grouping,
+      names: ledgerNames(document), retired: retired)
+  }
+
+  private func load(_ options: OverviewOptions) async {
+    let document = model.document
+    let mode = mode
+    let gross = gross
+    pending = true
+    error = nil
+    do {
+      let calculated = try await Task.detached {
+        try calculatePayments(document, options: options, mode: mode, gross: gross)
+      }.value
+      if !Task.isCancelled {
+        report = calculated
+        previousPage = 0
+      }
+    } catch let failure {
+      if !Task.isCancelled {
+        error = failure.localizedDescription
+        report = nil
+      }
+    }
+    if !Task.isCancelled { pending = false }
+  }
+
+  private func chartPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle(
+          title: mode.title, subtitle: "Gesamt im Zeitraum · \(matrix.total.formatted(currency))"
+        ) {
+          if grouping != .year { Toggle("Je Jahr kumuliert", isOn: $cumulative) }
+        }
+        PaymentsChart(
+          matrix: matrix, grouping: grouping, currency: currency,
+          cumulative: cumulative && grouping != .year)
+      }.padding(14)
+    }
+  }
+
+  private func matrixPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
+    let pageSize = 6
+    let maxPage = max(0, (matrix.periods.count - 1) / pageSize)
+    let page = min(previousPage, maxPage)
+    let end = max(0, matrix.periods.count - page * pageSize)
+    let start = max(0, end - pageSize)
+    let periods = Array(matrix.periods[start..<end])
+    return Panel {
+      VStack(alignment: .leading, spacing: 10) {
+        PanelTitle(
+          title: "Zahlungsmatrix",
+          subtitle: "\(matrix.rows.count) Anlagen · Summe umfasst den gesamten Berichtszeitraum"
+        ) {
+          Button {
+            export(matrix, currency: currency)
+          } label: {
+            Label("Matrix als CSV …", systemImage: "square.and.arrow.up")
+          }
+        }
+        HStack {
+          Toggle("Inaktive Anlagen zusammenfassen", isOn: $consolidateRetired)
+          Spacer(minLength: 0)
+          if maxPage > 0 {
+            Button {
+              previousPage = min(page + 1, maxPage)
+            } label: {
+              Label("Frühere Zeiträume", systemImage: "chevron.left")
+            }.labelStyle(.iconOnly).disabled(page >= maxPage).help("Frühere Zeiträume")
+            Text("\(maxPage - page + 1) / \(maxPage + 1)").monospacedDigit()
+              .accessibilityLabel("Seite \(maxPage - page + 1) von \(maxPage + 1)")
+            Button {
+              previousPage = max(page - 1, 0)
+            } label: {
+              Label("Spätere Zeiträume", systemImage: "chevron.right")
+            }.labelStyle(.iconOnly).disabled(page == 0).help("Spätere Zeiträume")
+          }
+        }
+        ScrollView(.horizontal) {
+          LazyVStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+              Text("Anlage").frame(width: 155, alignment: .leading)
+              ForEach(periods) { Text($0.label).frame(width: 89, alignment: .trailing) }
+              Text("Summe").frame(width: 100, alignment: .trailing)
+            }.font(.caption.weight(.semibold)).padding(.vertical, 6)
+              .accessibilityAddTraits(.isHeader)
+            Divider()
+            matrixRow(
+              "Gesamt", cells: matrix.totals, total: matrix.total, periods: periods,
+              currency: currency
+            ).fontWeight(.semibold)
+            ForEach(matrix.rows) { row in
+              Divider()
+              matrixRow(
+                row.name, cells: row.cells, total: row.total, periods: periods,
+                currency: currency, vehicle: row.id)
+            }
+          }.fixedSize(horizontal: true, vertical: false)
+        }
+      }.padding(14)
+    }
+  }
+
+  private func matrixRow(
+    _ name: String, cells: [String: PaymentCell], total: PaymentCell, periods: [PaymentPeriod],
+    currency: String, vehicle: PaymentMatrix.Vehicle? = nil
+  ) -> some View {
+    HStack(spacing: 8) {
+      Group {
+        if case .asset(let id) = vehicle, model.document.securities.contains(where: { $0.id == id })
+        {
+          Button(name) { onSecurity(id) }.buttonStyle(.link)
+        } else {
+          Text(name)
+        }
+      }.lineLimit(1).help(name).frame(width: 155, alignment: .leading)
+      ForEach(periods) { period in
+        let cell = (cells[period.id] ?? .zero).formatted(currency)
+        Text(cell).frame(width: 89, alignment: .trailing)
+          .accessibilityLabel("\(period.label), \(cell)")
+      }
+      Text(total.formatted(currency)).frame(width: 100, alignment: .trailing)
+        .accessibilityLabel("Summe \(total.formatted(currency))")
+    }.font(.caption).monospacedDigit().padding(.vertical, 7)
+  }
+
+  private func calendarPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
+    let calendar = WorkbenchFormat.calendar
+    let years = Set(matrix.periods.map { calendar.component(.year, from: $0.start) }).sorted()
+    let year = selectedYear.flatMap { years.contains($0) ? $0 : nil } ?? years.last ?? 0
+    return Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle(title: "Zahlungskalender", subtitle: "Monatssummen im ausgewählten Bericht") {
+          Picker("Kalenderjahr", selection: Binding(get: { year }, set: { selectedYear = $0 })) {
+            ForEach(years, id: \.self) { Text(String($0)).tag($0) }
+          }.frame(maxWidth: 175)
+        }
+        LazyVGrid(
+          columns: [GridItem(.adaptive(minimum: 112), spacing: 8)],
+          alignment: .leading, spacing: 8
+        ) {
+          ForEach(matrix.periods.filter { calendar.component(.year, from: $0.start) == year }) {
+            month in
+            VStack(alignment: .leading, spacing: 4) {
+              Text(month.label).font(.caption).foregroundStyle(.secondary)
+              Text((matrix.totals[month.id] ?? .zero).formatted(currency))
+                .font(.headline).monospacedDigit()
+            }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
+              .background(.quaternary.opacity(0.32), in: RoundedRectangle(cornerRadius: 8))
+              .accessibilityElement(children: .combine)
+          }
+        }
+      }.padding(14)
+    }
+  }
+
+  private func export(_ matrix: PaymentMatrix, currency: String) {
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [.commaSeparatedText]
+    panel.nameFieldStringValue = "Zahlungsmatrix.csv"
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    do {
+      try matrix.csv(currency).write(to: url, atomically: true, encoding: .utf8)
+      model.status = "Zahlungsmatrix exportiert"
+    } catch { model.error = error.localizedDescription }
+  }
+}
+
+extension PaymentMode {
+  fileprivate var title: String {
+    switch self {
+    case .dividends: "Dividenden"
+    case .interest: "Zinsen"
+    case .earnings: "Erträge"
+    case .taxes: "Steuern"
+    case .fees: "Gebühren"
+    case .saving: "Sparen"
+    case .trades: "Handelsergebnis"
+    case .all: "Summe"
+    }
+  }
+  fileprivate var usesGross: Bool { [.dividends, .interest, .earnings].contains(self) }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Data xmlns:generic="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic">
+  <generic:Series>
+    <generic:SeriesKey><generic:Value id="FREQ" value="M"/><generic:Value id="PROVIDER_FM_ID" value="EURIBOR3MD_"/></generic:SeriesKey>
+    <generic:Obs><generic:ObsDimension value="2024-01"/><generic:ObsValue value="3.6"/></generic:Obs>
+    <generic:Obs><generic:ObsDimension value="2024-02"/><generic:ObsValue value="NaN"/></generic:Obs>
+    <generic:Obs><generic:ObsDimension value="2024-03"/><generic:ObsValue value="4.0"/></generic:Obs>
+  </generic:Series>
+</Data>

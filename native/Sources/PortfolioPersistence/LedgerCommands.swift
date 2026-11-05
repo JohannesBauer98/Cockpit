@@ -32,6 +32,26 @@ public enum LedgerCommands {
         throw LedgerError.invalid("Das Verrechnungskonto eines Depots fehlt.")
       }
     }
+    if let groups = document.portfolioGroups {
+      guard Set(groups.map(\.id)).count == groups.count,
+        groups.allSatisfy({
+          !$0.id.isEmpty && !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        })
+      else {
+        throw LedgerError.invalid("Kontengruppen benötigen eindeutige IDs und einen Namen.")
+      }
+      for group in groups {
+        let accounts = Set(group.accountIds)
+        let portfolios = Set(group.portfolioIds)
+        guard !accounts.isEmpty || !portfolios.isEmpty,
+          accounts.count == group.accountIds.count, portfolios.count == group.portfolioIds.count,
+          accounts.isSubset(of: accountIds), portfolios.isSubset(of: portfolioIds)
+        else {
+          throw LedgerError.invalid(
+            "Die Kontengruppe enthält fehlende oder doppelte Konten/Depots oder ist leer.")
+        }
+      }
+    }
     for t in document.transactions {
       guard
         t.ownerType == "account"
@@ -246,16 +266,6 @@ public enum LedgerCommands {
       transaction.units.filter { $0.type == "FEE" || $0.type == "TAX" }
         .reduce(Decimal(0)) { $0 + amount($1.amount) }
     }
-    guard
-      amount(old.amount) != amount(updated.amount) || charges(old) != charges(updated)
-        || old.currency != updated.currency || old.securityId != updated.securityId
-    else { return }
-    let current = updated.units.filter { $0.type == "GROSS_VALUE" }
-    guard current.count == 1, current != previous else {
-      throw LedgerError.invalid(
-        "Bei dieser Änderung muss auch der Fremdwährungs-Bruttobetrag neu angegeben werden. Bitte die Wertpapierbuchung mit ihren Umrechnungsdaten bearbeiten."
-      )
-    }
     let subtractCharges: Bool
     if updated.ownerType == "portfolio" {
       subtractCharges = ["BUY", "DELIVERY_INBOUND"].contains(updated.type)
@@ -264,6 +274,17 @@ public enum LedgerCommands {
         updated.type)
     }
     let gross = amount(updated.amount) + (subtractCharges ? -charges(updated) : charges(updated))
+    let previousGross = amount(old.amount) + (subtractCharges ? -charges(old) : charges(old))
+    guard
+      previousGross != gross || old.currency != updated.currency
+        || old.securityId != updated.securityId
+    else { return }
+    let current = updated.units.filter { $0.type == "GROSS_VALUE" }
+    guard current.count == 1, current != previous else {
+      throw LedgerError.invalid(
+        "Bei dieser Änderung muss auch der Fremdwährungs-Bruttobetrag neu angegeben werden. Bitte die Wertpapierbuchung mit ihren Umrechnungsdaten bearbeiten."
+      )
+    }
     guard gross >= 0, amount(current[0].amount) == gross else {
       throw LedgerError.invalid(
         "Fremdwährungs-Bruttobetrag, Nettobetrag und Gebühren/Steuern passen nicht zusammen.")
