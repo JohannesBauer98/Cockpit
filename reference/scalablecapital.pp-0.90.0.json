@@ -1,0 +1,140 @@
+{
+  "bank": "scalablecapital",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-06-17T00:00",
+          "currency": "EUR",
+          "amount": "15",
+          "shares": "28428500",
+          "fees": "0",
+          "taxes": "5",
+          "isin": "US5949181045",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "20",
+              "forexCurrency": "USD",
+              "forexAmount": "23",
+              "exchangeRate": "0.8630361612"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "20",
+          "forexGrossValue": "23",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8630361612",
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "scalablecapital-Dividende02.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-12-12T13:12:51",
+          "currency": "EUR",
+          "amount": "1949",
+          "shares": "300000000",
+          "fees": "99",
+          "taxes": "0",
+          "isin": "IE0008T6IUX0",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "scalablecapital-Kauf01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-12-30T13:39:12",
+          "currency": "EUR",
+          "amount": "860",
+          "shares": "100000000",
+          "fees": "99",
+          "taxes": "0",
+          "isin": "LU2903252349",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "scalablecapital-Verkauf01.txt"
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "fixtures": [
+      {
+        "file": "scalablecapital-Dividende02.txt",
+        "sha256": "eebc76b7e3b33f086efca3df23f09cc2e9454e77a40bf918793711945d0ea45a"
+      },
+      {
+        "file": "scalablecapital-Kauf01.txt",
+        "sha256": "ccd71b6341db1f9415de5796a0da7f0d7ea0c9882ca8803163681443eb051a5b"
+      },
+      {
+        "file": "scalablecapital-Verkauf01.txt",
+        "sha256": "6d33bb280de0f0558a63a97aaccf7d00222374f4d423f7a21e1d780a992795a9"
+      }
+    ],
+    "executedAt": "2026-11-05T21:42:01.716198+00:00"
+  }
+}

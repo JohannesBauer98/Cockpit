@@ -1,0 +1,679 @@
+import Charts
+import Foundation
+import PortfolioCore
+import SwiftUI
+
+private let supportedWidgets = DashboardWidgetKind.allCases.filter(\.native)
+private let reportingPeriods: [(String, String)] = [
+  ("E", "Letzter Handelstag"), ("A", "Vorige Woche"), ("B", "Voriger Monat"),
+  ("C", "Voriges Quartal"),
+  ("Z", "Voriges Jahr"), ("X", "Laufendes Jahr"), ("L0Y1", "1 Monat"), ("L0Y3", "3 Monate"),
+  ("L1Y0", "1 Jahr"), ("L3Y0", "3 Jahre"), ("G", "Vergangenheit"), ("H", "Zukunft"),
+]
+
+private func widgetTitle(_ widget: DashboardWidget) -> String {
+  widget.label ?? DashboardWidgetKind(rawValue: widget.type)?.label ?? "Importiertes Element"
+}
+
+private struct DashboardPosition: Hashable, Sendable {
+  let column: Int
+  let widget: Int
+}
+
+private struct DashboardGroup: Identifiable {
+  var id: Int { first }
+  let first: Int
+  let heading: DashboardWidget?
+  let widgets: [(offset: Int, element: DashboardWidget)]
+}
+
+private func dashboardGroups(_ column: DashboardColumn) -> [DashboardGroup] {
+  var result: [DashboardGroup] = []
+  var heading: DashboardWidget?
+  var offset = 0
+  var content: [(offset: Int, element: DashboardWidget)] = []
+  for (index, widget) in column.widgets.enumerated() {
+    if DashboardWidgetKind(rawValue: widget.type) == .collapsibleSection {
+      if heading != nil || !content.isEmpty {
+        result.append(DashboardGroup(first: offset, heading: heading, widgets: content))
+      }
+      heading = widget
+      offset = index
+      content = []
+    } else {
+      content.append((index, widget))
+    }
+  }
+  if heading != nil || !content.isEmpty {
+    result.append(DashboardGroup(first: offset, heading: heading, widgets: content))
+  }
+  return result
+}
+
+struct DashboardsPage: View {
+  @ObservedObject var model: AppModel
+  @State private var selection = ""
+  @State private var editor: EditableItem<Dashboard>?
+  @State private var results: [DashboardPosition: DashboardReportResult] = [:]
+  @State private var expanded: [String: Bool] = [:]
+  @State private var pending = false
+
+  private var dashboard: Dashboard? {
+    model.document.dashboards.first { $0.id == selection } ?? model.document.dashboards.first
+  }
+
+  var body: some View {
+    PageTitle(title: "Dashboards", subtitle: "Individuelle Ansichten für Kennzahlen und Diagramme.")
+    {
+      Button {
+        editor = EditableItem(row: nil)
+      } label: {
+        Label("Dashboard hinzufügen", systemImage: "plus")
+      }.buttonStyle(.borderedProminent)
+    }
+    if let dashboard {
+      HStack {
+        Picker(
+          "Dashboard",
+          selection: Binding(
+            get: { dashboard.id },
+            set: {
+              selection = $0
+              expanded = [:]
+            })
+        ) {
+          ForEach(model.document.dashboards) { Text($0.name).tag($0.id) }
+        }.frame(maxWidth: 330)
+        Button {
+          editor = EditableItem(row: dashboard)
+        } label: {
+          Label("Bearbeiten", systemImage: "pencil")
+        }
+      }
+      if dashboard.columns.allSatisfy({ $0.widgets.isEmpty }) {
+        Panel {
+          EmptyPanel(
+            "Dieses Dashboard ist leer",
+            "Füge Elemente hinzu, um Kennzahlen und Diagramme zu sehen.",
+            symbol: "rectangle.3.group")
+        }
+      } else {
+        dashboardLayout(dashboard)
+      }
+    } else {
+      Panel {
+        EmptyPanel(
+          "Keine Dashboards",
+          "Erstelle ein Dashboard oder importiere eine Ansicht aus Portfolio Performance.",
+          symbol: "rectangle.3.group")
+      }
+    }
+    Color.clear.frame(height: 0)
+      .sheet(item: $editor) { item in
+        DashboardSheet(
+          row: item.row, model: model,
+          onSave: {
+            selection = $0
+            expanded = [:]
+          })
+      }
+      .task(id: AnalysisKey(model, selection: dashboard?.id ?? "")) { await load() }
+  }
+
+  private func dashboardLayout(_ dashboard: Dashboard) -> some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .top, spacing: 12) {
+        ForEach(Array(dashboard.columns.enumerated()), id: \.offset) { index, column in
+          dashboardColumn(column, index: index).frame(minWidth: 225, maxWidth: .infinity)
+            .layoutPriority(Double(column.weight))
+        }
+      }
+      VStack(alignment: .leading, spacing: 12) {
+        ForEach(Array(dashboard.columns.enumerated()), id: \.offset) { index, column in
+          dashboardColumn(column, index: index)
+        }
+      }
+    }
+  }
+
+  private func dashboardColumn(_ column: DashboardColumn, index: Int) -> some View {
+    VStack(alignment: .leading, spacing: 9) {
+      ForEach(dashboardGroups(column)) { group in
+        if let heading = group.heading {
+          let title = widgetTitle(heading)
+          let initial = heading.configuration["COLLAPSED"]?.lowercased() != "true"
+          DisclosureGroup(
+            isExpanded: Binding(get: { expanded[title] ?? initial }, set: { expanded[title] = $0 })
+          ) {
+            VStack(alignment: .leading, spacing: 9) {
+              ForEach(group.widgets, id: \.offset) { position, widget in
+                render(widget, position: DashboardPosition(column: index, widget: position))
+              }
+            }.padding(.top, 8)
+          } label: {
+            Text(title).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+          }
+        } else {
+          ForEach(group.widgets, id: \.offset) { position, widget in
+            render(widget, position: DashboardPosition(column: index, widget: position))
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private func render(_ widget: DashboardWidget, position: DashboardPosition)
+    -> some View
+  {
+    switch DashboardWidgetKind(rawValue: widget.type) {
+    case .heading:
+      Text(widgetTitle(widget)).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+    case .description:
+      Text(widget.label ?? "").font(.subheadline).textSelection(.enabled)
+    case .spacer:
+      Color.clear.frame(
+        height: CGFloat(min(300, max(0, Int(widget.configuration["HEIGHT"] ?? "") ?? 20)))
+      )
+      .accessibilityHidden(true)
+    case .currentDate:
+      Panel {
+        Text(
+          widgetTitle(widget) + " "
+            + Date.now.formatted(.dateTime.day().month(.wide).year().locale(WorkbenchFormat.locale))
+        )
+        .font(.headline).padding(13)
+      }
+    case let kind?:
+      Panel {
+        VStack(alignment: .leading, spacing: 8) {
+          PanelTitle(widgetTitle(widget))
+          if kind.native {
+            if kind.needsPeriod,
+              let interval = interval(for: widget, dashboard: dashboard, date: model.valuationDate)
+            {
+              Text(
+                "\(WorkbenchFormat.dayLabel(interval.start)) – \(WorkbenchFormat.dayLabel(interval.end))"
+              )
+              .font(.caption2).foregroundStyle(.secondary)
+            }
+            if pending {
+              ProgressView().controlSize(.small).accessibilityLabel("Wird berechnet")
+            } else if let result = results[position] {
+              DashboardReportView(report: result.report)
+              DataWarnings(title: "Bewertungshinweise", messages: result.warnings)
+            }
+          } else {
+            unsupported(widget)
+          }
+        }.padding(13)
+      }
+    case nil:
+      Panel {
+        VStack(alignment: .leading, spacing: 8) {
+          PanelTitle(widgetTitle(widget))
+          unsupported(widget)
+        }.padding(13)
+      }
+    }
+  }
+
+  private func unsupported(_ widget: DashboardWidget) -> some View {
+    Text(
+      "Dieses Element aus Portfolio Performance ist hier noch nicht verfügbar. Seine XML-Konfiguration bleibt erhalten."
+    )
+    .font(.caption).foregroundStyle(.secondary).help(widget.type)
+  }
+
+  @MainActor private func load() async {
+    guard let dashboard else {
+      results = [:]
+      return
+    }
+    let date = model.valuationDate
+    let document = model.document
+    let costMethod = model.costMethod
+    pending = true
+    results = [:]
+    let calculation = Task.detached {
+      var cache = DashboardReportCache(document: document, costMethod: costMethod)
+      var values: [DashboardPosition: DashboardReportResult] = [:]
+      for (column, group) in dashboard.columns.enumerated() {
+        for (position, widget) in group.widgets.enumerated() {
+          if Task.isCancelled { return values }
+          guard let kind = DashboardWidgetKind(rawValue: widget.type), kind.native,
+            ![.heading, .description, .spacer, .currentDate, .collapsibleSection].contains(kind)
+          else { continue }
+          let key = DashboardPosition(column: column, widget: position)
+          guard let selected = interval(for: widget, dashboard: dashboard, date: date) else {
+            values[key] = DashboardReportResult(
+              report: .unavailable("Der importierte Zeitraum kann nicht ausgewertet werden."))
+            continue
+          }
+          values[key] = cache.evaluate(widget, kind: kind, interval: selected)
+        }
+      }
+      return values
+    }
+    let result = await withTaskCancellationHandler {
+      await calculation.value
+    } onCancel: {
+      calculation.cancel()
+    }
+    if !Task.isCancelled {
+      results = result
+      pending = false
+    }
+  }
+}
+
+private func interval(for widget: DashboardWidget, dashboard: Dashboard?, date: Date)
+  -> DashboardInterval?
+{
+  let code =
+    widget.configuration["REPORTING_PERIOD"] ?? dashboard?.configuration["REPORTING_PERIOD"]
+    ?? "L1Y0"
+  guard let kind = DashboardWidgetKind(rawValue: widget.type) else { return nil }
+  if kind == .earnings {
+    let year = WorkbenchFormat.calendar.component(.year, from: date)
+    return DashboardInterval(start: "\(year - 1)-12-31", end: "\(year)-12-31")
+  }
+  if kind == .holdingsChart || kind == .latestPrice || kind == .website {
+    let day = WorkbenchFormat.iso(date)
+    return DashboardInterval(start: day, end: day)
+  }
+  if kind.isEarningsChart {
+    let year = WorkbenchFormat.calendar.component(.year, from: date)
+    let first =
+      widget.configuration["START_YEAR"].flatMap(Int.init)
+      ?? (year - (kind == .yearlyEarnings ? 10 : 4))
+    guard (1900...year).contains(first) else { return nil }
+    return DashboardInterval(start: "\(first - 1)-12-31", end: WorkbenchFormat.iso(date))
+  }
+  guard let interval = DashboardInterval.parse(code, relativeTo: date) else { return nil }
+  return kind.needsCompleteMonths ? interval.completeMonths() : interval
+}
+
+private struct DashboardReportView: View {
+  let report: DashboardReport
+
+  var body: some View {
+    switch report {
+    case .number(let value):
+      Text(formatDashboardNumber(value)).font(.title2.weight(.semibold)).monospacedDigit()
+      if let detail = value.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+    case .rows(let rows):
+      if rows.isEmpty {
+        Text("Keine Einträge im Zeitraum.").font(.caption).foregroundStyle(.secondary)
+      }
+      ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+          Text(row.title).lineLimit(2).help(row.title)
+          Spacer()
+          Text(formatDashboardNumber(row.value)).monospacedDigit().lineLimit(1)
+        }.font(.subheadline).accessibilityElement(children: .combine)
+        if let detail = row.value.detail {
+          Text(detail).font(.caption2).foregroundStyle(.secondary)
+        }
+      }
+    case .chart(let value, let isReturn):
+      DashboardSeriesChart(output: value, isReturn: isReturn)
+    case .heatmap(let points, let style):
+      if points.isEmpty {
+        Text("Keine bewertbaren Daten im Zeitraum.").font(.caption).foregroundStyle(.secondary)
+      }
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 5)], spacing: 5) {
+        ForEach(points) { point in
+          VStack(alignment: .leading, spacing: 3) {
+            Text(point.label).font(.caption2).foregroundStyle(.secondary)
+            Text(formatDashboardNumber(DashboardNumber(value: point.value, style: style)))
+              .font(.caption.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.72)
+          }.frame(maxWidth: .infinity, alignment: .leading).padding(6)
+            .background(
+              (point.value < 0 ? Color.red : WorkbenchStyle.teal).opacity(
+                point.value == 0 ? 0.035 : 0.16), in: RoundedRectangle(cornerRadius: 5)
+            )
+            .accessibilityElement(children: .combine)
+        }
+      }
+    case .allocation(let value, let kind):
+      DashboardAllocationChart(value: value, kind: kind)
+    case .pie(let slices, let currency):
+      if slices.isEmpty {
+        Text("Keine positiven Positionen am Stichtag.").font(.caption).foregroundStyle(.secondary)
+      } else {
+        Chart(slices) { slice in
+          SectorMark(angle: .value("Wert", slice.value), innerRadius: .ratio(0.62), angularInset: 1)
+            .foregroundStyle(by: .value("Position", slice.name))
+            .accessibilityLabel(slice.name).accessibilityValue(
+              WorkbenchFormat.money(slice.value, currency))
+        }.frame(height: 180).chartLegend(.hidden)
+        ForEach(slices.prefix(10)) { slice in
+          HStack {
+            Text(slice.name).lineLimit(1).help(slice.name)
+            Spacer()
+            Text(WorkbenchFormat.money(slice.value, currency)).monospacedDigit()
+          }.font(.caption)
+        }
+        if slices.count > 10 {
+          Text("\(slices.count - 10) weitere Positionen im Diagramm").font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+      }
+    case .earnings(let months, let currency, let total, let layout, let currentMonth):
+      Text(total.map { WorkbenchFormat.money($0, currency) } ?? "—").font(.headline)
+        .monospacedDigit()
+      ForEach(months) { month in
+        DashboardEarningsMonthView(
+          month: month, currency: currency,
+          expanded: layout == "EXPAND_ALL"
+            || (layout == "EXPAND_CURRENT_MONTH" && month.month == currentMonth))
+      }
+    case .website(let url):
+      Link(destination: url) {
+        Label("Webseite im Browser öffnen", systemImage: "arrow.up.right.square")
+      }
+    case .unavailable(let reason):
+      Text(reason).font(.caption).foregroundStyle(.secondary)
+    }
+  }
+}
+
+private struct DashboardEarningsMonthView: View {
+  let month: DashboardEarningsMonth
+  let currency: String
+  @State private var expanded: Bool
+
+  init(month: DashboardEarningsMonth, currency: String, expanded: Bool) {
+    self.month = month
+    self.currency = currency
+    _expanded = State(initialValue: expanded)
+  }
+
+  var body: some View {
+    DisclosureGroup(isExpanded: $expanded) {
+      ForEach(Array(month.rows.enumerated()), id: \.offset) { _, row in
+        HStack {
+          Text(row.title).lineLimit(2)
+          Spacer()
+          Text(formatDashboardNumber(row.value)).monospacedDigit()
+        }.font(.caption)
+      }
+    } label: {
+      HStack {
+        Text(month.month)
+        Spacer()
+        Text(month.total.map { WorkbenchFormat.money($0, currency) } ?? "—").monospacedDigit()
+      }.font(.subheadline)
+    }
+  }
+}
+
+private func formatDashboardNumber(_ number: DashboardNumber) -> String {
+  guard let value = number.value else { return "—" }
+  if value.isInfinite { return value < 0 ? "−∞" : "∞" }
+  guard value.isFinite else { return "—" }
+  switch number.style {
+  case .currency(let currency): return WorkbenchFormat.money(value, currency)
+  case .percentage: return WorkbenchFormat.percent(value)
+  case .ratio:
+    return value.formatted(.number.precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
+  case .rate:
+    return value.formatted(.number.precision(.fractionLength(2...8)).locale(WorkbenchFormat.locale))
+  case .days:
+    return value.formatted(.number.precision(.fractionLength(0)).locale(WorkbenchFormat.locale))
+      + " Tage"
+  case .years:
+    return value.formatted(.number.precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
+      + " Jahre"
+  case .count:
+    return value.formatted(.number.precision(.fractionLength(0)).locale(WorkbenchFormat.locale))
+  case .quote(let currency):
+    return value.formatted(.number.precision(.fractionLength(2...8)).locale(WorkbenchFormat.locale))
+      + " " + currency
+  }
+}
+
+private struct DashboardAllocationChart: View {
+  let value: TaxonomyAllocation
+  let kind: DashboardWidgetKind
+
+  private var categories: [CategoryAllocation] { value.items.filter { $0.depth == 1 } }
+
+  var body: some View {
+    if categories.isEmpty {
+      Text("Keine Kategorien auf der ersten Ebene.").font(.caption).foregroundStyle(.secondary)
+    } else if kind == .rebalancingChart {
+      Chart(categories) { row in
+        if let actual = row.actualValue.flatMap(Double.init) {
+          BarMark(x: .value("Marktwert", actual), y: .value("Kategorie", row.name)).foregroundStyle(
+            by: .value("Reihe", "Istwert")
+          )
+          .position(by: .value("Reihe", "Istwert"))
+        }
+        if let target = row.targetValue.flatMap(Double.init) {
+          BarMark(x: .value("Marktwert", target), y: .value("Kategorie", row.name)).foregroundStyle(
+            by: .value("Reihe", "Zielwert")
+          )
+          .position(by: .value("Reihe", "Zielwert"))
+        }
+      }.chartForegroundStyleScale(["Istwert": WorkbenchStyle.teal, "Zielwert": WorkbenchStyle.gold])
+        .frame(height: min(300, max(100, CGFloat(categories.count) * 30)))
+    } else {
+      let selected = categories.filter { amount($0).map { $0 > 0 } == true }
+      if selected.isEmpty {
+        Text("Keine positiven Werte für das Diagramm.").font(.caption).foregroundStyle(.secondary)
+      } else {
+        Chart(selected) { row in
+          if let amount = amount(row) {
+            SectorMark(angle: .value("Wert", amount), innerRadius: .ratio(0.62), angularInset: 1)
+              .foregroundStyle(by: .value("Kategorie", row.name))
+          }
+        }.frame(height: 180)
+      }
+    }
+  }
+
+  private func amount(_ row: CategoryAllocation) -> Double? {
+    (kind == .targetChart ? row.targetValue : row.actualValue).flatMap(Double.init)
+  }
+}
+
+private struct DashboardSheet: View {
+  let row: Dashboard?
+  @ObservedObject var model: AppModel
+  let onSave: (String) -> Void
+  @Environment(\.dismiss) private var dismiss
+  @State private var name: String
+  @State private var columns: [DashboardColumn]
+  @State private var selected = 0
+  @State private var add = ""
+  @State private var error: String?
+  @State private var deleting = false
+
+  init(row: Dashboard?, model: AppModel, onSave: @escaping (String) -> Void) {
+    self.row = row
+    self.model = model
+    self.onSave = onSave
+    _name = State(initialValue: row?.name ?? "")
+    _columns = State(
+      initialValue: row?.columns ?? [
+        DashboardColumn(widgets: [
+          DashboardWidget(type: "ASSET_CHART", configuration: ["REPORTING_PERIOD": "L1Y0"])
+        ])
+      ])
+  }
+
+  var body: some View {
+    SheetLayout(
+      title: row == nil ? "Dashboard hinzufügen" : "Dashboard bearbeiten", subtitle: nil,
+      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+    ) {
+      TextField("Name", text: $name)
+      HStack {
+        if !columns.isEmpty {
+          Picker("Spalte", selection: $selected) {
+            ForEach(columns.indices, id: \.self) { Text("Spalte \($0 + 1)").tag($0) }
+          }
+        }
+        Button {
+          columns.append(DashboardColumn())
+          selected = columns.count - 1
+        } label: {
+          Image(systemName: "plus")
+        }
+        .accessibilityLabel("Spalte hinzufügen").disabled(columns.count >= 8)
+        Button(role: .destructive) {
+          columns.remove(at: selected)
+          selected = min(selected, max(0, columns.count - 1))
+        } label: {
+          Image(systemName: "trash")
+        }
+        .accessibilityLabel("Spalte entfernen").disabled(!columns.indices.contains(selected))
+      }
+      if columns.indices.contains(selected) {
+        columnEditor(selected)
+      }
+      if row != nil { Button("Dashboard löschen …", role: .destructive) { deleting = true } }
+    }
+    .confirmationDialog("Dashboard löschen?", isPresented: $deleting) {
+      Button("Löschen", role: .destructive, action: remove)
+    }
+  }
+
+  @ViewBuilder private func columnEditor(_ index: Int) -> some View {
+    Stepper("Spaltengewicht: \(columns[index].weight)", value: $columns[index].weight, in: 1...1000)
+    ForEach(columns[index].widgets.indices, id: \.self) { position in
+      let widget = columns[index].widgets[position]
+      Section(widgetTitle(widget)) {
+        TextField(
+          "Beschriftung",
+          text: Binding(
+            get: { columns[index].widgets[position].label ?? "" },
+            set: { columns[index].widgets[position].label = optional($0) }))
+        if DashboardWidgetKind(rawValue: widget.type)?.needsPeriod == true {
+          let period = widget.configuration["REPORTING_PERIOD"] ?? "L1Y0"
+          Picker(
+            "Zeitraum",
+            selection: Binding(
+              get: { period },
+              set: { columns[index].widgets[position].configuration["REPORTING_PERIOD"] = $0 })
+          ) {
+            if !reportingPeriods.contains(where: { $0.0 == period }) {
+              Text("Importierter Zeitraum").tag(period)
+            }
+            ForEach(reportingPeriods, id: \.0) { Text($0.1).tag($0.0) }
+          }
+        }
+        if DashboardWidgetKind(rawValue: widget.type)?.requiresSecurity == true {
+          Picker("Wertpapier", selection: widgetSetting(index, position, "DATA_SERIES")) {
+            Text("Bitte wählen").tag("")
+            ForEach(model.document.securities) { Text($0.name).tag("Security" + $0.id) }
+          }
+        }
+        if DashboardWidgetKind(rawValue: widget.type)?.acceptsTaxonomy == true {
+          Picker("Klassifizierung", selection: widgetSetting(index, position, "TAXONOMY")) {
+            Text("Erste Klassifizierung").tag("")
+            ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
+          }
+        }
+        if DashboardWidgetKind(rawValue: widget.type) == .exchangeRate {
+          TextField(
+            "Währungspaar (EUR/USD)", text: widgetSetting(index, position, "EXCHANGE_RATE_SERIES"))
+        }
+        if DashboardWidgetKind(rawValue: widget.type) == .website {
+          TextField("Webadresse", text: widgetSetting(index, position, "URL"))
+        }
+        if DashboardWidgetKind(rawValue: widget.type) == .fire {
+          TextField(
+            "Zielvermögen", value: scaledSetting(index, position, "FIRE_NUMBER", multiplier: 100),
+            format: .number.locale(WorkbenchFormat.locale))
+          TextField(
+            "Monatliche Sparrate",
+            value: scaledSetting(index, position, "FIRE_MONTHLY_SAVINGS", multiplier: 100),
+            format: .number.locale(WorkbenchFormat.locale))
+          TextField(
+            "Angenommene Rendite in %",
+            value: scaledSetting(index, position, "FIRE_RETURNS", multiplier: 0.01),
+            format: .number.locale(WorkbenchFormat.locale))
+        }
+        Button("Element entfernen", role: .destructive) {
+          columns[index].widgets.remove(at: position)
+        }
+      }
+    }
+    Picker("Element hinzufügen", selection: $add) {
+      Text("Bitte wählen").tag("")
+      ForEach(supportedWidgets) { Text($0.label).tag($0.rawValue) }
+    }
+    .onChange(of: add) { _, value in
+      if !value.isEmpty {
+        columns[index].widgets.append(
+          DashboardWidget(
+            type: value,
+            configuration: DashboardWidgetKind(rawValue: value)?.needsPeriod == true
+              ? ["REPORTING_PERIOD": "L1Y0"] : [:]))
+        add = ""
+      }
+    }
+  }
+
+  private func scaledSetting(_ index: Int, _ position: Int, _ key: String, multiplier: Decimal)
+    -> Binding<Decimal?>
+  {
+    Binding(
+      get: {
+        WorkbenchFormat.decimal(columns[index].widgets[position].configuration[key]).map {
+          $0 / multiplier
+        }
+      },
+      set: { value in
+        columns[index].widgets[position].configuration[key] = value.map {
+          var result = $0 * multiplier
+          if multiplier == 100 {
+            var rounded = Decimal()
+            NSDecimalRound(&rounded, &result, 0, .plain)
+            result = rounded
+          }
+          return NSDecimalNumber(decimal: result).stringValue
+        }
+      })
+  }
+
+  private func widgetSetting(_ index: Int, _ position: Int, _ key: String) -> Binding<String> {
+    Binding(
+      get: { columns[index].widgets[position].configuration[key] ?? "" },
+      set: {
+        columns[index].widgets[position].configuration[key] = optional($0)
+      })
+  }
+
+  private func save() {
+    let id = row?.id ?? UUID().uuidString
+    if model.updateDocument(
+      "Dashboard gespeichert",
+      { document in
+        let name = try WorkbenchFormat.validatedName(name)
+        upsert(
+          Dashboard(
+            id: id, name: name, configuration: row?.configuration ?? [:], columns: columns,
+            sourcePath: row?.sourcePath), in: &document.dashboards)
+      })
+    {
+      onSave(id)
+      dismiss()
+    } else {
+      error = model.error
+      model.error = nil
+    }
+  }
+
+  private func remove() {
+    guard let row else { return }
+    if model.updateDocument("Dashboard gelöscht", { $0.dashboards.removeAll { $0.id == row.id } }) {
+      dismiss()
+    } else {
+      error = model.error
+      model.error = nil
+    }
+  }
+}

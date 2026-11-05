@@ -1,0 +1,2674 @@
+[
+  {
+    "id": "oracle-baseline",
+    "title": "Original-PP-Oracle und synthetische Referenz",
+    "owner": "verification",
+    "status": "done",
+    "dependsOn": [],
+    "features": [
+      "cash.native",
+      "holdings.native"
+    ],
+    "acceptance": [
+      "Original-JAR 0.90.0 ausführen und Prüfsummen aufzeichnen.",
+      "Synthetic-Referenz und Kontostand/Bestand/Kurs/Wert-Vergleich bestehen."
+    ]
+  },
+  {
+    "id": "local-baseline",
+    "title": "Lokale Arbeitsoberfläche und SQLite-Integration",
+    "owner": "root",
+    "status": "active",
+    "dependsOn": [],
+    "features": [
+      "storage.sqlite",
+      "ui.workbench",
+      "xml.import",
+      "transactions.edit",
+      "quotes.manual"
+    ],
+    "acceptance": [
+      "Importierte Daten über Neustart erhalten.",
+      "Tests, Typecheck und Produktionsbuild bestehen.",
+      "Offene Rendite-, FX- und Importfunktionen in der Oberfläche kennzeichnen."
+    ]
+  },
+  {
+    "id": "xml-roundtrip",
+    "title": "Strukturellen XML-Roundtrip absichern",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "oracle-baseline"
+    ],
+    "features": [
+      "xml.export"
+    ],
+    "acceptance": [
+      "Referenzen und unbekannte Metadaten erhalten.",
+      "Export im Original-PP-Kern laden; Buchungen und Bestände unabhängig vergleichen.",
+      "Nicht unterstützte Transformationen ausdrücklich abweisen."
+    ]
+  },
+  {
+    "id": "cash-cases",
+    "title": "Weitere Kontobuchungsarten prüfen",
+    "owner": "verification",
+    "status": "planned",
+    "dependsOn": [
+      "oracle-baseline"
+    ],
+    "features": [
+      "cash.native"
+    ],
+    "acceptance": [
+      "Alle PP-Kontobuchungsarten, Randdaten und Fremdwährungskonten in synthetischen Fixtures abdecken."
+    ]
+  },
+  {
+    "id": "fx",
+    "title": "Datierte Wechselkurse implementieren",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "oracle-baseline"
+    ],
+    "features": [
+      "valuation.fx"
+    ],
+    "acceptance": [
+      "EUR/USD/CHF und Kreuzkurse gegen PP prüfen.",
+      "Fehlende Kurse nicht durch 1 ersetzen."
+    ]
+  },
+  {
+    "id": "fifo-transfers",
+    "title": "FIFO einschließlich Depotübertrag",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "xml-roundtrip",
+      "fx"
+    ],
+    "features": [
+      "cost.fifo",
+      "trades.analysis"
+    ],
+    "acceptance": [
+      "Teilüberträge und Käufe am gleichen Tag gegen PP prüfen.",
+      "Fremdwährungs-, Steuer- und Gebührenkomponenten getrennt nachvollziehen."
+    ]
+  },
+  {
+    "id": "cashflow-transactions",
+    "title": "Neue Buchungen atomar anlegen",
+    "owner": "root",
+    "status": "planned",
+    "dependsOn": [
+      "local-baseline",
+      "xml-roundtrip"
+    ],
+    "features": [
+      "transactions.create"
+    ],
+    "acceptance": [
+      "Kauf/Verkauf erzeugt konsistente Gegenbuchung.",
+      "Überträge und Löschungen erhalten Referenzintegrität."
+    ]
+  },
+  {
+    "id": "returns",
+    "title": "IRR und TWR implementieren",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "fx",
+      "cashflow-transactions"
+    ],
+    "features": [
+      "returns.irr",
+      "returns.twr",
+      "returns.attribution",
+      "benchmark",
+      "risk"
+    ],
+    "acceptance": [
+      "Mehrjährige, negative und wechselnde Cashflows gegen PP prüfen.",
+      "Nicht berechenbare Renditen ausdrücklich ausweisen."
+    ]
+  },
+  {
+    "id": "taxonomies",
+    "title": "Klassifikationen und Watchlists bearbeiten",
+    "owner": "ui",
+    "status": "planned",
+    "dependsOn": [
+      "local-baseline",
+      "xml-roundtrip"
+    ],
+    "features": [
+      "taxonomies.read",
+      "taxonomies.edit",
+      "watchlists.read",
+      "watchlists.edit"
+    ],
+    "acceptance": [
+      "Gewichte und Referenzen prüfen.",
+      "UI-Änderungen bleiben nach SQLite-Neustart und XML-Reimport erhalten."
+    ]
+  },
+  {
+    "id": "plans",
+    "title": "Sparpläne und Ereignisse",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "cashflow-transactions"
+    ],
+    "features": [
+      "plans.execute",
+      "events"
+    ],
+    "acceptance": [
+      "Ausführung erzeugt nachvollziehbare Buchungen.",
+      "Kalenderregeln und Aktiensplits gegen PP prüfen."
+    ]
+  },
+  {
+    "id": "dashboards",
+    "title": "Konfigurierbare Berichte und Dashboards",
+    "owner": "ui",
+    "status": "planned",
+    "dependsOn": [
+      "returns"
+    ],
+    "features": [
+      "dashboards.edit"
+    ],
+    "acceptance": [
+      "Berichtsintervalle und Filter persistieren.",
+      "Widgets zeigen ausschließlich verifizierte Kennzahlen."
+    ]
+  },
+  {
+    "id": "online",
+    "title": "Online-Provider integrieren",
+    "owner": "root",
+    "status": "planned",
+    "dependsOn": [
+      "local-baseline"
+    ],
+    "features": [
+      "quotes.providers",
+      "search.providers"
+    ],
+    "acceptance": [
+      "Provider einzeln prüfen und Zugangsdaten geschützt speichern.",
+      "Quellen, Aktualisierungszeit und Fehler transparent anzeigen."
+    ]
+  },
+  {
+    "id": "csv",
+    "title": "CSV-Import und Export",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "cashflow-transactions"
+    ],
+    "features": [
+      "import.csv",
+      "export.csv"
+    ],
+    "acceptance": [
+      "Deutsche/englische Zahlformate und Dubletten testen.",
+      "Importvorschau vor persistierenden Änderungen."
+    ]
+  },
+  {
+    "id": "ibflex",
+    "title": "IB-Flex-Import",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "cashflow-transactions",
+      "fx"
+    ],
+    "features": [
+      "import.ib"
+    ],
+    "acceptance": [
+      "Synthetische Flex-Belege und PP-Fixtures unabhängig vergleichen."
+    ]
+  },
+  {
+    "id": "pdf-framework",
+    "title": "PDF-Erkennung und Importpipeline",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "cashflow-transactions"
+    ],
+    "features": [
+      "import.pdf"
+    ],
+    "acceptance": [
+      "Textgewinnung und explizite Parserzuordnung.",
+      "Dubletten und Gegenbuchungen prüfen.",
+      "Unbekannte Dokumente als nicht unterstützt zurückweisen."
+    ]
+  },
+  {
+    "id": "pdf.ABNAMROGroupPDFExtractor",
+    "title": "PDF-Adapter ABNAMROGroup",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ABNAMROGroupPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AdvanziaBankPDFExtractor",
+    "title": "PDF-Adapter AdvanziaBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AdvanziaBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AJBellSecuritiesLimitedPDFExtractor",
+    "title": "PDF-Adapter AJBellSecuritiesLimited",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AJBellSecuritiesLimitedPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AkfBankPDFExtractor",
+    "title": "PDF-Adapter AkfBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AkfBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ArkeaDirectBankPDFExtractor",
+    "title": "PDF-Adapter ArkeaDirectBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ArkeaDirectBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AudiBankPDFExtractor",
+    "title": "PDF-Adapter AudiBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AudiBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AustrianAnadiBankPDFExtractor",
+    "title": "PDF-Adapter AustrianAnadiBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AustrianAnadiBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AlpacCapitalPDFExtractor",
+    "title": "PDF-Adapter AlpacCapital",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AlpacCapitalPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AlpianPDFExtractor",
+    "title": "PDF-Adapter Alpian",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AlpianPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ApoBankPDFExtractor",
+    "title": "PDF-Adapter ApoBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ApoBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AvivaPLCPDFExtractor",
+    "title": "PDF-Adapter AvivaPLC",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AvivaPLCPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.AyvensBankPDFExtractor",
+    "title": "PDF-Adapter AyvensBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.AyvensBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BaaderBankPDFExtractor",
+    "title": "PDF-Adapter BaaderBank",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BaaderBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.Bank11PDFExtractor",
+    "title": "PDF-Adapter Bank11",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.Bank11PDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.Bank99PDFExtractor",
+    "title": "PDF-Adapter Bank99",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.Bank99PDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BancoBilbaoVizcayaArgentariaPDFExtractor",
+    "title": "PDF-Adapter BancoBilbaoVizcayaArgentaria",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BancoBilbaoVizcayaArgentariaPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BankSLMPDFExtractor",
+    "title": "PDF-Adapter BankSLM",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BankSLMPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BarclaysBankIrelandPLCPDFExtractor",
+    "title": "PDF-Adapter BarclaysBankIrelandPLC",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BarclaysBankIrelandPLCPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BasellandschaftlicheKantonalbankPDFExtractor",
+    "title": "PDF-Adapter BasellandschaftlicheKantonalbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BasellandschaftlicheKantonalbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BawagAGPDFExtractor",
+    "title": "PDF-Adapter BawagAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BawagAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BigbankPDFExtractor",
+    "title": "PDF-Adapter Bigbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BigbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BisonPDFExtractor",
+    "title": "PDF-Adapter Bison",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BisonPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BondoraCapitalPDFExtractor",
+    "title": "PDF-Adapter BondoraCapital",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BondoraCapitalPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BourseDirectPDFExtractor",
+    "title": "PDF-Adapter BourseDirect",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BourseDirectPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BoursoBankPDFExtractor",
+    "title": "PDF-Adapter BoursoBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BoursoBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BSDEXPDFExtractor",
+    "title": "PDF-Adapter BSDEX",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BSDEXPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.BundesschatzPDFExtractor",
+    "title": "PDF-Adapter Bundesschatz",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.BundesschatzPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.C24BankGmbHPDFExtractor",
+    "title": "PDF-Adapter C24BankGmbH",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.C24BankGmbHPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.CetesDirectoPDFExtractor",
+    "title": "PDF-Adapter CetesDirecto",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.CetesDirectoPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ChasePDFExtractor",
+    "title": "PDF-Adapter Chase",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ChasePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ComdirectPDFExtractor",
+    "title": "PDF-Adapter Comdirect",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ComdirectPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.CommerzbankPDFExtractor",
+    "title": "PDF-Adapter Commerzbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.CommerzbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.CommSecPDFExtractor",
+    "title": "PDF-Adapter CommSec",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.CommSecPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ComputersharePDFExtractor",
+    "title": "PDF-Adapter Computershare",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ComputersharePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ConsorsbankPDFExtractor",
+    "title": "PDF-Adapter Consorsbank",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ConsorsbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.CreditMutuelAllianceFederalePDFExtractor",
+    "title": "PDF-Adapter CreditMutuelAllianceFederale",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.CreditMutuelAllianceFederalePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.CreditSuisseAGPDFExtractor",
+    "title": "PDF-Adapter CreditSuisseAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.CreditSuisseAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.CrowdestorPDFExtractor",
+    "title": "PDF-Adapter Crowdestor",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.CrowdestorPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DABPDFExtractor",
+    "title": "PDF-Adapter DAB",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DABPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DADATBankenhausPDFExtractor",
+    "title": "PDF-Adapter DADATBankenhaus",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DADATBankenhausPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DebitumInvestmentsPDFExtractor",
+    "title": "PDF-Adapter DebitumInvestments",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DebitumInvestmentsPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DegiroPDFExtractor",
+    "title": "PDF-Adapter Degiro",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DegiroPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DekaBankPDFExtractor",
+    "title": "PDF-Adapter DekaBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DekaBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DeutscheBankPDFExtractor",
+    "title": "PDF-Adapter DeutscheBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DeutscheBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DirectaSimPDFExtractor",
+    "title": "PDF-Adapter DirectaSim",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DirectaSimPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.Direkt1822BankPDFExtractor",
+    "title": "PDF-Adapter Direkt1822Bank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.Direkt1822BankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DkbPDFExtractor",
+    "title": "PDF-Adapter Dkb",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DkbPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DreiBankenEDVPDFExtractor",
+    "title": "PDF-Adapter DreiBankenEDV",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DreiBankenEDVPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.DZBankGruppePDFExtractor",
+    "title": "PDF-Adapter DZBankGruppe",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.DZBankGruppePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.EasyBankAGPDFExtractor",
+    "title": "PDF-Adapter EasyBankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.EasyBankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.EbasePDFExtractor",
+    "title": "PDF-Adapter Ebase",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.EbasePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ErsteBankPDFExtractor",
+    "title": "PDF-Adapter ErsteBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ErsteBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.EstateGuruPDFExtractor",
+    "title": "PDF-Adapter EstateGuru",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.EstateGuruPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ETradePDFExtractor",
+    "title": "PDF-Adapter ETrade",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ETradePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FidelityInternationalPDFExtractor",
+    "title": "PDF-Adapter FidelityInternational",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FidelityInternationalPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FILFondbankPDFExtractor",
+    "title": "PDF-Adapter FILFondbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FILFondbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FindependentAGPDFExtractor",
+    "title": "PDF-Adapter FindependentAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FindependentAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FinTechGroupBankPDFExtractor",
+    "title": "PDF-Adapter FinTechGroupBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FinTechGroupBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FirstradeSecuritiesIncPDFExtractor",
+    "title": "PDF-Adapter FirstradeSecuritiesInc",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FirstradeSecuritiesIncPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FondsdepotBankPDFExtractor",
+    "title": "PDF-Adapter FondsdepotBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FondsdepotBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FordMoneyPDFExtractor",
+    "title": "PDF-Adapter FordMoney",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FordMoneyPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.FreiburgerKantonalbankPDFExtractor",
+    "title": "PDF-Adapter FreiburgerKantonalbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.FreiburgerKantonalbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.GenoBrokerPDFExtractor",
+    "title": "PDF-Adapter GenoBroker",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.GenoBrokerPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.GinmonPDFExtractor",
+    "title": "PDF-Adapter Ginmon",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.GinmonPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.GladbacherBankAGPDFExtractor",
+    "title": "PDF-Adapter GladbacherBankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.GladbacherBankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.HargreavesLansdownPlcExtractor",
+    "title": "PDF-Adapter HargreavesLansdownPlc",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.HargreavesLansdownPlcExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.HelloBankPDFExtractor",
+    "title": "PDF-Adapter HelloBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.HelloBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.HypothekarbankLenzburgAGPDFExtractor",
+    "title": "PDF-Adapter HypothekarbankLenzburgAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.HypothekarbankLenzburgAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.INGDiBaPDFExtractor",
+    "title": "PDF-Adapter INGDiBa",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.INGDiBaPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.JTDirektbankPDFExtractor",
+    "title": "PDF-Adapter JTDirektbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.JTDirektbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.KBCGroupNVPDFExtractor",
+    "title": "PDF-Adapter KBCGroupNV",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.KBCGroupNVPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.KeytradeBankPDFExtractor",
+    "title": "PDF-Adapter KeytradeBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.KeytradeBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.KFintechPDFExtractor",
+    "title": "PDF-Adapter KFintech",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.KFintechPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.MerkurPrivatBankPDFExtractor",
+    "title": "PDF-Adapter MerkurPrivatBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.MerkurPrivatBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.MeDirectBankPlcPDFExtractor",
+    "title": "PDF-Adapter MeDirectBankPlc",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.MeDirectBankPlcPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.MLPBankingAGPDFExtractor",
+    "title": "PDF-Adapter MLPBankingAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.MLPBankingAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ModenaEstoniaPDFExtractor",
+    "title": "PDF-Adapter ModenaEstonia",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ModenaEstoniaPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.MorganStanleyPDFExtractor",
+    "title": "PDF-Adapter MorganStanley",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.MorganStanleyPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.N26BankAGPDFExtractor",
+    "title": "PDF-Adapter N26BankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.N26BankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.NeonSwitzerlandAGPDFExtractor",
+    "title": "PDF-Adapter NeonSwitzerlandAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.NeonSwitzerlandAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.NIBCBankPDFExtractor",
+    "title": "PDF-Adapter NIBCBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.NIBCBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.NordaxBankABPDFExtractor",
+    "title": "PDF-Adapter NordaxBankAB",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.NordaxBankABPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.NorddeutscheLandesbankPDFExtractor",
+    "title": "PDF-Adapter NorddeutscheLandesbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.NorddeutscheLandesbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.OldenburgischeLandesbankAGPDFExtractor",
+    "title": "PDF-Adapter OldenburgischeLandesbankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.OldenburgischeLandesbankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.LGTBankPDFExtractor",
+    "title": "PDF-Adapter LGTBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.LGTBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.LibertyVorsorgeAGPDFExtractor",
+    "title": "PDF-Adapter LibertyVorsorgeAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.LibertyVorsorgeAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.LiechtensteinischeLBPDFExtractor",
+    "title": "PDF-Adapter LiechtensteinischeLB",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.LiechtensteinischeLBPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.LimeTradingCorpPDFExtractor",
+    "title": "PDF-Adapter LimeTradingCorp",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.LimeTradingCorpPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.OnvistaPDFExtractor",
+    "title": "PDF-Adapter Onvista",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.OnvistaPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.OpenBankSAPDFExtractor",
+    "title": "PDF-Adapter OpenBankSA",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.OpenBankSAPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.OrangeBankPDFExtractor",
+    "title": "PDF-Adapter OrangeBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.OrangeBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.PictetCieGruppeSAPDFExtractor",
+    "title": "PDF-Adapter PictetCieGruppeSA",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.PictetCieGruppeSAPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.PostbankPDFExtractor",
+    "title": "PDF-Adapter Postbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.PostbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.PostfinancePDFExtractor",
+    "title": "PDF-Adapter Postfinance",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.PostfinancePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.QuestradeGroupPDFExtractor",
+    "title": "PDF-Adapter QuestradeGroup",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.QuestradeGroupPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.QuirinBankAGPDFExtractor",
+    "title": "PDF-Adapter QuirinBankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.QuirinBankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.RaiffeisenBankgruppePDFExtractor",
+    "title": "PDF-Adapter RaiffeisenBankgruppe",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.RaiffeisenBankgruppePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.RaisinBankAGPDFExtractor",
+    "title": "PDF-Adapter RaisinBankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.RaisinBankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.RelaiPDFExtractor",
+    "title": "PDF-Adapter Relai",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.RelaiPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.RenaultBankDirektPDFExtractor",
+    "title": "PDF-Adapter RenaultBankDirekt",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.RenaultBankDirektPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.RevolutLtdPDFExtractor",
+    "title": "PDF-Adapter RevolutLtd",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.RevolutLtdPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.RobinhoodPDFExtractor",
+    "title": "PDF-Adapter Robinhood",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.RobinhoodPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SantanderConsumerBankPDFExtractor",
+    "title": "PDF-Adapter SantanderConsumerBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SantanderConsumerBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SaxoBankPDFExtractor",
+    "title": "PDF-Adapter SaxoBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SaxoBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SberbankEuropeAGPDFExtractor",
+    "title": "PDF-Adapter SberbankEuropeAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SberbankEuropeAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SBrokerPDFExtractor",
+    "title": "PDF-Adapter SBroker",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SBrokerPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ScalableCapitalPDFExtractor",
+    "title": "PDF-Adapter ScalableCapital",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ScalableCapitalPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SchelhammerCapitalBankAG",
+    "title": "PDF-Adapter SchelhammerCapitalBankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SchelhammerCapitalBankAG"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SchwabPDFExtractor",
+    "title": "PDF-Adapter Schwab",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SchwabPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ScorePriorityIncPDFExtractor",
+    "title": "PDF-Adapter ScorePriorityInc",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ScorePriorityIncPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SelfWealthPDFExtractor",
+    "title": "PDF-Adapter SelfWealth",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SelfWealthPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SimpelPDFExtractor",
+    "title": "PDF-Adapter Simpel",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SimpelPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SolarisbankAGPDFExtractor",
+    "title": "PDF-Adapter SolarisbankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SolarisbankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.StakeshopPtyLtdPDFExtractor",
+    "title": "PDF-Adapter StakeshopPtyLtd",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.StakeshopPtyLtdPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.StGallerKantonalbankPDFExtractor",
+    "title": "PDF-Adapter StGallerKantonalbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.StGallerKantonalbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SunrisePDFExtractor",
+    "title": "PDF-Adapter Sunrise",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SunrisePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SuresseDirektBankPDFExtractor",
+    "title": "PDF-Adapter SuresseDirektBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SuresseDirektBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SutorBankGmbHPDFExtractor",
+    "title": "PDF-Adapter SutorBankGmbH",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SutorBankGmbHPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SwisscardAECSPDFExtractor",
+    "title": "PDF-Adapter SwisscardAECS",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SwisscardAECSPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SwissquotePDFExtractor",
+    "title": "PDF-Adapter Swissquote",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SwissquotePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.SydbankASPDFExtractor",
+    "title": "PDF-Adapter SydbankAS",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SydbankASPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.TargobankPDFExtractor",
+    "title": "PDF-Adapter Targobank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.TargobankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ThurgauerKantonalbankPDFExtractor",
+    "title": "PDF-Adapter ThurgauerKantonalbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ThurgauerKantonalbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.TigerBrokersPteLtdPDFExtractor",
+    "title": "PDF-Adapter TigerBrokersPteLtd",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.TigerBrokersPteLtdPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.TradegateAGPDFExtractor",
+    "title": "PDF-Adapter TradegateAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.TradegateAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.TradeRepublicPDFExtractor",
+    "title": "PDF-Adapter TradeRepublic",
+    "owner": "domain",
+    "status": "active",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.TradeRepublicPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.Trading212PDFExtractor",
+    "title": "PDF-Adapter Trading212",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.Trading212PDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.UBSAGBankingAGPDFExtractor",
+    "title": "PDF-Adapter UBSAGBankingAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.UBSAGBankingAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.UmweltbankAGPDFExtractor",
+    "title": "PDF-Adapter UmweltbankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.UmweltbankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.UnicreditPDFExtractor",
+    "title": "PDF-Adapter Unicredit",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.UnicreditPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.UpvestPDFExtractor",
+    "title": "PDF-Adapter Upvest",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.UpvestPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.VanguardGroupEuropePDFExtractor",
+    "title": "PDF-Adapter VanguardGroupEurope",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.VanguardGroupEuropePDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.VBankAGPDFExtractor",
+    "title": "PDF-Adapter VBankAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.VBankAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.VDKBankNVPDFExtractor",
+    "title": "PDF-Adapter VDKBankNV",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.VDKBankNVPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.VolksbankWienPDFExtractor",
+    "title": "PDF-Adapter VolksbankWien",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.VolksbankWienPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.VolkswagenBankPDFExtractor",
+    "title": "PDF-Adapter VolkswagenBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.VolkswagenBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.VZVermoegenszentrumAGPDFExtractor",
+    "title": "PDF-Adapter VZVermoegenszentrumAG",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.VZVermoegenszentrumAGPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.WealthsimpleInvestmentsIncPDFExtractor",
+    "title": "PDF-Adapter WealthsimpleInvestmentsInc",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.WealthsimpleInvestmentsIncPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.WirBankPDFExtractor",
+    "title": "PDF-Adapter WirBank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.WirBankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.WitheBoxGmbHPDFExtractor",
+    "title": "PDF-Adapter WitheBoxGmbH",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.WitheBoxGmbHPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.WeberbankPDFExtractor",
+    "title": "PDF-Adapter Weberbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.WeberbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  },
+  {
+    "id": "pdf.ZuercherKantonalbankPDFExtractor",
+    "title": "PDF-Adapter ZuercherKantonalbank",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ZuercherKantonalbankPDFExtractor"
+    ],
+    "acceptance": [
+      "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
+      "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
+      "Unbekannte Belegvarianten zurückweisen statt raten."
+    ]
+  }
+]

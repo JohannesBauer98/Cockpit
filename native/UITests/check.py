@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Prüft die nativen Berichts- und CSV-Ansichtsdaten ohne App-Fenster."""
+
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = ROOT / "native" / "Sources"
+VIEWS = SOURCES / "VermoegenApp" / "Views"
+PP_SOURCE = ROOT / "work" / "pp-0.90.0"
+
+widget_factory = PP_SOURCE / "name.abuchen.portfolio.ui/src/name/abuchen/portfolio/ui/views/dashboard/WidgetFactory.java"
+if widget_factory.exists():
+    original = set(re.findall(r"^    ([A-Z][A-Z_0-9]+)\(", widget_factory.read_text(), re.MULTILINE))
+    catalog = (VIEWS / "DashboardCatalog.swift").read_text()
+    section = catalog.split("enum DashboardDataSeriesKind", 1)[0]
+    native = set(re.findall(r'^\s*case \w+ = "([A-Z][A-Z_0-9]+)"', section, re.MULTILINE))
+    if original != native:
+        raise SystemExit(f"Widget-Katalog stimmt nicht überein. Fehlend={original-native}, zusätzlich={native-original}.")
+    print(f"Widget-Katalog stimmt mit {len(original)} PP-Kennungen überein.", flush=True)
+
+sdk = Path("/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk")
+if not sdk.exists():
+    sdk = Path(subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip())
+
+architecture = platform.machine()
+if architecture not in {"arm64", "x86_64"}:
+    raise SystemExit(f"Nicht unterstützte macOS-Architektur: {architecture}")
+
+with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
+    temp = Path(temporary)
+    snapshot = temp / "Sources"
+    for folder in ("PortfolioCore", "PortfolioIO", "VermoegenApp"):
+        shutil.copytree(SOURCES / folder, snapshot / folder)
+    snapshot_views = snapshot / "VermoegenApp" / "Views"
+    main = temp / "main.swift"
+    shutil.copy2(Path(__file__).with_name("main.swift"), main)
+    environment = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(temp / "clang"))
+    base = ["swiftc", "-swift-version", "6", "-sdk", str(sdk), "-target", f"{architecture}-apple-macos14.0", "-I", str(temp), "-L", str(temp)]
+
+    def compile_swift(arguments: list[str]) -> None:
+        subprocess.run(base + arguments, check=True, env=environment, cwd=ROOT)
+
+    for module in ("PortfolioCore", "PortfolioIO"):
+        files = [str(path) for path in sorted((snapshot / module).glob("*.swift"))]
+        compile_swift([
+            "-emit-library", "-static", "-emit-module", "-module-name", module,
+            "-emit-module-path", str(temp / f"{module}.swiftmodule"),
+            "-o", str(temp / f"lib{module}.a"),
+        ] + files)
+
+    files = ("Design.swift", "DashboardCatalog.swift", "DashboardReports.swift", "DashboardCharts.swift", "PriceCSVOperations.swift")
+    executable = temp / "view-checks"
+    compile_swift([str(snapshot_views / name) for name in files] + [
+        str(main), "-lPortfolioCore", "-lPortfolioIO", "-o", str(executable),
+    ])
+    subprocess.run([str(executable)], check=True, cwd=ROOT)

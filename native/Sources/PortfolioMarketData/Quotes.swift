@@ -1,0 +1,201 @@
+import Foundation
+import PortfolioCore
+
+public struct QuoteResult: Sendable {
+  public var prices: [Price]
+  public var warnings: [String]
+  public var source: String
+  public init(prices: [Price], warnings: [String] = [], source: String) {
+    self.prices = prices
+    self.warnings = warnings
+    self.source = source
+  }
+}
+
+private func number(_ value: Any?) -> Decimal? {
+  if let string = value as? String {
+    return Decimal(string: string, locale: Locale(identifier: "en_US_POSIX"))
+  }
+  if let value = value as? NSNumber {
+    return Decimal(string: value.stringValue, locale: Locale(identifier: "en_US_POSIX"))
+  }
+  return nil
+}
+private func priceString(_ value: Decimal) -> String {
+  var input = value
+  var output = Decimal()
+  NSDecimalRound(&output, &input, 8, .plain)
+  return NSDecimalNumber(decimal: output).stringValue
+}
+private func dateString(_ seconds: Double, timezone: String = "UTC") -> String {
+  let format = DateFormatter()
+  format.locale = Locale(identifier: "en_US_POSIX")
+  format.calendar = Calendar(identifier: .gregorian)
+  format.timeZone = TimeZone(identifier: timezone) ?? TimeZone(secondsFromGMT: 0)
+  format.dateFormat = "yyyy-MM-dd"
+  return format.string(from: Date(timeIntervalSince1970: seconds))
+}
+private func normalized(_ rows: [Price]) throws -> [Price] {
+  var byDate: [String: Price] = [:]
+  for row in rows {
+    guard let value = Decimal(string: row.value), value > 0 else { continue }
+    byDate[row.date] = row
+  }
+  guard !byDate.isEmpty else {
+    throw MarketDataError.invalid("Der Kursanbieter hat keine gültigen Kurse geliefert.")
+  }
+  return byDate.values.sorted { $0.date < $1.date }
+}
+public func parseYahooQuotes(_ data: Data, currency: String, adjusted: Bool = false) throws
+  -> QuoteResult
+{
+  guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+    let chart = json["chart"] as? [String: Any],
+    let result = (chart["result"] as? [[String: Any]])?.first,
+    let meta = result["meta"] as? [String: Any], let quoteCurrency = meta["currency"] as? String,
+    let timestamps = result["timestamp"] as? [NSNumber],
+    let indicators = result["indicators"] as? [String: Any]
+  else { throw MarketDataError.invalid("Yahoo hat kein lesbares Kursergebnis geliefert.") }
+  let subunit = ["GBp", "GBX"].contains(quoteCurrency) && currency == "GBP"
+  guard subunit || quoteCurrency == currency else {
+    throw MarketDataError.invalid(
+      "Yahoo liefert \(quoteCurrency), das Wertpapier erwartet \(currency).")
+  }
+  let rows =
+    adjusted
+    ? (indicators["adjclose"] as? [[String: Any]])?.first?["adjclose"] as? [Any]
+    : (indicators["quote"] as? [[String: Any]])?.first?["close"] as? [Any]
+  guard let rows, rows.count == timestamps.count else {
+    throw MarketDataError.invalid("Yahoo-Kursreihe ist unvollständig.")
+  }
+  let timezone = meta["exchangeTimezoneName"] as? String ?? "UTC"
+  let prices = zip(timestamps, rows).compactMap { time, close -> Price? in
+    guard let value = number(close) else { return nil }
+    return Price(
+      date: dateString(time.doubleValue, timezone: timezone),
+      value: priceString(value / (subunit ? 100 : 1)))
+  }
+  return QuoteResult(
+    prices: try normalized(prices), source: adjusted ? "Yahoo Adjusted Close" : "Yahoo Finance")
+}
+public func parseKrakenQuotes(_ data: Data, pair: String) throws -> QuoteResult {
+  guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+    let errors = json["error"] as? [String], errors.isEmpty,
+    let result = json["result"] as? [String: Any]
+  else { throw MarketDataError.invalid("Kraken hat kein gültiges Kursergebnis geliefert.") }
+  let series =
+    result[pair] as? [[Any]]
+    ?? result.filter { $0.key != "last" }.values.compactMap { $0 as? [[Any]] }.first
+  guard let series else {
+    throw MarketDataError.invalid("Kraken-Währungspaar wurde nicht gefunden.")
+  }
+  let prices = series.compactMap { row -> Price? in
+    guard row.count >= 5, let time = number(row[0]), let close = number(row[4]) else { return nil }
+    return Price(
+      date: dateString(NSDecimalNumber(decimal: time).doubleValue), value: priceString(close))
+  }
+  return QuoteResult(
+    prices: try normalized(prices),
+    warnings: ["Kraken stellt über diese Schnittstelle höchstens 720 Tageskerzen bereit."],
+    source: "Kraken")
+}
+public func parseCoinGeckoQuotes(_ data: Data) throws -> QuoteResult {
+  guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+    let series = json["prices"] as? [[Any]]
+  else { throw MarketDataError.invalid("CoinGecko hat kein gültiges Kursergebnis geliefert.") }
+  let prices = series.compactMap { row -> Price? in
+    guard row.count == 2, let time = number(row[0]), let close = number(row[1]) else { return nil }
+    return Price(
+      date: dateString(NSDecimalNumber(decimal: time).doubleValue / 1000), value: priceString(close)
+    )
+  }
+  return QuoteResult(
+    prices: try normalized(prices),
+    warnings: ["Der freie CoinGecko-Zugang begrenzt die Historie auf 365 Tage."],
+    source: "CoinGecko")
+}
+
+public func downloadQuotes(
+  for security: Security, from: String = "2000-01-01", coinGeckoKey: String? = nil,
+  ppAccessToken: String? = nil
+) async throws -> QuoteResult {
+  let feed = security.feed ?? "MANUAL"
+  if feed == "GENERIC_HTML_TABLE" { return try await downloadHTMLQuotes(for: security) }
+  if feed == "PP" {
+    return try await downloadPPQuotes(for: security, from: from, accessToken: ppAccessToken)
+  }
+  guard let ticker = security.ticker, !ticker.isEmpty else {
+    throw MarketDataError.invalid("Für den Kursabruf fehlt das Tickersymbol.")
+  }
+  let formatter = DateFormatter()
+  formatter.locale = Locale(identifier: "en_US_POSIX")
+  formatter.timeZone = TimeZone(secondsFromGMT: 0)
+  formatter.dateFormat = "yyyy-MM-dd"
+  guard let start = formatter.date(from: from) else {
+    throw MarketDataError.invalid("Ungültiger Beginn der Kurshistorie.")
+  }
+  var components: URLComponents
+  var headers: [String: String] = [:]
+  switch feed {
+  case "YAHOO", "YAHOO-ADJUSTEDCLOSE":
+    components = URLComponents(string: "https://query1.finance.yahoo.com")!
+    components.path = "/v8/finance/chart/\(ticker)"
+    components.queryItems = [
+      URLQueryItem(name: "period1", value: String(Int(start.timeIntervalSince1970))),
+      URLQueryItem(name: "period2", value: String(Int(Date().timeIntervalSince1970))),
+      URLQueryItem(name: "interval", value: "1d"),
+    ]
+    headers["User-Agent"] = "Mozilla/5.0 Vermoegen/0.1"
+  case "KRAKEN":
+    components = URLComponents(string: "https://api.kraken.com/0/public/OHLC")!
+    components.queryItems = [
+      URLQueryItem(name: "pair", value: ticker),
+      URLQueryItem(name: "since", value: String(Int(start.timeIntervalSince1970))),
+      URLQueryItem(name: "interval", value: "1440"),
+    ]
+  case "COINGECKO":
+    let coinId =
+      security.feedProperties?["COINGECKOCOINID"]
+      ?? [
+        "btc": "bitcoin", "eth": "ethereum", "dot": "polkadot", "sol": "solana", "dfi": "defichain",
+      ][ticker.lowercased()]
+    guard let coinId else {
+      throw MarketDataError.invalid("Bitte die eindeutige CoinGecko-Coin-ID hinterlegen.")
+    }
+    components = URLComponents(string: "https://api.coingecko.com")!
+    components.path = "/api/v3/coins/\(coinId)/market_chart"
+    let days = min(365, max(1, Int(Date().timeIntervalSince(start) / 86400) + 1))
+    components.queryItems = [
+      URLQueryItem(name: "vs_currency", value: security.currency.lowercased()),
+      URLQueryItem(name: "days", value: String(days)),
+      URLQueryItem(name: "interval", value: "daily"),
+    ]
+    if let coinGeckoKey { headers["x-cg-demo-api-key"] = coinGeckoKey }
+  case "MANUAL":
+    throw MarketDataError.invalid("Für dieses Wertpapier werden Kurse manuell gepflegt.")
+  default:
+    throw MarketDataError.invalid(
+      "Der Kursanbieter \(feed) ist noch nicht für den nativen Abruf implementiert.")
+  }
+  guard let url = components.url else {
+    throw MarketDataError.invalid("Kursadresse konnte nicht erzeugt werden.")
+  }
+  var request = URLRequest(url: url)
+  request.timeoutInterval = 35
+  headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+  let (data, response) = try await URLSession.shared.data(for: request)
+  guard let response = response as? HTTPURLResponse, response.statusCode == 200 else {
+    throw MarketDataError.invalid(
+      "Der Kursanbieter ist momentan nicht erreichbar oder begrenzt Anfragen.")
+  }
+  guard data.count < 20 * 1024 * 1024 else {
+    throw MarketDataError.invalid("Die Kursantwort ist zu groß.")
+  }
+  switch feed {
+  case "KRAKEN": return try parseKrakenQuotes(data, pair: ticker)
+  case "COINGECKO": return try parseCoinGeckoQuotes(data)
+  default:
+    return try parseYahooQuotes(
+      data, currency: security.currency, adjusted: feed == "YAHOO-ADJUSTEDCLOSE")
+  }
+}

@@ -1,0 +1,49 @@
+# Vermögen für macOS
+
+Eine native Portfolio-Anwendung in **Swift und SwiftUI**. Die Daten liegen in einer lokalen SQLite-Datenbank. Portfolio-Performance-XML dient als Import- und Exportformat. Die App benötigt keinen Webserver, Browser oder Node-Laufzeitprozess.
+
+Das Ziel bleibt die nachgewiesene Funktionsgleichheit mit Portfolio Performance 0.90.0. Der aktuelle Stand und noch offene Varianten stehen in `factory/features.json`. Erfolgreiche Einzelvergleiche bedeuten keine vollständige Produktparität.
+
+## Bauen und starten
+
+```sh
+python3 tools/build-native.py
+open dist/Vermoegen.app
+```
+
+Benötigt werden die Apple-Entwicklungswerkzeuge mit Swift. Das Buildskript verwendet auf diesem Mac das vorhandene macOS-26.5-SDK. Der neuere SDK enthält SwiftUI-Makros, deren Compiler-Plugin in der installierten Command-Line-Tools-Version fehlt. Eine vollständige Xcode-Installation ist für den hier verwendeten Build nicht erforderlich.
+
+Die lokale Anwendung speichert standardmäßig unter `~/Library/Application Support/Vermoegen/portfolio.sqlite`. Für isolierte Entwicklung lässt sich ein anderer Ordner über `VERMOEGEN_DATA_DIR` oder `python3 tools/build-native.py --debug --data-directory .local/native-test` festlegen.
+
+Über **Ablage → PP-XML importieren** wird eine unverschlüsselte Portfolio-Performance-Datei übernommen. Die Quelldatei wird dabei nicht verändert. Export und Datenbanksicherung verwenden native Mac-Dateidialoge. Änderungen und Importe lassen sich über den Änderungsverlauf zurücknehmen.
+
+## Prüfen und weiterentwickeln
+
+```sh
+python3 tools/check-native.py
+python3 native/UITests/check.py
+python3 tools/factory.py check
+python3 tools/factory.py status
+python3 tools/factory.py next
+```
+
+Die ausführbare Swift-Prüfsuite funktioniert auch ohne XCTest. Sie prüft Geschäftsregeln, Datenbanktransaktionen, XML-Referenzen und unabhängige Vergleichswerte des Originalprogramms. Private Referenzdateien werden ausschließlich über ausdrücklich gesetzte Umgebungsvariablen eingebunden und nicht eingecheckt.
+
+Der Workflow `.github/workflows/native.yml` führt bei einem späteren GitHub-Push die Factory-Prüfungen, öffentlichen Swift-Referenzfälle, nativen Berichtsprüfungen und den App-Build automatisch aus. Er veröffentlicht nichts. Der lokale Release-Prüfstand steht in `reference/native-checkpoint.json`; eine Bildschirmprüfung und die echte PP-ID-Anmeldung sind darin ausdrücklich als noch offen vermerkt.
+
+Für lokale Entwicklerwerkzeuge gibt es `python3 tools/run-native.py PortfolioCLI`. Beispielsweise prüft `python3 tools/run-native.py PortfolioCLI quotes PP NVD.F EUR 2026-10-01` den öffentlichen PP-Beispielkursabruf, ohne Portfolio oder Anmeldung zu benötigen.
+
+| Verzeichnis | Aufgabe |
+|---|---|
+| `native/Sources/PortfolioCore` | Dezimalwerte, Bewertung, Renditen, Risiken, Sparpläne und weitere Fachlogik |
+| `native/Sources/PortfolioIO` | PP-XML, CSV und Belegparser |
+| `native/Sources/PortfolioPersistence` | SQLite, atomare Speicherung, Rückgängig und Buchungskonsistenz |
+| `native/Sources/PortfolioMarketData` | Wechselkurse und Kursanbieter |
+| `native/Sources/VermoegenApp` | Native Oberfläche, Dateidialoge und Anwendungszustand |
+| `native/Checks` | Ohne Xcode IDE ausführbare Swift-Prüfungen |
+| `factory`, `docs`, `reference` | Spezifikationen, Agentenaufträge und nachprüfbare Referenzen |
+| `tools/oracle` | Unabhängiger Vergleich mit dem tatsächlichen PP-0.90.0-Programm |
+
+Die frühere Web-Entwicklung wurde auf ausdrücklichen Wunsch beendet. Ihr Prototyp liegt ausschließlich im ignorierten Arbeitsarchiv `work/web-prototype`; er ist kein Bestandteil der Mac-Anwendung.
+
+Lizenz und Herkunft: `LICENSE` und `NOTICE`.

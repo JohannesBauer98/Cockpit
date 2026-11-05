@@ -1,0 +1,2 @@
+# Original PP PDF text fixtures are byte-for-byte reference inputs.
+reference/importers/*.txt -text -whitespace

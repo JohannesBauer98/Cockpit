@@ -1,0 +1,408 @@
+import AppKit
+import Foundation
+import PDFKit
+import PortfolioCore
+import PortfolioIO
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct TransferPage: View {
+  @ObservedObject var model: AppModel
+  @State private var confirm = false
+  @State private var restore = false
+
+  var body: some View {
+    PageTitle("Import & Export", "Portfoliodaten übernehmen, exportieren und sichern.")
+    Panel {
+      VStack(alignment: .leading, spacing: 12) {
+        PanelTitle("Portfolio importieren", "Aus einer XML-Datei von Portfolio Performance")
+        ActionLine(
+          symbol: "doc.badge.plus", title: "Portfolio-Performance-XML",
+          detail: "Übernimmt Wertpapiere, Konten, Depots, Buchungen und gespeicherte Konfiguration."
+        ) {
+          Button("XML-Datei auswählen …") {
+            let document = model.document
+            if document.rawXml != nil || !document.transactions.isEmpty
+              || !document.accounts.isEmpty || !document.securities.isEmpty
+              || !document.portfolios.isEmpty
+            {
+              confirm = true
+            } else {
+              model.chooseImport()
+            }
+          }.buttonStyle(.borderedProminent)
+        }
+        DataWarnings(title: "Importhinweise", messages: model.document.warnings)
+      }.padding(14)
+    }
+    BookingImportPanel(model: model)
+    Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle(
+          "Daten exportieren", "Für Portfolio Performance, Tabellen oder eine lokale Sicherung")
+        ActionLine(
+          symbol: "doc.text", title: "Portfolio-Performance-XML",
+          detail: "Portfolio im Austauschformat speichern."
+        ) {
+          Button("XML exportieren …", action: model.chooseExport)
+        }
+        Divider()
+        ActionLine(
+          symbol: "tablecells", title: "Buchungsjournal als CSV",
+          detail: "Buchungen zur Auswertung in Tabellenprogrammen speichern."
+        ) {
+          Button("CSV exportieren …", action: exportBookings)
+        }
+        Divider()
+        ActionLine(
+          symbol: "externaldrive", title: "Datenbanksicherung",
+          detail: "SQLite-Sicherung des lokalen Portfolios erstellen."
+        ) {
+          Button("Sicherung speichern …", action: model.chooseBackup)
+          Button("Wiederherstellen …") { restore = true }
+        }
+      }.padding(14)
+    }
+    Color.clear.frame(height: 0).confirmationDialog(
+      "Aktuelles Portfolio ersetzen?", isPresented: $confirm, titleVisibility: .visible
+    ) {
+      Button("Datei auswählen und ersetzen", role: .destructive, action: model.chooseImport)
+      Button("Abbrechen", role: .cancel) {}
+    } message: {
+      Text("Der XML-Import ersetzt die derzeit geöffneten Portfoliodaten.")
+    }
+    Color.clear.frame(height: 0).confirmationDialog(
+      "Datenbanksicherung wiederherstellen?", isPresented: $restore, titleVisibility: .visible
+    ) {
+      Button("Sicherung auswählen", role: .destructive, action: model.chooseRestore)
+      Button("Abbrechen", role: .cancel) {}
+    } message: {
+      Text(
+        "Die Sicherung ersetzt die geöffneten Portfoliodaten. Der bisherige Stand ist über den Änderungsverlauf erreichbar."
+      )
+    }
+  }
+
+  private func exportBookings() {
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [.commaSeparatedText]
+    panel.nameFieldStringValue = "Buchungen.csv"
+    if panel.runModal() == .OK, let url = panel.url {
+      do {
+        try exportCSV(model.document).write(to: url, atomically: true, encoding: .utf8)
+        model.status = "Buchungsjournal exportiert"
+      } catch { model.error = error.localizedDescription }
+    }
+  }
+}
+
+struct ActionLine<Action: View>: View {
+  let symbol: String
+  let title: String
+  let detail: String
+  @ViewBuilder var action: () -> Action
+
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(systemName: symbol)
+        .font(.system(size: 15, weight: .semibold))
+        .foregroundStyle(WorkbenchStyle.teal)
+        .frame(width: 33, height: 33)
+        .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 3) {
+        Text(title).font(.subheadline.weight(.semibold))
+        Text(detail).font(.caption).foregroundStyle(.secondary)
+      }
+      Spacer(minLength: 9)
+      action()
+    }
+  }
+}
+
+private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
+  case csv = "CSV-Buchungen"
+  case pdf = "Wertpapierabrechnung (PDF)"
+  case flex = "Interactive Brokers Flex XML"
+  var id: Self { self }
+  var formats: [UTType] {
+    switch self {
+    case .csv: [.commaSeparatedText, .tabSeparatedText]
+    case .pdf: [.pdf]
+    case .flex: [.xml]
+    }
+  }
+  var detail: String {
+    switch self {
+    case .csv:
+      "CSV mit Spaltenüberschriften für Datum, Typ und Betrag. Abweichende Spalten lassen sich zuordnen."
+    case .flex: "Export aus einer Flex Query mit Trades und Cash Transactions."
+    case .pdf:
+      "Textbasierte Kauf- und Verkaufsabrechnungen ausgewählter Formate von Baader Bank, Scalable Capital und Trade Republic."
+    }
+  }
+}
+
+private let csvColumns: [(String, String)] = [
+  ("date", "Datum"), ("type", "Typ"), ("amount", "Betrag"), ("currency", "Währung"),
+  ("security", "Wertpapier"), ("isin", "ISIN"), ("ticker", "Ticker"), ("shares", "Stück"),
+  ("fee", "Gebühren"), ("tax", "Steuern"), ("owner", "Konto/Depot"), ("note", "Notiz"),
+]
+
+private struct BookingPreview: Identifiable {
+  let id = UUID()
+  let source: ImportPreview
+  let revision: Int64
+  let duplicates: Set<String>
+}
+
+private struct BookingImportPanel: View {
+  @ObservedObject var model: AppModel
+  @State private var kind: ImportKind = .csv
+  @State private var account = ""
+  @State private var portfolio = ""
+  @State private var columns: [String: String] = [:]
+  @State private var delimiter = ""
+  @State private var decimal = ""
+  @State private var url: URL?
+  @State private var loading = false
+  @State private var error: String?
+  @State private var preview: BookingPreview?
+
+  var body: some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle(
+          "Buchungen importieren",
+          "Datei prüfen, Buchungen kontrollieren und anschließend übernehmen")
+        if model.document.accounts.isEmpty {
+          ActionLine(
+            symbol: "building.columns", title: "Zielkonto anlegen",
+            detail: "Für den Import ist ein Konto in der Buchungswährung erforderlich."
+          ) {
+            Button("Zu Konten & Depots") { model.selection = .accounts }
+          }
+        } else {
+          importForm
+        }
+      }.padding(14)
+    }.sheet(item: $preview) { item in BookingPreviewSheet(preview: item, model: model) }
+  }
+
+  private var importForm: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      HStack {
+        Picker("Dateiformat", selection: $kind) {
+          ForEach(ImportKind.allCases) { Text($0.rawValue).tag($0) }
+        }.frame(maxWidth: 285)
+        Button(action: pickFile) { Label("Datei wählen …", systemImage: "folder") }
+        if let url {
+          Text(url.lastPathComponent).font(.caption).lineLimit(1).help(url.lastPathComponent)
+        }
+      }
+      Text(kind.detail).font(.caption).foregroundStyle(.secondary)
+      HStack(spacing: 13) {
+        Picker("Zielkonto", selection: $account) {
+          Text("Bitte wählen").tag("")
+          ForEach(model.document.accounts) { Text("\($0.name) · \($0.currency)").tag($0.id) }
+        }
+        Picker("Zieldepot", selection: $portfolio) {
+          Text("Kein Depot ausgewählt").tag("")
+          ForEach(model.document.portfolios) { Text($0.name).tag($0.id) }
+        }
+      }
+      if kind == .csv {
+        DisclosureGroup("CSV-Spalten und Trennzeichen") {
+          Text("Leere Felder verwenden die angezeigten Standardüberschriften.").font(.caption)
+            .foregroundStyle(.secondary)
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: 138), spacing: 7)], spacing: 6) {
+            ForEach(csvColumns, id: \.0) { key, title in
+              TextField(
+                title, text: Binding(get: { columns[key] ?? "" }, set: { columns[key] = $0 }))
+            }
+          }.padding(.vertical, 5)
+          HStack {
+            Picker("Spaltentrenner", selection: $delimiter) {
+              Text("Automatisch").tag("")
+              Text("Semikolon").tag(";")
+              Text("Komma").tag(",")
+              Text("Tabulator").tag("\t")
+            }
+            Picker("Dezimaltrennzeichen", selection: $decimal) {
+              Text("Automatisch").tag("")
+              Text("Komma").tag(",")
+              Text("Punkt").tag(".")
+            }
+          }
+        }
+      }
+      HStack {
+        if loading { ProgressView().controlSize(.small) }
+        if let error { Text(error).foregroundStyle(.red).font(.caption) }
+        Spacer()
+        Button(action: analyze) {
+          Label("Importvorschau erstellen", systemImage: "doc.text.magnifyingglass")
+        }
+        .buttonStyle(.borderedProminent).disabled(url == nil || account.isEmpty || loading)
+      }
+    }
+    .disabled(loading)
+    .onChange(of: kind) { _, _ in
+      url = nil
+      error = nil
+    }
+  }
+
+  private func pickFile() {
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = kind.formats
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    if panel.runModal() == .OK {
+      url = panel.url
+      error = nil
+    }
+  }
+
+  private func analyze() {
+    let document = model.document
+    guard let url, let target = document.accounts.first(where: { $0.id == account }) else { return }
+    let context = ImportContext(
+      accountId: target.id, portfolioId: optional(portfolio), baseCurrency: document.baseCurrency,
+      existingSecurities: document.securities, accountCurrency: target.currency)
+    let mapping = CSVMapping(
+      columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
+      delimiter: delimiter.first, decimalSeparator: decimal.first)
+    let kind = kind
+    let revision = model.documentRevision
+    loading = true
+    error = nil
+    Task {
+      do {
+        let source = try await Task.detached {
+          try loadBookingImport(url: url, kind: kind, context: context, mapping: mapping)
+        }.value
+        guard model.documentRevision == revision else {
+          throw ViewInputError(
+            "Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau.")
+        }
+        preview = BookingPreview(
+          source: source, revision: revision, duplicates: model.duplicateImportIds(source))
+      } catch let failure { error = failure.localizedDescription }
+      loading = false
+    }
+  }
+}
+
+private func loadBookingImport(
+  url: URL, kind: ImportKind, context: ImportContext, mapping: CSVMapping
+) throws -> ImportPreview {
+  let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+  guard size <= 64 * 1024 * 1024 else { throw ViewInputError("Die Datei ist zu groß.") }
+  switch kind {
+  case .flex: return parseIBFlexXML(try String(contentsOf: url, encoding: .utf8), context: context)
+  case .csv:
+    return parseCSV(
+      try String(contentsOf: url, encoding: .utf8), context: context, mapping: mapping)
+  case .pdf:
+    guard let pdf = PDFDocument(url: url), pdf.pageCount <= 1_000, let text = pdf.string,
+      !text.isEmpty
+    else {
+      throw ViewInputError("Die PDF-Datei enthält keinen lesbaren Text oder zu viele Seiten.")
+    }
+    return parsePDFText(text, context: context)
+  }
+}
+
+private struct BookingPreviewSheet: View {
+  let preview: BookingPreview
+  @ObservedObject var model: AppModel
+  @Environment(\.dismiss) private var dismiss
+  @State private var include: Set<String> = []
+  @State private var error: String?
+
+  private var count: Int {
+    preview.source.transactions.count - preview.duplicates.count + include.count
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      Text("Importvorschau").font(.title2.weight(.semibold))
+      Text(
+        "\(preview.source.source) · \(preview.source.transactions.count) Buchungen · \(preview.source.securities.count) neue Wertpapiere"
+      ).font(.subheadline).foregroundStyle(.secondary)
+      if !preview.duplicates.isEmpty {
+        Text(
+          "\(preview.duplicates.count) mögliche Dubletten sind abgewählt. Verknüpfte Buchungen werden gemeinsam ausgewählt."
+        ).font(.caption).foregroundStyle(.secondary)
+      }
+      DataWarnings(title: "Importfehler", messages: preview.source.errors)
+      DataWarnings(title: "Importhinweise", messages: preview.source.warnings)
+      if let error { Text(error).foregroundStyle(.red).font(.caption) }
+      if !preview.source.transactions.isEmpty { table }
+      HStack {
+        Text("\(count) zur Übernahme").font(.caption).foregroundStyle(.secondary)
+        Spacer()
+        Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+        Button("Buchungen übernehmen", action: save).keyboardShortcut(.defaultAction).buttonStyle(
+          .borderedProminent
+        )
+        .disabled(count == 0 || !preview.source.errors.isEmpty)
+      }
+    }.padding(16).frame(width: 760)
+  }
+
+  private var table: some View {
+    let names = ledgerNames(model.document).merging(
+      Dictionary(
+        preview.source.securities.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    ) { first, _ in first }
+    return Table(preview.source.transactions) {
+      TableColumn("Datum") { row in Text(WorkbenchFormat.dayLabel(row.date)) }.width(min: 75)
+      TableColumn("Art") { row in Text(bookingLabel(row.type)) }.width(min: 77)
+      TableColumn("Konto / Depot") { row in Text(names[row.ownerId] ?? "—").lineLimit(1) }.width(
+        min: 85)
+      TableColumn("Wertpapier") { row in
+        Text(row.securityId.flatMap { names[$0] } ?? "—").lineLimit(1)
+      }.width(min: 100)
+      TableColumn("Betrag") { row in
+        Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()
+      }.width(min: 78)
+      TableColumn("Übernahme") { row in
+        if preview.duplicates.contains(row.id) {
+          Toggle(
+            "Dublette",
+            isOn: Binding(
+              get: { include.contains(row.id) },
+              set: { selected in
+                let group = Set(
+                  preview.source.transactions.filter {
+                    $0.id == row.id
+                      || (row.crossEntryId != nil && row.crossEntryId == $0.crossEntryId)
+                  }.map(\.id))
+                if selected {
+                  include.formUnion(group.intersection(preview.duplicates))
+                } else {
+                  include.subtract(group)
+                }
+              })
+          ).toggleStyle(.checkbox)
+        } else {
+          Text("Neu").foregroundStyle(WorkbenchStyle.teal)
+        }
+      }.width(min: 82, ideal: 100)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
+      height: tableHeight(preview.source.transactions.count, maxHeight: 290))
+  }
+
+  private func save() {
+    if model.commitImport(
+      preview.source, includingDuplicates: include, expectedRevision: preview.revision)
+    {
+      dismiss()
+    } else {
+      error = model.error
+      model.error = nil
+    }
+  }
+}

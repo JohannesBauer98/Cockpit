@@ -1,0 +1,343 @@
+import Charts
+import Foundation
+import PortfolioCore
+import SwiftUI
+
+#if canImport(FoundationXML)
+  import FoundationXML
+#endif
+
+struct DashboardChartRequest: Hashable, Sendable {
+  let isReturn: Bool
+  let configurationId: String?
+  let from: String
+
+  init(widget: DashboardWidget, from: String) {
+    isReturn = widget.type == "CHART"
+    configurationId = widget.configuration["CONFIG_UUID"]
+    self.from = from
+  }
+}
+
+struct DashboardChartOutput: Sendable {
+  struct Series: Identifiable, Sendable {
+    let id: String
+    let label: String
+    let points: [Point]
+    let color: UInt32?
+    let width: Double
+    let dashed: Bool
+    let bar: Bool
+  }
+  struct Point: Identifiable, Sendable {
+    let id: String
+    let date: Date
+    let value: Double
+  }
+
+  let series: [Series]
+  let warnings: [String]
+}
+
+struct DashboardScopedLine {
+  let label: String
+  let points: [(String, Double)]
+  let warnings: [String]
+}
+
+struct DashboardChartCatalog {
+  private struct Configuration {
+    let id: String
+    let data: String
+  }
+  private var sets: [String: [Configuration]] = [:]
+
+  init(rawXML: String?) {
+    guard let rawXML, let start = rawXML.range(of: "<configurationSets>"),
+      let end = rawXML.range(of: "</configurationSets>", range: start.upperBound..<rawXML.endIndex),
+      let document = try? XMLDocument(
+        xmlString: String(rawXML[start.lowerBound..<end.upperBound]),
+        options: [.nodeLoadExternalEntitiesNever]),
+      let entries = document.rootElement()?.elements(forName: "entry")
+    else { return }
+    for entry in entries {
+      guard let key = entry.elements(forName: "string").first?.stringValue,
+        ["PerformanceChartView-PICKER", "StatementOfAssetsHistoryView-PICKER"].contains(key),
+        let configurations = entry.elements(forName: "config-set").first?.elements(
+          forName: "configurations"
+        ).first
+      else { continue }
+      sets[key] = configurations.elements(forName: "config").compactMap { config in
+        guard let id = config.elements(forName: "uuid").first?.stringValue,
+          let data = config.elements(forName: "data").first?.stringValue
+        else { return nil }
+        return Configuration(id: id, data: data)
+      }
+    }
+  }
+
+  func render(
+    _ request: DashboardChartRequest, document: PortfolioDocument, overview: Overview,
+    scopedLine: (String) throws -> DashboardScopedLine? = { _ in nil }
+  ) -> DashboardChartOutput {
+    let key =
+      request.isReturn ? "PerformanceChartView-PICKER" : "StatementOfAssetsHistoryView-PICKER"
+    let available = sets[key] ?? []
+    let configuration = available.first { $0.id == request.configurationId } ?? available.first
+    let setting = configuration?.data ?? ""
+    let specs =
+      setting.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      ? (request.isReturn ? ["Client-totals"] : ["Client-totals", "Client-transferals"])
+      : setting.split(separator: ",").map(String.init)
+    var warnings: [String] = []
+    var series: [DashboardChartOutput.Series] = []
+    if let id = request.configurationId, configuration?.id != id {
+      warnings.append(
+        "Die referenzierte Diagrammkonfiguration wurde nicht gefunden. Es wird die verfügbare Standardansicht angezeigt."
+      )
+    }
+    var unsupported = 0
+    for spec in specs {
+      let fields = spec.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+      guard let id = fields.first, !id.isEmpty, !series.contains(where: { $0.id == id }) else {
+        continue
+      }
+      if fields.indices.contains(5), fields[5].lowercased() == "false" { continue }
+      let color = fields.indices.contains(1) ? parseColor(fields[1]) : nil
+      let width = fields.indices.contains(4) ? min(4, max(0.5, Double(fields[4]) ?? 1.5)) : 1.8
+      let dashed = fields.indices.contains(2) && fields[2].contains("DASH")
+      let points: [(String, Double)]
+      let label: String
+      var bar = false
+      if let identifier = DashboardDataSeriesKind.parse(id), identifier.kind == .client,
+        let aspect = DashboardClientSeries(rawValue: identifier.value),
+        let client = clientChartPoints(
+          aspect, timeline: overview.timeline, isReturn: request.isReturn)
+      {
+        label = client.label
+        points = client.points
+        bar = client.bar
+      } else if let identifier = DashboardDataSeriesKind.parse(id),
+        identifier.kind == .securityBenchmark, request.isReturn,
+        let security = document.securities.first(where: { $0.id == identifier.value })
+      {
+        label = security.name
+        do {
+          let benchmark = try calculateBenchmark(
+            document, securityId: security.id, from: request.from, date: overview.date,
+            currency: overview.baseCurrency)
+          warnings.append(contentsOf: benchmark.warnings.map { "\(label): \($0)" })
+          points = benchmark.timeline.map { ($0.date, $0.returnPercent) }
+        } catch {
+          warnings.append("\(label): \(error.localizedDescription)")
+          continue
+        }
+      } else {
+        do {
+          guard let scoped = try scopedLine(id) else {
+            unsupported += 1
+            continue
+          }
+          label = scoped.label
+          points = scoped.points
+          warnings.append(contentsOf: scoped.warnings.map { "\(label): \($0)" })
+        } catch {
+          warnings.append("\(id): \(error.localizedDescription)")
+          continue
+        }
+      }
+      let values = points.compactMap { day, value in
+        chartDate(day).map { DashboardChartOutput.Point(id: day, date: $0, value: value) }
+      }
+      series.append(
+        DashboardChartOutput.Series(
+          id: id, label: label, points: values, color: color, width: width, dashed: dashed, bar: bar
+        ))
+    }
+    if unsupported > 0 {
+      warnings.append(
+        "\(unsupported) importierte Datenreihen werden in dieser Ansicht noch nicht berechnet.")
+    }
+    return DashboardChartOutput(series: series, warnings: warnings)
+  }
+
+  private func parseColor(_ value: String) -> UInt32? {
+    let hex = value.hasPrefix("#") ? String(value.dropFirst()) : value
+    guard hex.count == 6 else { return nil }
+    return UInt32(hex, radix: 16)
+  }
+}
+
+private func chartDate(_ value: String) -> Date? {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = .current
+  let parts = value.prefix(10).split(separator: "-").compactMap { Int($0) }
+  guard parts.count == 3 else { return nil }
+  return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+}
+
+struct DashboardSeriesChart: View {
+  let output: DashboardChartOutput
+  let isReturn: Bool
+
+  var body: some View {
+    if output.series.allSatisfy({ $0.points.isEmpty }) {
+      EmptyPanel(
+        "Keine bewertbare Zeitreihe",
+        "Für dieses Diagramm sind keine vollständigen Bewertungsdaten vorhanden.",
+        symbol: "chart.xyaxis.line")
+    } else {
+      Chart {
+        ForEach(Array(output.series.enumerated()), id: \.element.id) { index, series in
+          ForEach(series.points) { point in
+            if series.bar {
+              BarMark(x: .value("Datum", point.date), y: .value("Wert", point.value))
+                .foregroundStyle(color(series, index: index).opacity(0.75))
+            } else {
+              LineMark(
+                x: .value("Datum", point.date), y: .value("Wert", point.value),
+                series: .value("Datenreihe", series.id)
+              )
+              .foregroundStyle(color(series, index: index))
+              .lineStyle(StrokeStyle(lineWidth: series.width, dash: series.dashed ? [4, 3] : []))
+            }
+          }
+        }
+      }.chartYAxis {
+        AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { value in
+          AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
+          AxisValueLabel {
+            if let number = value.as(Double.self) {
+              Text(
+                isReturn
+                  ? WorkbenchFormat.percent(number)
+                  : number.formatted(.number.notation(.compactName).locale(WorkbenchFormat.locale)))
+            }
+          }
+        }
+      }.frame(height: 190).accessibilityLabel(
+        isReturn ? "Renditeentwicklung" : "Vermögensentwicklung")
+      LazyVGrid(
+        columns: [GridItem(.adaptive(minimum: 112), spacing: 6)], alignment: .leading, spacing: 3
+      ) {
+        ForEach(Array(output.series.enumerated()), id: \.element.id) { index, series in
+          Label(series.label, systemImage: series.bar ? "chart.bar" : "minus")
+            .foregroundStyle(color(series, index: index)).lineLimit(1).help(series.label)
+        }
+      }.font(.caption2)
+    }
+    DataWarnings(title: "Diagrammhinweise", messages: output.warnings)
+  }
+
+  private func color(_ series: DashboardChartOutput.Series, index: Int) -> Color {
+    if let code = series.color {
+      return Color(
+        red: Double(code >> 16 & 0xff) / 255, green: Double(code >> 8 & 0xff) / 255,
+        blue: Double(code & 0xff) / 255)
+    }
+    return WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
+  }
+}
+
+private struct ClientChartPoints {
+  let label: String
+  let points: [(String, Double)]
+  var bar = false
+}
+
+private func clientChartPoints(
+  _ aspect: DashboardClientSeries, timeline: [TimelinePoint], isReturn: Bool
+) -> ClientChartPoints? {
+  if isReturn {
+    switch aspect {
+    case .totals:
+      return ClientChartPoints(
+        label: "Portfolio",
+        points: timeline.compactMap { point in point.returnPercent.map { (point.date, $0) } })
+    case .dailyReturn:
+      var previous: Double?
+      let points = timeline.compactMap { point -> (String, Double)? in
+        defer { previous = point.returnPercent }
+        guard let previous, let value = point.returnPercent, previous > -100 else { return nil }
+        return (point.date, ((100 + value) / (100 + previous) - 1) * 100)
+      }
+      return ClientChartPoints(label: "Tagesrendite", points: points, bar: true)
+    default: return nil
+    }
+  }
+
+  func map(_ label: String, _ value: (TimelinePoint) -> Double?) -> ClientChartPoints {
+    ClientChartPoints(
+      label: label, points: timeline.compactMap { point in value(point).map { (point.date, $0) } })
+  }
+  func payments(_ label: String, accumulated: Bool, _ value: (TimelinePoint) -> Double?)
+    -> ClientChartPoints
+  {
+    var running = 0.0
+    let points = timeline.compactMap { point -> (String, Double)? in
+      guard let amount = value(point) else { return nil }
+      running += amount
+      return (point.date, accumulated ? running : amount)
+    }
+    return ClientChartPoints(label: label, points: points, bar: !accumulated)
+  }
+  let opening = timeline.first?.invested ?? 0
+  switch aspect {
+  case .totals: return map("Depot und Konten", { $0.value })
+  case .transfers:
+    let points = timeline.enumerated().map { index, point in
+      (point.date, index == 0 ? 0 : point.invested - timeline[index - 1].invested)
+    }
+    return ClientChartPoints(label: "Nettozuflüsse", points: points, bar: true)
+  case .accumulatedTransfers: return map("Kumulierte Nettozuflüsse", { $0.invested - opening })
+  case .investedCapital: return map("Anfangswert + Nettozuflüsse", { $0.invested })
+  case .absoluteInvestedCapital:
+    return map("Investiertes Kapital seit Beginn", { $0.absoluteInvested })
+  case .delta: return map("Wertänderung nach Kapitalflüssen", { $0.value - $0.invested })
+  case .allTimeDelta:
+    return map(
+      "Wertänderung seit Beginn", { point in point.absoluteInvested.map { point.value - $0 } })
+  case .dividends, .accumulatedDividends:
+    return payments("Dividenden", accumulated: aspect == .accumulatedDividends, { $0.dividendsNet })
+  case .interest, .accumulatedInterest:
+    return payments(
+      "Zinsen", accumulated: aspect == .accumulatedInterest, { $0.interestCreditsNet })
+  case .interestCharge, .accumulatedInterestCharge:
+    return payments(
+      "Zinsbelastungen", accumulated: aspect == .accumulatedInterestCharge, { $0.interestCharges })
+  case .earnings, .accumulatedEarnings:
+    return payments("Erträge", accumulated: aspect == .accumulatedEarnings, { $0.earningsNet })
+  case .fees, .accumulatedFees:
+    return payments("Gebühren", accumulated: aspect == .accumulatedFees, { $0.fees })
+  case .taxes, .accumulatedTaxes:
+    return payments("Steuern", accumulated: aspect == .accumulatedTaxes, { $0.taxes })
+  case .dailyReturn: return nil
+  }
+}
+
+func configuredClientChart(_ settings: String?, timeline: [TimelinePoint]) -> DashboardChartOutput {
+  let raw =
+    settings?.split(separator: ",").map {
+      $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    } ?? []
+  let aspects: [DashboardClientSeries] =
+    raw.isEmpty
+    ? [.totals, .investedCapital, .delta] : raw.compactMap(DashboardClientSeries.init(rawValue:))
+  var unique: Set<DashboardClientSeries> = []
+  let series = aspects.filter { unique.insert($0).inserted }.compactMap {
+    aspect -> DashboardChartOutput.Series? in
+    guard let values = clientChartPoints(aspect, timeline: timeline, isReturn: false) else {
+      return nil
+    }
+    let points = values.points.compactMap { day, value in
+      chartDate(day).map { DashboardChartOutput.Point(id: day, date: $0, value: value) }
+    }
+    return DashboardChartOutput.Series(
+      id: aspect.rawValue, label: values.label, points: points, color: nil, width: 1.7,
+      dashed: false, bar: values.bar)
+  }
+  let warnings =
+    !raw.isEmpty && series.count < Set(raw).count
+    ? ["Einige konfigurierte Datenreihen werden in dieser Ansicht noch nicht ausgewertet."] : []
+  return DashboardChartOutput(series: series, warnings: warnings)
+}

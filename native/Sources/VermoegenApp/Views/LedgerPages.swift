@@ -1,0 +1,597 @@
+import Charts
+import Foundation
+import PortfolioCore
+import SwiftUI
+
+struct SecuritiesPage: View {
+  @ObservedObject var model: AppModel
+  @Binding var focusedId: String?
+  let edit: (NativeEditor) -> Void
+  @State private var search = ""
+  @State private var tab = "list"
+  @State private var status = "all"
+  @State private var watchlist = ""
+  @State private var sortOrder = [KeyPathComparator(\Security.name, comparator: .localizedStandard)]
+
+  private var filtered: [Security] {
+    let membership = model.document.watchlists.first(where: { $0.id == watchlist }).map {
+      Set($0.securityIds)
+    }
+    return model.document.securities.filter { security in
+      let match =
+        search.isEmpty
+        || [security.name, security.isin, security.wkn, security.ticker].compactMap { $0 }.contains
+        { $0.localizedStandardContains(search) }
+      return match && (status == "all" || (security.retired == true) == (status == "retired"))
+        && (membership?.contains(security.id) ?? true)
+    }.sorted(using: sortOrder)
+  }
+
+  var body: some View {
+    if let focusedId, let security = model.document.securities.first(where: { $0.id == focusedId })
+    {
+      SecurityDetail(security: security, model: model, back: { self.focusedId = nil }, edit: edit)
+    } else {
+      PageTitle(title: "Wertpapiere", subtitle: "Stammdaten, Kurse und Bestände.") {
+        HStack {
+          if model.document.securities.contains(where: hasOnlineQuotes) {
+            Button(action: model.updateAllQuotes) {
+              Label("Kurse aktualisieren", systemImage: "arrow.clockwise")
+            }
+            .disabled(model.busy || model.quoteUpdating)
+          }
+          Button {
+            edit(.security(nil))
+          } label: {
+            Label("Wertpapier hinzufügen", systemImage: "plus")
+          }
+          .buttonStyle(.borderedProminent)
+        }
+      }
+      if model.quoteUpdating {
+        Panel {
+          HStack(spacing: 12) {
+            ProgressView(
+              value: Double(model.quoteProgress), total: Double(max(1, model.quoteTotal))
+            )
+            .accessibilityLabel("Kursabruf")
+            Text("\(model.quoteProgress) von \(model.quoteTotal) Wertpapieren").font(.caption)
+              .monospacedDigit()
+            Button("Abbrechen", action: model.cancelQuoteUpdate)
+          }.padding(12)
+        }
+      }
+      DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
+      Picker("Ansicht", selection: $tab) {
+        Text("Stammdaten").tag("list")
+        Text("Bestände").tag("positions")
+      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
+      if tab == "positions" {
+        DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(model.overview))
+        Panel {
+          VStack(alignment: .leading, spacing: 9) {
+            PanelTitle(title: "Offene Positionen", subtitle: "Bestände zum Bewertungsstichtag") {
+              PortfolioPicker(model: model)
+            }
+            .padding([.horizontal, .top], 14)
+            HoldingsTable(
+              holdings: model.overview?.holdings ?? [], document: model.document,
+              onSecurity: { focusedId = $0 })
+          }
+        }
+      } else {
+        Panel {
+          VStack(alignment: .leading, spacing: 9) {
+            let rows = filtered
+            PanelTitle(
+              "Wertpapierverzeichnis",
+              "\(rows.count) von \(model.document.securities.count) Wertpapieren"
+            ).padding([.horizontal, .top], 14)
+            ViewThatFits(in: .horizontal) {
+              HStack { filters }
+              VStack(alignment: .leading) { filters }
+            }.padding(.horizontal, 14)
+            if rows.isEmpty {
+              EmptyPanel(
+                model.document.securities.isEmpty
+                  ? "Keine Wertpapiere" : "Keine passenden Wertpapiere",
+                "Lege ein Wertpapier an oder ändere die Auswahl.")
+            } else {
+              securityTable(rows)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private func hasOnlineQuotes(_ security: Security) -> Bool {
+    guard security.retired != true, let feed = security.feed, feed != "MANUAL" else { return false }
+    return quoteProviders.contains { $0.0 == feed }
+  }
+
+  @ViewBuilder private var filters: some View {
+    SearchField(placeholder: "Name, ISIN oder Ticker", value: $search)
+    Picker("Status", selection: $status) {
+      Text("Alle").tag("all")
+      Text("Aktiv").tag("active")
+      Text("Inaktiv").tag("retired")
+    }.frame(maxWidth: 150)
+    if !model.document.watchlists.isEmpty {
+      Picker("Watchlist", selection: $watchlist) {
+        Text("Alle").tag("")
+        ForEach(model.document.watchlists) { Text($0.name).tag($0.id) }
+      }.frame(maxWidth: 205)
+    }
+  }
+
+  private func securityTable(_ rows: [Security]) -> some View {
+    Table(rows, sortOrder: $sortOrder) {
+      TableColumn("Wertpapier", value: \.name) { row in
+        Button {
+          focusedId = row.id
+        } label: {
+          HStack {
+            SymbolTile(name: row.name, code: row.ticker)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(row.name).fontWeight(.medium).lineLimit(1)
+              if let identifier = row.isin ?? row.wkn {
+                Text(identifier).font(.caption2).foregroundStyle(.secondary)
+              }
+            }
+          }
+        }.buttonStyle(.plain)
+      }.width(min: 175, ideal: 250)
+      TableColumn("Ticker") { row in Text(row.ticker ?? "—") }.width(min: 52, ideal: 70)
+      TableColumn("Währung", value: \.currency).width(min: 54, ideal: 65)
+      TableColumn("Letzter Kurs") { row in
+        VStack(alignment: .leading, spacing: 2) {
+          let price = lastPrice(row)
+          Text(WorkbenchFormat.money(price?.value, row.currency)).monospacedDigit()
+          Text(WorkbenchFormat.dayLabel(price?.date)).font(.caption2).foregroundStyle(.secondary)
+        }
+      }.width(min: 83, ideal: 105)
+      TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
+        min: 58, ideal: 75)
+      TableColumn(" ") { row in EditButton(label: "\(row.name) bearbeiten") { edit(.security(row)) }
+      }.width(34)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
+      height: tableHeight(rows.count, rowHeight: 38))
+  }
+}
+
+private func lastPrice(_ security: Security) -> Price? {
+  let lastHistorical = security.prices.max { $0.date < $1.date }
+  if let latest = security.latest, latest.date >= (lastHistorical?.date ?? "") { return latest }
+  return lastHistorical
+}
+
+struct SearchField: View {
+  let placeholder: String
+  @Binding var value: String
+  var body: some View {
+    HStack(spacing: 5) {
+      Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+      TextField(placeholder, text: $value).textFieldStyle(.plain)
+      if !value.isEmpty {
+        Button {
+          value = ""
+        } label: {
+          Image(systemName: "xmark.circle.fill")
+        }
+        .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("Suche leeren")
+      }
+    }.padding(6).background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
+      .frame(minWidth: 135, idealWidth: 220, maxWidth: 290)
+  }
+}
+
+struct StatusPill: View {
+  let active: Bool
+  var body: some View {
+    Text(active ? "Aktiv" : "Inaktiv").font(.caption2.weight(.medium))
+      .foregroundStyle(active ? WorkbenchStyle.teal : Color.secondary)
+      .padding(.horizontal, 5).padding(.vertical, 2)
+      .background(
+        (active ? WorkbenchStyle.teal : Color.secondary).opacity(0.11),
+        in: RoundedRectangle(cornerRadius: 4))
+  }
+}
+
+struct EditButton: View {
+  let label: String
+  let action: () -> Void
+  var body: some View {
+    Button(action: action) { Image(systemName: "pencil") }.buttonStyle(.borderless).help(label)
+      .accessibilityLabel(label)
+  }
+}
+
+func tableHeight(_ count: Int, rowHeight: CGFloat = 30, maxHeight: CGFloat = 490) -> CGFloat {
+  min(maxHeight, max(68, CGFloat(count) * rowHeight + 35))
+}
+
+private struct SecurityDetail: View {
+  let security: Security
+  @ObservedObject var model: AppModel
+  let back: () -> Void
+  let edit: (NativeEditor) -> Void
+  @State private var interval = "year"
+
+  private struct Quote: Identifiable {
+    var id: String { price.date }
+    let price: Price
+  }
+
+  private var quotes: [Quote] {
+    var all = Dictionary(
+      security.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, latest in latest })
+    if let current = security.latest { all[current.date] = current }
+    return all.values.sorted { $0.date > $1.date }.map(Quote.init)
+  }
+
+  var body: some View {
+    Button(action: back) { Label("Alle Wertpapiere", systemImage: "chevron.left") }.buttonStyle(
+      .link)
+    PageTitle(
+      title: security.name,
+      subtitle: [security.isin, security.ticker, security.currency].compactMap { $0 }.joined(
+        separator: " · ")
+    ) {
+      Button {
+        edit(.security(security))
+      } label: {
+        Label("Bearbeiten", systemImage: "pencil")
+      }
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 10) {
+        HStack(spacing: 22) {
+          Text(
+            "Letzter Kurs: \(WorkbenchFormat.money(quotes.first?.price.value, security.currency))")
+          Text("Kursdatum: \(WorkbenchFormat.dayLabel(quotes.first?.price.date))")
+          if let wkn = security.wkn { Text("WKN: \(wkn)") }
+          StatusPill(active: security.retired != true)
+        }.font(.subheadline).monospacedDigit()
+        if let note = security.note, !note.isEmpty {
+          Text(note).foregroundStyle(.secondary).textSelection(.enabled)
+        }
+      }.padding(13)
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 12) {
+        PanelTitle(title: "Kursverlauf", subtitle: "Historische Kurse in \(security.currency)") {
+          Picker("Kurszeitraum", selection: $interval) {
+            Text("1 J").tag("year")
+            Text("Gesamt").tag("all")
+          }.pickerStyle(.segmented).labelsHidden().frame(width: 110)
+        }
+        quoteChart
+        let feed = security.feed ?? "MANUAL"
+        if feed != "MANUAL" {
+          HStack {
+            Text(quoteProviders.first { $0.0 == feed }?.1 ?? "Importierter Anbieter: " + feed).font(
+              .caption
+            ).foregroundStyle(.secondary)
+            Spacer()
+            if quoteProviders.contains(where: { $0.0 == feed }) {
+              Button {
+                model.updateQuotes(securityId: security.id)
+              } label: {
+                Label("Online-Kurse aktualisieren", systemImage: "arrow.clockwise")
+              }
+              .disabled(model.busy)
+              if feed == "PP" && !model.ppSignedIn {
+                Button("PP-Anmeldung") { model.selection = .settings }
+                  .buttonStyle(.link)
+                  .help("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich.")
+              }
+            } else {
+              Text("Online-Abruf hier noch nicht verfügbar").font(.caption).foregroundStyle(
+                .secondary)
+            }
+          }
+        }
+        DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
+      }.padding(14)
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 8) {
+        PanelTitle(title: "Kurse", subtitle: "\(quotes.count) Einträge") {
+          PriceCSVControls(security: security, model: model)
+          Button {
+            edit(.price(security, nil))
+          } label: {
+            Label("Kurs erfassen", systemImage: "plus")
+          }.buttonStyle(.borderedProminent)
+        }.padding([.top, .horizontal], 14)
+        if quotes.isEmpty {
+          EmptyPanel(
+            "Keine Kurse",
+            "Erfasse einen Kurs oder importiere Kurshistorien aus Portfolio Performance.")
+        } else {
+          Table(quotes) {
+            TableColumn("Datum") { row in
+              Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
+            }.width(min: 105, ideal: 150)
+            TableColumn("Kurs") { row in
+              Text(WorkbenchFormat.money(row.price.value, security.currency)).monospacedDigit()
+            }
+            TableColumn(" ") { row in
+              EditButton(label: "Kurs bearbeiten") { edit(.price(security, row.price)) }
+            }.width(34)
+          }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
+            height: tableHeight(quotes.count, maxHeight: 315))
+        }
+      }
+    }
+    SecurityEventsPanel(security: security, model: model)
+  }
+
+  @ViewBuilder private var quoteChart: some View {
+    if quotes.isEmpty {
+      EmptyPanel(
+        "Kein Kursverlauf", "Bewertbare Kurse erscheinen hier.", symbol: "chart.xyaxis.line")
+    } else {
+      let end = WorkbenchFormat.day(quotes.first?.price.date) ?? Date()
+      let from =
+        WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso)
+        ?? ""
+      let values = quotes.reversed().filter { interval == "all" || $0.price.date >= from }
+      Chart(values) { quote in
+        if let date = WorkbenchFormat.day(quote.price.date),
+          let value = WorkbenchFormat.decimal(quote.price.value)
+        {
+          LineMark(
+            x: .value("Datum", date), y: .value("Kurs", NSDecimalNumber(decimal: value).doubleValue)
+          )
+          .foregroundStyle(WorkbenchStyle.teal)
+          if values.count == 1 {
+            PointMark(
+              x: .value("Datum", date),
+              y: .value("Kurs", NSDecimalNumber(decimal: value).doubleValue)
+            )
+            .foregroundStyle(WorkbenchStyle.teal)
+          }
+        }
+      }.chartYScale(domain: .automatic(includesZero: false)).frame(height: 215).accessibilityLabel(
+        "Historischer Kursverlauf")
+    }
+  }
+}
+
+struct AccountsPage: View {
+  @ObservedObject var model: AppModel
+  let edit: (NativeEditor) -> Void
+  let openBookings: (String) -> Void
+
+  var body: some View {
+    PageTitle("Konten & Depots", "Verrechnungskonten und Depotverbindungen im Überblick.")
+    Panel {
+      VStack(alignment: .leading, spacing: 8) {
+        PanelTitle(title: "Konten", subtitle: "Salden in der jeweiligen Kontowährung") {
+          Button {
+            edit(.account(nil))
+          } label: {
+            Label("Konto hinzufügen", systemImage: "plus")
+          }
+        }.padding([.top, .horizontal], 14)
+        if model.document.accounts.isEmpty {
+          EmptyPanel(
+            "Keine Konten", "Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an.",
+            symbol: "building.columns")
+        } else {
+          accountTable
+        }
+      }
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 8) {
+        PanelTitle(title: "Depots", subtitle: "Verwahrung und Verrechnungskonten") {
+          Button {
+            edit(.portfolio(nil))
+          } label: {
+            Label("Depot hinzufügen", systemImage: "plus")
+          }
+        }.padding([.top, .horizontal], 14)
+        if model.document.portfolios.isEmpty {
+          EmptyPanel(
+            "Keine Depots", "Lege ein Depot an, um Wertpapierpositionen zu verwalten.",
+            symbol: "tray.full")
+        } else {
+          portfolioTable
+        }
+      }
+    }
+  }
+
+  private var accountTable: some View {
+    let date = WorkbenchFormat.iso(model.valuationDate)
+    let plus = Set([
+      "DEPOSIT", "SELL", "DIVIDENDS", "INTEREST", "TAX_REFUND", "FEES_REFUND", "TRANSFER_IN",
+    ])
+    let minus = Set(["REMOVAL", "BUY", "INTEREST_CHARGE", "TAXES", "FEES", "TRANSFER_OUT"])
+    let accounts = model.document.accounts
+    let balances = model.document.transactions.reduce(into: [String: Decimal]()) { result, row in
+      guard row.ownerType == "account", String(row.date.prefix(10)) <= date,
+        accounts.first(where: { $0.id == row.ownerId })?.currency == row.currency,
+        let amount = WorkbenchFormat.decimal(row.amount)
+      else { return }
+      if plus.contains(row.type) { result[row.ownerId, default: 0] += amount }
+      if minus.contains(row.type) { result[row.ownerId, default: 0] -= amount }
+    }
+    return Table(accounts) {
+      TableColumn("Konto") { row in
+        Button {
+          openBookings(row.id)
+        } label: {
+          Label(row.name, systemImage: "building.columns")
+        }.buttonStyle(.plain)
+      }.width(min: 130, ideal: 220)
+      TableColumn("Währung", value: \.currency).width(min: 62, ideal: 82)
+      TableColumn("Saldo") { row in
+        Text(
+          WorkbenchFormat.money(
+            NSDecimalNumber(decimal: balances[row.id] ?? 0).stringValue, row.currency)
+        ).monospacedDigit()
+      }.width(min: 90, ideal: 125)
+      TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
+        min: 65, ideal: 76)
+      TableColumn(" ") { row in EditButton(label: "\(row.name) bearbeiten") { edit(.account(row)) }
+      }.width(35)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
+  }
+
+  private var portfolioTable: some View {
+    let names = Dictionary(
+      model.document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    return Table(model.document.portfolios) {
+      TableColumn("Depot") { row in
+        Button {
+          openBookings(row.id)
+        } label: {
+          Label(row.name, systemImage: "tray.full")
+        }.buttonStyle(.plain)
+      }.width(min: 130, ideal: 220)
+      TableColumn("Verrechnungskonto") { row in
+        Text(row.referenceAccountId.flatMap { names[$0] } ?? "—")
+      }.width(min: 112, ideal: 174)
+      TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
+        min: 65, ideal: 76)
+      TableColumn(" ") { row in
+        EditButton(label: "\(row.name) bearbeiten") { edit(.portfolio(row)) }
+      }.width(35)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
+      height: tableHeight(model.document.portfolios.count))
+  }
+}
+
+struct BookingPage: View {
+  @ObservedObject var model: AppModel
+  @Binding var ownerFilter: String?
+  let edit: (PortfolioCore.Transaction?) -> Void
+  @State private var search = ""
+  @State private var type = ""
+  @State private var filterDates = false
+  @State private var from = Date.now.addingTimeInterval(-31_536_000)
+  @State private var until = Date.now
+
+  private var filtered: [PortfolioCore.Transaction] {
+    let names = ledgerNames(model.document)
+    let start = WorkbenchFormat.iso(from)
+    let end = WorkbenchFormat.iso(until)
+    return model.document.transactions.filter { row in
+      let day = String(row.date.prefix(10))
+      return (ownerFilter == nil || row.ownerId == ownerFilter)
+        && (type.isEmpty || row.type == type)
+        && (!filterDates || (day >= start && day <= end))
+        && (search.isEmpty
+          || [
+            names[row.ownerId], row.securityId.flatMap { names[$0] }, row.note,
+            bookingLabel(row.type),
+          ].compactMap { $0 }.contains { $0.localizedStandardContains(search) })
+    }.sorted { $0.date > $1.date }
+  }
+
+  var body: some View {
+    PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
+      Button {
+        edit(nil)
+      } label: {
+        Label("Buchung erfassen", systemImage: "plus")
+      }.buttonStyle(.borderedProminent)
+        .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 9) {
+        let rows = filtered
+        PanelTitle(
+          "Buchungsjournal", "\(rows.count) von \(model.document.transactions.count) Buchungen"
+        ).padding([.top, .horizontal], 14)
+        ViewThatFits(in: .horizontal) {
+          HStack { filters }
+          VStack(alignment: .leading) { filters }
+        }.padding(.horizontal, 14)
+        if filterDates {
+          HStack {
+            DatePicker("Von", selection: $from, in: ...until, displayedComponents: .date)
+            DatePicker("Bis", selection: $until, in: from..., displayedComponents: .date)
+          }.padding(.horizontal, 14)
+        }
+        if rows.isEmpty {
+          EmptyPanel(
+            "Keine passenden Buchungen",
+            "Erfasse eine Buchung, importiere Daten oder ändere die Filter.",
+            symbol: "list.bullet.rectangle")
+        } else {
+          BookingTable(rows: rows, document: model.document) { row in
+            let linked =
+              row.ownerType == "account" && ["BUY", "SELL"].contains(row.type)
+              ? row.crossEntryId : nil
+            let primary = linked.flatMap { group in
+              model.document.transactions.first {
+                $0.crossEntryId == group && $0.ownerType == "portfolio"
+              }
+            }
+            edit(primary ?? row)
+          }
+        }
+      }
+    }
+  }
+
+  @ViewBuilder private var filters: some View {
+    SearchField(placeholder: "Buchung suchen", value: $search)
+    Picker("Konto / Depot", selection: $ownerFilter) {
+      Text("Alle").tag(String?.none)
+      ForEach(model.document.accounts) { Text($0.name).tag(Optional($0.id)) }
+      ForEach(model.document.portfolios) { Text($0.name).tag(Optional($0.id)) }
+    }.frame(maxWidth: 200)
+    Picker("Art", selection: $type) {
+      Text("Alle").tag("")
+      ForEach(
+        Set(model.document.transactions.map(\.type)).sorted { bookingLabel($0) < bookingLabel($1) },
+        id: \.self
+      ) { Text(bookingLabel($0)).tag($0) }
+    }.frame(maxWidth: 160)
+    Toggle("Zeitraum", isOn: $filterDates)
+  }
+}
+
+struct BookingTable: View {
+  let rows: [PortfolioCore.Transaction]
+  let document: PortfolioDocument
+  let edit: (PortfolioCore.Transaction) -> Void
+  @State private var sortOrder = [
+    KeyPathComparator(\PortfolioCore.Transaction.date, order: .reverse)
+  ]
+
+  var body: some View {
+    let names = ledgerNames(document)
+    Table(rows.sorted(using: sortOrder), sortOrder: $sortOrder) {
+      TableColumn("Datum", value: \.date) { row in
+        Text(WorkbenchFormat.dayLabel(row.date)).monospacedDigit()
+      }.width(min: 73, ideal: 90)
+      TableColumn("Buchungsart") { row in Text(bookingLabel(row.type)) }.width(min: 80, ideal: 125)
+      TableColumn("Konto / Depot") { row in Text(names[row.ownerId] ?? "—").lineLimit(1) }.width(
+        min: 90, ideal: 135)
+      TableColumn("Wertpapier") { row in
+        VStack(alignment: .leading, spacing: 2) {
+          Text(row.securityId.flatMap { names[$0] } ?? "—").lineLimit(1)
+          if let note = row.note, !note.isEmpty {
+            Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(note)
+          }
+        }
+      }.width(min: 112, ideal: 210)
+      TableColumn("Stück") { row in
+        Text(WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares))
+          .monospacedDigit()
+      }.width(min: 55, ideal: 72)
+      TableColumn("Betrag") { row in
+        Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit().fontWeight(.medium)
+      }.width(min: 83, ideal: 110)
+      TableColumn(" ") { row in EditButton(label: "Buchung bearbeiten") { edit(row) } }.width(30)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
+      height: tableHeight(rows.count, rowHeight: 36))
+  }
+}
