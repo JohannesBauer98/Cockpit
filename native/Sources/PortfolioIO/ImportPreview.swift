@@ -16,6 +16,7 @@ public struct ImportPreview: Codable, Sendable {
     public var warnings: [String] = []
     public var errors: [String] = []
     public var source: String
+    public var commerzbank: CommerzbankImportMetadata?
     public init(source: String) { self.source = source }
 }
 
@@ -57,7 +58,27 @@ func importSecurity(_ result: inout ImportPreview, _ context: ImportContext, nam
     let isin = isin.flatMap { $0.isEmpty ? nil : $0.uppercased() }, ticker = ticker.flatMap { $0.isEmpty ? nil : $0 }
     if let isin, regexFirst(isin, "^[A-Z]{2}[A-Z0-9]{9}[0-9]$") == nil { throw PortfolioIOError.invalid("Ungültiges ISIN-Format") }
     if let wkn, regexFirst(wkn, "^[A-Z0-9]{6}$") == nil { throw PortfolioIOError.invalid("Ungültiges WKN-Format") }
-    if let found = (context.existingSecurities + result.securities).first(where: { s in if let isin { return s.isin == isin }; if let wkn { return s.wkn == wkn }; if let ticker { return s.ticker == ticker && s.currency == currency }; return s.name == name && s.currency == currency }) { return found }
+    // PP SecurityCache tries each identifying attribute, even after an ISIN miss.
+    // A unique active security takes precedence over retired duplicates.
+    let securities = context.existingSecurities + result.securities
+    func tickerPrefix(_ value: String?) -> String? { value?.split(separator: ".", maxSplits: 1).first.map(String.init) }
+    var ambiguous = false
+    for (key, field) in [(isin, { (s: Security) in s.isin }), (tickerPrefix(ticker), { (s: Security) in tickerPrefix(s.ticker) }), (wkn, { (s: Security) in s.wkn })] {
+        guard let key, !key.isEmpty else { continue }
+        let matches = securities.filter { field($0) == key }
+        let active = matches.filter { $0.retired != true }, candidates = active.isEmpty ? matches : active
+        if candidates.count == 1 { return candidates[0] }
+        if candidates.count > 1 { ambiguous = true }
+    }
+    if ambiguous { throw PortfolioIOError.invalid("Wertpapierkennung ist mehreren vorhandenen Wertpapieren zugeordnet") }
+    if let name, !name.isEmpty {
+        let matches = securities.filter { $0.name == name }
+        if matches.count == 1 {
+            let found = matches[0]
+            func differs(_ a: String?, _ b: String?) -> Bool { if let a, let b { return a.caseInsensitiveCompare(b) != .orderedSame }; return false }
+            if !differs(isin, found.isin) && !differs(wkn, found.wkn) && !differs(tickerPrefix(ticker), tickerPrefix(found.ticker)) && found.currency == currency { return found }
+        }
+    }
     guard !(name ?? "").isEmpty || isin != nil || wkn != nil || ticker != nil else { throw PortfolioIOError.invalid("Wertpapierkennung fehlt") }
     let security = Security(id: UUID().uuidString.lowercased(), name: (name?.isEmpty == false ? name : nil) ?? ticker ?? isin ?? wkn!, currency: try importCurrency(currency), isin: isin, wkn: wkn, ticker: ticker, feed: "MANUAL")
     result.securities.append(security); return security

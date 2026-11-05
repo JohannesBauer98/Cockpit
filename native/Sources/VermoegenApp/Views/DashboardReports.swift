@@ -122,13 +122,32 @@ struct DashboardReportCache {
   let chartCatalog: DashboardChartCatalog
   let riskFreeRate: Double?
   private let exchange: PortfolioFX?
+  private let visibleAccounts: Set<String>
+  private let visiblePortfolios: Set<String>
+  private let referenceAccounts: [String: String]
 
-  init(document: PortfolioDocument, costMethod: String) {
+  init(
+    document: PortfolioDocument, costMethod: String, original: PortfolioDocument? = nil,
+    reportScope: PortfolioReportScope = .client
+  ) {
     self.document = document
     self.costMethod = costMethod
-    chartCatalog = DashboardChartCatalog(rawXML: document.rawXml)
+    let original = original ?? document
+    chartCatalog = DashboardChartCatalog(rawXML: original.rawXml)
     riskFreeRate = riskFreeRatePercent(document)
     exchange = try? PortfolioFX(document)
+    visibleAccounts = Set(
+      original.accounts.map(\.id).filter {
+        reportScopeContainsAccount($0, document: original, scope: reportScope)
+      })
+    visiblePortfolios = Set(
+      original.portfolios.map(\.id).filter {
+        reportScopeContainsPortfolio($0, document: original, scope: reportScope)
+      })
+    referenceAccounts = Dictionary(
+      original.portfolios.compactMap { portfolio in
+        portfolio.referenceAccountId.map { (portfolio.id, $0) }
+      }, uniquingKeysWith: { first, _ in first })
   }
 
   mutating func snapshot(_ scope: DashboardScope, interval: DashboardInterval) throws
@@ -140,14 +159,10 @@ struct DashboardReportCache {
     let security: SecurityPerformance?
     let benchmark: BenchmarkResult?
     if let options = scope.options(interval, costMethod: costMethod) {
-      switch scope {
-      case .account(let id) where !document.accounts.contains(where: { $0.id == id }):
-        throw ViewInputError("Das Konto der Datenreihe fehlt.")
-      case .portfolio(let id, _) where !document.portfolios.contains(where: { $0.id == id }):
-        throw ViewInputError("Das Depot der Datenreihe fehlt.")
-      default: break
-      }
-      overview = try calculateOverview(document, options: options)
+      try checkMembership(scope)
+      var value = try calculateOverview(document, options: options)
+      value.balances.removeAll { !visibleAccounts.contains($0.accountId) }
+      overview = value
       security = nil
       benchmark = nil
     } else if case .security(let id) = scope {
@@ -210,6 +225,7 @@ struct DashboardReportCache {
         return DashboardReportResult(
           report: .unavailable("Die ausgewählte Datenreihe wird noch nicht ausgewertet."))
       }
+      try checkMembership(scope)
       if kind == .earningsByTaxonomy {
         return earningsTaxonomyReport(widget, scope: scope, interval: interval)
       }
@@ -580,6 +596,24 @@ struct DashboardReportCache {
     return resolvedSeries(widget.configuration["DATA_SERIES"])
   }
 
+  private func checkMembership(_ scope: DashboardScope) throws {
+    switch scope {
+    case .account(let id) where !visibleAccounts.contains(id):
+      throw ViewInputError(
+        "Das Konto der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt.")
+    case .portfolio(let id, let includeAccount):
+      guard visiblePortfolios.contains(id) else {
+        throw ViewInputError(
+          "Das Depot der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt.")
+      }
+      if includeAccount, let account = referenceAccounts[id], !visibleAccounts.contains(account) {
+        throw ViewInputError(
+          "Das Verrechnungskonto der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt.")
+      }
+    default: break
+    }
+  }
+
   private func resolvedSeries(_ id: String?) -> DashboardScope? {
     if let id, let parsed = DashboardDataSeriesKind.parse(id), parsed.kind == .clientFilter {
       return defaultFilter(parsed.value)
@@ -589,12 +623,10 @@ struct DashboardReportCache {
 
   private func defaultFilter(_ id: String) -> DashboardScope? {
     let values = id.split(separator: ",").map(String.init)
-    guard let portfolio = document.portfolios.first(where: { $0.id == values.first }) else {
-      return nil
-    }
-    if values.count == 1 { return .portfolio(portfolio.id, includeAccount: false) }
-    if values.count == 2 && values[1] == portfolio.referenceAccountId {
-      return .portfolio(portfolio.id, includeAccount: true)
+    guard let portfolio = values.first else { return nil }
+    if values.count == 1 { return .portfolio(portfolio, includeAccount: false) }
+    if values.count == 2 && values[1] == referenceAccounts[portfolio] {
+      return .portfolio(portfolio, includeAccount: true)
     }
     return nil
   }

@@ -10,7 +10,8 @@ import name.abuchen.portfolio.datatransfer.ibflex.IBFlexStatementExtractor;
 public class PdfOracle {
     public static void main(String[] args) throws Exception {
         var outputs = new ArrayList<Object>();
-        for (int n = 1; n < args.length; n++) {
+        boolean combined = args.length > 1 && args[1].equals("--combine");
+        for (int n = combined ? 2 : 1; n < args.length; n++) {
             var client = new Client();
             Extractor extractor = switch(args[0]) {
                 case "traderepublic" -> new TradeRepublicPDFExtractor(client);
@@ -21,12 +22,17 @@ public class PdfOracle {
                 case "comdirect" -> new ComdirectPDFExtractor(client);
                 case "consorsbank" -> new ConsorsbankPDFExtractor(client);
                 case "sbroker" -> new SBrokerPDFExtractor(client);
+                case "commerzbank" -> new CommerzbankPDFExtractor(client);
                 case "ibflex" -> new IBFlexStatementExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
             };
             var errors = new ArrayList<Exception>();
             var path = Path.of(args[n]);
-            var input = args[0].equals("ibflex") ? List.of(new Extractor.InputFile(path.toFile())) : PDFInputFile.createTestCase(path.getFileName().toString(), new String(Files.readAllBytes(path), java.nio.charset.StandardCharsets.UTF_8));
+            var input = new ArrayList<Extractor.InputFile>();
+            for (int f = n; f < (combined ? args.length : n + 1); f++) {
+                var source = Path.of(args[f]);
+                input.addAll(args[0].equals("ibflex") ? List.of(new Extractor.InputFile(source.toFile())) : PDFInputFile.createTestCase(source.getFileName().toString(), Files.readString(source)));
+            }
             var items = extractor.extract(input, errors);
             var transactions = new ArrayList<Object>();
             for (var item : items) {
@@ -39,6 +45,7 @@ public class PdfOracle {
                 String type = tx instanceof AccountTransaction account ? account.getType().name() : ((PortfolioTransaction) tx).getType().name();
                 var row = new LinkedHashMap<String,Object>();
                 row.put("type", type); row.put("date", tx.getDateTime().toString()); row.put("currency", tx.getCurrencyCode());
+                row.put("source", tx.getSource());
                 row.put("amount", Long.toString(tx.getAmount())); row.put("shares", Long.toString(tx.getShares()));
                 row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
@@ -63,6 +70,7 @@ public class PdfOracle {
                 }
             }
             outputs.add(Map.of("file", path.getFileName().toString(), "transactions", transactions, "errors", errors.stream().map(Exception::toString).toList()));
+            if (combined) break;
         }
         System.out.println(new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(outputs));
     }

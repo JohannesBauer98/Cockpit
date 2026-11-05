@@ -1,0 +1,10 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+
+Synthetic schemes for original parser verification
+100001;INF846K01WO1;-;Synthetic Fund A;Direct;Growth;30.5281;05-Nov-2026
+100002;INF846K01WS2;INF846K01WQ6;Synthetic Fund B;Direct;Income;28.175012345;04-Nov-2026
+100003;INF174K01KI5;-;Synthetic Inactive Fund;;;17.1427;15-Sep-2017
+100004;INF000000001;-;Zero Fund;;;0;05-Nov-2026
+100005;INF000000002;-;Negative Fund;;;-1;05-Nov-2026
+100006;INF000000003;-;Missing NAV;;;N.A.;05-Nov-2026
+100007;INF000000004;-;Missing Date;;;5;invalid

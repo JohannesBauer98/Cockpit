@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-05T23:05:02Z",
+  "checkedAt": "2026-11-05T23:32:47Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 443,
+  "matched": 463,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -4749,16 +4749,277 @@
         "version": "0.90.0"
       },
       "total": 42
+    },
+    {
+      "bank": "commerzbank",
+      "cases": [
+        {
+          "errors": [
+            "Commerzbank-Brutto-/Nettoabgleich fehlgeschlagen; Kosten oder Steuerbehandlung nicht vollständig aufgelöst"
+          ],
+          "file": "Dividende01.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Dividende02.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Commerzbank-Quellensteuerlayout benötigt die gemeinsame Steuerbehandlung; kein unvollständiges Ertragsbrutto übernommen"
+          ],
+          "file": "Dividende03.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Dividende04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende06.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende07.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende08.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende09.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende10.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende11.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf06.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf05.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Commerzbank-Brutto-/Nettoabgleich fehlgeschlagen; Kosten oder Steuerbehandlung nicht vollständig aufgelöst"
+          ],
+          "file": "Verkauf06.txt",
+          "status": "unsupported"
+        }
+      ],
+      "matched": 20,
+      "originalProvenance": {
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine": "Portfolio Performance",
+        "executedAt": "2026-11-05T23:22:29.570033+00:00",
+        "fixtures": [
+          {
+            "file": "Dividende01.txt",
+            "sha256": "c79d4fde92e1652a3663e491f2ecbf0b5c7cd5c1caa23b191a34d5ec8f2bef3b"
+          },
+          {
+            "file": "Dividende02.txt",
+            "sha256": "62cdfce9f6ded54fc9c6ff9c3e742a2de600520e360e7a5dc8c6c8ab084be3a5"
+          },
+          {
+            "file": "Dividende03.txt",
+            "sha256": "58c90547f4c8b7f4fc6e0f88a22ab55120b7b11611c3f14b6f89121ecad452d5"
+          },
+          {
+            "file": "Dividende04.txt",
+            "sha256": "1435678dfba20225553f5cdae3140a939208c1ad3e5406e5217a8e817e45afdf"
+          },
+          {
+            "file": "Dividende05.txt",
+            "sha256": "8ac1cd9e3bd9590e9b01142c76690c0f3221608ab67c0eb36a87d6e0f6c77f7f"
+          },
+          {
+            "file": "Dividende06.txt",
+            "sha256": "00d3cddf8eec3ab0684188e784438a2a42d52da733a742223e7e5e1c225940a4"
+          },
+          {
+            "file": "Dividende07.txt",
+            "sha256": "27eb3891a08b5916725fb240f7612750d4e9ac11decc6907906ecb59858c77ba"
+          },
+          {
+            "file": "Dividende08.txt",
+            "sha256": "fa9c6124badf937cfe027ea7a527c545504aae6301328c60cfac8e138ef16158"
+          },
+          {
+            "file": "Dividende09.txt",
+            "sha256": "93022d044839e1e92c9b539610cca6508ef440aa7f211204c90bda8e63067dcb"
+          },
+          {
+            "file": "Dividende10.txt",
+            "sha256": "15ad2591a2a56d4eee9174101d235ec861e409b858147c7015dc22bc018b6be0"
+          },
+          {
+            "file": "Dividende11.txt",
+            "sha256": "6396f267a41f4a5ba0072c70c6239cf10ddca360799830df0805dd4ced27467f"
+          },
+          {
+            "file": "Kauf01.txt",
+            "sha256": "7039a0636e95d52210d02c50f1322979fb0816550e1da81252f7fb9f8528fb96"
+          },
+          {
+            "file": "Kauf02.txt",
+            "sha256": "0b76ea5e1fc0f94845facea4bb4f114f8beea36022b7e76aa87d8dce49083a4f"
+          },
+          {
+            "file": "Kauf03.txt",
+            "sha256": "922d18a160498c0897071e5642cf9c5fe3dbc289b90889005c55d194f29d6472"
+          },
+          {
+            "file": "Kauf04.txt",
+            "sha256": "826eda74eb3a6f08b4b06cae2833c58c7c1259ffb4511975628c2b85d2e326be"
+          },
+          {
+            "file": "Kauf05.txt",
+            "sha256": "0846fd779c3204546c61e4c6f37905e92952a4e6c5b4476a8584d1d1c6bfc7d3"
+          },
+          {
+            "file": "Kauf06.txt",
+            "sha256": "00bbc7fe0ff0b38eede27648b6bc4e629e33925f3afe6597dd907ccc9bf724a5"
+          },
+          {
+            "file": "SteuerbehandlungVonDividende05.txt",
+            "sha256": "ba48709c4c132fb76122aee29d5589877e87fd69e5854d145bd6a89063653c26"
+          },
+          {
+            "file": "SteuerbehandlungVonDividende07.txt",
+            "sha256": "31b8cd9d337b98769f2799b67d8518b94290595f624d78dde3bf0df7f0d592b7"
+          },
+          {
+            "file": "SteuerbehandlungVonDividende08.txt",
+            "sha256": "39485a631d934015eb84b87e2e697bfe79aafb12e0c475e5c524d7fa104852ae"
+          },
+          {
+            "file": "SteuerbehandlungVonDividende09.txt",
+            "sha256": "e0d415673947e3f3b425061a99251735fb38412f1164ded7c208b63e6edffe9e"
+          },
+          {
+            "file": "SteuerbehandlungVonDividende10.txt",
+            "sha256": "1b61119dad6d2336136fa3507287c89d77500749b50dd33dee43795466bcb5c3"
+          },
+          {
+            "file": "SteuerbehandlungVonDividende11.txt",
+            "sha256": "0281ddd9684a210c324a2ca39f70987fe74c8605f720247d5a74391b36ab3c28"
+          },
+          {
+            "file": "SteuerbehandlungVonKauf06.txt",
+            "sha256": "df7ee1532b4f2c77023b7f9b93058aa0aaea73008c0dac2eedc0eb7803dacdc2"
+          },
+          {
+            "file": "SteuerbehandlungVonVerkauf01.txt",
+            "sha256": "f2d7e691148f0289a886c260107a0330ed14fb539e0a18a286a82d1a690726db"
+          },
+          {
+            "file": "SteuerbehandlungVonVerkauf02.txt",
+            "sha256": "522494f4e20f0f356e9a840329f5761436fe41e93dd682eed5c48ab0ff7bd3d9"
+          },
+          {
+            "file": "SteuerbehandlungVonVerkauf06.txt",
+            "sha256": "273515d50c07ea5b3e7c2eea69d0a546b93b5f88f32762b95bcbee86d172ad49"
+          },
+          {
+            "file": "SteuermitteilungOhneDividende01.txt",
+            "sha256": "997ecc81af6a02deedc6d740196c2717a2f026a3b755f3012ea5e2372eb614b6"
+          },
+          {
+            "file": "SteuermitteilungOhneVerkauf01.txt",
+            "sha256": "0473a7e458c99205fb4c9d65b681d332a07a00737b5c71d748085eefa854fe91"
+          },
+          {
+            "file": "Verkauf01.txt",
+            "sha256": "afc360be188b787375b4a0e3d753857bc5ac88555505da109f3c42823a188685"
+          },
+          {
+            "file": "Verkauf02.txt",
+            "sha256": "d552a4c64865c5ec7bf873954bfa0bb1dbd779745326ec39bc36b6a2f4a3970d"
+          },
+          {
+            "file": "Verkauf03.txt",
+            "sha256": "ec44afa4bf4348fedb6a568d1c51b62952a3070a099e4ea131e730c87a2304c9"
+          },
+          {
+            "file": "Verkauf04.txt",
+            "sha256": "eba7691c8ea1af9cce402650f206f49d5c6f8e3681769bd4a70ed5b123909c5a"
+          },
+          {
+            "file": "Verkauf05.txt",
+            "sha256": "a6fbecf7aca5c3adb8bb0609eae2db604d83c6b98a1377c7dd8b1f2ed2e43d65"
+          },
+          {
+            "file": "Verkauf06.txt",
+            "sha256": "f7d3ec6b1b4b713882025e561162d1949693c86a41edb3771341f6f9372f43dc"
+          }
+        ],
+        "harnessSha256": "e52c38cf438c84387c33fe2e6f7b7852369ac3f0cedd27193e5c4800090b30cc",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "version": "0.90.0"
+      },
+      "total": 23
     }
   ],
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total": 539,
-  "unsupported": 96,
+  "total": 562,
+  "unsupported": 99,
   "nativeSourcesSha256": {
     "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
     "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
     "native/Sources/PortfolioIO/CSVImport.swift": "ae8a7090c9adfcd268f00204f6d2041fb14094f1099a29053f556f2b48336493",
     "native/Sources/PortfolioIO/ComdirectDividend.swift": "86d562bf1ce527b9cf34685036b952f37dde88564df3188b20c2a6d8fa85813b",
+    "native/Sources/PortfolioIO/CommerzbankPDFImport.swift": "9dbcb56da93fa103c936a0fbc2c1caf1d3c8613e8bcc582c7ebe7487fb4ce3a7",
+    "native/Sources/PortfolioIO/CommerzbankReconciliation.swift": "cfdd0df03d2573ed9daad000b9f57d2cdacfbd0311c904c1f6d86c269a90028c",
     "native/Sources/PortfolioIO/ConsorsDividend.swift": "e53b3661a36a021da15e908e03c1cc735f7dfb55a853395227247873db070066",
     "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "8d21ef7fd383397784a1bc8b477498af7391adb0ec0edf61f10ff95bda634a4e",
     "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8ae05fc602416ad8df9495815c32e851e1864ff8891edbebc48e0339eecaba96",
@@ -4767,10 +5028,11 @@
     "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "4fb814351676f21b4cdefb347267f3399ecb9d5a0778e0a7c9ddc940e408193a",
     "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
     "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
-    "native/Sources/PortfolioIO/ImportPreview.swift": "0442f17491ce76eaa180c094a19e38e0ede8016a47fc53e6272e81cabb8b06b3",
+    "native/Sources/PortfolioIO/ImportBatch.swift": "59a998121c3ad3aca08528ea2bbcdd858c983f2f139411afecf718177a997aff",
+    "native/Sources/PortfolioIO/ImportPreview.swift": "bbb6840209fb2968148edcd4bdb9744982de5644e15524c01a5ea84d5e3589e9",
     "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
     "native/Sources/PortfolioIO/LegacyMetadata.swift": "8948e719aded75ef4eeb72a681430eec441023243b3d2d30369bc60b8e7064f6",
-    "native/Sources/PortfolioIO/PDFImport.swift": "c269b113f0d13f188eb5ab24d883ed9c54c183e3dfb666ea3dcbf49919b6273b",
+    "native/Sources/PortfolioIO/PDFImport.swift": "1c4ac31c5bafe74a61e36b69744008d58eb7565100c615e55c137256ab94e674",
     "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
     "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
     "native/Sources/PortfolioIO/PortfolioXML.swift": "86475501be0d2783e3ce18d25daff51827b91336b7cd4e7d0fb259491a41c35b",
@@ -4781,6 +5043,8 @@
     "native/Sources/PortfolioIO/XMLExport.swift": "a41dd119f11bb7f76925adc204e29db1e6489354a593d9e95083f8baa08eec81",
     "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da",
     "native/Checks/PDFCorpusChecks.swift": "c085a73feb052d74ee07c8b6a4dfe62d34bf79dbd6a32a0c13904fa6586d68ac",
-    "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907"
+    "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
+    "native/Checks/CommerzbankChecks.swift": "53d50e0b307f5e9f3a2b8a36c38d98a88163106154f6172b27e7a3cbb0bea55c",
+    "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca"
   }
 }

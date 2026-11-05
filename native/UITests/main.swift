@@ -1,3 +1,5 @@
+import CoreGraphics
+import CoreText
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -796,4 +798,174 @@ for (caseName, fixture, hasFX) in [
   }
 }
 
+func writeTextPDF(_ text: String, to url: URL) throws {
+  var mediaBox = CGRect(x: 0, y: 0, width: 1400, height: 900)
+  guard let consumer = CGDataConsumer(url: url as CFURL),
+    let context = CGContext(consumer: consumer, mediaBox: &mediaBox, nil)
+  else { throw CheckFailure(description: "PDF-Testdatei konnte nicht erzeugt werden.") }
+  let font = CTFontCreateWithName("Menlo" as CFString, 10, nil)
+  let fontKey = NSAttributedString.Key(kCTFontAttributeName as String)
+  let lines = text.components(separatedBy: .newlines)
+  for start in stride(from: 0, to: lines.count, by: 28) {
+    context.beginPDFPage(nil)
+    for (offset, line) in lines[start..<min(start + 28, lines.count)].enumerated() {
+      context.textPosition = CGPoint(x: 30, y: 840 - offset * 15)
+      CTLineDraw(
+        CTLineCreateWithAttributedString(
+          NSAttributedString(string: line, attributes: [fontKey: font])),
+        context)
+    }
+    context.endPDFPage()
+  }
+  context.closePDF()
+}
+
+@MainActor func checkPDFImportReview() throws {
+  let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+  try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+  defer { try? FileManager.default.removeItem(at: directory) }
+  let first = directory.appendingPathComponent("Kauf.pdf")
+  let invalid = directory.appendingPathComponent("Fehler.pdf")
+  let repeated = directory.appendingPathComponent("Kopie.pdf")
+  let text = try String(
+    contentsOfFile: "reference/importers/baaderbank-Kauf01.txt", encoding: .utf8)
+  try writeTextPDF(text, to: first)
+  try "beschädigtes PDF".write(to: invalid, atomically: true, encoding: .utf8)
+  try FileManager.default.copyItem(at: first, to: repeated)
+  let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
+  let batch = try PDFImportLoader.load([first, invalid, repeated], context: context)
+  try require(
+    batch.files.map(\.filename) == ["Kauf.pdf", "Fehler.pdf", "Kopie.pdf"]
+      && batch.files[0].preview.transactions.count == 2
+      && batch.files[1].preview.errors.count == 1
+      && batch.files[2].preview.transactions.count == 2,
+    "PDFKit liest mehrseitige Kaufbelege und ordnet defekte Dateien einzeln zu")
+  let firstID = batch.files[0].id
+  let invalidID = batch.files[1].id
+  let repeatedID = batch.files[2].id
+  func duplicates(_ preview: ImportPreview) -> Set<String> {
+    preview.transactions.count > 2 ? Set(preview.transactions.suffix(2).map(\.id)) : []
+  }
+  let initial = PDFImportReview(
+    batch, including: [firstID, invalidID, repeatedID], findDuplicates: duplicates)
+  try require(
+    !initial.canImport && initial.count == 2,
+    "Ein ausgewählter PDF-Dateifehler blockiert den Gesamtimport")
+  var review = PDFImportReview(batch, including: [firstID, repeatedID], findDuplicates: duplicates)
+  try require(
+    review.canImport && review.count == 2 && review.selection.preview.securities.count == 1
+      && Set(review.selection.transactionFileIds.values) == [firstID, repeatedID],
+    "Dateiausschluss erhält Buchungspaare, Quelldateien und gemeinsame Wertpapier-ID")
+  let duplicate = review.selection.preview.transactions[2]
+  review.setDuplicate(duplicate.id, included: true)
+  try require(
+    review.count == 4 && review.includedDuplicates.count == 2,
+    "Dublettenfreigabe aktiviert beide Beine des PDF-Buchungspaars")
+  review.setDuplicate(duplicate.id, included: false)
+  try require(
+    review.count == 2 && review.includedDuplicates.isEmpty,
+    "Dublettenabwahl deaktiviert beide Beine des PDF-Buchungspaars")
+  review = PDFImportReview(batch, including: [repeatedID], findDuplicates: duplicates)
+  try require(
+    review.canImport && review.count == 2 && review.duplicates.isEmpty
+      && review.selection.preview.securities.first?.isin == "IE0032895942"
+      && review.selection.preview.transactions.allSatisfy { $0.amount == "208.95" },
+    "Geänderte Dateiauswahl berechnet Dubletten neu und bewahrt den Kauf aus der verbleibenden Datei"
+  )
+  try require(
+    !PDFImportReview(batch, including: [], findDuplicates: duplicates).canImport,
+    "Leere PDF-Auswahl kann nicht übernommen werden")
+  let oversized = Result {
+    try PDFImportLoader.load(
+      Array(repeating: first, count: PDFImportLoader.maxFiles + 1), context: context)
+  }
+  if case .failure = oversized {
+    try require(true, "PDF-Dateilimit blockiert den Lesevorgang")
+  } else {
+    throw CheckFailure(description: "PDF-Dateilimit wurde ignoriert")
+  }
+}
+
+try checkPDFImportReview()
+
+let commerzSources = try ["Dividende08", "SteuerbehandlungVonDividende08"].map { name in
+  PDFImportInput(
+    id: name, filename: name + ".pdf",
+    text: try String(
+      contentsOfFile: "reference/importers/commerzbank-\(name).txt", encoding: .utf8))
+}
+let commerzBatch = parsePDFBatch(
+  commerzSources, context: ImportContext(accountId: "a", accountCurrency: "EUR"))
+let pairedReview = PDFImportReview(commerzBatch, including: Set(commerzSources.map(\.id))) { _ in []
+}
+let pairedID = pairedReview.selection.preview.transactions.first?.id ?? ""
+try require(
+  pairedReview.count == 1
+    && pairedReview.sourceFilenames(for: pairedID, files: commerzBatch.files)
+      == ["Dividende08.pdf", "SteuerbehandlungVonDividende08.pdf"],
+  "Zusammengeführter PDF-Eintrag zeigt beide Quelldateien in Auswahlreihenfolge")
+
+let firstCash = Account(id: "first-cash", name: "Rücklage", currency: "EUR")
+let otherCash = Account(id: "other-cash", name: "Giro", currency: "EUR")
+func reportCash(_ id: String, _ account: String, _ type: String, _ date: String, _ amount: String)
+  -> PortfolioCore.Transaction
+{
+  PortfolioCore.Transaction(
+    id: id, ownerType: "account", ownerId: account, type: type, date: date,
+    amount: amount, currency: "EUR", shares: "0")
+}
+let originalInterest = reportCash("interest", firstCash.id, "INTEREST", "2025-06-01", "10")
+let reportGroup = PortfolioGroup(
+  id: "retirement", name: "Altersvorsorge", portfolioIds: [], accountIds: [firstCash.id],
+  weights: [firstCash.id: 5000])
+let scopeDocument = PortfolioDocument(
+  accounts: [firstCash, otherCash],
+  transactions: [
+    reportCash("deposit", firstCash.id, "DEPOSIT", "2025-05-01", "100"),
+    reportCash("other", otherCash.id, "DEPOSIT", "2024-01-01", "1000"), originalInterest,
+    reportCash("other-interest", otherCash.id, "INTEREST", "2025-05-02", "17"),
+  ], portfolioGroups: [reportGroup])
+let scopeRequest = ReportAnalysisRequest(
+  document: scopeDocument, scope: .group(reportGroup.id),
+  options: OverviewOptions(date: "2025-07-01"))
+let groupContext = try scopeRequest.prepare()
+let incomeRows = reportIncomeBookings(groupContext)
+guard let weightedInterest = incomeRows.first else {
+  throw CheckFailure(description: "Anteilige Zinsbuchung fehlt")
+}
+try require(
+  incomeRows.count == 1 && weightedInterest.amount == "5"
+    && originalReportBooking(weightedInterest, in: scopeDocument) == originalInterest,
+  "Gruppenbericht zeigt anteilige Buchung und löst zum Bearbeiten den vollen Originalbetrag auf")
+let groupOptions = reportOptionsWithStart(groupContext)
+try require(
+  groupOptions.from == "2025-04-30" && groupOptions.date == "2025-07-01",
+  "Gesamtzeitraum beginnt im gewählten Bereich und ignoriert fremde Buchungen")
+let scopePayments = try calculatePayments(
+  groupContext.document, options: groupOptions, mode: .interest, gross: true)
+try require(
+  scopePayments.entries.map(\.amount) == ["5"]
+    && scopePayments.entries.first?.transactionId == originalInterest.id,
+  "Zahlungsbericht und Buchungsdrilldown verwenden denselben gewichteten Bereich")
+let resolvedReportScope = try scopeRequest.scope.resolve(in: scopeDocument)
+let materialized = try materializePortfolioReport(scopeDocument, scope: resolvedReportScope)
+var scopedDashboard = DashboardReportCache(
+  document: materialized, costMethod: "fifo", original: scopeDocument,
+  reportScope: resolvedReportScope)
+let scopeInterval = DashboardInterval(start: "2025-04-30", end: "2025-07-01")
+let dashboardTotal = scopedDashboard.evaluate(
+  DashboardWidget(type: "TOTAL_SUM"), kind: .totalSum, interval: scopeInterval)
+let excludedDashboardAccount = scopedDashboard.evaluate(
+  DashboardWidget(type: "TOTAL_SUM", configuration: ["DATA_SERIES": "Account" + otherCash.id]),
+  kind: .totalSum, interval: scopeInterval)
+try require(
+  value(dashboardTotal) == 55,
+  "Dashboard-Summe berücksichtigt die Gruppengewichte ohne Buchungen anderer Konten")
+if case .unavailable(let reason) = excludedDashboardAccount.report {
+  try require(
+    reason.contains("außerhalb des Berichtsbereichs"),
+    "Dashboard kennzeichnet ein ausgeschlossenes Konto")
+} else {
+  throw CheckFailure(description: "Dashboard zeigte ein Konto außerhalb des Berichtsbereichs")
+}
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

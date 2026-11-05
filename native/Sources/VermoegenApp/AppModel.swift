@@ -100,7 +100,18 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     didSet { refresh() }
   }
   @Published var period: ReportPeriod = .year { didSet { refresh() } }
-  @Published var selectedPortfolioId: String? { didSet { refresh() } }
+  @Published var reportScopeSelection: ReportScopeSelection = .client { didSet { refresh() } }
+  var selectedPortfolioId: String? {
+    get {
+      if case .portfolio(let id) = reportScopeSelection { return id }
+      return nil
+    }
+    set { reportScopeSelection = newValue.map(ReportScopeSelection.portfolio) ?? .client }
+  }
+  var reportScopeTitle: String { reportScopeSelection.title(in: document) }
+  func preparedReport(options override: OverviewOptions? = nil) throws -> PortfolioReportContext {
+    try reportScopeSelection.prepare(in: document, options: override ?? options)
+  }
   @Published var costMethod = UserDefaults.standard.string(forKey: "costMethod") ?? "fifo" {
     didSet {
       UserDefaults.standard.set(costMethod, forKey: "costMethod")
@@ -179,7 +190,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       : period.startDate(ending: valuationDate)
     return OverviewOptions(
       date: Self.day(valuationDate), from: start.map(Self.day),
-      portfolioId: selectedPortfolioId, costMethod: costMethod)
+      costMethod: costMethod)
   }
   var documentRevision: Int64 { revision }
   private func cancelDocumentWork() {
@@ -256,6 +267,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @discardableResult func reload() -> Bool {
     guard let store else {
       databaseReady = false
+      cancelDocumentWork()
+      overview = nil
       return false
     }
     do {
@@ -264,11 +277,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       let loadedHistory = try store.history()
       let canRedo = try store.canRedo()
       document = loaded
-      if let selectedPortfolioId,
-        !document.portfolios.contains(where: { $0.id == selectedPortfolioId })
-      {
-        self.selectedPortfolioId = nil
-      }
+      if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
       let info = snapshot.info
       revision = info.revision
       projectName = info.name
@@ -279,6 +288,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       return true
     } catch {
       databaseReady = false
+      cancelDocumentWork()
+      overview = nil
       self.error = error.localizedDescription
       return false
     }
@@ -288,11 +299,18 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     calculation?.cancel()
     let snapshot = document
     let request = options
+    let scope = reportScopeSelection
+    overview = nil
+    busy = true
     calculation = Task {
-      busy = true
-      let result = await Task.detached(priority: .userInitiated) {
-        Result { try calculateOverview(snapshot, options: request) }
-      }.value
+      let worker = Task.detached(priority: .userInitiated) {
+        Result { try calculateScopedOverview(scope.prepare(in: snapshot, options: request)) }
+      }
+      let result = await withTaskCancellationHandler {
+        await worker.value
+      } onCancel: {
+        worker.cancel()
+      }
       guard !Task.isCancelled else { return }
       switch result {
       case .success(let value): overview = value
@@ -319,6 +337,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       redoAvailable = try store.canRedo()
       error = nil
       status = description
+      if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
       refresh()
       return true
     } catch {

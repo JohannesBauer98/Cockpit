@@ -1,21 +1,21 @@
 {
-  "checkedAt": "2026-11-05T23:21:58.166073+00:00",
+  "checkedAt": "2026-11-05T23:38:02.732030+00:00",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
-  "sourceTreeSha256": "ea6fd47924479d8375e7cc228b6019d4210d5dff9b299fad3ee9ea4f93023a22",
-  "releaseBinarySha256": "dcc8d4593c03c1244631db7a33f17dd5eed182c001a44e7f6f89a419491e4db0",
+  "sourceTreeSha256": "743c5dfe3de44900100f9a1873cecf0604e01ec4f1cca92acd9ec8bbab9efbf4",
+  "releaseBinarySha256": "ac5f558c6af2447cc6e621cd85242afef65672b5af7f030ef3b78733a832f8a8",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 1098,
-    "core": 119,
-    "xmlAndImports": 708,
+    "total": 1291,
+    "core": 137,
+    "xmlAndImports": 812,
     "sqlite": 60,
-    "marketData": 133,
+    "marketData": 204,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 101,
+  "nativeViewAssertions": 115,
   "dashboardCatalog": {
     "originalTypes": 63,
     "knownNativeTypes": 63,
@@ -23,8 +23,8 @@
   },
   "calendarComparisonCases": 384605,
   "pdfOriginalCorpus": {
-    "matched": 443,
-    "total": 539,
+    "matched": 463,
+    "total": 562,
     "mismatchesAmongAccepted": 0
   },
   "factoryChecks": "passed",
@@ -41,17 +41,21 @@
     "MFAPI": "119551:3344 prices",
     "TwelveData": "AAPL with public demo key:26 prices",
     "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
-    "EurostatHICP": "DE:370 monthly prices, all matched to original"
+    "EurostatHICP": "DE:370 monthly prices, all matched to original",
+    "Bitfinex": "BTCUSD:36 daily prices",
+    "MEXC": "BTCUSDT:500 daily prices; requested shorter range ignored by service, limitation reported",
+    "AMFIIndia": "INF846K01WO1 INR:one current NAV;39 sampled fund ISINs exact to original parser"
   },
   "limitations": [
     "Full product parity is not established.",
     "Interactive app appearance and workflows await an unlocked Mac.",
     "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
     "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
-    "PDF support covers eight banks partially; remaining registered PP importers are pending.",
-    "Weighted groups are integrated in Core, XML and group UI; global report filtering remains partial.",
-    "Payments support tested multi-lot, FX and full-client transfer cases; scoped transfers, short transfers and moving-average shorts remain restricted.",
-    "Historical and current quotes have independent settings and metadata; remaining PP providers and real authenticated premium feeds remain pending.",
+    "PDF support covers nine banks partially;133 registered PP importers remain pending.",
+    "Commerzbank multiple-file reconciliation is tested; ambiguous matches, same-PDF combined documents and automatic tax-refund reconciliation remain restricted.",
+    "Payments cover tested weighted/scoped transfers; unsupported short-transfer and mixed moving-average short/long cases are reported.",
+    "Rebalancing is limited to full-portfolio, fully assigned independent categories with at most two assets per leaf; broader overlapping systems remain unsupported.",
+    "Some PP quote providers and real authenticated premium feeds remain pending. Bitfinex timestamp units and MEXC request limit deliberately follow current provider documentation.",
     "GitHub Actions workflow is configured but has not run remotely."
   ],
   "privateSourceUnchanged": true,
@@ -70,6 +74,17 @@
     "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
     "TwelveData": "AAPL public demo: current price received",
     "MFAPI": "119551 INR: latest NAV received",
-    "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified"
-  }
+    "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified",
+    "Bitfinex": "BTCUSD:close/high/low/volume received",
+    "MEXC": "BTCUSDT:close/high/low/volume received",
+    "AMFIIndia": "INF846K01WO1 INR:one current NAV received"
+  },
+  "multiFileImportEvidence": "reference/native-commerzbank-batch.comparison.json",
+  "additionalPublicFeedsEvidence": "reference/native-additional-public-feeds.comparison.json",
+  "reportScopes": [
+    "client",
+    "account",
+    "portfolio with reference account",
+    "weighted account/portfolio group"
+  ]
 }

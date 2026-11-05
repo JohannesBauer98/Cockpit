@@ -8,19 +8,22 @@ struct TradesPage: View {
   @State private var status: TradeStatusFilter = .all
   @State private var outcome: TradeOutcomeFilter = .all
   @State private var search = ""
-  @State private var pending = false
+  @State private var completed: AnalysisKey?
   @State private var error: String?
+
+  private var key: AnalysisKey { AnalysisKey(model) }
+  private var pending: Bool { completed != key }
 
   var body: some View {
     let names = ledgerNames(model.document)
-    let all = report.map(TradeReportRow.rows) ?? []
+    let all = pending ? [] : report.map(TradeReportRow.rows) ?? []
     let rows = all.filter {
       $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
     }
     PageTitle(
       title: "Trades", subtitle: "Offene Positionen und realisierte Handelsabschlüsse je Depot."
     ) {
-      PortfolioPicker(model: model)
+      ReportScopePicker(model: model)
     }
     HStack {
       Picker("Tradestatus", selection: $status) {
@@ -29,8 +32,10 @@ struct TradesPage: View {
       Spacer()
       PeriodPicker(model: model)
     }
-    if let error { DataWarnings(title: "Auswertung fehlgeschlagen", messages: [error]) }
-    DataWarnings(title: "Hinweise zu Trades", messages: report?.warnings ?? [])
+    if !pending {
+      if let error { DataWarnings(title: "Auswertung fehlgeschlagen", messages: [error]) }
+      DataWarnings(title: "Hinweise zu Trades", messages: report?.warnings ?? [])
+    }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
@@ -50,29 +55,28 @@ struct TradesPage: View {
         } else {
           EmptyPanel(
             "Keine passenden Trades",
-            "Ändere den Zeitraum, das ausgewählte Depot oder die Filter.")
+            "Ändere den Zeitraum, den Berichtsbereich oder die Filter.")
         }
       }
-    }.task(id: AnalysisKey(model)) { await load() }
+    }.task(id: key) { await load() }
   }
 
   private func load() async {
-    let document = model.document
-    let options = model.options
-    pending = true
+    let key = key
+    let request = ReportAnalysisRequest(model)
     error = nil
     do {
-      let result = try await Task.detached {
-        try collectClosedTrades(document, options: options)
-      }.value
-      if !Task.isCancelled { report = result }
+      report = try await calculateReport {
+        let context = try request.prepare()
+        return try collectClosedTrades(context.document, options: context.options)
+      }
     } catch let failure {
       if !Task.isCancelled {
         error = failure.localizedDescription
         report = nil
       }
     }
-    if !Task.isCancelled { pending = false }
+    if !Task.isCancelled { completed = key }
   }
 
   private func table(_ rows: [TradeReportRow], names: [String: String]) -> some View {

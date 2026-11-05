@@ -53,7 +53,7 @@ private func priority(_ t: Transaction) -> Int {
   }
 }
 private func explicitTime(_ t: Transaction) -> Bool {
-  transactionTimeKey(t.date) != localDay(t.date) + "T00:00:00.000000000"
+  !transactionTimeKey(t.date).hasPrefix(localDay(t.date) + "T00:00:")
 }
 func orderedPortfolioTransactions(_ transactions: [Transaction]) -> [Transaction] {
   transactions.enumerated().sorted { a, b in

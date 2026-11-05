@@ -1,0 +1,1038 @@
+{
+  "bank": "commerzbank",
+  "cases": [
+    {
+      "file": "commerzbank-Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2015-07-16T00:00",
+          "currency": "EUR",
+          "amount": "104567",
+          "shares": "123400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0DPMW9",
+          "wkn": "A0DPMW",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "104567",
+              "forexCurrency": "USD",
+              "forexAmount": "114155",
+              "exchangeRate": "0.9160025648"
+            }
+          ],
+          "grossValue": "104567",
+          "forexGrossValue": "114155",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9160025648",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende04.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-02-10T00:00",
+          "currency": "EUR",
+          "amount": "195000",
+          "shares": "50000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0007236101",
+          "wkn": "723610",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende05.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-05T00:00",
+          "currency": "EUR",
+          "amount": "45251",
+          "shares": "32981700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008475096",
+          "wkn": "847509",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende06.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-13T00:00",
+          "currency": "EUR",
+          "amount": "9699",
+          "shares": "12000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8725901040",
+          "wkn": "A1T7LU",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "9699",
+              "forexCurrency": "USD",
+              "forexAmount": "10560",
+              "exchangeRate": "0.9184423218"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "9699",
+              "forexCurrency": "USD",
+              "forexAmount": "10560",
+              "exchangeRate": "0.9184423218"
+            }
+          ],
+          "grossValue": "9699",
+          "forexGrossValue": "10560",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9184423218",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende07.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-05T00:00",
+          "currency": "EUR",
+          "amount": "71300",
+          "shares": "50000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008475112",
+          "wkn": "847511",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende08.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-13T00:00",
+          "currency": "EUR",
+          "amount": "9699",
+          "shares": "12000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8725901040",
+          "wkn": "A1T7LU",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "9699",
+              "forexCurrency": "USD",
+              "forexAmount": "10560",
+              "exchangeRate": "0.9184423218"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "9699",
+              "forexCurrency": "USD",
+              "forexAmount": "10560",
+              "exchangeRate": "0.9184423218"
+            }
+          ],
+          "grossValue": "9699",
+          "forexGrossValue": "10560",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9184423218",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende09.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-13T00:00",
+          "currency": "EUR",
+          "amount": "546591",
+          "shares": "150000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0012005267",
+          "wkn": "904278",
+          "securityCurrency": "CHF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "546591",
+              "forexCurrency": "CHF",
+              "forexAmount": "525000",
+              "exchangeRate": "1.0411244144"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "546591",
+              "forexCurrency": "CHF",
+              "forexAmount": "525000",
+              "exchangeRate": "1.0411244144"
+            }
+          ],
+          "grossValue": "546591",
+          "forexGrossValue": "525000",
+          "forexCurrency": "CHF",
+          "exchangeRate": "1.0411244144",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende10.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-18T00:00",
+          "currency": "EUR",
+          "amount": "7492",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8545021011",
+          "wkn": "A1CTQA",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "7492",
+              "forexCurrency": "USD",
+              "forexAmount": "8200",
+              "exchangeRate": "0.9135757354"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "7492",
+              "forexCurrency": "USD",
+              "forexAmount": "8200",
+              "exchangeRate": "0.9135757354"
+            }
+          ],
+          "grossValue": "7492",
+          "forexGrossValue": "8200",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9135757354",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Dividende11.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-04-24T00:00",
+          "currency": "EUR",
+          "amount": "40792",
+          "shares": "12600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0038863350",
+          "wkn": "A0Q4DC",
+          "securityCurrency": "CHF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "40792",
+              "forexCurrency": "CHF",
+              "forexAmount": "38430",
+              "exchangeRate": "1.0614584439"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "40792",
+              "forexCurrency": "CHF",
+              "forexAmount": "38430",
+              "exchangeRate": "1.0614584439"
+            }
+          ],
+          "grossValue": "40792",
+          "forexGrossValue": "38430",
+          "forexCurrency": "CHF",
+          "exchangeRate": "1.0614584439",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2017-04-18T00:00",
+          "currency": "EUR",
+          "amount": "2496",
+          "shares": "57200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "A0RPWH",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-02-17T00:00",
+          "currency": "EUR",
+          "amount": "4992",
+          "shares": "34500000",
+          "fees": "119",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "A0M16S",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "119",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-01-31T16:59",
+          "currency": "EUR",
+          "amount": "1990713",
+          "shares": "20000000000",
+          "fees": "5513",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "723610",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "4963",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "490",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "60",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Kauf04.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2018-07-12T11:46",
+          "currency": "EUR",
+          "amount": "4787837",
+          "shares": "25000000000",
+          "fees": "12621",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11938",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "290",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "120",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "273",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Kauf05.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-10-15T00:00",
+          "currency": "EUR",
+          "amount": "125000",
+          "shares": "19260000000",
+          "fees": "561",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "A2DWBY",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "561",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Kauf06.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-03-13T19:40",
+          "currency": "USD",
+          "amount": "1044704",
+          "shares": "7000000000",
+          "fees": "3300",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "851995",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "165",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2604",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "531",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonDividende07.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-03-05T00:00",
+          "currency": "EUR",
+          "amount": "13164",
+          "shares": "50000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008475112",
+          "wkn": "847511",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonDividende08.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-03-13T00:00",
+          "currency": "EUR",
+          "amount": "2478",
+          "shares": "12000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8725901040",
+          "wkn": "A1T7LU",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonDividende09.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-03-13T00:00",
+          "currency": "EUR",
+          "amount": "248971",
+          "shares": "150000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0012005267",
+          "wkn": "904278",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonDividende10.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-03-18T00:00",
+          "currency": "EUR",
+          "amount": "1913",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8545021011",
+          "wkn": "A1CTQA",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonDividende11.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-04-24T00:00",
+          "currency": "EUR",
+          "amount": "18581",
+          "shares": "12600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0038863350",
+          "wkn": "A0Q4DC",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonVerkauf01.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2021-02-17T00:00",
+          "currency": "EUR",
+          "amount": "2731",
+          "shares": "1019500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0321021155",
+          "wkn": "A0M16S",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonVerkauf02.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2021-02-15T00:00",
+          "currency": "EUR",
+          "amount": "1159",
+          "shares": "400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0321021155",
+          "wkn": "A0M16S",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuerbehandlungVonVerkauf06.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-03-06T00:00",
+          "currency": "USD",
+          "amount": "183441",
+          "shares": "15000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8425871071",
+          "wkn": "852523",
+          "securityCurrency": "USD",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuermitteilungOhneDividende01.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2020-05-26T00:00",
+          "currency": "EUR",
+          "amount": "2589",
+          "shares": "1200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7960502018",
+          "wkn": "881823",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-SteuermitteilungOhneVerkauf01.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2018-03-02T00:00",
+          "currency": "EUR",
+          "amount": "54851",
+          "shares": "25000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008404005",
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-02-17T19:44",
+          "currency": "EUR",
+          "amount": "143913",
+          "shares": "1019500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "A0M16S",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Verkauf02.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-02-15T19:26",
+          "currency": "EUR",
+          "amount": "56292",
+          "shares": "400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "A0M16S",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Verkauf03.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-01-31T13:10",
+          "currency": "EUR",
+          "amount": "4020545",
+          "shares": "20000000000",
+          "fees": "13455",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "10085",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "490",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "461",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2419",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Verkauf04.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2018-03-02T12:06",
+          "currency": "EUR",
+          "amount": "4591897",
+          "shares": "25000000000",
+          "fees": "12063",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11510",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "290",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "263",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "commerzbank-Verkauf05.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-09-27T13:02",
+          "currency": "EUR",
+          "amount": "113",
+          "shares": "400000000",
+          "fees": "1513",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "A3E2FV",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "990",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "325",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "198",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e52c38cf438c84387c33fe2e6f7b7852369ac3f0cedd27193e5c4800090b30cc",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "fixtures": [
+      {
+        "file": "commerzbank-Dividende02.txt",
+        "sha256": "62cdfce9f6ded54fc9c6ff9c3e742a2de600520e360e7a5dc8c6c8ab084be3a5"
+      },
+      {
+        "file": "commerzbank-Dividende04.txt",
+        "sha256": "1435678dfba20225553f5cdae3140a939208c1ad3e5406e5217a8e817e45afdf"
+      },
+      {
+        "file": "commerzbank-Dividende05.txt",
+        "sha256": "8ac1cd9e3bd9590e9b01142c76690c0f3221608ab67c0eb36a87d6e0f6c77f7f"
+      },
+      {
+        "file": "commerzbank-Dividende06.txt",
+        "sha256": "00d3cddf8eec3ab0684188e784438a2a42d52da733a742223e7e5e1c225940a4"
+      },
+      {
+        "file": "commerzbank-Dividende07.txt",
+        "sha256": "27eb3891a08b5916725fb240f7612750d4e9ac11decc6907906ecb59858c77ba"
+      },
+      {
+        "file": "commerzbank-Dividende08.txt",
+        "sha256": "fa9c6124badf937cfe027ea7a527c545504aae6301328c60cfac8e138ef16158"
+      },
+      {
+        "file": "commerzbank-Dividende09.txt",
+        "sha256": "93022d044839e1e92c9b539610cca6508ef440aa7f211204c90bda8e63067dcb"
+      },
+      {
+        "file": "commerzbank-Dividende10.txt",
+        "sha256": "15ad2591a2a56d4eee9174101d235ec861e409b858147c7015dc22bc018b6be0"
+      },
+      {
+        "file": "commerzbank-Dividende11.txt",
+        "sha256": "6396f267a41f4a5ba0072c70c6239cf10ddca360799830df0805dd4ced27467f"
+      },
+      {
+        "file": "commerzbank-Kauf01.txt",
+        "sha256": "7039a0636e95d52210d02c50f1322979fb0816550e1da81252f7fb9f8528fb96"
+      },
+      {
+        "file": "commerzbank-Kauf02.txt",
+        "sha256": "0b76ea5e1fc0f94845facea4bb4f114f8beea36022b7e76aa87d8dce49083a4f"
+      },
+      {
+        "file": "commerzbank-Kauf03.txt",
+        "sha256": "922d18a160498c0897071e5642cf9c5fe3dbc289b90889005c55d194f29d6472"
+      },
+      {
+        "file": "commerzbank-Kauf04.txt",
+        "sha256": "826eda74eb3a6f08b4b06cae2833c58c7c1259ffb4511975628c2b85d2e326be"
+      },
+      {
+        "file": "commerzbank-Kauf05.txt",
+        "sha256": "0846fd779c3204546c61e4c6f37905e92952a4e6c5b4476a8584d1d1c6bfc7d3"
+      },
+      {
+        "file": "commerzbank-Kauf06.txt",
+        "sha256": "00bbc7fe0ff0b38eede27648b6bc4e629e33925f3afe6597dd907ccc9bf724a5"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonDividende07.txt",
+        "sha256": "31b8cd9d337b98769f2799b67d8518b94290595f624d78dde3bf0df7f0d592b7"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonDividende08.txt",
+        "sha256": "39485a631d934015eb84b87e2e697bfe79aafb12e0c475e5c524d7fa104852ae"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonDividende09.txt",
+        "sha256": "e0d415673947e3f3b425061a99251735fb38412f1164ded7c208b63e6edffe9e"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonDividende10.txt",
+        "sha256": "1b61119dad6d2336136fa3507287c89d77500749b50dd33dee43795466bcb5c3"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonDividende11.txt",
+        "sha256": "0281ddd9684a210c324a2ca39f70987fe74c8605f720247d5a74391b36ab3c28"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonVerkauf01.txt",
+        "sha256": "f2d7e691148f0289a886c260107a0330ed14fb539e0a18a286a82d1a690726db"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonVerkauf02.txt",
+        "sha256": "522494f4e20f0f356e9a840329f5761436fe41e93dd682eed5c48ab0ff7bd3d9"
+      },
+      {
+        "file": "commerzbank-SteuerbehandlungVonVerkauf06.txt",
+        "sha256": "273515d50c07ea5b3e7c2eea69d0a546b93b5f88f32762b95bcbee86d172ad49"
+      },
+      {
+        "file": "commerzbank-SteuermitteilungOhneDividende01.txt",
+        "sha256": "997ecc81af6a02deedc6d740196c2717a2f026a3b755f3012ea5e2372eb614b6"
+      },
+      {
+        "file": "commerzbank-SteuermitteilungOhneVerkauf01.txt",
+        "sha256": "0473a7e458c99205fb4c9d65b681d332a07a00737b5c71d748085eefa854fe91"
+      },
+      {
+        "file": "commerzbank-Verkauf01.txt",
+        "sha256": "afc360be188b787375b4a0e3d753857bc5ac88555505da109f3c42823a188685"
+      },
+      {
+        "file": "commerzbank-Verkauf02.txt",
+        "sha256": "d552a4c64865c5ec7bf873954bfa0bb1dbd779745326ec39bc36b6a2f4a3970d"
+      },
+      {
+        "file": "commerzbank-Verkauf03.txt",
+        "sha256": "ec44afa4bf4348fedb6a568d1c51b62952a3070a099e4ea131e730c87a2304c9"
+      },
+      {
+        "file": "commerzbank-Verkauf04.txt",
+        "sha256": "eba7691c8ea1af9cce402650f206f49d5c6f8e3681769bd4a70ed5b123909c5a"
+      },
+      {
+        "file": "commerzbank-Verkauf05.txt",
+        "sha256": "a6fbecf7aca5c3adb8bb0609eae2db604d83c6b98a1377c7dd8b1f2ed2e43d65"
+      }
+    ],
+    "executedAt": "2026-11-05T23:25:50.774066+00:00"
+  }
+}

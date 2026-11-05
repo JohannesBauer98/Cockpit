@@ -1,6 +1,5 @@
 import AppKit
 import Foundation
-import PDFKit
 import PortfolioCore
 import PortfolioIO
 import SwiftUI
@@ -104,7 +103,7 @@ struct ActionLine<Action: View>: View {
 
 private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
   case csv = "CSV-Buchungen"
-  case pdf = "Wertpapierabrechnung (PDF)"
+  case pdf = "Wertpapierabrechnungen (PDF)"
   case flex = "Interactive Brokers Flex XML"
   var id: Self { self }
   var formats: [UTType] {
@@ -120,7 +119,11 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
       "CSV mit Spaltenüberschriften für Datum, Typ und Betrag. Abweichende Spalten lassen sich zuordnen."
     case .flex: "Export aus einer Flex Query mit Trades und Cash Transactions."
     case .pdf:
-      "Textbasierte Belege von Baader Bank, Scalable Capital, Trade Republic, ING, DKB, comdirect, Consorsbank und S Broker/Sparkasse. Die unterstützten Kauf-, Verkaufs- und Ertragsbelege unterscheiden sich je Anbieter."
+      """
+      Textbasierte Belege von Baader Bank, Scalable Capital, Trade Republic, ING, DKB, comdirect, \
+      Consorsbank, S Broker/Sparkasse und Commerzbank (belegte Abrechnungs- und Steuerpaare). \
+      Die unterstützten Kauf-, Verkaufs- und Ertragsbelege unterscheiden sich je Anbieter.
+      """
     }
   }
 }
@@ -147,17 +150,20 @@ private struct BookingImportPanel: View {
   @State private var columns: [String: String] = [:]
   @State private var delimiter = ""
   @State private var decimal = ""
-  @State private var url: URL?
+  @State private var urls: [URL] = []
   @State private var loading = false
   @State private var error: String?
   @State private var preview: BookingPreview?
+  @State private var pdfRequest: PDFImportRequest?
+  @State private var pdfPreview: PDFImportSheetItem?
 
   var body: some View {
+    let request = pdfRequest
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
           "Buchungen importieren",
-          "Datei prüfen, Buchungen kontrollieren und anschließend übernehmen")
+          "Dateien prüfen, Buchungen kontrollieren und anschließend übernehmen")
         if model.document.accounts.isEmpty {
           ActionLine(
             symbol: "building.columns", title: "Zielkonto anlegen",
@@ -169,7 +175,12 @@ private struct BookingImportPanel: View {
           importForm
         }
       }.padding(14)
-    }.sheet(item: $preview) { item in BookingPreviewSheet(preview: item, model: model) }
+    }
+    .sheet(item: $preview) { item in BookingPreviewSheet(preview: item, model: model) }
+    .sheet(item: $pdfPreview) { item in PDFImportPreviewSheet(item: item, model: model) }
+    .task(id: request?.id) {
+      if let request { await analyzePDF(request) }
+    }
   }
 
   private var importForm: some View {
@@ -178,11 +189,15 @@ private struct BookingImportPanel: View {
         Picker("Dateiformat", selection: $kind) {
           ForEach(ImportKind.allCases) { Text($0.rawValue).tag($0) }
         }.frame(maxWidth: 285)
-        Button(action: pickFile) { Label("Datei wählen …", systemImage: "folder") }
-        if let url {
-          Text(url.lastPathComponent).font(.caption).lineLimit(1).help(url.lastPathComponent)
+        Button(action: pickFile) {
+          Label(kind == .pdf ? "PDF-Dateien wählen …" : "Datei wählen …", systemImage: "folder")
+        }
+        if let first = urls.first {
+          Text(urls.count == 1 ? first.lastPathComponent : "\(urls.count) PDF-Dateien")
+            .font(.caption).lineLimit(1).help(urls.map(\.lastPathComponent).joined(separator: "\n"))
         }
       }
+      .disabled(loading || pdfRequest != nil)
       Text(kind.detail).font(.caption).foregroundStyle(.secondary)
       HStack(spacing: 13) {
         Picker("Zielkonto", selection: $account) {
@@ -193,8 +208,8 @@ private struct BookingImportPanel: View {
           Text("Kein Depot ausgewählt").tag("")
           ForEach(model.document.portfolios) { Text($0.name).tag($0.id) }
         }
-      }
-      if kind == .flex { flexAccountMapping }
+      }.disabled(loading || pdfRequest != nil)
+      if kind == .flex { flexAccountMapping.disabled(loading) }
       if kind == .csv {
         DisclosureGroup("CSV-Spalten und Trennzeichen") {
           Text("Leere Felder verwenden die angezeigten Standardüberschriften.").font(.caption)
@@ -218,21 +233,26 @@ private struct BookingImportPanel: View {
               Text("Punkt").tag(".")
             }
           }
-        }
+        }.disabled(loading)
       }
       HStack {
-        if loading { ProgressView().controlSize(.small) }
+        if loading || pdfRequest != nil { ProgressView().controlSize(.small) }
+        if let request = pdfRequest {
+          Text("\(request.urls.count) PDF-Dateien werden geprüft …")
+            .font(.caption).foregroundStyle(.secondary)
+          Button("Abbrechen") { pdfRequest = nil }
+        }
         if let error { Text(error).foregroundStyle(.red).font(.caption) }
         Spacer()
         Button(action: analyze) {
           Label("Importvorschau erstellen", systemImage: "doc.text.magnifyingglass")
         }
-        .buttonStyle(.borderedProminent).disabled(url == nil || account.isEmpty || loading)
+        .buttonStyle(.borderedProminent)
+        .disabled(urls.isEmpty || account.isEmpty || loading || pdfRequest != nil)
       }
     }
-    .disabled(loading)
     .onChange(of: kind) { _, _ in
-      url = nil
+      urls = []
       error = nil
     }
   }
@@ -272,16 +292,22 @@ private struct BookingImportPanel: View {
     let panel = NSOpenPanel()
     panel.allowedContentTypes = kind.formats
     panel.canChooseDirectories = false
-    panel.allowsMultipleSelection = false
+    panel.allowsMultipleSelection = kind == .pdf
     if panel.runModal() == .OK {
-      url = panel.url
-      error = nil
+      if kind == .pdf && panel.urls.count > PDFImportLoader.maxFiles {
+        urls = []
+        error = "Wähle höchstens \(PDFImportLoader.maxFiles) PDF-Dateien pro Import."
+      } else {
+        urls = panel.urls
+        error = nil
+      }
     }
   }
 
   private func analyze() {
     let document = model.document
-    guard let url, let target = document.accounts.first(where: { $0.id == account }) else { return }
+    guard let url = urls.first, let target = document.accounts.first(where: { $0.id == account })
+    else { return }
     let mappedAccounts =
       kind == .flex
       ? currencyAccounts.filter { currency, id in
@@ -293,17 +319,24 @@ private struct BookingImportPanel: View {
       accountId: target.id, portfolioId: optional(portfolio), baseCurrency: document.baseCurrency,
       existingSecurities: document.securities, accountCurrency: target.currency,
       currencyAccountIds: mappedAccounts)
-    let mapping = CSVMapping(
-      columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
-      delimiter: delimiter.first, decimalSeparator: decimal.first)
-    let kind = kind
     let stamp = DocumentStamp(model)
+    if kind == .pdf {
+      error = nil
+      pdfRequest = PDFImportRequest(urls: urls, context: context, document: stamp)
+      return
+    }
+    let mapping =
+      kind == .csv
+      ? CSVMapping(
+        columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
+        delimiter: delimiter.first, decimalSeparator: decimal.first)
+      : nil
     loading = true
     error = nil
     Task {
       do {
         let source = try await Task.detached {
-          try loadBookingImport(url: url, kind: kind, context: context, mapping: mapping)
+          try loadBookingImport(url: url, context: context, mapping: mapping)
         }.value
         guard DocumentStamp(model) == stamp else {
           throw ViewInputError(
@@ -315,26 +348,50 @@ private struct BookingImportPanel: View {
       loading = false
     }
   }
+
+  private func analyzePDF(_ request: PDFImportRequest) async {
+    let worker = Task.detached(priority: .userInitiated) {
+      try PDFImportLoader.load(request.urls, context: request.context)
+    }
+    do {
+      let batch = try await withTaskCancellationHandler {
+        try await worker.value
+      } onCancel: {
+        worker.cancel()
+      }
+      try Task.checkCancellation()
+      guard pdfRequest?.id == request.id else { return }
+      guard DocumentStamp(model) == request.document else {
+        throw ViewInputError(
+          "Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau.")
+      }
+      let review = PDFImportReview(
+        batch, including: Set(batch.files.map(\.id)), findDuplicates: model.duplicateImportIds)
+      pdfPreview = PDFImportSheetItem(
+        batch: batch, document: request.document, initialReview: review)
+    } catch let failure {
+      guard !Task.isCancelled, pdfRequest?.id == request.id else { return }
+      error = failure.localizedDescription
+    }
+    if pdfRequest?.id == request.id { pdfRequest = nil }
+  }
+}
+
+private struct PDFImportRequest: Identifiable, Sendable {
+  let id = UUID()
+  let urls: [URL]
+  let context: ImportContext
+  let document: DocumentStamp
 }
 
 private func loadBookingImport(
-  url: URL, kind: ImportKind, context: ImportContext, mapping: CSVMapping
+  url: URL, context: ImportContext, mapping: CSVMapping?
 ) throws -> ImportPreview {
   let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
   guard size <= 64 * 1024 * 1024 else { throw ViewInputError("Die Datei ist zu groß.") }
-  switch kind {
-  case .flex: return parseIBFlexXML(try String(contentsOf: url, encoding: .utf8), context: context)
-  case .csv:
-    return parseCSV(
-      try String(contentsOf: url, encoding: .utf8), context: context, mapping: mapping)
-  case .pdf:
-    guard let pdf = PDFDocument(url: url), pdf.pageCount <= 1_000, let text = pdf.string,
-      !text.isEmpty
-    else {
-      throw ViewInputError("Die PDF-Datei enthält keinen lesbaren Text oder zu viele Seiten.")
-    }
-    return parsePDFText(text, context: context)
-  }
+  let text = try String(contentsOf: url, encoding: .utf8)
+  if let mapping { return parseCSV(text, context: context, mapping: mapping) }
+  return parseIBFlexXML(text, context: context)
 }
 
 private struct BookingPreviewSheet: View {

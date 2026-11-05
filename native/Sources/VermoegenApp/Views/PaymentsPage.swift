@@ -18,8 +18,12 @@ struct PaymentsPage: View {
   @State private var previousPage = 0
   @State private var selectedYear: Int?
   @State private var report: PaymentReport?
-  @State private var pending = false
+  @State private var reportOptions: OverviewOptions?
+  @State private var completed: AnalysisKey?
   @State private var error: String?
+
+  private var key: AnalysisKey { AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)") }
+  private var pending: Bool { completed != key }
 
   private enum Presentation: String, CaseIterable, Identifiable {
     case chart = "Verlauf"
@@ -30,10 +34,9 @@ struct PaymentsPage: View {
   }
 
   var body: some View {
-    let options = explicitStart(model.options, document: model.document)
     PageTitle(
       title: "Zahlungen", subtitle: "Erträge, Kosten und Sparbeträge im gewählten Zeitraum."
-    ) { PortfolioPicker(model: model) }
+    ) { ReportScopePicker(model: model) }
     ViewThatFits(in: .horizontal) {
       HStack { controls }
       VStack(alignment: .leading) { controls }
@@ -42,27 +45,27 @@ struct PaymentsPage: View {
       Text(
         """
         FIFO und gleitender Durchschnitt berücksichtigen mehrere Einstiegslose, Teilverkäufe und Fremdwährungen. \
-        Depotüberträge werden nur in der Gesamtansicht berücksichtigt. \
-        Ausgenommen sind Überträge von Shortpositionen sowie Shortpositionen beim gleitenden Durchschnitt.
+        Depotüberträge von Shortpositionen sind ausgenommen. \
+        Beim gleitenden Durchschnitt entfallen reine Short-Trades und gemischte Fälle können abgewiesen werden.
         """
       )
       .font(.caption).foregroundStyle(.secondary)
     }
-    if let error {
+    if !pending, let error {
       DataWarnings(title: "Zahlungen konnten nicht berechnet werden", messages: [error])
     }
     if pending {
       Panel {
         ProgressView("Zahlungen werden berechnet").frame(maxWidth: .infinity, minHeight: 125)
       }
-    } else if let report, let start = options.from {
+    } else if let report, let options = reportOptions, let start = options.from {
       let matrix = presentation(report, from: start, to: options.date)
       DataWarnings(title: "Hinweise zu Zahlungen", messages: report.warnings)
       if matrix.rows.isEmpty {
         Panel {
           EmptyPanel(
             "Keine Zahlungen im Zeitraum",
-            "Wähle eine andere Zahlungsart, einen Zeitraum oder ein anderes Depot.",
+            "Wähle eine andere Zahlungsart, einen Zeitraum oder einen anderen Berichtsbereich.",
             symbol: "banknote")
         }
       } else {
@@ -70,7 +73,7 @@ struct PaymentsPage: View {
       }
     }
     Color.clear.frame(height: 0)
-      .task(id: AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)")) { await load(options) }
+      .task(id: key) { await load() }
       .onChange(of: grouping) { _, _ in previousPage = 0 }
   }
 
@@ -105,7 +108,7 @@ struct PaymentsPage: View {
       let rows = model.document.transactions.filter { matrix.transactionIds.contains($0.id) }
       Panel {
         VStack(alignment: .leading, spacing: 8) {
-          PanelTitle("Zugehörige Buchungen", "\(rows.count) Buchungen mit Beiträgen zur Auswertung")
+          PanelTitle("Zugehörige Buchungen", "\(rows.count) Originalbuchungen zur Auswertung")
             .padding([.horizontal, .top], 14)
           if rows.isEmpty {
             EmptyPanel(
@@ -135,27 +138,31 @@ struct PaymentsPage: View {
       names: ledgerNames(document), retired: retired)
   }
 
-  private func load(_ options: OverviewOptions) async {
-    let document = model.document
+  private func load() async {
+    let key = key
+    let request = ReportAnalysisRequest(model)
     let mode = mode
     let gross = gross
-    pending = true
     error = nil
     do {
-      let calculated = try await Task.detached {
-        try calculatePayments(document, options: options, mode: mode, gross: gross)
-      }.value
-      if !Task.isCancelled {
-        report = calculated
-        previousPage = 0
+      let (calculated, options) = try await calculateReport {
+        let context = try request.prepare()
+        let options = reportOptionsWithStart(context)
+        return (
+          try calculatePayments(context.document, options: options, mode: mode, gross: gross),
+          options
+        )
       }
+      report = calculated
+      reportOptions = options
+      previousPage = 0
     } catch let failure {
       if !Task.isCancelled {
         error = failure.localizedDescription
         report = nil
       }
     }
-    if !Task.isCancelled { pending = false }
+    if !Task.isCancelled { completed = key }
   }
 
   private func chartPanel(_ matrix: PaymentMatrix, currency: String) -> some View {

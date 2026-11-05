@@ -16,7 +16,7 @@ struct AllocationPage: View {
   @State private var taxonomyId = ""
   @State private var editor: EditableItem<Taxonomy>?
   @State private var allocation: TaxonomyAllocation?
-  @State private var calculating = false
+  @State private var completed: AnalysisKey?
   @State private var allocationError: String?
 
   private struct Share: Identifiable {
@@ -28,7 +28,7 @@ struct AllocationPage: View {
   var body: some View {
     PageTitle(
       title: "Allokation", subtitle: "Marktwertanteile und Klassifizierungen deiner Anlagen."
-    ) { PortfolioPicker(model: model) }
+    ) { ReportScopePicker(model: model) }
     Picker("Ansicht", selection: $mode) {
       Text("Marktwerte").tag("market")
       Text("Klassifizierungen").tag("taxonomy")
@@ -198,43 +198,49 @@ struct AllocationPage: View {
         TaxonomySheet(row: item.row, model: model) { taxonomyId = $0 }
       }
       if let selected {
-        allocationPanel
-        RebalancingPanel(model: model, taxonomy: selected, onSecurity: onSecurity).id(selected.id)
+        allocationPanel(taxonomyId: selected.id)
+        if model.reportScopeSelection == .client {
+          RebalancingPanel(model: model, taxonomy: selected, onSecurity: onSecurity).id(selected.id)
+        } else {
+          Label("Wähle für die Umschichtung das gesamte Portfolio.", systemImage: "info.circle")
+            .font(.caption).foregroundStyle(.secondary)
+        }
       }
     }.task(id: AnalysisKey(model, selection: selected?.id ?? "")) {
       guard let selected else {
         allocation = nil
         return
       }
-      let document = model.document
-      let base = model.options
-      let options = OverviewOptions(
-        date: base.date, from: base.date, portfolioId: base.portfolioId, accountId: base.accountId,
-        currency: base.currency, costMethod: base.costMethod)
-      calculating = true
-      allocation = nil
+      let key = AnalysisKey(model, selection: selected.id)
+      var options = model.options
+      options.from = options.date
+      let request = ReportAnalysisRequest(model, options: options)
       allocationError = nil
       do {
         let id = selected.id
-        let result = try await Task.detached {
-          try calculateTaxonomyAllocation(document, taxonomyId: id, options: options)
-        }.value
-        if !Task.isCancelled { allocation = result }
+        allocation = try await calculateReport {
+          let context = try request.prepare()
+          return try calculateTaxonomyAllocation(
+            context.document, taxonomyId: id, options: context.options)
+        }
       } catch {
-        if !Task.isCancelled { allocationError = error.localizedDescription }
+        if !Task.isCancelled {
+          allocation = nil
+          allocationError = error.localizedDescription
+        }
       }
-      if !Task.isCancelled { calculating = false }
+      if !Task.isCancelled { completed = key }
     }
   }
 
-  private var allocationPanel: some View {
+  private func allocationPanel(taxonomyId: String) -> some View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
           "Ist- und Zielallokation", "Abweichung zeigt den Istwert abzüglich des Zielwerts."
         )
         .padding([.top, .horizontal], 14)
-        if calculating {
+        if completed != AnalysisKey(model, selection: taxonomyId) {
           ProgressView().frame(maxWidth: .infinity, minHeight: 110)
         } else if let allocation {
           Table(allocation.items) {

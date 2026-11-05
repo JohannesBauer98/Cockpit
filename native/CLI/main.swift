@@ -59,7 +59,8 @@ do {
       fail("Kursabfrage benötigt Kursanbieter, Ticker und Währung.")
     }
     let security = Security(
-      id: "public-feed-check", name: arguments[2], currency: arguments[3], ticker: arguments[2],
+      id: "public-feed-check", name: arguments[2], currency: arguments[3],
+      isin: arguments[1] == "AMFIINDIA" ? arguments[2] : nil, ticker: arguments[2],
       feed: arguments[1],
       feedProperties: arguments[1] == "MFAPI" ? ["SCHEMECODE": arguments[2]] : nil)
     if command == "latest" {

@@ -16,6 +16,7 @@ func pdfISIN(_ text: String) throws -> String {
     guard ids.count == 1 else { throw PortfolioIOError.invalid("Genau eine ISIN erwartet, \(ids.count) erkannt") }; return ids.first!
 }
 public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview {
+    if isCommerzbankDocument(raw) { return parseCommerzbankPDF(raw, context: context) }
     if isSBrokerDocument(raw) { return parseSBrokerPDF(raw, context: context) }
     if let bank = additionalPDFBank(raw) { return parseAdditionalBankPDF(raw, bank: bank, context: context) }
     var text = normalizePDFLayout(raw).replacingOccurrences(of: "\r", with: "").replacingOccurrences(of: "\u{00a0}", with: " ")

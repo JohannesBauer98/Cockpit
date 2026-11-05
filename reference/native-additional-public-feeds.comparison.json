@@ -1,0 +1,76 @@
+{
+  "checkedAt": "2026-11-05T23:32:19.505846+00:00",
+  "baseline": "Portfolio Performance 0.90.0",
+  "exchangeParser": {
+    "fixtures": "reference/exchange-quote-fixtures.json",
+    "oracle": "reference/exchange-quote-fixtures.pp-0.90.0.json",
+    "exactOriginalRecords": 8,
+    "fields": [
+      "date",
+      "close",
+      "high",
+      "low",
+      "volume"
+    ],
+    "nativeChecksIncludingInvariants": 20
+  },
+  "amfiParser": {
+    "fixtures": "reference/amfi-nav-fixture.txt",
+    "oracle": "reference/amfi-nav-fixture.pp-0.90.0.json",
+    "validOriginalFunds": 3,
+    "matchedISINPositions": 4,
+    "nativeChecksIncludingInvariants": 12,
+    "publicNAVSampleExactMatches": 39,
+    "publicNAVTotalOriginalFunds": 14196,
+    "publicNAVSha256": "e4235ec3c0a0d0f37634e68afee9a19918d724d302c3b20fadc20224a3d0d30d",
+    "publicOracleSha256": "1c6fcb6568766e157cba2d219067759d873617ba6f77da5083e752c26fd18ff9",
+    "publicOracleProvenance": {
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "inputSha256": "e4235ec3c0a0d0f37634e68afee9a19918d724d302c3b20fadc20224a3d0d30d",
+      "harnessSha256": "e2100dd61149404e43a5f463c3c4aff23b5df7b5b29e564b4996bf2dc6f59989",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "executedAt": "2026-11-05T23:30:28.620241+00:00"
+    }
+  },
+  "liveNativeURLSession": {
+    "bitfinexHistory": [
+      "Bitfinex: 36 Kurse, 2026-10-01 bis 2026-11-05."
+    ],
+    "bitfinexLatest": [
+      "Bitfinex: 2026-11-05, 75895 USD; Tageshoch 80911, Tagestief 75182, Volumen 1506."
+    ],
+    "mexcHistory": [
+      "MEXC: 500 Kurse, 2025-06-24 bis 2026-11-05.",
+      "MEXC liefert höchstens 500 Tageskurse pro Abruf. Die Kurshistorie kann unvollständig sein."
+    ],
+    "mexcLatest": [
+      "MEXC: 2026-11-05, 76006.04 USD; Tageshoch 80900, Tagestief 75222, Volumen 6118."
+    ],
+    "amfiHistory": [
+      "AMFI India: 1 Kurse, 2026-11-05 bis 2026-11-05.",
+      "AMFI liefert den zuletzt veröffentlichten Fondspreis. Frühere Kurse werden durch wiederholte Abrufe gesammelt."
+    ],
+    "amfiLatest": [
+      "AMFI India: 2026-11-05, 30.5281 INR; Tageshoch –, Tagestief –, Volumen –."
+    ]
+  },
+  "limitations": [
+    "Live Bitfinex/MEXC quote values were not independently compared; offline parser fixtures were.",
+    "Bitfinex request uses documented milliseconds; PP 0.90.0 sends seconds.",
+    "MEXC request uses current maximum 500 rows; PP 0.90.0 requests 1000. The live endpoint returned its 500-day window despite the requested shorter range.",
+    "AMFI supplies the latest NAV per scheme only, including potentially old published dates.",
+    "AMFI official www host now redirects; native requests the official portal host directly."
+  ],
+  "officialDocumentation": [
+    "https://docs.bitfinex.com/reference/rest-public-candles",
+    "https://www.mexc.com/api-docs/spot-v3/market-data-endpoints/klinecandlestick-data",
+    "https://portal.amfiindia.com/spages/NAVAll.txt"
+  ],
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/ExchangeQuotes.swift": "8e325061c3a4821e1474a3d84e6f6f7a444d7aebd922950cdade791dbc0c411e",
+    "native/Sources/PortfolioMarketData/AMFIQuotes.swift": "65fc328e5963ca0e2b4d352c41cc1260076f449fd5e21461d6be4892c1066d21"
+  }
+}

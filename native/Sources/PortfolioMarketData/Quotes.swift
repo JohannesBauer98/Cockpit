@@ -161,10 +161,14 @@ public func downloadQuotes(
   ppAccessToken: String? = nil, apiKey: String? = nil
 ) async throws -> QuoteResult {
   let feed = security.feed ?? "MANUAL"
+  if feed == "AMFIINDIA" { return try await downloadAMFIQuotes(for: security) }
   if feed == "GENERIC_HTML_TABLE" { return try await downloadHTMLQuotes(for: security) }
   if feed == "GENERIC-JSON" { return try await downloadJSONQuotes(for: security) }
   if feed == "ECBSDW" { return try await downloadECBDataPortalQuotes(for: security) }
   if feed == "EUROSTATHICP" { return try await downloadEurostatQuotes(for: security) }
+  if ["BITFINEX", "MEXC"].contains(feed) {
+    return try await downloadExchangeQuotes(for: security, from: from)
+  }
   if ["BINANCE", "BINANCEUSDSMFUTURE", "MFAPI"].contains(feed) {
     return try await downloadPublicQuotes(for: security, from: from)
   }

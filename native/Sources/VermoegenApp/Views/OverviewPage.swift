@@ -12,7 +12,7 @@ struct OverviewPage: View {
     let overview = model.overview
     let currency = overview?.baseCurrency ?? model.document.baseCurrency
     PageTitle(title: "Übersicht", subtitle: "Vermögen, Bestände und Entwicklung auf einen Blick.") {
-      PortfolioPicker(model: model)
+      ReportScopePicker(model: model)
     }
     LazyVGrid(columns: [GridItem(.adaptive(minimum: 152), spacing: 10)], spacing: 10) {
       MetricCard(
@@ -24,7 +24,7 @@ struct OverviewPage: View {
         detail: "Marktwert aller Positionen", symbol: "chart.xyaxis.line")
       MetricCard(
         title: "Konten", value: WorkbenchFormat.money(overview?.cashValue, currency),
-        detail: "Verrechnungskonten", symbol: "wallet.bifold")
+        detail: "Konten im Berichtsbereich", symbol: "wallet.bifold")
       MetricCard(
         title: "Kursgewinn", value: WorkbenchFormat.money(overview?.gain, currency),
         detail: overview?.gainPercent == nil
@@ -68,16 +68,33 @@ struct OverviewPage: View {
   }
 }
 
-struct PortfolioPicker: View {
+struct ReportScopePicker: View {
   @ObservedObject var model: AppModel
   var body: some View {
-    if !model.document.portfolios.isEmpty {
-      Picker("Depot für die Bewertung", selection: $model.selectedPortfolioId) {
-        Text("Alle Depots").tag(String?.none)
-        ForEach(model.document.portfolios) { portfolio in
-          Text(portfolio.name).tag(Optional(portfolio.id))
+    let document = model.document
+    if !document.accounts.isEmpty || !document.portfolios.isEmpty {
+      Picker("Berichtsbereich", selection: $model.reportScopeSelection) {
+        Text("Gesamtes Portfolio").tag(ReportScopeSelection.client)
+        if let groups = document.portfolioGroups, !groups.isEmpty {
+          Section("Kontengruppen") {
+            ForEach(groups) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
+          }
         }
-      }.labelsHidden().frame(maxWidth: 220)
+        if !document.portfolios.isEmpty {
+          Section("Depots mit Verrechnungskonto") {
+            ForEach(document.portfolios) {
+              Text($0.name).tag(ReportScopeSelection.portfolio($0.id))
+            }
+          }
+        }
+        if !document.accounts.isEmpty {
+          Section("Konten") {
+            ForEach(document.accounts) { Text($0.name).tag(ReportScopeSelection.account($0.id)) }
+          }
+        }
+      }
+      .frame(maxWidth: 280)
+      .help("Gemeinsamer Filter für Übersicht und Berichte")
     }
   }
 }

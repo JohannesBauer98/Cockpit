@@ -45,7 +45,7 @@ struct RebalancingPanel: View {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
           "Umschichtung simulieren",
-          "Berechnet Änderungen für eine vollständig zugeordnete Klassifizierung mit einer Anlage je Blatt."
+          "Berechnet Änderungen für vollständig zugeordnete Kategorien mit bis zu zwei Anlagen je Blatt."
         )
         HStack {
           Picker("Kapitalfluss", selection: $direction) {
@@ -170,6 +170,15 @@ struct RebalancingPanel: View {
         Text((sign ?? 0 > 0 ? "+" : "") + WorkbenchFormat.money(row.change, result.currency))
           .monospacedDigit().foregroundStyle(WorkbenchFormat.percentColor(sign))
       }.width(min: 84, ideal: 115)
+      TableColumn("Lösung") { row in
+        if row.ambiguous {
+          Text("Mehrdeutig").help("Mehrere Vorschläge können das gleiche Kategorieziel erreichen.")
+        } else if !row.exact {
+          Text("Näherung")
+        } else {
+          Text("Eindeutig")
+        }
+      }.width(min: 72, ideal: 94)
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
     .frame(height: tableHeight(rows.count, rowHeight: 28, maxHeight: 330))
