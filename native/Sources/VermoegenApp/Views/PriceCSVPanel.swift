@@ -12,9 +12,9 @@ struct PriceCSVControls: View {
 
   var body: some View {
     Menu {
-      Button("Kurse aus CSV importieren …") { importing = true }
-      Button("Kurse als CSV exportieren …", action: export).disabled(
-        security.prices.isEmpty && security.latest == nil)
+      Button("Historische Kurse aus CSV importieren …") { importing = true }
+      Button("Historische Kurse als CSV exportieren …", action: export).disabled(
+        security.prices.isEmpty)
     } label: {
       Label("Kursdatei", systemImage: "doc.text")
     }.fixedSize()
@@ -27,7 +27,7 @@ struct PriceCSVControls: View {
     panel.nameFieldStringValue = "Kurse.csv"
     guard panel.runModal() == .OK, let url = panel.url else { return }
     do {
-      let quotes = mergedQuotes(security)
+      let quotes = security.prices
       try exportPriceCSV(quotes).write(to: url, atomically: true, encoding: .utf8)
       model.status = "\(quotes.count) Kurse exportiert"
     } catch { model.error = error.localizedDescription }
@@ -77,7 +77,7 @@ private struct PriceCSVSheet: View {
   private var rows: [ImportRow] {
     guard let security, let preview else { return [] }
     let existing = Dictionary(
-      mergedQuotes(security).map { ($0.date, $0) }, uniquingKeysWith: { _, newest in newest })
+      security.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, newest in newest })
     return preview.prices.map { ImportRow(price: $0, previous: existing[$0.date]) }
   }
 
@@ -85,7 +85,7 @@ private struct PriceCSVSheet: View {
     let rows = rows
     let count = rows.filter { $0.status == .new || (replace && $0.status == .changed) }.count
     VStack(alignment: .leading, spacing: 12) {
-      PanelTitle("Kurse aus CSV importieren", security?.name)
+      PanelTitle("Historische Kurse aus CSV importieren", security?.name)
       HStack {
         Button("Datei auswählen …", action: chooseFile).disabled(loading)
         if let url { Text(url.lastPathComponent).lineLimit(1).help(url.lastPathComponent) }

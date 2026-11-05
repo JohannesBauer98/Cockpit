@@ -1,0 +1,115 @@
+{
+  "passed": true,
+  "implementation": "Native Swift PortfolioMarketData + PortfolioCore",
+  "comparison": "Exact date and quote scaled to 1e8; original PP 0.90.0 JAR methods",
+  "series": [
+    {
+      "series": "estr",
+      "matched": 1819,
+      "firstDate": "2019-10-01",
+      "lastDate": "2026-11-05",
+      "oracleOutputSha256": "1f303a3e7fbda9e98c062f7743932c147568157d961b0c2a321140c65ea86005",
+      "originalProvenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "inputSha256": "927e75ffd069edb5eed5c4e125338b02d26e1ba2d191155029207d39ef2520b3",
+        "harnessSha256": "e90a8d375f376c5393abc6e3ccbb9a37f238ca8595768e0d37c44b812e48d0ce",
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "executedAt": "2026-11-05T22:32:30.614491+00:00"
+      }
+    },
+    {
+      "series": "eonia",
+      "matched": 5891,
+      "firstDate": "1999-01-04",
+      "lastDate": "2022-01-03",
+      "oracleOutputSha256": "6db97e79300be4afb8bfed69f125c755e3f231370956f4653148fde65ceabe49",
+      "originalProvenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "inputSha256": "5131554da6de4707baba8eb5ec4c661394f7849fcf3e15b91ea55b200da03f44",
+        "harnessSha256": "e90a8d375f376c5393abc6e3ccbb9a37f238ca8595768e0d37c44b812e48d0ce",
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "executedAt": "2026-11-05T22:34:09.461705+00:00"
+      }
+    },
+    {
+      "series": "euribor3m",
+      "matched": 394,
+      "firstDate": "1994-02-01",
+      "lastDate": "2026-11-01",
+      "oracleOutputSha256": "9408300ce602f01a2fbd64f2faed75a230b4561ba2f818f0d5fe1205dea70f1c",
+      "originalProvenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "inputSha256": "c9f0b436f4a548fdf89b33f89f3b88ec87a5c662a8a58ca7e2f4bb37186b3edf",
+        "harnessSha256": "e90a8d375f376c5393abc6e3ccbb9a37f238ca8595768e0d37c44b812e48d0ce",
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "executedAt": "2026-11-05T22:34:05.181410+00:00"
+      }
+    },
+    {
+      "series": "combined",
+      "matched": 7130,
+      "firstDate": "1999-01-04",
+      "lastDate": "2026-11-05",
+      "oracleOutputSha256": "fa5effaac4e4a9f94cdae527340b085225acdfc8ff9efc250448124698164649",
+      "originalProvenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "inputSha256": "b3c6bd9fd82a2a5ef433f0a9615ef1bf47bc5787b0cbbb6822bbf445d279367a",
+        "harnessSha256": "91f988ba33b3cdc550fa16a76a0a1fe0172e7f8b2f29a9e6d0819cf727ec7a99",
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "executedAt": "2026-11-05T22:45:12.494123+00:00"
+      },
+      "responseSha256": [
+        {
+          "url": "https://data-api.ecb.europa.eu/service/data/ECB%2CEST%2C1.0/B.EU000A2QQF08.CI",
+          "sha256": "b8d754493d6b3f070c7410845fb3c3a0e1b7e86d76d7964b748a47f0c8ed5b97"
+        },
+        {
+          "url": "https://data-api.ecb.europa.eu/service/data/ECB%2CEON%2C1.0/D.EONIA_TO.RATE",
+          "sha256": "253a0cc21f984f529497abdbd942b6e72c8add53cade269fc7f9c8eb2281dad9"
+        }
+      ]
+    },
+    {
+      "series": "eurostat-de",
+      "matched": 370,
+      "firstDate": "1996-01-01",
+      "lastDate": "2026-10-01",
+      "oracleOutputSha256": "f04782cc4c888797107528aa8c1035f29537b5c0f1c0f4f21d8e97f6596a89be",
+      "originalProvenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "inputSha256": "da99f810b6b53364bd8d6b286b6c6efe8b8ae13ec2df1eb3333b119ddf3fcb64",
+        "harnessSha256": "90f812961e5263ed93926eaffb9c0222632a28d03f0d7df64d2356797d6cd041",
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "executedAt": "2026-11-05T22:39:57.144871+00:00"
+      }
+    }
+  ],
+  "totalMatched": 15604,
+  "mismatches": [],
+  "evidenceLogSha256": "39fad9fde86b5cbae69b6c3dc2f3e931d549e7bfb97f67dfec340b2d08432a99",
+  "evidenceLogFinishedAt": "2026-11-05T22:48:35.027559+00:00",
+  "nativeSourcesSha256": {
+    "native/Sources/PortfolioMarketData/ECBDataPortalQuotes.swift": "07114100e5de2617b469fdc9856a12b28b46022f8f0fb6f587a1442ebd857ac2",
+    "native/Sources/PortfolioMarketData/ECB.swift": "73a9da639d8b6766ce09c4a89139c86c853011808610bdbf85b47fe813f91968",
+    "native/Sources/PortfolioMarketData/EurostatQuotes.swift": "dbe98ad52fb3d896df36c7ed8d9611ba2519f780778b374dc1fef9d7b7a779e4",
+    "native/Checks/ECBQuoteChecks.swift": "31f715b609ae2e6098e10532d1e17fa4a8385e173e92292357bec783bc4c45f8",
+    "native/Checks/MarketDataChecks.swift": "145341bb3942eb528ebb94d941189a876e3df7feaaac814f3fd1ea3c57091c05",
+    "native/Sources/PortfolioCore/InterestRatePrices.swift": "e7bd0a7c57d8e192beb1ef3893b218c4e7d79000a673834ad2023a6dabe75bcc"
+  },
+  "scope": "Public ECB individual series, ECB EONIA/ESTR combined, German Eurostat HICP; no private portfolio contents or raw responses included."
+}

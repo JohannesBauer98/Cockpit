@@ -55,7 +55,7 @@ func runNativeImportChecks() throws -> Int {
     let mapped = parsePriceCSV("Date,Close\n2025-01-01,\"1,234.50\"", mapping: PriceCSVMapping(dateColumn: "Date", closeColumn: "Close", decimalSeparator: "."))
     try require(mapped.errors.isEmpty && mapped.prices.first?.value == "1234.5", "Mapped English price CSV")
     var count = 26
-    for bank in ["traderepublic", "scalablecapital", "baaderbank", "ingdiba", "dkb", "comdirect", "consorsbank", "ibflex"] {
+    for bank in ["traderepublic", "scalablecapital", "baaderbank", "ingdiba", "dkb", "comdirect", "consorsbank", "sbroker", "ibflex"] {
         let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/\(bank).pp-0.90.0.json"))) as! [String: Any]
         for item in oracle["cases"] as! [[String: Any]] {
             let expected = item["transactions"] as! [[String: Any]]
@@ -83,6 +83,24 @@ func runNativeImportChecks() throws -> Int {
             count += 1
         }
     }
+    let interestSource = try String(contentsOf: root.appendingPathComponent("reference/importers/traderepublic-Zinsabrechnung03.txt"), encoding: .utf8)
+    let wrongInterest = parsePDFText(interestSource.replacingOccurrences(of: "112,40", with: "112,41"), context: context)
+    try require(!wrongInterest.errors.isEmpty, "Interest net amount cannot bypass basis/tax reconciliation")
+    let multipleInterest = try String(contentsOf: root.appendingPathComponent("reference/importers/traderepublic-Zinsabrechnung08.txt"), encoding: .utf8)
+    let wrongSettlement = parsePDFText(multipleInterest.replacingOccurrences(of: "99,46", with: "99,47"), context: context)
+    try require(!wrongSettlement.errors.isEmpty, "Separate interest sections must sum to bank settlement")
+    let subscription = try String(contentsOf: root.appendingPathComponent("reference/importers/baaderbank-Kauf10.txt"), encoding: .utf8)
+    try require(!parsePDFText(subscription.replacingOccurrences(of: "EUR 22,00 p.STK", with: "EUR 23,00 p.STK"), context: context).errors.isEmpty, "Subscription cash and per-share subscription price must reconcile")
+    count += 3
+    for file in ["traderepublic-Dividende19.txt", "traderepublic-Verkauf11.txt"] {
+        let input = try String(contentsOf: root.appendingPathComponent("reference/import-rejections/" + file), encoding: .utf8)
+        try require(!parsePDFText(input, context: context).errors.isEmpty, "Contradictory or original-rejected correction remains blocked: \(file)")
+    }
+    count += 2
+    let sparkasse = try String(contentsOf: root.appendingPathComponent("reference/importers/sbroker-Kauf08.txt"), encoding: .utf8)
+    try require(!parsePDFText(sparkasse.replacingOccurrences(of: "298,12", with: "298,13"), context: context).errors.isEmpty, "Sparkassen settlement mismatch prevents import")
+    try require(!parsePDFText(sparkasse.replacingOccurrences(of: "Stadtsparkasse München", with: "Unbekanntes Institut"), context: context).errors.isEmpty, "Sparkassen layout alone does not identify an issuer")
+    count += 2
     let unknown = parsePDFText("Unbekannte Bank", context: context); try require(!unknown.errors.isEmpty && unknown.transactions.isEmpty, "Unknown native PDF fails closed")
     return count + 1 + (try runNativePDFCorpusChecks())
 }

@@ -197,7 +197,10 @@ struct AllocationPage: View {
       }.sheet(item: $editor) { item in
         TaxonomySheet(row: item.row, model: model) { taxonomyId = $0 }
       }
-      if selected != nil { allocationPanel }
+      if let selected {
+        allocationPanel
+        RebalancingPanel(model: model, taxonomy: selected, onSecurity: onSecurity).id(selected.id)
+      }
     }.task(id: AnalysisKey(model, selection: selected?.id ?? "")) {
       guard let selected else {
         allocation = nil

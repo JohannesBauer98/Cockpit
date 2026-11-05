@@ -1,5 +1,6 @@
 import Foundation
 import PortfolioCore
+import PortfolioMarketData
 import SwiftUI
 
 enum NativeEditor: Identifiable {
@@ -7,7 +8,7 @@ enum NativeEditor: Identifiable {
   case account(Account?)
   case portfolio(Portfolio?)
   case transaction(PortfolioCore.Transaction?)
-  case price(Security, Price?)
+  case price(Security, Price?, target: PriceEditTarget)
 
   var id: String {
     switch self {
@@ -15,7 +16,8 @@ enum NativeEditor: Identifiable {
     case .account(let row): "account/\(row?.id ?? "new")"
     case .portfolio(let row): "portfolio/\(row?.id ?? "new")"
     case .transaction(let row): "transaction/\(row?.id ?? "new")"
-    case .price(let row, let price): "price/\(row.id)/\(price?.date ?? "new")"
+    case .price(let row, let price, let target):
+      "price/\(row.id)/\(target.rawValue)/\(price?.date ?? "new")"
     }
   }
 }
@@ -28,7 +30,8 @@ struct NativeEditorSheet: View {
     switch editor {
     case .security, .account, .portfolio: EntityEditor(editor: editor, model: model)
     case .transaction(let row): TransactionEditor(row: row, model: model)
-    case .price(let row, let price): PriceEditor(security: row, price: price, model: model)
+    case .price(let row, let price, let target):
+      PriceEditor(security: row, price: price, target: target, model: model)
     }
   }
 }
@@ -45,6 +48,7 @@ private struct EntityEditor: View {
   @State private var ticker = ""
   @State private var feed = "MANUAL"
   @State private var coinID = ""
+  @State private var schemeCode = ""
   @State private var calendar = "default"
   @State private var feedURL = ""
   @State private var dateColumn = ""
@@ -70,6 +74,7 @@ private struct EntityEditor: View {
       _ticker = State(initialValue: row?.ticker ?? "")
       _feed = State(initialValue: row?.feed ?? "MANUAL")
       _coinID = State(initialValue: row?.feedProperties?["COINGECKOCOINID"] ?? "")
+      _schemeCode = State(initialValue: row?.feedProperties?["SCHEMECODE"] ?? "")
       _calendar = State(initialValue: row?.calendar ?? "default")
       _feedURL = State(initialValue: row?.feedUrl ?? "")
       _dateColumn = State(initialValue: displayedColumn(row?.feedProperties?["DATE_COLUMN"]))
@@ -124,20 +129,42 @@ private struct EntityEditor: View {
       if case .security = editor {
         TextField("ISIN", text: $isin)
         TextField("WKN", text: $wkn)
-        TextField("Ticker", text: $ticker)
+        if feed == "ECBSDW" {
+          Picker("EZB-Datenreihe", selection: $ticker) {
+            Text("Bitte wählen").tag("")
+            if !ticker.isEmpty && !ecbQuoteSeries.contains(where: { $0.id == ticker }) {
+              Text(ticker).tag(ticker)
+            }
+            ForEach(ecbQuoteSeries) { series in Text(series.title).tag(series.id) }
+          }
+          TextField("Datenreihenkennung", text: $ticker)
+        } else if binanceQuoteFeeds.contains(feed) {
+          TextField("Handelspaar", text: $ticker, prompt: Text("BTCUSDT"))
+        } else if feed == "TWELVEDATA" {
+          TextField("Ticker", text: $ticker, prompt: Text("AAPL.XNAS"))
+        } else if feed == "EUROSTATHICP" {
+          TextField("Regionscode", text: $ticker, prompt: Text("DE, EA oder AT"))
+        } else {
+          TextField("Ticker", text: $ticker)
+        }
         Picker("Kursanbieter", selection: $feed) {
           if !quoteProviders.contains(where: { $0.0 == feed }) {
             Text("Importiert: " + feed).tag(feed)
           }
           ForEach(quoteProviders, id: \.0) { Text($0.1).tag($0.0) }
         }
-        if ["ALPHAVANTAGE", "EODHISTORICALDATA"].contains(feed),
+        if ["ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA"].contains(feed),
           !model.configuredQuoteProviders.contains(feed)
         {
           Text("Hinterlege den API-Schlüssel für den Kursabruf in den Einstellungen.")
             .font(.caption).foregroundStyle(.secondary)
         }
         if feed == "COINGECKO" { TextField("CoinGecko-Coin-ID", text: $coinID) }
+        if feed == "MFAPI" {
+          TextField("MFAPI-Scheme-Code", text: $schemeCode)
+          Text("MFAPI-Kurse werden in indischen Rupien (INR) veröffentlicht.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
         if ["GENERIC_HTML_TABLE", "GENERIC-JSON"].contains(feed) {
           TextField("HTTPS-Adresse", text: $feedURL)
         }
@@ -229,6 +256,44 @@ private struct EntityEditor: View {
         row.retired = retired
         if current?.feed != nil || feed != "MANUAL" { row.feed = feed }
         if current?.calendar != nil || calendar != "default" { row.calendar = calendar }
+        if binanceQuoteFeeds.contains(feed),
+          current?.feed != feed || row.ticker != current?.ticker
+        {
+          guard let pair = row.ticker?.uppercased(),
+            pair.range(of: #"^[A-Z0-9_]+$"#, options: .regularExpression) != nil
+          else { throw ViewInputError("Gib das Binance-Handelspaar ein.") }
+          row.ticker = pair
+        }
+        if feed == "ECBSDW", current?.feed != feed || row.ticker != current?.ticker {
+          guard let series = row.ticker,
+            ecbQuoteSeries.contains(where: { $0.id == series })
+              || (series.range(of: #"^[A-Za-z0-9,._/-]+$"#, options: .regularExpression) != nil
+                && !series.contains("..") && series.contains("/"))
+          else {
+            throw ViewInputError("Wähle eine EZB-Reihe oder gib eine gültige Kennung ein.")
+          }
+        }
+        if feed == "EUROSTATHICP", current?.feed != feed || row.ticker != current?.ticker {
+          guard let region = row.ticker?.uppercased(),
+            region.range(of: #"^[A-Z0-9_]{2,12}$"#, options: .regularExpression) != nil
+          else { throw ViewInputError("Gib einen gültigen Eurostat-Regionscode ein.") }
+          row.ticker = region
+        }
+        if feed == "MFAPI" {
+          var properties = row.feedProperties ?? [:]
+          let code = optional(schemeCode)
+          if current?.feed != feed || currency != current?.currency
+            || code != properties["SCHEMECODE"]
+          {
+            guard currency == "INR" else {
+              throw ViewInputError("Für MFAPI muss die Wertpapierwährung INR sein.")
+            }
+            guard let code, code.range(of: #"^[0-9]+$"#, options: .regularExpression) != nil
+            else { throw ViewInputError("Gib den numerischen MFAPI-Scheme-Code ein.") }
+            properties["SCHEMECODE"] = code
+            row.feedProperties = properties
+          }
+        }
         if feed == "COINGECKO" {
           var properties = row.feedProperties ?? [:]
           properties["COINGECKOCOINID"] = optional(coinID)
@@ -338,6 +403,9 @@ private struct EntityEditor: View {
         else {
           throw ViewInputError("Das Konto wird in Buchungen, Depots oder Sparplänen verwendet.")
         }
+        if let group = document.portfolioGroups?.first(where: { $0.accountIds.contains(id) }) {
+          throw ViewInputError("Das Konto gehört zur Kontengruppe „\(group.name)“.")
+        }
         document.accounts.removeAll { $0.id == id }
         for i in document.taxonomies.indices {
           removeAssignments(id, in: &document.taxonomies[i].root)
@@ -349,6 +417,9 @@ private struct EntityEditor: View {
           !document.plans.contains(where: { $0.portfolioId == id })
         else {
           throw ViewInputError("Das Depot wird in Buchungen oder Sparplänen verwendet.")
+        }
+        if let group = document.portfolioGroups?.first(where: { $0.portfolioIds.contains(id) }) {
+          throw ViewInputError("Das Depot gehört zur Kontengruppe „\(group.name)“.")
         }
         document.portfolios.removeAll { $0.id == id }
       default: break
@@ -375,63 +446,111 @@ private func removeAssignments(_ id: String, in category: inout Classification) 
 private struct PriceEditor: View {
   let security: Security
   let price: Price?
+  let target: PriceEditTarget
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
   @State private var date: Date
   @State private var amount: String
   @State private var error: String?
-  @State private var deleting = false
+  @State private var confirmation: Confirmation?
+  @State private var confirming = false
 
-  init(security: Security, price: Price?, model: AppModel) {
+  private enum Confirmation {
+    case delete
+    case replace(Price, previous: Price)
+
+    var title: String {
+      switch self {
+      case .delete: "Kurs löschen?"
+      case .replace: "Vorhandenen historischen Kurs ersetzen?"
+      }
+    }
+  }
+
+  init(security: Security, price: Price?, target: PriceEditTarget, model: AppModel) {
     self.security = security
     self.price = price
+    self.target = target
     self.model = model
     _date = State(initialValue: WorkbenchFormat.day(price?.date) ?? Date())
     _amount = State(initialValue: price?.value ?? "")
   }
 
   var body: some View {
+    let kind = target == .latest ? "Letzten Kurs" : "Historischen Kurs"
     SheetLayout(
-      title: price == nil ? "Kurs erfassen" : "Kurs bearbeiten", subtitle: security.name,
-      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: { save(delete: false) }
+      title: "\(kind) \(price == nil ? "erfassen" : "bearbeiten")", subtitle: security.name,
+      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: submit
     ) {
       DatePicker("Datum", selection: $date, displayedComponents: .date)
       TextField("Kurs in \(security.currency)", text: $amount)
-      if price != nil { Button("Kurs löschen …", role: .destructive) { deleting = true } }
+      if price != nil { Button("Kurs löschen …", role: .destructive) { ask(.delete) } }
     }
-    .confirmationDialog("Kurs löschen?", isPresented: $deleting, titleVisibility: .visible) {
-      Button("Löschen", role: .destructive) { save(delete: true) }
+    .confirmationDialog(
+      confirmation?.title ?? "Kurs ändern", isPresented: $confirming, titleVisibility: .visible,
+      presenting: confirmation
+    ) { action in
+      switch action {
+      case .delete:
+        Button("Löschen", role: .destructive) { save(nil) }
+      case .replace(let replacement, let previous):
+        Button("Kurs ersetzen", role: .destructive) { save(replacement, replacing: previous) }
+      }
       Button("Abbrechen", role: .cancel) {}
+    } message: { action in
+      switch action {
+      case .delete:
+        Text(
+          target == .latest
+            ? "Der separat gespeicherte letzte Kurs wird gelöscht."
+            : "Der historische Kurs vom \(WorkbenchFormat.dayLabel(price?.date)) wird gelöscht.")
+      case .replace(let replacement, let previous):
+        Text(
+          "Am \(WorkbenchFormat.dayLabel(previous.date)) wird \(WorkbenchFormat.quote(previous.value, security.currency)) durch \(WorkbenchFormat.quote(replacement.value, security.currency)) ersetzt."
+        )
+      }
     }
   }
 
-  private func save(delete: Bool) {
+  private func ask(_ action: Confirmation) {
+    error = nil
+    confirmation = action
+    confirming = true
+  }
+
+  private func submit() {
+    do {
+      let amount = try WorkbenchFormat.localizedDecimal(amount, label: "Kurs")
+      guard (WorkbenchFormat.decimal(amount) ?? 0) > 0 else {
+        throw ViewInputError("Der Kurs muss größer als null sein.")
+      }
+      save(Price(date: WorkbenchFormat.iso(date), value: amount))
+    } catch { self.error = error.localizedDescription }
+  }
+
+  private func save(_ replacement: Price?, replacing confirmed: Price? = nil) {
+    var collision: Price?
+    let kind = target == .latest ? "Letzter Kurs" : "Historischer Kurs"
     if model.updateDocument(
-      delete ? "Kurs gelöscht" : "Kurs gespeichert",
+      "\(kind) \(replacement == nil ? "gelöscht" : "gespeichert")",
       { document in
         guard let i = document.securities.firstIndex(where: { $0.id == security.id }) else {
           throw ViewInputError("Das Wertpapier fehlt.")
         }
-        var prices = document.securities[i].prices
-        if let price { prices.removeAll { $0.date == price.date } }
-        if !delete {
-          let amount = try WorkbenchFormat.localizedDecimal(amount, label: "Kurs")
-          guard (WorkbenchFormat.decimal(amount) ?? 0) > 0 else {
-            throw ViewInputError("Der Kurs muss größer als null sein.")
-          }
-          let day = WorkbenchFormat.iso(date)
-          prices.removeAll { $0.date == day }
-          prices.append(Price(date: day, value: amount))
+        do {
+          try applyManualPrice(
+            replacement, original: price, target: target, replacing: confirmed,
+            to: &document.securities[i])
+        } catch PriceEditError.dateOccupied(let previous) {
+          collision = previous
+          throw PriceEditError.dateOccupied(previous)
         }
-        if let latest = document.securities[i].latest,
-          latest.date == price?.date || latest.date == WorkbenchFormat.iso(date)
-        {
-          document.securities[i].latest = nil
-        }
-        document.securities[i].prices = prices.sorted { $0.date < $1.date }
       })
     {
       dismiss()
+    } else if let collision, let replacement {
+      model.error = nil
+      ask(.replace(replacement, previous: collision))
     } else {
       error = model.error
       model.error = nil
@@ -467,6 +586,7 @@ private struct TransactionEditor: View {
   @State private var targetAmount: String
   @State private var fee: String
   @State private var tax: String
+  @State private var foreignGross: ForeignGrossDraft
   @State private var error: String?
   @State private var deleting = false
 
@@ -507,6 +627,12 @@ private struct TransactionEditor: View {
     _targetAmount = State(initialValue: linkedTransfer?.amount ?? "")
     _fee = State(initialValue: row?.units.first(where: { $0.type == "FEE" })?.amount ?? "")
     _tax = State(initialValue: row?.units.first(where: { $0.type == "TAX" })?.amount ?? "")
+    let originalSecurity = model.document.securities.first { $0.id == row?.securityId }
+    let originalPair = row.flatMap {
+      ForeignGrossDraft.pair(
+        type: $0.type, securityCurrency: originalSecurity?.currency, bookingCurrency: $0.currency)
+    }
+    _foreignGross = State(initialValue: ForeignGrossDraft(original: row, pair: originalPair))
   }
 
   private var document: PortfolioDocument { model.document }
@@ -519,7 +645,15 @@ private struct TransactionEditor: View {
   private var editableUnits: Bool {
     let units = row?.units.filter { $0.type == "FEE" || $0.type == "TAX" } ?? []
     return Set(units.map(\.type)).count == units.count
-      && units.allSatisfy { $0.forexCurrency == nil && $0.currency == row?.currency }
+      && units.allSatisfy {
+        $0.forexCurrency == nil && $0.forexAmount == nil && $0.exchangeRate == nil
+          && $0.currency == row?.currency
+      }
+  }
+  private var foreignPair: CurrencyPair? {
+    ForeignGrossDraft.pair(
+      type: type, securityCurrency: document.securities.first { $0.id == securityId }?.currency,
+      bookingCurrency: currency)
   }
   private var targetCurrency: String? {
     linkedTransfer?.currency ?? document.accounts.first { $0.id == target }?.currency
@@ -585,13 +719,14 @@ private struct TransactionEditor: View {
       if isPortfolio || type == "DIVIDENDS" { TextField("Stück", text: $shares) }
       if showUnits {
         if editableUnits {
-          TextField("Gebühren im Betrag enthalten", text: $fee)
-          TextField("Steuern im Betrag enthalten", text: $tax)
+          TextField("Gebühren", text: $fee)
+          TextField("Steuern", text: $tax)
         } else {
           Text("Die importierten Gebühren und Steuereinheiten bleiben erhalten.").font(.caption)
             .foregroundStyle(.secondary)
         }
       }
+      if let foreignPair { foreignFields(foreignPair) }
       TextField("Notiz", text: $note, axis: .vertical).lineLimit(2...4)
       if row != nil { Button("Buchung löschen …", role: .destructive) { deleting = true } }
     }
@@ -614,6 +749,9 @@ private struct TransactionEditor: View {
       if let account = document.accounts.first(where: { $0.id == value }) {
         currency = account.currency
       }
+    }
+    .onChange(of: foreignPair) { _, value in
+      foreignGross = ForeignGrossDraft(original: row, pair: value)
     }
     .confirmationDialog("Buchung löschen?", isPresented: $deleting, titleVisibility: .visible) {
       Button("Endgültig löschen", role: .destructive, action: remove)
@@ -648,6 +786,23 @@ private struct TransactionEditor: View {
     }
   }
 
+  @ViewBuilder private func foreignFields(_ pair: CurrencyPair) -> some View {
+    Section("Fremdwährungsbeleg") {
+      if (row?.units.filter { $0.type == "GROSS_VALUE" }.count ?? 0) > 1 {
+        Text("Die importierten Umrechnungseinheiten bleiben erhalten.")
+          .font(.caption).foregroundStyle(.secondary)
+      } else {
+        TextField("Bruttobetrag in \(pair.base)", text: $foreignGross.amount)
+        TextField("Wechselkurs (\(pair.quote) je \(pair.base))", text: $foreignGross.rate)
+        Text(
+          type == "BUY"
+            ? "Der Buchungsbetrag entspricht der Belastung einschließlich Gebühren und Steuern."
+            : "Der Buchungsbetrag entspricht der Gutschrift nach Gebühren und Steuern."
+        ).font(.caption).foregroundStyle(.secondary)
+      }
+    }
+  }
+
   private func save() {
     do {
       guard !ownerId.isEmpty else { throw ViewInputError("Wähle ein Konto oder Depot aus.") }
@@ -661,7 +816,11 @@ private struct TransactionEditor: View {
         throw ViewInputError("Wähle ein Ziel für die Umbuchung aus.")
       }
       let currency = try WorkbenchFormat.validatedCurrency(currency)
-      let amount = try WorkbenchFormat.localizedDecimal(amount, label: "Betrag")
+      let enteredAmount = try WorkbenchFormat.localizedDecimal(amount, label: "Betrag")
+      let amount =
+        if let row, WorkbenchFormat.decimal(row.amount) == WorkbenchFormat.decimal(enteredAmount) {
+          row.amount
+        } else { enteredAmount }
       let shares = try WorkbenchFormat.localizedDecimal(
         shares.isEmpty ? "0" : shares, label: "Stück")
       if isPortfolio && (WorkbenchFormat.decimal(shares) ?? 0) <= 0 {
@@ -669,14 +828,7 @@ private struct TransactionEditor: View {
       }
       var units = row?.units ?? []
       if showUnits && editableUnits {
-        units.removeAll { $0.type == "FEE" || $0.type == "TAX" }
-        for (kind, text, name) in [("FEE", fee, "Gebühr"), ("TAX", tax, "Steuer")]
-        where !text.isEmpty {
-          let amount = try WorkbenchFormat.localizedDecimal(text, label: name)
-          if (WorkbenchFormat.decimal(amount) ?? 0) > 0 {
-            units.append(TransactionUnit(type: kind, amount: amount, currency: currency))
-          }
-        }
+        units = try editedTransactionCharges(units, fee: fee, tax: tax, currency: currency)
       }
       let counterpartAmount: String?
       if let targetCurrency, targetCurrency != currency,
@@ -695,11 +847,12 @@ private struct TransactionEditor: View {
         counterpartAmount = nil
       }
       let date = try WorkbenchFormat.transactionDate(date, time: time, preserving: row?.date)
-      let transaction = PortfolioCore.Transaction(
+      var transaction = PortfolioCore.Transaction(
         id: row?.id ?? UUID().uuidString, ownerType: ownerType, ownerId: ownerId, type: type,
         date: date, amount: amount, currency: currency, shares: shares,
         securityId: optional(securityId), note: optional(note), crossEntryId: row?.crossEntryId,
         units: units, sourcePath: row?.sourcePath)
+      try foreignGross.apply(to: &transaction, original: row, pair: foreignPair)
       if model.saveTransaction(
         transaction, peerAccountId: optional(peer), targetOwnerId: optional(target),
         targetAmount: counterpartAmount)
@@ -742,7 +895,13 @@ let quoteProviders: [(String, String)] = [
   ("KRAKEN", "Kraken"), ("COINGECKO", "CoinGecko"), ("GENERIC_HTML_TABLE", "HTML-Kurstabelle"),
   ("PP", "Portfolio Performance"), ("GENERIC-JSON", "JSON-Kursquelle"),
   ("ALPHAVANTAGE", "Alpha Vantage"), ("EODHISTORICALDATA", "EOD Historical Data"),
+  ("BINANCE", "Binance"), ("BINANCEUSDSMFUTURE", "Binance USD-M Futures"),
+  ("MFAPI", "MFAPI (indische Fonds)"), ("TWELVEDATA", "Twelve Data"),
+  ("ECBSDW", "EZB-Datenportal"),
+  ("EUROSTATHICP", "Eurostat-Verbraucherpreisindex"),
 ]
+
+private let binanceQuoteFeeds: Set<String> = ["BINANCE", "BINANCEUSDSMFUTURE"]
 
 private let jsonFeedKeys: Set<String> = [
   "GENERIC-JSON-DATE", "GENERIC-JSON-CLOSE", "GENERIC-JSON-DATE-FORMAT",

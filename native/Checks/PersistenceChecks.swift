@@ -43,6 +43,20 @@ func runPersistenceChecks() throws -> Int {
     try reopenedClosed.info().name == "Geschlossen",
     "Ein vollständig geschlossenes WAL-Portfolio lässt sich erneut validieren und öffnen")
   let store = try PortfolioStore(url: directory.appendingPathComponent("portfolio.sqlite"))
+  let grouped = PortfolioDocument(
+    accounts: [Account(id: "group-a", name: "A", currency: "EUR")],
+    portfolioGroups: [PortfolioGroup(id: "group", name: "Gruppe", portfolioIds: [], accountIds: ["group-a"])])
+  try LedgerCommands.validate(grouped)
+  var missingGroupMember = grouped
+  missingGroupMember.accounts = []
+  var groupRejected = false
+  do { try LedgerCommands.validate(missingGroupMember) } catch { groupRejected = true }
+  try require(groupRejected, "Kontolöschung kann keine verwaiste Kontengruppe hinterlassen")
+  var duplicateGroupMember = grouped
+  duplicateGroupMember.portfolioGroups?[0].accountIds.append("group-a")
+  groupRejected = false
+  do { try LedgerCommands.validate(duplicateGroupMember) } catch { groupRejected = true }
+  try require(groupRejected, "Eine Gruppe kann dasselbe Konto nicht doppelt bewerten")
   var document = PortfolioDocument(
     accounts: [Account(id: "a", name: "Cash", currency: "EUR")],
     portfolios: [Portfolio(id: "p", name: "Depot", referenceAccountId: "a")])
@@ -102,6 +116,13 @@ func runPersistenceChecks() throws -> Int {
   try require(
     fxEditRejected && fxTrade == beforeCashEdit,
     "Edit der Cash-Gegenbuchung kann kein unverändertes FX-Brutto der Depotseite hinterlassen")
+  var unchangedGross = fxTrade.transactions[tradeIndex]
+  unchangedGross.amount = "202"
+  unchangedGross.units[0].amount = "2"
+  try LedgerCommands.upsert(unchangedGross, in: &fxTrade)
+  try require(
+    fxTrade.transactions[tradeIndex].units[1].amount == "200",
+    "Gleiche Änderung von Kaufnetto und Gebühren erhält ein weiterhin gültiges Fremdwährungsbrutto")
   let before = try store.info().revision
   try store.save(document, name: "Test", description: "Kauf", expectedRevision: before)
   let restored = try store.read()
@@ -252,7 +273,7 @@ func runPersistenceChecks() throws -> Int {
   if let path = ProcessInfo.processInfo.environment["PP_EXAMPLE_FILE"] {
     let imported = try parsePortfolioXML(String(contentsOfFile: path, encoding: .utf8))
     try LedgerCommands.validate(imported)
-    return 39 + codecChecks
+    return 42 + codecChecks
   }
-  return 38 + codecChecks
+  return 41 + codecChecks
 }

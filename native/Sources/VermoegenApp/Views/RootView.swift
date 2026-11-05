@@ -28,8 +28,11 @@ struct RootView: View {
       ) {
         sidebarSection(
           "Portfolio",
-          sections: [.overview, .securities, .accounts, .transactions, .plans, .watchlists])
-        sidebarSection("Analyse", sections: [.performance, .allocation, .trades, .dashboards])
+          sections: [
+            .overview, .securities, .accounts, .groups, .transactions, .plans, .watchlists,
+          ])
+        sidebarSection(
+          "Analyse", sections: [.performance, .allocation, .trades, .payments, .dashboards])
         sidebarSection("Verwaltung", sections: [.currencies, .transfer, .settings])
       }
       .listStyle(.sidebar)
@@ -99,9 +102,11 @@ struct RootView: View {
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
     ToolbarItemGroup(placement: .automatic) {
-      if [.overview, .securities, .accounts, .performance, .allocation, .trades, .dashboards]
-        .contains(model.selection)
-      {
+      if [
+        .overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
+        .dashboards,
+      ]
+      .contains(model.selection) {
         DatePicker(
           "Bewertungsstichtag", selection: $model.valuationDate, displayedComponents: .date
         )
@@ -152,12 +157,9 @@ struct RootView: View {
     case .securities:
       SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: { editor = $0 })
     case .accounts:
-      AccountsPage(
-        model: model, edit: { editor = $0 },
-        openBookings: { id in
-          focusedOwner = id
-          model.selection = .transactions
-        })
+      AccountsPage(model: model, edit: { editor = $0 }, openBookings: openBookings)
+    case .groups:
+      GroupedAccountsPage(model: model, onSecurity: openSecurity, openBookings: openBookings)
     case .transactions:
       BookingPage(model: model, ownerFilter: $focusedOwner, edit: { editor = .transaction($0) })
     case .performance:
@@ -172,6 +174,8 @@ struct RootView: View {
       WatchlistsPage(model: model, onSecurity: openSecurity)
     case .trades:
       TradesPage(model: model, onSecurity: openSecurity)
+    case .payments:
+      PaymentsPage(model: model, edit: { editor = .transaction($0) }, onSecurity: openSecurity)
     case .currencies:
       CurrenciesPage(model: model)
     case .transfer:
@@ -184,5 +188,10 @@ struct RootView: View {
   private func openSecurity(_ id: String) {
     focusedSecurity = id
     model.selection = .securities
+  }
+
+  private func openBookings(_ id: String) {
+    focusedOwner = id
+    model.selection = .transactions
   }
 }

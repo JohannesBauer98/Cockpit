@@ -5,10 +5,15 @@ public struct QuoteResult: Sendable {
   public var prices: [Price]
   public var warnings: [String]
   public var source: String
-  public init(prices: [Price], warnings: [String] = [], source: String) {
+  public var historicalDataIdentity: String?
+  public init(
+    prices: [Price], warnings: [String] = [], source: String,
+    historicalDataIdentity: String? = nil
+  ) {
     self.prices = prices
     self.warnings = warnings
     self.source = source
+    self.historicalDataIdentity = historicalDataIdentity
   }
 }
 
@@ -122,7 +127,12 @@ public func downloadQuotes(
   let feed = security.feed ?? "MANUAL"
   if feed == "GENERIC_HTML_TABLE" { return try await downloadHTMLQuotes(for: security) }
   if feed == "GENERIC-JSON" { return try await downloadJSONQuotes(for: security) }
-  if ["ALPHAVANTAGE", "EODHISTORICALDATA"].contains(feed) {
+  if feed == "ECBSDW" { return try await downloadECBDataPortalQuotes(for: security) }
+  if feed == "EUROSTATHICP" { return try await downloadEurostatQuotes(for: security) }
+  if ["BINANCE", "BINANCEUSDSMFUTURE", "MFAPI"].contains(feed) {
+    return try await downloadPublicQuotes(for: security, from: from)
+  }
+  if ["ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA"].contains(feed) {
     return try await downloadAPIQuotes(for: security, from: from, apiKey: apiKey)
   }
   if feed == "PP" {

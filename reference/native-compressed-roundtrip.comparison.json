@@ -1,0 +1,24 @@
+{
+  "originalPPCompared": true,
+  "identicalSections": [
+    "date",
+    "baseCurrency",
+    "units",
+    "counts",
+    "balances",
+    "holdings",
+    "performance"
+  ],
+  "compressedSnapshotBytes": 2021064,
+  "uncompressedJSONBytes": 17672754,
+  "privateSourceUnchanged": true,
+  "passed": true,
+  "differences": [],
+  "originalReportSha256": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
+  "roundtripReportSha256": "c27d76b027aa5654965e687faf76877e1da24a8c32543d445656b57903743e26",
+  "originalEngine": "Portfolio Performance",
+  "originalVersion": "0.90.0",
+  "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+  "roundtripXMLSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+  "scope": "Autorisierte private XML → native CLI/komprimierte SQLite → XML → Original-PP; ausschließlich Vergleichsmetadaten, keine privaten Inhalte."
+}

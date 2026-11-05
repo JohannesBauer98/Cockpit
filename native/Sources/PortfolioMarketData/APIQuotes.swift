@@ -37,12 +37,47 @@ public func parseEODQuotes(_ data: Data) throws -> QuoteResult {
   return result
 }
 
+public func parseTwelveDataQuotes(_ data: Data, currency: String? = nil) throws -> QuoteResult {
+  guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+    root["status"] as? String != "error"
+  else {
+    throw MarketDataError.invalid(
+      "Twelve Data hat die Anfrage abgelehnt. Bitte Symbol, API-Schlüssel und Kontingent prüfen.")
+  }
+  if let currency, let meta = root["meta"] as? [String: Any],
+    let quoted = meta["currency"] as? String, quoted != currency
+  {
+    throw MarketDataError.invalid(
+      "Twelve Data liefert \(quoted), das Wertpapier erwartet \(currency).")
+  }
+  var result = try parseJSONQuotes(
+    data,
+    properties: [
+      "GENERIC-JSON-DATE": "$.values[*].datetime", "GENERIC-JSON-CLOSE": "$.values[*].close",
+    ])
+  result.source = "Twelve Data"
+  if result.prices.count >= 5000 {
+    result.warnings.append(
+      "Twelve Data liefert höchstens 5.000 Tageskurse pro Anfrage. Die Historie kann am Anfang unvollständig sein."
+    )
+  }
+  return result
+}
+
 private actor ProviderRequestSchedule {
   static let shared = ProviderRequestSchedule()
   private var nextAlphaVantage = Date.distantPast
+  private var nextTwelveData = Date.distantPast
   func reserveAlphaVantage() async throws {
     let slot = max(Date(), nextAlphaVantage)
     nextAlphaVantage = slot.addingTimeInterval(60 / 4.5)
+    let delay = slot.timeIntervalSinceNow
+    if delay > 0 { try await Task.sleep(for: .seconds(delay)) }
+    try Task.checkCancellation()
+  }
+  func reserveTwelveData() async throws {
+    let slot = max(Date(), nextTwelveData)
+    nextTwelveData = slot.addingTimeInterval(8)
     let delay = slot.timeIntervalSinceNow
     if delay > 0 { try await Task.sleep(for: .seconds(delay)) }
     try Task.checkCancellation()
@@ -84,6 +119,20 @@ public func downloadAPIQuotes(for security: Security, from: String, apiKey: Stri
       .init(name: "apikey", value: key), .init(name: "datatype", value: "csv"),
       .init(name: "outputsize", value: recent ? "compact" : "full"),
     ]
+  } else if security.feed == "TWELVEDATA" {
+    try await ProviderRequestSchedule.shared.reserveTwelveData()
+    let parts = ticker.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+      .split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+    guard let symbol = parts.first, !symbol.isEmpty else {
+      throw MarketDataError.invalid("Für Twelve Data fehlt ein gültiges Symbol.")
+    }
+    url = URLComponents(string: "https://api.twelvedata.com/time_series")!
+    url.queryItems = [
+      .init(name: "symbol", value: symbol), .init(name: "start_date", value: from),
+      .init(name: "interval", value: "1day"), .init(name: "apikey", value: key),
+      .init(name: "outputsize", value: "5000"),
+    ]
+    if parts.count == 2 { url.queryItems?.append(.init(name: "mic_code", value: parts[1])) }
   } else {
     guard security.feed == "EODHISTORICALDATA" else {
       throw MarketDataError.invalid("Unbekannter API-Kursanbieter.")
@@ -117,5 +166,9 @@ public func downloadAPIQuotes(for security: Security, from: String, apiKey: Stri
       "Der Kursanbieter hat die Anfrage abgelehnt. Bitte API-Schlüssel, Tarif und Abruflimit prüfen."
     )
   }
-  return alpha ? try parseAlphaVantageQuotes(data) : try parseEODQuotes(data)
+  if alpha { return try parseAlphaVantageQuotes(data) }
+  if security.feed == "TWELVEDATA" {
+    return try parseTwelveDataQuotes(data, currency: security.currency)
+  }
+  return try parseEODQuotes(data)
 }

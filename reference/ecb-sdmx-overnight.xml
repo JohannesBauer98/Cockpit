@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Data xmlns:generic="http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic">
+  <generic:Series>
+    <generic:SeriesKey><generic:Value id="FREQ" value="D"/><generic:Value id="EONIA_ITEM" value="EONIA_TO"/></generic:SeriesKey>
+    <generic:Obs><generic:ObsDimension value="2024-03-28"/><generic:ObsValue value="3.6"/></generic:Obs>
+  </generic:Series>
+</Data>

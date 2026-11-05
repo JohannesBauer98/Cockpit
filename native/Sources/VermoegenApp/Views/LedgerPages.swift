@@ -147,7 +147,7 @@ struct SecuritiesPage: View {
       TableColumn("Letzter Kurs") { row in
         VStack(alignment: .leading, spacing: 2) {
           let price = lastPrice(row)
-          Text(WorkbenchFormat.money(price?.value, row.currency)).monospacedDigit()
+          Text(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
           Text(WorkbenchFormat.dayLabel(price?.date)).font(.caption2).foregroundStyle(.secondary)
         }
       }.width(min: 83, ideal: 105)
@@ -223,10 +223,9 @@ private struct SecurityDetail: View {
     let price: Price
   }
 
-  private var quotes: [Quote] {
-    var all = Dictionary(
+  private var historicalQuotes: [Quote] {
+    let all = Dictionary(
       security.prices.map { ($0.date, $0) }, uniquingKeysWith: { _, latest in latest })
-    if let current = security.latest { all[current.date] = current }
     return all.values.sorted { $0.date > $1.date }.map(Quote.init)
   }
 
@@ -247,9 +246,10 @@ private struct SecurityDetail: View {
     Panel {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 22) {
+          let newest = lastPrice(security)
           Text(
-            "Letzter Kurs: \(WorkbenchFormat.money(quotes.first?.price.value, security.currency))")
-          Text("Kursdatum: \(WorkbenchFormat.dayLabel(quotes.first?.price.date))")
+            "Kursstand \(WorkbenchFormat.quote(newest?.value, security.currency))")
+          Text(WorkbenchFormat.dayLabel(newest?.date))
           if let wkn = security.wkn { Text("WKN: \(wkn)") }
           StatusPill(active: security.retired != true)
         }.font(.subheadline).monospacedDigit()
@@ -258,6 +258,7 @@ private struct SecurityDetail: View {
         }
       }.padding(13)
     }
+    latestPanel
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle(title: "Kursverlauf", subtitle: "Historische Kurse in \(security.currency)") {
@@ -297,10 +298,11 @@ private struct SecurityDetail: View {
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Kurse", subtitle: "\(quotes.count) Einträge") {
+        let quotes = historicalQuotes
+        PanelTitle(title: "Historische Kurse", subtitle: "\(quotes.count) Einträge") {
           PriceCSVControls(security: security, model: model)
           Button {
-            edit(.price(security, nil))
+            edit(.price(security, nil, target: .history))
           } label: {
             Label("Kurs erfassen", systemImage: "plus")
           }.buttonStyle(.borderedProminent)
@@ -315,10 +317,12 @@ private struct SecurityDetail: View {
               Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
             }.width(min: 105, ideal: 150)
             TableColumn("Kurs") { row in
-              Text(WorkbenchFormat.money(row.price.value, security.currency)).monospacedDigit()
+              Text(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
             }
             TableColumn(" ") { row in
-              EditButton(label: "Kurs bearbeiten") { edit(.price(security, row.price)) }
+              EditButton(label: "Historischen Kurs bearbeiten") {
+                edit(.price(security, row.price, target: .history))
+              }
             }.width(34)
           }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
             height: tableHeight(quotes.count, maxHeight: 315))
@@ -328,7 +332,37 @@ private struct SecurityDetail: View {
     SecurityEventsPanel(security: security, model: model)
   }
 
+  private var latestPanel: some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 8) {
+        PanelTitle(title: "Letzter Kurs", subtitle: "Separat gespeicherter Kurswert") {
+          Button {
+            edit(.price(security, security.latest, target: .latest))
+          } label: {
+            Label(
+              security.latest == nil ? "Letzten Kurs erfassen" : "Letzten Kurs bearbeiten",
+              systemImage: security.latest == nil ? "plus" : "pencil")
+          }
+        }
+        if let latest = security.latest {
+          HStack(spacing: 10) {
+            Text(WorkbenchFormat.quote(latest.value, security.currency))
+              .font(.headline).monospacedDigit()
+            Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
+          }.accessibilityElement(children: .combine)
+          if security.prices.contains(where: { $0.date == latest.date }) {
+            Text("Für diesen Tag ist zusätzlich ein historischer Kurs gespeichert.")
+              .font(.caption).foregroundStyle(.secondary)
+          }
+        } else {
+          Text("Kein separater letzter Kurs vorhanden.").font(.caption).foregroundStyle(.secondary)
+        }
+      }.padding(14)
+    }
+  }
+
   @ViewBuilder private var quoteChart: some View {
+    let quotes = historicalQuotes
     if quotes.isEmpty {
       EmptyPanel(
         "Kein Kursverlauf", "Bewertbare Kurse erscheinen hier.", symbol: "chart.xyaxis.line")
