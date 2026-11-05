@@ -1,0 +1,210 @@
+{
+  "clientFilterDefinitions": [],
+  "date": "2025-06-30",
+  "baseCurrency": "EUR",
+  "units": {
+    "quote": "10^8",
+    "shares": "10^8",
+    "money": "minor units (10^2)"
+  },
+  "counts": {
+    "securities": 1,
+    "portfolios": 1,
+    "accounts": 1
+  },
+  "balances": [
+    {
+      "currency": "EUR",
+      "balance": "0",
+      "accountId": "d23b995f-b7d5-483d-9b81-9be2d99ff32a"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "name": "Logo",
+      "id": "logo",
+      "type": "java.lang.String",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Gesamtkostenquote (TER)",
+      "id": "ter",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Fondsgr\u00f6\u00dfe",
+      "id": "aum",
+      "type": "java.lang.Long",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Anbieter",
+      "id": "vendor",
+      "type": "java.lang.String",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Kaufgeb\u00fchr (prozentual)",
+      "id": "acquisitionFee",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Verwaltungsgeb\u00fchr (prozentual)",
+      "id": "managementFee",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [
+    {
+      "shares": "375000000",
+      "price": "12512500000",
+      "currency": "EUR",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "portfolioId": "3ba14079-12ed-4a83-a83d-3fe27293c936",
+      "value": "46922"
+    }
+  ],
+  "performance": {
+    "startExclusive": "2024-12-31",
+    "endInclusive": "2025-06-30",
+    "rateUnit": "ratio; multiply by 100 for percentage",
+    "irr": "0.6278798350525432",
+    "twr": "0.3287887090414596",
+    "startValue": "0",
+    "endValue": "46922",
+    "warnings": []
+  },
+  "risk": {
+    "annualizedVolatility": "0.319536055620482",
+    "periodVolatility": "0.22414571564640884",
+    "downsideDeviation": "0.020128879478340408",
+    "maxDrawdown": "0.0",
+    "maxDrawdownStart": "2025-01-02",
+    "maxDrawdownEnd": "2025-01-02",
+    "longestDrawdownDays": 119,
+    "longestRecoveryDays": 119
+  },
+  "attribution": {
+    "INITIAL_VALUE": "0",
+    "CAPITAL_GAINS": "9422",
+    "REALIZED_CAPITAL_GAINS": "2500",
+    "EARNINGS": "784",
+    "FEES": "300",
+    "TAXES": "117",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "34633",
+    "FINAL_VALUE": "46922"
+  },
+  "attributionMovingAverage": {
+    "INITIAL_VALUE": "0",
+    "CAPITAL_GAINS": "9422",
+    "REALIZED_CAPITAL_GAINS": "2500",
+    "EARNINGS": "784",
+    "FEES": "300",
+    "TAXES": "117",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "34633",
+    "FINAL_VALUE": "46922"
+  },
+  "attributionPositions": [
+    {
+      "category": "CAPITAL_GAINS",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "label": "Synthetische Beispielaktie",
+      "value": "9422"
+    },
+    {
+      "category": "REALIZED_CAPITAL_GAINS",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "label": "Synthetische Beispielaktie",
+      "value": "2500"
+    },
+    {
+      "category": "EARNINGS",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "label": "Synthetische Beispielaktie",
+      "value": "784"
+    },
+    {
+      "category": "FEES",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "label": "Synthetische Beispielaktie",
+      "value": "300"
+    },
+    {
+      "category": "TAXES",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "label": "Synthetische Beispielaktie",
+      "value": "117"
+    },
+    {
+      "category": "TRANSFERS",
+      "label": "Einlagen / Einlieferungen",
+      "value": "50250"
+    },
+    {
+      "category": "TRANSFERS",
+      "label": "Entnahmen / Auslieferungen",
+      "value": "15617"
+    }
+  ],
+  "securityPerformance": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "shares": "375000000",
+      "startValue": "0",
+      "endValue": "46922",
+      "dividends": "734",
+      "irr": "0.6348181937835546",
+      "twr": "0.3328674213996685",
+      "fifoCost": "37687",
+      "movingAverageCost": "37688",
+      "fees": "300",
+      "taxes": "117"
+    }
+  ],
+  "benchmarks": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "start": "2025-01-01",
+      "end": "2025-06-30",
+      "return": "0.25125",
+      "irr": "0.5754048693902616",
+      "periodVolatility": "0.22414305164729326",
+      "annualizedVolatility": "0.31825156232947316",
+      "downsideDeviation": "0.02004796400670374",
+      "maxDrawdown": "0.0"
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59",
+    "harnessSha256": "f8170a7ea587a5593fe47b1028eff62689bc0a932d1113f1e331226c2ae34084",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T22:56:38.350500+00:00",
+    "options": {
+      "date": "2025-06-30",
+      "startExclusive": "2024-12-31",
+      "trades": false,
+      "rebalance": false,
+      "interest": false,
+      "interestLong": false,
+      "payments": false,
+      "eonia": false,
+      "irrCases": false,
+      "weights": "33333333-3333-4333-8333-333333333333:5000",
+      "portfolios": "33333333-3333-4333-8333-333333333333",
+      "accounts": "",
+      "generatePlans": false
+    }
+  }
+}

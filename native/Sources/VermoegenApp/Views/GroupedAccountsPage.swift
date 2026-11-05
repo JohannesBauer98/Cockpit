@@ -54,15 +54,15 @@ struct GroupedAccountsPage: View {
         }
       } else if let overview {
         summary(overview)
-        memberPanel(selected, overview: overview)
-        if !overview.holdings.isEmpty {
-          Panel {
-            VStack(alignment: .leading, spacing: 8) {
-              PanelTitle("Bestände der Gruppe", "Offene Positionen der ausgewählten Depots")
-                .padding([.horizontal, .top], 14)
-              HoldingsTable(
-                holdings: overview.holdings, document: model.document, onSecurity: onSecurity)
-            }
+      }
+      memberPanel(selected, overview: overview)
+      if let overview, !overview.holdings.isEmpty {
+        Panel {
+          VStack(alignment: .leading, spacing: 8) {
+            PanelTitle("Bestände der Gruppe", "Offene Positionen der ausgewählten Depots")
+              .padding([.horizontal, .top], 14)
+            HoldingsTable(
+              holdings: overview.holdings, document: model.document, onSecurity: onSecurity)
           }
         }
       }
@@ -150,25 +150,27 @@ struct GroupedAccountsPage: View {
     let id: String
     let name: String
     let role: String
+    let weight: Int?
     let detail: String
   }
 
-  private func memberPanel(_ group: PortfolioGroup, overview: Overview) -> some View {
+  private func memberPanel(_ group: PortfolioGroup, overview: Overview?) -> some View {
     let document = model.document
     let accounts = Set(group.accountIds)
     let portfolios = Set(group.portfolioIds)
-    let balances = Dictionary(uniqueKeysWithValues: overview.balances.map { ($0.accountId, $0) })
-    let positions = Dictionary(grouping: overview.holdings, by: \.portfolioId)
+    let balances = Dictionary(
+      uniqueKeysWithValues: (overview?.balances ?? []).map { ($0.accountId, $0) })
+    let positions = Dictionary(grouping: overview?.holdings ?? [], by: \.portfolioId)
     let rows =
       document.accounts.filter { accounts.contains($0.id) }.map {
         Member(
-          id: $0.id, name: $0.name, role: "Konto",
+          id: $0.id, name: $0.name, role: "Konto", weight: group.weights?[$0.id],
           detail: WorkbenchFormat.money(balances[$0.id]?.balance, $0.currency))
       }
       + document.portfolios.filter { portfolios.contains($0.id) }.map {
         Member(
-          id: $0.id, name: $0.name, role: "Depot",
-          detail: "\(positions[$0.id]?.count ?? 0) offene Positionen")
+          id: $0.id, name: $0.name, role: "Depot", weight: group.weights?[$0.id],
+          detail: overview == nil ? "—" : "\(positions[$0.id]?.count ?? 0) offene Positionen")
       }
     return Panel {
       VStack(alignment: .leading, spacing: 8) {
@@ -179,6 +181,9 @@ struct GroupedAccountsPage: View {
             Button(row.name) { openBookings(row.id) }.buttonStyle(.link).lineLimit(1)
           }.width(min: 135, ideal: 230)
           TableColumn("Art", value: \.role).width(min: 67, ideal: 98)
+          TableColumn("Anteil") { row in
+            Text(GroupWeightDraft.display(row.weight)).monospacedDigit()
+          }.width(min: 64, ideal: 85)
           TableColumn("Saldo oder Bestand") { row in Text(row.detail).monospacedDigit() }
             .width(min: 115, ideal: 165)
         }.tableStyle(.inset(alternatesRowBackgrounds: true))

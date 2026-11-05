@@ -12,7 +12,7 @@ do {
   let io = try runIOChecks()
   let persistence = try runPersistenceChecks()
   let privateChecks = try runPrivateCoreChecks()
-  let market = try runMarketDataChecks()
+  let market = try runMarketDataChecks() + (try await runSecuritySearchChecks())
   let authentication = try await runAuthenticationChecks()
   print(
     "Native Prüfungen bestanden: \(core + io + persistence + privateChecks + market + authentication) (Kern \(core), XML \(io), Datenbank \(persistence), Kurse \(market), Anmeldung \(authentication), private Referenz \(privateChecks))"

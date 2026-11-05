@@ -20,12 +20,16 @@ enum PriceEditError: LocalizedError {
 
 func applyManualPrice(
   _ replacement: Price?, original: Price?, target: PriceEditTarget,
-  replacing confirmed: Price? = nil, to security: inout Security
+  replacing confirmed: Price? = nil, originalDetails: LatestQuoteDetails? = nil,
+  to security: inout Security
 ) throws {
   switch target {
   case .latest:
-    guard security.latest == original else { throw PriceEditError.changed }
+    guard security.latest == original, security.latestDetails == originalDetails else {
+      throw PriceEditError.changed
+    }
     security.latest = replacement
+    if replacement == nil { security.latestDetails = nil }
   case .history:
     if let original {
       guard security.prices.filter({ $0.date == original.date }) == [original] else {

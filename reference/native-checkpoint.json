@@ -1,21 +1,21 @@
 {
-  "checkedAt": "2026-11-05T22:54:21.034480+00:00",
+  "checkedAt": "2026-11-05T23:21:58.166073+00:00",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
-  "sourceTreeSha256": "ef1c2162a5d508401d4bf1f118a90f38707249fadbe31b918ec32f335cbd4ac1",
-  "releaseBinarySha256": "4e29e331ad45ea862974046ba5eb66dcb725ff3ac1d8386edc7816ecd37022c9",
+  "sourceTreeSha256": "ea6fd47924479d8375e7cc228b6019d4210d5dff9b299fad3ee9ea4f93023a22",
+  "releaseBinarySha256": "dcc8d4593c03c1244631db7a33f17dd5eed182c001a44e7f6f89a419491e4db0",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 952,
-    "core": 93,
-    "xmlAndImports": 670,
-    "sqlite": 50,
-    "marketData": 61,
+    "total": 1098,
+    "core": 119,
+    "xmlAndImports": 708,
+    "sqlite": 60,
+    "marketData": 133,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 79,
+  "nativeViewAssertions": 101,
   "dashboardCatalog": {
     "originalTypes": 63,
     "knownNativeTypes": 63,
@@ -49,14 +49,27 @@
     "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
     "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
     "PDF support covers eight banks partially; remaining registered PP importers are pending.",
-    "Weighted groups have tested Core calculations; XML and UI integration are pending.",
-    "Payments trade earnings and rebalancing support explicit restricted cases; unsupported variants are reported.",
-    "Online latest quotes including OHLC metadata and independent latest-feed settings are pending; historical quote downloads are implemented.",
+    "Weighted groups are integrated in Core, XML and group UI; global report filtering remains partial.",
+    "Payments support tested multi-lot, FX and full-client transfer cases; scoped transfers, short transfers and moving-average shorts remain restricted.",
+    "Historical and current quotes have independent settings and metadata; remaining PP providers and real authenticated premium feeds remain pending.",
     "GitHub Actions workflow is configured but has not run remotely."
   ],
   "privateSourceUnchanged": true,
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
   "originalPublicIndexValues": 15604,
   "publicIndexEvidence": "reference/native-public-indices.comparison.json",
-  "compressedXMLRoundtripEvidence": "reference/native-compressed-roundtrip.comparison.json"
+  "compressedXMLRoundtripEvidence": "reference/native-compressed-roundtrip.comparison.json",
+  "latestXMLRoundtripEvidence": "reference/native-latest-roundtrip.comparison.json",
+  "latestQuotesEvidence": "reference/latest-provider-fixtures.pp-0.90.0.json",
+  "weightedGroupsEvidence": "reference/native-latest-groups.comparison.json",
+  "onlineSecuritySearchEvidence": "reference/native-security-search.comparison.json",
+  "liveLatestFeeds": {
+    "Yahoo": "AAPL USD: price and OHLC/volume received",
+    "PP": "AMZN USD: price and high/low received",
+    "CoinGecko": "BTC EUR: current price received",
+    "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
+    "TwelveData": "AAPL public demo: current price received",
+    "MFAPI": "119551 INR: latest NAV received",
+    "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified"
+  }
 }

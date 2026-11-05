@@ -55,6 +55,25 @@ private final class ExportGraph {
         for (id, node) in map where !keep.contains(id) { parent.children.removeAll { $0 === node }; map[id] = nil }
         for id in wanted where map[id] == nil { let node = parent.add(tag); node.set("uuid", id); map[id] = node }
     }
+    // Detach one member of a shared LatestSecurityPrice graph before editing it.
+    func editableLatest(_ owner: XMLNodeModel) throws -> XMLNodeModel {
+        guard let entry = owner.child("latest") else { return owner.add("latest") }
+        let target = references[ObjectIdentifier(entry)] ?? entry
+        var other: XMLNodeModel?
+        graph.root.walk { node in if node !== entry && references[ObjectIdentifier(node)] === target { other = node } }
+        if entry === target, let other { try promote(other, target) }
+        if entry === target && other == nil { return target }
+        func clone(_ original: XMLNodeModel) -> XMLNodeModel {
+            let node = XMLNodeModel(original.name, attributes: original.attributes); node.attributes["id"] = nil
+            node.text = original.text; node.leadingTrivia = original.leadingTrivia; node.trailingTrivia = original.trailingTrivia; node.parsedText = original.parsedText; node.parsedTextContent = original.parsedTextContent
+            if let destination = references[ObjectIdentifier(original)] { references[ObjectIdentifier(node)] = destination }
+            for child in original.children { node.append(clone(child)) }
+            return node
+        }
+        let detached = clone(target); detached.attributes["reference"] = nil
+        owner.children.removeAll { $0.name == "latest" }; owner.append(detached)
+        return detached
+    }
     func emit() throws -> String {
         var active = Set<ObjectIdentifier>(); graph.root.walk { active.insert(ObjectIdentifier($0)) }
         var emitted: [ObjectIdentifier: XMLNodeModel] = [:], outRefs: [(XMLNodeModel, XMLNodeModel)] = []
@@ -118,7 +137,17 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
         prices.children.removeAll { $0.name == "price" }
         guard Set(security.prices.map(\.date)).count == security.prices.count else { throw PortfolioIOError.invalid("Doppelte Kursdaten") }
         for price in security.prices { let p = old[price.date] ?? XMLNodeModel("price"); p.attributes["t"] = price.date; p.attributes["v"] = try scaledInteger(price.value, exponent: 8); prices.append(p) }
-        if let latest = security.latest { let node = n.container("latest"); node.attributes["t"] = latest.date; node.attributes["v"] = try scaledInteger(latest.value, exponent: 8) } else { n.children.removeAll { $0.name == "latest" } }
+        let previousSecurity = original.securities.first { $0.id == security.id }
+        if security.latest != previousSecurity?.latest || security.latestDetails != previousSecurity?.latestDetails {
+            if let latest = security.latest {
+                let node = try g.editableLatest(n); node.attributes["t"] = latest.date; node.attributes["v"] = try scaledInteger(latest.value, exponent: 8)
+                try writeLatestDetails(security.latestDetails, node: node)
+            } else {
+                // Promote a shared target to a surviving reference before deleting this quote.
+                _ = try g.editableLatest(n)
+                n.children.removeAll { $0.name == "latest" }
+            }
+        }
         if security.events != original.securities.first(where: { $0.id == security.id })?.events {
             let events = n.container("events"); events.children.removeAll { ["event", "dividendEvent"].contains($0.name) }
             for event in security.events ?? [] {
@@ -235,9 +264,11 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
 }
 
 private func normalized(_ original: PortfolioDocument) -> PortfolioDocument {
-    var d = original; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
+    var d = original; d.portfolioGroupsMetadataVersion = nil; d.portfolioGroups = d.portfolioGroups?.map { var group = $0; let weights = (group.weights ?? [:]).filter { $0.value != 10000 }; group.weights = weights.isEmpty ? nil : weights; return group }; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
     d.securityAttributeDefinitions = d.securityAttributeDefinitions?.isEmpty == true ? nil : d.securityAttributeDefinitions?.map { var value = $0; value.sourcePath = nil; return value }.sorted { $0.id < $1.id }
     for i in d.securities.indices {
+        if d.securities[i].latest == nil { d.securities[i].latestDetails = nil }
+        else if d.securities[i].latestDetails == nil { d.securities[i].latestDetails = LatestQuoteDetails() }
         d.securities[i].typedAttributes = d.securities[i].typedAttributes?.isEmpty == true ? nil : d.securities[i].typedAttributes?.mapValues { var value = $0; value.sourcePath = nil; return value }
     }
     let groups = Dictionary(grouping: d.transactions.filter { $0.crossEntryId != nil }, by: { $0.crossEntryId! }).mapValues { $0.map(\.id).sorted().joined(separator: "|") }

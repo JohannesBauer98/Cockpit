@@ -50,6 +50,31 @@ public enum LedgerCommands {
           throw LedgerError.invalid(
             "Die Kontengruppe enthält fehlende oder doppelte Konten/Depots oder ist leer.")
         }
+        if let weights = group.weights,
+          weights.contains(where: {
+            !(accounts.contains($0.key) || portfolios.contains($0.key))
+              || !(1...10000).contains($0.value)
+          })
+        {
+          throw LedgerError.invalid(
+            "Ein Gruppengewicht ist ungültig oder gehört nicht zu einem Mitglied.")
+        }
+      }
+    }
+    for security in document.securities {
+      if let details = security.latestDetails {
+        guard security.latest != nil else {
+          throw LedgerError.invalid("Aktuelle Kursdetails benötigen einen aktuellen Kurs.")
+        }
+        if let high = details.high { try number(high, scale: 8, label: "Tageshoch") }
+        if let low = details.low { try number(low, scale: 8, label: "Tagestief") }
+        if let volume = details.volume {
+          guard volume.range(of: "^-?[0-9]+$", options: .regularExpression) != nil,
+            let integer = Int64(volume), integer != -1
+          else {
+            throw LedgerError.invalid("Das Handelsvolumen ist keine gültige ganze Zahl.")
+          }
+        }
       }
     }
     for t in document.transactions {

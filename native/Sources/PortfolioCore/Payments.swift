@@ -57,9 +57,8 @@ public func calculatePayments(
     return decimalString(halfDown(value * rate, scale: 2))
   }
   if mode == .trades || mode == .all {
-    guard options.costMethod == "fifo" else {
-      throw PortfolioCalculationError.unsupported(
-        "Handelsergebnisse in der Zahlungsübersicht unterstützen derzeit FIFO.")
+    guard ["fifo", "movingAverage"].contains(options.costMethod) else {
+      throw PortfolioCalculationError.unsupported("Unbekannte Einstandsmethode.")
     }
     let selectedPortfolioIds = Set(
       transactions.filter { $0.ownerType == "portfolio" }.map(\.ownerId))
@@ -68,60 +67,128 @@ public func calculatePayments(
         && localDay($0.date) <= options.date
     }
     guard
-      !portfolioRows.contains(where: { $0.type.hasPrefix("TRANSFER_") || $0.currency != currency })
+      options.portfolioId == nil
+        || !portfolioRows.contains(where: { $0.type.hasPrefix("TRANSFER_") })
     else {
       throw PortfolioCalculationError.unsupported(
-        "Handelsergebnisse mit Depotüberträgen oder Fremdwährung sind in der Zahlungsübersicht noch nicht unterstützt."
+        "Handelsergebnisse mit Depotüberträgen sind in der Zahlungsübersicht noch nicht unterstützt."
       )
+    }
+    for row in portfolioRows {
+      if row.type.hasPrefix("TRANSFER_") { continue }
+      guard let security = document.securities.first(where: { $0.id == row.securityId }) else {
+        throw PortfolioCalculationError.unsupported("Wertpapier für Handel fehlt.")
+      }
+      if row.currency != currency && security.currency == currency,
+        let grossUnit = row.units.first(where: { $0.type == "GROSS_VALUE" })
+      {
+        guard grossUnit.forexCurrency == currency, let amount = grossUnit.forexAmount,
+          (try? decimal(amount)) != nil, let rateText = grossUnit.exchangeRate,
+          let rate = try? decimal(rateText), rate > 0
+        else {
+          throw PortfolioCalculationError.unsupported(
+            "Fremdwährungsbrutto des Handels ist unvollständig.")
+        }
+      }
+      guard rates.rate(row.currency, currency, localDay(row.date)) != nil else {
+        throw PortfolioCalculationError.unsupported("Wechselkurs für Handel fehlt.")
+      }
     }
     var securityOwners: [String: Set<String>] = [:]
     for row in portfolioRows {
       if let id = row.securityId { securityOwners[id, default: []].insert(row.ownerId) }
     }
-    guard !securityOwners.values.contains(where: { $0.count > 1 }) else {
+    guard options.portfolioId == nil || !securityOwners.values.contains(where: { $0.count > 1 })
+    else {
       throw PortfolioCalculationError.unsupported(
         "Handelsergebnisse desselben Wertpapiers in mehreren Depots sind in der Zahlungsübersicht noch nicht unterstützt."
       )
     }
     if options.accountId == nil {
       let collection = try collectClosedTrades(document, options: options)
+      if portfolioRows.contains(where: { $0.type.hasPrefix("TRANSFER_") })
+        && (collection.trades.contains(where: { !$0.isLong })
+          || collection.openTrades.contains(where: { !$0.isLong }))
+      {
+        throw PortfolioCalculationError.unsupported(
+          "Handelsergebnisse mit Short-Depotüberträgen sind noch nicht unterstützt.")
+      }
       guard collection.warnings.isEmpty else {
         throw PortfolioCalculationError.unsupported(
           "Handelsergebnisse sind unvollständig: " + collection.warnings.joined(separator: "; "))
       }
-      let originals = Dictionary(uniqueKeysWithValues: document.transactions.map { ($0.id, $0) })
-      func grossTradeAmount(_ row: Transaction) throws -> Decimal {
-        guard let charges = try unitSum(row, types: ["FEE", "TAX"]) else {
-          throw PortfolioCalculationError.unsupported(
-            "Handelsgebühren können nicht zugeordnet werden.")
+      var averageProfits: [String: Decimal] = [:]
+      if options.costMethod == "movingAverage" {
+        var averages: [String: (shares: Decimal, cost: Decimal)] = [:]
+        for row in orderedPortfolioTransactions(portfolioRows) {
+          if row.type.hasPrefix("TRANSFER_") { continue }
+          guard let sid = row.securityId else { continue }
+          var average = averages[sid] ?? (shares: 0, cost: 0)
+          let shares = try decimal(row.shares)
+          guard shares > 0, let charges = try unitSum(row, types: ["FEE", "TAX"]) else {
+            throw PortfolioCalculationError.unsupported("Durchschnittseinstand ist unvollständig.")
+          }
+          let amount = try decimal(row.amount)
+          let rate = rates.rate(row.currency, currency, localDay(row.date))!
+          let security = document.securities.first(where: { $0.id == sid })!
+          let foreignGross: Decimal?
+          if row.currency != currency && security.currency == currency,
+            let grossUnit = row.units.first(where: { $0.type == "GROSS_VALUE" }),
+            let forex = grossUnit.forexAmount
+          {
+            foreignGross = try decimal(forex)
+          } else {
+            foreignGross = nil
+          }
+          if ["BUY", "DELIVERY_INBOUND"].contains(row.type) {
+            average.shares += shares
+            average.cost += foreignGross ?? halfDown((amount - charges) * rate, scale: 2)
+          } else if ["SELL", "DELIVERY_OUTBOUND"].contains(row.type) {
+            guard average.shares >= shares, average.shares > 0 else {
+              throw PortfolioCalculationError.unsupported(
+                "Durchschnittseinstand mit Shortpositionen ist noch nicht unterstützt.")
+            }
+            // PP's Trade uses a Double share ratio converted through BigDecimal,
+            // while CostCalculation updates the remaining cost with Math.round.
+            let ratio = asDouble(shares) / asDouble(average.shares)
+            guard
+              let decimalRatio = Decimal(
+                string: String(ratio), locale: Locale(identifier: "en_US_POSIX"))
+            else {
+              throw PortfolioCalculationError.unsupported(
+                "Durchschnittseinstand ist nicht darstellbar.")
+            }
+            let entry = halfDown(average.cost * decimalRatio, scale: 2)
+            averageProfits[row.id] =
+              (foreignGross ?? halfDown((amount + charges) * rate, scale: 2)) - entry
+            let remaining = average.shares - shares
+            let cents = floor(
+              asDouble(average.cost * 100) / asDouble(average.shares) * asDouble(remaining) + 0.5)
+            guard cents.isFinite, abs(cents) <= 9_007_199_254_740_991 else {
+              throw PortfolioCalculationError.unsupported(
+                "Durchschnittseinstand überschreitet die unterstützte Präzision.")
+            }
+            average.cost = Decimal(cents) / 100
+            average.shares = remaining
+          }
+          averages[sid] = average
         }
-        let amount = try decimal(row.amount)
-        return ["BUY", "DELIVERY_INBOUND"].contains(row.type) ? amount - charges : amount + charges
       }
       for trade in collection.trades {
-        guard trade.transactionIds.count == 2,
-          let opening = originals[trade.transactionIds[0]],
-          let closing = originals[trade.transactionIds[1]]
-        else {
+        let value =
+          options.costMethod == "movingAverage"
+          ? trade.transactionIds.last.flatMap { averageProfits[$0].map(decimalString) }
+          : trade.grossProfitLoss
+        guard let value, let closing = trade.transactionIds.last else {
           throw PortfolioCalculationError.unsupported(
-            "Handel mit mehreren Einstiegslosen ist in der Zahlungsübersicht noch nicht unterstützt."
-          )
+            "Brutto-Handelsergebnis kann nicht vollständig zugeordnet werden.")
         }
-        let shares = try decimal(trade.shares)
-        let openingShares = try decimal(opening.shares)
-        let closingShares = try decimal(closing.shares)
-        guard openingShares > 0, closingShares == shares else {
-          throw PortfolioCalculationError.unsupported(
-            "Handelsrichtungswechsel ist in der Zahlungsübersicht noch nicht unterstützt.")
-        }
-        let entry = rounded((try grossTradeAmount(opening)) * shares / openingShares)
-        let exit = try grossTradeAmount(closing)
-        let profit = trade.isLong ? exit - entry : entry - exit
+        let profit = try decimal(value)
         if profit != 0 {
           entries.append(
             PaymentEntry(
               vehicleId: trade.securityId, date: localDay(trade.end), amount: decimalString(profit),
-              transactionId: closing.id))
+              transactionId: closing))
         }
       }
     }

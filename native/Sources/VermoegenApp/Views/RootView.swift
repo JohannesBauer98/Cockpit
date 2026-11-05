@@ -16,6 +16,9 @@ struct RootView: View {
   @State private var editor: NativeEditor?
   @State private var focusedSecurity: String?
   @State private var focusedOwner: String?
+  @State private var bookingType = ""
+  @State private var searching = false
+  @State private var searchDestination: WorkbenchSearchDestination?
 
   var body: some View {
     NavigationSplitView {
@@ -36,12 +39,13 @@ struct RootView: View {
         sidebarSection("Verwaltung", sections: [.currencies, .transfer, .settings])
       }
       .listStyle(.sidebar)
+      .disabled(!model.databaseReady)
       .navigationSplitViewColumnWidth(min: 176, ideal: 205, max: 260)
       .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
     } detail: {
       ScrollView {
         VStack(alignment: .leading, spacing: 15) {
-          sectionContent
+          if model.databaseReady { sectionContent } else { DatabaseRecoveryPage(model: model) }
         }
         .id(model.documentIdentity)
         .frame(maxWidth: 1380, alignment: .leading)
@@ -52,7 +56,7 @@ struct RootView: View {
       }
       .background(WorkbenchStyle.background)
       .toolbar { toolbar }
-      .navigationTitle(model.selection.title)
+      .navigationTitle(model.databaseReady ? model.selection.title : "Vermögen öffnen")
     }
     .navigationSplitViewStyle(.balanced)
     .tint(WorkbenchStyle.teal)
@@ -61,9 +65,27 @@ struct RootView: View {
       editor = nil
       focusedSecurity = nil
       focusedOwner = nil
+      bookingType = ""
+      searchDestination = nil
+      searching = false
+    }
+    .onChange(of: model.databaseReady) { _, ready in
+      if !ready {
+        editor = nil
+        searchDestination = nil
+        searching = false
+      }
     }
     .sheet(item: $editor) { value in
       NativeEditorSheet(editor: value, model: model)
+    }
+    .sheet(isPresented: $searching, onDismiss: finishSearch) {
+      WorkbenchSearchSheet(
+        document: model.document, stamp: DocumentStamp(model), sections: searchSections
+      ) { destination in
+        searchDestination = destination
+        searching = false
+      }
     }
     .alert(
       "Aktion fehlgeschlagen",
@@ -101,33 +123,50 @@ struct RootView: View {
   }
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-    ToolbarItemGroup(placement: .automatic) {
-      if [
-        .overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
-        .dashboards,
-      ]
-      .contains(model.selection) {
-        DatePicker(
-          "Bewertungsstichtag", selection: $model.valuationDate, displayedComponents: .date
-        )
-        .labelsHidden()
-        .help("Bewertungsstichtag")
-      }
-      if [.overview, .transactions].contains(model.selection) {
+    if model.databaseReady {
+      ToolbarItemGroup(placement: .automatic) {
         Button {
-          editor = .transaction(nil)
+          searching = true
         } label: {
-          Label("Buchung erfassen", systemImage: "plus")
+          Label("Im Vermögen suchen", systemImage: "magnifyingglass")
         }
-        .help("Buchung erfassen")
-        .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
+        .keyboardShortcut("k", modifiers: [.command])
+        .help("Im Vermögen suchen (⌘K)")
+        sectionToolbar
       }
-      if model.selection == .securities {
-        Button {
-          editor = .security(nil)
-        } label: {
-          Label("Wertpapier hinzufügen", systemImage: "plus")
-        }
+    }
+  }
+
+  @ViewBuilder private var sectionToolbar: some View {
+    if [
+      .overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
+      .dashboards,
+    ]
+    .contains(model.selection) {
+      DatePicker(
+        "Bewertungsstichtag", selection: $model.valuationDate, displayedComponents: .date
+      )
+      .labelsHidden()
+      .help("Bewertungsstichtag")
+    }
+    if [.overview, .transactions].contains(model.selection) {
+      Button {
+        let context =
+          model.selection == .transactions
+          ? BookingContext(ownerId: focusedOwner, type: optional(bookingType))
+          : BookingContext(ownerId: model.selectedPortfolioId)
+        createBooking(context)
+      } label: {
+        Label("Buchung erfassen", systemImage: "plus")
+      }
+      .help("Buchung erfassen")
+      .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
+    }
+    if model.selection == .securities {
+      Button {
+        editor = .security(nil)
+      } label: {
+        Label("Wertpapier hinzufügen", systemImage: "plus")
       }
     }
   }
@@ -136,11 +175,15 @@ struct RootView: View {
     VStack(spacing: 0) {
       Divider()
       HStack(spacing: 7) {
-        Circle().fill(WorkbenchStyle.teal).frame(width: 6, height: 6).accessibilityHidden(true)
-        Text(model.projectName).fontWeight(.medium).lineLimit(1)
+        Circle().fill(model.databaseReady ? WorkbenchStyle.teal : Color.secondary)
+          .frame(width: 6, height: 6).accessibilityHidden(true)
+        Text(model.databaseReady ? model.projectName : "Keine Datenbank geöffnet")
+          .fontWeight(.medium).lineLimit(1)
         Spacer(minLength: 8)
         if model.busy { ProgressView().controlSize(.mini) }
-        Text(model.status.isEmpty ? "Lokal gespeichert" : model.status).lineLimit(1)
+        if model.databaseReady {
+          Text(model.status.isEmpty ? "Lokal gespeichert" : model.status).lineLimit(1)
+        }
       }.font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 13).padding(.vertical, 5)
     }.background(.bar)
   }
@@ -161,9 +204,11 @@ struct RootView: View {
     case .groups:
       GroupedAccountsPage(model: model, onSecurity: openSecurity, openBookings: openBookings)
     case .transactions:
-      BookingPage(model: model, ownerFilter: $focusedOwner, edit: { editor = .transaction($0) })
+      BookingPage(
+        model: model, ownerFilter: $focusedOwner, type: $bookingType,
+        create: createBooking, edit: editBooking)
     case .performance:
-      PerformancePage(model: model, onSecurity: openSecurity, edit: { editor = .transaction($0) })
+      PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
     case .allocation:
       AllocationPage(model: model, onSecurity: openSecurity)
     case .plans:
@@ -175,7 +220,7 @@ struct RootView: View {
     case .trades:
       TradesPage(model: model, onSecurity: openSecurity)
     case .payments:
-      PaymentsPage(model: model, edit: { editor = .transaction($0) }, onSecurity: openSecurity)
+      PaymentsPage(model: model, edit: editBooking, onSecurity: openSecurity)
     case .currencies:
       CurrenciesPage(model: model)
     case .transfer:
@@ -192,6 +237,55 @@ struct RootView: View {
 
   private func openBookings(_ id: String) {
     focusedOwner = id
+    bookingType = ""
     model.selection = .transactions
+  }
+
+  private func createBooking(_ context: BookingContext) {
+    editor = .transaction(nil, context: context)
+  }
+
+  private func editBooking(_ row: PortfolioCore.Transaction) {
+    editor = .transaction(editableTransaction(row, in: model.document))
+  }
+
+  private var searchSections: [WorkbenchSearchSection] {
+    AppSection.allCases.map { section in
+      let keywords: [String]
+      switch section {
+      case .overview: keywords = ["Vermögen", "Bestände"]
+      case .securities: keywords = ["Kurse", "Stammdaten"]
+      case .transactions: keywords = ["Journal", "Transaktionen"]
+      case .transfer: keywords = ["Sicherung", "Backup", "XML", "CSV", "PDF", "Flex"]
+      case .currencies: keywords = ["Wechselkurse", "Umrechner"]
+      default: keywords = []
+      }
+      return WorkbenchSearchSection(
+        id: section.rawValue, title: section.title, icon: section.icon, keywords: keywords)
+    }
+  }
+
+  private func finishSearch() {
+    let destination = searchDestination
+    searchDestination = nil
+    guard model.databaseReady, let destination else { return }
+    switch destination {
+    case .section(let key):
+      guard let section = AppSection(rawValue: key) else { return }
+      if section == .securities { focusedSecurity = nil }
+      if section == .transactions {
+        focusedOwner = nil
+        bookingType = ""
+      }
+      model.selection = section
+    case .security(let id):
+      openSecurity(id)
+    case .account(let id), .portfolio(let id):
+      openBookings(id)
+    case .transaction(let id):
+      guard let row = model.document.transactions.first(where: { $0.id == id }) else { return }
+      openBookings(row.ownerId)
+      editBooking(row)
+    }
   }
 }

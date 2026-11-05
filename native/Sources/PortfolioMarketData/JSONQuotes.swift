@@ -191,6 +191,17 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
   guard dates.count == closes.count else {
     throw MarketDataError.invalid("JSON-Datums- und Kursreihen haben unterschiedliche Längen.")
   }
+  func auxiliary(_ key: String) throws -> [Any]? {
+    guard let path = properties["GENERIC-JSON-" + key], !path.isEmpty else { return nil }
+    let values = try jsonValues(root, path: path)
+    guard values.count == dates.count else {
+      throw MarketDataError.invalid("JSON-\(key)-Werte passen nicht zur Anzahl der Kursdaten.")
+    }
+    return values
+  }
+  let highs = try auxiliary("HIGH")
+  let lows = try auxiliary("LOW")
+  let volumes = try auxiliary("VOLUME")
   let factorText = properties["GENERIC-JSON-FACTOR"] ?? "1"
   guard factorText.range(of: "^[0-9]+(\\.[0-9]+)?$", options: .regularExpression) != nil,
     let factor = Decimal(string: factorText), factor > 0,
@@ -203,8 +214,11 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
     )
   }
   var prices: [String: Price] = [:]
+  var details: [String: LatestQuoteDetails] = [:]
   var skipped = 0
-  for (rawDate, close) in zip(dates, closes) {
+  for index in dates.indices {
+    let rawDate = dates[index]
+    let close = closes[index]
     if let close = close as? NSNumber, CFGetTypeID(close) == CFBooleanGetTypeID() {
       skipped += 1
       continue
@@ -227,14 +241,50 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
       throw MarketDataError.invalid("Ein JSON-Kurs überschreitet den unterstützten Wertebereich.")
     }
     prices[date] = Price(date: date, value: NSDecimalNumber(decimal: rounded).stringValue)
+    func auxiliaryPrice(_ rows: [Any]?) throws -> String? {
+      guard let rows else { return nil }
+      if rows[index] is NSNull { return "0" }
+      guard let value = quoteDecimal(rows[index]),
+        let scaled = quoteValue(NSDecimalNumber(decimal: value * factor))
+      else {
+        throw MarketDataError.invalid("Ein JSON-Tageshoch oder -tief ist ungültig.")
+      }
+      return scaled
+    }
+    var volume: String?
+    if let volumes {
+      if volumes[index] is NSNull {
+        volume = "0"
+      } else if let string = volumes[index] as? String, let integer = Int64(string) {
+        volume = integer == -1 ? nil : String(integer)
+      } else if volumes[index] is String, var number = quoteDecimal(volumes[index]) {
+        var integer = Decimal()
+        NSDecimalRound(&integer, &number, 0, .plain)
+        guard integer >= 0, integer <= Decimal(Int64.max) else {
+          throw MarketDataError.invalid("Ein JSON-Handelsvolumen ist ungültig.")
+        }
+        volume = NSDecimalNumber(decimal: integer).stringValue
+      } else {
+        guard let parsed = quoteVolume(volumes[index], truncate: true) else {
+          throw MarketDataError.invalid("Ein JSON-Handelsvolumen ist ungültig.")
+        }
+        volume = parsed
+      }
+    }
+    details[date] = try .init(
+      high: auxiliaryPrice(highs), low: auxiliaryPrice(lows), volume: volume)
   }
   guard !prices.isEmpty else {
     throw MarketDataError.invalid("Die JSON-Pfade liefern keine gültigen Kurse.")
   }
+  let ordered = prices.values.sorted { $0.date < $1.date }
   return QuoteResult(
-    prices: prices.values.sorted { $0.date < $1.date },
+    prices: ordered,
     warnings: skipped > 0 ? ["\(skipped) unvollständige JSON-Kurszeilen wurden ausgelassen."] : [],
-    source: "JSON-Kursquelle")
+    source: "JSON-Kursquelle",
+    latestQuote: ordered.last.map {
+      LatestQuote(price: $0, details: details[$0.date] ?? .init(), source: "JSON-Kursquelle")
+    })
 }
 
 public func downloadJSONQuotes(for security: Security) async throws -> QuoteResult {

@@ -1,0 +1,177 @@
+{
+  "provider": "COINGECKO",
+  "method": "CoinGeckoQuoteFeed.fromArray(JSONArray)",
+  "scenarios": [
+    {
+      "quotes": [
+        {
+          "value": "12345678901",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10001000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10102000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-02"
+        },
+        {
+          "value": "10203000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-02"
+        },
+        {
+          "value": "0",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-03-30"
+        }
+      ],
+      "timeZone": "UTC"
+    },
+    {
+      "quotes": [
+        {
+          "value": "12345678901",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10001000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10102000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-02"
+        },
+        {
+          "value": "10203000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-03"
+        },
+        {
+          "value": "0",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-03-30"
+        }
+      ],
+      "timeZone": "Europe/Berlin"
+    },
+    {
+      "quotes": [
+        {
+          "value": "12345678901",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10001000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10102000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10203000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-02"
+        },
+        {
+          "value": "0",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-03-29"
+        }
+      ],
+      "timeZone": "America/Los_Angeles"
+    },
+    {
+      "quotes": [
+        {
+          "value": "12345678901",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10001000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-01"
+        },
+        {
+          "value": "10102000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-02"
+        },
+        {
+          "value": "10203000000",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-01-03"
+        },
+        {
+          "value": "0",
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "date": "2025-03-30"
+        }
+      ],
+      "timeZone": "Asia/Tokyo"
+    }
+  ],
+  "errors": [],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "9a74390152ec109760484437432dee5514f8630d2e9c19c7ba340de05ca99747",
+    "harnessSha256": "017e11a60b2a1e32bf536015f4f79fbfc03c5086db5ad94f423a32684d74167a",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T22:55:22.582002+00:00"
+  }
+}

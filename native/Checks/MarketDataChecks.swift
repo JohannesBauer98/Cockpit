@@ -259,5 +259,5 @@ func runMarketDataChecks() throws -> Int {
     newHistory.prices == unscale(mergeOracle.quotes),
     "Automatischer Kursabruf bewahrt alte Werte, ersetzt Nullen/letzten Tag und ignoriert Zukunftskurse wie PP"
   )
-  return 46 + (try runECBQuoteChecks()) + (try runEurostatQuoteChecks())
+  return 46 + (try runECBQuoteChecks()) + (try runEurostatQuoteChecks()) + (try runLatestQuoteChecks())
 }

@@ -1,0 +1,130 @@
+import Foundation
+import PortfolioCore
+
+enum WorkbenchSearchDestination: Hashable, Sendable {
+  case section(String)
+  case security(String)
+  case account(String)
+  case portfolio(String)
+  case transaction(String)
+}
+
+struct WorkbenchSearchSection: Sendable {
+  let id: String
+  let title: String
+  let icon: String
+  var keywords: [String] = []
+}
+
+struct WorkbenchSearchResult: Identifiable, Sendable {
+  let id: WorkbenchSearchDestination
+  let title: String
+  let subtitle: String
+  let icon: String
+}
+
+struct WorkbenchSearchIndex: Sendable {
+  private struct Entry: Sendable {
+    let result: WorkbenchSearchResult
+    let title: String
+    let aliases: [String]
+    let searchable: String
+
+    init(_ result: WorkbenchSearchResult, keys: [String] = [], context: [String] = []) {
+      self.result = result
+      title = WorkbenchSearchIndex.normalized(result.title)
+      aliases = keys.map(WorkbenchSearchIndex.normalized)
+      searchable = ([title] + aliases + [result.subtitle] + context)
+        .map(WorkbenchSearchIndex.normalized).joined(separator: " ")
+    }
+  }
+
+  private let entries: [Entry]
+  private let sections: [WorkbenchSearchResult]
+
+  init(document: PortfolioDocument, sections: [WorkbenchSearchSection]) {
+    let sectionEntries = sections.map { section in
+      Entry(
+        WorkbenchSearchResult(
+          id: .section(section.id), title: section.title, subtitle: "Ansicht", icon: section.icon),
+        keys: section.keywords)
+    }
+    self.sections = sectionEntries.map(\.result)
+    let names = ledgerNames(document)
+    let securities = Dictionary(
+      document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    let securityEntries = document.securities.map { security in
+      let identifiers = [security.isin, security.wkn, security.ticker].compactMap { $0 }
+      return Entry(
+        WorkbenchSearchResult(
+          id: .security(security.id), title: security.name,
+          subtitle: (["Wertpapier"] + identifiers).joined(separator: " · "),
+          icon: "chart.line.uptrend.xyaxis"),
+        keys: identifiers, context: [security.currency, security.note ?? ""])
+    }
+    let accountEntries = document.accounts.map { account in
+      Entry(
+        WorkbenchSearchResult(
+          id: .account(account.id), title: account.name, subtitle: "Konto · \(account.currency)",
+          icon: "building.columns"),
+        context: [account.note ?? ""])
+    }
+    let portfolioEntries = document.portfolios.map { portfolio in
+      Entry(
+        WorkbenchSearchResult(
+          id: .portfolio(portfolio.id), title: portfolio.name, subtitle: "Depot",
+          icon: "tray.full"),
+        context: [portfolio.note ?? "", portfolio.referenceAccountId.flatMap { names[$0] } ?? ""])
+    }
+    let transactionEntries = document.transactions.sorted { $0.date > $1.date }.map { transaction in
+      let security = transaction.securityId.flatMap { securities[$0] }
+      let owner = names[transaction.ownerId] ?? "Konto oder Depot"
+      let type = bookingLabel(transaction.type)
+      let day = WorkbenchFormat.dayLabel(transaction.date)
+      let amount = WorkbenchFormat.money(transaction.amount, transaction.currency)
+      let subtitle = ["Buchung", day, owner, amount, transaction.note].compactMap { $0 }
+        .joined(separator: " · ")
+      let title = security.map { "\(type) · \($0.name)" } ?? type
+      let related = [security?.isin, security?.wkn, security?.ticker].compactMap { $0 }
+      return Entry(
+        WorkbenchSearchResult(
+          id: .transaction(transaction.id), title: title, subtitle: subtitle,
+          icon: "list.bullet.rectangle"),
+        keys: [transaction.id],
+        context: [transaction.date, transaction.type, transaction.amount, transaction.currency]
+          + related)
+    }
+    entries =
+      sectionEntries + securityEntries + accountEntries + portfolioEntries + transactionEntries
+  }
+
+  func results(matching query: String, limit: Int = 36) -> [WorkbenchSearchResult] {
+    guard limit > 0 else { return [] }
+    let tokens = Self.normalized(query).split(whereSeparator: \.isWhitespace)
+    guard !tokens.isEmpty else { return Array(sections.prefix(limit)) }
+    let phrase = tokens.joined(separator: " ")
+    var matches = Array(repeating: [WorkbenchSearchResult](), count: 5)
+    for entry in entries where tokens.allSatisfy({ entry.searchable.contains($0) }) {
+      let score: Int
+      if entry.title == phrase {
+        score = 0
+      } else if entry.aliases.contains(phrase) {
+        score = 1
+      } else if entry.title.hasPrefix(phrase) {
+        score = 2
+      } else if entry.title.contains(phrase) {
+        score = 3
+      } else {
+        score = 4
+      }
+      if matches[score].count < limit { matches[score].append(entry.result) }
+    }
+    return Array(matches.joined().prefix(limit))
+  }
+
+  private static func normalized(_ value: String) -> String {
+    value.folding(
+      options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+      locale: WorkbenchFormat.locale)
+  }
+}

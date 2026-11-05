@@ -49,6 +49,8 @@ enum AppSection: String, CaseIterable, Identifiable {
     }
   }
 }
+enum QuoteUpdateMode { case historical, latest, both }
+
 enum ReportPeriod: String, CaseIterable, Identifiable {
   case month, quarter, yearToDate, year, all, custom
   var id: String { rawValue }
@@ -108,6 +110,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @Published var projectName = "Mein Vermögen"
   @Published private(set) var documentIdentity = UUID()
   @Published private(set) var activeDatabaseURL: URL
+  @Published private(set) var databaseReady = false
   @Published var history: [HistoryEntry] = []
   @Published var redoAvailable = false
   @Published var quoteWarnings: [String] = []
@@ -153,9 +156,10 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         lastPath == nil
         ? try PortfolioStore(url: activeDatabaseURL)
         : try PortfolioStore.openExisting(activeDatabaseURL)
-      reload()
-      runDuePlans()
-      startPlanClock()
+      if reload() {
+        runDuePlans()
+        startPlanClock()
+      }
     } catch {
       self.error = error.localizedDescription
       status = "Datenbank konnte nicht geöffnet werden"
@@ -200,7 +204,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     selection = .overview
     overview = nil
     error = nil
-    reload()
+    guard reload() else { return }
     if rememberDatabase {
       UserDefaults.standard.set(candidate.url.path, forKey: "lastDatabasePath")
     }
@@ -249,11 +253,17 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       } catch { self.error = error.localizedDescription }
     }
   }
-  func reload() {
-    guard let store else { return }
+  @discardableResult func reload() -> Bool {
+    guard let store else {
+      databaseReady = false
+      return false
+    }
     do {
       let snapshot = try store.snapshot()
-      document = try hydrateLegacyMetadata(snapshot.document)
+      let loaded = try hydrateLegacyMetadata(snapshot.document)
+      let loadedHistory = try store.history()
+      let canRedo = try store.canRedo()
+      document = loaded
       if let selectedPortfolioId,
         !document.portfolios.contains(where: { $0.id == selectedPortfolioId })
       {
@@ -262,12 +272,19 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       let info = snapshot.info
       revision = info.revision
       projectName = info.name
-      history = try store.history()
-      redoAvailable = try store.canRedo()
+      history = loadedHistory
+      redoAvailable = canRedo
+      databaseReady = true
       refresh()
-    } catch { self.error = error.localizedDescription }
+      return true
+    } catch {
+      databaseReady = false
+      self.error = error.localizedDescription
+      return false
+    }
   }
   func refresh() {
+    guard databaseReady else { return }
     calculation?.cancel()
     let snapshot = document
     let request = options
@@ -287,7 +304,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @discardableResult func saveDocument(
     _ updated: PortfolioDocument, description: String = "Änderung"
   ) -> Bool {
-    guard let store else {
+    guard databaseReady, let store else {
       error = "Die Datenbank ist nicht verfügbar."
       return false
     }
@@ -335,23 +352,32 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     updateDocument("Buchung gelöscht") { LedgerCommands.deleteTransaction(id, in: &$0) }
   }
   func undo() {
-    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
+    guard databaseReady, let store else {
+      error = "Die Datenbank ist nicht verfügbar."
+      return
+    }
     do {
       try store.undo(expectedRevision: revision)
-      reload()
+      guard reload() else { return }
       status = "Letzte Änderung rückgängig gemacht"
     } catch { self.error = error.localizedDescription }
   }
   func redo() {
-    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
+    guard databaseReady, let store else {
+      error = "Die Datenbank ist nicht verfügbar."
+      return
+    }
     do {
       try store.redo(expectedRevision: revision)
-      reload()
+      guard reload() else { return }
       status = "Änderung wiederholt"
     } catch { self.error = error.localizedDescription }
   }
   func importXML(_ url: URL) {
-    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
+    guard databaseReady, let store else {
+      error = "Die Datenbank ist nicht verfügbar."
+      return
+    }
     do {
       guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 64 * 1024 * 1024
       else { throw LedgerError.invalid("Die Importdatei ist größer als 64 MB.") }
@@ -376,7 +402,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         imported, name: url.deletingPathExtension().lastPathComponent,
         description: "PP-XML importiert", expectedRevision: revision)
       cancelDocumentWork()
-      reload()
+      guard reload() else { return }
       error = nil
       status = "\(imported.transactions.count) Buchungen importiert"
       if imported.exchangeRates?.isEmpty != false
@@ -388,13 +414,20 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     } catch { self.error = error.localizedDescription }
   }
   func exportXML(_ url: URL) {
+    guard databaseReady else {
+      error = "Die Datenbank ist nicht verfügbar."
+      return
+    }
     do {
       try exportPortfolioXML(document).write(to: url, atomically: true, encoding: .utf8)
       status = "PP-XML exportiert"
     } catch { self.error = error.localizedDescription }
   }
   func chooseImport() {
-    guard store != nil else { error = "Die Datenbank ist nicht verfügbar."; return }
+    guard databaseReady else {
+      error = "Die Datenbank ist nicht verfügbar."
+      return
+    }
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.xml]
     panel.canChooseDirectories = false
@@ -409,7 +442,10 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     if panel.runModal() == .OK, let url = panel.url { exportXML(url) }
   }
   func chooseBackup() {
-    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
+    guard databaseReady, let store else {
+      error = "Die Datenbank ist nicht verfügbar."
+      return
+    }
     let panel = NSSavePanel()
     panel.nameFieldStringValue = "Vermoegen-\(Self.day(Date())).sqlite"
     if panel.runModal() == .OK, let url = panel.url {
@@ -421,7 +457,10 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
   }
   func chooseRestore() {
-    guard let store else { error = "Die Datenbank ist nicht verfügbar."; return }
+    guard databaseReady, let store else {
+      error = "Die Datenbank ist nicht verfügbar."
+      return
+    }
     let panel = NSOpenPanel()
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
@@ -435,13 +474,13 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
           restored.document, name: restored.name,
           description: "Datenbanksicherung wiederhergestellt", expectedRevision: revision)
         cancelDocumentWork()
-        reload()
+        guard reload() else { return }
         status = "Sicherung wiederhergestellt"
       } catch { self.error = error.localizedDescription }
     }
   }
   func updateExchangeRates() {
-    guard !exchangeRatesUpdating else { return }
+    guard databaseReady, !exchangeRatesUpdating else { return }
     let identity = documentIdentity
     exchangeRatesUpdating = true
     exchangeRateTask = Task {
@@ -458,18 +497,23 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       }
     }
   }
-  func updateQuotes(securityId: String) {
-    startQuoteUpdate(document.securities.filter { $0.id == securityId })
+  func updateQuotes(securityId: String, mode: QuoteUpdateMode = .both) {
+    startQuoteUpdate(document.securities.filter { $0.id == securityId }, mode: mode)
   }
-  func updateAllQuotes() {
+  func updateAllQuotes() { updateAllQuotes(mode: .both) }
+  func updateAllQuotes(mode: QuoteUpdateMode) {
     startQuoteUpdate(
-      document.securities.filter { ($0.feed ?? "MANUAL") != "MANUAL" && $0.retired != true })
+      document.securities.filter {
+        $0.retired != true
+          && ((mode != .latest && ($0.feed ?? "MANUAL") != "MANUAL")
+            || (mode != .historical && canRequestLatestQuote(for: $0)))
+      }, mode: mode)
   }
   func cancelQuoteUpdate() { quoteTask?.cancel() }
-  private func startQuoteUpdate(_ securities: [Security]) {
-    guard !quoteUpdating else { return }
+  private func startQuoteUpdate(_ securities: [Security], mode: QuoteUpdateMode) {
+    guard databaseReady, !quoteUpdating else { return }
     guard !securities.isEmpty else {
-      error = "Keine aktiven Wertpapiere mit Kursquelle vorhanden."
+      error = "Keine aktiven Wertpapiere mit passender Kursquelle vorhanden."
       return
     }
     quoteUpdating = true
@@ -479,53 +523,101 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     let identity = documentIdentity
     quoteTask = Task {
       defer { if identity == documentIdentity { quoteUpdating = false } }
-      var downloaded: [(Security, QuoteResult)] = []
+      var histories: [(Security, QuoteResult)] = []
+      var latestQuotes: [(Security, LatestQuote)] = []
       var messages: [String] = []
+      @MainActor func access(for security: Security) async throws -> (String?, String?) {
+        let token =
+          security.feed == "PP" && ppQuoteRequiresAuthentication(security.ticker ?? "")
+          ? try await ppAuthentication.apiAccessToken() : nil
+        let key = try QuoteAPIProvider(rawValue: security.feed ?? "").flatMap {
+          try QuoteAPIKeyStore.read($0)
+        }
+        return (token, key)
+      }
       for security in securities {
-        do {
-          try Task.checkCancellation()
-          let ppToken =
-            security.feed == "PP" && ppQuoteRequiresAuthentication(security.ticker ?? "")
-            ? try await ppAuthentication.apiAccessToken() : nil
-          let result = try await downloadQuotes(
-            for: security,
-            from: security.prices.last?.date ?? "2000-01-01", ppAccessToken: ppToken,
-            apiKey: try QuoteAPIProvider(rawValue: security.feed ?? "").flatMap {
-              try QuoteAPIKeyStore.read($0)
-            })
-          downloaded.append((security, result))
-          messages += result.warnings.map { "\(security.name): \($0)" }
-        } catch is CancellationError {
-          if identity == documentIdentity { status = "Kursabruf abgebrochen" }
-          return
-        } catch { messages.append("\(security.name): \(error.localizedDescription)") }
+        if mode != .latest && (security.feed ?? "MANUAL") != "MANUAL" {
+          do {
+            try Task.checkCancellation()
+            let (token, key) = try await access(for: security)
+            let result = try await downloadQuotes(
+              for: security,
+              from: security.prices.map(\.date).max() ?? "2000-01-01",
+              ppAccessToken: token, apiKey: key)
+            histories.append((security, result))
+            messages += result.warnings.map { "\(security.name): \($0)" }
+          } catch is CancellationError {
+            if identity == documentIdentity { status = "Kursabruf abgebrochen" }
+            return
+          } catch { messages.append("\(security.name), Historie: \(error.localizedDescription)") }
+        }
+        guard !Task.isCancelled, identity == documentIdentity else { return }
+        if mode != .historical && canRequestLatestQuote(for: security) {
+          do {
+            let configured = configuredLatestSecurity(for: security)
+            let (token, key) = try await access(for: configured)
+            if let result = try await downloadLatestQuote(
+              for: security,
+              ppAccessToken: token, apiKey: key)
+            {
+              latestQuotes.append((security, result))
+            }
+          } catch is CancellationError {
+            if identity == documentIdentity { status = "Kursabruf abgebrochen" }
+            return
+          } catch {
+            messages.append("\(security.name), aktueller Kurs: \(error.localizedDescription)")
+          }
+        }
         guard identity == documentIdentity else { return }
         quoteProgress += 1
       }
+      guard identity == documentIdentity else { return }
       guard !Task.isCancelled else {
         status = "Kursabruf abgebrochen"
         return
       }
-      guard identity == documentIdentity else { return }
       var updated = document
-      var accepted = 0
-      var priceCount = 0
-      for (security, result) in downloaded where !result.prices.isEmpty {
+      var accepted: Set<String> = []
+      var historyCount = 0
+      var latestCount = 0
+      // Merge latest first: an index-history basis migration can change its own
+      // source identity. Neither path overwrites the other price collection.
+      for (security, result) in latestQuotes {
         do {
           guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
             throw MarketDataError.invalid("Das Wertpapier wurde inzwischen entfernt.")
           }
+          if try mergeDownloadedLatestQuote(
+            result, snapshot: security, into: &updated.securities[index])
+          {
+            accepted.insert(security.id)
+            latestCount += 1
+          }
+        } catch { messages.append("\(security.name): \(error.localizedDescription)") }
+      }
+      for (security, result) in histories where !result.prices.isEmpty {
+        do {
+          guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
+            throw MarketDataError.invalid("Das Wertpapier wurde inzwischen entfernt.")
+          }
+          let previous = updated.securities[index]
           try mergeDownloadedQuotes(result, snapshot: security, into: &updated.securities[index])
-          accepted += 1
-          priceCount += result.prices.count
+          if previous != updated.securities[index] {
+            accepted.insert(security.id)
+            historyCount += result.prices.count
+          }
         } catch { messages.append("\(security.name): \(error.localizedDescription)") }
       }
       quoteWarnings = messages
-      if accepted > 0 {
+      if !accepted.isEmpty {
         saveDocument(
-          updated, description: "\(priceCount) Kurse für \(accepted) Wertpapiere aktualisiert")
+          updated,
+          description:
+            "\(historyCount) historische und \(latestCount) aktuelle Kurse für \(accepted.count) Wertpapiere übernommen"
+        )
       } else {
-        status = "Keine Kurse übernommen"
+        status = "Keine neuen Kurse übernommen"
         if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
       }
     }
@@ -575,6 +667,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
   }
   func runDuePlans() {
+    guard databaseReady else { return }
     var updated = document
     var added = 0
     var failures: [String] = []

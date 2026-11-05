@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-05T23:19:15.075809+00:00",
+  "baseline": "Portfolio Performance 0.90.0",
+  "workflow": "original XML → native SQLite with typed latest metadata and group migration → native XML → original PP JAR",
+  "comparison": {
+    "date": true,
+    "baseCurrency": true,
+    "units": true,
+    "counts": true,
+    "balances": true,
+    "holdings": true,
+    "performance": true
+  },
+  "holdingComparison": "Exact values, sorted by unique portfolioId/securityId; unordered original collection iteration is ignored.",
+  "holdingArrayOrderIdentical": false,
+  "inputSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+  "exportSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+  "originalOracleSha256": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
+  "roundtripOracleSha256": "53bdbffdad224420b437aaffeb466a2548361fd68213a6535f0f6a04c61b1df5",
+  "sourceTreeSha256": "ea6fd47924479d8375e7cc228b6019d4210d5dff9b299fad3ee9ea4f93023a22",
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+    "harnessSha256": "95f76c0755507a9656793b3f6bd6ed6182faca50caed3eee807344aaa3572ff7",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T23:17:56.806547+00:00",
+    "ratesSha256": "fc45388474fe2f5ae3d1fdade5ccb2a4c9093ca8d7793918ab832ef40d435fd8"
+  },
+  "privateSourceUnchanged": true
+}

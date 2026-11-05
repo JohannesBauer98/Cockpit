@@ -14,16 +14,22 @@ func parsePortfolioGroups(_ root: XMLNodeModel, document: inout PortfolioDocumen
     var groups: [PortfolioGroup] = []
     for node in nodes {
         let id = node.value("uuid") ?? "", tokens = (node.value("data") ?? "").components(separatedBy: ",")
-        guard !id.isEmpty, let name = node.value("name"), nodes.filter({ $0.value("name") == name }).count == 1, nodes.filter({ $0.value("uuid") == id }).count == 1,
-              !tokens.isEmpty, Set(tokens).count == tokens.count,
-              tokens.allSatisfy({ accounts.contains($0) || portfolios.contains($0) }),
+        let parts = tokens.map { $0.components(separatedBy: ":") }
+        let members = parts.map { $0[0] }
+        let validWeights = parts.allSatisfy { pair in pair.count == 1 || (pair.count == 2 && Int(pair[1]).map { (1...10000).contains($0) } == true) }
+        var weights: [String: Int] = [:]
+        for pair in parts where pair.count == 2 { if let weight = Int(pair[1]), weight != 10000 { weights[pair[0]] = weight } }
+        guard validWeights, !id.isEmpty, let name = node.value("name"), nodes.filter({ $0.value("name") == name }).count == 1, nodes.filter({ $0.value("uuid") == id }).count == 1,
+              !members.isEmpty, Set(members).count == members.count,
+              members.allSatisfy({ accounts.contains($0) || portfolios.contains($0) }),
               groupEntries(root).count == 1 else {
-            document.warnings.append("PP-Gruppe \(node.value("name") ?? id) enthält gewichtete, unbekannte oder mehrdeutige Mitglieder und bleibt unverändert im Original-XML; sie ist nicht bearbeitbar.")
+            document.warnings.append("PP-Gruppe \(node.value("name") ?? id) enthält ungültige Gewichte, unbekannte oder mehrdeutige Mitglieder und bleibt unverändert im Original-XML; sie ist nicht bearbeitbar.")
             continue
         }
-        groups.append(PortfolioGroup(id: id, name: name, portfolioIds: tokens.filter { portfolios.contains($0) }, accountIds: tokens.filter { accounts.contains($0) }))
+        groups.append(PortfolioGroup(id: id, name: name, portfolioIds: members.filter { portfolios.contains($0) }, accountIds: members.filter { accounts.contains($0) }, weights: weights.isEmpty ? nil : weights))
     }
     document.portfolioGroups = groups
+    document.portfolioGroupsMetadataVersion = 2
 }
 
 func exportPortfolioGroups(_ root: XMLNodeModel, document: PortfolioDocument, original: PortfolioDocument) throws {
@@ -32,13 +38,15 @@ func exportPortfolioGroups(_ root: XMLNodeModel, document: PortfolioDocument, or
     let accounts = Set(document.accounts.map(\.id)), portfolios = Set(document.portfolios.map(\.id))
     let nodes = groupNodes(root), previousIds = Set(previous.map(\.id)), wantedIds = Set(wanted.map(\.id))
     let protectedIds = Set(nodes.compactMap { $0.value("uuid") }).subtracting(previousIds)
-    guard wantedIds.count == wanted.count else { throw PortfolioIOError.invalid("Doppelte Gruppen-ID") }
+    let protectedNames = Set(nodes.filter { protectedIds.contains($0.value("uuid") ?? "") }.compactMap { $0.value("name") })
+    guard wantedIds.count == wanted.count, Set(wanted.map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }).count == wanted.count else { throw PortfolioIOError.invalid("Doppelte Gruppen-ID oder Gruppenname") }
     for group in wanted {
         let members = group.portfolioIds + group.accountIds
-        guard !group.id.isEmpty, !protectedIds.contains(group.id), !group.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        guard !group.id.isEmpty, !protectedIds.contains(group.id), !protectedNames.contains(group.name.trimmingCharacters(in: .whitespacesAndNewlines)), !group.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !members.isEmpty, Set(members).count == members.count,
               Set(group.portfolioIds).isSubset(of: portfolios), Set(group.accountIds).isSubset(of: accounts),
-              members.allSatisfy({ !$0.contains(",") && !$0.contains(":") }) else {
+              members.allSatisfy({ !$0.contains(",") && !$0.contains(":") }),
+              (group.weights ?? [:]).allSatisfy({ members.contains($0.key) && (1...10000).contains($0.value) }) else {
             throw PortfolioIOError.invalid("Gruppe \(group.name): ungültige oder geschützte ID beziehungsweise Mitglieder")
         }
     }
@@ -65,7 +73,7 @@ func exportPortfolioGroups(_ root: XMLNodeModel, document: PortfolioDocument, or
         let node = nodes.first { $0.value("uuid") == group.id } ?? configurations.add("config")
         // Existing untouched groups keep original member order and all metadata.
         if previous.first(where: { $0.id == group.id }) == group { continue }
-        node.set("uuid", group.id); node.set("name", group.name); node.set("data", (group.portfolioIds + group.accountIds).joined(separator: ","))
+        node.set("uuid", group.id); node.set("name", group.name); node.set("data", (group.portfolioIds + group.accountIds).map { id in let weight = group.weights?[id] ?? 10000; return weight == 10000 ? id : "\(id):\(weight)" }.joined(separator: ","))
     }
 }
 

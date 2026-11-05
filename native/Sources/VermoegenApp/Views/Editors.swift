@@ -4,18 +4,19 @@ import PortfolioMarketData
 import SwiftUI
 
 enum NativeEditor: Identifiable {
-  case security(Security?)
+  case security(Security?, suggested: Security? = nil)
   case account(Account?)
   case portfolio(Portfolio?)
-  case transaction(PortfolioCore.Transaction?)
+  case transaction(PortfolioCore.Transaction?, context: BookingContext? = nil)
   case price(Security, Price?, target: PriceEditTarget)
 
   var id: String {
     switch self {
-    case .security(let row): "security/\(row?.id ?? "new")"
+    case .security(let row, let suggested): "security/\(row?.id ?? suggested?.id ?? "new")"
     case .account(let row): "account/\(row?.id ?? "new")"
     case .portfolio(let row): "portfolio/\(row?.id ?? "new")"
-    case .transaction(let row): "transaction/\(row?.id ?? "new")"
+    case .transaction(let row, let context):
+      "transaction/\(row?.id ?? "new")/\(context?.ownerId ?? "")/\(context?.type ?? "")"
     case .price(let row, let price, let target):
       "price/\(row.id)/\(target.rawValue)/\(price?.date ?? "new")"
     }
@@ -29,7 +30,8 @@ struct NativeEditorSheet: View {
   var body: some View {
     switch editor {
     case .security, .account, .portfolio: EntityEditor(editor: editor, model: model)
-    case .transaction(let row): TransactionEditor(row: row, model: model)
+    case .transaction(let row, let context):
+      TransactionEditor(row: row, context: context, model: model)
     case .price(let row, let price, let target):
       PriceEditor(security: row, price: price, target: target, model: model)
     }
@@ -55,6 +57,7 @@ private struct EntityEditor: View {
   @State private var priceColumn = ""
   @State private var dateFormat = ""
   @State private var jsonSettings: [String: String] = [:]
+  @State private var latestQuote = LatestQuoteDraft()
   @State private var securityAttributes = SecurityAttributeDraft()
   @State private var account = ""
   @State private var retired = false
@@ -65,7 +68,8 @@ private struct EntityEditor: View {
     self.editor = editor
     self.model = model
     switch editor {
-    case .security(let row):
+    case .security(let existing, let suggested):
+      let row = existing ?? suggested
       _name = State(initialValue: row?.name ?? "")
       _currency = State(initialValue: row?.currency ?? model.document.baseCurrency)
       _note = State(initialValue: row?.note ?? "")
@@ -82,6 +86,7 @@ private struct EntityEditor: View {
       _dateFormat = State(initialValue: row?.feedProperties?["DATE_FORMAT"] ?? "")
       _jsonSettings = State(
         initialValue: (row?.feedProperties ?? [:]).filter { jsonFeedKeys.contains($0.key) })
+      _latestQuote = State(initialValue: LatestQuoteDraft(row))
       _securityAttributes = State(
         initialValue: SecurityAttributeDraft(
           definitions: model.document.securityAttributeDefinitions ?? [],
@@ -103,12 +108,15 @@ private struct EntityEditor: View {
 
   private var entity: (String, String?) {
     switch editor {
-    case .security(let row): ("Wertpapier", row?.id)
+    case .security(let row, _): ("Wertpapier", row?.id)
     case .account(let row): ("Konto", row?.id)
     case .portfolio(let row): ("Depot", row?.id)
     default: ("Eintrag", nil)
     }
   }
+
+  private var latestEffectiveFeed: String { latestQuote.effectiveFeed(historical: feed) }
+  private func usesFeed(_ id: String) -> Bool { feed == id || latestEffectiveFeed == id }
 
   var body: some View {
     SheetLayout(
@@ -125,6 +133,15 @@ private struct EntityEditor: View {
         }
       } else {
         TextField("Währung", text: $currency)
+        if case .security(nil, let suggested?) = editor, suggested.currency.isEmpty {
+          Menu("Währung wählen") {
+            ForEach(currencyChoices, id: \.self) { code in
+              Button(code) { currency = code }
+            }
+          }
+          Text("Wähle die Kurswährung für diese Notierung oder gib den Währungscode ein.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
       }
       if case .security = editor {
         TextField("ISIN", text: $isin)
@@ -159,8 +176,8 @@ private struct EntityEditor: View {
           Text("Hinterlege den API-Schlüssel für den Kursabruf in den Einstellungen.")
             .font(.caption).foregroundStyle(.secondary)
         }
-        if feed == "COINGECKO" { TextField("CoinGecko-Coin-ID", text: $coinID) }
-        if feed == "MFAPI" {
+        if usesFeed("COINGECKO") { TextField("CoinGecko-Coin-ID", text: $coinID) }
+        if usesFeed("MFAPI") {
           TextField("MFAPI-Scheme-Code", text: $schemeCode)
           Text("MFAPI-Kurse werden in indischen Rupien (INR) veröffentlicht.")
             .font(.caption).foregroundStyle(.secondary)
@@ -168,7 +185,7 @@ private struct EntityEditor: View {
         if ["GENERIC_HTML_TABLE", "GENERIC-JSON"].contains(feed) {
           TextField("HTTPS-Adresse", text: $feedURL)
         }
-        if feed == "GENERIC_HTML_TABLE" {
+        if usesFeed("GENERIC_HTML_TABLE") {
           Section("Optionale Tabelleneinstellungen") {
             TextField("Datumsspalte (ab 1)", text: $dateColumn)
             TextField("Kursspalte (ab 1)", text: $priceColumn)
@@ -198,6 +215,7 @@ private struct EntityEditor: View {
             TextField("Kursfaktor", text: jsonSetting("GENERIC-JSON-FACTOR"), prompt: Text("1"))
           }
         }
+        latestFeedFields
         Picker("Handelskalender", selection: $calendar) {
           if !marketCalendars.contains(where: { $0.0 == calendar }) {
             Text("Importiert: " + calendar).tag(calendar)
@@ -224,11 +242,62 @@ private struct EntityEditor: View {
     Binding(get: { jsonSettings[key] ?? "" }, set: { jsonSettings[key] = $0 })
   }
 
+  private var currencyChoices: [String] {
+    let document = model.document
+    return Set(
+      [document.baseCurrency, "EUR", "USD", "GBP", "CHF", "JPY", "CAD", "AUD"]
+        + document.accounts.map(\.currency) + document.securities.map(\.currency)
+    ).sorted()
+  }
+
+  private var latestFeedFields: some View {
+    Section("Letzter Kurs") {
+      Picker("Kursquelle", selection: $latestQuote.feed) {
+        Text("Wie historische Kurse").tag("")
+        if !latestQuote.feed.isEmpty
+          && !latestQuoteProviders.contains(where: { $0.0 == latestQuote.feed })
+        {
+          Text("Importierte Quelle \(latestQuote.feed)").tag(latestQuote.feed)
+        }
+        ForEach(latestQuoteProviders, id: \.0) { Text($0.1).tag($0.0) }
+      }
+      if latestEffectiveFeed != "MANUAL" {
+        TextField("Abweichendes Tickersymbol", text: $latestQuote.ticker)
+        if ["ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA"].contains(latestEffectiveFeed),
+          !model.configuredQuoteProviders.contains(latestEffectiveFeed)
+        {
+          Text("Für diese Quelle fehlt ein API-Schlüssel in den Einstellungen.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+      }
+      if ["GENERIC_HTML_TABLE", "GENERIC-JSON"].contains(latestQuote.feed) {
+        TextField("HTTPS-Adresse für den letzten Kurs", text: $latestQuote.url)
+      }
+      if latestQuote.feed == "GENERIC-JSON" { latestJSONFields }
+    }
+  }
+
+  @ViewBuilder private var latestJSONFields: some View {
+    latestJSONField("DATE", label: "Pfad zum Datum")
+    latestJSONField("CLOSE", label: "Pfad zum Schlusskurs")
+    DisclosureGroup("Optionale JSON-Felder") {
+      ForEach(latestJSONLabels, id: \.0) { field, label in latestJSONField(field, label: label) }
+    }
+  }
+
+  private func latestJSONField(_ field: String, label: String) -> some View {
+    TextField(
+      label,
+      text: Binding(
+        get: { latestQuote.json[field, default: ""] },
+        set: { latestQuote.json[field] = $0 }))
+  }
+
   private func save() {
     let success = model.updateDocument("\(entity.0) gespeichert") { document in
       let name = try WorkbenchFormat.validatedName(name)
       switch editor {
-      case .security(let original):
+      case .security(let original, let suggested):
         let currency = try WorkbenchFormat.validatedCurrency(currency)
         let isin = WorkbenchFormat.trimmed(isin).uppercased()
         if !isin.isEmpty
@@ -240,7 +309,8 @@ private struct EntityEditor: View {
         if original != nil && current == nil {
           throw ViewInputError("Dieses Wertpapier wurde inzwischen entfernt.")
         }
-        var row = current ?? Security(id: UUID().uuidString, name: name, currency: currency)
+        var row =
+          current ?? suggested ?? Security(id: UUID().uuidString, name: name, currency: currency)
         if row.currency != currency
           && (document.transactions.contains { $0.securityId == row.id } || !row.prices.isEmpty)
         {
@@ -279,10 +349,11 @@ private struct EntityEditor: View {
           else { throw ViewInputError("Gib einen gültigen Eurostat-Regionscode ein.") }
           row.ticker = region
         }
-        if feed == "MFAPI" {
+        if usesFeed("MFAPI") {
           var properties = row.feedProperties ?? [:]
           let code = optional(schemeCode)
-          if current?.feed != feed || currency != current?.currency
+          if current?.feed != feed || latestQuote.feed != (current?.latestFeed ?? "")
+            || currency != current?.currency
             || code != properties["SCHEMECODE"]
           {
             guard currency == "INR" else {
@@ -294,7 +365,7 @@ private struct EntityEditor: View {
             row.feedProperties = properties
           }
         }
-        if feed == "COINGECKO" {
+        if usesFeed("COINGECKO") {
           var properties = row.feedProperties ?? [:]
           properties["COINGECKOCOINID"] = optional(coinID)
           row.feedProperties = properties.isEmpty ? nil : properties
@@ -310,7 +381,7 @@ private struct EntityEditor: View {
           }
           row.feedUrl = url
         }
-        if feed == "GENERIC_HTML_TABLE" {
+        if usesFeed("GENERIC_HTML_TABLE") {
           var properties = row.feedProperties ?? [:]
           if dateColumn != displayedColumn(properties["DATE_COLUMN"]) {
             properties["DATE_COLUMN"] = try storedColumn(dateColumn, label: "Datumsspalte")
@@ -348,6 +419,7 @@ private struct EntityEditor: View {
           }
           row.feedProperties = properties.isEmpty ? nil : properties
         }
+        try latestQuote.apply(to: &row, original: current)
         try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
         upsert(row, in: &document.securities)
       case .account(let current):
@@ -484,6 +556,12 @@ private struct PriceEditor: View {
     ) {
       DatePicker("Datum", selection: $date, displayedComponents: .date)
       TextField("Kurs in \(security.currency)", text: $amount)
+      if target == .latest, let details = security.latestDetails,
+        details.high != nil || details.low != nil || details.volume != nil
+      {
+        Text("Tageshoch, Tagestief und Volumen bleiben bei einer Kursänderung erhalten.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
       if price != nil { Button("Kurs löschen …", role: .destructive) { ask(.delete) } }
     }
     .confirmationDialog(
@@ -540,6 +618,7 @@ private struct PriceEditor: View {
         do {
           try applyManualPrice(
             replacement, original: price, target: target, replacing: confirmed,
+            originalDetails: security.latestDetails,
             to: &document.securities[i])
         } catch PriceEditError.dateOccupied(let previous) {
           collision = previous
@@ -557,14 +636,6 @@ private struct PriceEditor: View {
     }
   }
 }
-
-private let portfolioTypes = [
-  "BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND", "TRANSFER_OUT",
-]
-private let accountTypes = [
-  "DEPOSIT", "REMOVAL", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "FEES", "FEES_REFUND", "TAXES",
-  "TAX_REFUND", "TRANSFER_OUT",
-]
 
 private struct TransactionEditor: View {
   let row: PortfolioCore.Transaction?
@@ -590,7 +661,7 @@ private struct TransactionEditor: View {
   @State private var error: String?
   @State private var deleting = false
 
-  init(row: PortfolioCore.Transaction?, model: AppModel) {
+  init(row: PortfolioCore.Transaction?, context: BookingContext?, model: AppModel) {
     self.row = row
     self.model = model
     let linkedTransfer: PortfolioCore.Transaction? =
@@ -602,28 +673,18 @@ private struct TransactionEditor: View {
         }
       } else { nil }
     self.linkedTransfer = linkedTransfer
-    let ownerType = row?.ownerType ?? (model.document.portfolios.isEmpty ? "account" : "portfolio")
-    let portfolio =
-      model.document.portfolios.first(where: { $0.retired != true })
-      ?? model.document.portfolios.first
-    let account =
-      model.document.accounts.first(where: { $0.retired != true }) ?? model.document.accounts.first
-    let peer = portfolio?.referenceAccountId ?? ""
-    let ownerId = row?.ownerId ?? ((ownerType == "portfolio" ? portfolio?.id : account?.id) ?? "")
-    let currency =
-      model.document.accounts.first(where: { $0.id == (ownerType == "portfolio" ? peer : ownerId) }
-      )?.currency ?? model.document.baseCurrency
-    _ownerType = State(initialValue: ownerType)
-    _ownerId = State(initialValue: ownerId)
-    _type = State(initialValue: row?.type ?? (ownerType == "portfolio" ? "BUY" : "DEPOSIT"))
+    let defaults = BookingDefaults(model.document, context: context)
+    _ownerType = State(initialValue: row?.ownerType ?? defaults.ownerType)
+    _ownerId = State(initialValue: row?.ownerId ?? defaults.ownerId)
+    _type = State(initialValue: row?.type ?? defaults.type)
     _date = State(initialValue: WorkbenchFormat.day(row?.date) ?? Date())
     _time = State(initialValue: WorkbenchFormat.transactionTime(row?.date))
     _amount = State(initialValue: row?.amount ?? "")
-    _currency = State(initialValue: row?.currency ?? currency)
+    _currency = State(initialValue: row?.currency ?? defaults.currency)
     _shares = State(initialValue: row?.shares ?? "")
     _securityId = State(initialValue: row?.securityId ?? "")
     _note = State(initialValue: row?.note ?? "")
-    _peer = State(initialValue: peer)
+    _peer = State(initialValue: defaults.peerAccountId)
     _targetAmount = State(initialValue: linkedTransfer?.amount ?? "")
     _fee = State(initialValue: row?.units.first(where: { $0.type == "FEE" })?.amount ?? "")
     _tax = State(initialValue: row?.units.first(where: { $0.type == "TAX" })?.amount ?? "")
@@ -680,7 +741,7 @@ private struct TransactionEditor: View {
         }
       }.disabled(row != nil)
       Picker("Buchungsart", selection: $type) {
-        let choices = isPortfolio ? portfolioTypes : accountTypes
+        let choices = isPortfolio ? portfolioBookingTypes : accountBookingTypes
         if !choices.contains(type) { Text(bookingLabel(type)).tag(type) }
         ForEach(choices, id: \.self) { Text(bookingLabel($0)).tag($0) }
       }.disabled(row != nil)
@@ -902,6 +963,14 @@ let quoteProviders: [(String, String)] = [
 ]
 
 private let binanceQuoteFeeds: Set<String> = ["BINANCE", "BINANCEUSDSMFUTURE"]
+
+let latestQuoteProviders = quoteProviders.filter { !["ECBSDW", "EUROSTATHICP"].contains($0.0) }
+
+private let latestJSONLabels: [(String, String)] = [
+  ("HIGH", "Pfad zum Tageshoch"), ("LOW", "Pfad zum Tagestief"), ("VOLUME", "Pfad zum Volumen"),
+  ("DATE-FORMAT", "Datumsformat"), ("DATE-TIMEZONE", "Zeitzone"),
+  ("DATE-LOCALE", "Sprachregion"), ("FACTOR", "Kursfaktor"),
+]
 
 private let jsonFeedKeys: Set<String> = [
   "GENERIC-JSON-DATE", "GENERIC-JSON-CLOSE", "GENERIC-JSON-DATE-FORMAT",

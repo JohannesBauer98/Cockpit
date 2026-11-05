@@ -1,3 +1,4 @@
+import CSQLite
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -45,7 +46,9 @@ func runPersistenceChecks() throws -> Int {
   let store = try PortfolioStore(url: directory.appendingPathComponent("portfolio.sqlite"))
   let grouped = PortfolioDocument(
     accounts: [Account(id: "group-a", name: "A", currency: "EUR")],
-    portfolioGroups: [PortfolioGroup(id: "group", name: "Gruppe", portfolioIds: [], accountIds: ["group-a"])])
+    portfolioGroups: [
+      PortfolioGroup(id: "group", name: "Gruppe", portfolioIds: [], accountIds: ["group-a"])
+    ])
   try LedgerCommands.validate(grouped)
   var missingGroupMember = grouped
   missingGroupMember.accounts = []
@@ -57,6 +60,14 @@ func runPersistenceChecks() throws -> Int {
   groupRejected = false
   do { try LedgerCommands.validate(duplicateGroupMember) } catch { groupRejected = true }
   try require(groupRejected, "Eine Gruppe kann dasselbe Konto nicht doppelt bewerten")
+  for weights in [["group-a": 0], ["group-a": 10001], ["other": 5000]] {
+    var invalid = grouped
+    invalid.portfolioGroups?[0].weights = weights
+    var rejected = false
+    do { try LedgerCommands.validate(invalid) } catch { rejected = true }
+    try require(
+      rejected, "Gruppengewichte müssen zu Mitgliedern gehören und im unterstützten Bereich liegen")
+  }
   var document = PortfolioDocument(
     accounts: [Account(id: "a", name: "Cash", currency: "EUR")],
     portfolios: [Portfolio(id: "p", name: "Depot", referenceAccountId: "a")])
@@ -143,6 +154,47 @@ func runPersistenceChecks() throws -> Int {
   try require(
     backupContents.document == document && backupContents.name == "Test",
     "Sicherung wird schreibgeschützt geöffnet und geprüft")
+  // A hardlink changes the vnode identity observed by Apple's SQLite VFS.
+  // Use an isolated connection and reopen it before checking persisted data.
+  let aliasURL = directory.appendingPathComponent("alias-source.sqlite")
+  var aliasStore: PortfolioStore? = try PortfolioStore.createNew(aliasURL)
+  try aliasStore!.save(document, name: "Alias test")
+  let linked = directory.appendingPathComponent("hardlink.sqlite")
+  try FileManager.default.linkItem(at: aliasURL, to: linked)
+  var sameFileRejected = false
+  do { try aliasStore!.backup(to: linked) } catch { sameFileRejected = true }
+  try require(
+    sameFileRejected, "Eine Sicherung auf einen Hardlink der geöffneten Datenbank wird abgewiesen")
+  try FileManager.default.removeItem(at: linked)
+  aliasStore = nil
+  let aliasReopened = try PortfolioStore.openExisting(aliasURL)
+  try require(
+    try aliasReopened.read() == document,
+    "Abgewiesene Hardlink-Sicherung erhält alle Daten nach erneutem Öffnen")
+  let futureURL = directory.appendingPathComponent("future.sqlite")
+  try store.backup(to: futureURL)
+  var futureConnection: OpaquePointer?
+  try require(
+    sqlite3_open(futureURL.path, &futureConnection) == SQLITE_OK, "Zukünftige Testdatenbank öffnen")
+  let futureStatus = sqlite3_exec(
+    futureConnection,
+    "INSERT INTO schema_migrations VALUES(999,'future')", nil, nil, nil)
+  sqlite3_close(futureConnection)
+  try require(futureStatus == SQLITE_OK, "Zukünftiges Schema vorbereiten")
+  let futureBytes = try Data(contentsOf: futureURL)
+  for mode in 0..<3 {
+    var rejected = false
+    do {
+      switch mode {
+      case 0: _ = try PortfolioStore.openExisting(futureURL)
+      case 1: _ = try PortfolioStore(url: futureURL)
+      default: _ = try PortfolioStore.readBackup(futureURL)
+      }
+    } catch StoreError.newerVersion { rejected = true }
+    try require(
+      rejected && (try Data(contentsOf: futureURL)) == futureBytes,
+      "Eine neuere Datenbankschemaversion bleibt bei Öffnen und Wiederherstellung unverändert")
+  }
   try store.undo()
   let undone = try store.read()
   let history = try store.history()
@@ -273,7 +325,7 @@ func runPersistenceChecks() throws -> Int {
   if let path = ProcessInfo.processInfo.environment["PP_EXAMPLE_FILE"] {
     let imported = try parsePortfolioXML(String(contentsOfFile: path, encoding: .utf8))
     try LedgerCommands.validate(imported)
-    return 42 + codecChecks
+    return 52 + codecChecks
   }
-  return 41 + codecChecks
+  return 51 + codecChecks
 }

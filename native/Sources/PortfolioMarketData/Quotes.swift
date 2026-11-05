@@ -6,14 +6,16 @@ public struct QuoteResult: Sendable {
   public var warnings: [String]
   public var source: String
   public var historicalDataIdentity: String?
+  public var latestQuote: LatestQuote?
   public init(
     prices: [Price], warnings: [String] = [], source: String,
-    historicalDataIdentity: String? = nil
+    historicalDataIdentity: String? = nil, latestQuote: LatestQuote? = nil
   ) {
     self.prices = prices
     self.warnings = warnings
     self.source = source
     self.historicalDataIdentity = historicalDataIdentity
+    self.latestQuote = latestQuote
   }
 }
 
@@ -61,8 +63,7 @@ public func parseYahooQuotes(_ data: Data, currency: String, adjusted: Bool = fa
     let timestamps = result["timestamp"] as? [NSNumber],
     let indicators = result["indicators"] as? [String: Any]
   else { throw MarketDataError.invalid("Yahoo hat kein lesbares Kursergebnis geliefert.") }
-  let subunit = ["GBp", "GBX"].contains(quoteCurrency) && currency == "GBP"
-  guard subunit || quoteCurrency == currency else {
+  guard yahooCurrenciesCompatible(quoteCurrency, currency) else {
     throw MarketDataError.invalid(
       "Yahoo liefert \(quoteCurrency), das Wertpapier erwartet \(currency).")
   }
@@ -75,10 +76,12 @@ public func parseYahooQuotes(_ data: Data, currency: String, adjusted: Bool = fa
   }
   let timezone = meta["exchangeTimezoneName"] as? String ?? "UTC"
   let prices = zip(timestamps, rows).compactMap { time, close -> Price? in
-    guard let value = number(close) else { return nil }
+    guard let value = yahooQuoteValue(close, quoted: quoteCurrency, currency: currency) else {
+      return nil
+    }
     return Price(
       date: dateString(time.doubleValue, timezone: timezone),
-      value: priceString(value / (subunit ? 100 : 1)))
+      value: value)
   }
   return QuoteResult(
     prices: try normalized(prices), source: adjusted ? "Yahoo Adjusted Close" : "Yahoo Finance")
@@ -94,28 +97,61 @@ public func parseKrakenQuotes(_ data: Data, pair: String) throws -> QuoteResult 
   guard let series else {
     throw MarketDataError.invalid("Kraken-Währungspaar wurde nicht gefunden.")
   }
+  if series.isEmpty { return QuoteResult(prices: [], source: "Kraken") }
   let prices = series.compactMap { row -> Price? in
     guard row.count >= 5, let time = number(row[0]), let close = number(row[4]) else { return nil }
     return Price(
       date: dateString(NSDecimalNumber(decimal: time).doubleValue), value: priceString(close))
   }
+  let normalizedPrices = try normalized(prices)
+  var latest: LatestQuote?
+  if let price = normalizedPrices.last,
+    let row = series.last(where: { row in
+      row.count >= 7
+        && number(row[0]).map {
+          dateString(NSDecimalNumber(decimal: $0).doubleValue) == price.date
+        } == true
+    })
+  {
+    latest = LatestQuote(
+      price: price,
+      details: .init(
+        high: quoteValue(row[2]), low: quoteValue(row[3]),
+        volume: legacyQuoteVolume(row[6])), source: "Kraken")
+  }
   return QuoteResult(
-    prices: try normalized(prices),
+    prices: normalizedPrices,
     warnings: ["Kraken stellt über diese Schnittstelle höchstens 720 Tageskerzen bereit."],
-    source: "Kraken")
+    source: "Kraken", latestQuote: latest)
 }
-public func parseCoinGeckoQuotes(_ data: Data) throws -> QuoteResult {
+public func parseCoinGeckoQuotes(_ data: Data, timeZone: TimeZone = .current) throws -> QuoteResult
+{
   guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
     let series = json["prices"] as? [[Any]]
   else { throw MarketDataError.invalid("CoinGecko hat kein gültiges Kursergebnis geliefert.") }
   let prices = series.compactMap { row -> Price? in
-    guard row.count == 2, let time = number(row[0]), let close = number(row[1]) else { return nil }
-    return Price(
-      date: dateString(NSDecimalNumber(decimal: time).doubleValue / 1000), value: priceString(close)
-    )
+    guard row.count == 2, let time = number(row[0]) else { return nil }
+    let close = row[1] is NSNull ? Decimal(0) : number(row[1])
+    guard let close else { return nil }
+    let seconds = NSDecimalNumber(decimal: time).doubleValue / 1000
+    var utc = Calendar(identifier: .gregorian)
+    utc.timeZone = TimeZone(secondsFromGMT: 0)!
+    let date = Date(timeIntervalSince1970: seconds)
+    let parts = utc.dateComponents([.hour, .minute, .second], from: date)
+    // CoinGecko labels a closing price with midnight on the following day.
+    // PP ignores milliseconds in this check; non-midnight observations use local time.
+    let day =
+      parts.hour == 0 && parts.minute == 0 && parts.second == 0
+      ? dateString(seconds - 86400) : dateString(seconds, timezone: timeZone.identifier)
+    return Price(date: day, value: priceString(close))
+  }
+  let ordered = Dictionary(prices.map { ($0.date, $0) }, uniquingKeysWith: { _, last in last })
+    .values.sorted { $0.date < $1.date }
+  guard !ordered.isEmpty else {
+    throw MarketDataError.invalid("CoinGecko liefert keine Kursdaten.")
   }
   return QuoteResult(
-    prices: try normalized(prices),
+    prices: ordered,
     warnings: ["Der freie CoinGecko-Zugang begrenzt die Historie auf 365 Tage."],
     source: "CoinGecko")
 }

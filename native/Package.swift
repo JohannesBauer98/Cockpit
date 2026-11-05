@@ -32,8 +32,5 @@ let package = Package(
         "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData",
       ], path: "CLI"),
     .testTarget(name: "PortfolioCoreTests", dependencies: ["PortfolioCore"]),
-    .testTarget(name: "PortfolioIOTests", dependencies: ["PortfolioCore", "PortfolioIO"]),
-    .testTarget(
-      name: "PortfolioPersistenceTests", dependencies: ["PortfolioCore", "PortfolioPersistence"]),
   ]
 )

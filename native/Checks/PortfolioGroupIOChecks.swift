@@ -6,7 +6,7 @@ func runPortfolioGroupIOChecks() throws -> Int {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     let source = try String(contentsOf: root.appendingPathComponent("reference/synthetic.xml"), encoding: .utf8)
     let original = try parsePortfolioXML(source), account = original.accounts[0].id, portfolio = original.portfolios[0].id
-    let configs = "<settings><configurationSets><entry><string>client-filter-definitions</string><config-set><configurations><config><uuid>group-one</uuid><name>Gruppe Eins</name><data>\(account),\(portfolio)</data><future>retain</future></config><config><uuid>weighted</uuid><name>Gewichtet</name><data>\(portfolio):5000</data></config><config><uuid>unknown</uuid><name>Unbekannt</name><data>not-an-owner</data></config></configurations></config-set></entry></configurationSets></settings>"
+    let configs = "<settings><configurationSets><entry><string>client-filter-definitions</string><config-set><configurations><config><uuid>group-one</uuid><name>Gruppe Eins</name><data>\(account),\(portfolio)</data><future>retain</future></config><config><uuid>weighted</uuid><name>Gewichtet</name><data>\(portfolio):0</data></config><config><uuid>unknown</uuid><name>Unbekannt</name><data>not-an-owner</data></config></configurations></config-set></entry></configurationSets></settings>"
     let xml = source.replacingOccurrences(of: "</client>", with: configs + "</client>")
     var doc = try parsePortfolioXML(xml)
     try require(doc.portfolioGroups?.count == 1 && doc.portfolioGroups?[0].accountIds == [account] && doc.portfolioGroups?[0].portfolioIds == [portfolio], "PP configuration groups typed parsing")
@@ -14,7 +14,7 @@ func runPortfolioGroupIOChecks() throws -> Int {
     try require(try exportPortfolioXML(doc) == xml, "Unchanged groups preserve exact XML")
     doc.portfolioGroups?[0].name = "Umbenannt"
     let edited = try exportPortfolioXML(doc)
-    try require(edited.contains("<future>retain</future>") && edited.contains("<data>\(portfolio):5000</data>"), "Group edit preserves unknown metadata and weighted group")
+    try require(edited.contains("<future>retain</future>") && edited.contains("<data>\(portfolio):0</data>"), "Group edit preserves unknown metadata and invalid-weight group")
     try require(try parsePortfolioXML(edited).portfolioGroups?[0].name == "Umbenannt", "Group rename survives export")
     doc.portfolioGroups?.append(PortfolioGroup(id: "group-two", name: "Konto", portfolioIds: [], accountIds: [account]))
     try require(try parsePortfolioXML(exportPortfolioXML(doc)).portfolioGroups?.count == 2, "New group saved as PP configuration")
@@ -31,7 +31,7 @@ func runPortfolioGroupIOChecks() throws -> Int {
     try require(rejected, "Deleting a referenced group fails safely")
     doc.portfolioGroups = [PortfolioGroup(id: "weighted", name: "Override", portfolioIds: [portfolio], accountIds: [])]
     rejected = false; do { _ = try exportPortfolioXML(doc) } catch { rejected = true }
-    try require(rejected, "Protected weighted group cannot be overwritten")
+    try require(rejected, "Protected invalid-weight group cannot be overwritten")
     let local = root.appendingPathComponent(".local/oracle/native-groups.xml")
     try edited.replacingOccurrences(of: "<future>retain</future>", with: "").write(to: local, atomically: true, encoding: .utf8)
     rejected = false; do { try validatePortfolioGroupRemoval("group-one", from: linkedDoc) } catch { rejected = true }
@@ -45,6 +45,6 @@ func runPortfolioGroupIOChecks() throws -> Int {
     try require(nameless.portfolioGroups == [] && nameless.warnings.count == 3, "Nameless original group stays protected")
     var removedOwner = try parsePortfolioXML(xml); removedOwner.portfolioGroups = []; removedOwner.portfolios = []
     rejected = false; do { try validatePortfolioGroupReferences(removedOwner) } catch { rejected = true }
-    try require(rejected, "Protected weighted group prevents deleting its portfolio before save")
-    return 15
+    try require(rejected, "Protected invalid-weight group prevents deleting its portfolio before save")
+    return 15 + (try runWeightedGroupIOChecks())
 }
