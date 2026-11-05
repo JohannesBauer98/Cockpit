@@ -3,14 +3,31 @@ import PortfolioCore
 
 /// Same daily close and UTC candle-open date used by PP's Binance adapters.
 public func parseBinanceQuotes(_ data: Data, futures: Bool = false) throws -> QuoteResult {
-  guard let root = try JSONSerialization.jsonObject(with: data) as? [Any], !root.isEmpty else {
+  guard let root = try JSONSerialization.jsonObject(with: data) as? [Any] else {
     throw MarketDataError.invalid("Binance hat keine Tageskurse geliefert.")
+  }
+  if root.isEmpty {
+    return QuoteResult(prices: [], source: futures ? "Binance USDs-M Futures" : "Binance Spot")
   }
   let rows: [Any] = root.first is [Any] ? root : [root]
   var result = try parseJSONQuotes(
     JSONSerialization.data(withJSONObject: rows),
     properties: ["GENERIC-JSON-DATE": "$[*][0]", "GENERIC-JSON-CLOSE": "$[*][4]"])
   result.source = futures ? "Binance USDs-M Futures" : "Binance Spot"
+  if let price = result.prices.last,
+    let row = rows.compactMap({ $0 as? [Any] }).last(where: { row in
+      row.count >= 6
+        && quoteDecimal(row[0]).map {
+          quoteDay(NSDecimalNumber(decimal: $0).doubleValue / 1000) == price.date
+        } == true
+    })
+  {
+    result.latestQuote = LatestQuote(
+      price: price,
+      details: .init(
+        high: quoteValue(row[2]), low: quoteValue(row[3]),
+        volume: legacyQuoteVolume(row[5])), source: result.source)
+  }
   return result
 }
 
@@ -22,6 +39,7 @@ public func parseMFAPIQuotes(_ data: Data) throws -> QuoteResult {
       "GENERIC-JSON-DATE-FORMAT": "dd-MM-yyyy",
     ])
   result.source = "MFAPI India"
+  result.latestQuote?.source = result.source
   return result
 }
 

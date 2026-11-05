@@ -11,6 +11,7 @@ struct PortfolioGroupEditor: View {
   @State private var name: String
   @State private var accounts: Set<String>
   @State private var portfolios: Set<String>
+  @State private var weights: GroupWeightDraft
   @State private var error: String?
   @State private var deleting = false
 
@@ -21,28 +22,30 @@ struct PortfolioGroupEditor: View {
     _name = State(initialValue: original?.name ?? "")
     _accounts = State(initialValue: Set(original?.accountIds ?? []))
     _portfolios = State(initialValue: Set(original?.portfolioIds ?? []))
+    _weights = State(initialValue: GroupWeightDraft(original))
   }
 
   var body: some View {
     SheetLayout(
       title: original == nil ? "Kontengruppe anlegen" : "Kontengruppe bearbeiten",
-      subtitle: "Wähle die Konten und Depots für die gemeinsame Auswertung.",
+      subtitle: "Wähle Konten, Depots und ihre Anteile für die gemeinsame Auswertung.",
       error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
     ) {
       TextField("Name", text: $name)
+      Text("Der Anteil gilt je Konto oder Depot. Möglich sind 0,01 bis 100 Prozent.")
+        .font(.caption).foregroundStyle(.secondary)
       if !model.document.accounts.isEmpty {
         Section("Konten") {
           ForEach(model.document.accounts) { account in
-            Toggle(
-              "\(account.name) · \(account.currency)",
-              isOn: member(account.id, selection: $accounts))
+            memberRow(
+              account.id, name: "\(account.name) · \(account.currency)", selection: $accounts)
           }
         }
       }
       if !model.document.portfolios.isEmpty {
         Section("Depots") {
           ForEach(model.document.portfolios) { portfolio in
-            Toggle(portfolio.name, isOn: member(portfolio.id, selection: $portfolios))
+            memberRow(portfolio.id, name: portfolio.name, selection: $portfolios)
           }
         }
       }
@@ -65,6 +68,22 @@ struct PortfolioGroupEditor: View {
       set: { included in
         if included { selection.wrappedValue.insert(id) } else { selection.wrappedValue.remove(id) }
       })
+  }
+
+  private func memberRow(_ id: String, name: String, selection: Binding<Set<String>>) -> some View {
+    HStack {
+      Toggle(name, isOn: member(id, selection: selection))
+      Spacer(minLength: 8)
+      if selection.wrappedValue.contains(id) {
+        TextField(
+          "Anteil für \(name) in Prozent",
+          text: Binding(get: { weights[id] }, set: { weights[id] = $0 }),
+          prompt: Text("100")
+        )
+        .labelsHidden().multilineTextAlignment(.trailing).monospacedDigit().frame(width: 65)
+        Text("%").font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+      }
+    }
   }
 
   private func save() {
@@ -90,6 +109,8 @@ struct PortfolioGroupEditor: View {
         row.name = name
         if Set(row.portfolioIds) != portfolios { row.portfolioIds = currentPortfolios }
         if Set(row.accountIds) != accounts { row.accountIds = currentAccounts }
+        row.weights = try weights.weights(
+          for: row.accountIds + row.portfolioIds, names: ledgerNames(document))
         upsert(row, in: &groups)
         document.portfolioGroups = groups
       })

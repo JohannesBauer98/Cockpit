@@ -9,15 +9,116 @@ import com.google.gson.JsonParser;
 import java.time.LocalDate;
 import name.abuchen.portfolio.model.Security;
 import name.abuchen.portfolio.model.SecurityPrice;
+import name.abuchen.portfolio.model.LatestSecurityPrice;
+import name.abuchen.portfolio.model.Client;
+import name.abuchen.portfolio.model.ClientFactory;
 import name.abuchen.portfolio.online.QuoteFeedData;
 import name.abuchen.portfolio.online.impl.ECBDataPortalQuoteFeed;
 import name.abuchen.portfolio.online.impl.EurostatHICPQuoteFeed;
 
 /** Entwicklungsadapter: Original-PP-Kursparser und Merge; nur ECB_COMBINED_LIVE nutzt Netzwerk. */
 public class QuoteOracle {
+    private static Security security(String id) throws Exception {var ctor=Security.class.getDeclaredConstructor(String.class);ctor.setAccessible(true);return ctor.newInstance(id);}
+    private static LatestSecurityPrice latest(com.google.gson.JsonObject p) {
+        return new LatestSecurityPrice(LocalDate.parse(p.get("date").getAsString()),p.get("value").getAsLong(),p.has("high")?p.get("high").getAsLong():0,p.has("low")?p.get("low").getAsLong():0,p.has("volume")?p.get("volume").getAsLong():0);
+    }
+    private static Object quote(SecurityPrice p) {
+        if (p == null) return null;
+        var result=new LinkedHashMap<String,String>();result.put("date",p.getDate().toString());result.put("value",Long.toString(p.getValue()));
+        if(p instanceof LatestSecurityPrice l){result.put("high",Long.toString(l.getHigh()));result.put("low",Long.toString(l.getLow()));result.put("volume",Long.toString(l.getVolume()));} return result;
+    }
+    private static Object searchRow(name.abuchen.portfolio.online.SecuritySearchProvider.ResultItem item) throws Exception {
+        var row=new LinkedHashMap<String,Object>();row.put("provider",item.getFeedId());row.put("symbol",item.getSymbol());row.put("name",item.getName());row.put("currency",item.getCurrencyCode());row.put("isin",item.getIsin());row.put("wkn",item.getWkn());row.put("exchange",item.getExchange());row.put("securityType",item.getType());
+        if(item.getClass().getName().contains("PortfolioPerformanceSearchProvider")){for(var name:new String[]{"url","properties"}){var field=item.getClass().getDeclaredField(name);field.setAccessible(true);row.put(name.equals("url")?"feedURL":"feedProperties",field.get(item));}}
+        return row;
+    }
     public static void main(String[] args) throws Exception {
         if (args.length < 1 || args.length > 2) throw new IllegalArgumentException("XML-Datei erwartet");
         String xml = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
+        if (args.length == 2 && args[1].equals("LATEST_XML")) {
+            var client=ClientFactory.load(new java.io.StringReader(xml));var rows=new ArrayList<Object>();
+            for(var security:client.getSecurities()){var row=new LinkedHashMap<String,Object>();row.put("id",security.getUUID());row.put("latest",quote(security.getLatest()));rows.add(row);}
+            var output=new LinkedHashMap<String,Object>();output.put("method","ClientFactory.load + Security.getLatest");output.put("securities",rows);output.put("errors",java.util.List.of());System.out.println(new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(output));return;
+        }
+        if (args.length == 2 && args[1].equals("SECURITY_LATEST")) {
+            var fixture=JsonParser.parseString(xml).getAsJsonObject();var cases=new ArrayList<Object>();var client=new Client();client.setBaseCurrency("EUR");
+            for(var item:fixture.getAsJsonArray("scenarios")){
+                var spec=item.getAsJsonObject();var security=security(spec.get("id").getAsString());security.setName(spec.get("id").getAsString());security.setCurrencyCode("EUR");
+                for(var entry:spec.getAsJsonArray("history")){var p=entry.getAsJsonObject();security.addPrice(new SecurityPrice(LocalDate.parse(p.get("date").getAsString()),p.get("value").getAsLong()));}
+                var setters=new ArrayList<Boolean>();
+                for(var entry:spec.getAsJsonArray("latestSequence"))setters.add(security.setLatest(entry.isJsonNull()?null:latest(entry.getAsJsonObject())));
+                if(spec.has("incomingHistory")){var incoming=new ArrayList<SecurityPrice>();for(var entry:spec.getAsJsonArray("incomingHistory")){var p=entry.getAsJsonObject();incoming.add(new SecurityPrice(LocalDate.parse(p.get("date").getAsString()),p.get("value").getAsLong()));}security.addAllPrices(incoming);}
+                var result=new LinkedHashMap<String,Object>();result.put("id",security.getUUID());result.put("setterChanged",setters);result.put("latest",quote(security.getLatest()));result.put("history",security.getPrices().stream().map(QuoteOracle::quote).toList());result.put("includingLatest",security.getPricesIncludingLatest().stream().map(QuoteOracle::quote).toList());
+                result.put("latestTwo",security.getLatestTwoSecurityPrices().map(pair->java.util.List.of(quote(pair.getLeft()),quote(pair.getRight()))).orElse(java.util.List.of()));
+                var valuation=new LinkedHashMap<String,Object>();for(var date:fixture.getAsJsonArray("requestedDates"))valuation.put(date.getAsString(),quote(security.getSecurityPrice(LocalDate.parse(date.getAsString()))));result.put("valuation",valuation);cases.add(result);client.addSecurity(security);
+            }
+            var shared=security("shared-latest-reference");shared.setName("Shared latest reference");shared.setCurrencyCode("EUR");shared.setLatest(client.getSecurities().get(0).getLatest());client.addSecurity(shared);
+            var temp=Files.createTempFile("pp-latest-oracle-", ".xml");String saved;
+            try{ClientFactory.save(client,temp.toFile());saved=Files.readString(temp);var loaded=ClientFactory.load(Files.newBufferedReader(temp));if(loaded.getSecurities().size()!=client.getSecurities().size())throw new IllegalStateException("Original roundtrip failed");}finally{Files.deleteIfExists(temp);}
+            var output=new LinkedHashMap<String,Object>();output.put("method","Security.setLatest/getSecurityPrice/getPricesIncludingLatest/getLatestTwoSecurityPrices + ClientFactory.save/load");output.put("executionDate",LocalDate.now().toString());output.put("scenarios",cases);output.put("xml",saved);output.put("errors",java.util.List.of());
+            System.out.println(new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(output));return;
+        }
+        if (args.length == 2 && args[1].equals("SECURITY_SEARCH")) {
+            java.util.Locale.setDefault(java.util.Locale.GERMAN);
+            var fixture=JsonParser.parseString(xml).getAsJsonObject();var outputCases=new ArrayList<Object>();
+            for(var entry:fixture.getAsJsonArray("cases")){
+                var spec=entry.getAsJsonObject();String provider=spec.get("provider").getAsString(),body=spec.get("body").getAsString();var answers=new ArrayList<name.abuchen.portfolio.online.SecuritySearchProvider.ResultItem>();
+                if(provider.equals("YAHOO_LOOKUP")){
+                    var method=name.abuchen.portfolio.online.impl.YahooSearchProvider.class.getDeclaredMethod("extractFrom",java.util.List.class,String.class);method.setAccessible(true);method.invoke(new name.abuchen.portfolio.online.impl.YahooSearchProvider(),answers,body);
+                }else{
+                    String type=provider.equals("PP")?"PortfolioPerformanceSearchProvider":"YahooSymbolSearch";
+                    var method=Class.forName("name.abuchen.portfolio.online.impl."+type+"$Result").getDeclaredMethod("from",org.json.simple.JSONObject.class);method.setAccessible(true);
+                    Object parsed=org.json.simple.JSONValue.parse(body);var rows=provider.equals("PP")?(org.json.simple.JSONArray)parsed:(org.json.simple.JSONArray)((org.json.simple.JSONObject)parsed).get("quotes");
+                    for(Object item:rows)if(item instanceof org.json.simple.JSONObject object){var optional=(java.util.Optional<?>)method.invoke(null,object);if(optional.isPresent())answers.add((name.abuchen.portfolio.online.SecuritySearchProvider.ResultItem)optional.get());}
+                }
+                var flattened=new ArrayList<Object>();for(var answer:answers){if(answer.getMarkets().isEmpty())flattened.add(searchRow(answer));else for(var market:answer.getMarkets())flattened.add(searchRow(market));}
+                var result=new LinkedHashMap<String,Object>();result.put("id",spec.get("id").getAsString());result.put("provider",provider);result.put("results",flattened);outputCases.add(result);
+            }
+            var output=new LinkedHashMap<String,Object>();output.put("method","YahooSearchProvider.extractFrom / YahooSymbolSearch.Result.from / PortfolioPerformanceSearchProvider.Result.from");output.put("locale","de");output.put("cases",outputCases);output.put("errors",java.util.List.of());System.out.println(new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(output));return;
+        }
+        if (args.length == 2 && args[1].equals("PROVIDER_LATEST")) {
+            var fixture=JsonParser.parseString(xml).getAsJsonObject();var results=new ArrayList<Object>();
+            for(var item:fixture.getAsJsonArray("cases")){
+                var spec=item.getAsJsonObject();String provider=spec.get("provider").getAsString(),body=spec.get("body").getAsString();var data=new QuoteFeedData();var prices=new ArrayList<LatestSecurityPrice>();String method;
+                var security=new Security("Offline fixture",spec.has("currency")?spec.get("currency").getAsString():"EUR");security.setTickerSymbol("OFFLINE");
+                if(provider.equals("YAHOO")){
+                    var feed=new name.abuchen.portfolio.online.impl.YahooFinanceQuoteFeed(){@Override public String rpcLatestQuote(Security ignored){return body;}};
+                    feed.getLatestQuote(security).ifPresent(prices::add);method="YahooFinanceQuoteFeed.getLatestQuote (rpcLatestQuote fixture override)";
+                }else if(provider.equals("ALPHAVANTAGE")){
+                    var feed=new name.abuchen.portfolio.online.impl.AlphavantageQuoteFeed(){@Override public String rpcLatestQuote(Security ignored){return body;}};feed.setApiKey("offline-fixture-no-network");
+                    feed.getLatestQuote(security).ifPresent(prices::add);method="AlphavantageQuoteFeed.getLatestQuote (rpcLatestQuote fixture override)";
+                }else if(provider.equals("BINANCE")){
+                    var parser=Class.forName("name.abuchen.portfolio.online.impl.AbstractBinanceQuoteFeed").getDeclaredMethod("fromArray",org.json.simple.JSONArray.class);parser.setAccessible(true);var feed=new name.abuchen.portfolio.online.impl.BinanceQuoteFeed();
+                    for(Object row:(org.json.simple.JSONArray)org.json.simple.JSONValue.parse(body))prices.add((LatestSecurityPrice)parser.invoke(feed,row));method="AbstractBinanceQuoteFeed.fromArray";
+                }else if(provider.equals("GENERIC-JSON")){
+                    var parser=name.abuchen.portfolio.online.impl.GenericJSONQuoteFeed.class.getDeclaredMethod("parse",String.class,String.class,String.class,String.class,QuoteFeedData.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class);parser.setAccessible(true);
+                    java.util.function.Function<String,java.util.Optional<String>> option=key->spec.has(key)?java.util.Optional.of(spec.get(key).getAsString()):java.util.Optional.empty();
+                    Object output=parser.invoke(new name.abuchen.portfolio.online.impl.GenericJSONQuoteFeed(),"https://offline.invalid",body,spec.get("datePath").getAsString(),spec.get("closePath").getAsString(),data,option.apply("dateFormat"),option.apply("dateTimezone"),option.apply("dateLocale"),option.apply("lowPath"),option.apply("highPath"),option.apply("factor"),option.apply("volumePath"));
+                    for(Object price:(java.util.List<?>)output)prices.add((LatestSecurityPrice)price);method="GenericJSONQuoteFeed.parse";
+                }else throw new IllegalArgumentException(provider);
+                var result=new LinkedHashMap<String,Object>();result.put("id",spec.get("id").getAsString());result.put("provider",provider);result.put("method",method);result.put("quotes",prices.stream().map(QuoteOracle::quote).toList());result.put("errors",data.getErrors().stream().map(Exception::toString).toList());results.add(result);
+            }
+            var output=new LinkedHashMap<String,Object>();output.put("cases",results);output.put("network",false);output.put("errors",java.util.List.of());System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(output));return;
+        }
+        if (args.length == 2 && args[1].equals("COINGECKO")) {
+            var fixture = JsonParser.parseString(xml).getAsJsonObject();
+            var parser = name.abuchen.portfolio.online.impl.CoinGeckoQuoteFeed.class.getDeclaredMethod("fromArray", org.json.simple.JSONArray.class);
+            parser.setAccessible(true);
+            var feed = new name.abuchen.portfolio.online.impl.CoinGeckoQuoteFeed();
+            var array = (org.json.simple.JSONArray)org.json.simple.JSONValue.parse(fixture.get("prices").toString());
+            var scenarios = new ArrayList<Object>();
+            for (var zone : fixture.getAsJsonArray("timeZones")) {
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(java.time.ZoneId.of(zone.getAsString())));
+                var quotes = new ArrayList<Object>();
+                for (Object row : array) {
+                    var price = (name.abuchen.portfolio.model.LatestSecurityPrice)parser.invoke(feed, row);
+                    quotes.add(java.util.Map.of("date",price.getDate().toString(),"value",Long.toString(price.getValue()),"high",Long.toString(price.getHigh()),"low",Long.toString(price.getLow()),"volume",Long.toString(price.getVolume())));
+                }
+                scenarios.add(java.util.Map.of("timeZone",zone.getAsString(),"quotes",quotes));
+            }
+            var output = new LinkedHashMap<String,Object>(); output.put("provider","COINGECKO"); output.put("method","CoinGeckoQuoteFeed.fromArray(JSONArray)"); output.put("scenarios",scenarios); output.put("errors",java.util.List.of());
+            System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(output)); return;
+        }
         if (args.length == 2 && args[1].equals("SECURITY_MERGE")) {
             var fixture = JsonParser.parseString(xml).getAsJsonObject();
             var security = new Security();

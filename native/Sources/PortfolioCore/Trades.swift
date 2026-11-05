@@ -11,6 +11,7 @@ public struct ClosedTrade: Codable, Sendable, Equatable {
   public var entryValue: String?
   public var exitValue: String?
   public var profitLoss: String?
+  var grossProfitLoss: String?
   public var returnPercent: Double?
   public var irr: Double?
   public var holdingDays: Int
@@ -42,6 +43,8 @@ private struct TradeLot {
   var start: String
   var shares: Decimal
   var amount: Decimal
+  var charges: [Decimal]?
+  var grossForeign: Decimal?
   var currency: String
   var transactionId: String
   var rate: Decimal?
@@ -98,6 +101,14 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
       var piece = lot
       piece.shares = count
       piece.amount = value
+      if let charges = lot.charges {
+        piece.charges = charges.map { count == lot.shares ? $0 : rounded($0 * count / lot.shares) }
+        lot.charges = zip(charges, piece.charges!).map(-)
+      }
+      if let foreign = lot.grossForeign {
+        piece.grossForeign = count == lot.shares ? foreign : rounded(foreign * count / lot.shares)
+        lot.grossForeign = foreign - piece.grossForeign!
+      }
       result.append(piece)
       lot.shares -= count
       lot.amount -= value
@@ -105,6 +116,18 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
       if lot.shares > 0 { list.insert(lot, at: 0) }
     }
     return result
+  }
+  func charges(_ t: Transaction) throws -> [Decimal]? {
+    let units = t.units.filter { $0.type == "FEE" || $0.type == "TAX" }
+    guard units.allSatisfy({ $0.currency == t.currency }) else { return nil }
+    return try units.map { try decimal($0.amount) }
+  }
+  func grossForeign(_ t: Transaction, _ security: Security) throws -> Decimal? {
+    guard t.currency != currency, security.currency == currency,
+      let unit = t.units.first(where: { $0.type == "GROSS_VALUE" }),
+      unit.forexCurrency == currency, let amount = unit.forexAmount
+    else { return nil }
+    return try decimal(amount)
   }
   for t in txs {
     guard let sid = t.securityId, let security = securities[sid] else {
@@ -125,7 +148,8 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
         lots[k, default: []].append(
           TradeLot(
             portfolioId: t.ownerId, isLong: isPurchase, start: t.date, shares: quantity,
-            amount: try decimal(t.amount), currency: t.currency, transactionId: t.id,
+            amount: try decimal(t.amount), charges: try charges(t),
+            grossForeign: try grossForeign(t, security), currency: t.currency, transactionId: t.id,
             rate: (try decimal(t.amount)) == 0
               ? 1 : rates.transactionRate(t, security.currency, currency)))
         continue
@@ -201,7 +225,8 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
       available.append(
         TradeLot(
           portfolioId: t.ownerId, isLong: isPurchase, start: t.date,
-          shares: quantity - closeQuantity, amount: fullAmount - closingAmount,
+          shares: quantity - closeQuantity, amount: fullAmount - closingAmount, charges: nil,
+          grossForeign: nil,
           currency: t.currency, transactionId: t.id,
           rate: fullAmount == 0 ? 1 : rates.transactionRate(t, security.currency, currency)))
     }
@@ -241,6 +266,34 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
       flows.append((localDay(t.date), asDouble(entry)))
     }
     let profit: Decimal? = if known, let exit { isLong ? exit - entry : entry - exit } else { nil }
+    var grossEntry: Decimal = 0
+    var grossKnown = closeQuantity == quantity
+    for lot in consumed {
+      if let foreign = lot.grossForeign {
+        grossEntry += foreign
+        continue
+      }
+      guard let charge = lot.charges, let rate = lot.rate else {
+        grossKnown = false
+        continue
+      }
+      let sum = charge.reduce(Decimal(0), +)
+      grossEntry += halfDown((lot.amount + (isLong ? -sum : sum)) * rate, scale: 2)
+    }
+    let grossExit: Decimal?
+    if let foreign = try grossForeign(t, security) {
+      grossExit = foreign
+    } else if let charge = try charges(t),
+      let rate = rates.transactionRate(t, security.currency, currency)
+    {
+      let sum = charge.reduce(Decimal(0), +)
+      grossExit = halfDown((closingAmount + (isLong ? sum : -sum)) * rate, scale: 2)
+    } else {
+      grossExit = nil
+      grossKnown = false
+    }
+    let grossProfit: Decimal? =
+      grossKnown ? grossExit.map { isLong ? $0 - grossEntry : grossEntry - $0 } : nil
     let duration = consumed.reduce(Decimal(0)) { sum, lot in
       let n = parseDay(localDay(t.date))!.timeIntervalSince(parseDay(localDay(lot.start))!) / 86400
       return sum + lot.shares * Decimal(n)
@@ -252,6 +305,7 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
         start: consumed.first?.start ?? t.date, end: t.date, shares: decimalString(closeQuantity),
         currency: currency, entryValue: known ? decimalString(entry) : nil,
         exitValue: exit.map(decimalString), profitLoss: profit.map(decimalString),
+        grossProfitLoss: grossProfit.map(decimalString),
         returnPercent: profit.flatMap { entry == 0 ? nil : asDouble($0 / entry * 100) }, irr: irr,
         holdingDays: NSDecimalNumber(decimal: rounded(duration / closeQuantity, scale: 0)).intValue,
         transactionIds: consumed.map(\.transactionId) + [t.id]))

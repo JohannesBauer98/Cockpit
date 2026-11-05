@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "id": "yahoo-symbols",
+      "provider": "YAHOO",
+      "body": "{\"quotes\":[{\"symbol\":\"AAPL\",\"longname\":\"Apple Inc.\",\"shortname\":\"Apple\",\"quoteType\":\"EQUITY\",\"exchange\":\"NMS\"},{\"symbol\":\"SYNTH.ETF\",\"name\":\"Preferred name\",\"longname\":\"Other\",\"typeDisp\":\"etf\",\"exchDisp\":\"XETRA\"},{\"symbol\":\"ODD\",\"shortName\":\"Unknown instrument\",\"quoteType\":\"UnusualTYPE\"}]}"
+    },
+    {
+      "id": "yahoo-lookup",
+      "provider": "YAHOO_LOOKUP",
+      "body": "{\"finance\":{\"result\":[{\"documents\":[{\"symbol\":\"AAPL\",\"longname\":\"Apple Inc.\",\"shortname\":\"Apple\",\"quoteType\":\"EQUITY\",\"exchange\":\"NMS\"},{\"symbol\":\"SYNTH.ETF\",\"name\":\"Preferred name\",\"longname\":\"Other\",\"typeDisp\":\"etf\",\"exchDisp\":\"XETRA\"}]}]}}"
+    },
+    {
+      "id": "pp-markets",
+      "provider": "PP",
+      "body": "[{\"provider\":\"PP\",\"description\":\"Synthetic multi-market\",\"isin\":\"US0000000001\",\"type\":\"common stock\",\"markets\":[{\"symbol\":\"TEST.DE\",\"currency\":\"EUR\",\"exchange\":\"XETR\"},{\"symbol\":\"TEST.L\",\"currency\":\"GBP\",\"exchange\":\"XLON\"},{\"symbol\":\"TEST\",\"currency\":\"USD\",\"exchange\":\"XNAS\"}]},{\"provider\":\"GENERIC-JSON\",\"description\":\"Synthetic JSON fund\",\"isin\":\"LU0000000009\",\"type\":\"mutualfund\",\"markets\":[{\"symbol\":\"FUND\",\"currency\":\"EUR\",\"exchange\":\"OTC\",\"url\":\"https://example.invalid/quotes\",\"properties\":{\"GENERIC-JSON-DATE\":\"$.rows[*].date\",\"GENERIC-JSON-CLOSE\":\"$.rows[*].close\"}}]}]"
+    }
+  ]
+}

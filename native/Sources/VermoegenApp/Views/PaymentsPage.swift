@@ -40,7 +40,11 @@ struct PaymentsPage: View {
     }
     if [.trades, .all].contains(mode) {
       Text(
-        "Handelsergebnisse unterstützen FIFO mit einem Depot je Wertpapier und einzelnen Einstiegen in Berichtswährung."
+        """
+        FIFO und gleitender Durchschnitt berücksichtigen mehrere Einstiegslose, Teilverkäufe und Fremdwährungen. \
+        Depotüberträge werden nur in der Gesamtansicht berücksichtigt. \
+        Ausgenommen sind Überträge von Shortpositionen sowie Shortpositionen beim gleitenden Durchschnitt.
+        """
       )
       .font(.caption).foregroundStyle(.secondary)
     }

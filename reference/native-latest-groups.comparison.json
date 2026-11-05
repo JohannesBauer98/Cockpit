@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "implementation": "Native Swift PortfolioIO",
+  "checks": {
+    "latestIO": 24,
+    "weightedGroupsIO": 14,
+    "totalNativeRun": 963,
+    "privateReferenceEnabled": false
+  },
+  "scope": [
+    "latest date/value/high/low/volume exact original XML import",
+    "native latest edit loaded by original JAR",
+    "shared latest references detached on edit and retained on delete",
+    "legacy metadata hydration and explicit unavailable fields",
+    "weighted groups import/edit/delete and original JAR loaded configuration strings",
+    "metadata version2 migration preserves previously unread weighted groups",
+    "Original JAR confirms negative legacy Int32-overflow volume survives XML"
+  ],
+  "referenceSha256": {
+    "reference/latest-quotes.pp-0.90.0.json": "ecf316adbe7af5321493ae68037d0271c41683a227c21e487fdf7d5a699fea91",
+    "reference/latest-quotes-edited.pp-0.90.0.json": "d9759942e176c1bb1146dfb54744f8bc045eac0bb5339f2fd96cc7c96932d248",
+    "reference/weighted-groups-edited.pp-0.90.0.json": "58fb3af8e736ec524e438c6c0c4ddc38aa807247f703a4a9b46cf5eea1ce6525"
+  },
+  "nativeSourcesSha256": {
+    "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
+    "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
+    "native/Sources/PortfolioIO/CSVImport.swift": "ae8a7090c9adfcd268f00204f6d2041fb14094f1099a29053f556f2b48336493",
+    "native/Sources/PortfolioIO/ComdirectDividend.swift": "86d562bf1ce527b9cf34685036b952f37dde88564df3188b20c2a6d8fa85813b",
+    "native/Sources/PortfolioIO/ConsorsDividend.swift": "e53b3661a36a021da15e908e03c1cc735f7dfb55a853395227247873db070066",
+    "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "8d21ef7fd383397784a1bc8b477498af7391adb0ec0edf61f10ff95bda634a4e",
+    "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8ae05fc602416ad8df9495815c32e851e1864ff8891edbebc48e0339eecaba96",
+    "native/Sources/PortfolioIO/DKBPosition.swift": "0f79259672d790c10ba6e80a6218e8e5fc041a634eea2ce1ce7d64c355b38e60",
+    "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
+    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "4fb814351676f21b4cdefb347267f3399ecb9d5a0778e0a7c9ddc940e408193a",
+    "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
+    "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
+    "native/Sources/PortfolioIO/ImportPreview.swift": "0442f17491ce76eaa180c094a19e38e0ede8016a47fc53e6272e81cabb8b06b3",
+    "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
+    "native/Sources/PortfolioIO/LegacyMetadata.swift": "8948e719aded75ef4eeb72a681430eec441023243b3d2d30369bc60b8e7064f6",
+    "native/Sources/PortfolioIO/PDFImport.swift": "c269b113f0d13f188eb5ab24d883ed9c54c183e3dfb666ea3dcbf49919b6273b",
+    "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
+    "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
+    "native/Sources/PortfolioIO/PortfolioXML.swift": "86475501be0d2783e3ce18d25daff51827b91336b7cd4e7d0fb259491a41c35b",
+    "native/Sources/PortfolioIO/PriceCSV.swift": "55e294eb8157c111073ed6de59750e17065312e831bb925817db0e294eb9ef65",
+    "native/Sources/PortfolioIO/SBrokerPDFImport.swift": "fa2284bd1d828fe2c2d1583b1ad303c84717a7c4cb8256a41ac961f8edfae845",
+    "native/Sources/PortfolioIO/SecurityAttributesXML.swift": "c4090ed9e5a1da73b16d82c73dd316f5ba465305207b7fef1f0bfa1321dad48a",
+    "native/Sources/PortfolioIO/TradeRepublicCash.swift": "55998fe69d3f05953b5d566fd115648d8bde6277fd636a7fbe74a3ad1991c149",
+    "native/Sources/PortfolioIO/XMLExport.swift": "a41dd119f11bb7f76925adc204e29db1e6489354a593d9e95083f8baa08eec81",
+    "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da",
+    "native/Checks/LatestQuoteIOChecks.swift": "806c2eb66affcb100aaf645533fcca68da3e33cb4e614ff59bfa8fd5fa40ce00",
+    "native/Checks/WeightedGroupIOChecks.swift": "297907702c41dde7fa0660b25366e0c82efb68924369e3c4b285d74ff97beea6",
+    "native/Checks/PortfolioGroupIOChecks.swift": "bfe16a04884876b0983bbdfa8a0b6172ea7790d41bf57617adb525eadb7744ad"
+  },
+  "evidenceLogSha256": "fab9e4305201a0787dfffc856b539ce0b731f97ef7941b468c84035ebdbe3e72",
+  "checkedAt": "2026-11-05T23:05:24.191900+00:00",
+  "limits": [
+    "No universal latest-feed provider parity",
+    "Original CoinGecko date golden supplied separately; native provider integration belongs to separate tests",
+    "Shared XML metadata mutations that cannot retain all comments/references remain explicitly rejected"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "implementation": "Native Swift PortfolioMarketData.SecuritySearch",
+  "originalParserCases": 3,
+  "originalListingCount": 9,
+  "offlineChecks": 18,
+  "includingPublicLiveChecks": 20,
+  "publicLive": [
+    {
+      "searchProvider": "YAHOO",
+      "query": "AAPL",
+      "listingCount": 7,
+      "missingCurrencyCount": 7,
+      "metadataSha256": "3008ac9ef7548e3cd96a33688f55733d4d5f588d1d184496fd6131e51f341383",
+      "authenticated": false
+    },
+    {
+      "searchProvider": "PP",
+      "query": "Apple",
+      "listingCount": 241,
+      "missingCurrencyCount": 0,
+      "metadataSha256": "11179530387ec2551544939fef4ab5fbc7b7ae63cf56e11259d3984eafef7dc0",
+      "authenticated": false
+    }
+  ],
+  "nativeSourcesSha256": {
+    "native/Sources/PortfolioMarketData/SecuritySearch.swift": "d4380401441d4f07a8c33a5feaa0ea6fff31b516f61f748a8ea98e31c2f5b5b1",
+    "native/Checks/SecuritySearchChecks.swift": "8cb67cbfa8c2826f6ae4d6638c169419e68c717ca69837617fffafbbc41a4242",
+    "native/Sources/PortfolioMarketData/HTTPResponse.swift": "c482d8c5399f93c59f1ab6acc3bd5420cb1aa5bb42b5a97ce68e0f51a92d2628"
+  },
+  "fixtureSha256": "d82a62bb07c14c206d2a7442da942b6db4bf3f2f21734b8ebf8f8113eb58b633",
+  "oracleSha256": "225b742b68d395182eb7163808f5b4ea0a5bfdbf889d8ec745475c9ef8ab2fbd",
+  "originalProvenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "d82a62bb07c14c206d2a7442da942b6db4bf3f2f21734b8ebf8f8113eb58b633",
+    "harnessSha256": "d859aed00349999ea8ab88366b0a9b19238bc2a181e3bb58d79f29ee4d6d3473",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T23:08:41.929734+00:00"
+  },
+  "evidenceLogSha256": {
+    "offline": "08bdc022cb62ed86bb44ebf854d03b0adf428438560762dd65b70b41397cc091",
+    "live": "e1b4891544d90a4b7214fe065a5eca5c7c7c760c86c1847f14cf39aa7de13e01",
+    "build": "f1a68171c84ec5532fafafc0846443a3aa7c4422f76a36ff3b231e8671d0bba5"
+  },
+  "checkedAt": "2026-11-05T23:13:20.396882+00:00",
+  "limits": [
+    "Yahoo native network search uses symbol-search endpoint; PP additional lookup aggregation is not implemented",
+    "Only Yahoo and Portfolio Performance search services are implemented; other requested providers fail explicitly",
+    "Unknown Yahoo currency stays nil; metadata is not silently inferred",
+    "Live result counts may change; tests compare original mapping fixtures separately",
+    "No portfolio data or access token sent; UI selection and database creation are separate integration actions"
+  ]
+}

@@ -30,6 +30,86 @@ try require(
   DashboardScope.resolve("Client-PreTax-totals") == nil,
   "Nicht belegte Vorsteuerreihe ist explizit ausgeschlossen")
 
+let searchSecurity = Security(
+  id: "sec", name: "Äpfel SE", currency: "USD", isin: "US1234567890", ticker: "APPL")
+let euroAccount = Account(id: "eur", name: "Abrechnung", currency: "EUR")
+let dollarAccount = Account(id: "usd", name: "Dollarreserve", currency: "USD")
+let firstPortfolio = Portfolio(id: "p1", name: "Langfristig", referenceAccountId: euroAccount.id)
+let secondPortfolio = Portfolio(id: "p2", name: "Reise", referenceAccountId: dollarAccount.id)
+let cashTrade = PortfolioCore.Transaction(
+  id: "cashBuy", ownerType: "account", ownerId: dollarAccount.id, type: "BUY",
+  date: "2025-01-02T09:15", amount: "100", currency: "USD", shares: "0", securityId: "sec",
+  note: "Teilposition für Reise", crossEntryId: "pair")
+let portfolioTrade = PortfolioCore.Transaction(
+  id: "portfolioBuy", ownerType: "portfolio", ownerId: secondPortfolio.id, type: "BUY",
+  date: cashTrade.date, amount: "100", currency: "USD", shares: "1", securityId: "sec",
+  note: cashTrade.note, crossEntryId: "pair")
+let lookupDocument = PortfolioDocument(
+  securities: [searchSecurity], accounts: [euroAccount, dollarAccount],
+  portfolios: [firstPortfolio, secondPortfolio], transactions: [cashTrade, portfolioTrade])
+let cashDefaults = BookingDefaults(
+  lookupDocument, context: BookingContext(ownerId: dollarAccount.id, type: "DIVIDENDS"))
+try require(
+  cashDefaults.ownerType == "account" && cashDefaults.ownerId == dollarAccount.id
+    && cashDefaults.type == "DIVIDENDS" && cashDefaults.currency == "USD"
+    && cashDefaults.peerAccountId.isEmpty,
+  "Buchung aus dem Kontojournal übernimmt Konto, Währung und Buchungsart")
+let depotDefaults = BookingDefaults(
+  lookupDocument, context: BookingContext(ownerId: secondPortfolio.id, type: "SELL"))
+try require(
+  depotDefaults.ownerType == "portfolio" && depotDefaults.ownerId == secondPortfolio.id
+    && depotDefaults.type == "SELL" && depotDefaults.currency == "USD"
+    && depotDefaults.peerAccountId == dollarAccount.id,
+  "Buchung aus dem Depotjournal übernimmt Depot und Verrechnungskonto")
+let scopedDefaults = BookingDefaults(lookupDocument, context: BookingContext(type: "INTEREST"))
+let unsupportedDefaults = BookingDefaults(
+  lookupDocument, context: BookingContext(ownerId: euroAccount.id, type: "TRANSFER_IN"))
+try require(
+  scopedDefaults.ownerType == "account" && scopedDefaults.type == "INTEREST"
+    && unsupportedDefaults.ownerId == euroAccount.id && unsupportedDefaults.type == "DEPOSIT",
+  "Buchungsfilter wählen passende Bereiche und erlaubte Buchungsarten")
+try require(
+  editableTransaction(cashTrade, in: lookupDocument) == portfolioTrade,
+  "Kontoseite eines Kaufs führt zur verknüpften Depotbuchung")
+let searchIndex = WorkbenchSearchIndex(
+  document: lookupDocument,
+  sections: [
+    WorkbenchSearchSection(id: "overview", title: "Übersicht", icon: "square.grid.2x2"),
+    WorkbenchSearchSection(
+      id: "transfer", title: "Import & Export", icon: "doc", keywords: ["Sicherung", "XML"]),
+  ])
+try require(
+  searchIndex.results(matching: "").map(\.id) == [.section("overview"), .section("transfer")]
+    && searchIndex.results(matching: "sicherung").first?.id == .section("transfer"),
+  "Globale Suche bietet Ansichten und Synonyme")
+try require(
+  searchIndex.results(matching: "apfel").first?.id == .security("sec")
+    && searchIndex.results(matching: "US1234567890").first?.id == .security("sec")
+    && searchIndex.results(matching: "Dollarreserve").first?.id == .account(dollarAccount.id)
+    && searchIndex.results(matching: "reise depot").first?.id == .portfolio(secondPortfolio.id),
+  "Globale Suche priorisiert Stammdaten und findet Wertpapiere ohne Umlaut")
+let transactionMatches = searchIndex.results(matching: "kauf appl 2025-01-02 reise")
+try require(
+  Set(transactionMatches.map(\.id)) == [.transaction("cashBuy"), .transaction("portfolioBuy")]
+    && searchIndex.results(matching: "unbekannter Name").isEmpty,
+  "Globale Suche findet Buchungen über mehrere Felder")
+try require(
+  discoveryCurrency("USD") == "USD" && discoveryCurrency(nil) == nil
+    && discoveryCurrency("GBp") == nil && discoveryCurrency("EUR ") == nil,
+  "Online-Fund ohne eindeutige Kurswährung benötigt eine ausdrückliche Auswahl")
+var duplicateDocument = lookupDocument
+duplicateDocument.securities.append(
+  Security(
+    id: "other", name: "Andere Notierung", currency: "EUR",
+    isin: "DE1234567890", ticker: "APPL"))
+let duplicates = securityDuplicates(isin: " us1234567890 ", ticker: "appl", in: duplicateDocument)
+try require(
+  duplicates.map(\.id) == ["sec", "other"]
+    && duplicates.first?.matchingFields == "ISIN und Ticker"
+    && duplicates.last?.matchingFields == "Ticker"
+    && securityDuplicates(isin: nil, ticker: "", in: duplicateDocument).isEmpty,
+  "Online-Suche unterscheidet vorhandene ISIN- und Ticker-Treffer")
+
 let referenceDate = WorkbenchFormat.day("2025-03-12")!
 let exactTime = try WorkbenchFormat.transactionDate(
   referenceDate, time: "09:43:27.123456789", preserving: "2025-03-01T09:43:27.123456789")
@@ -259,9 +339,11 @@ let csv = parsePriceCSV("Datum;Kurs\r\n2025-01-01;100,12345678\r\n2025-01-03;121
 try require(csv.errors.isEmpty && csv.prices.count == 2, "Kursdatei einlesen")
 var edited = security
 edited.latest = Price(date: "2025-01-03", value: "119")
+edited.latestDetails = LatestQuoteDetails(high: "121", low: "117.01", volume: "0")
 applyPriceCSV(csv.prices, to: &edited)
 try require(
   edited.latest?.value == "119"
+    && edited.latestDetails?.volume == "0"
     && edited.prices.map(\.value) == ["100.12345678", "121.25"],
   "Historien-CSV lässt den gleichdatierten letzten Kurs unverändert")
 try require(
@@ -276,13 +358,16 @@ let originalLatest = edited.latest
 var latestEdit = edited
 try applyManualPrice(
   Price(date: historicalTwo.date, value: "119.87654321"), original: originalLatest,
-  target: .latest, to: &latestEdit)
+  target: .latest, originalDetails: edited.latestDetails, to: &latestEdit)
 try require(
-  latestEdit.latest?.value == "119.87654321" && latestEdit.prices == edited.prices,
+  latestEdit.latest?.value == "119.87654321" && latestEdit.prices == edited.prices
+    && latestEdit.latestDetails == edited.latestDetails,
   "Letzten Kurs getrennt am selben Datum bearbeiten")
-try applyManualPrice(nil, original: latestEdit.latest, target: .latest, to: &latestEdit)
+try applyManualPrice(
+  nil, original: latestEdit.latest, target: .latest,
+  originalDetails: latestEdit.latestDetails, to: &latestEdit)
 try require(
-  latestEdit.latest == nil && latestEdit.prices == edited.prices,
+  latestEdit.latest == nil && latestEdit.latestDetails == nil && latestEdit.prices == edited.prices,
   "Löschen des letzten Kurses erhält alle historischen Kurse")
 var historyEdit = edited
 try applyManualPrice(nil, original: historicalTwo, target: .history, to: &historyEdit)
@@ -309,10 +394,46 @@ let outdatedConfirmation: Void? = try? applyManualPrice(
   replacing: historicalTwo, to: &conflicting)
 let outdatedLatest: Void? = try? applyManualPrice(
   nil, original: Price(date: historicalTwo.date, value: "1"), target: .latest, to: &conflicting)
+let outdatedDetails: Void? = try? applyManualPrice(
+  nil, original: originalLatest, target: .latest,
+  originalDetails: LatestQuoteDetails(high: "120"), to: &conflicting)
 try require(
-  outdatedConfirmation == nil && outdatedLatest == nil
-    && conflicting.prices == [replacement] && conflicting.latest == originalLatest,
+  outdatedConfirmation == nil && outdatedLatest == nil && outdatedDetails == nil
+    && conflicting.prices == [replacement] && conflicting.latest == originalLatest
+    && conflicting.latestDetails == edited.latestDetails,
   "Zwischenzeitlich aktualisierte Kurse bleiben erhalten")
+let historicFeed = Security(
+  id: "feed", name: "Kurswert", currency: "EUR", ticker: "BASE", feed: "YAHOO",
+  feedProperties: ["GENERIC-JSON-CLOSE": "$.historic", "ORIGINAL-FIELD": "behalten"])
+var separateFeed = historicFeed
+var latestDraft = LatestQuoteDraft(historicFeed)
+latestDraft.feed = "GENERIC-JSON"
+latestDraft.ticker = " ALT "
+latestDraft.url = "https://example.test/quote"
+latestDraft.json = ["DATE": "$.day", "CLOSE": "$.close", "HIGH": "$.high", "FACTOR": "0,5"]
+try latestDraft.apply(to: &separateFeed, original: historicFeed)
+try require(
+  separateFeed.latestFeed == "GENERIC-JSON" && separateFeed.latestFeedURL == latestDraft.url
+    && separateFeed.feed == "YAHOO" && separateFeed.ticker == "BASE"
+    && separateFeed.feedProperties?["GENERIC-JSON-CLOSE"] == "$.historic"
+    && separateFeed.feedProperties?["GENERIC-JSON-HIGH-LATEST"] == "$.high"
+    && separateFeed.feedProperties?["GENERIC-JSON-FACTOR-LATEST"] == "0.5"
+    && separateFeed.feedProperties?["TICKER-SYMBOL-LATEST"] == "ALT",
+  "Separater letzter Kurs speichert eigene PP-Felder und lässt Historienkonfiguration erhalten")
+var inheritedFeed = separateFeed
+var inheritedDraft = LatestQuoteDraft(separateFeed)
+inheritedDraft.feed = ""
+try inheritedDraft.apply(to: &inheritedFeed, original: separateFeed)
+try require(
+  inheritedFeed.latestFeed == nil && inheritedDraft.effectiveFeed(historical: "YAHOO") == "YAHOO"
+    && inheritedFeed.feedProperties?["ORIGINAL-FIELD"] == "behalten",
+  "Übernahme der historischen Kursquelle bewahrt Zusatzmetadaten")
+var invalidFeed = historicFeed
+latestDraft.url = "http://example.test/quote"
+let invalidLatest: Void? = try? latestDraft.apply(to: &invalidFeed, original: historicFeed)
+try require(
+  invalidLatest == nil && invalidFeed == historicFeed,
+  "Ungültige separate Kursquelle verändert Stammdaten nicht")
 let bookingCSV = exportCSV(document)
 let importedBookings = parseCSV(
   bookingCSV, context: ImportContext(accountId: account.id, baseCurrency: "EUR"))
@@ -573,6 +694,106 @@ if FileManager.default.fileExists(atPath: groupURL.path) {
     groupedOverview.totalValue == "2494.8" && groupedOverview.balances.count == 1
       && approximate(groupedOverview.twr, 13.165332848398958),
     "Gemeinsam ausgewählte Konten und Depots zeigen PP-Gruppenvermögen und Rendite")
+}
+
+var weightDraft = GroupWeightDraft()
+weightDraft["account"] = "12,34"
+weightDraft["portfolio"] = "100,00"
+weightDraft["removed"] = "50"
+let parsedWeights = try weightDraft.weights(for: ["account", "portfolio"], names: [:])
+let defaultWeights = try GroupWeightDraft().weights(for: ["account"], names: [:])
+try require(
+  parsedWeights == ["account": 1234] && defaultWeights == nil
+    && GroupWeightDraft.display(1234) == "12,34\u{00a0}%"
+    && GroupWeightDraft.display(nil) == "100\u{00a0}%",
+  "Gruppenanteile haben Cent-Prozent-Präzision und entfernen abgewählte Mitglieder")
+for invalid in ["0", "100,01", "0,001", ""] {
+  weightDraft["account"] = invalid
+  let result = Result { try weightDraft.weights(for: ["account"], names: ["account": "Konto"]) }
+  if case .failure = result {
+    try require(true, "Gruppenanteil \(invalid.debugDescription) wird abgewiesen")
+  } else {
+    throw CheckFailure(
+      description: "Ungültiger Gruppenanteil \(invalid.debugDescription) übernommen")
+  }
+}
+
+struct WeightedGroupOracle: Decodable {
+  struct Performance: Decodable {
+    let startExclusive: String
+    let endValue: String
+    let irr: String
+    let twr: String
+  }
+  struct Balance: Decodable {
+    let currency: String
+    let balance: String
+  }
+  struct Provenance: Decodable {
+    struct Options: Decodable {
+      let portfolios: String
+      let accounts: String
+      let weights: String
+    }
+    let options: Options
+  }
+  let date: String
+  let balances: [Balance]
+  let performance: Performance
+  let provenance: Provenance
+}
+
+for (caseName, fixture, hasFX) in [
+  ("weighted-half", "unusual-pair", false),
+  ("weighted-mixed", "unusual-pair", false),
+  ("weighted-transfers", "weighted-transfers", true),
+] {
+  let xmlURL = URL(fileURLWithPath: "reference/\(fixture).xml")
+  let goldenURL = URL(fileURLWithPath: "reference/\(caseName).pp-0.90.0.json")
+  let golden = try JSONDecoder().decode(WeightedGroupOracle.self, from: Data(contentsOf: goldenURL))
+  var document = try parsePortfolioXML(String(contentsOf: xmlURL, encoding: .utf8))
+  let input = golden.provenance.options
+  let expectedWeights = try Dictionary(
+    uniqueKeysWithValues: input.weights.split(separator: ",").map { token in
+      let fields = token.split(separator: ":")
+      guard fields.count == 2, let weight = Int(fields[1]) else {
+        throw CheckFailure(description: "Ungültiges PP-Gruppengewicht")
+      }
+      return (String(fields[0]), weight)
+    })
+  var group = PortfolioGroup(
+    id: caseName, name: caseName,
+    portfolioIds: input.portfolios.split(separator: ",").map(String.init),
+    accountIds: input.accounts.split(separator: ",").map(String.init), weights: expectedWeights)
+  group.weights = try GroupWeightDraft(group).weights(
+    for: group.accountIds + group.portfolioIds, names: ledgerNames(document))
+  if hasFX {
+    // ECB reference rate at the original valuation date. The full daily FX
+    // archive used for the return golden is unavailable to the headless test.
+    document.exchangeRates = [
+      ExchangeRate(date: golden.date, baseCurrency: "EUR", currency: "USD", rate: "1.1720")
+    ]
+  }
+  let result = try calculateGroupOverview(
+    document, group: group,
+    options: OverviewOptions(
+      date: golden.date, from: hasFX ? golden.date : golden.performance.startExclusive))
+  let expectedBalances = golden.balances.compactMap { balance in
+    WorkbenchFormat.decimal(balance.balance).map { "\(balance.currency)/\($0 / 100)" }
+  }.sorted()
+  let actualBalances = result.balances.compactMap { balance in
+    WorkbenchFormat.decimal(balance.balance).map { "\(balance.currency)/\($0)" }
+  }.sorted()
+  try require(
+    WorkbenchFormat.decimal(result.totalValue)
+      == WorkbenchFormat.decimal(golden.performance.endValue).map { $0 / 100 }
+      && actualBalances == expectedBalances && group.weights == expectedWeights,
+    "Gewichteter Gruppenwert und Kontensalden entsprechen Original-PP (\(caseName))")
+  if !hasFX, let irr = Double(golden.performance.irr), let twr = Double(golden.performance.twr) {
+    try require(
+      approximate(result.irr, irr * 100) && approximate(result.twr, twr * 100),
+      "Gewichtete Gruppenrenditen entsprechen Original-PP (\(caseName))")
+  }
 }
 
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

@@ -5,6 +5,8 @@ struct PerformanceResult {
   var irr: Double?
   var twr: Double?
   var warnings: [String]
+  /// Full reporting-period valuations when the observable timeline ends today.
+  var reportTimeline: [TimelinePoint]? = nil
 }
 private struct AccountState {
   var currency: String
@@ -179,7 +181,44 @@ func scopedTransactions(_ doc: PortfolioDocument, _ options: OverviewOptions) ->
   }
   return (txs, accounts, portfolios)
 }
+func localToday() -> String {
+  var localCalendar = Calendar(identifier: .gregorian)
+  localCalendar.timeZone = .current
+  let components = localCalendar.dateComponents([.year, .month, .day], from: Date())
+  return String(format: "%04d-%02d-%02d", components.year!, components.month!, components.day!)
+}
+
 func calculatePerformance(_ doc: PortfolioDocument, options: OverviewOptions, rates: RateBook)
+  throws -> PerformanceResult
+{
+  let today = localToday()
+  guard options.date > today, validDay(options.date) else {
+    return try calculateReportingPerformance(doc, options: options, rates: rates)
+  }
+  // PP clips the actual TWR/risk timeline at local today, but computes its
+  // performance snapshot and IRR for the full requested reporting period.
+  let report = try calculateReportingPerformance(doc, options: options, rates: rates)
+  var actualOptions = options
+  actualOptions.date = today
+  if let start = actualOptions.from, start > today { actualOptions.from = today }
+  var actual = try calculateReportingPerformance(doc, options: actualOptions, rates: rates)
+  if actual.timeline.isEmpty, report.timeline.isEmpty == false {
+    let first = actualOptions.from ?? today
+    guard validDay(first), days(first, today) <= 50000 else { return actual }
+    var date = first
+    while date <= today {
+      actual.timeline.append(TimelinePoint(date: date, value: 0, invested: 0, returnPercent: 0))
+      date = plusDay(date)
+    }
+    actual.twr = 0
+  }
+  actual.irr = report.irr
+  actual.reportTimeline = report.timeline
+  actual.warnings = Array(Set(actual.warnings + report.warnings)).sorted()
+  return actual
+}
+
+func calculateReportingPerformance(_ doc: PortfolioDocument, options: OverviewOptions, rates: RateBook)
   throws -> PerformanceResult
 {
   guard validDay(options.date) else { throw PortfolioCalculationError.invalidDate(options.date) }

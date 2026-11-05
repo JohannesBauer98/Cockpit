@@ -87,7 +87,8 @@ public func calculateAttribution(_ doc: PortfolioDocument, options: OverviewOpti
     }
     buckets[key] = bucket
   }
-  guard let first = perf.timeline.first, let last = perf.timeline.last else {
+  let reportingTimeline = perf.reportTimeline ?? perf.timeline
+  guard let first = reportingTimeline.first, let last = reportingTimeline.last else {
     return PerformanceAttribution(
       currency: currency, startValue: nil, endValue: nil, netExternalFlows: nil, totalChange: nil,
       earningsGross: nil, fees: nil, taxes: nil, investmentAndCurrencyChange: nil,

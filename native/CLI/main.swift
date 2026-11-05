@@ -54,7 +54,7 @@ do {
     print(
       "XML \(document.version): \(document.securities.count) Wertpapiere, \(document.accounts.count) Konten, \(document.portfolios.count) Depots, \(document.transactions.count) Buchungen."
     )
-  case "quotes":
+  case "quotes", "latest":
     guard arguments.count >= 4 else {
       fail("Kursabfrage benötigt Kursanbieter, Ticker und Währung.")
     }
@@ -62,6 +62,19 @@ do {
       id: "public-feed-check", name: arguments[2], currency: arguments[3], ticker: arguments[2],
       feed: arguments[1],
       feedProperties: arguments[1] == "MFAPI" ? ["SCHEMECODE": arguments[2]] : nil)
+    if command == "latest" {
+      if let latest = try await downloadLatestQuote(
+        for: security,
+        apiKey: arguments.contains("--demo") ? "demo" : nil)
+      {
+        print(
+          "\(latest.source): \(latest.price.date), \(latest.price.value) \(security.currency); Tageshoch \(latest.details.high ?? "–"), Tagestief \(latest.details.low ?? "–"), Volumen \(latest.details.volume ?? "–")."
+        )
+      } else {
+        print("Kein separater aktueller Kurs verfügbar.")
+      }
+      break
+    }
     let result = try await downloadQuotes(
       for: security, from: arguments.count >= 5 ? arguments[4] : "2026-01-01",
       apiKey: arguments.contains("--demo") ? "demo" : nil)

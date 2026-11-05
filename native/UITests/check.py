@@ -55,11 +55,13 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         ] + files)
 
     files = (
-        "Design.swift", "CurrencyHistory.swift", "TradeReportRows.swift", "RiskReturnSeries.swift",
+        "Design.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
+        "GroupWeightDraft.swift",
+        "CurrencyHistory.swift", "TradeReportRows.swift", "RiskReturnSeries.swift",
         "TransactionMoneyDraft.swift", "PaymentsPresentation.swift",
         "DashboardCatalog.swift", "DashboardReports.swift",
         "DashboardAdditionalReports.swift", "DashboardAttributesReports.swift",
-        "DashboardCharts.swift", "PriceCSVOperations.swift", "PriceEditOperations.swift",
+        "DashboardCharts.swift", "PriceCSVOperations.swift", "PriceEditOperations.swift", "LatestQuoteDraft.swift",
         "SecurityAttributeEditor.swift",
     )
     executable = temp / "view-checks"

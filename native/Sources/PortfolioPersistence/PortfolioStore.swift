@@ -14,7 +14,7 @@ public struct HistoryEntry: Identifiable, Sendable {
 }
 public enum StoreError: Error, LocalizedError {
   case sqlite(String)
-  case invalidData, conflict, noHistory, noRedo
+  case invalidData, conflict, noHistory, noRedo, newerVersion
   public var errorDescription: String? {
     switch self {
     case .sqlite(let message): return "Datenbankfehler: \(message)"
@@ -22,12 +22,16 @@ public enum StoreError: Error, LocalizedError {
     case .conflict: return "Das Portfolio wurde inzwischen geändert. Bitte neu laden."
     case .noHistory: return "Es ist keine Änderung zum Rückgängigmachen vorhanden."
     case .noRedo: return "Es ist keine Änderung zum Wiederholen vorhanden."
+    case .newerVersion:
+      return
+        "Diese Datenbank wurde mit einer neueren App-Version erstellt. Bitte eine aktuelle Version verwenden."
     }
   }
 }
 
 /// The local SQLite database is authoritative. Each revision is committed atomically.
 public final class PortfolioStore {
+  private static let supportedSchemaVersion: Int64 = 2
   private var db: OpaquePointer?
   private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
   public let url: URL
@@ -67,6 +71,7 @@ public final class PortfolioStore {
       throw StoreError.sqlite("Öffnen fehlgeschlagen")
     }
     do {
+      try Self.validateSchemaVersion(db)
       try execute("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")
       try execute(
         """
@@ -100,7 +105,11 @@ public final class PortfolioStore {
   public func read() throws -> PortfolioDocument {
     let stmt = try prepare("SELECT document FROM project WHERE id=1")
     defer { sqlite3_finalize(stmt) }
-    guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
+    let result = sqlite3_step(stmt)
+    guard result == SQLITE_ROW else {
+      if result != SQLITE_DONE { throw failure() }
+      throw StoreError.invalidData
+    }
     return try decodePortfolioDocument(data(stmt, 0))
   }
   /// One SQL statement keeps the document and its optimistic-lock revision together.
@@ -223,9 +232,20 @@ public final class PortfolioStore {
     }
   }
   public func backup(to destination: URL) throws {
-    guard destination.resolvingSymlinksInPath().standardizedFileURL
-      != url.resolvingSymlinksInPath().standardizedFileURL else {
+    guard
+      destination.resolvingSymlinksInPath().standardizedFileURL
+        != url.resolvingSymlinksInPath().standardizedFileURL
+    else {
       throw StoreError.sqlite("Die Sicherung benötigt einen anderen Dateinamen.")
+    }
+    var sourceIdentity = stat()
+    var destinationIdentity = stat()
+    if lstat(url.resolvingSymlinksInPath().path, &sourceIdentity) == 0,
+      lstat(destination.resolvingSymlinksInPath().path, &destinationIdentity) == 0,
+      sourceIdentity.st_dev == destinationIdentity.st_dev,
+      sourceIdentity.st_ino == destinationIdentity.st_ino
+    {
+      throw StoreError.sqlite("Die Sicherung verweist auf dieselbe Datenbankdatei.")
     }
     var output: OpaquePointer?
     guard sqlite3_open(destination.path, &output) == SQLITE_OK else {
@@ -258,6 +278,7 @@ public final class PortfolioStore {
       throw StoreError.sqlite("Sicherung konnte nicht gelesen werden.")
     }
     defer { sqlite3_close(input) }
+    try validateSchemaVersion(input)
     var statement: OpaquePointer?
     guard
       sqlite3_prepare_v2(input, "SELECT document,name FROM project WHERE id=1", -1, &statement, nil)
@@ -271,6 +292,33 @@ public final class PortfolioStore {
     let document = try decodePortfolioDocument(data)
     try LedgerCommands.validate(document)
     return (document, String(cString: name))
+  }
+  private static func validateSchemaVersion(_ connection: OpaquePointer?) throws {
+    var statement: OpaquePointer?
+    guard
+      sqlite3_prepare_v2(
+        connection,
+        "SELECT count(*) FROM sqlite_master WHERE type='table' AND name='schema_migrations'",
+        -1, &statement, nil) == SQLITE_OK
+    else { throw StoreError.invalidData }
+    guard sqlite3_step(statement) == SQLITE_ROW else {
+      sqlite3_finalize(statement)
+      throw StoreError.invalidData
+    }
+    let exists = sqlite3_column_int64(statement, 0) > 0
+    sqlite3_finalize(statement)
+    guard exists else { return }
+    statement = nil
+    guard
+      sqlite3_prepare_v2(
+        connection, "SELECT max(version) FROM schema_migrations", -1,
+        &statement, nil) == SQLITE_OK
+    else { throw StoreError.invalidData }
+    defer { sqlite3_finalize(statement) }
+    guard sqlite3_step(statement) == SQLITE_ROW else { throw StoreError.invalidData }
+    guard sqlite3_column_int64(statement, 0) <= supportedSchemaVersion else {
+      throw StoreError.newerVersion
+    }
   }
   private func execute(_ sql: String) throws {
     guard sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK else { throw failure() }

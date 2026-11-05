@@ -154,8 +154,9 @@ public func calculateSecurityPerformance(_ doc: PortfolioDocument, options: Over
       warnings.append(
         "Erträge des gemeinsamen Verrechnungskontos sind keinem Depot eindeutig zuordenbar.")
     }
+    let reportingTimeline = perf.reportTimeline ?? perf.timeline
     var flows: [(String, Double)] = []
-    if let first = perf.timeline.first, first.value != 0 { flows.append((from, -first.value)) }
+    if let first = reportingTimeline.first, first.value != 0 { flows.append((from, -first.value)) }
     var irrKnown = known
     for t in transactions.sorted(by: { transactionTimeKey($0.date) < transactionTimeKey($1.date) })
     {
@@ -205,7 +206,7 @@ public func calculateSecurityPerformance(_ doc: PortfolioDocument, options: Over
         }
       }
     }
-    if let last = perf.timeline.last, last.value != 0 { flows.append((options.date, last.value)) }
+    if let last = reportingTimeline.last, last.value != 0 { flows.append((options.date, last.value)) }
     let securityIRR = irrKnown ? solveIRR(flows).map { $0 * 100 } : nil
     if !irrKnown {
       warnings.append(
@@ -215,8 +216,8 @@ public func calculateSecurityPerformance(_ doc: PortfolioDocument, options: Over
       SecurityPerformance(
         securityId: security.id, name: security.name, currency: currency,
         shares: decimalString(shares),
-        openingValue: perf.timeline.first.map { decimalString(rounded(Decimal($0.value))) },
-        endValue: perf.timeline.last.map { decimalString(rounded(Decimal($0.value))) },
+        openingValue: reportingTimeline.first.map { decimalString(rounded(Decimal($0.value))) },
+        endValue: reportingTimeline.last.map { decimalString(rounded(Decimal($0.value))) },
         dividends: known ? decimalString(dividends) : nil, fees: known ? decimalString(fees) : nil,
         taxes: known ? decimalString(taxes) : nil, irr: securityIRR, twr: perf.twr,
         risk: calculateRisk(perf.timeline), timeline: perf.timeline,

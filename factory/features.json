@@ -15,11 +15,12 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage. Ungewichtete benannte PP-Gruppen typed gelesen/gespeichert; gewichtete/unklare Gruppen geschützt erhalten. Legacy-Hydrierung und Referenzschutz vor Save geprüft.",
+      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben.",
       "evidence": [
         "reference/security-attributes.pp-0.90.0.json",
         "native/Checks/SecurityAttributeChecks.swift",
-        "reference/portfolio-groups.pp-0.90.0.json"
+        "reference/portfolio-groups.pp-0.90.0.json",
+        "reference/native-latest-groups.comparison.json"
       ]
     },
     {
@@ -28,13 +29,14 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage. Ungewichtete benannte PP-Gruppen typed gelesen/gespeichert; gewichtete/unklare Gruppen geschützt erhalten. Legacy-Hydrierung und Referenzschutz vor Save geprüft.",
+      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben.",
       "evidence": [
         "reference/xml-trivia.pp-0.90.0.json",
         "reference/security-attributes-edited.pp-0.90.0.json",
         "native/Checks/XMLTriviaChecks.swift",
         "native/Checks/SecurityAttributeChecks.swift",
-        "reference/portfolio-groups.pp-0.90.0.json"
+        "reference/portfolio-groups.pp-0.90.0.json",
+        "reference/native-latest-groups.comparison.json"
       ]
     },
     {
@@ -240,10 +242,13 @@
       "id": "search.providers",
       "title": "Online-Wertpapiersuche",
       "area": "online",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/SecuritySearchProvider.java",
-      "scope": "Suchprovider und Metadatenübernahme.",
-      "evidence": []
+      "scope": "Native öffentliche Yahoo-Symbolsuche und PP-Suche, je Börsenplatz auswählbare Metadaten inklusive tatsächlicher Feed-ID/URL/Properties. 9 Original-Parser-Treffer,18 Offlinechecks sowie Live-AAPL/Apple geprüft. Fehlende Währung bleibt nil. Yahoo-Lookup-Aggregation und sechs weitere registrierte PP-Suchprovider offen; UI-Anlage separat.",
+      "evidence": [
+        "reference/security-search-fixtures.pp-0.90.0.json",
+        "reference/native-security-search.comparison.json"
+      ]
     },
     {
       "id": "import.csv",

@@ -18,20 +18,23 @@ import SwiftUI
         Button("Vermögen öffnen …", action: model.chooseOpenDatabase).keyboardShortcut("o")
         Divider()
         Button("PP-XML importieren …", action: model.chooseImport).keyboardShortcut(
-          "i", modifiers: [.command, .shift])
+          "i", modifiers: [.command, .shift]
+        ).disabled(!model.databaseReady)
         Button("PP-XML exportieren …", action: model.chooseExport).keyboardShortcut(
-          "e", modifiers: [.command, .shift])
-        Button("Datenbank sichern …", action: model.chooseBackup)
+          "e", modifiers: [.command, .shift]
+        ).disabled(!model.databaseReady)
+        Button("Datenbank sichern …", action: model.chooseBackup).disabled(!model.databaseReady)
       }
       CommandGroup(replacing: .undoRedo) {
         Button("Letzte Änderung rückgängig", action: model.undo).keyboardShortcut("z").disabled(
-          model.history.isEmpty)
+          !model.databaseReady || model.history.isEmpty)
         Button("Änderung wiederholen", action: model.redo).keyboardShortcut(
           "z", modifiers: [.command, .shift]
-        ).disabled(!model.redoAvailable)
+        ).disabled(!model.databaseReady || !model.redoAvailable)
       }
       CommandGroup(after: .toolbar) {
-        Button("Neu berechnen", action: model.refresh).keyboardShortcut("r")
+        Button("Neu berechnen", action: model.refresh).keyboardShortcut("r").disabled(
+          !model.databaseReady)
       }
     }
   }

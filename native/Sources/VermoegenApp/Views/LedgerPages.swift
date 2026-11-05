@@ -1,6 +1,7 @@
 import Charts
 import Foundation
 import PortfolioCore
+import PortfolioMarketData
 import SwiftUI
 
 struct SecuritiesPage: View {
@@ -11,6 +12,7 @@ struct SecuritiesPage: View {
   @State private var tab = "list"
   @State private var status = "all"
   @State private var watchlist = ""
+  @State private var discovering = false
   @State private var sortOrder = [KeyPathComparator(\Security.name, comparator: .localizedStandard)]
 
   private var filtered: [Security] {
@@ -34,11 +36,23 @@ struct SecuritiesPage: View {
     } else {
       PageTitle(title: "Wertpapiere", subtitle: "Stammdaten, Kurse und Bestände.") {
         HStack {
-          if model.document.securities.contains(where: hasOnlineQuotes) {
-            Button(action: model.updateAllQuotes) {
-              Label("Kurse aktualisieren", systemImage: "arrow.clockwise")
+          let active = model.document.securities.filter { $0.retired != true }
+          let historical = active.contains(where: canUpdateHistoricalQuotes)
+          let latest = active.contains(where: canUpdateLatestQuote)
+          if historical || latest {
+            QuoteUpdateMenu(
+              historical: historical, latest: latest, disabled: model.busy || model.quoteUpdating
+            ) {
+              model.updateAllQuotes(mode: $0)
             }
-            .disabled(model.busy || model.quoteUpdating)
+          }
+          Button {
+            discovering = true
+          } label: {
+            Label("Wertpapiere suchen …", systemImage: "magnifyingglass")
+          }
+          .sheet(isPresented: $discovering) {
+            SecurityDiscoverySheet(model: model, openExisting: { focusedId = $0 })
           }
           Button {
             edit(.security(nil))
@@ -48,19 +62,7 @@ struct SecuritiesPage: View {
           .buttonStyle(.borderedProminent)
         }
       }
-      if model.quoteUpdating {
-        Panel {
-          HStack(spacing: 12) {
-            ProgressView(
-              value: Double(model.quoteProgress), total: Double(max(1, model.quoteTotal))
-            )
-            .accessibilityLabel("Kursabruf")
-            Text("\(model.quoteProgress) von \(model.quoteTotal) Wertpapieren").font(.caption)
-              .monospacedDigit()
-            Button("Abbrechen", action: model.cancelQuoteUpdate)
-          }.padding(12)
-        }
-      }
+      QuoteUpdateProgress(model: model)
       DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
       Picker("Ansicht", selection: $tab) {
         Text("Stammdaten").tag("list")
@@ -103,11 +105,6 @@ struct SecuritiesPage: View {
         }
       }
     }
-  }
-
-  private func hasOnlineQuotes(_ security: Security) -> Bool {
-    guard security.retired != true, let feed = security.feed, feed != "MANUAL" else { return false }
-    return quoteProviders.contains { $0.0 == feed }
   }
 
   @ViewBuilder private var filters: some View {
@@ -237,10 +234,21 @@ private struct SecurityDetail: View {
       subtitle: [security.isin, security.ticker, security.currency].compactMap { $0 }.joined(
         separator: " · ")
     ) {
-      Button {
-        edit(.security(security))
-      } label: {
-        Label("Bearbeiten", systemImage: "pencil")
+      HStack {
+        let historical = canUpdateHistoricalQuotes(security)
+        let latest = canUpdateLatestQuote(security)
+        if historical || latest {
+          QuoteUpdateMenu(
+            historical: historical, latest: latest, disabled: model.busy || model.quoteUpdating
+          ) {
+            model.updateQuotes(securityId: security.id, mode: $0)
+          }
+        }
+        Button {
+          edit(.security(security))
+        } label: {
+          Label("Bearbeiten", systemImage: "pencil")
+        }
       }
     }
     Panel {
@@ -259,6 +267,7 @@ private struct SecurityDetail: View {
       }.padding(13)
     }
     latestPanel
+    QuoteUpdateProgress(model: model)
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle(title: "Kursverlauf", subtitle: "Historische Kurse in \(security.currency)") {
@@ -275,21 +284,14 @@ private struct SecurityDetail: View {
               .caption
             ).foregroundStyle(.secondary)
             Spacer()
-            if quoteProviders.contains(where: { $0.0 == feed }) {
-              Button {
-                model.updateQuotes(securityId: security.id)
-              } label: {
-                Label("Online-Kurse aktualisieren", systemImage: "arrow.clockwise")
-              }
-              .disabled(model.busy)
-              if feed == "PP" && !model.ppSignedIn {
-                Button("PP-Anmeldung") { model.selection = .settings }
-                  .buttonStyle(.link)
-                  .help("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich.")
-              }
-            } else {
+            if !canUpdateHistoricalQuotes(security) {
               Text("Online-Abruf hier noch nicht verfügbar").font(.caption).foregroundStyle(
                 .secondary)
+            }
+            if feed == "PP" && !model.ppSignedIn {
+              Button("PP-Anmeldung") { model.selection = .settings }
+                .buttonStyle(.link)
+                .help("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich.")
             }
           }
         }
@@ -335,7 +337,9 @@ private struct SecurityDetail: View {
   private var latestPanel: some View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Letzter Kurs", subtitle: "Separat gespeicherter Kurswert") {
+        let feed = latestQuoteFeed(for: security)
+        let label = quoteProviders.first { $0.0 == feed }?.1 ?? feed
+        PanelTitle(title: "Letzter Kurs", subtitle: "Separat gespeicherter Kurswert · \(label)") {
           Button {
             edit(.price(security, security.latest, target: .latest))
           } label: {
@@ -350,12 +354,30 @@ private struct SecurityDetail: View {
               .font(.headline).monospacedDigit()
             Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
           }.accessibilityElement(children: .combine)
+          if let details = security.latestDetails {
+            HStack(spacing: 16) {
+              if let high = details.high {
+                Text("Tageshoch \(WorkbenchFormat.quote(high, security.currency))")
+              }
+              if let low = details.low {
+                Text("Tagestief \(WorkbenchFormat.quote(low, security.currency))")
+              }
+              if let volume = details.volume {
+                Text("Volumen \(WorkbenchFormat.number(volume))")
+              }
+            }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
+          }
           if security.prices.contains(where: { $0.date == latest.date }) {
             Text("Für diesen Tag ist zusätzlich ein historischer Kurs gespeichert.")
               .font(.caption).foregroundStyle(.secondary)
           }
         } else {
           Text("Kein separater letzter Kurs vorhanden.").font(.caption).foregroundStyle(.secondary)
+        }
+        if feed == "PP" && security.feed != "PP" && !model.ppSignedIn {
+          Button("PP-Anmeldung") { model.selection = .settings }
+            .buttonStyle(.link)
+            .help("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich.")
         }
       }.padding(14)
     }
@@ -503,9 +525,10 @@ struct AccountsPage: View {
 struct BookingPage: View {
   @ObservedObject var model: AppModel
   @Binding var ownerFilter: String?
-  let edit: (PortfolioCore.Transaction?) -> Void
+  @Binding var type: String
+  let create: (BookingContext) -> Void
+  let edit: (PortfolioCore.Transaction) -> Void
   @State private var search = ""
-  @State private var type = ""
   @State private var filterDates = false
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
   @State private var until = Date.now
@@ -530,7 +553,7 @@ struct BookingPage: View {
   var body: some View {
     PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
       Button {
-        edit(nil)
+        create(BookingContext(ownerId: ownerFilter, type: optional(type)))
       } label: {
         Label("Buchung erfassen", systemImage: "plus")
       }.buttonStyle(.borderedProminent)
@@ -558,17 +581,7 @@ struct BookingPage: View {
             "Erfasse eine Buchung, importiere Daten oder ändere die Filter.",
             symbol: "list.bullet.rectangle")
         } else {
-          BookingTable(rows: rows, document: model.document) { row in
-            let linked =
-              row.ownerType == "account" && ["BUY", "SELL"].contains(row.type)
-              ? row.crossEntryId : nil
-            let primary = linked.flatMap { group in
-              model.document.transactions.first {
-                $0.crossEntryId == group && $0.ownerType == "portfolio"
-              }
-            }
-            edit(primary ?? row)
-          }
+          BookingTable(rows: rows, document: model.document, edit: edit)
         }
       }
     }

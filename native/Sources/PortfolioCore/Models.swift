@@ -63,6 +63,17 @@ public struct SecurityAttributeValue: Codable, Sendable, Equatable {
     self.sourcePath = sourcePath
   }
 }
+/// Optional fields of PP's latest quote; nil field means PP NOT_AVAILABLE (-1).
+public struct LatestQuoteDetails: Codable, Sendable, Equatable {
+  public var high: String?
+  public var low: String?
+  public var volume: String?
+  public init(high: String? = nil, low: String? = nil, volume: String? = nil) {
+    self.high = high
+    self.low = low
+    self.volume = volume
+  }
+}
 public struct Security: Codable, Sendable, Equatable, Identifiable {
   public var id: String
   public var name: String
@@ -80,6 +91,7 @@ public struct Security: Codable, Sendable, Equatable, Identifiable {
   public var feedProperties: [String: String]?
   public var prices: [Price]
   public var latest: Price?
+  public var latestDetails: LatestQuoteDetails?
   public var events: [SecurityEvent]?
   public var attributes: [String: String]?
   public var typedAttributes: [String: SecurityAttributeValue]?
@@ -90,7 +102,8 @@ public struct Security: Codable, Sendable, Equatable, Identifiable {
     note: String? = nil, retired: Bool? = nil, latestFeed: String? = nil,
     latestFeedURL: String? = nil, feedProperties: [String: String]? = nil, prices: [Price] = [],
     latest: Price? = nil, events: [SecurityEvent]? = nil, attributes: [String: String]? = nil,
-    sourcePath: String? = nil, typedAttributes: [String: SecurityAttributeValue]? = nil
+    sourcePath: String? = nil, typedAttributes: [String: SecurityAttributeValue]? = nil,
+    latestDetails: LatestQuoteDetails? = nil
   ) {
     self.id = id
     self.name = name
@@ -108,6 +121,7 @@ public struct Security: Codable, Sendable, Equatable, Identifiable {
     self.feedProperties = feedProperties
     self.prices = prices
     self.latest = latest
+    self.latestDetails = latestDetails
     self.events = events
     self.attributes = attributes
     self.typedAttributes = typedAttributes
@@ -364,6 +378,7 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
   public var properties: [String: String]?
   public var securityAttributeDefinitions: [SecurityAttributeDefinition]?
   public var portfolioGroups: [PortfolioGroup]?
+  public var portfolioGroupsMetadataVersion: Int?
   public init(
     version: Int = 70, baseCurrency: String = "EUR", securities: [Security] = [],
     accounts: [Account] = [], portfolios: [Portfolio] = [], transactions: [Transaction] = [],
@@ -371,7 +386,7 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
     dashboards: [Dashboard] = [], rawXml: String? = nil, warnings: [String] = [],
     exchangeRates: [ExchangeRate]? = nil, properties: [String: String]? = nil,
     securityAttributeDefinitions: [SecurityAttributeDefinition]? = nil,
-    portfolioGroups: [PortfolioGroup]? = nil
+    portfolioGroups: [PortfolioGroup]? = nil, portfolioGroupsMetadataVersion: Int? = nil
   ) {
     self.version = version
     self.baseCurrency = baseCurrency
@@ -389,6 +404,7 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
     self.properties = properties
     self.securityAttributeDefinitions = securityAttributeDefinitions
     self.portfolioGroups = portfolioGroups
+    self.portfolioGroupsMetadataVersion = portfolioGroupsMetadataVersion
   }
 }
 public struct Holding: Codable, Sendable, Equatable {

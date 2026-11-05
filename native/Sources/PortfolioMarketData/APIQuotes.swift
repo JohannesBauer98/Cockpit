@@ -21,12 +21,22 @@ public func parseAlphaVantageQuotes(_ data: Data) throws -> QuoteResult {
     guard fields.count == 6 else {
       throw MarketDataError.invalid("Eine Alpha-Vantage-Kurszeile ist unvollständig.")
     }
-    return ["date": String(fields[0].prefix(10)), "close": fields[4]]
+    return [
+      "date": String(fields[0].prefix(10)), "close": fields[4],
+      "high": fields[2], "low": fields[3], "volume": fields[5],
+    ]
   }
   var result = try parseJSONQuotes(
     JSONSerialization.data(withJSONObject: records),
     properties: ["GENERIC-JSON-DATE": "$[*].date", "GENERIC-JSON-CLOSE": "$[*].close"])
   result.source = "Alpha Vantage"
+  if let price = result.prices.last, let row = records.first(where: { $0["date"] == price.date }) {
+    result.latestQuote = LatestQuote(
+      price: price,
+      details: .init(
+        high: quoteValue(row["high"]), low: quoteValue(row["low"]),
+        volume: quoteVolume(row["volume"])), source: result.source)
+  }
   return result
 }
 
@@ -34,7 +44,84 @@ public func parseEODQuotes(_ data: Data) throws -> QuoteResult {
   var result = try parseJSONQuotes(
     data, properties: ["GENERIC-JSON-DATE": "$[*].date", "GENERIC-JSON-CLOSE": "$[*].close"])
   result.source = "EOD Historical Data"
+  if let price = result.prices.last,
+    let records = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
+    let row = records.first(where: { $0["date"] as? String == price.date })
+  {
+    result.latestQuote = LatestQuote(
+      price: price,
+      details: .init(
+        high: quoteValue(row["high"]), low: quoteValue(row["low"]),
+        volume: quoteVolume(row["volume"], truncate: true)), source: result.source)
+  }
   return result
+}
+
+public func parseAlphaVantageLatestQuote(_ data: Data) throws -> LatestQuote? {
+  guard let text = String(data: data, encoding: .utf8) else {
+    throw MarketDataError.invalid("Alpha Vantage liefert keinen lesbaren aktuellen Kurs.")
+  }
+  let lines = text.components(separatedBy: .newlines).filter {
+    !$0.trimmingCharacters(in: .whitespaces).isEmpty
+  }
+  guard lines.first == "timestamp,open,high,low,close,volume" else {
+    throw MarketDataError.invalid(
+      "Alpha Vantage hat keine aktuelle Kursreihe geliefert. Bitte Tarif und Kontingent prüfen.")
+  }
+  // Matches PP's getLatestQuote: the first intraday row, not a daily-close merge.
+  guard lines.count > 2 else { return nil }
+  let row = lines[1].split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+  guard row.count == 6, let value = quoteValue(row[4]), Decimal(string: value)! > 0 else {
+    return nil
+  }
+  let format = DateFormatter()
+  format.locale = Locale(identifier: "en_US_POSIX")
+  format.calendar = Calendar(identifier: .gregorian)
+  format.dateFormat = "yyyy-MM-dd HH:mm:ss"
+  format.isLenient = false
+  guard let date = format.date(from: row[0]), format.string(from: date) == row[0] else {
+    throw MarketDataError.invalid("Alpha Vantage liefert einen ungültigen Kurszeitpunkt.")
+  }
+  return LatestQuote(
+    price: Price(date: String(row[0].prefix(10)), value: value),
+    details: .init(high: quoteValue(row[2]), low: quoteValue(row[3]), volume: quoteVolume(row[5])),
+    source: "Alpha Vantage")
+}
+
+func downloadAPILatestQuote(for security: Security, date: String, apiKey: String?) async throws
+  -> LatestQuote?
+{
+  guard let key = apiKey, !key.isEmpty else {
+    throw MarketDataError.invalid(
+      "Bitte unter Einstellungen den API-Schlüssel für diesen Kursanbieter hinterlegen.")
+  }
+  guard let ticker = security.ticker, !ticker.isEmpty else {
+    throw MarketDataError.invalid("Für den aktuellen Kurs fehlt das Tickersymbol.")
+  }
+  if security.feed == "ALPHAVANTAGE" {
+    try await ProviderRequestSchedule.shared.reserveAlphaVantage()
+    var url = URLComponents(string: "https://www.alphavantage.co/query")!
+    url.queryItems = [
+      .init(name: "function", value: "TIME_SERIES_INTRADAY"),
+      .init(name: "symbol", value: ticker), .init(name: "interval", value: "1min"),
+      .init(name: "apikey", value: key), .init(name: "datatype", value: "csv"),
+      .init(name: "outputsize", value: "compact"),
+    ]
+    return try parseAlphaVantageLatestQuote(try await latestResponse(url.url!))
+  }
+  guard security.feed == "TWELVEDATA" else {
+    throw MarketDataError.invalid("Unbekannter aktueller Kursanbieter.")
+  }
+  try await ProviderRequestSchedule.shared.reserveTwelveData()
+  let parts = ticker.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+    .split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+  guard let symbol = parts.first, !symbol.isEmpty else {
+    throw MarketDataError.invalid("Ungültiges Twelve-Data-Symbol.")
+  }
+  var url = URLComponents(string: "https://api.twelvedata.com/price")!
+  url.queryItems = [.init(name: "symbol", value: symbol), .init(name: "apikey", value: key)]
+  if parts.count == 2 { url.queryItems?.append(.init(name: "mic_code", value: parts[1])) }
+  return try parseTwelveDataLatestQuote(try await latestResponse(url.url!), date: date)
 }
 
 public func parseTwelveDataQuotes(_ data: Data, currency: String? = nil) throws -> QuoteResult {

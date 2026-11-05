@@ -1,0 +1,72 @@
+{
+  "cases": [
+    {
+      "id": "yahoo-pence-long",
+      "provider": "YAHOO",
+      "currency": "GBP",
+      "body": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"GBp\",\"regularMarketTime\":1735776000,\"exchangeTimezoneName\":\"America/New_York\",\"regularMarketPrice\":1234.56789,\"regularMarketDayHigh\":1300,\"regularMarketDayLow\":0,\"regularMarketVolume\":9223372036854775807,\"trailing\":0}}]}}"
+    },
+    {
+      "id": "yahoo-missing-ohcl",
+      "provider": "YAHOO",
+      "currency": "GBP",
+      "body": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"GBp\",\"regularMarketTime\":1735776000,\"exchangeTimezoneName\":\"America/New_York\",\"regularMarketPrice\":1234.56789,\"trailing\":0}}]}}"
+    },
+    {
+      "id": "yahoo-null-high",
+      "provider": "YAHOO",
+      "currency": "GBP",
+      "body": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"GBp\",\"regularMarketTime\":1735776000,\"exchangeTimezoneName\":\"America/New_York\",\"regularMarketPrice\":1234.56789,\"regularMarketDayHigh\":null,\"regularMarketDayLow\":0,\"regularMarketVolume\":9223372036854775807,\"trailing\":0}}]}}"
+    },
+    {
+      "id": "alpha-intraday-long",
+      "provider": "ALPHAVANTAGE",
+      "body": "timestamp,open,high,low,close,volume\n2025-01-02 15:00:00,100,103,99,102.12345678,5000000000\n2025-01-02 14:59:00,100,101,99,100.5,12\n"
+    },
+    {
+      "id": "binance-volume-int32",
+      "provider": "BINANCE",
+      "body": "[[1735776000000,\"100\",\"103.12345678\",\"0\",\"102.12345678\",\"100.9\"],[1735776000000,\"100\",\"103.12345678\",\"0\",\"102.12345678\",\"2147483648.9\"],[1735776000000,\"100\",\"103.12345678\",\"0\",\"102.12345678\",\"4294967297.9\"],[1735776000000,\"100\",\"103.12345678\",\"0\",\"102.12345678\",\"4294967295.9\"]]"
+    },
+    {
+      "id": "generic-details",
+      "provider": "GENERIC-JSON",
+      "datePath": "$.rows[*].date",
+      "closePath": "$.rows[*].close",
+      "body": "{\"rows\":[{\"date\":\"2025-01-01\",\"close\":\"100.12345678\",\"high\":\"101.5\",\"low\":0,\"volume\":\"5000000000.6\"},{\"date\":\"2025-01-02\",\"close\":101.5,\"high\":null,\"volume\":12.9},{\"date\":\"2025-01-03\",\"close\":102,\"high\":\"103\"}]}",
+      "highPath": "$.rows[*].high",
+      "lowPath": "$.rows[*].low",
+      "volumePath": "$.rows[*].volume"
+    },
+    {
+      "id": "generic-absent-config",
+      "provider": "GENERIC-JSON",
+      "datePath": "$.rows[*].date",
+      "closePath": "$.rows[*].close",
+      "body": "{\"rows\":[{\"date\":\"2025-01-01\",\"close\":\"100.12345678\",\"high\":\"101.5\",\"low\":0,\"volume\":\"5000000000.6\"},{\"date\":\"2025-01-02\",\"close\":101.5,\"high\":null,\"volume\":12.9},{\"date\":\"2025-01-03\",\"close\":102,\"high\":\"103\"}]}"
+    },
+    {
+      "id": "generic-factor",
+      "provider": "GENERIC-JSON",
+      "datePath": "$.rows[*].date",
+      "closePath": "$.rows[*].close",
+      "body": "{\"rows\":[{\"date\":\"2025-01-01\",\"close\":\"100.12345678\",\"high\":\"101.5\",\"low\":0,\"volume\":\"5000000000.6\"},{\"date\":\"2025-01-02\",\"close\":101.5,\"high\":null,\"volume\":12.9},{\"date\":\"2025-01-03\",\"close\":102,\"high\":\"103\"}]}",
+      "highPath": "$.rows[*].high",
+      "lowPath": "$.rows[*].low",
+      "volumePath": "$.rows[*].volume",
+      "factor": "0.01"
+    },
+    {
+      "id": "yahoo-pence-truncation",
+      "provider": "YAHOO",
+      "currency": "GBP",
+      "body": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"GBp\",\"regularMarketTime\":1735776000,\"exchangeTimezoneName\":\"America/New_York\",\"regularMarketPrice\":1234.56789099,\"regularMarketDayHigh\":1234.56789099,\"regularMarketDayLow\":0,\"regularMarketVolume\":9223372036854775807,\"trailing\":0}}]}}"
+    },
+    {
+      "id": "yahoo-pounds-to-pence",
+      "provider": "YAHOO",
+      "currency": "GBX",
+      "body": "{\"chart\":{\"result\":[{\"meta\":{\"currency\":\"GBP\",\"regularMarketTime\":1735776000,\"exchangeTimezoneName\":\"America/New_York\",\"regularMarketPrice\":12.34567891,\"regularMarketDayHigh\":12.34567891,\"regularMarketDayLow\":0,\"regularMarketVolume\":9223372036854775807,\"trailing\":0}}]}}"
+    }
+  ]
+}
