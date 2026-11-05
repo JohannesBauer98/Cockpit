@@ -32,6 +32,37 @@ public struct SecurityEvent: Codable, Sendable, Equatable {
     self.sourcePath = sourcePath
   }
 }
+public struct SecurityAttributeDefinition: Codable, Sendable, Equatable, Identifiable {
+  public var id: String
+  public var name: String
+  public var kind: String
+  public var target: String
+  public var sourcePath: String?
+  public init(id: String, name: String, kind: String, target: String, sourcePath: String? = nil) {
+    self.id = id
+    self.name = name
+    self.kind = kind
+    self.target = target
+    self.sourcePath = sourcePath
+  }
+}
+public struct SecurityAttributeValue: Codable, Sendable, Equatable {
+  public var kind: String
+  public var date: String?
+  public var limit: String?
+  public var relationalOperator: String?
+  public var sourcePath: String?
+  public init(
+    kind: String, date: String? = nil, limit: String? = nil, relationalOperator: String? = nil,
+    sourcePath: String? = nil
+  ) {
+    self.kind = kind
+    self.date = date
+    self.limit = limit
+    self.relationalOperator = relationalOperator
+    self.sourcePath = sourcePath
+  }
+}
 public struct Security: Codable, Sendable, Equatable, Identifiable {
   public var id: String
   public var name: String
@@ -51,6 +82,7 @@ public struct Security: Codable, Sendable, Equatable, Identifiable {
   public var latest: Price?
   public var events: [SecurityEvent]?
   public var attributes: [String: String]?
+  public var typedAttributes: [String: SecurityAttributeValue]?
   public var sourcePath: String?
   public init(
     id: String, name: String, currency: String, isin: String? = nil, wkn: String? = nil,
@@ -58,7 +90,7 @@ public struct Security: Codable, Sendable, Equatable, Identifiable {
     note: String? = nil, retired: Bool? = nil, latestFeed: String? = nil,
     latestFeedURL: String? = nil, feedProperties: [String: String]? = nil, prices: [Price] = [],
     latest: Price? = nil, events: [SecurityEvent]? = nil, attributes: [String: String]? = nil,
-    sourcePath: String? = nil
+    sourcePath: String? = nil, typedAttributes: [String: SecurityAttributeValue]? = nil
   ) {
     self.id = id
     self.name = name
@@ -78,6 +110,7 @@ public struct Security: Codable, Sendable, Equatable, Identifiable {
     self.latest = latest
     self.events = events
     self.attributes = attributes
+    self.typedAttributes = typedAttributes
     self.sourcePath = sourcePath
   }
 }
@@ -329,12 +362,14 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
   public var warnings: [String]
   public var exchangeRates: [ExchangeRate]?
   public var properties: [String: String]?
+  public var securityAttributeDefinitions: [SecurityAttributeDefinition]?
   public init(
     version: Int = 70, baseCurrency: String = "EUR", securities: [Security] = [],
     accounts: [Account] = [], portfolios: [Portfolio] = [], transactions: [Transaction] = [],
     taxonomies: [Taxonomy] = [], watchlists: [Watchlist] = [], plans: [InvestmentPlan] = [],
     dashboards: [Dashboard] = [], rawXml: String? = nil, warnings: [String] = [],
-    exchangeRates: [ExchangeRate]? = nil, properties: [String: String]? = nil
+    exchangeRates: [ExchangeRate]? = nil, properties: [String: String]? = nil,
+    securityAttributeDefinitions: [SecurityAttributeDefinition]? = nil
   ) {
     self.version = version
     self.baseCurrency = baseCurrency
@@ -350,6 +385,7 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
     self.warnings = warnings
     self.exchangeRates = exchangeRates
     self.properties = properties
+    self.securityAttributeDefinitions = securityAttributeDefinitions
   }
 }
 public struct Holding: Codable, Sendable, Equatable {
@@ -400,7 +436,7 @@ public struct Overview: Codable, Sendable, Equatable {
   public var securitiesValue: String?
   public var cashValue: String?
   public var invested: String?
-  public var earnings: String
+  public var earnings: String?
   public var gain: String?
   public var gainPercent: Double?
   public var irr: Double?

@@ -47,6 +47,10 @@ info = {
     "CFBundleIconFile": "Vermoegen.icns",
     "LSMinimumSystemVersion": "14.0", "LSApplicationCategoryType": "public.app-category.finance",
     "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication",
+    "CFBundleDocumentTypes": [{
+        "CFBundleTypeName": "Vermögen-Datenbank", "CFBundleTypeRole": "Editor",
+        "CFBundleTypeExtensions": ["sqlite"], "LSHandlerRank": "Alternate",
+    }],
     "NSHumanReadableCopyright": "Vermögen – lokales Portfolio. Enthält unter EPL-1.0 abgeleitete Portfolio-Performance-Komponenten.",
 }
 for notice in ["LICENSE", "NOTICE"]:

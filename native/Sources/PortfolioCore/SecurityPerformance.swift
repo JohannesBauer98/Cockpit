@@ -57,7 +57,8 @@ public func calculateSecurityPerformance(_ doc: PortfolioDocument, options: Over
       }
       return halfDown(amount * rate, scale: 2)
     }
-    for t in transactions.sorted(by: { $0.date < $1.date }) {
+    for t in transactions.sorted(by: { transactionTimeKey($0.date) < transactionTimeKey($1.date) })
+    {
       let day = localDay(t.date)
       let inPeriod = day > from && day <= options.date
       var unitTax: Decimal = 0
@@ -156,7 +157,8 @@ public func calculateSecurityPerformance(_ doc: PortfolioDocument, options: Over
     var flows: [(String, Double)] = []
     if let first = perf.timeline.first, first.value != 0 { flows.append((from, -first.value)) }
     var irrKnown = known
-    for t in transactions.sorted(by: { $0.date < $1.date }) {
+    for t in transactions.sorted(by: { transactionTimeKey($0.date) < transactionTimeKey($1.date) })
+    {
       let day = localDay(t.date)
       if day <= from || day > options.date { continue }
       if t.ownerType == "portfolio" {

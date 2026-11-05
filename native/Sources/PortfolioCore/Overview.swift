@@ -11,6 +11,7 @@ private struct Position {
   var shares: Decimal = 0
   var lots: [Lot] = []
   var warnings: [String] = []
+  var hadShort = false
 }
 private struct Average {
   var shares: Decimal = 0
@@ -52,8 +53,7 @@ private func priority(_ t: Transaction) -> Int {
   }
 }
 private func explicitTime(_ t: Transaction) -> Bool {
-  let s = String(t.date.dropFirst(10))
-  return !s.isEmpty && s != "T00:00" && s != "T00:00:00"
+  transactionTimeKey(t.date) != localDay(t.date) + "T00:00:00.000000000"
 }
 func orderedPortfolioTransactions(_ transactions: [Transaction]) -> [Transaction] {
   transactions.enumerated().sorted { a, b in
@@ -63,7 +63,9 @@ func orderedPortfolioTransactions(_ transactions: [Transaction]) -> [Transaction
     let day2 = localDay(y.date)
     if day1 != day2 { return day1 < day2 }
     if explicitTime(x) && explicitTime(y) {
-      if x.date != y.date { return x.date < y.date }
+      let xKey = transactionTimeKey(x.date)
+      let yKey = transactionTimeKey(y.date)
+      if xKey != yKey { return xKey < yKey }
       if !x.type.hasPrefix("TRANSFER_") || !y.type.hasPrefix("TRANSFER_") {
         return a.offset < b.offset
       }
@@ -86,7 +88,7 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   let rates = try RateBook(doc.exchangeRates ?? [])
   var warnings: [String] = []
   let transactions = doc.transactions.filter { localDay($0.date) <= options.date }.sorted {
-    $0.date < $1.date
+    transactionTimeKey($0.date) < transactionTimeKey($1.date)
   }
   for t in transactions where !validDay(localDay(t.date)) {
     throw PortfolioCalculationError.invalidDate(t.date)
@@ -155,16 +157,11 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
         amount == 0 ? 1 : rates.transactionRate(t, security.currency, security.currency)
       let targetRate: Decimal? =
         amount == 0 ? 1 : rates.transactionRate(t, security.currency, currency)
-      let longShares = max(0, shares - max(0, -position.shares))
       position.shares += shares
-      if longShares > 0 {
-        let fraction = longShares / shares
-        position.lots.append(
-          Lot(
-            shares: longShares,
-            cost: localRate.map { rounded(halfDown(amount * $0, scale: 2) * fraction) },
-            targetCost: targetRate.map { rounded(halfDown(amount * $0, scale: 2) * fraction) }))
-      }
+      position.lots.append(
+        Lot(
+          shares: shares, cost: localRate.map { halfDown(amount * $0, scale: 2) },
+          targetCost: targetRate.map { halfDown(amount * $0, scale: 2) }))
     case "TRANSFER_IN":
       position.shares += shares
       if let id = t.crossEntryId, let lots = moved[id],
@@ -178,6 +175,7 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
       }
     case "SELL", "DELIVERY_OUTBOUND", "TRANSFER_OUT":
       position.shares -= shares
+      if position.shares < 0 { position.hadShort = true }
       let consumed = takeLots(&position, shares)
       if t.type == "TRANSFER_OUT", let id = t.crossEntryId { moved[id] = consumed }
     default: position.warnings.append("Buchung \(t.type) wird nicht unterstützt.")
@@ -195,27 +193,23 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
           amount == 0 ? 1 : rates.transactionRate(t, security.currency, security.currency)
         let target: Decimal? =
           amount == 0 ? 1 : rates.transactionRate(t, security.currency, currency)
-        let longShares = max(0, shares - max(0, -a.shares))
         a.shares += shares
-        if longShares > 0 {
-          let fraction = longShares / shares
-          if let c = a.cost, let r = local {
-            a.cost = c + rounded(halfDown(amount * r, scale: 2) * fraction)
-          } else {
-            a.cost = nil
-          }
-          if let c = a.targetCost, let r = target {
-            a.targetCost = c + rounded(halfDown(amount * r, scale: 2) * fraction)
-          } else {
-            a.targetCost = nil
-          }
+        if let c = a.cost, let r = local {
+          a.cost = c + halfDown(amount * r, scale: 2)
+        } else {
+          a.cost = nil
+        }
+        if let c = a.targetCost, let r = target {
+          a.targetCost = c + halfDown(amount * r, scale: 2)
+        } else {
+          a.targetCost = nil
         }
       } else if ["SELL", "DELIVERY_OUTBOUND"].contains(t.type) {
         let remaining = a.shares - shares
         if remaining < 0 || a.shares <= 0 {
           a.cost = 0
           a.targetCost = 0
-          a.shares = remaining
+          a.shares = 0
         } else {
           if let c = a.cost { a.cost = rounded(c * remaining / a.shares) }
           if let c = a.targetCost { a.targetCost = rounded(c * remaining / a.shares) }
@@ -234,9 +228,9 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   {
     guard let security = securities[p.securityId] else { continue }
     var hw = p.warnings
-    if p.shares < 0 {
+    if p.hadShort {
       hw.append(
-        "PP-Methode: offener Leerverkauf hat Einstandswert null; der Eröffnungserlös steht separat in der Handelsauswertung."
+        "PP-Einstandsmethode nach Leerverkauf: Deckungskäufe zählen zum Einstand; wirtschaftliche Eröffnungskosten stehen separat in der Handelsauswertung."
       )
     }
     let (price, derived) = try valuationQuote(
@@ -250,11 +244,10 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
     if let price { market = rounded(p.shares * (try decimal(price.value))) } else { market = nil }
     if price == nil { hw.append("Kein Kurs zum Bewertungsdatum vorhanden.") }
     let basis: Decimal?
-    if p.shares < 0 {
-      basis = 0
-    } else if options.costMethod == "movingAverage" {
-      if let avg = averages[p.securityId], let cost = avg.cost, avg.shares > 0 {
-        basis = rounded(cost * p.shares / avg.shares)
+    if options.costMethod == "movingAverage" {
+      if let avg = averages[p.securityId], let cost = avg.cost {
+        let heldLots = p.lots.reduce(Decimal(0)) { $0 + $1.shares }
+        basis = avg.shares > 0 ? rounded(cost * heldLots / avg.shares) : 0
       } else {
         basis = nil
       }
@@ -317,22 +310,23 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   }
   let invested: Decimal?
   if options.costMethod == "movingAverage" {
-    if averages.values.contains(where: { $0.shares > 0 && $0.targetCost == nil }) {
+    let heldSecurityIds = Set(chosen.map(\.securityId))
+    let heldAverages = averages.filter { heldSecurityIds.contains($0.key) }.map(\.value)
+    if heldAverages.contains(where: { $0.shares > 0 && $0.targetCost == nil }) {
       invested = nil
     } else {
-      invested = averages.values.reduce(Decimal(0)) {
+      invested = heldAverages.reduce(Decimal(0)) {
         $0 + ($1.shares > 0 ? ($1.targetCost ?? 0) : 0)
       }
     }
   } else if chosen.contains(where: {
-    $0.shares > 0
-      && ($0.lots.contains(where: { $0.targetCost == nil })
-        || $0.warnings.contains(where: { $0.hasPrefix("Buchung ") }))
+    $0.lots.contains(where: { $0.targetCost == nil })
+      || $0.warnings.contains(where: { $0.hasPrefix("Buchung ") })
   }) {
     invested = nil
   } else {
     invested = chosen.reduce(Decimal(0)) {
-      $0 + ($1.shares < 0 ? 0 : $1.lots.reduce(Decimal(0)) { $0 + ($1.targetCost ?? 0) })
+      $0 + $1.lots.reduce(Decimal(0)) { $0 + ($1.targetCost ?? 0) }
     }
   }
   if invested == nil {
@@ -341,17 +335,20 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   let total: Decimal? = if let cash, let securityValue { cash + securityValue } else { nil }
   let gain: Decimal? = if let securityValue, let invested { securityValue - invested } else { nil }
   var earnings: Decimal = 0
+  var earningsKnown = true
   let (scopedIncome, _, _) = scopedTransactions(doc, options)
   for t in scopedIncome
   where localDay(t.date) <= options.date && t.ownerType == "account"
     && ["DIVIDENDS", "INTEREST", "INTEREST_CHARGE"].contains(t.type)
-    && (options.from == nil || localDay(t.date) >= options.from!)
+    && (options.from == nil || localDay(t.date) > options.from!)
   {
+    let value = try decimal(t.amount)
+    if value == 0 { continue }
     guard let rate = rates.rate(t.currency, currency, localDay(t.date)) else {
+      earningsKnown = false
       warnings.append("Erträge in \(t.currency) am \(localDay(t.date)) sind nicht umgerechnet.")
       continue
     }
-    let value = try decimal(t.amount)
     earnings += halfDown(value * rate * (t.type == "INTEREST_CHARGE" ? -1 : 1), scale: 2)
   }
   let performance = try calculatePerformance(doc, options: options, rates: rates)
@@ -359,7 +356,7 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   return Overview(
     date: options.date, baseCurrency: currency, totalValue: total.map(decimalString),
     securitiesValue: securityValue.map(decimalString), cashValue: cash.map(decimalString),
-    invested: invested.map(decimalString), earnings: decimalString(earnings),
+    invested: invested.map(decimalString), earnings: earningsKnown ? decimalString(earnings) : nil,
     gain: gain.map(decimalString),
     gainPercent: gain.flatMap { g in invested.flatMap { $0 == 0 ? nil : asDouble(g / $0 * 100) } },
     irr: performance.irr, twr: performance.twr, holdings: holdings, balances: balances,

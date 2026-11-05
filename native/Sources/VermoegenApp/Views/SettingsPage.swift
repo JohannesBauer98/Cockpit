@@ -1,11 +1,13 @@
 import AppKit
 import Foundation
+import PortfolioMarketData
 import SwiftUI
 
 struct SettingsPage: View {
   @ObservedObject var model: AppModel
   @State private var currency = ""
   @State private var undo = false
+  @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
 
   var body: some View {
     PageTitle("Einstellungen", "Basiswährung, Wechselkurse und Änderungsverlauf.")
@@ -36,7 +38,7 @@ struct SettingsPage: View {
           detail: "Änderungen werden in der lokalen SQLite-Datenbank gespeichert."
         ) {
           Button("Im Finder zeigen") {
-            NSWorkspace.shared.activateFileViewerSelecting([model.dataDirectory])
+            NSWorkspace.shared.activateFileViewerSelecting([model.activeDatabaseURL])
           }
         }
       }.padding(14)
@@ -47,9 +49,12 @@ struct SettingsPage: View {
         ActionLine(
           symbol: "globe.europe.africa", title: "Europäische Zentralbank", detail: rateDetail
         ) {
+          if model.exchangeRatesUpdating {
+            ProgressView().controlSize(.small).accessibilityLabel("EZB-Kurse werden geladen")
+          }
           Button(action: model.updateExchangeRates) {
             Label("Wechselkurse aktualisieren", systemImage: "arrow.clockwise")
-          }.disabled(model.busy)
+          }.disabled(model.exchangeRatesUpdating)
         }
       }.padding(14)
     }
@@ -69,6 +74,15 @@ struct SettingsPage: View {
           } else {
             Button("Mit PP-ID anmelden …", action: model.signInToPP)
           }
+        }
+      }.padding(14)
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle("Kursanbieter", "API-Schlüssel werden im macOS-Schlüsselbund gespeichert.")
+        ForEach(QuoteAPIProvider.allCases) { provider in
+          Divider()
+          quoteKeyRow(provider)
         }
       }.padding(14)
     }
@@ -116,6 +130,39 @@ struct SettingsPage: View {
           model.history.first?.description
             ?? "Das Portfolio wird auf den vorherigen Stand zurückgesetzt.")
       }
+  }
+
+  private func quoteKeyRow(_ provider: QuoteAPIProvider) -> some View {
+    let configured = model.configuredQuoteProviders.contains(provider.rawValue)
+    let key = Binding(
+      get: { quoteKeys[provider, default: ""] }, set: { quoteKeys[provider] = $0 })
+    return ActionLine(
+      symbol: "key", title: provider.title,
+      detail: configured ? "API-Schlüssel hinterlegt" : "Kein API-Schlüssel hinterlegt"
+    ) {
+      SecureField(
+        "API-Schlüssel für \(provider.title)", text: key,
+        prompt: Text(configured ? "Neuer API-Schlüssel" : "API-Schlüssel")
+      )
+      .labelsHidden()
+      .frame(width: 148)
+      .onSubmit { saveQuoteKey(for: provider) }
+      Button("Speichern") { saveQuoteKey(for: provider) }
+        .accessibilityLabel("API-Schlüssel für \(provider.title) speichern")
+        .disabled(WorkbenchFormat.trimmed(key.wrappedValue).isEmpty)
+      if configured {
+        Button("Entfernen") {
+          if model.saveQuoteAPIKey("", provider: provider) { quoteKeys[provider] = nil }
+        }
+        .accessibilityLabel("API-Schlüssel für \(provider.title) entfernen")
+      }
+    }
+  }
+
+  private func saveQuoteKey(for provider: QuoteAPIProvider) {
+    let key = WorkbenchFormat.trimmed(quoteKeys[provider, default: ""])
+    guard !key.isEmpty else { return }
+    if model.saveQuoteAPIKey(key, provider: provider) { quoteKeys[provider] = nil }
   }
 
   private var rateDetail: String {

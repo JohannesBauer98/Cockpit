@@ -18,6 +18,35 @@ func runNativeImportChecks() throws -> Int {
     try require(!excessiveShares.errors.isEmpty && excessiveShares.transactions.isEmpty, "IB multiplied shares retain supported precision")
     let unsupportedAction = parseIBFlexXML("<FlexStatement><CorporateAction type=\"SPLIT\"/></FlexStatement>", context: context)
     try require(!unsupportedAction.errors.isEmpty, "Unsupported IB corporate action blocks commit")
+    for section in ["Transfer", "FxTransaction", "OptionEAE", "SLBActivity"] {
+        let mixed = parseIBFlexXML("<FlexStatement><CashTransaction type=\"Deposits\" amount=\"100\" currency=\"EUR\" reportDate=\"20250101\"/><\(section) amount=\"10\"/></FlexStatement>", context: context)
+        try require(mixed.transactions.count == 1 && mixed.errors.contains(where: { $0.contains(section) }), "Unsupported IB section cannot silently disappear beside valid cash: \(section)")
+    }
+    let mixedAccounts = parseIBFlexXML("<FlexStatement><CashTransaction accountId=\"A\" type=\"Deposits\" amount=\"100\" currency=\"EUR\" reportDate=\"20250101\"/><CorporateAction accountId=\"B\" assetCategory=\"STK\" quantity=\"1\" proceeds=\"0\" currency=\"EUR\" reportDate=\"20250101\" symbol=\"X\"/></FlexStatement>", context: context)
+    try require(!mixedAccounts.errors.isEmpty && mixedAccounts.transactions.isEmpty, "Corporate action from a second IB account cannot be assigned silently")
+    let negativeAction = parseIBFlexXML("<FlexStatement><CorporateAction assetCategory=\"STK\" quantity=\"-1\" proceeds=\"-10\" currency=\"EUR\" reportDate=\"20250101\" symbol=\"X\"/></FlexStatement>", context: context)
+    try require(!negativeAction.errors.isEmpty && negativeAction.transactions.isEmpty, "Negative corporate proceeds need explicit semantics")
+    let invalidSalesTax = parseIBFlexXML("<FlexStatement><SalesTax salesTax=\"bad\" currency=\"EUR\" date=\"20250101\"/></FlexStatement>", context: context)
+    try require(!invalidSalesTax.errors.isEmpty && invalidSalesTax.transactions.isEmpty, "Invalid sales tax cannot silently disappear")
+    let fxText = try String(contentsOf: root.appendingPathComponent("reference/importers/synthetic-flex-fx.xml"), encoding: .utf8)
+    let missingFXAccount = parseIBFlexXML(fxText, context: context)
+    try require(!missingFXAccount.errors.isEmpty && missingFXAccount.transactions.isEmpty, "FX import requires explicit second-currency account")
+    let wrongFXAccount = parseIBFlexXML(fxText, context: ImportContext(accountId: "a", accountCurrency: "EUR", currencyAccountIds: ["USD": "a"]))
+    try require(!wrongFXAccount.errors.isEmpty && wrongFXAccount.transactions.isEmpty, "FX currencies cannot share one account")
+    let mappedFX = parseIBFlexXML(fxText, context: ImportContext(accountId: "a", accountCurrency: "EUR", currencyAccountIds: ["USD": "usd"]))
+    try require(mappedFX.errors.isEmpty && mappedFX.transactions.count == 7 && mappedFX.transactions.allSatisfy { $0.ownerId == ($0.currency == "EUR" ? "a" : "usd") }, "FX transfer and separate charges use explicit currency accounts")
+    let pairs = Dictionary(grouping: mappedFX.transactions.filter { $0.crossEntryId != nil }, by: { $0.crossEntryId! })
+    try require(pairs.count == 2 && pairs.values.allSatisfy { $0.count == 2 && Set($0.map(\.type)) == ["TRANSFER_IN", "TRANSFER_OUT"] }, "FX transfers form balanced cross-entry pairs")
+    var fxDocument = PortfolioDocument()
+    fxDocument.accounts = [Account(id: "a", name: "EUR", currency: "EUR"), Account(id: "usd", name: "USD", currency: "USD")]
+    fxDocument.transactions = mappedFX.transactions
+    let fxXML = try exportPortfolioXML(fxDocument), fxReload = try parsePortfolioXML(fxXML)
+    try require(fxReload.transactions.count == 7 && fxReload.transactions.filter { $0.crossEntryId != nil }.count == 4 && fxReload.transactions.filter { $0.type == "TRANSFER_OUT" }.allSatisfy { $0.units.count == 1 }, "Imported FX cross-entry units survive XML exchange")
+    fxDocument.exchangeRates = [ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "1.1")]
+    let fxBalances = try calculateOverview(fxDocument, options: OverviewOptions(date: "2025-01-03")).balances
+    let exportedOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/ibflex-transfer-export.pp-0.90.0.json"))) as! [String: Any]
+    try require((exportedOracle["balances"] as! [[String: String]]).allSatisfy { expected in fxBalances.contains { $0.accountId == expected["accountId"] && Decimal(string: $0.balance)! * 100 == Decimal(string: expected["balance"]!)! } }, "Native imported FX balances match reloaded original PP XML")
+    try fxXML.write(to: root.appendingPathComponent(".local/oracle/native-flex-fx.xml"), atomically: true, encoding: .utf8)
     let prices = parsePriceCSV("Datum;Kurs\n02.01.2025;1.234,56789123\n01.01.2025;0\n02.01.2025;1.234,56789123")
     try require(prices.errors.isEmpty && prices.prices.map(\.value) == ["0", "1234.56789123"] && prices.warnings.count == 1, "Native price CSV precision, sorting and duplicates")
     try require(parsePriceCSV(exportPriceCSV(prices.prices)).prices == prices.prices, "Price CSV roundtrip")
@@ -25,13 +54,15 @@ func runNativeImportChecks() throws -> Int {
     try require(!parsePriceCSV("Datum;Kurs\n2025-01-01;1\n2025-01-01;2").errors.isEmpty, "Conflicting duplicate price blocks import")
     let mapped = parsePriceCSV("Date,Close\n2025-01-01,\"1,234.50\"", mapping: PriceCSVMapping(dateColumn: "Date", closeColumn: "Close", decimalSeparator: "."))
     try require(mapped.errors.isEmpty && mapped.prices.first?.value == "1234.5", "Mapped English price CSV")
-    var count = 13
+    var count = 26
     for bank in ["traderepublic", "scalablecapital", "baaderbank", "ingdiba", "dkb", "comdirect", "consorsbank", "ibflex"] {
         let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/\(bank).pp-0.90.0.json"))) as! [String: Any]
         for item in oracle["cases"] as! [[String: Any]] {
-            let file = item["file"] as! String, input = try String(contentsOf: root.appendingPathComponent("reference/importers/" + file), encoding: .utf8), result = bank == "ibflex" ? parseIBFlexXML(input, context: context) : parsePDFText(input, context: context)
+            let expected = item["transactions"] as! [[String: Any]]
+            let fixtureContext = ImportContext(accountId: "a", portfolioId: "p", baseCurrency: "EUR", accountCurrency: expected.first?["currency"] as? String, currencyAccountIds: ["EUR": "a", "USD": "usd"])
+            let file = item["file"] as! String, input = try String(contentsOf: root.appendingPathComponent("reference/importers/" + file), encoding: .utf8), result = bank == "ibflex" ? parseIBFlexXML(input, context: fixtureContext) : parsePDFText(input, context: fixtureContext)
             try require(result.errors.isEmpty, "Native PDF \(file): \(result.errors)")
-            let actual = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }, expected = item["transactions"] as! [[String: Any]]
+            let actual = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil || $0.type.hasPrefix("TRANSFER_") }
             try require(actual.count == expected.count, "Native PDF transaction count \(file)")
             func decimal(_ s: String) -> Decimal { Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))! }
             for (tx, ref) in zip(actual, expected) {
@@ -42,6 +73,7 @@ func runNativeImportChecks() throws -> Int {
                 try require(decimal(tx.shares) * 100000000 == decimal(ref["shares"] as! String), "Native PDF shares \(file)")
                 for (type, field) in [("FEE", "fees"), ("TAX", "taxes")] { try require(tx.units.filter { $0.type == type }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100 == decimal(ref[field] as! String), "Native PDF \(field) \(file)") }
                 let sec = result.securities.first { $0.id == tx.securityId }; try require(sec?.isin == ref["isin"] as? String && sec?.currency == ref["securityCurrency"] as? String, "Native PDF security \(file)")
+                if let wkn = ref["wkn"] as? String, ref["isin"] as? String == nil { try require(sec?.wkn == wkn, "WKN-only identity matches original PP") }
                 if let units = ref["units"] as? [[String: Any]] { try require(canonicalImportUnits(originalScaleImportUnits(tx)) == canonicalImportUnits(units), "Native original unit fields \(file)") }
                 if let gross = ref["grossValue"] as? String {
                     guard let unit = tx.units.first(where: { $0.type == "GROSS_VALUE" }) else { throw CheckFailure(description: "Missing native FX unit") }

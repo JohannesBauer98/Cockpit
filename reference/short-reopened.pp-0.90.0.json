@@ -1,0 +1,175 @@
+{
+  "date": "2025-01-02",
+  "baseCurrency": "EUR",
+  "units": {
+    "money": "minor units (10^2)",
+    "shares": "10^8",
+    "quote": "10^8"
+  },
+  "counts": {
+    "portfolios": 1,
+    "securities": 1,
+    "accounts": 1
+  },
+  "balances": [
+    {
+      "currency": "EUR",
+      "accountId": "22222222-2222-4222-8222-222222222222",
+      "balance": "0"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "id": "logo",
+      "name": "Logo",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String"
+    },
+    {
+      "id": "ter",
+      "name": "Gesamtkostenquote (TER)",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double"
+    },
+    {
+      "id": "aum",
+      "name": "Fondsgr\u00f6\u00dfe",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Long"
+    },
+    {
+      "id": "vendor",
+      "name": "Anbieter",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String"
+    },
+    {
+      "id": "acquisitionFee",
+      "name": "Kaufgeb\u00fchr (prozentual)",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double"
+    },
+    {
+      "id": "managementFee",
+      "name": "Verwaltungsgeb\u00fchr (prozentual)",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [
+    {
+      "portfolioId": "33333333-3333-4333-8333-333333333333",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "currency": "EUR",
+      "price": "8000000000",
+      "shares": "200000000",
+      "value": "16000"
+    }
+  ],
+  "performance": {
+    "startExclusive": "2023-12-31",
+    "endInclusive": "2025-01-02",
+    "rateUnit": "ratio; multiply by 100 for percentage",
+    "irr": "-Infinity",
+    "twr": "-1.0",
+    "startValue": "0",
+    "endValue": "16000",
+    "warnings": [
+      "java.lang.RuntimeException: Warnung: Ver\u00e4nderung ohne Kapital: -1.000,00 am 01.01.2024",
+      "java.lang.RuntimeException: Warnung: Ver\u00e4nderung ohne Kapital: 160,00 am 02.01.2025"
+    ]
+  },
+  "risk": {
+    "annualizedVolatility": "0.0",
+    "periodVolatility": "0.0",
+    "downsideDeviation": "0.0",
+    "maxDrawdown": "1.0",
+    "maxDrawdownStart": "2024-01-01",
+    "maxDrawdownEnd": "2025-01-01",
+    "longestDrawdownDays": 367,
+    "longestRecoveryDays": 1
+  },
+  "attribution": {
+    "INITIAL_VALUE": "0",
+    "CAPITAL_GAINS": "-80000",
+    "REALIZED_CAPITAL_GAINS": "0",
+    "EARNINGS": "0",
+    "FEES": "0",
+    "TAXES": "0",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "0",
+    "FINAL_VALUE": "16000"
+  },
+  "attributionMovingAverage": {
+    "INITIAL_VALUE": "0",
+    "CAPITAL_GAINS": "-80000",
+    "REALIZED_CAPITAL_GAINS": "0",
+    "EARNINGS": "0",
+    "FEES": "0",
+    "TAXES": "0",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "0",
+    "FINAL_VALUE": "16000"
+  },
+  "attributionPositions": [
+    {
+      "category": "CAPITAL_GAINS",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "label": "Test",
+      "value": "-80000"
+    },
+    {
+      "category": "TRANSFERS",
+      "label": "Einlagen / Einlieferungen",
+      "value": "0"
+    },
+    {
+      "category": "TRANSFERS",
+      "label": "Entnahmen / Auslieferungen",
+      "value": "0"
+    }
+  ],
+  "securityPerformance": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "shares": "200000000",
+      "startValue": "0",
+      "endValue": "16000",
+      "dividends": "0",
+      "irr": "-0.19951210581764967",
+      "twr": "-1.0",
+      "fifoCost": "96000",
+      "movingAverageCost": "96000",
+      "fees": "0",
+      "taxes": "0"
+    }
+  ],
+  "benchmarks": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "start": "2024-01-01",
+      "end": "2025-01-01",
+      "return": "-0.19999999999999996",
+      "irr": "-0.1990265753364847"
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "5e5f6c600ecf800b11264fb8ac13bd43aad7a5f39d59ee328609a8fd930fc30d",
+    "harnessSha256": "c4fecde8bed39eeadec70f92c61df60f20819929dbf9eb0fc2b97c3b579278a9",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T21:58:04.647047+00:00",
+    "options": {
+      "date": "2025-01-02",
+      "startExclusive": "2023-12-31",
+      "trades": false,
+      "generatePlans": false
+    }
+  }
+}

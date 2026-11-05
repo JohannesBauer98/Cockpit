@@ -138,24 +138,18 @@ public enum LedgerCommands {
         })
       {
         var peer = document.transactions[peerIndex]
-        peer.date = t.date
-        peer.note = t.note
-        peer.securityId = t.securityId
-        if peer.currency == t.currency {
+        if t.date != old.date { peer.date = t.date }
+        if t.note != old.note { peer.note = t.note }
+        if t.securityId != old.securityId { peer.securityId = t.securityId }
+        if peer.currency == t.currency && t.amount != old.amount {
           peer.amount = t.amount
-        } else if let targetAmount {
+        } else if peer.currency != t.currency, let targetAmount {
           try number(targetAmount, scale: 2, label: "Zielbetrag")
           peer.amount = targetAmount
         }
-        if ["BUY", "SELL"].contains(t.type) {
-          if t.ownerType == "portfolio" {
-            peer.shares = "0"
-            peer.units = []
-          } else {
-            t.shares = "0"
-            t.units = []
-          }
-        } else {
+        // Newly created trade cash legs have no shares or units. Preserve any
+        // pre-existing source values when editing imported trades, as PP does.
+        if !["BUY", "SELL"].contains(t.type) && t.shares != old.shares {
           peer.shares = t.shares
         }
         if t.ownerType == "account" && ["TRANSFER_IN", "TRANSFER_OUT"].contains(t.type)
@@ -164,8 +158,10 @@ public enum LedgerCommands {
         {
           try reconcileTransferUnits(&t, &peer)
         }
+        try validateConversionEdit(from: document.transactions[peerIndex], to: peer)
         document.transactions[peerIndex] = peer
       }
+      try validateConversionEdit(from: old, to: t)
       document.transactions[index] = t
     } else {
       t.sourcePath = nil
@@ -211,12 +207,6 @@ public enum LedgerCommands {
               throw LedgerError.invalid("Zielbetrag muss größer als null sein.")
             }
             peer.amount = targetAmount
-            let rate = NSDecimalNumber(decimal: amount(t.amount) / amount(targetAmount)).stringValue
-            t.units = [
-              TransactionUnit(
-                type: "GROSS_VALUE", amount: t.amount, currency: t.currency,
-                forexAmount: targetAmount, forexCurrency: account.currency, exchangeRate: rate)
-            ]
           }
         } else if !document.portfolios.contains(where: { $0.id == targetOwnerId }) {
           throw LedgerError.invalid("Zieldepot fehlt.")
@@ -244,6 +234,39 @@ public enum LedgerCommands {
     let ids = Set(document.transactions.map(\.id))
     for i in document.plans.indices {
       document.plans[i].transactionIds.removeAll { !ids.contains($0) }
+    }
+  }
+  private static func validateConversionEdit(from old: Transaction, to updated: Transaction) throws
+  {
+    // Transfers have their own explicit source/target-amount reconciliation.
+    guard !["TRANSFER_IN", "TRANSFER_OUT"].contains(old.type) else { return }
+    let previous = old.units.filter { $0.type == "GROSS_VALUE" }
+    guard !previous.isEmpty else { return }
+    func charges(_ transaction: Transaction) -> Decimal {
+      transaction.units.filter { $0.type == "FEE" || $0.type == "TAX" }
+        .reduce(Decimal(0)) { $0 + amount($1.amount) }
+    }
+    guard
+      amount(old.amount) != amount(updated.amount) || charges(old) != charges(updated)
+        || old.currency != updated.currency || old.securityId != updated.securityId
+    else { return }
+    let current = updated.units.filter { $0.type == "GROSS_VALUE" }
+    guard current.count == 1, current != previous else {
+      throw LedgerError.invalid(
+        "Bei dieser Änderung muss auch der Fremdwährungs-Bruttobetrag neu angegeben werden. Bitte die Wertpapierbuchung mit ihren Umrechnungsdaten bearbeiten."
+      )
+    }
+    let subtractCharges: Bool
+    if updated.ownerType == "portfolio" {
+      subtractCharges = ["BUY", "DELIVERY_INBOUND"].contains(updated.type)
+    } else {
+      subtractCharges = ["REMOVAL", "BUY", "FEES", "TAXES", "INTEREST_CHARGE"].contains(
+        updated.type)
+    }
+    let gross = amount(updated.amount) + (subtractCharges ? -charges(updated) : charges(updated))
+    guard gross >= 0, amount(current[0].amount) == gross else {
+      throw LedgerError.invalid(
+        "Fremdwährungs-Bruttobetrag, Nettobetrag und Gebühren/Steuern passen nicht zusammen.")
     }
   }
   private static func reconcileTransferUnits(_ a: inout Transaction, _ b: inout Transaction) throws
@@ -298,7 +321,7 @@ public enum LedgerCommands {
     Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) ?? 0
   }
   private static func number(_ text: String, scale: Int, label: String) throws {
-    guard text.range(of: "^\\d{1,20}(\\.\\d{1,\(scale)})?$", options: .regularExpression) != nil
+    guard text.range(of: "^[0-9]{1,20}(\\.[0-9]{1,\(scale)})?$", options: .regularExpression) != nil
     else { throw LedgerError.invalid("\(label) ist ungültig oder hat zu viele Nachkommastellen.") }
     var factor = Decimal(1)
     for _ in 0..<scale { factor *= 10 }

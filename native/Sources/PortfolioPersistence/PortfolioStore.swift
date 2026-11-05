@@ -1,4 +1,5 @@
 import CSQLite
+import Darwin
 import Foundation
 import PortfolioCore
 
@@ -13,13 +14,14 @@ public struct HistoryEntry: Identifiable, Sendable {
 }
 public enum StoreError: Error, LocalizedError {
   case sqlite(String)
-  case invalidData, conflict, noHistory
+  case invalidData, conflict, noHistory, noRedo
   public var errorDescription: String? {
     switch self {
     case .sqlite(let message): return "Datenbankfehler: \(message)"
     case .invalidData: return "Die Datenbank enthält ungültige Portfoliodaten."
     case .conflict: return "Das Portfolio wurde inzwischen geändert. Bitte neu laden."
     case .noHistory: return "Es ist keine Änderung zum Rückgängigmachen vorhanden."
+    case .noRedo: return "Es ist keine Änderung zum Wiederholen vorhanden."
     }
   }
 }
@@ -27,10 +29,28 @@ public enum StoreError: Error, LocalizedError {
 /// The local SQLite database is authoritative. Each revision is committed atomically.
 public final class PortfolioStore {
   private var db: OpaquePointer?
-  private let encoder = JSONEncoder()
-  private let decoder = JSONDecoder()
   private let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
   public let url: URL
+
+  /// Opening a user-selected file must never initialize an unrelated database.
+  public static func openExisting(_ url: URL) throws -> PortfolioStore {
+    _ = try readBackup(url)
+    return try PortfolioStore(url: url)
+  }
+
+  /// Reserve the destination atomically; a new portfolio never overwrites a file.
+  public static func createNew(_ url: URL) throws -> PortfolioStore {
+    try FileManager.default.createDirectory(
+      at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
+      attributes: [.posixPermissions: 0o700])
+    let file = Darwin.open(url.path, O_CREAT | O_EXCL | O_RDWR, S_IRUSR | S_IWUSR)
+    guard file >= 0 else {
+      throw StoreError.sqlite(
+        "Die neue Datei kann nicht angelegt werden. Bitte einen freien Dateinamen wählen.")
+    }
+    Darwin.close(file)
+    return try PortfolioStore(url: url)
+  }
 
   public init(url: URL) throws {
     self.url = url
@@ -41,7 +61,11 @@ public final class PortfolioStore {
       sqlite3_open_v2(
         url.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil)
         == SQLITE_OK
-    else { throw StoreError.sqlite("Öffnen fehlgeschlagen") }
+    else {
+      sqlite3_close(db)
+      db = nil
+      throw StoreError.sqlite("Öffnen fehlgeschlagen")
+    }
     do {
       try execute("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")
       try execute(
@@ -49,7 +73,9 @@ public final class PortfolioStore {
         CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS project(id INTEGER PRIMARY KEY CHECK(id=1), name TEXT NOT NULL, revision INTEGER NOT NULL, document BLOB NOT NULL, updated_at TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, description TEXT NOT NULL, created_at TEXT NOT NULL, document BLOB NOT NULL, name TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS redo_history(id INTEGER PRIMARY KEY, description TEXT NOT NULL, created_at TEXT NOT NULL, document BLOB NOT NULL, name TEXT NOT NULL);
         INSERT OR IGNORE INTO schema_migrations VALUES(1,datetime('now'));
+        INSERT OR IGNORE INTO schema_migrations VALUES(2,datetime('now'));
         """)
       if try scalar("SELECT count(*) FROM project") == 0 {
         try save(
@@ -75,7 +101,7 @@ public final class PortfolioStore {
     let stmt = try prepare("SELECT document FROM project WHERE id=1")
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
-    return try decoder.decode(PortfolioDocument.self, from: data(stmt, 0))
+    return try decodePortfolioDocument(data(stmt, 0))
   }
   /// One SQL statement keeps the document and its optimistic-lock revision together.
   public func snapshot() throws -> (document: PortfolioDocument, info: StoreInfo) {
@@ -83,7 +109,7 @@ public final class PortfolioStore {
     defer { sqlite3_finalize(stmt) }
     guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.invalidData }
     return (
-      try decoder.decode(PortfolioDocument.self, from: data(stmt, 0)),
+      try decodePortfolioDocument(data(stmt, 0)),
       StoreInfo(name: string(stmt, 1), revision: sqlite3_column_int64(stmt, 2))
     )
   }
@@ -91,11 +117,13 @@ public final class PortfolioStore {
     _ document: PortfolioDocument, name: String, description: String = "Änderung",
     recordHistory: Bool = true, expectedRevision: Int64? = nil
   ) throws -> Int64 {
+    try LedgerCommands.validate(document)
     try execute("BEGIN IMMEDIATE")
     do {
       let revision = try write(
         document, name: name, description: description, recordHistory: recordHistory,
         expectedRevision: expectedRevision)
+      try execute("DELETE FROM redo_history")
       try execute("COMMIT")
       return revision
     } catch {
@@ -123,7 +151,7 @@ public final class PortfolioStore {
     defer { sqlite3_finalize(stmt) }
     bind(stmt, 1, name)
     sqlite3_bind_int64(stmt, 2, old.revision + 1)
-    let encoded = try encoder.encode(document)
+    let encoded = try encodePortfolioDocument(document)
     _ = encoded.withUnsafeBytes {
       sqlite3_bind_blob(stmt, 3, $0.baseAddress, Int32(encoded.count), transient)
     }
@@ -148,12 +176,20 @@ public final class PortfolioStore {
   public func undo(expectedRevision: Int64? = nil) throws {
     try execute("BEGIN IMMEDIATE")
     do {
-      let stmt = try prepare("SELECT id,document,name FROM history ORDER BY id DESC LIMIT 1")
+      let stmt = try prepare(
+        "SELECT id,document,name,description FROM history ORDER BY id DESC LIMIT 1")
       defer { sqlite3_finalize(stmt) }
       guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.noHistory }
       let id = sqlite3_column_int64(stmt, 0)
-      let document = try decoder.decode(PortfolioDocument.self, from: data(stmt, 1))
+      let document = try decodePortfolioDocument(data(stmt, 1))
       let name = string(stmt, 2)
+      let redo = try prepare(
+        "INSERT INTO redo_history(description,created_at,document,name) SELECT ?,?,document,name FROM project WHERE id=1"
+      )
+      defer { sqlite3_finalize(redo) }
+      bind(redo, 1, string(stmt, 3))
+      bind(redo, 2, ISO8601DateFormatter().string(from: Date()))
+      try step(redo)
       _ = try write(
         document, name: name, description: "Rückgängig", recordHistory: false,
         expectedRevision: expectedRevision
@@ -165,12 +201,35 @@ public final class PortfolioStore {
       throw error
     }
   }
+  public func canRedo() throws -> Bool { try scalar("SELECT count(*) FROM redo_history") > 0 }
+
+  public func redo(expectedRevision: Int64? = nil) throws {
+    try execute("BEGIN IMMEDIATE")
+    do {
+      let stmt = try prepare(
+        "SELECT id,document,name,description FROM redo_history ORDER BY id DESC LIMIT 1")
+      defer { sqlite3_finalize(stmt) }
+      guard sqlite3_step(stmt) == SQLITE_ROW else { throw StoreError.noRedo }
+      let id = sqlite3_column_int64(stmt, 0)
+      let document = try decodePortfolioDocument(data(stmt, 1))
+      _ = try write(
+        document, name: string(stmt, 2), description: string(stmt, 3), recordHistory: true,
+        expectedRevision: expectedRevision)
+      try execute("DELETE FROM redo_history WHERE id=\(id)")
+      try execute("COMMIT")
+    } catch {
+      try? execute("ROLLBACK")
+      throw error
+    }
+  }
   public func backup(to destination: URL) throws {
-    guard destination.standardizedFileURL != url.standardizedFileURL else {
+    guard destination.resolvingSymlinksInPath().standardizedFileURL
+      != url.resolvingSymlinksInPath().standardizedFileURL else {
       throw StoreError.sqlite("Die Sicherung benötigt einen anderen Dateinamen.")
     }
     var output: OpaquePointer?
     guard sqlite3_open(destination.path, &output) == SQLITE_OK else {
+      sqlite3_close(output)
       throw StoreError.sqlite("Sicherungsdatei konnte nicht geöffnet werden.")
     }
     defer { sqlite3_close(output) }
@@ -181,6 +240,12 @@ public final class PortfolioStore {
     let finish = sqlite3_backup_finish(backup)
     guard status == SQLITE_DONE && finish == SQLITE_OK else {
       throw StoreError.sqlite("Sicherung ist fehlgeschlagen.")
+    }
+    // Backups are standalone files. A WAL-mode header would require sidecars
+    // even for the first read-only inspection on some SQLite configurations.
+    guard sqlite3_exec(output, "PRAGMA journal_mode=DELETE", nil, nil, nil) == SQLITE_OK else {
+      throw StoreError.sqlite(
+        "Sicherung konnte nicht als eigenständige Datei abgeschlossen werden.")
     }
     try FileManager.default.setAttributes(
       [.posixPermissions: 0o600], ofItemAtPath: destination.path)
@@ -203,7 +268,7 @@ public final class PortfolioStore {
       let name = sqlite3_column_text(statement, 1)
     else { throw StoreError.invalidData }
     let data = Data(bytes: bytes, count: Int(sqlite3_column_bytes(statement, 0)))
-    let document = try JSONDecoder().decode(PortfolioDocument.self, from: data)
+    let document = try decodePortfolioDocument(data)
     try LedgerCommands.validate(document)
     return (document, String(cString: name))
   }

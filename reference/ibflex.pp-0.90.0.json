@@ -2,8 +2,227 @@
   "bank": "ibflex",
   "cases": [
     {
+      "file": "synthetic-flex-actions.xml",
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2025-01-02T00:00",
+          "currency": "EUR",
+          "amount": "0",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0001234567",
+          "wkn": "",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_OUTBOUND",
+          "date": "2025-01-03T00:00",
+          "currency": "EUR",
+          "amount": "0",
+          "shares": "500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0001234567",
+          "wkn": "",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-01-04T00:00",
+          "currency": "EUR",
+          "amount": "2512",
+          "shares": "200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0001234567",
+          "wkn": "",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-01-05T00:00",
+          "currency": "EUR",
+          "amount": "1534",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0001234567",
+          "wkn": "",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2025-01-06T00:00",
+          "currency": "EUR",
+          "amount": "215",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-01-07T00:00",
+          "currency": "EUR",
+          "amount": "125",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "synthetic-flex-fx.xml",
+      "transactions": [
+        {
+          "type": "TRANSFER_OUT",
+          "date": "2025-01-02T10:30:15",
+          "currency": "EUR",
+          "amount": "10000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10000",
+              "forexCurrency": "USD",
+              "forexAmount": "11000",
+              "exchangeRate": "0.9090909091"
+            }
+          ],
+          "grossValue": "10000",
+          "forexGrossValue": "11000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9090909091",
+          "failure": null
+        },
+        {
+          "type": "TRANSFER_IN",
+          "date": "2025-01-02T10:30:15",
+          "currency": "USD",
+          "amount": "11000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2025-01-02T10:30:15",
+          "currency": "EUR",
+          "amount": "25",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2025-01-02T10:30:15",
+          "currency": "USD",
+          "amount": "15",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TRANSFER_OUT",
+          "date": "2025-01-03T10:30:15",
+          "currency": "USD",
+          "amount": "5500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "USD",
+              "amount": "5500",
+              "forexCurrency": "EUR",
+              "forexAmount": "5000",
+              "exchangeRate": "1.1"
+            }
+          ],
+          "grossValue": "5500",
+          "forexGrossValue": "5000",
+          "forexCurrency": "EUR",
+          "exchangeRate": "1.1",
+          "failure": null
+        },
+        {
+          "type": "TRANSFER_IN",
+          "date": "2025-01-03T10:30:15",
+          "currency": "EUR",
+          "amount": "5000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2025-01-03T10:30:15",
+          "currency": "USD",
+          "amount": "10",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "synthetic-flex.xml",
-      "errors": [],
       "transactions": [
         {
           "type": "BUY",
@@ -14,6 +233,7 @@
           "fees": "125",
           "taxes": "0",
           "isin": "DE0001234567",
+          "wkn": "",
           "securityCurrency": "EUR",
           "units": [
             {
@@ -44,6 +264,7 @@
           "fees": "100",
           "taxes": "0",
           "isin": "DE0001234567",
+          "wkn": "",
           "securityCurrency": "EUR",
           "units": [
             {
@@ -74,6 +295,7 @@
           "fees": "0",
           "taxes": "0",
           "isin": null,
+          "wkn": null,
           "securityCurrency": null,
           "units": [],
           "failure": null
@@ -87,6 +309,7 @@
           "fees": "0",
           "taxes": "185",
           "isin": "DE0001234567",
+          "wkn": "",
           "securityCurrency": "EUR",
           "units": [
             {
@@ -100,7 +323,8 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     }
   ],
   "provenance": {
@@ -108,14 +332,22 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
+      {
+        "file": "synthetic-flex-actions.xml",
+        "sha256": "48b5794055e744e75c084e9d647104a106db21a75553544600dbfeaecc39f001"
+      },
+      {
+        "file": "synthetic-flex-fx.xml",
+        "sha256": "90b3dce14900ef530feefebc6e85e27cf57a8ef2c9046f737e6ce8bd15344b9e"
+      },
       {
         "file": "synthetic-flex.xml",
         "sha256": "1f86c8ee5d91edc4057c1e408c3da57119dcf60b4594d9d4fd9709b29812b11a"
       }
     ],
-    "executedAt": "2026-11-05T21:42:08.798191+00:00"
+    "executedAt": "2026-11-05T22:20:35.917135+00:00"
   }
 }

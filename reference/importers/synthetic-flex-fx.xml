@@ -1,0 +1,8 @@
+<FlexQueryResponse queryName="Synthetic FX" type="AF">
+  <FlexStatements count="1"><FlexStatement accountId="TEST" fromDate="20250101" toDate="20251231">
+    <Trades>
+      <Trade accountId="TEST" currency="USD" assetCategory="CASH" symbol="EUR.USD" buySell="SELL" quantity="-100" tradeMoney="110" tradePrice="1.1" ibCommission="-0.25" ibCommissionCurrency="EUR" taxes="0.15" tradeDate="20250102" tradeTime="103015" tradeID="201" transactionID="301" levelOfDetail="EXECUTION"/>
+      <Trade accountId="TEST" currency="USD" assetCategory="CASH" symbol="EUR.USD" buySell="BUY" quantity="50" tradeMoney="-55" tradePrice="1.1" ibCommission="-0.10" ibCommissionCurrency="USD" taxes="0" tradeDate="20250103" dateTime="20250103;103015" tradeID="202" transactionID="302" levelOfDetail="EXECUTION"/>
+    </Trades>
+  </FlexStatement></FlexStatements>
+</FlexQueryResponse>

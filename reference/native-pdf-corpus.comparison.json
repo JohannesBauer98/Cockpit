@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-05T21:42:21Z",
+  "checkedAt": "2026-11-05T22:22:07Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 280,
+  "matched": 413,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -393,7 +393,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-05T21:41:29.825507+00:00",
+        "executedAt": "2026-11-05T22:20:41.664263+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -744,7 +744,7 @@
             "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
           }
         ],
-        "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+        "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "version": "0.90.0"
       },
@@ -923,7 +923,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-05T21:41:31.092224+00:00",
+        "executedAt": "2026-11-05T22:20:43.036458+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -1090,7 +1090,7 @@
             "sha256": "23894f2726e29f8b0502c9a30533ef0afe2bc7b5de81957c90d69be84ce57921"
           }
         ],
-        "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+        "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "version": "0.90.0"
       },
@@ -1499,7 +1499,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-05T21:41:32.489885+00:00",
+        "executedAt": "2026-11-05T22:20:46.448867+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -1878,7 +1878,7 @@
             "sha256": "cd777012ea65d7d314028aaf28d638e6b400323ea8697d0aa7cf7f85e95217cc"
           }
         ],
-        "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+        "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "version": "0.90.0"
       },
@@ -1900,11 +1900,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Ertragsabrechnung nicht vollständig aufgelöst"
-          ],
           "file": "Dividende04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende05.txt",
@@ -1935,36 +1932,24 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende12.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende13.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Bruttoertrag wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ertragsabrechnung nicht vollständig aufgelöst"
-          ],
           "file": "Dividende15.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende16.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende17.txt",
@@ -1979,22 +1964,16 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende20.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende21.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
-            "Bruttoertrag wurde nicht eindeutig erkannt"
+            "Storno-/Korrekturabrechnung benötigt Originalzuordnung"
           ],
           "file": "DividendeStorno01.txt",
           "status": "unsupported"
@@ -2016,114 +1995,72 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf07.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf10.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf11.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf12.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf13.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Kauf14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Kauf15.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf16.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf17.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf18.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf19.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf20.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf21.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf22.txt",
@@ -2146,75 +2083,48 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf07.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf10.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf11.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf12.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf13.txt",
-          "status": "unsupported"
+          "status": "matched"
         }
       ],
-      "matched": 26,
+      "matched": 56,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-05T21:41:33.874790+00:00",
+        "executedAt": "2026-11-05T22:20:47.842195+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -2445,7 +2355,7 @@
             "sha256": "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5"
           }
         ],
-        "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+        "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "version": "0.90.0"
       },
@@ -2467,47 +2377,32 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende07.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende09.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Wertpapierposition wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende10.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende11.txt",
@@ -2522,25 +2417,16 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende15.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende16.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende17.txt",
@@ -2551,11 +2437,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Wertpapierposition wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf01.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf02.txt",
@@ -2577,11 +2460,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -2606,22 +2486,16 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Wertpapierposition wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf01.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Verkauf02.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -2631,36 +2505,24 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Verkauf07.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -2670,32 +2532,20 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf11.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf12.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf13.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Mehrere Abrechnungsbeträge/Steuerausgleich benötigen getrennte Zuordnung"
-          ],
           "file": "Verkauf14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -2705,12 +2555,12 @@
           "status": "unsupported"
         }
       ],
-      "matched": 17,
+      "matched": 37,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-05T21:41:36.307444+00:00",
+        "executedAt": "2026-11-05T22:20:49.160968+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -2885,7 +2735,7 @@
             "sha256": "ee14218556651321559ff2354439befd89ed6c8fdae5a413d2538e0f1bc58392"
           }
         ],
-        "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+        "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "version": "0.90.0"
       },
@@ -2896,35 +2746,35 @@
       "cases": [
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende01.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende02.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende03.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende04.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende05.txt",
           "status": "unsupported"
@@ -2966,7 +2816,7 @@
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende11.txt",
           "status": "unsupported"
@@ -2980,21 +2830,21 @@
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende13.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende14.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende15.txt",
           "status": "unsupported"
@@ -3008,42 +2858,33 @@
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Quellensteuer benötigt vollständige Zuordnung"
           ],
           "file": "Dividende17.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende18MitSteuerbehandlung.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende19MitSteuerbehandlung.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende20MitSteuerbehandlung.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende21.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Quellensteuer benötigt vollständige Zuordnung"
           ],
           "file": "Dividende22.txt",
           "status": "unsupported"
@@ -3056,11 +2897,8 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende24.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -3078,14 +2916,14 @@
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende28.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende29.txt",
           "status": "unsupported"
@@ -3099,14 +2937,14 @@
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende31.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende32.txt",
           "status": "unsupported"
@@ -3120,91 +2958,82 @@
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende34.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende35.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende36.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende37.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende38.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende39.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende40.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende41.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
           ],
           "file": "Dividende42.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Kurswert wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf01.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf02.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Fremdwährung benötigt separate Regel"
-          ],
           "file": "Kauf04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -3214,11 +3043,8 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "KaufMitSteuerbehandlung01.txt",
@@ -3229,43 +3055,34 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "KaufMitSteuerbehandlung03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "KaufMitSteuerbehandlung04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
-            "Comdirect-Fremdwährung benötigt separate Regel"
+            "Devisenkurs wurde nicht eindeutig erkannt"
           ],
           "file": "KaufMitSteuerbehandlung05.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "KaufMitSteuerbehandlung06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
+            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
           ],
           "file": "KaufMitSteuerbehandlung07.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
+            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
           ],
           "file": "KaufMitSteuerbehandlung08.txt",
           "status": "unsupported"
@@ -3278,11 +3095,8 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "KaufMitSteuerbehandlung10.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "KaufMitSteuerbehandlung11.txt",
@@ -3293,22 +3107,16 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "KaufMitSteuerbehandlung13.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "KaufMitSteuerbehandlung14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
-            "Comdirect-Fremdwährung benötigt separate Regel"
+            "Devisenkurs wurde nicht eindeutig erkannt"
           ],
           "file": "KaufMitSteuerbehandlung15.txt",
           "status": "unsupported"
@@ -3361,39 +3169,24 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung01.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung02.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -3410,22 +3203,19 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Comdirect-Fremdwährung benötigt separate Regel"
-          ],
           "file": "VerkaufMitSteuerbehandlung07.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
+            "Zugehörige Steuerbehandlung nicht vollständig erkannt"
           ],
           "file": "VerkaufMitSteuerbehandlung08.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
+            "Zugehörige Steuerbehandlung nicht vollständig erkannt"
           ],
           "file": "VerkaufMitSteuerbehandlung09.txt",
           "status": "unsupported"
@@ -3446,29 +3236,20 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "VerkaufMitSteuerbehandlung13.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "VerkaufMitSteuerbehandlung14.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung15.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung16.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -3482,55 +3263,40 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert wurde nicht eindeutig erkannt"
-          ],
           "file": "VerkaufMitSteuerbehandlung19.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "VerkaufMitSteuerbehandlung20.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert wurde nicht eindeutig erkannt"
-          ],
           "file": "VerkaufMitSteuerbehandlung21.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert wurde nicht eindeutig erkannt"
-          ],
           "file": "VerkaufMitSteuerbehandlung22.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "VerkaufMitSteuerbehandlung23.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung24.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung25.txt",
-          "status": "unsupported"
+          "status": "matched"
         }
       ],
-      "matched": 14,
+      "matched": 42,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-05T21:41:38.568690+00:00",
+        "executedAt": "2026-11-05T22:20:50.685310+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -3917,7 +3683,7 @@
             "sha256": "153ae9295b82e7f680155fbf062cd12c3f60ba77e5fad4cd78be56991d5c571b"
           }
         ],
-        "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+        "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "version": "0.90.0"
       },
@@ -3927,193 +3693,115 @@
       "bank": "consorsbank",
       "cases": [
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende01.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende02.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende07.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende10.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende11.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende12.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende13.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende15.txt",
-          "status": "unsupported"
+          "status": "matched"
+        },
+        {
+          "file": "Dividende16.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende17.txt",
+          "status": "matched"
         },
         {
           "errors": [
             "Ausführung wurde nicht eindeutig erkannt"
-          ],
-          "file": "Dividende16.txt",
-          "status": "unsupported"
-        },
-        {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
-          "file": "Dividende17.txt",
-          "status": "unsupported"
-        },
-        {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
           ],
           "file": "Dividende18.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende19.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende20.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende21.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende22.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende23.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende24.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende25.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende26.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende27.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -4123,25 +3811,16 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende29.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende30.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende31.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -4159,11 +3838,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert fehlt"
-          ],
           "file": "Kauf03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf04.txt",
@@ -4174,11 +3850,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert in Kontowährung wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -4188,18 +3861,12 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Kauf08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Kauf09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf10.txt",
@@ -4214,18 +3881,12 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert fehlt"
-          ],
           "file": "Kauf13.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf15.txt",
@@ -4244,58 +3905,40 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert in Kontowährung wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf19_partial_execution_1.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf19_partial_execution_2.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Kauf20.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf21.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Kauf22.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert fehlt"
-          ],
           "file": "Kauf23.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Kauf24.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf25.txt",
           "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "Kauf26.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf27.txt",
@@ -4310,24 +3953,18 @@
         },
         {
           "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
+            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
           ],
           "file": "Kauf29.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Kurswert fehlt"
-          ],
           "file": "Kauf30.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kurswert fehlt"
-          ],
           "file": "Kauf31.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Verkauf01.txt",
@@ -4338,103 +3975,67 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Verkauf03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Verkauf04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Verkauf05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf07.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf10.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf11.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf12.txt",
-          "status": "unsupported"
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf13.txt",
+          "status": "matched"
         },
         {
           "errors": [
             "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
-          "file": "Verkauf13.txt",
-          "status": "unsupported"
-        },
-        {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
           ],
           "file": "Verkauf14.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Verkauf15.txt",
-          "status": "unsupported"
+          "status": "matched"
         }
       ],
-      "matched": 17,
+      "matched": 72,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-05T21:41:40.057340+00:00",
+        "executedAt": "2026-11-05T22:20:51.994690+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -4753,7 +4354,7 @@
             "sha256": "6342455d2810998ff8b19322d7b77960b0a4fb5530320e96739f58dc0c663ab1"
           }
         ],
-        "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+        "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "version": "0.90.0"
       },
@@ -4762,21 +4363,29 @@
   ],
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
   "total": 497,
-  "unsupported": 217,
+  "unsupported": 84,
   "nativeSourcesSha256": {
     "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
     "native/Sources/PortfolioIO/CSVImport.swift": "ae8a7090c9adfcd268f00204f6d2041fb14094f1099a29053f556f2b48336493",
-    "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "9d5f7757bd04504aacf0c95168e93085097e07b8a48aeb5aff7121aea7d5e832",
-    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "01430dd86dbea76d355e893a9ede59688c63d52b3089cb2872e20fdccd389bfa",
-    "native/Sources/PortfolioIO/IBFlexImport.swift": "1a86d3b2acf3fadd090ad159f86cfbacc116a71d344ec7867a84d529a6126b01",
-    "native/Sources/PortfolioIO/ImportPreview.swift": "a79d7103f7c8c5c02b8001a5528e37962bb1a506922714093b09a2ab7e832eb7",
+    "native/Sources/PortfolioIO/ComdirectDividend.swift": "86d562bf1ce527b9cf34685036b952f37dde88564df3188b20c2a6d8fa85813b",
+    "native/Sources/PortfolioIO/ConsorsDividend.swift": "e53b3661a36a021da15e908e03c1cc735f7dfb55a853395227247873db070066",
+    "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "8d21ef7fd383397784a1bc8b477498af7391adb0ec0edf61f10ff95bda634a4e",
+    "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8ae05fc602416ad8df9495815c32e851e1864ff8891edbebc48e0339eecaba96",
+    "native/Sources/PortfolioIO/DKBPosition.swift": "0f79259672d790c10ba6e80a6218e8e5fc041a634eea2ce1ce7d64c355b38e60",
+    "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
+    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "4fb814351676f21b4cdefb347267f3399ecb9d5a0778e0a7c9ddc940e408193a",
+    "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
+    "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
+    "native/Sources/PortfolioIO/ImportPreview.swift": "0442f17491ce76eaa180c094a19e38e0ede8016a47fc53e6272e81cabb8b06b3",
+    "native/Sources/PortfolioIO/LegacyMetadata.swift": "6a3d9ad80464cfaafdd4a408c8612b94d81d9e4cb12e837e269d5e9869dc9f80",
     "native/Sources/PortfolioIO/PDFImport.swift": "64e8fabdc1347bd04bdf8fd88d5b864a3475f6ffc0649c20d048798f5e8e28a0",
     "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "0d243c900dbf38943318955ccc30e41db14c74b0c204c2f6f1bc1da755fa35fd",
-    "native/Sources/PortfolioIO/PortfolioXML.swift": "2b10d5594b3279a6268af8648f862738be8d955fa6988df7ca7f120a86336eaa",
+    "native/Sources/PortfolioIO/PortfolioXML.swift": "d64932ad7747c92768349e2288f8a83ff4c76b8f89152954a644baa6e5085bed",
     "native/Sources/PortfolioIO/PriceCSV.swift": "55e294eb8157c111073ed6de59750e17065312e831bb925817db0e294eb9ef65",
-    "native/Sources/PortfolioIO/XMLExport.swift": "f6bb169ec6b9959ab7056cc95db0186572bb9376e7f701019938442710d50156",
-    "native/Sources/PortfolioIO/XMLTree.swift": "5297edb20a23d52726feaa82f298a36e1f401d5ecb6aa2c3856e689ab663ae7a",
-    "native/Checks/PDFCorpusChecks.swift": "02dbc8d4231b588375b31c2533d54dc266d2572d808b54be3690199e8f018177",
+    "native/Sources/PortfolioIO/SecurityAttributesXML.swift": "c4090ed9e5a1da73b16d82c73dd316f5ba465305207b7fef1f0bfa1321dad48a",
+    "native/Sources/PortfolioIO/XMLExport.swift": "b19c97af838227c8ab332f2753bf41741e77d84722581a681ffd82416cda2e10",
+    "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da",
+    "native/Checks/PDFCorpusChecks.swift": "c085a73feb052d74ee07c8b6a4dfe62d34bf79dbd6a32a0c13904fa6586d68ac",
     "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907"
   }
 }

@@ -7,11 +7,18 @@ import SwiftUI
       RootView(model: model)
         .frame(minWidth: 1080, minHeight: 700)
         .tint(Color(red: 0.22, green: 0.43, blue: 0.36))
+        .onOpenURL { url in
+          if url.pathExtension.lowercased() == "sqlite" { model.openDatabase(url) }
+        }
     }
     .defaultSize(width: 1360, height: 900)
     .commands {
       CommandGroup(replacing: .newItem) {
-        Button("PP-XML importieren …", action: model.chooseImport).keyboardShortcut("o")
+        Button("Neues Vermögen …", action: model.chooseNewDatabase).keyboardShortcut("n")
+        Button("Vermögen öffnen …", action: model.chooseOpenDatabase).keyboardShortcut("o")
+        Divider()
+        Button("PP-XML importieren …", action: model.chooseImport).keyboardShortcut(
+          "i", modifiers: [.command, .shift])
         Button("PP-XML exportieren …", action: model.chooseExport).keyboardShortcut(
           "e", modifiers: [.command, .shift])
         Button("Datenbank sichern …", action: model.chooseBackup)
@@ -19,6 +26,9 @@ import SwiftUI
       CommandGroup(replacing: .undoRedo) {
         Button("Letzte Änderung rückgängig", action: model.undo).keyboardShortcut("z").disabled(
           model.history.isEmpty)
+        Button("Änderung wiederholen", action: model.redo).keyboardShortcut(
+          "z", modifiers: [.command, .shift]
+        ).disabled(!model.redoAvailable)
       }
       CommandGroup(after: .toolbar) {
         Button("Neu berechnen", action: model.refresh).keyboardShortcut("r")

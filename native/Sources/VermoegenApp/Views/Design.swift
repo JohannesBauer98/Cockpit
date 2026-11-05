@@ -87,6 +87,41 @@ enum WorkbenchFormat {
     return date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(locale))
   }
 
+  static func transactionTime(_ value: String?) -> String {
+    guard let value, value.dropFirst(10).first == "T" else { return "" }
+    return String(value.dropFirst(11))
+  }
+
+  static func transactionDate(
+    _ day: Date, time: String, preserving original: String? = nil
+  ) throws -> String {
+    let date = iso(day)
+    let input = trimmed(time)
+    let originalTime = transactionTime(original)
+    if input == originalTime {
+      return date + (original.map { String($0.dropFirst(10)) } ?? "")
+    }
+    if input.isEmpty { return date }
+    guard let normalized = normalizedClockTime(input) else {
+      throw ViewInputError("Gib die Uhrzeit als Stunden und Minuten ein, optional mit Sekunden.")
+    }
+    if let original, normalized == normalizedClockTime(originalTime) {
+      return date + String(original.dropFirst(10))
+    }
+    return date + "T" + normalized
+  }
+
+  private static func normalizedClockTime(_ input: String) -> String? {
+    guard
+      input.range(
+        of: #"^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:[.,][0-9]{1,9})?)?$"#,
+        options: .regularExpression
+      ) != nil
+    else { return nil }
+    if input.count == 5 { return input + ":00" }
+    return input.replacingOccurrences(of: ",", with: ".")
+  }
+
   static func trimmed(_ value: String) -> String {
     value.trimmingCharacters(in: .whitespacesAndNewlines)
   }

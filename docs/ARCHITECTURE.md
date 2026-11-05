@@ -6,6 +6,7 @@ Die primäre Anwendung ist eine **native macOS-App in Swift und SwiftUI**. Sie v
 
 - `native/Sources/PortfolioCore`: Codable-/Sendable-Modelle, exakte Decimal-Rechnung, Kontostände, Bestände, FIFO, FX, Renditen, Risiko, Sparpläne und Wertpapierauswertungen.
 - `native/Sources/PortfolioIO`: PP-XML-Import/Export mit eigenem Referenzgraphen sowie native Importvorschauen. Foundation verarbeitet XML; der Export bewahrt unbekannte Metadaten und weist nicht verlustfrei darstellbare Änderungen zurück.
+- `native/Sources/PortfolioMarketData`: Kursanbieter, begrenzte URLSession-Abrufe, OAuth-Protokoll und getrennte Keychain-Dienste für Zugangsdaten.
 - `native/Sources/PortfolioPersistence`: autoritative lokale SQLite-Datenbank, atomare Änderungen, Historie und Sicherung.
 - `native/Sources/VermoegenApp`: deutsche SwiftUI-Oberfläche.
 - `native/Checks`: ausführbare Prüfungen, da die installierten Command Line Tools keine XCTest-Laufzeit enthalten.
@@ -18,6 +19,38 @@ Finanzwerte werden als Dezimalstrings gespeichert und mit Foundation `Decimal` b
 
 SQLite bleibt autoritativ; XML ist das Austauschformat. Der native Import unterstützt Formatversion 70 aus PP 0.90.0. Relative und ID-basierte Referenzen werden auf Objekte aufgelöst. Beim Export werden Definitionen in Lesereihenfolge ausgegeben und Referenzen neu berechnet. Neue Käufe/Verkäufe erzeugen Konto-/Depotpaare; auf der Kontoseite sind Stückzahl und Einheiten null beziehungsweise leer.
 
-Unbekannte XML-Felder bleiben erhalten. Kommentare und gemischter XML-Inhalt werden bei Änderungen ausdrücklich abgewiesen, wenn kein verlustfreier Export gewährleistet ist. Unverändertes XML wird bytegleich zurückgegeben. Ein erneuter nativer Import prüft die modellierten Inhalte vor Ausgabe des Exports.
+Unbekannte XML-Felder bleiben erhalten. Kommentare und Verarbeitungsanweisungen werden vor/nach der Wurzel, zwischen Elementen und in unveränderten Textfeldern erhalten. Ein Inventarvergleich verhindert stille Verluste bei Strukturänderungen. Mehrdeutige Änderungen kommentierter Textfelder sowie gemischter Text-/Elementinhalt werden gezielt abgewiesen. Unverändertes XML wird bytegleich zurückgegeben. Ein erneuter nativer Import prüft die modellierten Inhalte vor Ausgabe des Exports.
 
 Private Daten und Datenbanken bleiben unter `.local`; Scratch-Dateien unter `work`. Die frühere verschlüsselte Datei und ihr iCloud-Pfad werden weder gelesen noch benötigt. Referenzen im Repository sind eigens erstellte synthetische Daten oder ausdrücklich gekennzeichnete öffentliche PP-Test-Fixtures.
+
+Wertpapierattribute werden im Kernmodell als Definitionen und typisierte Werte geführt. Datum und Kurslimit verwenden ISO-Daten beziehungsweise exakte Dezimalstrings; PP-Operatoren bleiben unverändert. Andere Attributtypen und Einstellungen verbleiben im Originalgraphen. Die Oberfläche liest diese Modellwerte und benötigt keine eigene XML-Auswertung.
+
+## Laufzeit und unabhängige Prüfung
+
+```mermaid
+flowchart LR
+    UI[SwiftUI] --> Model[AppModel]
+    Model --> Core[PortfolioCore · Decimal]
+    Model --> IO[PortfolioIO · XML/CSV/PDF/Flex]
+    Model --> Store[PortfolioPersistence]
+    Store --> SQLite[(Lokale SQLite)]
+    Model --> Market[PortfolioMarketData]
+    Market --> HTTP[URLSession · begrenzte Antworten]
+    Market --> Keys[macOS Keychain]
+    IO --> Core
+    Store --> Core
+```
+
+```mermaid
+flowchart LR
+    Factory[Factory · Umfang und Abhängigkeiten] --> Checks[Native Prüfungen]
+    PP[PP 0.90.0 Original-JAR] --> Oracle[Python/Java-Oracle · nur Entwicklung]
+    Oracle --> Goldens[Öffentliche synthetische Referenzen]
+    Goldens --> Checks
+    Checks --> Build[Native Release-Build]
+    Build --> Sign[Signierte macOS-App]
+```
+
+Ältere SQLite-Snapshots besitzen neu modellierte optionale Felder zunächst nicht. `hydrateLegacyMetadata` ergänzt ausschließlich fehlende Client-Eigenschaften, Attributdefinitionen und Wertpapierattributwerte aus ihrem eingebetteten XML. Bestehende Werte, explizit leere Sammlungen, bearbeitete Buchungen und Namen bleiben autoritativ. Der Export verwendet dieselbe Regel; Roh-XML ersetzt niemals den aktuellen Datenbankstand.
+
+Die aktive SQLite-Datei verwendet WAL. Größere JSON-Snapshots ab 1 KiB werden mit Apples LZFSE in einem versionierten Container gespeichert; vorhandene unkomprimierte Snapshots bleiben lesbar. Undo/Redo hält bis zu 30 persistente Zustände. Sicherungen werden nach dem SQLite-Backup auf DELETE-Journal umgestellt und sind ohne WAL-Sidecars eigenständig. Öffnen prüft eine bestehende Datei zunächst schreibgeschützt; Neuanlegen verwendet exklusives Erstellen, um vorhandene Dateien nicht zu überschreiben. Der letzte Projektpfad wird gespeichert. Diese Speicherpfade sind headless geprüft; die neue Datei-Neu/Öffnen-Oberfläche wurde noch nicht interaktiv beobachtet.

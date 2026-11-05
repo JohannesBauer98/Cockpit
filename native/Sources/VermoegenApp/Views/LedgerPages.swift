@@ -570,7 +570,13 @@ struct BookingTable: View {
     let names = ledgerNames(document)
     Table(rows.sorted(using: sortOrder), sortOrder: $sortOrder) {
       TableColumn("Datum", value: \.date) { row in
-        Text(WorkbenchFormat.dayLabel(row.date)).monospacedDigit()
+        let time = WorkbenchFormat.transactionTime(row.date)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(WorkbenchFormat.dayLabel(row.date))
+          if !time.isEmpty {
+            Text(time).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(time)
+          }
+        }.monospacedDigit()
       }.width(min: 73, ideal: 90)
       TableColumn("Buchungsart") { row in Text(bookingLabel(row.type)) }.width(min: 80, ideal: 125)
       TableColumn("Konto / Depot") { row in Text(names[row.ownerId] ?? "—").lineLimit(1) }.width(

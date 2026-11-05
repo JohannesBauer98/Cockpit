@@ -2,7 +2,6 @@
   "bank": "traderepublic",
   "cases": [
     {
-      "file": "traderepublic-Dividende01.txt",
       "errors": [],
       "transactions": [
         {
@@ -14,6 +13,7 @@
           "fees": "0",
           "taxes": "93",
           "isin": "IE00B652H904",
+          "wkn": null,
           "securityCurrency": "USD",
           "units": [
             {
@@ -47,10 +47,10 @@
           "exchangeRate": "0.9074410163",
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Dividende01.txt"
     },
     {
-      "file": "traderepublic-Dividende02.txt",
       "errors": [],
       "transactions": [
         {
@@ -62,6 +62,7 @@
           "fees": "0",
           "taxes": "106",
           "isin": "US5949181045",
+          "wkn": null,
           "securityCurrency": "USD",
           "units": [
             {
@@ -103,10 +104,10 @@
           "exchangeRate": "0.9041591320",
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Dividende02.txt"
     },
     {
-      "file": "traderepublic-Kauf01.txt",
       "errors": [],
       "transactions": [
         {
@@ -118,6 +119,7 @@
           "fees": "100",
           "taxes": "0",
           "isin": "IE00BKM4GZ66",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [
             {
@@ -131,10 +133,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Kauf01.txt"
     },
     {
-      "file": "traderepublic-Kauf20.txt",
       "errors": [],
       "transactions": [
         {
@@ -146,6 +148,7 @@
           "fees": "100",
           "taxes": "0",
           "isin": "US68389XCV55",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [
             {
@@ -159,10 +162,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Kauf20.txt"
     },
     {
-      "file": "traderepublic-Kauf23.txt",
       "errors": [],
       "transactions": [
         {
@@ -174,6 +177,7 @@
           "fees": "100",
           "taxes": "0",
           "isin": "NL0011683594",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [
             {
@@ -187,10 +191,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Kauf23.txt"
     },
     {
-      "file": "traderepublic-Sparplan13.txt",
       "errors": [],
       "transactions": [
         {
@@ -202,14 +206,15 @@
           "fees": "0",
           "taxes": "0",
           "isin": "IE000OEF25S1",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Sparplan13.txt"
     },
     {
-      "file": "traderepublic-Verkauf01.txt",
       "errors": [],
       "transactions": [
         {
@@ -221,6 +226,7 @@
           "fees": "100",
           "taxes": "3231",
           "isin": "AU000000CUV3",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [
             {
@@ -250,10 +256,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Verkauf01.txt"
     },
     {
-      "file": "traderepublic-Verkauf02.txt",
       "errors": [],
       "transactions": [
         {
@@ -265,6 +271,7 @@
           "fees": "100",
           "taxes": "0",
           "isin": "DE000TR95XU9",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [
             {
@@ -287,14 +294,15 @@
           "fees": "0",
           "taxes": "0",
           "isin": "DE000TR95XU9",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Verkauf02.txt"
     },
     {
-      "file": "traderepublic-Verkauf06.txt",
       "errors": [],
       "transactions": [
         {
@@ -306,6 +314,7 @@
           "fees": "0",
           "taxes": "0",
           "isin": "DE000A3H23V7",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [],
           "failure": null
@@ -319,14 +328,15 @@
           "fees": "0",
           "taxes": "0",
           "isin": "DE000A3H23V7",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Verkauf06.txt"
     },
     {
-      "file": "traderepublic-Verkauf16.txt",
       "errors": [],
       "transactions": [
         {
@@ -338,6 +348,7 @@
           "fees": "100",
           "taxes": "3768",
           "isin": "LU0252633754",
+          "wkn": null,
           "securityCurrency": "EUR",
           "units": [
             {
@@ -367,7 +378,8 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "traderepublic-Verkauf16.txt"
     }
   ],
   "provenance": {
@@ -375,7 +387,7 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
       {
@@ -419,6 +431,6 @@
         "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
       }
     ],
-    "executedAt": "2026-11-05T21:42:00.473487+00:00"
+    "executedAt": "2026-11-05T22:20:27.600648+00:00"
   }
 }

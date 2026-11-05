@@ -2,6 +2,308 @@
   "bank": "consorsbank",
   "cases": [
     {
+      "file": "consorsbank-Dividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2015-11-02T00:00",
+          "currency": "EUR",
+          "amount": "12136",
+          "shares": "30000000000",
+          "fees": "0",
+          "taxes": "4164",
+          "isin": null,
+          "wkn": "850866",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "16300",
+              "forexCurrency": "USD",
+              "forexAmount": "18000",
+              "exchangeRate": "0.9055510278"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2445",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1630",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "89",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "16300",
+          "forexGrossValue": "18000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9055510278",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Dividende09.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2018-01-09T00:00",
+          "currency": "EUR",
+          "amount": "934",
+          "shares": "2500000000",
+          "fees": "0",
+          "taxes": "320",
+          "isin": "US6819191064",
+          "wkn": "871706",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1254",
+              "forexCurrency": "USD",
+              "forexAmount": "1500",
+              "exchangeRate": "0.8361903169"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "188",
+              "forexCurrency": "USD",
+              "forexAmount": "225",
+              "exchangeRate": "0.8361903169"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "126",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1254",
+          "forexGrossValue": "1500",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8361903169",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Dividende11.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-11-27T00:00",
+          "currency": "EUR",
+          "amount": "1380",
+          "shares": "300000000",
+          "fees": "6",
+          "taxes": "668",
+          "isin": "US7960502018",
+          "wkn": "881823",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2054",
+              "forexCurrency": "USD",
+              "forexAmount": "2265",
+              "exchangeRate": "0.9068649678"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "452",
+              "forexCurrency": "USD",
+              "forexAmount": "498",
+              "exchangeRate": "0.9068649678"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "206",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "6",
+              "forexCurrency": "USD",
+              "forexAmount": "7",
+              "exchangeRate": "0.9068649678"
+            }
+          ],
+          "grossValue": "2054",
+          "forexGrossValue": "2265",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9068649678",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Dividende12.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-01-01T00:00",
+          "currency": "USD",
+          "amount": "646",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "353",
+          "isin": "IE00B0M62Q58",
+          "wkn": "A0HGV0",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "250",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "13",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "90",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Dividende27.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-06-16T00:00",
+          "currency": "EUR",
+          "amount": "6968",
+          "shares": "27900000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": "A0F5UF",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "6968",
+              "forexCurrency": "USD",
+              "forexAmount": "8051",
+              "exchangeRate": "0.8655011252"
+            }
+          ],
+          "grossValue": "6968",
+          "forexGrossValue": "8051",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8655011252",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Dividende30.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-11-17T00:00",
+          "currency": "USD",
+          "amount": "7868",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "2700",
+          "isin": "US7427181091",
+          "wkn": "852062",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1585",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1057",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "58",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "consorsbank-Kauf05.txt",
       "transactions": [
         {
@@ -13,6 +315,7 @@
           "fees": "37",
           "taxes": "7",
           "isin": "FR0000120628",
+          "wkn": "855705",
           "securityCurrency": "EUR",
           "units": [
             {
@@ -38,6 +341,35 @@
       "errors": []
     },
     {
+      "file": "consorsbank-Kauf09.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2008-01-15T00:01:11",
+          "currency": "EUR",
+          "amount": "7500",
+          "shares": "1187891000",
+          "fees": "183",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "625952",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "183",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "consorsbank-Kauf19_partial_execution_2.txt",
       "transactions": [
         {
@@ -49,6 +381,7 @@
           "fees": "13555",
           "taxes": "0",
           "isin": "JP3155350006",
+          "wkn": "910660",
           "securityCurrency": "JPY",
           "units": [
             {
@@ -76,6 +409,228 @@
         }
       ],
       "errors": []
+    },
+    {
+      "file": "consorsbank-Kauf23.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-02-15T10:51:09",
+          "currency": "EUR",
+          "amount": "5000",
+          "shares": "528416000",
+          "fees": "50",
+          "taxes": "0",
+          "isin": "LU0272423673",
+          "wkn": "A0MKKC",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4950",
+              "forexCurrency": "USD",
+              "forexAmount": "5284",
+              "exchangeRate": "0.9368559116"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "4950",
+          "forexGrossValue": "5284",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9368559116",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Kauf26.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-07-07T13:38:16",
+          "currency": "EUR",
+          "amount": "624178",
+          "shares": "7000000000",
+          "fees": "95",
+          "taxes": "0",
+          "isin": "XS2343822842",
+          "wkn": "A2YN0C",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Kauf30.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-10-16T13:40:01",
+          "currency": "EUR",
+          "amount": "10000",
+          "shares": "32990000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0218910023",
+          "wkn": "A0EQVB",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10000",
+              "forexCurrency": "USD",
+              "forexAmount": "11848",
+              "exchangeRate": "0.8440243079"
+            }
+          ],
+          "grossValue": "10000",
+          "forexGrossValue": "11848",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8440243079",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Verkauf03.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2001-11-19T00:00",
+          "currency": "EUR",
+          "amount": "4678",
+          "shares": "20000000000",
+          "fees": "990",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "915771",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "530",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "460",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Verkauf07.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-12-07T19:18:29",
+          "currency": "EUR",
+          "amount": "159005",
+          "shares": "2000000000",
+          "fees": "995",
+          "taxes": "0",
+          "isin": "DE000A288904",
+          "wkn": "A28890",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "consorsbank-Verkauf11.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-12-03T00:00",
+          "currency": "EUR",
+          "amount": "602223",
+          "shares": "250000000000",
+          "fees": "0",
+          "taxes": "72777",
+          "isin": "DE000A3E5E97",
+          "wkn": "A3E5E9",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "64122",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3526",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5129",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
     }
   ],
   "provenance": {
@@ -83,18 +638,70 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
+      {
+        "file": "consorsbank-Dividende03.txt",
+        "sha256": "6120c56cca3604628c6f2ab3c9c5c1c6228a7bd154ca6863df503741fcd06549"
+      },
+      {
+        "file": "consorsbank-Dividende09.txt",
+        "sha256": "548d2ce9bd40ed3220e50dc4aaf6ce624d1270b303acdfa0d269cf73cc5b070b"
+      },
+      {
+        "file": "consorsbank-Dividende11.txt",
+        "sha256": "a8cdc39c39e24c39cdf465d2e804adc0364f42250d1984475723bfeb76615438"
+      },
+      {
+        "file": "consorsbank-Dividende12.txt",
+        "sha256": "aea598f5bcf42453c389faf0be11c285671d26035604587b32cb09a07d43931b"
+      },
+      {
+        "file": "consorsbank-Dividende27.txt",
+        "sha256": "59b636cdf02ef4b0fb88d351c64a1619490f1ad57e31f483588f2bbe31062d5b"
+      },
+      {
+        "file": "consorsbank-Dividende30.txt",
+        "sha256": "deeac7499903855be7bb116633f2fdcc56523334f70c702fe64555c102e9bc8d"
+      },
       {
         "file": "consorsbank-Kauf05.txt",
         "sha256": "5dd45c511cec181c337de2b93afea2fec605c9af8d1dee99ad3eaa5dbb4dd77d"
       },
       {
+        "file": "consorsbank-Kauf09.txt",
+        "sha256": "7a5c0cfc4eddb1b357e1a6344a6c629ff56cd0b68e1dd9927b7ffeefcd0af99b"
+      },
+      {
         "file": "consorsbank-Kauf19_partial_execution_2.txt",
         "sha256": "c467a5732bf3dd4d6da36d027842fc398a9d2cc289b7c4b6c3c1eea4625ca022"
+      },
+      {
+        "file": "consorsbank-Kauf23.txt",
+        "sha256": "45078b77e793fed4071ccb76919ac0e0edc3da745bda361262b0a93ac0fec553"
+      },
+      {
+        "file": "consorsbank-Kauf26.txt",
+        "sha256": "388bc9c396eaf70e43e1f24f58b4802a7d26c2c6c241910355cf75072f290e66"
+      },
+      {
+        "file": "consorsbank-Kauf30.txt",
+        "sha256": "2369d83d0ce8cd482d15ba747a47045388e4d56c2f47aae3519469507d3d7180"
+      },
+      {
+        "file": "consorsbank-Verkauf03.txt",
+        "sha256": "08033772b1b8687d4864779a783265b5de42b719966de7a3483d79b548643b2c"
+      },
+      {
+        "file": "consorsbank-Verkauf07.txt",
+        "sha256": "a4d3dba2e4b186c6ae664238c62074537f96ab28618556bdb3d3e9c687ea95c6"
+      },
+      {
+        "file": "consorsbank-Verkauf11.txt",
+        "sha256": "21e0df230acf0a4b01da1c1534e3eceec427806363918d9a27c00d2fc9f562d0"
       }
     ],
-    "executedAt": "2026-11-05T21:42:07.641072+00:00"
+    "executedAt": "2026-11-05T22:20:34.802860+00:00"
   }
 }

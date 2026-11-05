@@ -2,7 +2,138 @@
   "bank": "comdirect",
   "cases": [
     {
-      "file": "comdirect-Kauf02.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2009-04-27T00:00",
+          "currency": "EUR",
+          "amount": "154613",
+          "shares": "300000000000",
+          "fees": "0",
+          "taxes": "55387",
+          "isin": "DE0008232125",
+          "wkn": "823212",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "52500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2887",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "comdirect-Dividende18MitSteuerbehandlung.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2008-05-15T00:00",
+          "currency": "EUR",
+          "amount": "12624",
+          "shares": "8000000000",
+          "fees": "0",
+          "taxes": "3376",
+          "isin": "DE0007162000",
+          "wkn": "716200",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "176",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "comdirect-Dividende19MitSteuerbehandlung.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2008-06-12T00:00",
+          "currency": "EUR",
+          "amount": "2737",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "483",
+          "isin": "US4592001014",
+          "wkn": "851399",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3220",
+              "forexCurrency": "USD",
+              "forexAmount": "5000",
+              "exchangeRate": "0.6440394152"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3220",
+              "forexCurrency": "USD",
+              "forexAmount": "5000",
+              "exchangeRate": "0.6440394152"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2737",
+              "forexCurrency": "USD",
+              "forexAmount": "4250",
+              "exchangeRate": "0.6440394152"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "483",
+              "forexCurrency": "USD",
+              "forexAmount": "750",
+              "exchangeRate": "0.6440394152"
+            }
+          ],
+          "grossValue": "3220",
+          "forexGrossValue": "5000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.6440394152",
+          "failure": null
+        }
+      ],
+      "file": "comdirect-Dividende20MitSteuerbehandlung.txt"
+    },
+    {
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
@@ -13,6 +144,7 @@
           "fees": "5566",
           "taxes": "0",
           "isin": "US0970231058",
+          "wkn": "850471",
           "securityCurrency": "EUR",
           "units": [
             {
@@ -35,10 +167,168 @@
           "failure": null
         }
       ],
-      "errors": []
+      "file": "comdirect-Kauf02.txt"
     },
     {
-      "file": "comdirect-VerkaufMitSteuerbehandlung11.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-12-28T16:50",
+          "currency": "EUR",
+          "amount": "143030",
+          "shares": "15000000000",
+          "fees": "1280",
+          "taxes": "0",
+          "isin": "US09259E1082",
+          "wkn": "A2N4AB",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "290",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "990",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "comdirect-KaufMitSteuerbehandlung10.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-05-07T00:00",
+          "currency": "EUR",
+          "amount": "2870",
+          "shares": "2100000",
+          "fees": "44",
+          "taxes": "0",
+          "isin": "DE0007030009",
+          "wkn": "703000",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "44",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "comdirect-KaufMitSteuerbehandlung18.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-12-15T20:37",
+          "currency": "EUR",
+          "amount": "126305",
+          "shares": "2500000000",
+          "fees": "2427",
+          "taxes": "0",
+          "isin": "US86771W1053",
+          "wkn": "A14V1T",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "128732",
+              "forexCurrency": "USD",
+              "forexAmount": "157375",
+              "exchangeRate": "0.8179959100"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1137",
+              "forexCurrency": "USD",
+              "forexAmount": "1390",
+              "exchangeRate": "0.8179959100"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1290",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "128732",
+          "forexGrossValue": "157375",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8179959100",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-12-15T00:00",
+          "currency": "EUR",
+          "amount": "1084",
+          "shares": "2500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US86771W1053",
+          "wkn": "A14V1T",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1084",
+              "forexCurrency": "USD",
+              "forexAmount": "1325",
+              "exchangeRate": "0.8179959100"
+            }
+          ],
+          "grossValue": "1084",
+          "forexGrossValue": "1325",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8179959100",
+          "failure": null
+        }
+      ],
+      "file": "comdirect-VerkaufMitSteuerbehandlung07.txt"
+    },
+    {
+      "errors": [],
       "transactions": [
         {
           "type": "SELL",
@@ -49,6 +339,7 @@
           "fees": "0",
           "taxes": "841",
           "isin": "US0231351067",
+          "wkn": "906866",
           "securityCurrency": "EUR",
           "units": [
             {
@@ -63,10 +354,10 @@
           "failure": null
         }
       ],
-      "errors": []
+      "file": "comdirect-VerkaufMitSteuerbehandlung11.txt"
     },
     {
-      "file": "comdirect-VerkaufMitSteuerbehandlung12.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "SELL",
@@ -77,6 +368,7 @@
           "fees": "0",
           "taxes": "0",
           "isin": "DE000BAY0017",
+          "wkn": "BAY001",
           "securityCurrency": "EUR",
           "units": [],
           "failure": null
@@ -90,12 +382,73 @@
           "fees": "0",
           "taxes": "0",
           "isin": "DE000BAY0017",
+          "wkn": "BAY001",
           "securityCurrency": "EUR",
           "units": [],
           "failure": null
         }
       ],
-      "errors": []
+      "file": "comdirect-VerkaufMitSteuerbehandlung12.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-03-31T17:06",
+          "currency": "EUR",
+          "amount": "695",
+          "shares": "15600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0132412106",
+          "wkn": "769088",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "695",
+              "forexCurrency": "USD",
+              "forexAmount": "753",
+              "exchangeRate": "0.9234463016"
+            }
+          ],
+          "grossValue": "695",
+          "forexGrossValue": "753",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9234463016",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-03-31T00:00",
+          "currency": "EUR",
+          "amount": "2",
+          "shares": "15600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0132412106",
+          "wkn": "769088",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2",
+              "forexCurrency": "USD",
+              "forexAmount": "2",
+              "exchangeRate": "0.9234463016"
+            }
+          ],
+          "grossValue": "2",
+          "forexGrossValue": "2",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9234463016",
+          "failure": null
+        }
+      ],
+      "file": "comdirect-VerkaufMitSteuerbehandlung21.txt"
     }
   ],
   "provenance": {
@@ -103,12 +456,36 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
       {
+        "file": "comdirect-Dividende18MitSteuerbehandlung.txt",
+        "sha256": "33dc947c6c8be7827298df118d2a0544f2d6c5e5158911883f49e9028d985c87"
+      },
+      {
+        "file": "comdirect-Dividende19MitSteuerbehandlung.txt",
+        "sha256": "bec18cb699f7851935149dc709912d78d68fb2cfe9013cc911262d8aec5608eb"
+      },
+      {
+        "file": "comdirect-Dividende20MitSteuerbehandlung.txt",
+        "sha256": "179436eecf5464cc6e13937a97dbe54be1c0685dd5362f1213e2fc8f91cb56a4"
+      },
+      {
         "file": "comdirect-Kauf02.txt",
         "sha256": "0c91bf893c59b93e96e2ee9cdacde512107568e32f2d970e11f40b46a8acfca9"
+      },
+      {
+        "file": "comdirect-KaufMitSteuerbehandlung10.txt",
+        "sha256": "891044783d149e2169a65c51ed3cbbff67bc21863f7140e84c85cad299990764"
+      },
+      {
+        "file": "comdirect-KaufMitSteuerbehandlung18.txt",
+        "sha256": "bfc1f5005a416c1779bc698df8c0da5e902231e9d242247ce2330e7f845434a7"
+      },
+      {
+        "file": "comdirect-VerkaufMitSteuerbehandlung07.txt",
+        "sha256": "a2e8ff674652f8a34cf4fda449be6ae8342f78789117297839ded4a43643da5e"
       },
       {
         "file": "comdirect-VerkaufMitSteuerbehandlung11.txt",
@@ -117,8 +494,12 @@
       {
         "file": "comdirect-VerkaufMitSteuerbehandlung12.txt",
         "sha256": "2059aace5b333e975ae8ac4ddd00604d17db81c15e97251842c8ba25e0b5c1a2"
+      },
+      {
+        "file": "comdirect-VerkaufMitSteuerbehandlung21.txt",
+        "sha256": "b118f637be30ca5696c743d9fe3fbed06e1c9e1beebeb536dee5e95591051921"
       }
     ],
-    "executedAt": "2026-11-05T21:42:06.491583+00:00"
+    "executedAt": "2026-11-05T22:20:33.648921+00:00"
   }
 }

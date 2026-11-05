@@ -118,5 +118,82 @@ func runMarketDataChecks() throws -> Int {
   try require(
     rejected && edited.prices == source.prices, "Veraltete Kursquelle wird vor Übernahme abgewiesen"
   )
-  return 24
+  let json = Data(
+    #"{"data":[{"date":"2020-04-12","close":"123.88"},{"date":"2020-04-13","close":124.123}]}"#.utf8
+  )
+  let paths = ["GENERIC-JSON-DATE": "$.data[*].date", "GENERIC-JSON-CLOSE": "$.data[*].close"]
+  let jsonPrices = try parseJSONQuotes(json, properties: paths)
+  try require(
+    jsonPrices.prices == [
+      .init(date: "2020-04-12", value: "123.88"), .init(date: "2020-04-13", value: "124.123"),
+    ], "JSON-Basisfall entspricht dem PP-0.90.0-Test testSimpleExtractionWithStrings")
+  let quotedPaths = [
+    "GENERIC-JSON-DATE": "$['data'][*]['date']", "GENERIC-JSON-CLOSE": "$['data'][*]['close']",
+    "GENERIC-JSON-FACTOR": "0.01",
+  ]
+  try require(
+    try parseJSONQuotes(json, properties: quotedPaths).prices[0].value == "1.2388",
+    "JSON-Feldnamen in Klammern und Kursfaktor")
+  let custom = Data(
+    #"{"data":[{"date":20200412,"close":"123.88"},{"date":"20200413","close":"124.123"}]}"#.utf8)
+  try require(
+    try parseJSONQuotes(
+      custom, properties: paths.merging(["GENERIC-JSON-DATE-FORMAT": "yyyyMMdd"]) { _, new in new }
+    ).prices == jsonPrices.prices,
+    "JSON-Sonderdatum entspricht dem PP-Test testSimpleExtractionDateFormat1")
+  let epoch = Data(
+    #"{"data":[{"date":1577836800000,"close":10},{"date":1577923200,"close":11},{"date":18264,"close":12}]}"#
+      .utf8)
+  try require(
+    try parseJSONQuotes(epoch, properties: paths).prices.map(\.date) == [
+      "2020-01-01", "2020-01-02", "2020-01-03",
+    ], "JSON-Epochen erkennen Millisekunden, Sekunden und Tage")
+  let missing = Data(
+    #"{"data":[{"date":"2020-04-12"},{"date":"2020-04-13","close":124.123}]}"#.utf8)
+  try require(
+    try parseJSONQuotes(missing, properties: paths).prices == [
+      .init(date: "2020-04-13", value: "124.123")
+    ], "Fehlender JSON-Kurs verschiebt die Datumszuordnung nicht")
+  let lastOnly = ["GENERIC-JSON-DATE": "$.data[-1].date", "GENERIC-JSON-CLOSE": "$.data[-1].close"]
+  try require(
+    try parseJSONQuotes(json, properties: lastOnly).prices.count == 1,
+    "JSON unterstützt negative Array-Indizes")
+  for invalidPath in ["$.data[?(@.close > 1)].date", "$..date", "$.data[0:2].date"] {
+    rejected = false
+    do {
+      _ = try parseJSONQuotes(
+        json, properties: paths.merging(["GENERIC-JSON-DATE": invalidPath]) { _, new in new })
+    } catch { rejected = true }
+    try require(rejected, "Komplexe JSON-Pfade werden ausdrücklich abgewiesen")
+  }
+  let mismatch = ["GENERIC-JSON-DATE": "$.data[*].date", "GENERIC-JSON-CLOSE": "$.data[0].close"]
+  rejected = false
+  do { _ = try parseJSONQuotes(json, properties: mismatch) } catch { rejected = true }
+  try require(rejected, "JSON-Reihen unterschiedlicher Länge erzeugen keine falsche Kurszuordnung")
+  let timezone = try parseJSONQuotes(
+    json,
+    properties: paths.merging(["GENERIC-JSON-DATE-TIMEZONE": "Europe/Berlin"]) { _, new in new },
+    now: Date(timeIntervalSince1970: 1_793_836_800))
+  try require(
+    timezone.prices[0].date == "2020-04-13",
+    "PP-Zeitzonenregel wendet den aktuellen Offset auf das lokale Tagesende an")
+  let alpha = Data(
+    "timestamp,open,high,low,close,volume\n2026-01-02,99,110,95,100.12345678,12345\n2026-01-01,90,100,80,99.1,5678\n"
+      .utf8)
+  try require(
+    try parseAlphaVantageQuotes(alpha).prices == [
+      .init(date: "2026-01-01", value: "99.1"), .init(date: "2026-01-02", value: "100.12345678"),
+    ], "Alpha Vantage übernimmt Schlusskurse mit acht Nachkommastellen in Datumsreihenfolge")
+  rejected = false
+  do { _ = try parseAlphaVantageQuotes(Data(#"{"Information":"rate limit"}"#.utf8)) } catch {
+    rejected = true
+  }
+  try require(rejected, "Alpha-Vantage-Kontingentmeldungen werden nicht als Kurse importiert")
+  let eod = Data(
+    #"[{"date":"2026-01-02","open":1,"high":3,"low":1,"close":2.3456789,"adjusted_close":1.5,"volume":100}]"#
+      .utf8)
+  try require(
+    try parseEODQuotes(eod).prices == [.init(date: "2026-01-02", value: "2.3456789")],
+    "EOD verwendet wie PP den unbereinigten Schlusskurs")
+  return 38
 }

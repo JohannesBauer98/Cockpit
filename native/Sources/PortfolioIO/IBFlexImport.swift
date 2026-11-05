@@ -10,16 +10,17 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
         guard ["FlexQueryResponse", "FlexStatements", "FlexStatement"].contains(root.name) else { throw PortfolioIOError.invalid("Kein IB-Flex-Statement") }
         var rows: [String: [[String: String]]] = [:]
         root.walk { n in rows[n.name, default: []].append(n.attributes) }
-        let trades = rows["Trade"] ?? [], cash = rows["CashTransaction"] ?? []
+        let trades = rows["Trade"] ?? [], cash = rows["CashTransaction"] ?? [], actions = rows["CorporateAction"] ?? [], salesTaxes = rows["SalesTax"] ?? []
         let canceled = Set(trades.filter { $0["transactionType"] == "TradeCancel" }.compactMap { $0["origTransactionID"] })
-        let accounts = Set((trades + cash).compactMap { $0["accountId"] }.filter { !$0.isEmpty })
+        let accounts = Set((trades + cash + actions + salesTaxes).compactMap { $0["accountId"] }.filter { !$0.isEmpty })
         guard accounts.count <= 1 else { throw PortfolioIOError.invalid("Mehrere IB-Konten im Bericht; pro Import genau ein Konto exportieren") }
-        for name in ["CorporateAction", "Transfer", "FxTransaction", "OptionEAE", "SLBActivity"] where !(rows[name] ?? []).isEmpty { result.errors.append("\(name): Dieser Abschnitt wird noch nicht unterstützt") }
+        for name in ["Transfer", "FxTransaction", "OptionEAE", "SLBActivity"] where !(rows[name] ?? []).isEmpty { result.errors.append("\(name): Dieser Abschnitt wird noch nicht unterstützt") }
         func money(_ text: String) throws -> String { decimalString(rounded(abs(decimalValue(try importNumber(text, locale: "en", precision: 12))))) }
         for (index, row) in trades.enumerated() {
             do {
                 if regexFirst(row["levelOfDetail"] ?? "", "ASSET_SUMMARY|SYMBOL_SUMMARY|ORDER") != nil { result.warnings.append("Trade \(index + 1): Summenzeile übersprungen; nur Ausführungen werden gebucht"); continue }
                 if row["transactionType"] == "TradeCancel" || canceled.contains(row["transactionID"] ?? "") { result.warnings.append("Trade \(index + 1): Stornierte Ausführung ausgeschlossen"); continue }
+                if row["assetCategory"] == "CASH" { try appendIBCashTrade(row, context: context, result: &result); continue }
                 guard ["STK", "ETF", "BOND", "OPT"].contains(row["assetCategory"] ?? "") else { throw PortfolioIOError.invalid("Nicht unterstützte Assetklasse: \(row["assetCategory"] ?? "fehlt")") }
                 guard let type = row["buySell"], ["BUY", "SELL"].contains(type) else { throw PortfolioIOError.invalid("Nicht unterstützte Buchungsart") }
                 let code = try importCurrency(row["currency"] ?? ""), feeCurrency = try importCurrency(row["ibCommissionCurrency"] ?? code)
@@ -28,9 +29,7 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
                 guard amount != "0" else { throw PortfolioIOError.invalid("Netto-Betrag ist null") }
                 let quantity = try importNumber(row["quantity"] ?? "", locale: "en"), multiplier = try importNumber(row["multiplier"].flatMap { $0.isEmpty ? nil : $0 } ?? "1", locale: "en")
                 let shares = decimalString(abs(decimalValue(quantity)) * decimalValue(multiplier))
-                let rawDate: String
-                if let date = row["tradeDate"], !date.isEmpty { rawDate = date + ((row["tradeTime"] ?? "").isEmpty ? "" : ";" + row["tradeTime"]!) } else { rawDate = row["dateTime"] ?? row["reportDate"] ?? "" }
-                let date = try importDate(rawDate)
+                let date = try ibExecutionDate(row)
                 let isin = row["isin"].flatMap { $0.isEmpty ? nil : $0 } ?? (row["securityIDType"] == "ISIN" ? row["securityID"] : nil)
                 let security = try importSecurity(&result, context, name: row["description"], isin: isin, ticker: row["symbol"], currency: code)
                 var units: [TransactionUnit] = []; if fees != "0" { units.append(TransactionUnit(type: "FEE", amount: fees, currency: code)) }; if taxes != "0" { units.append(TransactionUnit(type: "TAX", amount: taxes, currency: code)) }
@@ -63,7 +62,29 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
                 result.transactions[index].amount = decimalString(net); result.transactions[index].units.append(TransactionUnit(type: "TAX", amount: tax.amount, currency: tax.currency)); result.transactions.removeAll { $0.id == tax.id }
             } else if !taxes.isEmpty { result.warnings.append("Mehrdeutige Dividenden-/Steuerzuordnung bleibt als getrennte Buchungen erhalten") }
         }
-        if trades.isEmpty && cash.isEmpty { result.errors.append("Keine unterstützten Trades oder CashTransactions") }
+        for (index, row) in actions.enumerated() {
+            do {
+                guard ["STK", "ETF", "BOND"].contains(row["assetCategory"] ?? "") else { throw PortfolioIOError.invalid("Kapitalmaßnahme: Assetklasse benötigt eigene Regeln") }
+                let proceeds = decimalValue(try importNumber(row["proceeds"] ?? "", locale: "en", precision: 2))
+                guard proceeds >= 0 else { throw PortfolioIOError.invalid("Negativer Kapitalmaßnahmenbetrag benötigt Originalzuordnung") }
+                let signed = decimalValue(try importNumber(row["quantity"] ?? "", locale: "en"))
+                guard signed != 0 else { throw PortfolioIOError.invalid("Kapitalmaßnahme ohne Stückzahl benötigt eigene Regeln") }
+                let type = proceeds == 0 ? (signed > 0 ? "DELIVERY_INBOUND" : "DELIVERY_OUTBOUND") : (signed > 0 ? "BUY" : "SELL")
+                let code = try importCurrency(row["currency"] ?? ""), date = try importDate(row["reportDate"] ?? "")
+                let isin = row["isin"].flatMap { $0.isEmpty ? nil : $0 } ?? (row["securityIDType"] == "ISIN" ? row["securityID"] : nil)
+                let security = try importSecurity(&result, context, name: row["description"], isin: isin, ticker: row["symbol"], currency: code)
+                try appendImportTransaction(&result, context, type: type, date: date, amount: decimalString(proceeds), currency: code, shares: decimalString(abs(signed)), securityID: security.id, note: row["description"])
+            } catch { result.errors.append("CorporateAction \(index + 1): \(error.localizedDescription)") }
+        }
+        for (index, row) in salesTaxes.enumerated() {
+            do {
+                guard row["accountId"] != "-" else { throw PortfolioIOError.invalid("Umsatzsteuer ohne Konto benötigt Zuordnung") }
+                let value = decimalValue(try importNumber(row["salesTax"] ?? "", locale: "en", precision: 12)), code = try importCurrency(row["currency"] ?? ""), date = try importDate(row["date"] ?? "")
+                let note = [row["taxableDescription"], row["taxableTransactionID"].map { "Tax-Transaction-ID: " + $0 }, row["transactionID"].map { "Transaction-ID: " + $0 }].compactMap { $0 }.joined(separator: " | ")
+                try appendImportTransaction(&result, context, type: value < 0 ? "TAXES" : "TAX_REFUND", date: date, amount: decimalString(rounded(abs(value))), currency: code, note: note)
+            } catch { result.errors.append("SalesTax \(index + 1): \(error.localizedDescription)") }
+        }
+        if trades.isEmpty && cash.isEmpty && actions.isEmpty && salesTaxes.isEmpty { result.errors.append("Keine unterstützten Buchungsabschnitte") }
     } catch { result.errors.append(error.localizedDescription) }
     return result
 }

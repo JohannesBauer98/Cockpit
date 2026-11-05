@@ -38,7 +38,7 @@ struct OverviewPage: View {
         PanelTitle(
           title: "Vermögensentwicklung", subtitle: "Marktwert und Kapitalflüsse im Zeitverlauf"
         ) {
-          PeriodPicker(period: $model.period)
+          PeriodPicker(model: model)
         }
         if model.document.transactions.isEmpty {
           EmptyPanel(
@@ -83,15 +83,26 @@ struct PortfolioPicker: View {
 }
 
 struct PeriodPicker: View {
-  @Binding var period: ReportPeriod
+  @ObservedObject var model: AppModel
+
   var body: some View {
-    Picker("Zeitraum", selection: $period) {
-      Text("1 M").tag(ReportPeriod.month)
-      Text("3 M").tag(ReportPeriod.quarter)
-      Text("Lfd. Jahr").tag(ReportPeriod.yearToDate)
-      Text("1 J").tag(ReportPeriod.year)
-      Text("Gesamt").tag(ReportPeriod.all)
-    }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
+    VStack(alignment: .trailing, spacing: 5) {
+      Picker("Zeitraum", selection: $model.period) {
+        Text("1 M").tag(ReportPeriod.month)
+        Text("3 M").tag(ReportPeriod.quarter)
+        Text("Lfd. Jahr").tag(ReportPeriod.yearToDate)
+        Text("1 J").tag(ReportPeriod.year)
+        Text("Gesamt").tag(ReportPeriod.all)
+        Text("Eigener").tag(ReportPeriod.custom)
+      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 333)
+      if model.period == .custom {
+        DatePicker(
+          "Von", selection: $model.customStartDate, in: ...model.valuationDate,
+          displayedComponents: .date
+        )
+        .help("Der erste Tag des eigenen Berichtszeitraums")
+      }
+    }
   }
 }
 

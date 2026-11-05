@@ -64,7 +64,7 @@ private struct StockSplitSheet: View {
   @Environment(\.dismiss) private var dismiss
   @State private var input = SplitInput()
   @State private var preview: StockSplitPreview?
-  @State private var revision: Int64?
+  @State private var document: DocumentStamp?
   @State private var error: String?
 
   private struct SplitInput: Equatable {
@@ -110,16 +110,16 @@ private struct StockSplitSheet: View {
         model.document, securityId: security.id, exDate: WorkbenchFormat.iso(input.date),
         newShares: new, oldShares: old, changeTransactions: input.transactions,
         changeHistoricalQuotes: input.quotes)
-      revision = model.documentRevision
+      document = DocumentStamp(model)
     } catch let failure { error = failure.localizedDescription }
   }
 
   private func save() {
-    guard let preview, let revision else {
+    guard let preview, let document else {
       error = "Prüfe zuerst die Auswirkungen."
       return
     }
-    guard revision == model.documentRevision else {
+    guard document == DocumentStamp(model) else {
       error = "Das Portfolio wurde geändert. Prüfe die Auswirkungen erneut."
       return
     }

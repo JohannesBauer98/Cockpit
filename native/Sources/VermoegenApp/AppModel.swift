@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 enum AppSection: String, CaseIterable, Identifiable {
   case overview, securities, accounts, transactions, performance, allocation, plans, dashboards,
-    watchlists, trades, transfer, settings
+    watchlists, trades, currencies, transfer, settings
   var id: String { rawValue }
   var title: String {
     switch self {
@@ -21,7 +21,8 @@ enum AppSection: String, CaseIterable, Identifiable {
     case .plans: "Sparpläne"
     case .dashboards: "Dashboards"
     case .watchlists: "Watchlists"
-    case .trades: "Abgeschlossene Trades"
+    case .trades: "Trades"
+    case .currencies: "Währungen"
     case .transfer: "Import & Export"
     case .settings: "Einstellungen"
     }
@@ -38,13 +39,14 @@ enum AppSection: String, CaseIterable, Identifiable {
     case .dashboards: "rectangle.3.group"
     case .watchlists: "star"
     case .trades: "arrow.left.arrow.right"
+    case .currencies: "dollarsign.arrow.circlepath"
     case .transfer: "arrow.up.arrow.down.document"
     case .settings: "slider.horizontal.3"
     }
   }
 }
 enum ReportPeriod: String, CaseIterable, Identifiable {
-  case month, quarter, yearToDate, year, all
+  case month, quarter, yearToDate, year, all, custom
   var id: String { rawValue }
   var title: String {
     switch self {
@@ -53,6 +55,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     case .yearToDate: "Laufendes Jahr"
     case .year: "1 Jahr"
     case .all: "Gesamt"
+    case .custom: "Eigener Zeitraum"
     }
   }
   func startDate(ending date: Date) -> Date? {
@@ -67,6 +70,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         byAdding: .day, value: -1,
         to: calendar.date(from: calendar.dateComponents([.year], from: date))!)
     case .all: return nil
+    case .custom: return nil
     }
   }
 }
@@ -78,7 +82,17 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @Published var error: String?
   @Published var busy = false
   @Published var status = "Bereit"
-  @Published var valuationDate = Date() { didSet { refresh() } }
+  @Published var valuationDate = Date() {
+    didSet {
+      if customStartDate > valuationDate { customStartDate = valuationDate }
+      refresh()
+    }
+  }
+  @Published var customStartDate = Calendar.current.date(
+    from: Calendar.current.dateComponents([.year], from: Date()))!
+  {
+    didSet { refresh() }
+  }
   @Published var period: ReportPeriod = .year { didSet { refresh() } }
   @Published var selectedPortfolioId: String? { didSet { refresh() } }
   @Published var costMethod = UserDefaults.standard.string(forKey: "costMethod") ?? "fifo" {
@@ -88,12 +102,18 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
   }
   @Published var projectName = "Mein Vermögen"
+  @Published private(set) var documentIdentity = UUID()
+  @Published private(set) var activeDatabaseURL: URL
   @Published var history: [HistoryEntry] = []
+  @Published var redoAvailable = false
   @Published var quoteWarnings: [String] = []
   @Published var quoteUpdating = false
   @Published var quoteProgress = 0
   @Published var quoteTotal = 0
+  @Published var configuredQuoteProviders: Set<String> = []
   private var quoteTask: Task<Void, Never>?
+  private var exchangeRateTask: Task<Void, Never>?
+  @Published private(set) var exchangeRatesUpdating = false
   @Published var ppSignedIn = false
   @Published var ppSigningIn = false
   private let ppAuthentication = PPAuthentication()
@@ -103,33 +123,35 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   private var calculation: Task<Void, Never>?
   private var planClock: Task<Void, Never>?
   let dataDirectory: URL
+  private let rememberDatabase: Bool
 
   init() {
     ppSignedIn = ppAuthentication.hasSession
+    configuredQuoteProviders = Set(
+      QuoteAPIProvider.allCases.filter(QuoteAPIKeyStore.contains).map(\.rawValue))
     if let path = ProcessInfo.processInfo.environment["VERMOEGEN_DATA_DIR"] ?? Bundle.main.object(
       forInfoDictionaryKey: "VermoegenDataDirectory") as? String
     {
       dataDirectory = URL(fileURLWithPath: path, isDirectory: true)
+      rememberDatabase = false
     } else {
       dataDirectory = FileManager.default.urls(
         for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(
           "Vermoegen", isDirectory: true)
+      rememberDatabase = true
     }
+    let lastPath = rememberDatabase ? UserDefaults.standard.string(forKey: "lastDatabasePath") : nil
+    activeDatabaseURL =
+      lastPath.map { URL(fileURLWithPath: $0) }
+      ?? dataDirectory.appendingPathComponent("portfolio.sqlite")
     do {
-      store = try PortfolioStore(url: dataDirectory.appendingPathComponent("portfolio.sqlite"))
+      store =
+        lastPath == nil
+        ? try PortfolioStore(url: activeDatabaseURL)
+        : try PortfolioStore.openExisting(activeDatabaseURL)
       reload()
       runDuePlans()
-      planClock = Task { [weak self] in
-        var previousDay = Self.day(Date())
-        while !Task.isCancelled {
-          try? await Task.sleep(for: .seconds(60))
-          let currentDay = Self.day(Date())
-          if currentDay != previousDay {
-            previousDay = currentDay
-            self?.runDuePlans()
-          }
-        }
-      }
+      startPlanClock()
     } catch {
       self.error = error.localizedDescription
       status = "Datenbank konnte nicht geöffnet werden"
@@ -143,16 +165,91 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     return f.string(from: value)
   }
   var options: OverviewOptions {
-    OverviewOptions(
-      date: Self.day(valuationDate), from: period.startDate(ending: valuationDate).map(Self.day),
+    let start =
+      period == .custom
+      ? Calendar.current.date(byAdding: .day, value: -1, to: customStartDate)
+      : period.startDate(ending: valuationDate)
+    return OverviewOptions(
+      date: Self.day(valuationDate), from: start.map(Self.day),
       portfolioId: selectedPortfolioId, costMethod: costMethod)
   }
   var documentRevision: Int64 { revision }
+  private func cancelDocumentWork() {
+    documentIdentity = UUID()
+    quoteTask?.cancel()
+    quoteTask = nil
+    quoteUpdating = false
+    quoteWarnings = []
+    exchangeRateTask?.cancel()
+    exchangeRateTask = nil
+    exchangeRatesUpdating = false
+    calculation?.cancel()
+    busy = false
+  }
+  private func activate(_ candidate: PortfolioStore) throws {
+    // Validate and hydrate before replacing the active project.
+    _ = try hydrateLegacyMetadata(candidate.snapshot().document)
+    cancelDocumentWork()
+    store = candidate
+    activeDatabaseURL = candidate.url
+    selectedPortfolioId = nil
+    selection = .overview
+    overview = nil
+    error = nil
+    reload()
+    if rememberDatabase {
+      UserDefaults.standard.set(candidate.url.path, forKey: "lastDatabasePath")
+    }
+    status = "\(projectName) geöffnet"
+    runDuePlans()
+    if planClock == nil { startPlanClock() }
+  }
+  private func startPlanClock() {
+    planClock = Task { [weak self] in
+      var previousDay = Self.day(Date())
+      while !Task.isCancelled {
+        do { try await Task.sleep(for: .seconds(60)) } catch { return }
+        let currentDay = Self.day(Date())
+        if currentDay != previousDay {
+          previousDay = currentDay
+          self?.runDuePlans()
+        }
+      }
+    }
+  }
+  func openDatabase(_ url: URL) {
+    do { try activate(PortfolioStore.openExisting(url)) } catch {
+      self.error = error.localizedDescription
+    }
+  }
+  func chooseOpenDatabase() {
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
+    panel.message = "Eine Vermögen-Datenbank öffnen"
+    if panel.runModal() == .OK, let url = panel.url { openDatabase(url) }
+  }
+  func chooseNewDatabase() {
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
+    panel.nameFieldStringValue = "Mein Vermögen.sqlite"
+    panel.message = "Speicherort für ein neues Vermögen auswählen"
+    if panel.runModal() == .OK, let url = panel.url {
+      do {
+        let candidate = try PortfolioStore.createNew(url)
+        try candidate.save(
+          PortfolioDocument(), name: url.deletingPathExtension().lastPathComponent,
+          description: "Neues Vermögen", recordHistory: false)
+        try activate(candidate)
+      } catch { self.error = error.localizedDescription }
+    }
+  }
   func reload() {
     guard let store else { return }
     do {
       let snapshot = try store.snapshot()
-      document = snapshot.document
+      document = try hydrateLegacyMetadata(snapshot.document)
       if let selectedPortfolioId,
         !document.portfolios.contains(where: { $0.id == selectedPortfolioId })
       {
@@ -162,6 +259,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       revision = info.revision
       projectName = info.name
       history = try store.history()
+      redoAvailable = try store.canRedo()
       refresh()
     } catch { self.error = error.localizedDescription }
   }
@@ -196,6 +294,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       document = updated
       revision = savedRevision
       history = try store.history()
+      redoAvailable = try store.canRedo()
       error = nil
       status = description
       refresh()
@@ -237,6 +336,13 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       status = "Letzte Änderung rückgängig gemacht"
     } catch { self.error = error.localizedDescription }
   }
+  func redo() {
+    do {
+      try store?.redo(expectedRevision: revision)
+      reload()
+      status = "Änderung wiederholt"
+    } catch { self.error = error.localizedDescription }
+  }
   func importXML(_ url: URL) {
     guard let store else { return }
     do {
@@ -249,6 +355,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       try store.save(
         imported, name: url.deletingPathExtension().lastPathComponent,
         description: "PP-XML importiert", expectedRevision: revision)
+      cancelDocumentWork()
       reload()
       error = nil
       status = "\(imported.transactions.count) Buchungen importiert"
@@ -304,33 +411,28 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         try store.save(
           restored.document, name: restored.name,
           description: "Datenbanksicherung wiederhergestellt", expectedRevision: revision)
+        cancelDocumentWork()
         reload()
         status = "Sicherung wiederhergestellt"
       } catch { self.error = error.localizedDescription }
     }
   }
   func updateExchangeRates() {
-    let currencies = Set(
-      document.securities.map(\.currency) + document.accounts.map(\.currency) + [
-        document.baseCurrency
-      ])
-    Task {
-      busy = true
+    guard !exchangeRatesUpdating else { return }
+    let identity = documentIdentity
+    exchangeRatesUpdating = true
+    exchangeRateTask = Task {
+      defer { if identity == documentIdentity { exchangeRatesUpdating = false } }
       do {
-        let rates = try await downloadECBRates(currencies: currencies)
+        let rates = try await downloadECBRates()
+        guard !Task.isCancelled, identity == documentIdentity else { return }
         updateDocument("EZB-Wechselkurse aktualisiert") { document in
-          let current = Set(
-            document.securities.map(\.currency) + document.accounts.map(\.currency) + [
-              document.baseCurrency
-            ])
-          guard current.isSubset(of: currencies) else {
-            throw MarketDataError.invalid(
-              "Während des Abrufs sind neue Währungen hinzugekommen. Bitte erneut aktualisieren.")
-          }
           document.exchangeRates = rates
         }
-      } catch { self.error = error.localizedDescription }
-      busy = false
+      } catch {
+        guard !Task.isCancelled, identity == documentIdentity else { return }
+        self.error = error.localizedDescription
+      }
     }
   }
   func updateQuotes(securityId: String) {
@@ -351,8 +453,9 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     quoteProgress = 0
     quoteTotal = securities.count
     quoteWarnings = []
+    let identity = documentIdentity
     quoteTask = Task {
-      defer { quoteUpdating = false }
+      defer { if identity == documentIdentity { quoteUpdating = false } }
       var downloaded: [(Security, QuoteResult)] = []
       var messages: [String] = []
       for security in securities {
@@ -363,19 +466,24 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
             ? try await ppAuthentication.apiAccessToken() : nil
           let result = try await downloadQuotes(
             for: security,
-            from: security.prices.last?.date ?? "2000-01-01", ppAccessToken: ppToken)
+            from: security.prices.last?.date ?? "2000-01-01", ppAccessToken: ppToken,
+            apiKey: try QuoteAPIProvider(rawValue: security.feed ?? "").flatMap {
+              try QuoteAPIKeyStore.read($0)
+            })
           downloaded.append((security, result))
           messages += result.warnings.map { "\(security.name): \($0)" }
         } catch is CancellationError {
-          status = "Kursabruf abgebrochen"
+          if identity == documentIdentity { status = "Kursabruf abgebrochen" }
           return
         } catch { messages.append("\(security.name): \(error.localizedDescription)") }
+        guard identity == documentIdentity else { return }
         quoteProgress += 1
       }
       guard !Task.isCancelled else {
         status = "Kursabruf abgebrochen"
         return
       }
+      guard identity == documentIdentity else { return }
       var updated = document
       var accepted = 0
       var priceCount = 0
@@ -413,6 +521,21 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       } catch is CancellationError { status = "Anmeldung abgebrochen" } catch {
         self.error = error.localizedDescription
       }
+    }
+  }
+  @discardableResult func saveQuoteAPIKey(_ key: String, provider: QuoteAPIProvider) -> Bool {
+    do {
+      try QuoteAPIKeyStore.save(key, for: provider)
+      configuredQuoteProviders = Set(
+        QuoteAPIProvider.allCases.filter(QuoteAPIKeyStore.contains).map(\.rawValue))
+      status =
+        key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        ? "API-Schlüssel für \(provider.title) entfernt"
+        : "API-Schlüssel für \(provider.title) gespeichert"
+      return true
+    } catch {
+      self.error = error.localizedDescription
+      return false
     }
   }
   func cancelPPSignIn() {
@@ -475,13 +598,14 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     return duplicates
   }
   @discardableResult func commitImport(
-    _ preview: ImportPreview, includingDuplicates: Set<String> = [], expectedRevision: Int64
+    _ preview: ImportPreview, includingDuplicates: Set<String> = [], expectedRevision: Int64,
+    expectedIdentity: UUID
   ) -> Bool {
     guard preview.errors.isEmpty else {
       error = "Der Import enthält Fehler. Bitte zuerst alle Fehler beheben."
       return false
     }
-    guard expectedRevision == revision else {
+    guard expectedIdentity == documentIdentity, expectedRevision == revision else {
       error = "Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen."
       return false
     }

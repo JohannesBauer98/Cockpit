@@ -139,7 +139,9 @@ func calculatePerformance(_ doc: PortfolioDocument, options: OverviewOptions, ra
     throw PortfolioCalculationError.invalidDate(t.date)
   }
   let (scoped, accountIds, _) = scopedTransactions(doc, options)
-  let txs = scoped.filter { localDay($0.date) <= options.date }.sorted { $0.date < $1.date }
+  let txs = scoped.filter { localDay($0.date) <= options.date }.sorted {
+    transactionTimeKey($0.date) < transactionTimeKey($1.date)
+  }
   guard let first = txs.first else {
     return PerformanceResult(
       timeline: [], irr: nil, twr: nil,
@@ -159,7 +161,9 @@ func calculatePerformance(_ doc: PortfolioDocument, options: OverviewOptions, ra
   let currency = options.currency ?? doc.baseCurrency
   let securities = Dictionary(uniqueKeysWithValues: doc.securities.map { ($0.id, $0) })
   let priceIndex = Dictionary(
-    uniqueKeysWithValues: doc.securities.map { ($0.id, $0.prices.sorted { $0.date < $1.date }) })
+    uniqueKeysWithValues: doc.securities.map {
+      ($0.id, $0.prices.sorted { $0.date < $1.date })
+    })
   var accounts = Dictionary(
     uniqueKeysWithValues: doc.accounts.filter { accountIds.contains($0.id) }.map {
       ($0.id, AccountState(currency: $0.currency))

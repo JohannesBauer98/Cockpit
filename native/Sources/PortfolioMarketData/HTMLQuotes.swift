@@ -119,8 +119,8 @@ private final class QuoteRedirectPolicy: NSObject, URLSessionTaskDelegate, @unch
     completionHandler(request)
   }
 }
-public func downloadHTMLQuotes(for security: Security) async throws -> QuoteResult {
-  guard let text = security.feedUrl, let url = URL(string: text), url.scheme == "https",
+func downloadPublicQuoteDocument(_ text: String) async throws -> Data {
+  guard let url = URL(string: text), url.scheme == "https",
     let host = url.host?.lowercased(), url.user == nil, url.password == nil
   else {
     throw MarketDataError.invalid(
@@ -138,10 +138,18 @@ public func downloadHTMLQuotes(for security: Security) async throws -> QuoteResu
   defer { session.invalidateAndCancel() }
   var request = URLRequest(url: url)
   request.timeoutInterval = 35
-  let (data, response) = try await session.data(for: request)
+  let (data, response) = try await boundedResponse(
+    for: request, session: session, limit: 20 * 1024 * 1024)
   guard (response as? HTTPURLResponse)?.statusCode == 200 else {
     throw MarketDataError.invalid("Die HTML-Kursquelle ist nicht erreichbar.")
   }
+  return data
+}
+public func downloadHTMLQuotes(for security: Security) async throws -> QuoteResult {
+  guard let url = security.feedUrl else {
+    throw MarketDataError.invalid("Die HTML-Kursquelle benötigt eine HTTPS-Adresse.")
+  }
+  let data = try await downloadPublicQuoteDocument(url)
   return try parseHTMLQuotes(
     data, dateColumn: security.feedProperties?["DATE_COLUMN"].flatMap(Int.init),
     priceColumn: security.feedProperties?["PRICE_COLUMN"].flatMap(Int.init),

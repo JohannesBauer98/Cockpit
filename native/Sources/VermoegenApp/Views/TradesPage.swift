@@ -1,0 +1,126 @@
+import PortfolioCore
+import SwiftUI
+
+struct TradesPage: View {
+  @ObservedObject var model: AppModel
+  let onSecurity: (String) -> Void
+  @State private var report: TradeCollection?
+  @State private var status: TradeStatusFilter = .all
+  @State private var outcome: TradeOutcomeFilter = .all
+  @State private var search = ""
+  @State private var pending = false
+  @State private var error: String?
+
+  var body: some View {
+    let names = ledgerNames(model.document)
+    let all = report.map(TradeReportRow.rows) ?? []
+    let rows = all.filter {
+      $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
+    }
+    PageTitle(
+      title: "Trades", subtitle: "Offene Positionen und realisierte Handelsabschlüsse je Depot."
+    ) {
+      PortfolioPicker(model: model)
+    }
+    HStack {
+      Picker("Tradestatus", selection: $status) {
+        ForEach(TradeStatusFilter.allCases) { Text($0.rawValue).tag($0) }
+      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 248)
+      Spacer()
+      PeriodPicker(model: model)
+    }
+    if let error { DataWarnings(title: "Auswertung fehlgeschlagen", messages: [error]) }
+    DataWarnings(title: "Hinweise zu Trades", messages: report?.warnings ?? [])
+    Panel {
+      VStack(alignment: .leading, spacing: 8) {
+        PanelTitle(
+          "Handelspositionen", "\(rows.count) von \(all.count) im gewählten Bericht"
+        ).padding([.horizontal, .top], 14)
+        HStack {
+          SearchField(placeholder: "Wertpapier oder Depot suchen", value: $search)
+          Picker("Ergebnis", selection: $outcome) {
+            ForEach(TradeOutcomeFilter.allCases) { Text($0.rawValue).tag($0) }
+          }.frame(maxWidth: 210)
+          Spacer(minLength: 0)
+        }.padding(.horizontal, 14)
+        if pending {
+          ProgressView().frame(maxWidth: .infinity, minHeight: 135)
+        } else if !rows.isEmpty {
+          table(rows, names: names)
+        } else {
+          EmptyPanel(
+            "Keine passenden Trades",
+            "Ändere den Zeitraum, das ausgewählte Depot oder die Filter.")
+        }
+      }
+    }.task(id: AnalysisKey(model)) { await load() }
+  }
+
+  private func load() async {
+    let document = model.document
+    let options = model.options
+    pending = true
+    error = nil
+    do {
+      let result = try await Task.detached {
+        try collectClosedTrades(document, options: options)
+      }.value
+      if !Task.isCancelled { report = result }
+    } catch let failure {
+      if !Task.isCancelled {
+        error = failure.localizedDescription
+        report = nil
+      }
+    }
+    if !Task.isCancelled { pending = false }
+  }
+
+  private func table(_ rows: [TradeReportRow], names: [String: String]) -> some View {
+    Table(rows) {
+      TableColumn("Wertpapier / Depot") { trade in
+        VStack(alignment: .leading, spacing: 2) {
+          Button(names[trade.securityId] ?? "Wertpapier") { onSecurity(trade.securityId) }
+            .buttonStyle(.link).lineLimit(1)
+          Text(names[trade.portfolioId] ?? "Depot")
+            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        }
+      }.width(min: 111, ideal: 152)
+      TableColumn("Richtung") { Text($0.isLong ? "Long" : "Short") }.width(min: 49, ideal: 62)
+      TableColumn("Beginn") { trade in
+        Text(WorkbenchFormat.dayLabel(trade.start)).monospacedDigit()
+      }.width(min: 70)
+      TableColumn("Ende") { trade in
+        if let end = trade.end {
+          Text(WorkbenchFormat.dayLabel(end)).monospacedDigit()
+        } else {
+          Text("Offen").foregroundStyle(WorkbenchStyle.teal)
+        }
+      }.width(min: 70)
+      TableColumn("Stück") { trade in
+        Text(WorkbenchFormat.number(trade.shares)).monospacedDigit()
+      }.width(min: 46)
+      TableColumn("Einstieg") { trade in
+        Text(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
+      }.width(min: 70, ideal: 90)
+      TableColumn("Aktuell / Ausstieg") { trade in
+        Text(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
+      }.width(min: 81, ideal: 106)
+      TableColumn("Ergebnis") { trade in
+        Text(WorkbenchFormat.money(trade.profitLoss, trade.currency)).monospacedDigit()
+      }.width(min: 69, ideal: 93)
+      TableColumn("Rendite") { trade in
+        VStack(alignment: .leading, spacing: 2) {
+          Text(WorkbenchFormat.percent(trade.returnPercent, signed: true))
+            .foregroundStyle(WorkbenchFormat.percentColor(trade.returnPercent))
+          if let irr = trade.irr {
+            Text("IZF \(WorkbenchFormat.percent(irr, signed: true))")
+              .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+          }
+        }.monospacedDigit()
+      }.width(min: 71, ideal: 94)
+      TableColumn("Dauer") { trade in Text("\(trade.holdingDays) Tage") }.width(min: 53)
+    }
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(rows.count, rowHeight: 36))
+  }
+}

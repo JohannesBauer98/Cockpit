@@ -24,7 +24,7 @@ let package = Package(
     .executableTarget(
       name: "PortfolioChecks",
       dependencies: [
-        "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData",
+        "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "CSQLite",
       ], path: "Checks"),
     .executableTarget(
       name: "PortfolioCLI",

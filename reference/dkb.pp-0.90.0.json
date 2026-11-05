@@ -2,7 +2,47 @@
   "bank": "dkb",
   "cases": [
     {
-      "file": "dkb-Dividende12.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2017-10-04T00:00",
+          "currency": "EUR",
+          "amount": "209",
+          "shares": "1068410000",
+          "fees": "0",
+          "taxes": "39",
+          "isin": "IE00B6YX5D40",
+          "wkn": "A1JKS0",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "39",
+              "forexCurrency": "USD",
+              "forexAmount": "46",
+              "exchangeRate": "0.8488964346"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "248",
+              "forexCurrency": "USD",
+              "forexAmount": "292",
+              "exchangeRate": "0.8488964346"
+            }
+          ],
+          "grossValue": "248",
+          "forexGrossValue": "292",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8488964346",
+          "failure": null
+        }
+      ],
+      "file": "dkb-Dividende10.txt",
+      "errors": []
+    },
+    {
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -13,6 +53,7 @@
           "fees": "0",
           "taxes": "4659",
           "isin": "JP3414750004",
+          "wkn": "471496",
           "securityCurrency": "JPY",
           "units": [
             {
@@ -55,10 +96,39 @@
           "failure": null
         }
       ],
+      "file": "dkb-Dividende12.txt",
       "errors": []
     },
     {
-      "file": "dkb-Kauf10.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2015-11-25T11:02:54",
+          "currency": "EUR",
+          "amount": "203066",
+          "shares": "2000000000",
+          "fees": "750",
+          "taxes": "0",
+          "isin": "DE000A1HLTD2",
+          "wkn": "A1HLTD",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "750",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "dkb-Kauf01.txt",
+      "errors": []
+    },
+    {
       "transactions": [
         {
           "type": "BUY",
@@ -69,6 +139,7 @@
           "fees": "3649",
           "taxes": "0",
           "isin": "US75629F1093",
+          "wkn": "A1XFAV",
           "securityCurrency": "USD",
           "units": [
             {
@@ -111,6 +182,99 @@
           "failure": null
         }
       ],
+      "file": "dkb-Kauf10.txt",
+      "errors": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-12-29T10:14:13",
+          "currency": "EUR",
+          "amount": "5459935",
+          "shares": "54700000000",
+          "fees": "3584",
+          "taxes": "0",
+          "isin": "IE00BJXRT698",
+          "wkn": "A2PM4Q",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5463519",
+              "forexCurrency": "USD",
+              "forexAmount": "6455694",
+              "exchangeRate": "0.8463100880"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "262",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "72",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "250",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5463519",
+          "forexGrossValue": "6455694",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8463100880",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-12-30T00:00",
+          "currency": "EUR",
+          "amount": "155835",
+          "shares": "54700000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BJXRT698",
+          "wkn": "A2PM4Q",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "155835",
+              "forexCurrency": "USD",
+              "forexAmount": "184135",
+              "exchangeRate": "0.8463100880"
+            }
+          ],
+          "grossValue": "155835",
+          "forexGrossValue": "184135",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8463100880",
+          "failure": null
+        }
+      ],
+      "file": "dkb-Verkauf14.txt",
       "errors": []
     }
   ],
@@ -119,18 +283,30 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
+      {
+        "file": "dkb-Dividende10.txt",
+        "sha256": "025b7f9fe1d84bad70bad118134222818143ed298acaba0ff71430c8fee0d9ee"
+      },
       {
         "file": "dkb-Dividende12.txt",
         "sha256": "2da762906c6b32c59d73f9ccff1ce97d482cd74c542c1aa371cedc269d65c14e"
       },
       {
+        "file": "dkb-Kauf01.txt",
+        "sha256": "e04bb19191203e3a9573f5afb93bdc8e6a335d93bd074faab6ba0c53b20c66aa"
+      },
+      {
         "file": "dkb-Kauf10.txt",
         "sha256": "3a0945b688f78786bf1ab9a7bc34167e6b73b8f4f33926bdecfde2ef126843cb"
+      },
+      {
+        "file": "dkb-Verkauf14.txt",
+        "sha256": "d89eacaac0718665dec1d1ce6b9f92ea8a81d14c2e7fc56d01d63ed4817799f8"
       }
     ],
-    "executedAt": "2026-11-05T21:42:05.327577+00:00"
+    "executedAt": "2026-11-05T22:20:32.351871+00:00"
   }
 }

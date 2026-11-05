@@ -15,8 +15,11 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Relative Referenzen, IDs und Bestandsdaten; keine universelle Migrationszusage.",
-      "evidence": []
+      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage.",
+      "evidence": [
+        "reference/security-attributes.pp-0.90.0.json",
+        "native/Checks/SecurityAttributeChecks.swift"
+      ]
     },
     {
       "id": "xml.export",
@@ -24,8 +27,13 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte und Gegenbuchungen vom Original geladen. Ereignis-/Feed-Metadaten und Aktiensplit-Rundlauf nativ geprüft.",
-      "evidence": []
+      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage.",
+      "evidence": [
+        "reference/xml-trivia.pp-0.90.0.json",
+        "reference/security-attributes-edited.pp-0.90.0.json",
+        "native/Checks/XMLTriviaChecks.swift",
+        "native/Checks/SecurityAttributeChecks.swift"
+      ]
     },
     {
       "id": "cash.native",
@@ -64,8 +72,15 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/security/CostCalculation.java",
-      "scope": "Native FIFO-/Durchschnittsbewertung und Erfolgszuordnung, transaktionsspezifisches FX sowie Long-/Short-Trades gegen synthetische Originalwerte geprüft; vollständige Geschäftsvorfallabdeckung offen.",
-      "evidence": []
+      "scope": "Native FIFO-/Durchschnittsbewertung, transaktionsspezifisches FX und PP-All-History-Short-Einstand gegen Original geprüft (offen, teilweise gedeckt, Richtungswechsel, Wiedereröffnung). Wirtschaftliche Trade-Kosten sind davon getrennt; vollständige Geschäftsvorfallabdeckung offen.",
+      "evidence": [
+        "reference/fx-security.pp-0.90.0.json",
+        "reference/short-open.pp-0.90.0.json",
+        "reference/short-partial-all-history.pp-0.90.0.json",
+        "reference/crossing-attribution.pp-0.90.0.json",
+        "reference/short-reopened.pp-0.90.0.json",
+        "native/Checks/CoreChecks.swift"
+      ]
     },
     {
       "id": "returns.irr",
@@ -95,10 +110,14 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
-      "scope": "Native FIFO-/Durchschnitts-Erfolgszuordnung für Gewinne, Erträge, Kosten, Steuern und FX; synthetische Originalwerte und privater Jahresvergleich geprüft.",
+      "scope": "Native FIFO-/Durchschnitts-Erfolgszuordnung, pro Wertpapier und Short-Überträge; synthetische Originalwerte und privater Jahresvergleich geprüft. FIFO- und Moving-Average-Richtungswechsel in den aufgezeichneten Beispielen unabhängig verglichen.",
       "evidence": [
         "reference/synthetic-extended.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift"
+        "native/Checks/CoreChecks.swift",
+        "reference/security-contributions.pp-0.90.0.json",
+        "reference/short-transfer.pp-0.90.0.json",
+        "reference/short-open.pp-0.90.0.json",
+        "reference/short-partial.pp-0.90.0.json"
       ]
     },
     {
@@ -107,12 +126,13 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/trades/TradeCollector.java",
-      "scope": "Native Long-/Short-Trades mit Einstieg, Ausstieg, Ergebnis, Haltedauer und IRR; synthetische Originalfälle geprüft, vollständige Transfer-/Derivateabdeckung offen. Richtungswechsel über Null werden nativ anteilig aufgeteilt; PP weist diese zwei Referenzfälle mit TradeCollectorException ab (bewusste Erweiterung, keine Parität).",
+      "scope": "Native Long-/Short-Trades mit Einstieg, Ausstieg, Ergebnis, Haltedauer und IRR; synthetische Originalfälle geprüft, vollständige Transfer-/Derivateabdeckung offen. Richtungswechsel über Null werden nativ anteilig aufgeteilt; PP weist diese zwei Referenzfälle mit TradeCollectorException ab (bewusste Erweiterung, keine Parität). Short-Übertragung erhält nativ die Positionen; das konkrete Originalfixture wird ebenfalls von PP abgewiesen (Erweiterung, keine Parität).",
       "evidence": [
         "reference/short-trade.pp-0.90.0.json",
         "native/Checks/CoreChecks.swift",
         "reference/crossing-trade.pp-0.90.0.json",
-        "reference/crossing-long-trade.pp-0.90.0.json"
+        "reference/crossing-long-trade.pp-0.90.0.json",
+        "reference/short-transfer-trades.pp-0.90.0.json"
       ]
     },
     {
@@ -229,7 +249,7 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native Swift-CSV, quotierte mehrzeilige Felder, deutsche/englische Zahlen, Datum, Spaltenzuordnung und Vorschau; ein Zielkonto/-depot je Datei.",
+      "scope": "Native Swift-CSV, quotierte mehrzeilige Felder, deutsche/englische Zahlen, Datum, Spaltenzuordnung und Vorschau; ein Zielkonto/-depot je Datei. Keine FX-Spalten oder Übertragsgegenkonten; Grenzen in docs/IMPORT_GAPS.md.",
       "evidence": []
     },
     {
@@ -238,7 +258,7 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/Extractor.java",
-      "scope": "Nativer Buchungsexport mit quotierten Feldern und expliziten Dezimalstrings.",
+      "scope": "Nativer Buchungsexport mit quotierten Feldern und expliziten Dezimalstrings. Lesbare Tabelle, kein verlustfreier Wiederimportvertrag; vollständiger Austausch erfolgt über XML.",
       "evidence": []
     },
     {
@@ -247,8 +267,10 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Textparser und Vorschau für sieben Banken; 280/497 Originalfälle belegt, Fehler blockieren Import. 135 weitere registrierte Adapter noch nicht implementiert.",
-      "evidence": []
+      "scope": "Native Textparser und Vorschau für sieben Banken; 413/497 Originalfälle belegt, Fehler blockieren Import. 135 weitere registrierte Adapter noch nicht implementiert.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "import.ib",
@@ -256,9 +278,12 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/ibflex/IBFlexStatementExtractor.java",
-      "scope": "STK/ETF/BOND/OPT, Cashflows, Stornos, Gebühren und Quellensteuerzuordnung; synthetische Original-Parserreferenz.",
+      "scope": "Native STK/ETF/BOND/OPT-Trades, Cashflows, Stornos, CorporateAction-Ein/Auslieferungen bzwKauf/Verkauf, SalesTax und CASH-Währungstrades mit expliziten Kontozielen. Drei synthetische Original-Goldens, beide FX-Gegenbuchungen und Export geprüft. Transfer/FxTransaction/OptionEAE/SLBActivity bleiben abgewiesen; keine volle Adapterparität.",
       "evidence": [
-        "reference/ibflex.pp-0.90.0.json"
+        "reference/ibflex.pp-0.90.0.json",
+        "reference/ibflex-transfer-export.pp-0.90.0.json",
+        "docs/IMPORT_GAPS.md",
+        "native/Checks/ImportChecks.swift"
       ]
     },
     {
@@ -278,10 +303,11 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
-      "scope": "Native Wertpapierbenchmarks und Periodenvergleich gegen synthetische Originalwerte; vollständige Provider-/Indexabdeckung offen.",
+      "scope": "Native Wertpapierbenchmarks und Periodenvergleich gegen synthetische Originalwerte; vollständige Provider-/Indexabdeckung offen. Risiko (Volatilität, annualisierte Volatilität, Downside) gegen eigene Originalreferenz geprüft.",
       "evidence": [
         "reference/synthetic-extended.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift"
+        "native/Checks/CoreChecks.swift",
+        "reference/benchmark-risk.pp-0.90.0.json"
       ]
     },
     {
@@ -592,7 +618,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:63",
-      "scope": "Native Swift-Regeln: 14 von 96 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 42 von 96 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -630,7 +656,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:67",
-      "scope": "Native Swift-Regeln: 17 von 79 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 72 von 79 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -740,7 +766,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:79",
-      "scope": "Native Swift-Regeln: 17 von 43 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 37 von 43 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -940,7 +966,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:101",
-      "scope": "Native Swift-Regeln: 26 von 57 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 56 von 57 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]

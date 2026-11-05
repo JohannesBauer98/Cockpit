@@ -5,6 +5,8 @@ public struct AttributionBucket: Codable, Sendable, Equatable {
   public var earningsGross: String
   public var fees: String
   public var taxes: String
+  public var realizedGain: String?
+  public var unrealizedGain: String?
 }
 public struct PerformanceAttribution: Codable, Sendable, Equatable {
   public var currency: String
@@ -133,10 +135,14 @@ public func calculateAttribution(_ doc: PortfolioDocument, options: OverviewOpti
     unrealizedGain: detail.map { decimalString($0.unrealized) },
     currencyGain: detail.map { decimalString($0.currency) },
     bySecurity: valid
-      ? buckets.keys.sorted().map { k in
-        let b = buckets[k]!
+      ? Set(buckets.keys).union(detail?.realizedBySecurity.keys ?? [String: Decimal]().keys).union(
+        detail?.unrealizedBySecurity.keys ?? [String: Decimal]().keys
+      ).sorted().map { k in
+        let b = buckets[k] ?? Bucket()
         return AttributionBucket(
           securityId: k.isEmpty ? nil : k, earningsGross: decimalString(b.earnings),
-          fees: decimalString(b.fees), taxes: decimalString(b.taxes))
+          fees: decimalString(b.fees), taxes: decimalString(b.taxes),
+          realizedGain: detail.map { decimalString($0.realizedBySecurity[k] ?? 0) },
+          unrealizedGain: detail.map { decimalString($0.unrealizedBySecurity[k] ?? 0) })
       } : [], warnings: Array(Set(warnings)).sorted())
 }

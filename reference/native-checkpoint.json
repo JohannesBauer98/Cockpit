@@ -1,28 +1,29 @@
 {
-  "checkedAt": "2026-11-05T21:47:57.130112+00:00",
+  "checkedAt": "2026-11-05T22:25:20.260253+00:00",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
-  "sourceTreeSha256": "3a6f64be7af53a28b7869d655d155671640a32e5644012f2b166d72bbd5c091e",
-  "releaseBinarySha256": "a50652ab2e101c3cd37c8c7a8b18cbe865c6e7942cc2148e211252cb6025c525",
+  "sourceTreeSha256": "5661faf51142a4ee268255e8b61c0a7603e8848385223e3a173ccf662f202084",
+  "releaseBinarySha256": "1b87427fc712be24725f63fe8cc8ba52239f409c830ec0fa6e8db7cf9c103af3",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 510,
-    "core": 46,
-    "xmlAndImports": 349,
-    "sqlite": 23,
-    "marketData": 24,
+    "total": 791,
+    "core": 67,
+    "xmlAndImports": 564,
+    "sqlite": 47,
+    "marketData": 38,
+    "authentication": 7,
     "privateOriginalComparisons": 68
   },
-  "nativeViewAssertions": 24,
+  "nativeViewAssertions": 61,
   "dashboardCatalog": {
     "originalTypes": 63,
     "knownNativeTypes": 63,
-    "implementedDefaultRenderers": 57
+    "implementedDefaultRenderers": 63
   },
   "calendarComparisonCases": 384605,
   "pdfOriginalCorpus": {
-    "matched": 280,
+    "matched": 413,
     "total": 497,
     "mismatchesAmongAccepted": 0
   },
@@ -32,15 +33,20 @@
     "PP": "NVD.F:29 prices",
     "Yahoo": "AAPL:26 prices",
     "Kraken": "XBTEUR:36 prices",
-    "CoinGecko": "BTC/EUR:36 prices"
+    "CoinGecko": "BTC/EUR:36 prices",
+    "EODHistoricalData": "MCD.US with public demo key:26 prices",
+    "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified"
   },
   "limitations": [
     "Full product parity is not established.",
     "Interactive app appearance and workflows await an unlocked Mac.",
-    "OAuth protocol and cancellation paths are implemented and reviewed; real user login is not yet tested.",
-    "Six dashboard types and additional configurations remain unsupported.",
+    "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
+    "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
     "PDF support covers seven banks partially; remaining registered PP importers are pending.",
+    "FX transaction editor and explicit multi-currency Flex target selection are not yet exposed in the UI.",
+    "Restricted rebalancing is a tested Core API; UI integration remains pending.",
     "GitHub Actions workflow is configured but has not run remotely."
   ],
-  "privateSourceUnchanged": true
+  "privateSourceUnchanged": true,
+  "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded"
 }

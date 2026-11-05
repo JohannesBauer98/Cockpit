@@ -62,7 +62,8 @@ do {
       id: "public-feed-check", name: arguments[2], currency: arguments[3], ticker: arguments[2],
       feed: arguments[1])
     let result = try await downloadQuotes(
-      for: security, from: arguments.count >= 5 ? arguments[4] : "2026-01-01")
+      for: security, from: arguments.count >= 5 ? arguments[4] : "2026-01-01",
+      apiKey: arguments.contains("--demo") ? "demo" : nil)
     print(
       "\(result.source): \(result.prices.count) Kurse, \(result.prices.first?.date ?? "–") bis \(result.prices.last?.date ?? "–")."
     )
