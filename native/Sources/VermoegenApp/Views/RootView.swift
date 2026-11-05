@@ -151,10 +151,15 @@ struct RootView: View {
     }
     if [.overview, .transactions].contains(model.selection) {
       Button {
-        let context =
-          model.selection == .transactions
-          ? BookingContext(ownerId: focusedOwner, type: optional(bookingType))
-          : BookingContext(ownerId: model.selectedPortfolioId)
+        let context: BookingContext
+        if model.selection == .transactions {
+          context = BookingContext(ownerId: focusedOwner, type: optional(bookingType))
+        } else {
+          switch model.reportScopeSelection {
+          case .account(let id), .portfolio(let id): context = BookingContext(ownerId: id)
+          case .client, .group: context = BookingContext()
+          }
+        }
         createBooking(context)
       } label: {
         Label("Buchung erfassen", systemImage: "plus")

@@ -58,6 +58,8 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
   for t in doc.transactions where !validDay(localDay(t.date)) {
     throw PortfolioCalculationError.invalidDate(t.date)
   }
+  // A cash-account-only report has no portfolio transactions.
+  if options.accountId != nil { return TradeCollection(trades: [], openTrades: [], warnings: []) }
   let currency = options.currency ?? doc.baseCurrency
   let rates = try RateBook(doc.exchangeRates ?? [])
   let securities = Dictionary(uniqueKeysWithValues: doc.securities.map { ($0.id, $0) })
@@ -71,7 +73,7 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
     ["BUY", "DELIVERY_INBOUND"].contains(t.type) ? 0 : t.type.hasPrefix("TRANSFER_") ? 1 : 2
   }
   func timed(_ t: Transaction) -> Bool {
-    transactionTimeKey(t.date) != localDay(t.date) + "T00:00:00.000000000"
+    !transactionTimeKey(t.date).hasPrefix(localDay(t.date) + "T00:00:")
   }
   let txs = doc.transactions.enumerated().filter {
     $0.element.ownerType == "portfolio" && localDay($0.element.date) <= options.date
@@ -260,6 +262,10 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
     }
     if !known { warnings.append("Wechselkurs für Handel \(t.id) fehlt.") }
     let isLong = consumed.first?.isLong ?? true
+    if consumed.contains(where: { transactionTimeKey($0.start) > transactionTimeKey(t.date) }) {
+      warnings.append(
+        "Handel \(t.id) hat eine von PP widersprüchlich ausgewertete Mitternachtsreihenfolge.")
+    }
     if !isLong && known, let exit {
       if !flows.isEmpty { flows.removeLast() }
       flows.append((localDay(t.date), asDouble(entry - exit)))

@@ -57,11 +57,15 @@ struct DashboardsPage: View {
   @State private var editor: EditableItem<Dashboard>?
   @State private var results: [DashboardPosition: DashboardReportResult] = [:]
   @State private var expanded: [String: Bool] = [:]
-  @State private var pending = false
+  @State private var completed: AnalysisKey?
+  @State private var failure: String?
 
   private var dashboard: Dashboard? {
     model.document.dashboards.first { $0.id == selection } ?? model.document.dashboards.first
   }
+
+  private var key: AnalysisKey { AnalysisKey(model, selection: dashboard?.id ?? "") }
+  private var pending: Bool { completed != key }
 
   var body: some View {
     PageTitle(title: "Dashboards", subtitle: "Individuelle Ansichten für Kennzahlen und Diagramme.")
@@ -90,6 +94,11 @@ struct DashboardsPage: View {
         } label: {
           Label("Bearbeiten", systemImage: "pencil")
         }
+        Spacer()
+        ReportScopePicker(model: model)
+      }
+      if !pending, let failure {
+        DataWarnings(title: "Dashboard konnte nicht berechnet werden", messages: [failure])
       }
       if dashboard.columns.allSatisfy({ $0.widgets.isEmpty }) {
         Panel {
@@ -118,7 +127,7 @@ struct DashboardsPage: View {
             expanded = [:]
           })
       }
-      .task(id: AnalysisKey(model, selection: dashboard?.id ?? "")) { await load() }
+      .task(id: key) { await load() }
   }
 
   private func dashboardLayout(_ dashboard: Dashboard) -> some View {
@@ -227,40 +236,42 @@ struct DashboardsPage: View {
       results = [:]
       return
     }
+    let key = key
     let date = model.valuationDate
     let document = model.document
+    let scope = model.reportScopeSelection
     let costMethod = model.costMethod
-    pending = true
-    results = [:]
-    let calculation = Task.detached {
-      var cache = DashboardReportCache(document: document, costMethod: costMethod)
-      var values: [DashboardPosition: DashboardReportResult] = [:]
-      for (column, group) in dashboard.columns.enumerated() {
-        for (position, widget) in group.widgets.enumerated() {
-          if Task.isCancelled { return values }
-          guard let kind = DashboardWidgetKind(rawValue: widget.type),
-            ![.heading, .description, .spacer, .currentDate, .collapsibleSection].contains(kind)
-          else { continue }
-          let key = DashboardPosition(column: column, widget: position)
-          guard let selected = interval(for: widget, dashboard: dashboard, date: date) else {
-            values[key] = DashboardReportResult(
-              report: .unavailable("Der importierte Zeitraum kann nicht ausgewertet werden."))
-            continue
+    failure = nil
+    do {
+      results = try await calculateReport {
+        let reportScope = try scope.resolve(in: document)
+        let filtered = try materializePortfolioReport(document, scope: reportScope)
+        var cache = DashboardReportCache(
+          document: filtered, costMethod: costMethod, original: document, reportScope: reportScope)
+        var values: [DashboardPosition: DashboardReportResult] = [:]
+        for (column, group) in dashboard.columns.enumerated() {
+          for (position, widget) in group.widgets.enumerated() {
+            try Task.checkCancellation()
+            guard let kind = DashboardWidgetKind(rawValue: widget.type),
+              ![.heading, .description, .spacer, .currentDate, .collapsibleSection].contains(kind)
+            else { continue }
+            let position = DashboardPosition(column: column, widget: position)
+            guard let selected = interval(for: widget, dashboard: dashboard, date: date) else {
+              values[position] = DashboardReportResult(
+                report: .unavailable("Der importierte Zeitraum kann nicht ausgewertet werden."))
+              continue
+            }
+            values[position] = cache.evaluate(widget, kind: kind, interval: selected)
           }
-          values[key] = cache.evaluate(widget, kind: kind, interval: selected)
         }
+        return values
       }
-      return values
+    } catch {
+      guard !Task.isCancelled else { return }
+      results = [:]
+      failure = error.localizedDescription
     }
-    let result = await withTaskCancellationHandler {
-      await calculation.value
-    } onCancel: {
-      calculation.cancel()
-    }
-    if !Task.isCancelled {
-      results = result
-      pending = false
-    }
+    if !Task.isCancelled { completed = key }
   }
 }
 

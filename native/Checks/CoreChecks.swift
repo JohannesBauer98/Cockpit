@@ -147,5 +147,72 @@ for index in recordedFxDoc.transactions.indices {
 let recordedFifo = try calculatePayments(recordedFxDoc, options: OverviewOptions(date: "2025-06-30", from: "2024-12-31"), mode: .trades, gross: false)
 let recordedAverage = try calculatePayments(recordedFxDoc, options: OverviewOptions(date: "2025-06-30", from: "2024-12-31", costMethod: "movingAverage"), mode: .trades, gross: false)
 try require(recordedFifo.entries.compactMap(\.amount) == ["-390", "95"] && recordedAverage.entries.compactMap(\.amount) == ["-440", "128.33"], "PP trade payments use split recorded FX gross amounts")
-return 119
+var midnightDoc = multiLotDoc
+midnightDoc.transactions = [multiLotDoc.transactions[2], multiLotDoc.transactions[0]]
+midnightDoc.transactions[0].date = "2025-05-01T00:00:01"
+midnightDoc.transactions[0].amount = "1100"
+midnightDoc.transactions[0].shares = "10"
+midnightDoc.transactions[0].units = []
+midnightDoc.transactions[1].date = "2025-05-01T00:00:02"
+midnightDoc.transactions[1].amount = "1000"
+midnightDoc.transactions[1].units = []
+let midnightTrades = try collectClosedTrades(midnightDoc, options: OverviewOptions(date: "2025-06-30"))
+var midnightRejected = false
+do { _ = try calculatePayments(midnightDoc, options: OverviewOptions(date: "2025-06-30", from: "2024-12-31"), mode: .trades, gross: false) } catch { midnightRejected = true }
+try require(midnightTrades.trades.first?.entryValue == "1000" && midnightTrades.warnings.contains(where: { $0.contains("Mitternachtsreihenfolge") }) && midnightRejected, "PP midnight seconds prioritize transaction type and inconsistent direction is rejected")
+let groupContext = try preparePortfolioReport(unusualGroupDoc, scope: .group(mixedGroup), options: OverviewOptions(date: "2025-06-30", from: "2023-12-31"))
+let scopedMixed = try calculateScopedOverview(groupContext)
+let scopedAttribution = try calculateAttribution(groupContext.document, options: groupContext.options)
+try require(scopedMixed.totalValue == mixedGroupResult.totalValue && close(scopedMixed.irr, mixedGroupResult.irr!) && close(scopedMixed.twr, mixedGroupResult.twr!) && scopedAttribution.endValue == scopedMixed.totalValue, "weighted report scope shares one valuation and performance context")
+let portfolioOnlyContext = try preparePortfolioReport(chargePaymentsDoc, scope: .group(incomeGroup), options: OverviewOptions(date: "2025-06-30", from: "2024-12-31"))
+let portfolioOnlyOverview = try calculateScopedOverview(portfolioOnlyContext)
+try require(portfolioOnlyOverview.totalValue == incomeResult.totalValue && portfolioOnlyOverview.balances.isEmpty, "group report hides synthetic reference accounts")
+for method in ["fifo", "movingAverage"] {
+  let filteredPayments = try calculatePayments(paymentTransferDoc, options: OverviewOptions(date: "2025-01-01", from: "2023-12-31", portfolioId: "destination", costMethod: method, includeReferenceAccount: false), mode: .trades, gross: false)
+  try require(filteredPayments.entries.compactMap(\.amount) == ["800"], "PP scoped transfer becomes zero-cost inbound delivery: \(method)")
+}
+let shortAveragePayments = try calculatePayments(shortDoc, options: OverviewOptions(date: "2025-01-01", from: "2023-12-31", costMethod: "movingAverage"), mode: .trades, gross: false)
+try require(shortAveragePayments.entries.isEmpty, "PP moving average omits closed short trades")
+var unrelatedShortAndTransfer = paymentTransferDoc
+unrelatedShortAndTransfer.securities += shortDoc.securities
+unrelatedShortAndTransfer.portfolios += shortDoc.portfolios
+unrelatedShortAndTransfer.transactions += shortDoc.transactions
+let unrelatedPayments = try calculatePayments(unrelatedShortAndTransfer, options: OverviewOptions(date: "2025-01-01", from: "2023-12-31"), mode: .trades, gross: false)
+try require(Set(unrelatedPayments.entries.compactMap(\.amount)) == Set(["200", "300"]), "unrelated short does not block a separate long transfer")
+for method in ["fifo", "movingAverage"] {
+  var groupOptions = groupContext.options
+  groupOptions.costMethod = method
+  let payments = try calculatePayments(groupContext.document, options: groupOptions, mode: .trades, gross: false)
+  try require(payments.entries.compactMap(\.amount) == ["12.5"], "PP weighted group trade payments: \(method)")
+}
+let materializedGroup = try materializePortfolioReport(unusualGroupDoc, scope: .group(mixedGroup))
+let materializedOverview = try calculateOverview(materializedGroup, options: groupContext.options)
+try require(materializedOverview.totalValue == mixedGroupResult.totalValue && close(materializedOverview.twr, mixedGroupResult.twr!), "materialized dashboard group retains PP weighted valuation and return")
+let materializedAccount = try materializePortfolioReport(unusualGroupDoc, scope: .account("a"))
+let accountContext = try preparePortfolioReport(unusualGroupDoc, scope: .account("a"), options: OverviewOptions(date: "2025-06-30", from: "2024-12-31"))
+let directAccountOverview = try calculateScopedOverview(accountContext)
+let materializedAccountOverview = try calculateOverview(materializedAccount, options: OverviewOptions(date: "2025-06-30", from: "2024-12-31"))
+try require(materializedAccount.portfolios.isEmpty && materializedAccountOverview.totalValue == directAccountOverview.totalValue && close(materializedAccountOverview.twr, directAccountOverview.twr!), "materialized account remains within account scope")
+try require(reportScopeContainsAccount("a", document: unusualGroupDoc, scope: .group(mixedGroup)) && !reportScopeContainsAccount("a", document: unusualGroupDoc, scope: .portfolio("p", includeReferenceAccount: false)) && reportScopeContainsPortfolio("p", document: unusualGroupDoc, scope: .group(mixedGroup)) && !reportScopeContainsPortfolio("p", document: unusualGroupDoc, scope: .account("a")), "scope membership excludes internal synthetic accounts")
+for includeAccount in [false, true] {
+  let scope = PortfolioReportScope.portfolio("p", includeReferenceAccount: includeAccount)
+  let options = OverviewOptions(date: "2025-06-30", from: "2024-12-31")
+  let direct = try calculateScopedOverview(preparePortfolioReport(unusualGroupDoc, scope: scope, options: options))
+  let materialized = try calculateOverview(materializePortfolioReport(unusualGroupDoc, scope: scope), options: options)
+  try require(materialized.totalValue == direct.totalValue && close(materialized.twr, direct.twr!), "materialized portfolio matches selected overview with include account \(includeAccount)")
+}
+var multiRebalanceDoc = rebalanceDoc
+multiRebalanceDoc.accounts.append(Account(id: "rb-extra", name: "Additional", currency: "EUR"))
+multiRebalanceDoc.transactions.append(Transaction(id: "rb-extra-deposit", ownerType: "account", ownerId: "rb-extra", type: "DEPOSIT", date: "2025-01-01T00:00", amount: "300", currency: "EUR", shares: "0"))
+multiRebalanceDoc.taxonomies[0].root.children[0].assignments.append(ClassificationAssignment(vehicleId: "rb-extra", weight: "10000"))
+let multiRebalance = try calculateSimpleRebalancing(multiRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: "0", includedVehicleIds: ["a", "s", "rb-extra"])
+try require(multiRebalance.items.first(where: { $0.vehicleId == "s" })?.change == "-180.87" && multiRebalance.items.first(where: { $0.vehicleId == "rb-extra" })?.change == "-180.87" && multiRebalance.items.first(where: { $0.vehicleId == "a" })?.change == "361.75" && multiRebalance.items.filter(\.ambiguous).count == 2 && multiRebalance.items.allSatisfy(\.exact), "PP two-asset rebalancing marks ambiguous equal proposals")
+let accountOnlySecurity = try calculateSecurityPerformance(doc, options: OverviewOptions(date: "2025-06-30", from: "2024-12-31", accountId: "a"))
+let accountOnlyTrades = try collectClosedTrades(doc, options: OverviewOptions(date: "2025-06-30", from: "2024-12-31", accountId: "a"))
+try require(accountOnlySecurity.isEmpty && accountOnlyTrades.trades.isEmpty && accountOnlyTrades.openTrades.isEmpty, "account-only scope never includes other portfolio holdings or trades")
+for (amount, proposal, cash) in [("100", "-150.87", "401.75"), ("-100", "-210.87", "321.75")] {
+  let result = try calculateSimpleRebalancing(multiRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
+  try require(result.items.first(where: { $0.vehicleId == "s" })?.change == proposal && result.items.first(where: { $0.vehicleId == "rb-extra" })?.change == proposal && result.items.first(where: { $0.vehicleId == "a" })?.change == cash, "PP ambiguous rebalancing contribution \(amount)")
+}
+return 137
 }

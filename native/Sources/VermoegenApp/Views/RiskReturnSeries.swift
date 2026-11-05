@@ -78,13 +78,11 @@ func loadRiskReturnComparisons(
       result.warnings.append("Wertpapiervergleich · \(error.localizedDescription)")
     }
   }
-  if let benchmarkId, let from = options.from,
+  if let benchmarkId, options.from != nil,
     let security = document.securities.first(where: { $0.id == benchmarkId })
   {
     do {
-      let benchmark = try calculateBenchmark(
-        document, securityId: benchmarkId, from: from, date: options.date,
-        currency: options.currency)
+      let benchmark = try calculateBenchmark(document, securityId: benchmarkId, options: options)
       let risk = calculateBenchmarkRisk(benchmark)
       result.series.append(
         RiskReturnSeries(

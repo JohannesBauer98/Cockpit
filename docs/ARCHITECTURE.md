@@ -54,3 +54,23 @@ flowchart LR
 Ältere SQLite-Snapshots besitzen neu modellierte optionale Felder zunächst nicht. `hydrateLegacyMetadata` ergänzt ausschließlich fehlende Client-Eigenschaften, Attributdefinitionen und Wertpapierattributwerte aus ihrem eingebetteten XML. Bestehende Werte, explizit leere Sammlungen, bearbeitete Buchungen und Namen bleiben autoritativ. Der Export verwendet dieselbe Regel; Roh-XML ersetzt niemals den aktuellen Datenbankstand.
 
 Die aktive SQLite-Datei verwendet WAL. Größere JSON-Snapshots ab 1 KiB werden mit Apples LZFSE in einem versionierten Container gespeichert; vorhandene unkomprimierte Snapshots bleiben lesbar. Undo/Redo hält bis zu 30 persistente Zustände. Sicherungen werden nach dem SQLite-Backup auf DELETE-Journal umgestellt und sind ohne WAL-Sidecars eigenständig. Öffnen prüft eine bestehende Datei zunächst schreibgeschützt; Neuanlegen verwendet exklusives Erstellen, um vorhandene Dateien nicht zu überschreiben. Der letzte Projektpfad wird gespeichert. Diese Speicherpfade sind headless geprüft; die neue Datei-Neu/Öffnen-Oberfläche wurde noch nicht interaktiv beobachtet.
+
+## Berichtsbereiche und Belegstapel
+
+`ReportScopeSelection` speichert ausschließlich die ID des gewählten Kontos, Depots oder der Gruppe. `preparePortfolioReport` löst sie gegen den aktuellen Datenbestand auf. Gruppen werden vor der gemeinsamen Renditeberechnung gewichtet; einzelne Renditen werden nicht gemittelt. Dashboards verwenden ein materialisiertes Berechnungsdokument, sodass eigene Widget-Datenreihen innerhalb desselben Bereichs bleiben. Kurse außerhalb des Bereichs dürfen weiterhin als Benchmark dienen.
+
+**Materialisierte und gewichtete Berichtsobjekte dürfen niemals gespeichert oder exportiert werden.** Ein Bearbeitungsdialog löst die Buchungs-ID immer wieder gegen `AppModel.document` auf. Der gemeinsame Scope ändert weder Buchungen noch Gruppenmitgliedschaften in SQLite. Ein Wechsel des Bereichs beendet die vorherige Berechnungsaufgabe; ihr Ergebnis wird anschließend nicht mehr veröffentlicht. Auch ein fehlgeschlagener Datenbank-Reload verwirft diese Aufgaben und die alte Übersicht.
+
+```mermaid
+flowchart LR
+    Original[Autoritatives Portfolio] --> Auswahl[Berichtsbereich nach ID]
+    Auswahl --> Kontext[Vorbereiteter Berechnungskontext]
+    Kontext --> Berichte[Übersicht / Performance / Zahlungen]
+    Kontext --> Dashboard[Materialisierte Dashboarddaten]
+    Berichte --> ID[Buchungs-ID zur Bearbeitung]
+    ID --> Original
+```
+
+PDF-Dateien werden nacheinander mit einem gemeinsamen Wertpapierbestand eingelesen. Fehlgeschlagene Einzelvorschauen ergänzen diesen Bestand nicht. `ImportBatchPreview` hält die unveränderten Einzelvorschauen und den gemeinsamen Bestand; `assembleImportBatch` erzeugt daraus die aktuell ausgewählte Übernahme. Ein Wertpapier bleibt verfügbar, wenn eine ausgewählte Datei darauf verweist, auch wenn die zuerst einführende Datei inzwischen abgewählt wurde.
+
+Bankabhängige Nachbearbeitung erfolgt erst für die ausgewählten Dateien. Der Commerzbank-Abgleich ordnet genau eine Abrechnung und eine Steuerbehandlung nach Wertpapier und Tag zu und aktualisiert bei Käufen/Verkäufen beide Buchungsseiten. Mehrdeutige Zuordnungen verhindern die gesamte Übernahme. `transactionSourceFileIds` erhält beide Quelldateien; erneutes Auswählen beginnt immer bei den unveränderten Einzelvorschauen. Dublettenprüfung und ein gemeinsamer, revisionsgeschützter SQLite-Commit folgen danach.

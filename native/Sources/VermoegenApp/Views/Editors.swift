@@ -155,8 +155,8 @@ private struct EntityEditor: View {
             ForEach(ecbQuoteSeries) { series in Text(series.title).tag(series.id) }
           }
           TextField("Datenreihenkennung", text: $ticker)
-        } else if binanceQuoteFeeds.contains(feed) {
-          TextField("Handelspaar", text: $ticker, prompt: Text("BTCUSDT"))
+        } else if let pair = quotePairExamples[feed] {
+          TextField("Handelspaar", text: $ticker, prompt: Text(pair))
         } else if feed == "TWELVEDATA" {
           TextField("Ticker", text: $ticker, prompt: Text("AAPL.XNAS"))
         } else if feed == "EUROSTATHICP" {
@@ -181,6 +181,12 @@ private struct EntityEditor: View {
           TextField("MFAPI-Scheme-Code", text: $schemeCode)
           Text("MFAPI-Kurse werden in indischen Rupien (INR) veröffentlicht.")
             .font(.caption).foregroundStyle(.secondary)
+        }
+        if usesFeed("AMFIINDIA") {
+          Text(
+            "AMFI liefert den zuletzt veröffentlichten Fondspreis zur ISIN in INR. Durch wiederholte Abrufe entsteht eine Kurshistorie."
+          )
+          .font(.caption).foregroundStyle(.secondary)
         }
         if ["GENERIC_HTML_TABLE", "GENERIC-JSON"].contains(feed) {
           TextField("HTTPS-Adresse", text: $feedURL)
@@ -262,7 +268,11 @@ private struct EntityEditor: View {
         ForEach(latestQuoteProviders, id: \.0) { Text($0.1).tag($0.0) }
       }
       if latestEffectiveFeed != "MANUAL" {
-        TextField("Abweichendes Tickersymbol", text: $latestQuote.ticker)
+        if let pair = quotePairExamples[latestEffectiveFeed] {
+          TextField("Abweichendes Handelspaar", text: $latestQuote.ticker, prompt: Text(pair))
+        } else {
+          TextField("Abweichendes Tickersymbol", text: $latestQuote.ticker)
+        }
         if ["ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA"].contains(latestEffectiveFeed),
           !model.configuredQuoteProviders.contains(latestEffectiveFeed)
         {
@@ -326,12 +336,13 @@ private struct EntityEditor: View {
         row.retired = retired
         if current?.feed != nil || feed != "MANUAL" { row.feed = feed }
         if current?.calendar != nil || calendar != "default" { row.calendar = calendar }
-        if binanceQuoteFeeds.contains(feed),
+        if quotePairExamples[feed] != nil,
           current?.feed != feed || row.ticker != current?.ticker
         {
+          let pattern = feed == "BITFINEX" ? #"^[A-Z0-9:]+$"# : #"^[A-Z0-9_]+$"#
           guard let pair = row.ticker?.uppercased(),
-            pair.range(of: #"^[A-Z0-9_]+$"#, options: .regularExpression) != nil
-          else { throw ViewInputError("Gib das Binance-Handelspaar ein.") }
+            pair.range(of: pattern, options: .regularExpression) != nil
+          else { throw ViewInputError("Gib ein gültiges Handelspaar ein.") }
           row.ticker = pair
         }
         if feed == "ECBSDW", current?.feed != feed || row.ticker != current?.ticker {
@@ -364,6 +375,15 @@ private struct EntityEditor: View {
             properties["SCHEMECODE"] = code
             row.feedProperties = properties
           }
+        }
+        if usesFeed("AMFIINDIA"),
+          current?.feed != feed || latestQuote.feed != (current?.latestFeed ?? "")
+            || currency != current?.currency || row.isin != current?.isin
+        {
+          guard currency == "INR" else {
+            throw ViewInputError("Für AMFI India muss die Wertpapierwährung INR sein.")
+          }
+          guard row.isin != nil else { throw ViewInputError("Gib die ISIN des AMFI-Fonds ein.") }
         }
         if usesFeed("COINGECKO") {
           var properties = row.feedProperties ?? [:]
@@ -957,12 +977,16 @@ let quoteProviders: [(String, String)] = [
   ("PP", "Portfolio Performance"), ("GENERIC-JSON", "JSON-Kursquelle"),
   ("ALPHAVANTAGE", "Alpha Vantage"), ("EODHISTORICALDATA", "EOD Historical Data"),
   ("BINANCE", "Binance"), ("BINANCEUSDSMFUTURE", "Binance USD-M Futures"),
+  ("BITFINEX", "Bitfinex"), ("MEXC", "MEXC"),
   ("MFAPI", "MFAPI (indische Fonds)"), ("TWELVEDATA", "Twelve Data"),
+  ("AMFIINDIA", "AMFI India"),
   ("ECBSDW", "EZB-Datenportal"),
   ("EUROSTATHICP", "Eurostat-Verbraucherpreisindex"),
 ]
 
-private let binanceQuoteFeeds: Set<String> = ["BINANCE", "BINANCEUSDSMFUTURE"]
+private let quotePairExamples = [
+  "BINANCE": "BTCUSDT", "BINANCEUSDSMFUTURE": "BTCUSDT", "BITFINEX": "BTCUSD", "MEXC": "BTCUSDT",
+]
 
 let latestQuoteProviders = quoteProviders.filter { !["ECBSDW", "EUROSTATHICP"].contains($0.0) }
 

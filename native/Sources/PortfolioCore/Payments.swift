@@ -30,6 +30,25 @@ public func calculatePayments(
   try validateIdentifiers(document)
   guard validDay(options.date) else { throw PortfolioCalculationError.invalidDate(options.date) }
   if let from = options.from, !validDay(from) { throw PortfolioCalculationError.invalidDate(from) }
+  if mode == .trades || mode == .all, let portfolioId = options.portfolioId,
+    document.transactions.contains(where: {
+      $0.ownerType == "portfolio" && $0.ownerId == portfolioId && $0.type.hasPrefix("TRANSFER_")
+    })
+  {
+    guard options.accountId == nil,
+      let portfolio = document.portfolios.first(where: { $0.id == portfolioId })
+    else {
+      throw PortfolioCalculationError.unsupported("Depotfilter für Handelszahlungen ist ungültig.")
+    }
+    let accountIds =
+      options.includeReferenceAccount ? portfolio.referenceAccountId.map { [$0] } ?? [] : []
+    let group = PortfolioGroup(
+      id: "scope", name: "scope", portfolioIds: [portfolioId], accountIds: accountIds)
+    let filtered = try filteredPortfolioGroup(document, group: group)
+    var adjusted = options
+    adjusted.portfolioId = nil
+    return try calculatePayments(filtered, options: adjusted, mode: mode, gross: gross)
+  }
   let currency = options.currency ?? document.baseCurrency
   let rates = try RateBook(document.exchangeRates ?? [])
   let (transactions, _, _) = scopedTransactions(document, options)
@@ -106,10 +125,12 @@ public func calculatePayments(
     }
     if options.accountId == nil {
       let collection = try collectClosedTrades(document, options: options)
-      if portfolioRows.contains(where: { $0.type.hasPrefix("TRANSFER_") })
-        && (collection.trades.contains(where: { !$0.isLong })
-          || collection.openTrades.contains(where: { !$0.isLong }))
-      {
+      let transferredSecurities = Set(
+        portfolioRows.filter { $0.type.hasPrefix("TRANSFER_") }.compactMap(\.securityId))
+      let shortSecurities = Set(
+        collection.trades.filter { !$0.isLong }.map(\.securityId)
+          + collection.openTrades.filter { !$0.isLong }.map(\.securityId))
+      if !transferredSecurities.isDisjoint(with: shortSecurities) {
         throw PortfolioCalculationError.unsupported(
           "Handelsergebnisse mit Short-Depotüberträgen sind noch nicht unterstützt.")
       }
@@ -120,9 +141,10 @@ public func calculatePayments(
       var averageProfits: [String: Decimal] = [:]
       if options.costMethod == "movingAverage" {
         var averages: [String: (shares: Decimal, cost: Decimal)] = [:]
+        let longTradeSecurities = Set(collection.trades.filter(\.isLong).map(\.securityId))
         for row in orderedPortfolioTransactions(portfolioRows) {
           if row.type.hasPrefix("TRANSFER_") { continue }
-          guard let sid = row.securityId else { continue }
+          guard let sid = row.securityId, longTradeSecurities.contains(sid) else { continue }
           var average = averages[sid] ?? (shares: 0, cost: 0)
           let shares = try decimal(row.shares)
           guard shares > 0, let charges = try unitSum(row, types: ["FEE", "TAX"]) else {
@@ -150,7 +172,9 @@ public func calculatePayments(
             }
             // PP's Trade uses a Double share ratio converted through BigDecimal,
             // while CostCalculation updates the remaining cost with Math.round.
-            let ratio = asDouble(shares) / asDouble(average.shares)
+            let scaledShares = asDouble(shares * 100_000_000)
+            let scaledHeldShares = asDouble(average.shares * 100_000_000)
+            let ratio = scaledShares / scaledHeldShares
             guard
               let decimalRatio = Decimal(
                 string: String(ratio), locale: Locale(identifier: "en_US_POSIX"))
@@ -163,7 +187,8 @@ public func calculatePayments(
               (foreignGross ?? halfDown((amount + charges) * rate, scale: 2)) - entry
             let remaining = average.shares - shares
             let cents = floor(
-              asDouble(average.cost * 100) / asDouble(average.shares) * asDouble(remaining) + 0.5)
+              asDouble(average.cost * 100) / scaledHeldShares
+                * asDouble(remaining * 100_000_000) + 0.5)
             guard cents.isFinite, abs(cents) <= 9_007_199_254_740_991 else {
               throw PortfolioCalculationError.unsupported(
                 "Durchschnittseinstand überschreitet die unterstützte Präzision.")
@@ -175,6 +200,8 @@ public func calculatePayments(
         }
       }
       for trade in collection.trades {
+        // PP deliberately omits short trades when moving-average cost is selected.
+        if options.costMethod == "movingAverage" && !trade.isLong { continue }
         let value =
           options.costMethod == "movingAverage"
           ? trade.transactionIds.last.flatMap { averageProfits[$0].map(decimalString) }

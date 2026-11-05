@@ -57,6 +57,8 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     files = (
         "Design.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
         "GroupWeightDraft.swift",
+        "PDFImportLoader.swift", "PDFImportReview.swift",
+        "ReportAnalysisRequest.swift",
         "CurrencyHistory.swift", "TradeReportRows.swift", "RiskReturnSeries.swift",
         "TransactionMoneyDraft.swift", "PaymentsPresentation.swift",
         "DashboardCatalog.swift", "DashboardReports.swift",
@@ -66,6 +68,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     )
     executable = temp / "view-checks"
     compile_swift([str(snapshot_views / name) for name in files] + [
+        str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
         str(main), "-lPortfolioCore", "-lPortfolioIO", "-o", str(executable),
     ])
     subprocess.run([str(executable)], check=True, cwd=ROOT)

@@ -12,14 +12,16 @@ struct RiskReturnPanel: View {
   @State private var benchmarkId = ""
   @State private var showUnitLine = false
   @State private var comparisons = RiskReturnComparisons()
-  @State private var pending = false
+  @State private var completed: AnalysisKey?
+
+  private var key: AnalysisKey {
+    AnalysisKey(model, selection: "\(includeSecurities)/\(benchmarkId)")
+  }
+  private var pending: Bool { completed != key }
 
   var body: some View {
     let portfolio = model.overview.map { overview in
-      RiskReturnSeries.portfolio(
-        overview,
-        name: model.document.portfolios.first { $0.id == model.selectedPortfolioId }?.name
-          ?? "Gesamtportfolio", risk: portfolioRisk)
+      RiskReturnSeries.portfolio(overview, name: model.reportScopeTitle, risk: portfolioRisk)
     }
     let series = [portfolio].compactMap { $0 } + comparisons.series
     let points = series.compactMap { $0.point(returns: returns, measure: measure) }
@@ -58,10 +60,12 @@ struct RiskReturnPanel: View {
               .font(.caption).foregroundStyle(.secondary)
           }
         }
-        DataWarnings(title: "Hinweise zu Vergleichsreihen", messages: comparisons.warnings)
+        if !pending {
+          DataWarnings(title: "Hinweise zu Vergleichsreihen", messages: comparisons.warnings)
+        }
       }.padding(14)
     }
-    .task(id: AnalysisKey(model, selection: "\(includeSecurities)/\(benchmarkId)")) { await load() }
+    .task(id: key) { await load() }
   }
 
   @ViewBuilder private var comparisonControls: some View {
@@ -76,18 +80,22 @@ struct RiskReturnPanel: View {
   }
 
   private func load() async {
-    let document = model.document
-    let options = explicitStart(model.options, document: document)
+    let key = key
+    let request = ReportAnalysisRequest(model)
     let includeSecurities = includeSecurities
     let benchmarkId = optional(benchmarkId)
-    pending = true
-    let result = await Task.detached {
-      loadRiskReturnComparisons(
-        document, options: options, includeSecurities: includeSecurities, benchmarkId: benchmarkId)
-    }.value
-    guard !Task.isCancelled else { return }
-    comparisons = result
-    pending = false
+    do {
+      comparisons = try await calculateReport {
+        let context = try request.prepare()
+        return loadRiskReturnComparisons(
+          context.document, options: reportOptionsWithStart(context),
+          includeSecurities: includeSecurities, benchmarkId: benchmarkId)
+      }
+    } catch {
+      guard !Task.isCancelled else { return }
+      comparisons = RiskReturnComparisons(warnings: [error.localizedDescription])
+    }
+    if !Task.isCancelled { completed = key }
   }
 
   private func chart(_ points: [RiskReturnPoint]) -> some View {

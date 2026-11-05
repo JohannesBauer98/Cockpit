@@ -73,7 +73,7 @@ struct SecuritiesPage: View {
         Panel {
           VStack(alignment: .leading, spacing: 9) {
             PanelTitle(title: "Offene Positionen", subtitle: "Bestände zum Bewertungsstichtag") {
-              PortfolioPicker(model: model)
+              ReportScopePicker(model: model)
             }
             .padding([.horizontal, .top], 14)
             HoldingsTable(

@@ -35,6 +35,12 @@ public class QuoteOracle {
     public static void main(String[] args) throws Exception {
         if (args.length < 1 || args.length > 2) throw new IllegalArgumentException("XML-Datei erwartet");
         String xml = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
+        if (args.length == 2 && args[1].equals("AMFI")) {
+            var parser=name.abuchen.portfolio.online.impl.AMFIIndiaQuoteFeed.class.getDeclaredMethod("parse",String.class);parser.setAccessible(true);
+            var funds=(java.util.List<?>)parser.invoke(new name.abuchen.portfolio.online.impl.AMFIIndiaQuoteFeed(),xml);var rows=new ArrayList<Object>();
+            for(var fund:funds){var row=new LinkedHashMap<String,Object>();for(var name:new String[]{"schemeCode","isin1","isin2","price"}){var accessor=fund.getClass().getDeclaredMethod(name);accessor.setAccessible(true);Object value=accessor.invoke(fund);row.put(name,name.equals("price")?quote((LatestSecurityPrice)value):value);}rows.add(row);}
+            var output=new LinkedHashMap<String,Object>();output.put("provider","AMFIINDIA");output.put("method","AMFIIndiaQuoteFeed.parse");output.put("funds",rows);output.put("errors",java.util.List.of());System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(output));return;
+        }
         if (args.length == 2 && args[1].equals("LATEST_XML")) {
             var client=ClientFactory.load(new java.io.StringReader(xml));var rows=new ArrayList<Object>();
             for(var security:client.getSecurities()){var row=new LinkedHashMap<String,Object>();row.put("id",security.getUUID());row.put("latest",quote(security.getLatest()));rows.add(row);}
@@ -90,6 +96,10 @@ public class QuoteOracle {
                 }else if(provider.equals("BINANCE")){
                     var parser=Class.forName("name.abuchen.portfolio.online.impl.AbstractBinanceQuoteFeed").getDeclaredMethod("fromArray",org.json.simple.JSONArray.class);parser.setAccessible(true);var feed=new name.abuchen.portfolio.online.impl.BinanceQuoteFeed();
                     for(Object row:(org.json.simple.JSONArray)org.json.simple.JSONValue.parse(body))prices.add((LatestSecurityPrice)parser.invoke(feed,row));method="AbstractBinanceQuoteFeed.fromArray";
+                }else if(provider.equals("BITFINEX") || provider.equals("MEXC")){
+                    String className="name.abuchen.portfolio.online.impl."+(provider.equals("BITFINEX")?"BitfinexQuoteFeed":"MEXCQuoteFeed");
+                    var klass=Class.forName(className);var parser=klass.getDeclaredMethod("fromArray",org.json.simple.JSONArray.class);parser.setAccessible(true);var feed=klass.getConstructor().newInstance();
+                    for(Object row:(org.json.simple.JSONArray)org.json.simple.JSONValue.parse(body))prices.add((LatestSecurityPrice)parser.invoke(feed,row));method=klass.getSimpleName()+".fromArray";
                 }else if(provider.equals("GENERIC-JSON")){
                     var parser=name.abuchen.portfolio.online.impl.GenericJSONQuoteFeed.class.getDeclaredMethod("parse",String.class,String.class,String.class,String.class,QuoteFeedData.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class);parser.setAccessible(true);
                     java.util.function.Function<String,java.util.Optional<String>> option=key->spec.has(key)?java.util.Optional.of(spec.get(key).getAsString()):java.util.Optional.empty();

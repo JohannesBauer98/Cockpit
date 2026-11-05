@@ -12,7 +12,7 @@ import sys
 root = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('source')
-parser.add_argument('--provider', choices=['ECB', 'EUROSTAT', 'SECURITY_MERGE', 'ECB_COMBINED_LIVE', 'COINGECKO', 'SECURITY_LATEST', 'LATEST_XML', 'PROVIDER_LATEST', 'SECURITY_SEARCH'], default='ECB')
+parser.add_argument('--provider', choices=['AMFI', 'ECB', 'EUROSTAT', 'SECURITY_MERGE', 'ECB_COMBINED_LIVE', 'COINGECKO', 'SECURITY_LATEST', 'LATEST_XML', 'PROVIDER_LATEST', 'SECURITY_SEARCH'], default='ECB')
 arguments = parser.parse_args()
 source = Path(arguments.source).resolve()
 plugins = Path(os.environ.get('PP_PLUGINS', '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'))

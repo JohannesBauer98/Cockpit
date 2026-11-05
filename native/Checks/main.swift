@@ -9,10 +9,12 @@ func require(_ condition: @autoclosure () throws -> Bool, _ message: String) thr
 
 do {
   let core = try runCoreChecks()
-  let io = try runIOChecks()
+  let io = try runIOChecks() + runImportBatchChecks()
   let persistence = try runPersistenceChecks()
   let privateChecks = try runPrivateCoreChecks()
-  let market = try runMarketDataChecks() + (try await runSecuritySearchChecks())
+  let market =
+    try runMarketDataChecks() + runExchangeQuoteChecks() + runAMFIQuoteChecks()
+    + (try await runSecuritySearchChecks())
   let authentication = try await runAuthenticationChecks()
   print(
     "Native Prüfungen bestanden: \(core + io + persistence + privateChecks + market + authentication) (Kern \(core), XML \(io), Datenbank \(persistence), Kurse \(market), Anmeldung \(authentication), private Referenz \(privateChecks))"

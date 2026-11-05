@@ -24,6 +24,11 @@ public func calculateSecurityPerformance(_ doc: PortfolioDocument, options: Over
     throw PortfolioCalculationError.unsupported(
       "Für die Wertpapierauswertung ist ein Beginn erforderlich.")
   }
+  guard validDay(options.date) else { throw PortfolioCalculationError.invalidDate(options.date) }
+  guard validDay(from) else { throw PortfolioCalculationError.invalidDate(from) }
+  // PP's account-only filter has no holdings: security-linked cash entries
+  // become account flows and cannot create security performance records.
+  if options.accountId != nil { return [] }
   let currency = options.currency ?? doc.baseCurrency
   let rates = try RateBook(doc.exchangeRates ?? [])
   let portfolioIds = Set(
@@ -206,7 +211,9 @@ public func calculateSecurityPerformance(_ doc: PortfolioDocument, options: Over
         }
       }
     }
-    if let last = reportingTimeline.last, last.value != 0 { flows.append((options.date, last.value)) }
+    if let last = reportingTimeline.last, last.value != 0 {
+      flows.append((options.date, last.value))
+    }
     let securityIRR = irrKnown ? solveIRR(flows).map { $0 * 100 } : nil
     if !irrKnown {
       warnings.append(

@@ -7,6 +7,9 @@ public struct SimpleRebalancingItem: Codable, Sendable, Equatable, Identifiable 
   public var currentValue: String
   public var targetValue: String
   public var change: String
+  /// PP distinguishes underdetermined proposals from unique ones.
+  public var ambiguous: Bool
+  public var exact: Bool
 }
 
 public struct SimpleRebalancing: Codable, Sendable, Equatable {
@@ -16,7 +19,7 @@ public struct SimpleRebalancing: Codable, Sendable, Equatable {
   public var warnings: [String]
 }
 
-/// PP-compatible restricted rebalancing: one fully assigned vehicle per leaf,
+/// PP-compatible restricted rebalancing: one or two fully assigned vehicles per leaf,
 /// no direct parent assignments, no excluded vehicles or overlapping categories.
 /// The caller supplies the vehicles explicitly so no opaque PP exclusion flag is guessed.
 public func calculateSimpleRebalancing(
@@ -68,22 +71,50 @@ public func calculateSimpleRebalancing(
       throw PortfolioCalculationError.unsupported("Klassifikation ist nicht vollständig bewertet.")
     }
     if node.children.isEmpty {
-      guard node.assignments.count == 1, let assignment = node.assignments.first,
-        try decimal(assignment.weight) == 10000, seen.insert(assignment.vehicleId).inserted,
-        includedVehicleIds.contains(assignment.vehicleId), let name = names[assignment.vehicleId]
-      else {
+      guard (1...2).contains(node.assignments.count) else {
         throw PortfolioCalculationError.unsupported(
-          "Rebalancing unterstützt derzeit je Blatt genau eine vollständig und eindeutig zugeordnete Anlage."
-        )
+          "Rebalancing unterstützt derzeit ein oder zwei Anlagen je Blatt.")
       }
       let actual = try decimal(actualText)
       let target = try decimal(targetText)
-      let change = target - actual + contribution
-      result.append(
-        SimpleRebalancingItem(
-          vehicleId: assignment.vehicleId, name: name,
-          currentValue: decimalString(actual), targetValue: decimalString(actual + change),
-          change: decimalString(change)))
+      let count = node.assignments.count
+      let change = javaMoneyRound((target - actual + contribution) / Decimal(count))
+      for assignment in node.assignments {
+        guard try decimal(assignment.weight) == 10000,
+          seen.insert(assignment.vehicleId).inserted,
+          includedVehicleIds.contains(assignment.vehicleId), let name = names[assignment.vehicleId]
+        else {
+          throw PortfolioCalculationError.unsupported(
+            "Rebalancing benötigt vollständig und eindeutig zugeordnete Anlagen.")
+        }
+        let vehicleActual: Decimal
+        if count == 1 {
+          vehicleActual = actual
+        } else {
+          // Reuse the taxonomy valuation rules, including combined positions
+          // and FX rounding, for each asset in this underdetermined leaf.
+          var isolated = document
+          isolated.taxonomies = [
+            Taxonomy(
+              id: "rebalance-isolated", name: "",
+              root:
+                Classification(id: "isolated-root", name: "", assignments: [assignment]))
+          ]
+          let values = try calculateTaxonomyAllocation(
+            isolated, taxonomyId: "rebalance-isolated", options: options)
+          guard let text = values.items.first?.actualValue else {
+            throw PortfolioCalculationError.unsupported(
+              "Ein Anlagewert ist nicht vollständig bewertet.")
+          }
+          vehicleActual = try decimal(text)
+        }
+        result.append(
+          SimpleRebalancingItem(
+            vehicleId: assignment.vehicleId, name: name,
+            currentValue: decimalString(vehicleActual),
+            targetValue: decimalString(vehicleActual + change),
+            change: decimalString(change), ambiguous: count > 1, exact: true))
+      }
       return
     }
     guard node.assignments.isEmpty else {

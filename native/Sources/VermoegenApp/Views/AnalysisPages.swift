@@ -14,29 +14,26 @@ private enum AnalysisTab: String, CaseIterable, Identifiable {
 
 struct AnalysisKey: Equatable {
   var options: OverviewOptions
+  var scope: ReportScopeSelection
   var document: DocumentStamp
   var count: Int
   var selection: String
 
   @MainActor init(_ model: AppModel, selection: String = "") {
     options = model.options
+    scope = model.reportScopeSelection
     document = DocumentStamp(model)
     count = model.document.transactions.count
     self.selection = selection
   }
 }
 
-func explicitStart(_ options: OverviewOptions, document: PortfolioDocument) -> OverviewOptions {
-  var value = options
-  if value.from == nil {
-    let first = document.transactions.map { String($0.date.prefix(10)) }.filter {
-      $0 <= options.date
-    }.min()
-    let day = WorkbenchFormat.day(first ?? options.date) ?? Date()
-    value.from = WorkbenchFormat.calendar.date(byAdding: .day, value: -1, to: day).map(
-      WorkbenchFormat.iso)
+extension ReportAnalysisRequest {
+  @MainActor init(_ model: AppModel, options: OverviewOptions? = nil) {
+    self.init(
+      document: model.document, scope: model.reportScopeSelection, options: options ?? model.options
+    )
   }
-  return value
 }
 
 struct PerformancePage: View {
@@ -47,15 +44,19 @@ struct PerformancePage: View {
   @State private var attribution: PerformanceAttribution?
   @State private var items: [SecurityPerformance] = []
   @State private var benchmark: BenchmarkResult?
+  @State private var income: [PortfolioCore.Transaction] = []
   @State private var benchmarkId = ""
   @State private var search = ""
-  @State private var pending = false
+  @State private var completed: AnalysisKey?
   @State private var failure: String?
+
+  private var key: AnalysisKey { AnalysisKey(model, selection: tab.rawValue + benchmarkId) }
+  private var pending: Bool { completed != key }
 
   var body: some View {
     PageTitle(
       title: "Performance", subtitle: "Wertentwicklung, Rendite und Erträge im gewählten Zeitraum."
-    ) { PortfolioPicker(model: model) }
+    ) { ReportScopePicker(model: model) }
     HStack {
       Picker("Analyse", selection: $tab) {
         ForEach(AnalysisTab.allCases) { Text($0.rawValue).tag($0) }
@@ -64,7 +65,7 @@ struct PerformancePage: View {
       PeriodPicker(model: model)
     }
     DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(model.overview))
-    if let failure {
+    if !pending, let failure {
       DataWarnings(title: "Kennzahlen konnten nicht berechnet werden", messages: [failure])
     }
     Group {
@@ -75,7 +76,7 @@ struct PerformancePage: View {
       case .securities: securityPanel
       case .benchmark: benchmarkPanel
       }
-    }.task(id: AnalysisKey(model, selection: tab.rawValue + benchmarkId)) { await load() }
+    }.task(id: key) { await load() }
   }
 
   private var returnsPanel: some View {
@@ -103,7 +104,7 @@ struct PerformancePage: View {
             currency: overview?.baseCurrency ?? model.document.baseCurrency, returnSeries: true)
         }.padding(14)
       }
-      if let attribution { attributionPanel(attribution) }
+      if !pending, let attribution { attributionPanel(attribution) }
     }
   }
 
@@ -139,25 +140,25 @@ struct PerformancePage: View {
   }
 
   private var incomePanel: some View {
-    let options = model.options
-    let account = model.document.portfolios.first { $0.id == options.portfolioId }?
-      .referenceAccountId
-    let rows = model.document.transactions.filter {
-      let date = String($0.date.prefix(10))
-      return $0.ownerType == "account"
-        && ["DIVIDENDS", "INTEREST", "INTEREST_CHARGE"].contains($0.type)
-        && (options.portfolioId == nil || $0.ownerId == account)
-        && date <= options.date && options.from.map { date > $0 } != false
-    }.sorted { $0.date > $1.date }
-    return Panel {
+    Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle("Ertragsbuchungen", "Dividenden, Zinsen und Zinsbelastungen").padding(
+        PanelTitle("Ertragsbuchungen", "Dividenden und Zinsen im Berichtsbereich").padding(
           [.horizontal, .top], 14)
-        if rows.isEmpty {
+        if pending {
+          ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+        } else if income.isEmpty {
           EmptyPanel(
-            "Keine Erträge im Zeitraum", "Ändere den Zeitraum oder wähle ein anderes Depot.")
+            "Keine Erträge im Zeitraum", "Ändere den Zeitraum oder den Berichtsbereich.")
         } else {
-          BookingTable(rows: rows, document: model.document, edit: edit)
+          if case .group = model.reportScopeSelection {
+            Text("Beträge gemäß Gruppenanteilen. Beim Bearbeiten öffnet sich die Originalbuchung.")
+              .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
+          }
+          BookingTable(rows: income, document: model.document) { row in
+            if let original = originalReportBooking(row, in: model.document) {
+              edit(original)
+            }
+          }
         }
       }
     }
@@ -280,41 +281,47 @@ struct PerformancePage: View {
   }
 
   @MainActor private func load() async {
-    let document = model.document
-    let options = explicitStart(model.options, document: document)
+    let key = key
+    let request = ReportAnalysisRequest(model)
     let selection = tab
     let securityId = benchmarkId
-    pending = true
     failure = nil
     do {
       switch selection {
       case .returns:
-        let value = try await Task.detached { try calculateAttribution(document, options: options) }
-          .value
-        if !Task.isCancelled { attribution = value }
+        attribution = try await calculateReport {
+          let context = try request.prepare()
+          return try calculateAttribution(
+            context.document, options: reportOptionsWithStart(context))
+        }
       case .securities:
-        let value = try await Task.detached {
-          try calculateSecurityPerformance(document, options: options)
-        }.value
-        if !Task.isCancelled { items = value }
+        items = try await calculateReport {
+          let context = try request.prepare()
+          return try calculateSecurityPerformance(
+            context.document, options: reportOptionsWithStart(context))
+        }
       case .benchmark:
         benchmark = nil
-        if !securityId.isEmpty, let from = options.from {
-          let value = try await Task.detached {
-            try calculateBenchmark(document, securityId: securityId, from: from, date: options.date)
-          }.value
-          if !Task.isCancelled { benchmark = value }
+        if !securityId.isEmpty {
+          benchmark = try await calculateReport {
+            let context = try request.prepare()
+            return try calculateBenchmark(
+              context.document, securityId: securityId, options: reportOptionsWithStart(context))
+          }
         }
-      case .income, .risk: break
+      case .income:
+        income = try await calculateReport { reportIncomeBookings(try request.prepare()) }
+      case .risk: break
       }
     } catch {
       if !Task.isCancelled {
         failure = error.localizedDescription
         attribution = nil
         items = []
+        income = []
       }
     }
-    if !Task.isCancelled { pending = false }
+    if !Task.isCancelled { completed = key }
   }
 }
 

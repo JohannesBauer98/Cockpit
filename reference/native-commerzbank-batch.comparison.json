@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "implementation": "Native Swift Commerzbank selection-time reconciliation",
+  "checkedAt": "2026-11-05T23:33:18.613993+00:00",
+  "originalScenarios": [
+    "matched sale and tax",
+    "matched dividend and tax",
+    "mismatched date remains separate",
+    "duplicate original primary only first adjusted; native rejects ambiguity",
+    "tax-first dividend establishes EUR security and suppresses FX units"
+  ],
+  "checks": {
+    "nativeBatchChecks": 21,
+    "existingSingleBoundaryChecks": 13,
+    "singleOriginalFixtures": 30,
+    "largeCorpusMatched": 463,
+    "largeCorpusTotal": 562,
+    "nativeIntegrationTotal": 1173,
+    "privateChecksInThisRun": 0
+  },
+  "referenceSha256": {
+    "reference/commerzbank-combined-dividend-reversed.pp-0.90.0.json": "e08b2f6f6b540fff1122c72ea95a56ce403b93372ca917545d6af6ccbf6a7eac",
+    "reference/commerzbank-combined-dividend.pp-0.90.0.json": "2e7f99833704ad990fe4b0f99eb108858964cc93f6909fbe86d363f60f2b212b",
+    "reference/commerzbank-combined-duplicate.pp-0.90.0.json": "c80b4eaf5663a1e700d983d9c5eb6a2ee4bb0afb02f4613e511e330b05b05bf4",
+    "reference/commerzbank-combined-mismatch.pp-0.90.0.json": "a04dc1f93b15ef226b633fd928db3e2016e875213e09e3f6d4586b56b398231f",
+    "reference/commerzbank-combined-trade.pp-0.90.0.json": "9bcefdaaca22ea1871c3622e446faa7deb0fbb7f5f3d59c249bd28bcacd98ac8"
+  },
+  "nativeSourcesSha256": {
+    "native/Sources/PortfolioIO/CommerzbankReconciliation.swift": "cfdd0df03d2573ed9daad000b9f57d2cdacfbd0311c904c1f6d86c269a90028c",
+    "native/Sources/PortfolioIO/CommerzbankPDFImport.swift": "9dbcb56da93fa103c936a0fbc2c1caf1d3c8613e8bcc582c7ebe7487fb4ce3a7",
+    "native/Sources/PortfolioIO/ImportBatch.swift": "59a998121c3ad3aca08528ea2bbcdd858c983f2f139411afecf718177a997aff",
+    "native/Sources/PortfolioIO/ImportPreview.swift": "bbb6840209fb2968148edcd4bdb9744982de5644e15524c01a5ea84d5e3589e9",
+    "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca"
+  },
+  "evidenceLogSha256": "b559c0af617387970c42ed8be699edc062c653ff07828c6838fe0e5bc162a679",
+  "limits": [
+    "Exactly one primary statement and one TAXES statement per security/day; ambiguous and TAX_REFUND pairs block selection.",
+    "One PDF containing multiple statements remains unsupported.",
+    "Original previews are immutable; excluding files rebuilds from source previews.",
+    "Unmatched documents remain separate with warnings.",
+    "No unproven reconstruction of foreign gross amounts; unsupported FX units reject.",
+    "Zero-tax documents currently fail individual parsing and cannot supply gross correction metadata."
+  ]
+}

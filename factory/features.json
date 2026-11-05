@@ -233,8 +233,12 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
-      "scope": "Native Kursadapter einschließlich PP-Feed; echter anonymer PP-Sample-Abruf (29 Kurse) ausgeführt, noch kein unabhängiger Kurswertevergleich; OAuth-PKCE/Callback und Keychain implementiert. Interaktiver PP-ID-Login und authentifizierter Live-Abruf noch nicht geprüft.",
+      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf500Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität.",
       "evidence": [
+        "reference/native-public-indices.comparison.json",
+        "reference/latest-provider-fixtures.pp-0.90.0.json",
+        "reference/coingecko-dates.pp-0.90.0.json",
+        "reference/native-additional-public-feeds.comparison.json",
         "native/Checks/MarketDataChecks.swift"
       ]
     },
@@ -636,10 +640,15 @@
       "id": "pdf.CommerzbankPDFExtractor",
       "title": "Commerzbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:64",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "20/23 ausgewählte Kauf-/Verkauf-/Dividendenfälle und zehn separate Steuerbelege originalverglichen. Eindeutige Abrechnungs-/TAXES-Paare werden aus ausgewählten Dateien neu zusammengeführt, mit beiden Herkunftsdateien und Ausschlussregression. Fünf Original-Mehrdateiszenarien, 21 native Batchprüfungen. Mehrdeutigkeit, Erstattungspaare, zusammengesetzte Einzel-PDFs, Nullsteuer-Korrekturbelege und nicht belegte FX-Anpassungen bleiben gesperrt.",
+      "evidence": [
+        "reference/commerzbank.pp-0.90.0.json",
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/import-rejections/commerzbank.pp-0.90.0.json",
+        "reference/native-commerzbank-batch.comparison.json"
+      ]
     },
     {
       "id": "pdf.CommSecPDFExtractor",

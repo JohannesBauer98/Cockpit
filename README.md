@@ -29,6 +29,8 @@ python3 tools/factory.py next
 
 Die ausführbare Swift-Prüfsuite funktioniert auch ohne XCTest. Sie prüft Geschäftsregeln, Datenbanktransaktionen, XML-Referenzen und unabhängige Vergleichswerte des Originalprogramms. Private Referenzdateien werden ausschließlich über ausdrücklich gesetzte Umgebungsvariablen eingebunden und nicht eingecheckt.
 
+Mit `python3 tools/package-native.py <neuer-Ausgabeordner>` lässt sich ein lokal committeter, geprüfter Release als Mac-App, App-ZIP und Quellcode-ZIP bündeln. Das Werkzeug gleicht den Binär- und Quellhash mit dem Checkpoint ab und nimmt ausschließlich Git-Dateien in das Quellarchiv auf; private Arbeitsdaten und Datenbanken bleiben ausgeschlossen.
+
 Der Workflow `.github/workflows/native.yml` führt bei einem späteren GitHub-Push die Factory-Prüfungen, öffentlichen Swift-Referenzfälle, nativen Berichtsprüfungen und den App-Build automatisch aus. Er veröffentlicht nichts. Der lokale Release-Prüfstand steht in `reference/native-checkpoint.json`; eine Bildschirmprüfung und die echte PP-ID-Anmeldung sind darin ausdrücklich als noch offen vermerkt.
 
 Für lokale Entwicklerwerkzeuge gibt es `python3 tools/run-native.py PortfolioCLI`. Beispielsweise prüft `python3 tools/run-native.py PortfolioCLI quotes PP NVD.F EUR 2026-10-01` den öffentlichen PP-Beispielkursabruf, ohne Portfolio oder Anmeldung zu benötigen.
