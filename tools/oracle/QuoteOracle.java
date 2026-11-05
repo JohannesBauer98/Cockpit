@@ -100,6 +100,11 @@ public class QuoteOracle {
                     String className="name.abuchen.portfolio.online.impl."+(provider.equals("BITFINEX")?"BitfinexQuoteFeed":"MEXCQuoteFeed");
                     var klass=Class.forName(className);var parser=klass.getDeclaredMethod("fromArray",org.json.simple.JSONArray.class);parser.setAccessible(true);var feed=klass.getConstructor().newInstance();
                     for(Object row:(org.json.simple.JSONArray)org.json.simple.JSONValue.parse(body))prices.add((LatestSecurityPrice)parser.invoke(feed,row));method=klass.getSimpleName()+".fromArray";
+                }else if(provider.equals("SIFTING")){
+                    var feed=new name.abuchen.portfolio.online.impl.SiftingQuoteFeed();var parser=feed.getClass().getDeclaredMethod("extract",String.class,QuoteFeedData.class);parser.setAccessible(true);parser.invoke(feed,body,data);prices.addAll(data.getLatestPrices());method="SiftingQuoteFeed.extract";
+                }else if(provider.equals("CREDITSUISSE_HTML_TABLE")){
+                    var feed=new name.abuchen.portfolio.online.impl.CSQuoteFeed();var parser=feed.getClass().getDeclaredMethod("getPrice",String.class);parser.setAccessible(true);
+                    for(String line:body.lines().toList())if(!line.isBlank())prices.add((LatestSecurityPrice)parser.invoke(feed,line));method="CSQuoteFeed.getPrice";
                 }else if(provider.equals("GENERIC-JSON")){
                     var parser=name.abuchen.portfolio.online.impl.GenericJSONQuoteFeed.class.getDeclaredMethod("parse",String.class,String.class,String.class,String.class,QuoteFeedData.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class,java.util.Optional.class);parser.setAccessible(true);
                     java.util.function.Function<String,java.util.Optional<String>> option=key->spec.has(key)?java.util.Optional.of(spec.get(key).getAsString()):java.util.Optional.empty();

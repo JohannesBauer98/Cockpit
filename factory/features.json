@@ -233,13 +233,14 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
-      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf500Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität.",
+      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt.",
       "evidence": [
         "reference/native-public-indices.comparison.json",
         "reference/latest-provider-fixtures.pp-0.90.0.json",
         "reference/coingecko-dates.pp-0.90.0.json",
         "reference/native-additional-public-feeds.comparison.json",
-        "native/Checks/MarketDataChecks.swift"
+        "native/Checks/MarketDataChecks.swift",
+        "reference/native-cs-sifting.comparison.json"
       ]
     },
     {
@@ -303,9 +304,11 @@
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/SecurityEvent.java",
-      "scope": "Native Splitvorschau mit historischen Stück-/Kursanpassungen, Ereignissen und XML-Metadatenerhalt; strukturelle Rundläufe geprüft, keine vollständige Corporate-Action-Parität.",
+      "scope": "Native Splitvorschau mit PP-MathContext-10-Rundung gegen zwölf Originalfälle; NOTE anlegen/bearbeiten/löschen mit XML-Escaping, Referenz- und Metadatenerhalt geprüft. Split-Überlauf wird abgewiesen; keine vollständige Corporate-Action-Parität.",
       "evidence": [
-        "native/Checks/IOChecks.swift"
+        "native/Checks/IOChecks.swift",
+        "reference/stock-split-precision.pp-0.90.0.json",
+        "native/UITests/main.swift"
       ]
     },
     {
@@ -350,8 +353,11 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Bestände, Wertpapiere, Konten, Depots und Buchungen; keine SWT-Paritätszusage.",
-      "evidence": []
+      "scope": "Native SwiftUI-Arbeitsoberfläche, gemeinsame Berichtsfilter, Wertpapier-Mehrfachauswahl, Watchlists, Direktbuchungen, Originalbuchungen/Depotbestände und NOTE-Editor. 128 Headless-Prüfungen; grafische Bedienprüfung am gesperrten Mac weiterhin offen.",
+      "evidence": [
+        "native/UITests/main.swift",
+        "reference/native-checkpoint.json"
+      ]
     },
     {
       "id": "pdf.ABNAMROGroupPDFExtractor",
@@ -631,8 +637,11 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:63",
-      "scope": "Native Swift-Regeln: 42 von 96 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "76/96 ausgewählte Original-Korpusfälle unterstützt,66 öffentliche Einzelbelege und19 Original-Mehrdateiszenarien verglichen. Ertrags-/Steuerpaare werden bankgetrennt aus ausgewählten Originalvorschauen mit ursprünglichen Brutto-Units neu aufgebaut;45 native Batch-/Grenzprüfungen.20 Handels-/FX-/Nullsteuer-Sonderfälle bleiben offen; widersprüchliche Nettodividende22 ausdrücklich abgewiesen.",
       "evidence": [
+        "reference/comdirect.pp-0.90.0.json",
+        "reference/comdirect-batches.pp-0.90.0.json",
+        "reference/native-comdirect-batch.comparison.json",
         "reference/native-pdf-corpus.comparison.json"
       ]
     },

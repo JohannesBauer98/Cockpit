@@ -1,0 +1,79 @@
+{
+  "passed": true,
+  "implementation": "Native Swift Comdirect single statements and bank-separated tax reconciliation",
+  "checkedAt": "2026-11-05T23:48:27.349386+00:00",
+  "checks": {
+    "originalSingleFixtures": 66,
+    "originalCombinedScenarios": 19,
+    "nativeBatchBoundaryChecks": 45,
+    "finalIOChecks": 947,
+    "largeCorpusMatched": 497,
+    "largeCorpusTotal": 562,
+    "comdirectMatched": 76,
+    "comdirectTotal": 96,
+    "previousAcceptedRegressions": [],
+    "priorIntegratedChecksBeforeLastBoundaryTest": 1358,
+    "privateChecksInTheseRuns": 0
+  },
+  "scope": [
+    "Original amounts, dates, quantities, security currency, all fee/tax/FX units compared",
+    "Separate positive taxes and non-cash security tax references",
+    "Matched dividend/tax pairs preserve original pre-postprocessing gross units",
+    "Reversed input order and original shared-security-cache currency behavior",
+    "Selection removal/reselection, exact original single previews, duplicate-file and cross-bank protection",
+    "All existing Commerzbank and other bank cases retained"
+  ],
+  "referenceSha256": {
+    "reference/comdirect.pp-0.90.0.json": "b4f0d992ab6b03e91dbaa260a1c441490d0435b840bdfc2d70e28b55e0f0b009",
+    "reference/comdirect-batches.pp-0.90.0.json": "20c52dc06bdec3b2a3982f74b12fbc996de55377451a99793842a82267ac0bc6",
+    "reference/import-rejections/comdirect.pp-0.90.0.json": "7d8366ea76cdb7ea9db424ea0ce58830783c821d93c154e2dde5df370376309b"
+  },
+  "nativeSourcesSha256": {
+    "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
+    "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
+    "native/Sources/PortfolioIO/CSVImport.swift": "ae8a7090c9adfcd268f00204f6d2041fb14094f1099a29053f556f2b48336493",
+    "native/Sources/PortfolioIO/ComdirectDividend.swift": "f29220b7fce352b223c07da748d57cabeb2c7ed3c28edf12c51ad0887486f9af",
+    "native/Sources/PortfolioIO/ComdirectTax.swift": "47116dde85eb93b9099266dc518cfbe5b90e91c6a3fa9d73177bf2f3e1d7ab84",
+    "native/Sources/PortfolioIO/CommerzbankPDFImport.swift": "9dbcb56da93fa103c936a0fbc2c1caf1d3c8613e8bcc582c7ebe7487fb4ce3a7",
+    "native/Sources/PortfolioIO/CommerzbankReconciliation.swift": "88a9ade714b3c6f57cfc9081d13d1a963e10f4102e7c52d6e5d688d5006381a4",
+    "native/Sources/PortfolioIO/ConsorsDividend.swift": "e53b3661a36a021da15e908e03c1cc735f7dfb55a853395227247873db070066",
+    "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "8d21ef7fd383397784a1bc8b477498af7391adb0ec0edf61f10ff95bda634a4e",
+    "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8ae05fc602416ad8df9495815c32e851e1864ff8891edbebc48e0339eecaba96",
+    "native/Sources/PortfolioIO/DKBPosition.swift": "0f79259672d790c10ba6e80a6218e8e5fc041a634eea2ce1ce7d64c355b38e60",
+    "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
+    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "c57a963e5fc287d8b83527ae94ef47fafb2d682caa84f1401abfb7acaca878e6",
+    "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
+    "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
+    "native/Sources/PortfolioIO/ImportBatch.swift": "1b0310a68cecb8bad8597bc5ac68fd496ab75aebf3d6f8c9bc021f8633e0afad",
+    "native/Sources/PortfolioIO/ImportPreview.swift": "cff2d4fcb5ff66a95554a5bb952396da42769ac2ac41b866eb7211bd307fe7d9",
+    "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
+    "native/Sources/PortfolioIO/LegacyMetadata.swift": "8948e719aded75ef4eeb72a681430eec441023243b3d2d30369bc60b8e7064f6",
+    "native/Sources/PortfolioIO/PDFImport.swift": "1c4ac31c5bafe74a61e36b69744008d58eb7565100c615e55c137256ab94e674",
+    "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
+    "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
+    "native/Sources/PortfolioIO/PortfolioXML.swift": "86475501be0d2783e3ce18d25daff51827b91336b7cd4e7d0fb259491a41c35b",
+    "native/Sources/PortfolioIO/PriceCSV.swift": "55e294eb8157c111073ed6de59750e17065312e831bb925817db0e294eb9ef65",
+    "native/Sources/PortfolioIO/SBrokerPDFImport.swift": "fa2284bd1d828fe2c2d1583b1ad303c84717a7c4cb8256a41ac961f8edfae845",
+    "native/Sources/PortfolioIO/SecurityAttributesXML.swift": "c4090ed9e5a1da73b16d82c73dd316f5ba465305207b7fef1f0bfa1321dad48a",
+    "native/Sources/PortfolioIO/TradeRepublicCash.swift": "55998fe69d3f05953b5d566fd115648d8bde6277fd636a7fbe74a3ad1991c149",
+    "native/Sources/PortfolioIO/XMLExport.swift": "a41dd119f11bb7f76925adc204e29db1e6489354a593d9e95083f8baa08eec81",
+    "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da",
+    "native/Checks/PDFCorpusChecks.swift": "c085a73feb052d74ee07c8b6a4dfe62d34bf79dbd6a32a0c13904fa6586d68ac",
+    "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
+    "native/Checks/CommerzbankChecks.swift": "53d50e0b307f5e9f3a2b8a36c38d98a88163106154f6172b27e7a3cbb0bea55c",
+    "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca",
+    "native/Checks/ComdirectChecks.swift": "82216cbec6a511d4448e3f83b76d9cbd4efacf8d5741ba0c80ba2a81234b9bd7"
+  },
+  "evidenceLogSha256": {
+    "finalIO": "4ce6cb45527637af6527534bca18dd97268e4f59e456e0b25cc4b7f2cb1d136e",
+    "priorIntegrated": "b2d51a548d4ebc6003e67d4e0e01f9eaf98ccb0ed24516a47dd0c0f255b3a413"
+  },
+  "limits": [
+    "20 selected Comdirect corpus cases remain unsupported; not full bank parity.",
+    "Zero-tax correction documents cannot currently participate in reconciliation.",
+    "Comdirect dividend22 original cash/tax result conflicts with displayed net; native rejects.",
+    "Automatically matched Comdirect pairs currently cover dividend/tax documents, not all separate trade taxes.",
+    "Multiple statements inside one PDF use only existing individually proven routes; no general splitter.",
+    "Foreign gross reconstruction outside proven Unit tolerance and ambiguous/refund pairings reject."
+  ]
+}

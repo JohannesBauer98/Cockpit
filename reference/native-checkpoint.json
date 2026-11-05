@@ -1,21 +1,21 @@
 {
-  "checkedAt": "2026-11-05T23:38:02.732030+00:00",
+  "checkedAt": "2026-11-05T23:52:54.099639+00:00",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
-  "sourceTreeSha256": "743c5dfe3de44900100f9a1873cecf0604e01ec4f1cca92acd9ec8bbab9efbf4",
-  "releaseBinarySha256": "ac5f558c6af2447cc6e621cd85242afef65672b5af7f030ef3b78733a832f8a8",
+  "sourceTreeSha256": "2fd244adfacd53253bdcca916621c2cbe078f91963b3fcf58f1952cf4efa7ab0",
+  "releaseBinarySha256": "329ffd5283121556a36dc04cf1bbceb22ae3ff054efa0d23e4b883c863504dcb",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 1291,
-    "core": 137,
-    "xmlAndImports": 812,
+    "total": 1478,
+    "core": 160,
+    "xmlAndImports": 947,
     "sqlite": 60,
-    "marketData": 204,
+    "marketData": 233,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 115,
+  "nativeViewAssertions": 128,
   "dashboardCatalog": {
     "originalTypes": 63,
     "knownNativeTypes": 63,
@@ -23,7 +23,7 @@
   },
   "calendarComparisonCases": 384605,
   "pdfOriginalCorpus": {
-    "matched": 463,
+    "matched": 497,
     "total": 562,
     "mismatchesAmongAccepted": 0
   },
@@ -51,11 +51,11 @@
     "Interactive app appearance and workflows await an unlocked Mac.",
     "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
     "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
-    "PDF support covers nine banks partially;133 registered PP importers remain pending.",
-    "Commerzbank multiple-file reconciliation is tested; ambiguous matches, same-PDF combined documents and automatic tax-refund reconciliation remain restricted.",
+    "PDF support covers nine banks partially; 133 registered PP importers remain pending.",
+    "Commerzbank and Comdirect multi-file reconciliation are tested; ambiguous matches, same-PDF combined documents and automatic tax-refund reconciliation remain restricted.",
     "Payments cover tested weighted/scoped transfers; unsupported short-transfer and mixed moving-average short/long cases are reported.",
-    "Rebalancing is limited to full-portfolio, fully assigned independent categories with at most two assets per leaf; broader overlapping systems remain unsupported.",
-    "Some PP quote providers and real authenticated premium feeds remain pending. Bitfinex timestamp units and MEXC request limit deliberately follow current provider documentation.",
+    "Rebalancing supports verified bounded independent-category/two-asset and exclusion cases; arbitrary overlapping systems remain unsupported.",
+    "Some PP quote providers and real authenticated premium feeds remain pending. CS public endpoint failed DNS; authenticated Sifting live fetch remains untested. Bitfinex timestamp units and MEXC limit deliberately follow current documentation.",
     "GitHub Actions workflow is configured but has not run remotely."
   ],
   "privateSourceUnchanged": true,
@@ -86,5 +86,15 @@
     "account",
     "portfolio with reference account",
     "weighted account/portfolio group"
+  ],
+  "comdirectMultiFileEvidence": "reference/native-comdirect-batch.comparison.json",
+  "csSiftingQuotesEvidence": "reference/native-cs-sifting.comparison.json",
+  "stockSplitPrecisionEvidence": "reference/stock-split-precision.pp-0.90.0.json",
+  "nativeSecurityInteractions": [
+    "multiple selection and selected quote updates",
+    "atomic retired status and watchlist membership",
+    "direct booking with security and owner context",
+    "holdings per portfolio and original transaction history",
+    "NOTE creation/edit/deletion with XML metadata preservation"
   ]
 }

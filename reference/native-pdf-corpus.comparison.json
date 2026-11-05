@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-05T23:32:47Z",
+  "checkedAt": "2026-11-05T23:46:47Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 463,
+  "matched": 497,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -2736,123 +2736,72 @@
       "bank": "comdirect",
       "cases": [
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende01.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende02.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende07.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende10.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende11.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende12.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende13.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende15.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende16.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Quellensteuer benötigt vollständige Zuordnung"
-          ],
           "file": "Dividende17.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende18MitSteuerbehandlung.txt",
@@ -2867,25 +2816,19 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende21.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
-            "Quellensteuer benötigt vollständige Zuordnung"
+            "Comdirect-Ertrag: Brutto, Kosten und Kontobetrag nicht vollständig aufgelöst"
           ],
           "file": "Dividende22.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende23.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Dividende24.txt",
@@ -2906,109 +2849,64 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende28.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende29.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Genau eine ISIN erwartet, 0 erkannt"
-          ],
           "file": "Dividende30.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende31.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende32.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
-          ],
           "file": "Dividende33.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende34.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende35.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende36.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende37.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende38.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende39.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende40.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende41.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Comdirect-Ertrag benötigt die zugehörige separate Steuermitteilung"
-          ],
           "file": "Dividende42.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Kauf01.txt",
@@ -3129,7 +3027,7 @@
         },
         {
           "errors": [
-            "Kauf/Verkauf wurde nicht eindeutig erkannt"
+            "Comdirect-Nullsteuerbeleg: Original benötigt keine einzelne Buchung; mögliche Bruttokorrektur noch nicht zugeordnet"
           ],
           "file": "KaufSteuerbehandlung01.txt",
           "status": "unsupported"
@@ -3282,7 +3180,7 @@
           "status": "matched"
         }
       ],
-      "matched": 42,
+      "matched": 76,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
@@ -5012,24 +4910,25 @@
   ],
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
   "total": 562,
-  "unsupported": 99,
+  "unsupported": 65,
   "nativeSourcesSha256": {
     "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
     "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
     "native/Sources/PortfolioIO/CSVImport.swift": "ae8a7090c9adfcd268f00204f6d2041fb14094f1099a29053f556f2b48336493",
-    "native/Sources/PortfolioIO/ComdirectDividend.swift": "86d562bf1ce527b9cf34685036b952f37dde88564df3188b20c2a6d8fa85813b",
+    "native/Sources/PortfolioIO/ComdirectDividend.swift": "f29220b7fce352b223c07da748d57cabeb2c7ed3c28edf12c51ad0887486f9af",
+    "native/Sources/PortfolioIO/ComdirectTax.swift": "47116dde85eb93b9099266dc518cfbe5b90e91c6a3fa9d73177bf2f3e1d7ab84",
     "native/Sources/PortfolioIO/CommerzbankPDFImport.swift": "9dbcb56da93fa103c936a0fbc2c1caf1d3c8613e8bcc582c7ebe7487fb4ce3a7",
-    "native/Sources/PortfolioIO/CommerzbankReconciliation.swift": "cfdd0df03d2573ed9daad000b9f57d2cdacfbd0311c904c1f6d86c269a90028c",
+    "native/Sources/PortfolioIO/CommerzbankReconciliation.swift": "88a9ade714b3c6f57cfc9081d13d1a963e10f4102e7c52d6e5d688d5006381a4",
     "native/Sources/PortfolioIO/ConsorsDividend.swift": "e53b3661a36a021da15e908e03c1cc735f7dfb55a853395227247873db070066",
     "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "8d21ef7fd383397784a1bc8b477498af7391adb0ec0edf61f10ff95bda634a4e",
     "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8ae05fc602416ad8df9495815c32e851e1864ff8891edbebc48e0339eecaba96",
     "native/Sources/PortfolioIO/DKBPosition.swift": "0f79259672d790c10ba6e80a6218e8e5fc041a634eea2ce1ce7d64c355b38e60",
     "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
-    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "4fb814351676f21b4cdefb347267f3399ecb9d5a0778e0a7c9ddc940e408193a",
+    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "c57a963e5fc287d8b83527ae94ef47fafb2d682caa84f1401abfb7acaca878e6",
     "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
     "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
-    "native/Sources/PortfolioIO/ImportBatch.swift": "59a998121c3ad3aca08528ea2bbcdd858c983f2f139411afecf718177a997aff",
-    "native/Sources/PortfolioIO/ImportPreview.swift": "bbb6840209fb2968148edcd4bdb9744982de5644e15524c01a5ea84d5e3589e9",
+    "native/Sources/PortfolioIO/ImportBatch.swift": "1b0310a68cecb8bad8597bc5ac68fd496ab75aebf3d6f8c9bc021f8633e0afad",
+    "native/Sources/PortfolioIO/ImportPreview.swift": "cff2d4fcb5ff66a95554a5bb952396da42769ac2ac41b866eb7211bd307fe7d9",
     "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
     "native/Sources/PortfolioIO/LegacyMetadata.swift": "8948e719aded75ef4eeb72a681430eec441023243b3d2d30369bc60b8e7064f6",
     "native/Sources/PortfolioIO/PDFImport.swift": "1c4ac31c5bafe74a61e36b69744008d58eb7565100c615e55c137256ab94e674",
@@ -5045,6 +4944,7 @@
     "native/Checks/PDFCorpusChecks.swift": "c085a73feb052d74ee07c8b6a4dfe62d34bf79dbd6a32a0c13904fa6586d68ac",
     "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
     "native/Checks/CommerzbankChecks.swift": "53d50e0b307f5e9f3a2b8a36c38d98a88163106154f6172b27e7a3cbb0bea55c",
-    "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca"
+    "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca",
+    "native/Checks/ComdirectChecks.swift": "82216cbec6a511d4448e3f83b76d9cbd4efacf8d5741ba0c80ba2a81234b9bd7"
   }
 }

@@ -58,6 +58,46 @@ public func calculateSimpleRebalancing(
     }
     names[id] = name
   }
+  // In this bounded two-leaf case PP can route all new money to the
+  // sole included vehicle. The excluded deviation makes the proposal inexact.
+  let children = taxonomy.root.children
+  if taxonomy.root.assignments.isEmpty, children.count == 2,
+    children.allSatisfy({ $0.children.isEmpty && $0.assignments.count == 1 }),
+    let first = children.first?.assignments.first, let second = children.last?.assignments.first,
+    first.vehicleId != second.vehicleId,
+    try decimal(first.weight) == 10000, try decimal(second.weight) == 10000,
+    includedVehicleIds.count == 1,
+    let selected = children.first(where: {
+      includedVehicleIds.contains($0.assignments[0].vehicleId)
+    }),
+    let excluded = children.first(where: {
+      !includedVehicleIds.contains($0.assignments[0].vehicleId)
+    }),
+    let selectedRow = byCategory[selected.id], let excludedRow = byCategory[excluded.id],
+    let selectedActualText = selectedRow.actualValue,
+    let selectedTargetText = selectedRow.targetValue,
+    let excludedActualText = excludedRow.actualValue,
+    let excludedTargetText = excludedRow.targetValue,
+    let selectedWeight = selected.weight, let excludedWeight = excluded.weight,
+    try decimal(selectedWeight) + decimal(excludedWeight) == 10000,
+    let name = names[selected.assignments[0].vehicleId]
+  {
+    let selectedActual = try decimal(selectedActualText)
+    let excludedDifference = try decimal(excludedTargetText) - decimal(excludedActualText)
+    let selectedDifference = try decimal(selectedTargetText) - selectedActual
+    guard selectedDifference + excludedDifference == 0 else {
+      throw PortfolioCalculationError.unsupported(
+        "Zielabweichungen lassen sich nicht exakt ausgleichen.")
+    }
+    let item = SimpleRebalancingItem(
+      vehicleId: selected.assignments[0].vehicleId, name: name,
+      currentValue: decimalString(selectedActual),
+      targetValue: decimalString(selectedActual + amount),
+      change: decimalString(amount), ambiguous: false, exact: excludedDifference == 0)
+    return SimpleRebalancing(
+      currency: allocation.currency, amountToInvest: decimalString(amount),
+      items: [item], warnings: allocation.warnings)
+  }
   var seen: Set<String> = []
   var result: [SimpleRebalancingItem] = []
   // Java Math.round(x) rounds exact negative half-cent ties toward positive infinity.

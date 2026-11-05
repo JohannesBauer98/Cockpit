@@ -214,5 +214,43 @@ for (amount, proposal, cash) in [("100", "-150.87", "401.75"), ("-100", "-210.87
   let result = try calculateSimpleRebalancing(multiRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
   try require(result.items.first(where: { $0.vehicleId == "s" })?.change == proposal && result.items.first(where: { $0.vehicleId == "rb-extra" })?.change == proposal && result.items.first(where: { $0.vehicleId == "a" })?.change == cash, "PP ambiguous rebalancing contribution \(amount)")
 }
-return 137
+struct SplitPrecisionGolden: Decodable {
+  struct Scenario: Decodable { var newShares: String; var oldShares: String; var input: String; var shares: String; var quote: String }
+  var splitPrecision: [Scenario]
+}
+let splitGolden = try JSONDecoder().decode(SplitPrecisionGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/stock-split-precision.pp-0.90.0.json")))
+for row in splitGolden.splitPrecision {
+  let unscaled = NSDecimalNumber(decimal: Decimal(string: row.input)! / 100_000_000).stringValue
+  let sample = PortfolioDocument(securities: [Security(id: "precision-s", name: "Precision", currency: "EUR", prices: [Price(date: "2025-01-01", value: unscaled)])], portfolios: [Portfolio(id: "precision-p", name: "Precision")], transactions: [Transaction(id: "precision-t", ownerType: "portfolio", ownerId: "precision-p", type: "BUY", date: "2025-01-01T00:00", amount: "1", currency: "EUR", shares: unscaled, securityId: "precision-s")])
+  let adjusted = try previewStockSplit(sample, securityId: "precision-s", exDate: "2025-01-02", newShares: row.newShares, oldShares: row.oldShares)
+  let expectedShares = NSDecimalNumber(decimal: Decimal(string: row.shares)! / 100_000_000).stringValue
+  let expectedQuote = NSDecimalNumber(decimal: Decimal(string: row.quote)! / 100_000_000).stringValue
+  try require(adjusted.document.transactions[0].shares == expectedShares && adjusted.document.securities[0].prices[0].value == expectedQuote, "PP split MathContext 10: \(row.input), \(row.newShares):\(row.oldShares)")
+}
+for amount in ["0", "100", "-100"] {
+  let excluded = try calculateSimpleRebalancing(rebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a"])
+  try require(excluded.items.count == 1 && excluded.items[0].vehicleId == "a" && excluded.items[0].change == amount && !excluded.items[0].exact && !excluded.items[0].ambiguous, "PP excluded category produces inexact fixed-sum proposal \(amount)")
+}
+var balancedRebalance = rebalanceDoc
+balancedRebalance.securities[0].prices = [Price(date: "2025-01-01", value: "100")]
+balancedRebalance.transactions = [Transaction(id: "balanced-cash", ownerType: "account", ownerId: "a", type: "DEPOSIT", date: "2025-01-01T00:00", amount: "400", currency: "EUR", shares: "0"), Transaction(id: "balanced-stock", ownerType: "portfolio", ownerId: "p", type: "DELIVERY_INBOUND", date: "2025-01-01T00:00", amount: "600", currency: "EUR", shares: "6", securityId: "s")]
+let balancedExcluded = try calculateSimpleRebalancing(balancedRebalance, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: "100", includedVehicleIds: ["a"])
+try require(balancedExcluded.items.first?.change == "100" && balancedExcluded.items.first?.exact == true, "PP balanced excluded category remains exact")
+struct RebalanceRoundingGolden: Decodable {
+  struct Item: Decodable { var id: String; var change: String; var exact: Bool; var ambiguous: Bool }
+  struct Scenario: Decodable { var amount: String; var items: [Item] }
+  var rebalance: [Scenario]
+}
+let rebalanceRounding = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-rounding.pp-0.90.0.json")))
+for scenario in rebalanceRounding.rebalance where ["-50", "-47", "-1", "1", "47", "50"].contains(scenario.amount) {
+  let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+  let result = try calculateSimpleRebalancing(multiRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
+  let expected = scenario.items.filter(\.ambiguous).map { NSDecimalNumber(decimal: Decimal(string: $0.change)! / 100).stringValue }
+  try require(result.items.filter(\.ambiguous).map(\.change).sorted() == expected.sorted(), "PP ambiguous rebalancing cent rounding \(scenario.amount)")
+}
+let splitOverflowDoc = PortfolioDocument(securities: [Security(id: "overflow-s", name: "Overflow", currency: "EUR", prices: [Price(date: "2025-01-01", value: "92233720368.54775807")])])
+var splitOverflowRejected = false
+do { _ = try previewStockSplit(splitOverflowDoc, securityId: "overflow-s", exDate: "2025-01-02", newShares: "1", oldShares: "2") } catch { splitOverflowRejected = true }
+try require(splitOverflowRejected, "split rejects scaled integer overflow instead of wrapping")
+return 160
 }

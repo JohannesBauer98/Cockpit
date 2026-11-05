@@ -59,6 +59,8 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         "GroupWeightDraft.swift",
         "PDFImportLoader.swift", "PDFImportReview.swift",
         "ReportAnalysisRequest.swift",
+        "SecuritySelectionOperations.swift",
+        "SecurityLedgerReport.swift", "SecurityNoteOperations.swift",
         "CurrencyHistory.swift", "TradeReportRows.swift", "RiskReturnSeries.swift",
         "TransactionMoneyDraft.swift", "PaymentsPresentation.swift",
         "DashboardCatalog.swift", "DashboardReports.swift",

@@ -5,6 +5,7 @@ public enum QuoteAPIProvider: String, CaseIterable, Identifiable, Sendable {
   case eodHistoricalData = "EODHISTORICALDATA"
   case twelveData = "TWELVEDATA"
   case coinGecko = "COINGECKO"
+  case sifting = "SIFTING"
   public var id: String { rawValue }
   public var title: String {
     switch self {
@@ -12,6 +13,7 @@ public enum QuoteAPIProvider: String, CaseIterable, Identifiable, Sendable {
     case .eodHistoricalData: "EOD Historical Data"
     case .twelveData: "Twelve Data"
     case .coinGecko: "CoinGecko Demo API"
+    case .sifting: "Sifting"
     }
   }
 }

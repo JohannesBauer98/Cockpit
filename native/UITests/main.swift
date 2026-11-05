@@ -436,6 +436,16 @@ let invalidLatest: Void? = try? latestDraft.apply(to: &invalidFeed, original: hi
 try require(
   invalidLatest == nil && invalidFeed == historicFeed,
   "Ungültige separate Kursquelle verändert Stammdaten nicht")
+var navDraft = LatestQuoteDraft(historicFeed)
+navDraft.feed = "CREDITSUISSE_HTML_TABLE"
+navDraft.url = "https://example.test/nav"
+var navFeed = historicFeed
+try navDraft.apply(to: &navFeed, original: historicFeed)
+try require(
+  navFeed.latestFeedURL == navDraft.url && navFeed.latestFeed == navDraft.feed
+    && navFeed.feed == historicFeed.feed && navFeed.feedProperties == historicFeed.feedProperties,
+  "Credit-Suisse-NAV übernimmt eine separate HTTPS-Quelle und erhält die historischen Einstellungen"
+)
 let bookingCSV = exportCSV(document)
 let importedBookings = parseCSV(
   bookingCSV, context: ImportContext(accountId: account.id, baseCurrency: "EUR"))
@@ -968,4 +978,143 @@ if case .unavailable(let reason) = excludedDashboardAccount.report {
 } else {
   throw CheckFailure(description: "Dashboard zeigte ein Konto außerhalb des Berichtsbereichs")
 }
+let otherSecurity = Security(
+  id: "other-security", name: "Zweiter Titel", currency: "EUR", retired: true)
+let hiddenSecurity = Security(id: "hidden", name: "Ausgeblendet", currency: "EUR")
+var selectionDocument = lookupDocument
+selectionDocument.securities += [otherSecurity, hiddenSecurity]
+selectionDocument.watchlists = [
+  Watchlist(id: "research", name: "Analyse", securityIds: [hiddenSecurity.id])
+]
+let visibleSelection = selectedSecurities(
+  [searchSecurity.id, otherSecurity.id, hiddenSecurity.id],
+  visible: [searchSecurity, otherSecurity])
+let selectedSecurityIds = Set(visibleSelection.map(\.id))
+try require(
+  selectedSecurityIds == [searchSecurity.id, otherSecurity.id],
+  "Mehrfachaktionen verwenden nur sichtbare ausgewählte Wertpapiere")
+let retiredCount = try changeSecurityStatus(
+  selectedSecurityIds, retired: true, in: &selectionDocument)
+try require(
+  retiredCount == 1 && selectionDocument.securities.map(\.retired) == [true, true, nil]
+    && selectionDocument.transactions == lookupDocument.transactions,
+  "Sammelstatus ändert nur abweichende ausgewählte Stammdaten und erhält Buchungen")
+let addedCount = try changeWatchlistMembership(
+  selectedSecurityIds, watchlistId: "research", adding: true, in: &selectionDocument)
+let repeatedCount = try changeWatchlistMembership(
+  selectedSecurityIds, watchlistId: "research", adding: true, in: &selectionDocument)
+try require(
+  addedCount == 2 && repeatedCount == 0
+    && selectionDocument.watchlists[0].securityIds == [
+      hiddenSecurity.id, searchSecurity.id, otherSecurity.id,
+    ],
+  "Watchlist ergänzt Auswahl einmalig in stabiler Reihenfolge")
+let removedCount = try changeWatchlistMembership(
+  selectedSecurityIds, watchlistId: "research", adding: false, in: &selectionDocument)
+try require(
+  removedCount == 2 && selectionDocument.watchlists[0].securityIds == [hiddenSecurity.id]
+    && selectionDocument.securities.count == 3,
+  "Watchlist-Sammelentfernung lässt Wertpapiere und fremde Mitgliedschaften bestehen")
+let staleSelection = Result {
+  try changeSecurityStatus(["missing", searchSecurity.id], retired: false, in: &selectionDocument)
+}
+if case .failure = staleSelection {
+  try require(
+    selectionDocument.securities.first?.retired == true, "Veraltete Auswahl mutiert keine Teilmenge"
+  )
+} else {
+  throw CheckFailure(description: "Veraltete Mehrfachauswahl wurde angenommen")
+}
+let directBuy = BookingDefaults(
+  lookupDocument,
+  context: securityBookingContext(
+    searchSecurity, type: "BUY", scope: .portfolio(secondPortfolio.id), document: lookupDocument))
+let directDividend = BookingDefaults(
+  lookupDocument,
+  context: securityBookingContext(
+    searchSecurity, type: "DIVIDENDS", scope: .portfolio(secondPortfolio.id),
+    document: lookupDocument))
+try require(
+  directBuy.securityId == searchSecurity.id && directBuy.ownerId == secondPortfolio.id
+    && directBuy.peerAccountId == dollarAccount.id && directBuy.type == "BUY"
+    && directDividend.securityId == searchSecurity.id && directDividend.ownerType == "account"
+    && directDividend.ownerId == dollarAccount.id && directDividend.type == "DIVIDENDS",
+  "Direktbuchung übernimmt Wertpapier, Depot oder Verrechnungskonto und Buchungsart")
+let historicDelivery = PortfolioCore.Transaction(
+  id: "delivery", ownerType: "portfolio", ownerId: firstPortfolio.id, type: "DELIVERY_INBOUND",
+  date: "2025-01-03", amount: "150", currency: "USD", shares: "3", securityId: searchSecurity.id)
+var securityLedgerDocument = lookupDocument
+securityLedgerDocument.transactions.append(historicDelivery)
+let securityLedgerRows = securityLedgerBookings(searchSecurity.id, document: securityLedgerDocument)
+try require(
+  securityLedgerRows == [portfolioTrade, historicDelivery],
+  "Wertpapierhistorie zeigt originale Depotbuchung eines verknüpften Kaufs genau einmal")
+let securityPositionRows = try securityLedgerHoldings(
+  searchSecurity.id, document: securityLedgerDocument, date: "2025-01-04", costMethod: "fifo")
+try require(
+  Dictionary(
+    uniqueKeysWithValues: securityPositionRows.compactMap { row in
+      row.portfolioId.map { ($0, row.shares) }
+    })
+    == [firstPortfolio.id: "3", secondPortfolio.id: "1"],
+  "Wertpapierbestände werden separat für jedes Originaldepot bewertet")
+
+var noteDocument = try parsePortfolioXML(
+  String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
+let noteSecurityId = noteDocument.securities[0].id
+let protectedSplit = SecurityEvent(date: "2025-01-01", type: "STOCK_SPLIT", details: "2:1")
+noteDocument.securities[0].events = [protectedSplit]
+try changeSecurityNote(
+  .save(date: "2025-01-02", message: "  Merker  "), securityId: noteSecurityId, original: nil,
+  in: &noteDocument)
+let noteXML = try exportPortfolioXML(noteDocument)
+noteDocument = try parsePortfolioXML(
+  noteXML.replacingOccurrences(
+    of: "<details>Merker</details>",
+    with: "<details>Merker</details><noteMetadata>behalten</noteMetadata>"))
+guard let initialNotes = noteDocument.securities[0].events, initialNotes.count == 2 else {
+  throw CheckFailure(description: "NOTE und Split fehlen nach XML-Rundlauf")
+}
+let noteReference = SecurityNoteReference(index: 1, event: initialNotes[1])
+try require(
+  noteReference.event.type == "NOTE" && noteReference.event.details == "Merker"
+    && noteReference.event.sourcePath != nil && initialNotes[0].type == protectedSplit.type,
+  "Eigene Wertpapiernotiz bleibt neben dem vorhandenen Split im PP-XML erhalten")
+let escapedNote = "Bearbeitet & geprüft <Plan> \"Details\""
+try changeSecurityNote(
+  .save(date: "2025-01-04", message: escapedNote), securityId: noteSecurityId,
+  original: noteReference, in: &noteDocument)
+let changedNoteXML = try exportPortfolioXML(noteDocument)
+noteDocument = try parsePortfolioXML(changedNoteXML)
+guard let changedNotes = noteDocument.securities[0].events, changedNotes.count == 2 else {
+  throw CheckFailure(description: "Bearbeitete Wertpapiernotiz fehlt")
+}
+try require(
+  changedNotes[1].date == "2025-01-04" && changedNotes[1].details == escapedNote
+    && changedNoteXML.contains("&amp; geprüft &lt;Plan&gt;")
+    && changedNoteXML.contains("<noteMetadata>behalten</noteMetadata>"),
+  "Notizbearbeitung kodiert Text korrekt und erhält unbekannte XML-Kindmetadaten")
+let protectedRemoval = Result {
+  try changeSecurityNote(
+    .remove, securityId: noteSecurityId,
+    original: SecurityNoteReference(index: 0, event: changedNotes[0]), in: &noteDocument)
+}
+let staleNote = Result {
+  try changeSecurityNote(
+    .remove, securityId: noteSecurityId, original: noteReference, in: &noteDocument)
+}
+if case .failure = protectedRemoval, case .failure = staleNote {
+  try require(
+    noteDocument.securities[0].events == changedNotes,
+    "Split und zwischenzeitlich geänderte Notiz bleiben geschützt")
+} else {
+  throw CheckFailure(description: "Geschütztes Wertpapierereignis wurde entfernt")
+}
+try changeSecurityNote(
+  .remove, securityId: noteSecurityId,
+  original: SecurityNoteReference(index: 1, event: changedNotes[1]), in: &noteDocument)
+let afterNoteRemoval = try parsePortfolioXML(exportPortfolioXML(noteDocument))
+try require(
+  afterNoteRemoval.securities[0].events?.map(\.type) == ["STOCK_SPLIT"],
+  "Löschen entfernt nach XML-Rundlauf ausschließlich die bestätigte Wertpapiernotiz")
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

@@ -16,6 +16,7 @@ struct QuoteUpdateMenu: View {
   let historical: Bool
   let latest: Bool
   let disabled: Bool
+  var title = "Kurse aktualisieren"
   let update: (QuoteUpdateMode) -> Void
 
   var body: some View {
@@ -25,8 +26,33 @@ struct QuoteUpdateMenu: View {
       Button("Historische Kurse") { update(.historical) }.disabled(!historical)
       Button("Letzte Kurse") { update(.latest) }.disabled(!latest)
     } label: {
-      Label("Kurse aktualisieren", systemImage: "arrow.clockwise")
+      Label(title, systemImage: "arrow.clockwise")
     }.disabled(disabled)
+  }
+}
+
+struct SelectionQuoteUpdateMenu: View {
+  @ObservedObject var model: AppModel
+  let securities: [Security]
+  let title: String
+
+  var body: some View {
+    let historical = securities.filter(canUpdateHistoricalQuotes)
+    let latest = securities.filter(canUpdateLatestQuote)
+    if !historical.isEmpty || !latest.isEmpty {
+      QuoteUpdateMenu(
+        historical: !historical.isEmpty, latest: !latest.isEmpty,
+        disabled: model.busy || model.quoteUpdating, title: title
+      ) { mode in
+        let candidates: [Security]
+        switch mode {
+        case .historical: candidates = historical
+        case .latest: candidates = latest
+        case .both: candidates = historical + latest
+        }
+        model.updateQuotes(securityIds: Set(candidates.map(\.id)), mode: mode)
+      }
+    }
   }
 }
 

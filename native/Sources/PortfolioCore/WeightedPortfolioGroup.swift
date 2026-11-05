@@ -2,7 +2,7 @@ import Foundation
 
 // PP uses MathContext(10, HALF_UP) in ClientFilterHelper.value and HALF_EVEN
 // for the final scaled integer; transaction units use Math.round(double).
-private func ppPrecision10(_ value: Decimal) -> Decimal {
+func ppPrecision10(_ value: Decimal) -> Decimal {
   if value == 0 { return 0 }
   let text = NSDecimalNumber(decimal: value < 0 ? -value : value).stringValue
   let pieces = text.split(separator: ".", omittingEmptySubsequences: false)

@@ -25,6 +25,18 @@ public func previewStockSplit(
     throw PortfolioCalculationError.unsupported(
       "Für dieses Datum ist bereits ein Aktiensplit erfasst.")
   }
+  // PP applies its 10-significant-digit HALF_UP MathContext to the
+  // scaled-integer division, then rounds that integer HALF_EVEN.
+  func splitValue(_ value: Decimal, multiplier: Decimal, divisor: Decimal) throws -> Decimal {
+    let scaled = value * 100_000_000
+    let result = rounded(ppPrecision10(scaled * multiplier / divisor), scale: 0, mode: .bankers)
+    let limit = Decimal(string: "9223372036854775807")!
+    guard result <= limit, result >= -limit - 1 else {
+      throw PortfolioCalculationError.unsupported(
+        "Aktiensplit überschreitet den unterstützten Wertebereich.")
+    }
+    return result / 100_000_000
+  }
   var changedTransactions = 0
   var changedPrices = 0
   if changeTransactions {
@@ -33,7 +45,7 @@ public func previewStockSplit(
       && localDay(doc.transactions[i].date) < exDate
     {
       let old = try decimal(doc.transactions[i].shares)
-      let new = rounded(old * n / o, scale: 8, mode: .bankers)
+      let new = try splitValue(old, multiplier: n, divisor: o)
       if new != old {
         doc.transactions[i].shares = decimalString(new)
         changedTransactions += 1
@@ -43,7 +55,7 @@ public func previewStockSplit(
   if changeHistoricalQuotes {
     for i in security.prices.indices where security.prices[i].date < exDate {
       let old = try decimal(security.prices[i].value)
-      let new = rounded(old * o / n, scale: 8, mode: .bankers)
+      let new = try splitValue(old, multiplier: o, divisor: n)
       if old != new {
         security.prices[i].value = decimalString(new)
         changedPrices += 1

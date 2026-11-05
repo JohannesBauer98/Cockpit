@@ -51,6 +51,7 @@ private struct EntityEditor: View {
   @State private var feed = "MANUAL"
   @State private var coinID = ""
   @State private var schemeCode = ""
+  @State private var siftingAssetClass = "stocks"
   @State private var calendar = "default"
   @State private var feedURL = ""
   @State private var dateColumn = ""
@@ -79,6 +80,8 @@ private struct EntityEditor: View {
       _feed = State(initialValue: row?.feed ?? "MANUAL")
       _coinID = State(initialValue: row?.feedProperties?["COINGECKOCOINID"] ?? "")
       _schemeCode = State(initialValue: row?.feedProperties?["SCHEMECODE"] ?? "")
+      _siftingAssetClass = State(
+        initialValue: row?.feedProperties?["SIFTINGASSETCLASS"] ?? "stocks")
       _calendar = State(initialValue: row?.calendar ?? "default")
       _feedURL = State(initialValue: row?.feedUrl ?? "")
       _dateColumn = State(initialValue: displayedColumn(row?.feedProperties?["DATE_COLUMN"]))
@@ -170,7 +173,7 @@ private struct EntityEditor: View {
           }
           ForEach(quoteProviders, id: \.0) { Text($0.1).tag($0.0) }
         }
-        if ["ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA"].contains(feed),
+        if requiredQuoteKeys.contains(feed),
           !model.configuredQuoteProviders.contains(feed)
         {
           Text("Hinterlege den API-Schlüssel für den Kursabruf in den Einstellungen.")
@@ -188,7 +191,17 @@ private struct EntityEditor: View {
           )
           .font(.caption).foregroundStyle(.secondary)
         }
-        if ["GENERIC_HTML_TABLE", "GENERIC-JSON"].contains(feed) {
+        if usesFeed("SIFTING") {
+          Picker("Sifting-Anlageklasse", selection: $siftingAssetClass) {
+            if !siftingAssetClasses.contains(where: { $0.0 == siftingAssetClass }) {
+              Text("Importiert: \(siftingAssetClass)").tag(siftingAssetClass)
+            }
+            ForEach(siftingAssetClasses, id: \.0) { Text($0.1).tag($0.0) }
+          }
+          Text("Die Anlageklasse gilt für die Historie und den letzten Kurs von Sifting.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        if quoteURLFeeds.contains(feed) {
           TextField("HTTPS-Adresse", text: $feedURL)
         }
         if usesFeed("GENERIC_HTML_TABLE") {
@@ -273,14 +286,14 @@ private struct EntityEditor: View {
         } else {
           TextField("Abweichendes Tickersymbol", text: $latestQuote.ticker)
         }
-        if ["ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA"].contains(latestEffectiveFeed),
+        if requiredQuoteKeys.contains(latestEffectiveFeed),
           !model.configuredQuoteProviders.contains(latestEffectiveFeed)
         {
           Text("Für diese Quelle fehlt ein API-Schlüssel in den Einstellungen.")
             .font(.caption).foregroundStyle(.secondary)
         }
       }
-      if ["GENERIC_HTML_TABLE", "GENERIC-JSON"].contains(latestQuote.feed) {
+      if quoteURLFeeds.contains(latestQuote.feed) {
         TextField("HTTPS-Adresse für den letzten Kurs", text: $latestQuote.url)
       }
       if latestQuote.feed == "GENERIC-JSON" { latestJSONFields }
@@ -390,7 +403,18 @@ private struct EntityEditor: View {
           properties["COINGECKOCOINID"] = optional(coinID)
           row.feedProperties = properties.isEmpty ? nil : properties
         }
-        if ["GENERIC_HTML_TABLE", "GENERIC-JSON"].contains(feed) {
+        if usesFeed("SIFTING") {
+          let key = "SIFTINGASSETCLASS"
+          var properties = row.feedProperties ?? [:]
+          if siftingAssetClass != (properties[key] ?? "stocks") {
+            guard siftingAssetClasses.contains(where: { $0.0 == siftingAssetClass }) else {
+              throw ViewInputError("Wähle eine gültige Sifting-Anlageklasse.")
+            }
+            properties[key] = siftingAssetClass
+            row.feedProperties = properties
+          }
+        }
+        if quoteURLFeeds.contains(feed) {
           let url = optional(feedURL)
           if current?.feed != feed || url != current?.feedUrl {
             guard let url, let address = URLComponents(string: url), address.scheme == "https",
@@ -702,7 +726,7 @@ private struct TransactionEditor: View {
     _amount = State(initialValue: row?.amount ?? "")
     _currency = State(initialValue: row?.currency ?? defaults.currency)
     _shares = State(initialValue: row?.shares ?? "")
-    _securityId = State(initialValue: row?.securityId ?? "")
+    _securityId = State(initialValue: row?.securityId ?? defaults.securityId)
     _note = State(initialValue: row?.note ?? "")
     _peer = State(initialValue: defaults.peerAccountId)
     _targetAmount = State(initialValue: linkedTransfer?.amount ?? "")
@@ -719,6 +743,9 @@ private struct TransactionEditor: View {
   private var document: PortfolioDocument { model.document }
   private var isPortfolio: Bool { ownerType == "portfolio" }
   private var isTrade: Bool { isPortfolio && ["BUY", "SELL"].contains(type) }
+  private var includesSecurity: Bool {
+    isPortfolio || type == "DIVIDENDS" || row?.securityId != nil
+  }
   private var showUnits: Bool {
     isTrade || type == "DIVIDENDS"
       || row?.units.contains(where: { $0.type == "FEE" || $0.type == "TAX" }) == true
@@ -785,7 +812,7 @@ private struct TransactionEditor: View {
           TextField("Gegenbetrag in \(linkedTransfer.currency)", text: $targetAmount)
         }
       }
-      if isPortfolio || type == "DIVIDENDS" || row?.securityId != nil {
+      if includesSecurity {
         Picker("Wertpapier", selection: $securityId) {
           Text("Bitte wählen").tag("")
           ForEach(document.securities) { value in Text(value.name).tag(value.id) }
@@ -931,7 +958,8 @@ private struct TransactionEditor: View {
       var transaction = PortfolioCore.Transaction(
         id: row?.id ?? UUID().uuidString, ownerType: ownerType, ownerId: ownerId, type: type,
         date: date, amount: amount, currency: currency, shares: shares,
-        securityId: optional(securityId), note: optional(note), crossEntryId: row?.crossEntryId,
+        securityId: includesSecurity ? optional(securityId) : nil, note: optional(note),
+        crossEntryId: row?.crossEntryId,
         units: units, sourcePath: row?.sourcePath)
       try foreignGross.apply(to: &transaction, original: row, pair: foreignPair)
       if model.saveTransaction(
@@ -982,6 +1010,15 @@ let quoteProviders: [(String, String)] = [
   ("AMFIINDIA", "AMFI India"),
   ("ECBSDW", "EZB-Datenportal"),
   ("EUROSTATHICP", "Eurostat-Verbraucherpreisindex"),
+  ("CREDITSUISSE_HTML_TABLE", "Credit Suisse NAV"), ("SIFTING", "Sifting"),
+]
+
+private let requiredQuoteKeys: Set<String> = [
+  "ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA", "SIFTING",
+]
+private let siftingAssetClasses = [
+  ("stocks", "Aktien"), ("forex", "Devisen"), ("crypto", "Kryptowährungen"),
+  ("commodities", "Rohstoffe"),
 ]
 
 private let quotePairExamples = [
