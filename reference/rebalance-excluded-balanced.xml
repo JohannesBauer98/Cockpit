@@ -1,0 +1,53 @@
+<client>
+  <version>70</version>
+  <baseCurrency>EUR</baseCurrency>
+  <securities>
+    <security>
+      <uuid>11111111-1111-4111-8111-111111111111</uuid>
+      <name>Synthetische Beispielaktie</name>
+      <currencyCode>EUR</currencyCode>
+      <feed>MANUAL</feed>
+      <prices>
+        <price t="2025-01-01" v="10000000000" />
+      </prices>
+    </security>
+  </securities>
+  <accounts>
+    <account>
+      <uuid>22222222-2222-4222-8222-222222222222</uuid>
+      <name>Synthetisches Konto</name>
+      <currencyCode>EUR</currencyCode>
+      <transactions>
+        <account-transaction>
+          <uuid>aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1</uuid>
+          <date>2025-01-01T00:00</date>
+          <currencyCode>EUR</currencyCode>
+          <amount>40000</amount>
+          <type>DEPOSIT</type>
+        </account-transaction>
+      </transactions>
+    </account>
+  </accounts>
+  <portfolios>
+    <portfolio>
+      <uuid>33333333-3333-4333-8333-333333333333</uuid>
+      <name>Synthetisches Depot</name>
+      <referenceAccount reference="../../../accounts/account" />
+      <transactions>
+        <portfolio-transaction>
+          <uuid>bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1</uuid>
+          <date>2025-01-01T00:00</date>
+          <currencyCode>EUR</currencyCode>
+          <amount>60000</amount>
+          <shares>600000000</shares>
+          <type>DELIVERY_INBOUND</type>
+          <security reference="../../../../../securities/security" />
+        </portfolio-transaction>
+      </transactions>
+    </portfolio>
+  </portfolios>
+  <watchlists />
+  <taxonomies />
+  <plans />
+  <dashboards />
+</client>

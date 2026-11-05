@@ -265,6 +265,8 @@ public func downloadLatestQuote(
   let from: String
   if ["BINANCE", "BINANCEUSDSMFUTURE", "KRAKEN", "COINGECKO", "BITFINEX", "MEXC"].contains(feed) {
     from = today
+  } else if feed == "SIFTING" {
+    from = quoteDay(Date().addingTimeInterval(-7 * 86400).timeIntervalSince1970, timeZone: .current)
   } else if feed == "EODHISTORICALDATA" {
     from = quoteDay(Date().addingTimeInterval(-5 * 86400).timeIntervalSince1970, timeZone: .current)
   } else {

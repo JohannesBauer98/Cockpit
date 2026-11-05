@@ -353,6 +353,7 @@ struct SheetLayout<Content: View>: View {
   let actionTitle: String
   let cancel: () -> Void
   let submit: () -> Void
+  var submitting = false
   @ViewBuilder var content: () -> Content
 
   var body: some View {
@@ -365,6 +366,7 @@ struct SheetLayout<Content: View>: View {
       Form { content() }
         .formStyle(.grouped)
         .frame(minHeight: 160, idealHeight: 345, maxHeight: 520)
+        .disabled(submitting)
       if let error {
         Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.red)
           .font(.subheadline).padding([.horizontal, .bottom], 15)
@@ -372,10 +374,11 @@ struct SheetLayout<Content: View>: View {
       Divider()
       HStack {
         Spacer()
+        if submitting { ProgressView().controlSize(.small).accessibilityLabel("Wird geprüft") }
         Button("Abbrechen", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction).buttonStyle(
           .borderedProminent
-        ).tint(WorkbenchStyle.teal)
+        ).tint(WorkbenchStyle.teal).disabled(submitting)
       }.padding(14)
     }
     .frame(width: 470)

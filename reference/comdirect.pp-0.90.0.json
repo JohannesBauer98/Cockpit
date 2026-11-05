@@ -2,12 +2,535 @@
   "bank": "comdirect",
   "cases": [
     {
+      "file": "comdirect-Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2018-02-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende01.txt",
+          "amount": "17",
+          "shares": "31600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7427181091",
+          "wkn": "852062",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "17",
+              "forexCurrency": "USD",
+              "forexAmount": "22",
+              "exchangeRate": "0.7998720205"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "17",
+              "forexCurrency": "USD",
+              "forexAmount": "22",
+              "exchangeRate": "0.7998720205"
+            }
+          ],
+          "grossValue": "17",
+          "forexGrossValue": "22",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.7998720205",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-06-04T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende02.txt",
+          "amount": "572",
+          "shares": "1394400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NL0000388619",
+          "wkn": "A0JMQ9",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2013-04-24T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende03.txt",
+          "amount": "1016",
+          "shares": "400000000",
+          "fees": "6",
+          "taxes": "0",
+          "isin": "US7960502018",
+          "wkn": "881823",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "6",
+              "forexCurrency": "USD",
+              "forexAmount": "8",
+              "exchangeRate": "0.7653451707"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1022",
+              "forexCurrency": "USD",
+              "forexAmount": "1336",
+              "exchangeRate": "0.7653451707"
+            }
+          ],
+          "grossValue": "1022",
+          "forexGrossValue": "1336",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.7653451707",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende04.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-05-08T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende04.txt",
+          "amount": "979",
+          "shares": "1810200000",
+          "fees": "32",
+          "taxes": "0",
+          "isin": "US47215P1066",
+          "wkn": "A112ST",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "32",
+              "forexCurrency": "USD",
+              "forexAmount": "36",
+              "exchangeRate": "0.9016319538"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1011",
+              "forexCurrency": "USD",
+              "forexAmount": "1122",
+              "exchangeRate": "0.9016319538"
+            }
+          ],
+          "grossValue": "1011",
+          "forexGrossValue": "1122",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9016319538",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende05.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-03-23T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende05.txt",
+          "amount": "1058",
+          "shares": "2433400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "GB00B10RZP78",
+          "wkn": "A0JNE2",
+          "securityCurrency": "GBP",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1058",
+              "forexCurrency": "GBP",
+              "forexAmount": "928",
+              "exchangeRate": "1.1398609370"
+            }
+          ],
+          "grossValue": "1058",
+          "forexGrossValue": "928",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.1398609370",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende06.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2015-03-23T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende06.txt",
+          "amount": "105",
+          "shares": "1197100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B0M62Q58",
+          "wkn": "A0HGV0",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "105",
+              "forexCurrency": "USD",
+              "forexAmount": "113",
+              "exchangeRate": "0.9318796012"
+            }
+          ],
+          "grossValue": "105",
+          "forexGrossValue": "113",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9318796012",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende07.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2006-08-15T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende07.txt",
+          "amount": "302",
+          "shares": "15100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0099575291",
+          "wkn": "921801",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende08.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-01-16T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende08.txt",
+          "amount": "11586",
+          "shares": "32293300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UH1",
+          "wkn": "A0F5UH",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende09.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2018-04-16T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende09.txt",
+          "amount": "1563",
+          "shares": "16593300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UH1",
+          "wkn": "A0F5UH",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende10.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2016-06-23T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende10.txt",
+          "amount": "5408",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CN2VKP9",
+          "wkn": "CN2VKP",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende11.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-05-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende11.txt",
+          "amount": "547",
+          "shares": "749900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7427181091",
+          "wkn": "852062",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "547",
+              "forexCurrency": "USD",
+              "forexAmount": "593",
+              "exchangeRate": "0.9224241306"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "547",
+              "forexCurrency": "USD",
+              "forexAmount": "593",
+              "exchangeRate": "0.9224241306"
+            }
+          ],
+          "grossValue": "547",
+          "forexGrossValue": "593",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9224241306",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende12.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-07-02T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende12.txt",
+          "amount": "4096",
+          "shares": "8400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": "A1JX52",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4096",
+              "forexCurrency": "USD",
+              "forexAmount": "4882",
+              "exchangeRate": "0.8389261745"
+            }
+          ],
+          "grossValue": "4096",
+          "forexGrossValue": "4882",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8389261745",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende13.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2018-05-14T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende13.txt",
+          "amount": "12800",
+          "shares": "1600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008404005",
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende14.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-11-04T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende14.txt",
+          "amount": "1369",
+          "shares": "3200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US1266501006",
+          "wkn": "859034",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1369",
+              "forexCurrency": "USD",
+              "forexAmount": "1600",
+              "exchangeRate": "0.8560178052"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1369",
+              "forexCurrency": "USD",
+              "forexAmount": "1600",
+              "exchangeRate": "0.8560178052"
+            }
+          ],
+          "grossValue": "1369",
+          "forexGrossValue": "1600",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8560178052",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende15.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-01-07T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende15.txt",
+          "amount": "671",
+          "shares": "3400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CA8911021050",
+          "wkn": "914305",
+          "securityCurrency": "CAD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "671",
+              "forexCurrency": "CAD",
+              "forexAmount": "1054",
+              "exchangeRate": "0.6368615463"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "671",
+              "forexCurrency": "CAD",
+              "forexAmount": "1054",
+              "exchangeRate": "0.6368615463"
+            }
+          ],
+          "grossValue": "671",
+          "forexGrossValue": "1054",
+          "forexCurrency": "CAD",
+          "exchangeRate": "0.6368615463",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende16.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-12-31T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende16.txt",
+          "amount": "1839",
+          "shares": "8192100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE0032523478",
+          "wkn": "778928",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende17.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2010-12-15T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende17.txt",
+          "amount": "39520",
+          "shares": "190000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NL0000009355",
+          "wkn": "A0JMZB",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "comdirect-Dividende18MitSteuerbehandlung.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2009-04-27T00:00",
           "currency": "EUR",
+          "source": "comdirect-Dividende18MitSteuerbehandlung.txt",
           "amount": "154613",
           "shares": "300000000000",
           "fees": "0",
@@ -45,6 +568,7 @@
           "type": "DIVIDENDS",
           "date": "2008-05-15T00:00",
           "currency": "EUR",
+          "source": "comdirect-Dividende19MitSteuerbehandlung.txt",
           "amount": "12624",
           "shares": "8000000000",
           "fees": "0",
@@ -82,6 +606,7 @@
           "type": "DIVIDENDS",
           "date": "2008-06-12T00:00",
           "currency": "EUR",
+          "source": "comdirect-Dividende20MitSteuerbehandlung.txt",
           "amount": "2737",
           "shares": "10000000000",
           "fees": "0",
@@ -133,12 +658,660 @@
       "errors": []
     },
     {
+      "file": "comdirect-Dividende21.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-07T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende21.txt",
+          "amount": "11421",
+          "shares": "30000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7170811035",
+          "wkn": "852009",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "11421",
+              "forexCurrency": "USD",
+              "forexAmount": "12300",
+              "exchangeRate": "0.9285051068"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "11421",
+              "forexCurrency": "USD",
+              "forexAmount": "12300",
+              "exchangeRate": "0.9285051068"
+            }
+          ],
+          "grossValue": "11421",
+          "forexGrossValue": "12300",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9285051068",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende23.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2008-12-15T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende23.txt",
+          "amount": "4992",
+          "shares": "24000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0005933956",
+          "wkn": "593395",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende24.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2008-05-16T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende24.txt",
+          "amount": "10216",
+          "shares": "16600000000",
+          "fees": "0",
+          "taxes": "2732",
+          "isin": "DE0005557508",
+          "wkn": "555750",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "142",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende28.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-11-03T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende28.txt",
+          "amount": "29",
+          "shares": "51600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US3703341046",
+          "wkn": "853862",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "29",
+              "forexCurrency": "USD",
+              "forexAmount": "30",
+              "exchangeRate": "0.9457159069"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "29",
+              "forexCurrency": "USD",
+              "forexAmount": "30",
+              "exchangeRate": "0.9457159069"
+            }
+          ],
+          "grossValue": "29",
+          "forexGrossValue": "30",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9457159069",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende29.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-11-16T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende29.txt",
+          "amount": "1272",
+          "shares": "1051200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8825081040",
+          "wkn": "852654",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1272",
+              "forexCurrency": "USD",
+              "forexAmount": "1367",
+              "exchangeRate": "0.9302325581"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1272",
+              "forexCurrency": "USD",
+              "forexAmount": "1367",
+              "exchangeRate": "0.9302325581"
+            }
+          ],
+          "grossValue": "1272",
+          "forexGrossValue": "1367",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9302325581",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende30.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-13T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende30.txt",
+          "amount": "115",
+          "shares": "286700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NL0011683594",
+          "wkn": "A2JAHJ",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende31.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-02-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende31.txt",
+          "amount": "799",
+          "shares": "3584500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0378331005",
+          "wkn": "865985",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "799",
+              "forexCurrency": "USD",
+              "forexAmount": "860",
+              "exchangeRate": "0.9288500836"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "799",
+              "forexCurrency": "USD",
+              "forexAmount": "860",
+              "exchangeRate": "0.9288500836"
+            }
+          ],
+          "grossValue": "799",
+          "forexGrossValue": "860",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9288500836",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende32.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-06-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende32.txt",
+          "amount": "1490",
+          "shares": "8000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US02079K3059",
+          "wkn": "A14Y6F",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1490",
+              "forexCurrency": "USD",
+              "forexAmount": "1600",
+              "exchangeRate": "0.9310120101"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1490",
+              "forexCurrency": "USD",
+              "forexAmount": "1600",
+              "exchangeRate": "0.9310120101"
+            }
+          ],
+          "grossValue": "1490",
+          "forexGrossValue": "1600",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9310120101",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende33.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-09-10T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende33.txt",
+          "amount": "213120",
+          "shares": "592000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NL0011683594",
+          "wkn": "A2JAHJ",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende34.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-11-14T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende34.txt",
+          "amount": "7340",
+          "shares": "6000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8825081040",
+          "wkn": "852654",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "7340",
+              "forexCurrency": "USD",
+              "forexAmount": "8520",
+              "exchangeRate": "0.8614748449"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "7340",
+              "forexCurrency": "USD",
+              "forexAmount": "8520",
+              "exchangeRate": "0.8614748449"
+            }
+          ],
+          "grossValue": "7340",
+          "forexGrossValue": "8520",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8614748449",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende35.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-04-01T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende35.txt",
+          "amount": "4232",
+          "shares": "3600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US74144T1088",
+          "wkn": "870967",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4232",
+              "forexCurrency": "USD",
+              "forexAmount": "4572",
+              "exchangeRate": "0.9257544899"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4232",
+              "forexCurrency": "USD",
+              "forexAmount": "4572",
+              "exchangeRate": "0.9257544899"
+            }
+          ],
+          "grossValue": "4232",
+          "forexGrossValue": "4572",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9257544899",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende36.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-01-09T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende36.txt",
+          "amount": "1350",
+          "shares": "1500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0865161014",
+          "wkn": "873629",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1350",
+              "forexCurrency": "USD",
+              "forexAmount": "1410",
+              "exchangeRate": "0.9574875527"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1350",
+              "forexCurrency": "USD",
+              "forexAmount": "1410",
+              "exchangeRate": "0.9574875527"
+            }
+          ],
+          "grossValue": "1350",
+          "forexGrossValue": "1410",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9574875527",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende37.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-09-30T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende37.txt",
+          "amount": "323",
+          "shares": "456400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US94106L1098",
+          "wkn": "893579",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "323",
+              "forexCurrency": "USD",
+              "forexAmount": "377",
+              "exchangeRate": "0.8552125203"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "323",
+              "forexCurrency": "USD",
+              "forexAmount": "377",
+              "exchangeRate": "0.8552125203"
+            }
+          ],
+          "grossValue": "323",
+          "forexGrossValue": "377",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8552125203",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende38.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-11-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende38.txt",
+          "amount": "56146",
+          "shares": "61800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7427181091",
+          "wkn": "852062",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "56146",
+              "forexCurrency": "USD",
+              "forexAmount": "65310",
+              "exchangeRate": "0.8596973865"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "56146",
+              "forexCurrency": "USD",
+              "forexAmount": "65310",
+              "exchangeRate": "0.8596973865"
+            }
+          ],
+          "grossValue": "56146",
+          "forexGrossValue": "65310",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8596973865",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende39.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-01-15T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende39.txt",
+          "amount": "34400",
+          "shares": "200000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NL0011821202",
+          "wkn": "A2ANV3",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende40.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-01-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende40.txt",
+          "amount": "3216",
+          "shares": "5000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US2546871060",
+          "wkn": "855686",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3216",
+              "forexCurrency": "USD",
+              "forexAmount": "3750",
+              "exchangeRate": "0.8575593860"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3216",
+              "forexCurrency": "USD",
+              "forexAmount": "3750",
+              "exchangeRate": "0.8575593860"
+            }
+          ],
+          "grossValue": "3216",
+          "forexGrossValue": "3750",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8575593860",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende41.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-04-02T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende41.txt",
+          "amount": "18700",
+          "shares": "22000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000120271",
+          "wkn": "850727",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-Dividende42.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-07-24T00:00",
+          "currency": "EUR",
+          "source": "comdirect-Dividende42.txt",
+          "amount": "656",
+          "shares": "999900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US2546871060",
+          "wkn": "855686",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "656",
+              "forexCurrency": "USD",
+              "forexAmount": "750",
+              "exchangeRate": "0.8745845723"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "656",
+              "forexCurrency": "USD",
+              "forexAmount": "750",
+              "exchangeRate": "0.8745845723"
+            }
+          ],
+          "grossValue": "656",
+          "forexGrossValue": "750",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8745845723",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "comdirect-Kauf02.txt",
       "transactions": [
         {
           "type": "BUY",
           "date": "2016-07-18T17:02",
           "currency": "EUR",
+          "source": "comdirect-Kauf02.txt",
           "amount": "1935918",
           "shares": "16000000000",
           "fees": "5566",
@@ -176,6 +1349,7 @@
           "type": "BUY",
           "date": "2020-12-28T16:50",
           "currency": "EUR",
+          "source": "comdirect-KaufMitSteuerbehandlung10.txt",
           "amount": "143030",
           "shares": "15000000000",
           "fees": "1280",
@@ -221,6 +1395,7 @@
           "type": "BUY",
           "date": "2026-05-07T00:00",
           "currency": "EUR",
+          "source": "comdirect-KaufMitSteuerbehandlung18.txt",
           "amount": "2870",
           "shares": "2100000",
           "fees": "44",
@@ -252,12 +1427,454 @@
       "errors": []
     },
     {
+      "file": "comdirect-SteuerbehandlungOhneDividende01.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2023-07-18T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungOhneDividende01.txt",
+          "amount": "406",
+          "shares": "7000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7561091049",
+          "wkn": "899744",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende08.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2023-01-16T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende08.txt",
+          "amount": "2139",
+          "shares": "32293300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UH1",
+          "wkn": "A0F5UH",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende11.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2020-05-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende11.txt",
+          "amount": "140",
+          "shares": "749900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7427181091",
+          "wkn": "852062",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende12.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2021-07-02T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende12.txt",
+          "amount": "756",
+          "shares": "8400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": "A1JX52",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende13.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2018-05-14T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende13.txt",
+          "amount": "440",
+          "shares": "1600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008404005",
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende14.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2020-11-04T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende14.txt",
+          "amount": "351",
+          "shares": "3200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US1266501006",
+          "wkn": "859034",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende15.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2021-01-07T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende15.txt",
+          "amount": "168",
+          "shares": "3400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CA8911021050",
+          "wkn": "914305",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende16.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2021-12-31T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende16.txt",
+          "amount": "514",
+          "shares": "8192100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE0032523478",
+          "wkn": "778928",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende21.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2023-09-07T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende21.txt",
+          "amount": "2917",
+          "shares": "30000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7170811035",
+          "wkn": "852009",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende28.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2023-11-03T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende28.txt",
+          "amount": "7",
+          "shares": "51600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US3703341046",
+          "wkn": "853862",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende33.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-09-10T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende33.txt",
+          "amount": "37933",
+          "shares": "592000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NL0011683594",
+          "wkn": "A2JAHJ",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende34.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-11-14T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende34.txt",
+          "amount": "1875",
+          "shares": "6000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8825081040",
+          "wkn": "852654",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende35.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-04-01T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende35.txt",
+          "amount": "1082",
+          "shares": "3600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US74144T1088",
+          "wkn": "870967",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende36.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-01-09T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende36.txt",
+          "amount": "203",
+          "shares": "1500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0865161014",
+          "wkn": "873629",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende37.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-09-30T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende37.txt",
+          "amount": "48",
+          "shares": "456400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US94106L1098",
+          "wkn": "893579",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende38.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-11-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende38.txt",
+          "amount": "14346",
+          "shares": "61800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US7427181091",
+          "wkn": "852062",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende40.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2026-01-19T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende40.txt",
+          "amount": "822",
+          "shares": "5000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US2546871060",
+          "wkn": "855686",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende41.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2026-04-02T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende41.txt",
+          "amount": "7081",
+          "shares": "22000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000120271",
+          "wkn": "850727",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonDividende42.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2026-07-24T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonDividende42.txt",
+          "amount": "99",
+          "shares": "999900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US2546871060",
+          "wkn": "855686",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonEinbuchung01.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2014-04-03T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonEinbuchung01.txt",
+          "amount": "32975",
+          "shares": "500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US38259P7069",
+          "wkn": "A110NH",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-SteuerbehandlungVonEinloesung01.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2015-09-30T00:00",
+          "currency": "EUR",
+          "source": "comdirect-SteuerbehandlungVonEinloesung01.txt",
+          "amount": "38757",
+          "shares": "5000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CB89VM3",
+          "wkn": "CB89VM",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "comdirect-VerkaufMitSteuerbehandlung07.txt",
       "transactions": [
         {
           "type": "SELL",
           "date": "2020-12-15T20:37",
           "currency": "EUR",
+          "source": "comdirect-VerkaufMitSteuerbehandlung07.txt",
           "amount": "126305",
           "shares": "2500000000",
           "fees": "2427",
@@ -301,6 +1918,7 @@
           "type": "TAX_REFUND",
           "date": "2020-12-15T00:00",
           "currency": "EUR",
+          "source": "comdirect-VerkaufMitSteuerbehandlung07.txt",
           "amount": "1084",
           "shares": "2500000000",
           "fees": "0",
@@ -334,6 +1952,7 @@
           "type": "SELL",
           "date": "2023-06-05T00:00",
           "currency": "EUR",
+          "source": "comdirect-VerkaufMitSteuerbehandlung11.txt",
           "amount": "8342",
           "shares": "78800000",
           "fees": "0",
@@ -363,6 +1982,7 @@
           "type": "SELL",
           "date": "2021-07-12T00:00",
           "currency": "EUR",
+          "source": "comdirect-VerkaufMitSteuerbehandlung12.txt",
           "amount": "1654",
           "shares": "32900000",
           "fees": "0",
@@ -377,6 +1997,7 @@
           "type": "TAX_REFUND",
           "date": "2021-07-12T00:00",
           "currency": "EUR",
+          "source": "comdirect-VerkaufMitSteuerbehandlung12.txt",
           "amount": "214",
           "shares": "32900000",
           "fees": "0",
@@ -397,6 +2018,7 @@
           "type": "SELL",
           "date": "2025-03-31T17:06",
           "currency": "EUR",
+          "source": "comdirect-VerkaufMitSteuerbehandlung21.txt",
           "amount": "695",
           "shares": "15600000",
           "fees": "0",
@@ -424,6 +2046,7 @@
           "type": "TAX_REFUND",
           "date": "2025-03-31T00:00",
           "currency": "EUR",
+          "source": "comdirect-VerkaufMitSteuerbehandlung21.txt",
           "amount": "2",
           "shares": "15600000",
           "fees": "0",
@@ -456,9 +2079,77 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
+    "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
+      {
+        "file": "comdirect-Dividende01.txt",
+        "sha256": "81b60fef03211342b0665455e20ea79195b5307cc752689936bcc791f39f9877"
+      },
+      {
+        "file": "comdirect-Dividende02.txt",
+        "sha256": "8eacc2693868dff3372501dda5ccaa1d86c99b407a2a69550851fd4c837b2959"
+      },
+      {
+        "file": "comdirect-Dividende03.txt",
+        "sha256": "b2e3aba26735b4bed76984d0aa7d533b6d8684170bb6e218c5de646e031c3ed5"
+      },
+      {
+        "file": "comdirect-Dividende04.txt",
+        "sha256": "b3af701918779ff79edf221d1a03227fc61b41cce982ff317fd88f8b7d44a935"
+      },
+      {
+        "file": "comdirect-Dividende05.txt",
+        "sha256": "531b65571bfc6e18016e2189305986b573b63bf6fc8f2121639aaedd44160775"
+      },
+      {
+        "file": "comdirect-Dividende06.txt",
+        "sha256": "0be9b5f18b172ed509991242285392bf936f5fd8a4c1e0f97285e76701b5a509"
+      },
+      {
+        "file": "comdirect-Dividende07.txt",
+        "sha256": "6aa5c2108bdec2d40ec23af52ea915cb7ccf0c0a051d11903d25ae8bd8c31ef4"
+      },
+      {
+        "file": "comdirect-Dividende08.txt",
+        "sha256": "c2e801018d16349e8ba557e83f70369077c83a468a344dc9b8c5328fb3024c1b"
+      },
+      {
+        "file": "comdirect-Dividende09.txt",
+        "sha256": "02468a8efb903a3890c6a09579ee236364eedc4463081a528a78ed7e9046131d"
+      },
+      {
+        "file": "comdirect-Dividende10.txt",
+        "sha256": "7173a78d6200aeb41e623bc254473ca1558baa83f462acfc6b4a6d03369041aa"
+      },
+      {
+        "file": "comdirect-Dividende11.txt",
+        "sha256": "30cc497ab41a68692e4a44fa4bd6c9f4b7273b1ea4681c81ab49bbdfd447972b"
+      },
+      {
+        "file": "comdirect-Dividende12.txt",
+        "sha256": "fa35fe3b49aeb83022511eabe09432d67d992b09d692df01926e68057ca3f8b0"
+      },
+      {
+        "file": "comdirect-Dividende13.txt",
+        "sha256": "bc3693492cfbc679849335e79ba62721162b9b7f7af27c8f4db2a6c1fb3f8247"
+      },
+      {
+        "file": "comdirect-Dividende14.txt",
+        "sha256": "e8ca7e01d43a16c6b600b535fa5af0672826172425a41c32d56107d10bcdcabf"
+      },
+      {
+        "file": "comdirect-Dividende15.txt",
+        "sha256": "a140cd5fbcd1ee274c4eac612d3ebc0df64a03e1324c9408798dc19d6bb4fc57"
+      },
+      {
+        "file": "comdirect-Dividende16.txt",
+        "sha256": "000ff639c67d01743930a37c09777de0d40ff76d4fdd56c6f1b7022969cb07d7"
+      },
+      {
+        "file": "comdirect-Dividende17.txt",
+        "sha256": "0a2514326974cd2643632ed9ad7ffd97e33465d22f23bff2a874a05d7ea06025"
+      },
       {
         "file": "comdirect-Dividende18MitSteuerbehandlung.txt",
         "sha256": "33dc947c6c8be7827298df118d2a0544f2d6c5e5158911883f49e9028d985c87"
@@ -472,6 +2163,78 @@
         "sha256": "179436eecf5464cc6e13937a97dbe54be1c0685dd5362f1213e2fc8f91cb56a4"
       },
       {
+        "file": "comdirect-Dividende21.txt",
+        "sha256": "664e86b820557a2c62a5c7e4ac8bcfd65101d312855664119dbfc4ea765c6d00"
+      },
+      {
+        "file": "comdirect-Dividende23.txt",
+        "sha256": "712e863046036603043a6f454d64fe4e1ea9ac4cd34466ff7b32dbd4454eea33"
+      },
+      {
+        "file": "comdirect-Dividende24.txt",
+        "sha256": "8fad0f35782d3d2e90f72d7a37a4d46c363ede4544d4a0653347132fff291911"
+      },
+      {
+        "file": "comdirect-Dividende28.txt",
+        "sha256": "ab06081836abeedc0a999a49d91cbea390f43d4a2d18dd38f221b204d216c803"
+      },
+      {
+        "file": "comdirect-Dividende29.txt",
+        "sha256": "0fbde0ddf9e3385082235a67c284ca8f38051433145d96be410a9aa118b697e0"
+      },
+      {
+        "file": "comdirect-Dividende30.txt",
+        "sha256": "69074e49b434530166ea7dc1bae25739a60c867d48db3a1f80c56cecf4a7149e"
+      },
+      {
+        "file": "comdirect-Dividende31.txt",
+        "sha256": "ed2666fb3e49d5128e5fce02520b66982f298e34852d74c54426e492522ee802"
+      },
+      {
+        "file": "comdirect-Dividende32.txt",
+        "sha256": "7fbf1d9a901de981b4fe0ac372ca4c0a67835f2d06a924d85393276c0fe5b0be"
+      },
+      {
+        "file": "comdirect-Dividende33.txt",
+        "sha256": "0de1e2bcbd70cc94c7c40372f87c883f049728a617701819b0f80564a22ae56c"
+      },
+      {
+        "file": "comdirect-Dividende34.txt",
+        "sha256": "62886d461623055b2b9f7f5a75c1e2e71d1f0476c9062a7598cd06351c4c5765"
+      },
+      {
+        "file": "comdirect-Dividende35.txt",
+        "sha256": "de166b3ec86a2424856c685375fe11029d639c63b9273b058c70f1b3fc92807c"
+      },
+      {
+        "file": "comdirect-Dividende36.txt",
+        "sha256": "0055996ac206358941f7ef02590583fd982da2c90486b3f9759b7862063016cf"
+      },
+      {
+        "file": "comdirect-Dividende37.txt",
+        "sha256": "27309d4947a75a3238ab881694919fba31b84a0457328cffb14780ac351e4597"
+      },
+      {
+        "file": "comdirect-Dividende38.txt",
+        "sha256": "3b47261415f799a354d99969eda5bbae180cd3809884000c6cb25d88eff5c7d6"
+      },
+      {
+        "file": "comdirect-Dividende39.txt",
+        "sha256": "b465eea179c2f9f27416dc13c84668bf2e829bcb2b0232af776e29af40180256"
+      },
+      {
+        "file": "comdirect-Dividende40.txt",
+        "sha256": "cd592a465666405b78c20c0520f92a578a7e9531d7af32d721ead1ac1bdc25a9"
+      },
+      {
+        "file": "comdirect-Dividende41.txt",
+        "sha256": "3dc88eed7e2c9923de447a33729bd33f7fa82a2601aadd35870737fdfb6a048f"
+      },
+      {
+        "file": "comdirect-Dividende42.txt",
+        "sha256": "4ad0b52436901603eccbf0178332ef9d35ea13f46c5f632bec55411402daad74"
+      },
+      {
         "file": "comdirect-Kauf02.txt",
         "sha256": "0c91bf893c59b93e96e2ee9cdacde512107568e32f2d970e11f40b46a8acfca9"
       },
@@ -482,6 +2245,90 @@
       {
         "file": "comdirect-KaufMitSteuerbehandlung18.txt",
         "sha256": "bfc1f5005a416c1779bc698df8c0da5e902231e9d242247ce2330e7f845434a7"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungOhneDividende01.txt",
+        "sha256": "1be560bfe354a768c283c2128e060f646a9173ce000df7d0529139d51a6bbe6b"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende08.txt",
+        "sha256": "e826d502ea5a475ed33e9d7d9a0462049ee6790b6a630ff4cca964e2bfe8b811"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende11.txt",
+        "sha256": "e89b41f340d8dd91cb170c706bd8ed8f90101d1ff2e6ab17d7ac4277590f978a"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende12.txt",
+        "sha256": "d66c9073706bace533a1604756affb98473700a248fdceb590a63092fe8591e5"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende13.txt",
+        "sha256": "fbf25d163f15bc96f5e38eb960ac1013079ebf4e77789a19ff153fcd7b115f5c"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende14.txt",
+        "sha256": "c6d3cd4798b70a8c5d2633dc7949895574d604fc025b33072613135b28ffd624"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende15.txt",
+        "sha256": "0775d3962b74998cbac339244a46aaf9dd3a0e6eb3484e6e14217521abb104cf"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende16.txt",
+        "sha256": "6209ba8f15f4d6f63be09f402322bc1bf323a4ff18c74c6ef47e6896f911ad30"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende21.txt",
+        "sha256": "9bb698e0b551b21347c78543bc1bc7f48c201e54b4bafe66bc4628e18de28c58"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende28.txt",
+        "sha256": "82752667c2c85938075457dcd29349755f1a1327be3fc89788bfa72cf7f89e82"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende33.txt",
+        "sha256": "b16e58d4f600110ad080cb27d2e129f6cfad873f3085624684ab6c99c844560d"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende34.txt",
+        "sha256": "b4b80a1f61364c65b32597530b9866e67a4c3967b2eef7612aa969f630f465e2"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende35.txt",
+        "sha256": "6f6f66cd71dfc6eab8771d2a6a4aca64853540bd3237e4fd88db3b7cb952858f"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende36.txt",
+        "sha256": "f49da88bfa3aa4cf69fdc447e713e0cd4b7f9eba18e38e8c93329566d86740ca"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende37.txt",
+        "sha256": "02f0441b7a59f91030d168322376602c74c20fd8c753b74b3d7ae4f96acee29e"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende38.txt",
+        "sha256": "337d2fb29872f3ec1eb0bafd9ecb7a8053a2ca95fd02dc39ef8e5539acaa2277"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende40.txt",
+        "sha256": "08f1aabe542421635e8143720bc7a67447b0ed4f4e4f29e4c45c9f17e71980de"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende41.txt",
+        "sha256": "097a8b70767f615e00d48ae1d755bcf6d346e05e1ec101dbd9067acf76c66d03"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonDividende42.txt",
+        "sha256": "67cb937f6fb18fe5641897b596a45116b5e1bed38aa26b13cfa8733a325a8f6d"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonEinbuchung01.txt",
+        "sha256": "a31aaa4d9a8f77b7a97aeac7a690d50c9839445cee6ed039fff7650c2079d327"
+      },
+      {
+        "file": "comdirect-SteuerbehandlungVonEinloesung01.txt",
+        "sha256": "431adaaabdf023246eb6b9f0631a89f40026eea077c67fdcb9b01b4112fd6b61"
       },
       {
         "file": "comdirect-VerkaufMitSteuerbehandlung07.txt",
@@ -500,6 +2347,6 @@
         "sha256": "b118f637be30ca5696c743d9fe3fbed06e1c9e1beebeb536dee5e95591051921"
       }
     ],
-    "executedAt": "2026-11-05T22:33:40.819774+00:00"
+    "executedAt": "2026-11-05T23:43:04.162944+00:00"
   }
 }

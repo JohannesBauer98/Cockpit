@@ -1,31 +1,46 @@
 import Foundation
 import PortfolioCore
+import PortfolioIO
 import SwiftUI
 
 struct SecurityEventsPanel: View {
   let security: Security
   @ObservedObject var model: AppModel
   @State private var splitting = false
+  @State private var note: NoteSelection?
+
+  private struct NoteSelection: Identifiable {
+    let id = UUID()
+    var original: SecurityNoteReference? = nil
+  }
 
   var body: some View {
     Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
           title: "Wertpapierereignisse",
-          subtitle: "Aktiensplits und aus Portfolio Performance übernommene Ereignisse"
+          subtitle: "Notizen, Aktiensplits und importierte Ereignisse"
         ) {
+          Button {
+            note = NoteSelection()
+          } label: {
+            Label("Notiz hinzufügen", systemImage: "note.text.badge.plus")
+          }
           Button {
             splitting = true
           } label: {
             Label("Aktiensplit erfassen", systemImage: "arrow.branch")
           }
         }
-        let events = (security.events ?? []).sorted { $0.date > $1.date }
+        let events = (security.events ?? []).enumerated().sorted {
+          $0.element.date == $1.element.date
+            ? $0.offset < $1.offset : $0.element.date > $1.element.date
+        }
         if events.isEmpty {
           Text("Für dieses Wertpapier sind keine Ereignisse erfasst.").font(.subheadline)
             .foregroundStyle(.secondary)
         } else {
-          ForEach(Array(events.enumerated()), id: \.offset) { _, event in
+          ForEach(events, id: \.offset) { index, event in
             Divider()
             HStack(alignment: .firstTextBaseline, spacing: 10) {
               Text(WorkbenchFormat.dayLabel(event.date)).monospacedDigit().frame(
@@ -41,11 +56,20 @@ struct SecurityEventsPanel: View {
                 Text(WorkbenchFormat.money(amount, event.currency ?? security.currency))
                   .monospacedDigit()
               }
+              if isEditableSecurityNote(event) {
+                EditButton(label: "Notiz vom \(WorkbenchFormat.dayLabel(event.date)) bearbeiten") {
+                  note = NoteSelection(original: SecurityNoteReference(index: index, event: event))
+                }
+              }
             }.font(.subheadline)
           }
         }
       }.padding(14)
-    }.sheet(isPresented: $splitting) { StockSplitSheet(security: security, model: model) }
+    }
+    .sheet(isPresented: $splitting) { StockSplitSheet(security: security, model: model) }
+    .sheet(item: $note) { selection in
+      SecurityNoteSheet(security: security, original: selection.original, model: model)
+    }
   }
 
   private func eventTitle(_ type: String) -> String {
@@ -55,6 +79,86 @@ struct SecurityEventsPanel: View {
     case "NOTE": "Notiz"
     default: type
     }
+  }
+}
+
+private struct SecurityNoteSheet: View {
+  let security: Security
+  let original: SecurityNoteReference?
+  @ObservedObject var model: AppModel
+  @Environment(\.dismiss) private var dismiss
+  @State private var date: Date
+  @State private var message: String
+  @State private var error: String?
+  @State private var deleting = false
+  @State private var validation: Validation?
+
+  private struct Validation: Identifiable {
+    let id = UUID()
+    let document: PortfolioDocument
+    let stamp: DocumentStamp
+    let description: String
+  }
+
+  init(security: Security, original: SecurityNoteReference?, model: AppModel) {
+    self.security = security
+    self.original = original
+    self.model = model
+    _date = State(initialValue: WorkbenchFormat.day(original?.event.date) ?? Date())
+    _message = State(initialValue: original?.event.details ?? "")
+  }
+
+  var body: some View {
+    let request = validation
+    SheetLayout(
+      title: original == nil ? "Wertpapiernotiz hinzufügen" : "Wertpapiernotiz bearbeiten",
+      subtitle: security.name, error: error, actionTitle: "Speichern", cancel: { dismiss() },
+      submit: {
+        validate(
+          .save(date: WorkbenchFormat.iso(date), message: message), "Wertpapiernotiz gespeichert")
+      },
+      submitting: request != nil
+    ) {
+      DatePicker("Datum", selection: $date, displayedComponents: .date)
+      TextField("Notiz", text: $message, axis: .vertical).lineLimit(3...8)
+      if original != nil { Button("Notiz löschen …", role: .destructive) { deleting = true } }
+    }
+    .confirmationDialog("Wertpapiernotiz löschen?", isPresented: $deleting) {
+      Button("Löschen", role: .destructive) { validate(.remove, "Wertpapiernotiz gelöscht") }
+      Button("Abbrechen", role: .cancel) {}
+    }
+    .task(id: request?.id) { if let request { await commit(request) } }
+  }
+
+  private func validate(_ mutation: SecurityNoteMutation, _ description: String) {
+    guard validation == nil else { return }
+    var candidate = model.document
+    do {
+      try changeSecurityNote(mutation, securityId: security.id, original: original, in: &candidate)
+      error = nil
+      validation = Validation(
+        document: candidate, stamp: DocumentStamp(model), description: description)
+    } catch { self.error = error.localizedDescription }
+  }
+
+  private func commit(_ request: Validation) async {
+    let candidate = request.document
+    do {
+      try await calculateReport { _ = try exportPortfolioXML(candidate) }
+      guard request.stamp == DocumentStamp(model) else {
+        throw ViewInputError("Das Portfolio wurde inzwischen geändert. Prüfe die Notiz erneut.")
+      }
+      if model.saveDocument(candidate, description: request.description) {
+        dismiss()
+      } else {
+        error = model.error
+        model.error = nil
+      }
+    } catch {
+      guard !Task.isCancelled else { return }
+      self.error = error.localizedDescription
+    }
+    if validation?.id == request.id { validation = nil }
   }
 }
 

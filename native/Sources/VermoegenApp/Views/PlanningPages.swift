@@ -15,6 +15,8 @@ struct WatchlistsPage: View {
         Label("Watchlist hinzufügen", systemImage: "plus")
       }.buttonStyle(.borderedProminent)
     }
+    QuoteUpdateProgress(model: model)
+    DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
     if model.document.watchlists.isEmpty {
       Panel {
         EmptyPanel(
@@ -33,6 +35,9 @@ struct WatchlistsPage: View {
               PanelTitle(title: list.name, subtitle: "\(list.securityIds.count) Wertpapiere") {
                 EditButton(label: "\(list.name) bearbeiten") { editing = EditableItem(row: list) }
               }
+              SelectionQuoteUpdateMenu(
+                model: model, securities: list.securityIds.compactMap { securities[$0] },
+                title: "Kurse dieser Watchlist")
               if list.securityIds.isEmpty {
                 Text("Noch keine Wertpapiere zugeordnet.").font(.caption).foregroundStyle(
                   .secondary)

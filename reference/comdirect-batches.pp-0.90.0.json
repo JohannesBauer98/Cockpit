@@ -1,0 +1,1397 @@
+{
+  "bank": "comdirect",
+  "scenarios": [
+    {
+      "inputs": [
+        "comdirect-Dividende08.txt",
+        "comdirect-SteuerbehandlungVonDividende08.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2023-01-16T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende08.txt; comdirect-SteuerbehandlungVonDividende08.txt",
+                "amount": "9447",
+                "shares": "32293300000",
+                "fees": "0",
+                "taxes": "2139",
+                "isin": "DE000A0F5UH1",
+                "wkn": "A0F5UH",
+                "securityCurrency": "EUR",
+                "units": [
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "2139",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende08.txt",
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende08.txt",
+              "sha256": "c2e801018d16349e8ba557e83f70369077c83a468a344dc9b8c5328fb3024c1b"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende08.txt",
+              "sha256": "e826d502ea5a475ed33e9d7d9a0462049ee6790b6a630ff4cca964e2bfe8b811"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:29.484092+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende11.txt",
+        "comdirect-SteuerbehandlungVonDividende11.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2020-05-19T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende11.txt; comdirect-SteuerbehandlungVonDividende11.txt",
+                "amount": "407",
+                "shares": "749900000",
+                "fees": "0",
+                "taxes": "140",
+                "isin": "US7427181091",
+                "wkn": "852062",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "547",
+                    "forexCurrency": "USD",
+                    "forexAmount": "593",
+                    "exchangeRate": "0.9224241306"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "547",
+                    "forexCurrency": "USD",
+                    "forexAmount": "593",
+                    "exchangeRate": "0.9224241306"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "140",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "547",
+                "forexGrossValue": "593",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9224241306",
+                "failure": null
+              }
+            ],
+            "errors": [],
+            "file": "comdirect-Dividende11.txt"
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende11.txt",
+              "sha256": "30cc497ab41a68692e4a44fa4bd6c9f4b7273b1ea4681c81ab49bbdfd447972b"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende11.txt",
+              "sha256": "e89b41f340d8dd91cb170c706bd8ed8f90101d1ff2e6ab17d7ac4277590f978a"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:30.644819+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende12.txt",
+        "comdirect-SteuerbehandlungVonDividende12.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2021-07-02T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende12.txt; comdirect-SteuerbehandlungVonDividende12.txt",
+                "amount": "3340",
+                "shares": "8400000000",
+                "fees": "0",
+                "taxes": "756",
+                "isin": "IE00B3RBWM25",
+                "wkn": "A1JX52",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "4096",
+                    "forexCurrency": "USD",
+                    "forexAmount": "4882",
+                    "exchangeRate": "0.8389261745"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "756",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "4096",
+                "forexGrossValue": "4882",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8389261745",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende12.txt",
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende12.txt",
+              "sha256": "fa35fe3b49aeb83022511eabe09432d67d992b09d692df01926e68057ca3f8b0"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende12.txt",
+              "sha256": "d66c9073706bace533a1604756affb98473700a248fdceb590a63092fe8591e5"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:31.807966+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende13.txt",
+        "comdirect-SteuerbehandlungVonDividende13.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-Dividende13.txt",
+            "errors": [],
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2018-05-14T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende13.txt; comdirect-SteuerbehandlungVonDividende13.txt",
+                "amount": "12360",
+                "shares": "1600000000",
+                "fees": "0",
+                "taxes": "440",
+                "isin": "DE0008404005",
+                "wkn": "840400",
+                "securityCurrency": "EUR",
+                "units": [
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "440",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "failure": null
+              }
+            ]
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende13.txt",
+              "sha256": "bc3693492cfbc679849335e79ba62721162b9b7f7af27c8f4db2a6c1fb3f8247"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende13.txt",
+              "sha256": "fbf25d163f15bc96f5e38eb960ac1013079ebf4e77789a19ff153fcd7b115f5c"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:32.962360+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende14.txt",
+        "comdirect-SteuerbehandlungVonDividende14.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2020-11-04T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende14.txt; comdirect-SteuerbehandlungVonDividende14.txt",
+                "amount": "1019",
+                "shares": "3200000000",
+                "fees": "0",
+                "taxes": "351",
+                "isin": "US1266501006",
+                "wkn": "859034",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "1370",
+                    "forexCurrency": "USD",
+                    "forexAmount": "1600",
+                    "exchangeRate": "0.8560178052"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "1369",
+                    "forexCurrency": "USD",
+                    "forexAmount": "1600",
+                    "exchangeRate": "0.8560178052"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "351",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "1370",
+                "forexGrossValue": "1600",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8560178052",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende14.txt",
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende14.txt",
+              "sha256": "e8ca7e01d43a16c6b600b535fa5af0672826172425a41c32d56107d10bcdcabf"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende14.txt",
+              "sha256": "c6d3cd4798b70a8c5d2633dc7949895574d604fc025b33072613135b28ffd624"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:34.124672+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende15.txt",
+        "comdirect-SteuerbehandlungVonDividende15.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-Dividende15.txt",
+            "errors": [],
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2021-01-07T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende15.txt; comdirect-SteuerbehandlungVonDividende15.txt",
+                "amount": "503",
+                "shares": "3400000000",
+                "fees": "0",
+                "taxes": "168",
+                "isin": "CA8911021050",
+                "wkn": "914305",
+                "securityCurrency": "CAD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "671",
+                    "forexCurrency": "CAD",
+                    "forexAmount": "1054",
+                    "exchangeRate": "0.6368615463"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "671",
+                    "forexCurrency": "CAD",
+                    "forexAmount": "1054",
+                    "exchangeRate": "0.6368615463"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "168",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "671",
+                "forexGrossValue": "1054",
+                "forexCurrency": "CAD",
+                "exchangeRate": "0.6368615463",
+                "failure": null
+              }
+            ]
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende15.txt",
+              "sha256": "a140cd5fbcd1ee274c4eac612d3ebc0df64a03e1324c9408798dc19d6bb4fc57"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende15.txt",
+              "sha256": "0775d3962b74998cbac339244a46aaf9dd3a0e6eb3484e6e14217521abb104cf"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:35.297318+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende16.txt",
+        "comdirect-SteuerbehandlungVonDividende16.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-Dividende16.txt",
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2021-12-31T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende16.txt; comdirect-SteuerbehandlungVonDividende16.txt",
+                "amount": "1325",
+                "shares": "8192100000",
+                "fees": "0",
+                "taxes": "514",
+                "isin": "IE0032523478",
+                "wkn": "778928",
+                "securityCurrency": "EUR",
+                "units": [
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "514",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "failure": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende16.txt",
+              "sha256": "000ff639c67d01743930a37c09777de0d40ff76d4fdd56c6f1b7022969cb07d7"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende16.txt",
+              "sha256": "6209ba8f15f4d6f63be09f402322bc1bf323a4ff18c74c6ef47e6896f911ad30"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:36.478404+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende21.txt",
+        "comdirect-SteuerbehandlungVonDividende21.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "errors": [],
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2023-09-07T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende21.txt; comdirect-SteuerbehandlungVonDividende21.txt",
+                "amount": "8504",
+                "shares": "30000000000",
+                "fees": "0",
+                "taxes": "2917",
+                "isin": "US7170811035",
+                "wkn": "852009",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "11421",
+                    "forexCurrency": "USD",
+                    "forexAmount": "12300",
+                    "exchangeRate": "0.9285051068"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "11421",
+                    "forexCurrency": "USD",
+                    "forexAmount": "12300",
+                    "exchangeRate": "0.9285051068"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "2917",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "11421",
+                "forexGrossValue": "12300",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9285051068",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende21.txt"
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende21.txt",
+              "sha256": "664e86b820557a2c62a5c7e4ac8bcfd65101d312855664119dbfc4ea765c6d00"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende21.txt",
+              "sha256": "9bb698e0b551b21347c78543bc1bc7f48c201e54b4bafe66bc4628e18de28c58"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:37.687130+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende28.txt",
+        "comdirect-SteuerbehandlungVonDividende28.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-Dividende28.txt",
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2023-11-03T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende28.txt; comdirect-SteuerbehandlungVonDividende28.txt",
+                "amount": "21",
+                "shares": "51600000",
+                "fees": "0",
+                "taxes": "7",
+                "isin": "US3703341046",
+                "wkn": "853862",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "28",
+                    "forexCurrency": "USD",
+                    "forexAmount": "30",
+                    "exchangeRate": "0.9457159069"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "29",
+                    "forexCurrency": "USD",
+                    "forexAmount": "30",
+                    "exchangeRate": "0.9457159069"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "7",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "28",
+                "forexGrossValue": "30",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9457159069",
+                "failure": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende28.txt",
+              "sha256": "ab06081836abeedc0a999a49d91cbea390f43d4a2d18dd38f221b204d216c803"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende28.txt",
+              "sha256": "82752667c2c85938075457dcd29349755f1a1327be3fc89788bfa72cf7f89e82"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:38.906343+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende33.txt",
+        "comdirect-SteuerbehandlungVonDividende33.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2025-09-10T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende33.txt; comdirect-SteuerbehandlungVonDividende33.txt",
+                "amount": "175187",
+                "shares": "592000000000",
+                "fees": "0",
+                "taxes": "37933",
+                "isin": "NL0011683594",
+                "wkn": "A2JAHJ",
+                "securityCurrency": "EUR",
+                "units": [
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "37933",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "failure": null
+              }
+            ],
+            "errors": [],
+            "file": "comdirect-Dividende33.txt"
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende33.txt",
+              "sha256": "0de1e2bcbd70cc94c7c40372f87c883f049728a617701819b0f80564a22ae56c"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende33.txt",
+              "sha256": "b16e58d4f600110ad080cb27d2e129f6cfad873f3085624684ab6c99c844560d"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:40.219690+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende34.txt",
+        "comdirect-SteuerbehandlungVonDividende34.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-Dividende34.txt",
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2025-11-14T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende34.txt; comdirect-SteuerbehandlungVonDividende34.txt",
+                "amount": "5465",
+                "shares": "6000000000",
+                "fees": "0",
+                "taxes": "1875",
+                "isin": "US8825081040",
+                "wkn": "852654",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "7340",
+                    "forexCurrency": "USD",
+                    "forexAmount": "8520",
+                    "exchangeRate": "0.8614748449"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "7340",
+                    "forexCurrency": "USD",
+                    "forexAmount": "8520",
+                    "exchangeRate": "0.8614748449"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "1875",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "7340",
+                "forexGrossValue": "8520",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8614748449",
+                "failure": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende34.txt",
+              "sha256": "62886d461623055b2b9f7f5a75c1e2e71d1f0476c9062a7598cd06351c4c5765"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende34.txt",
+              "sha256": "b4b80a1f61364c65b32597530b9866e67a4c3967b2eef7612aa969f630f465e2"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:41.617183+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende35.txt",
+        "comdirect-SteuerbehandlungVonDividende35.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-Dividende35.txt",
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2025-04-01T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende35.txt; comdirect-SteuerbehandlungVonDividende35.txt",
+                "amount": "3151",
+                "shares": "3600000000",
+                "fees": "0",
+                "taxes": "1082",
+                "isin": "US74144T1088",
+                "wkn": "870967",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "4233",
+                    "forexCurrency": "USD",
+                    "forexAmount": "4572",
+                    "exchangeRate": "0.9257544899"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "4232",
+                    "forexCurrency": "USD",
+                    "forexAmount": "4572",
+                    "exchangeRate": "0.9257544899"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "1082",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "4233",
+                "forexGrossValue": "4572",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9257544899",
+                "failure": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende35.txt",
+              "sha256": "de166b3ec86a2424856c685375fe11029d639c63b9273b058c70f1b3fc92807c"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende35.txt",
+              "sha256": "6f6f66cd71dfc6eab8771d2a6a4aca64853540bd3237e4fd88db3b7cb952858f"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:42.895022+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende36.txt",
+        "comdirect-SteuerbehandlungVonDividende36.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2025-01-09T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende36.txt; comdirect-SteuerbehandlungVonDividende36.txt",
+                "amount": "1147",
+                "shares": "1500000000",
+                "fees": "0",
+                "taxes": "203",
+                "isin": "US0865161014",
+                "wkn": "873629",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "1350",
+                    "forexCurrency": "USD",
+                    "forexAmount": "1410",
+                    "exchangeRate": "0.9574875527"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "1350",
+                    "forexCurrency": "USD",
+                    "forexAmount": "1410",
+                    "exchangeRate": "0.9574875527"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "203",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "1350",
+                "forexGrossValue": "1410",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9574875527",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende36.txt",
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende36.txt",
+              "sha256": "0055996ac206358941f7ef02590583fd982da2c90486b3f9759b7862063016cf"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende36.txt",
+              "sha256": "f49da88bfa3aa4cf69fdc447e713e0cd4b7f9eba18e38e8c93329566d86740ca"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:44.183951+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende37.txt",
+        "comdirect-SteuerbehandlungVonDividende37.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "errors": [],
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2025-09-30T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende37.txt; comdirect-SteuerbehandlungVonDividende37.txt",
+                "amount": "274",
+                "shares": "456400000",
+                "fees": "0",
+                "taxes": "48",
+                "isin": "US94106L1098",
+                "wkn": "893579",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "322",
+                    "forexCurrency": "USD",
+                    "forexAmount": "377",
+                    "exchangeRate": "0.8552125203"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "323",
+                    "forexCurrency": "USD",
+                    "forexAmount": "377",
+                    "exchangeRate": "0.8552125203"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "48",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "322",
+                "forexGrossValue": "377",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8552125203",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende37.txt"
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende37.txt",
+              "sha256": "27309d4947a75a3238ab881694919fba31b84a0457328cffb14780ac351e4597"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende37.txt",
+              "sha256": "02f0441b7a59f91030d168322376602c74c20fd8c753b74b3d7ae4f96acee29e"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:45.357253+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende38.txt",
+        "comdirect-SteuerbehandlungVonDividende38.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "errors": [],
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2025-11-19T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende38.txt; comdirect-SteuerbehandlungVonDividende38.txt",
+                "amount": "41801",
+                "shares": "61800000000",
+                "fees": "0",
+                "taxes": "14346",
+                "isin": "US7427181091",
+                "wkn": "852062",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "56147",
+                    "forexCurrency": "USD",
+                    "forexAmount": "65310",
+                    "exchangeRate": "0.8596973865"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "56146",
+                    "forexCurrency": "USD",
+                    "forexAmount": "65310",
+                    "exchangeRate": "0.8596973865"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "14346",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "56147",
+                "forexGrossValue": "65310",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8596973865",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende38.txt"
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende38.txt",
+              "sha256": "3b47261415f799a354d99969eda5bbae180cd3809884000c6cb25d88eff5c7d6"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende38.txt",
+              "sha256": "337d2fb29872f3ec1eb0bafd9ecb7a8053a2ca95fd02dc39ef8e5539acaa2277"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:46.531698+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende40.txt",
+        "comdirect-SteuerbehandlungVonDividende40.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2026-01-19T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende40.txt; comdirect-SteuerbehandlungVonDividende40.txt",
+                "amount": "2394",
+                "shares": "5000000000",
+                "fees": "0",
+                "taxes": "822",
+                "isin": "US2546871060",
+                "wkn": "855686",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "3216",
+                    "forexCurrency": "USD",
+                    "forexAmount": "3750",
+                    "exchangeRate": "0.8575593860"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "3216",
+                    "forexCurrency": "USD",
+                    "forexAmount": "3750",
+                    "exchangeRate": "0.8575593860"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "822",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "3216",
+                "forexGrossValue": "3750",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8575593860",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende40.txt",
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende40.txt",
+              "sha256": "cd592a465666405b78c20c0520f92a578a7e9531d7af32d721ead1ac1bdc25a9"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende40.txt",
+              "sha256": "08f1aabe542421635e8143720bc7a67447b0ed4f4e4f29e4c45c9f17e71980de"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:47.707715+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende41.txt",
+        "comdirect-SteuerbehandlungVonDividende41.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-Dividende41.txt",
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2026-04-02T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende41.txt; comdirect-SteuerbehandlungVonDividende41.txt",
+                "amount": "11619",
+                "shares": "22000000000",
+                "fees": "0",
+                "taxes": "7081",
+                "isin": "FR0000120271",
+                "wkn": "850727",
+                "securityCurrency": "EUR",
+                "units": [
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "7081",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "failure": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende41.txt",
+              "sha256": "3dc88eed7e2c9923de447a33729bd33f7fa82a2601aadd35870737fdfb6a048f"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende41.txt",
+              "sha256": "097a8b70767f615e00d48ae1d755bcf6d346e05e1ec101dbd9067acf76c66d03"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:48.905484+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-Dividende42.txt",
+        "comdirect-SteuerbehandlungVonDividende42.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "errors": [],
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2026-07-24T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende42.txt; comdirect-SteuerbehandlungVonDividende42.txt",
+                "amount": "557",
+                "shares": "999900000",
+                "fees": "0",
+                "taxes": "99",
+                "isin": "US2546871060",
+                "wkn": "855686",
+                "securityCurrency": "USD",
+                "units": [
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "656",
+                    "forexCurrency": "USD",
+                    "forexAmount": "750",
+                    "exchangeRate": "0.8745845723"
+                  },
+                  {
+                    "type": "GROSS_VALUE",
+                    "currency": "EUR",
+                    "amount": "656",
+                    "forexCurrency": "USD",
+                    "forexAmount": "750",
+                    "exchangeRate": "0.8745845723"
+                  },
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "99",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "grossValue": "656",
+                "forexGrossValue": "750",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8745845723",
+                "failure": null
+              }
+            ],
+            "file": "comdirect-Dividende42.txt"
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-Dividende42.txt",
+              "sha256": "4ad0b52436901603eccbf0178332ef9d35ea13f46c5f632bec55411402daad74"
+            },
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende42.txt",
+              "sha256": "67cb937f6fb18fe5641897b596a45116b5e1bed38aa26b13cfa8733a325a8f6d"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:50.085252+00:00"
+        }
+      }
+    },
+    {
+      "inputs": [
+        "comdirect-SteuerbehandlungVonDividende11.txt",
+        "comdirect-Dividende11.txt"
+      ],
+      "original": {
+        "bank": "comdirect",
+        "cases": [
+          {
+            "file": "comdirect-SteuerbehandlungVonDividende11.txt",
+            "transactions": [
+              {
+                "type": "DIVIDENDS",
+                "date": "2020-05-19T00:00",
+                "currency": "EUR",
+                "source": "comdirect-Dividende11.txt; comdirect-SteuerbehandlungVonDividende11.txt",
+                "amount": "407",
+                "shares": "749900000",
+                "fees": "0",
+                "taxes": "140",
+                "isin": "US7427181091",
+                "wkn": "852062",
+                "securityCurrency": "EUR",
+                "units": [
+                  {
+                    "type": "TAX",
+                    "currency": "EUR",
+                    "amount": "140",
+                    "forexCurrency": null,
+                    "forexAmount": null,
+                    "exchangeRate": null
+                  }
+                ],
+                "failure": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "provenance": {
+          "engine": "Portfolio Performance",
+          "version": "0.90.0",
+          "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+          "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+          "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
+          "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+          "fixtures": [
+            {
+              "file": "comdirect-SteuerbehandlungVonDividende11.txt",
+              "sha256": "e89b41f340d8dd91cb170c706bd8ed8f90101d1ff2e6ab17d7ac4277590f978a"
+            },
+            {
+              "file": "comdirect-Dividende11.txt",
+              "sha256": "30cc497ab41a68692e4a44fa4bd6c9f4b7273b1ea4681c81ab49bbdfd447972b"
+            }
+          ],
+          "executedAt": "2026-11-05T23:43:51.269571+00:00"
+        }
+      }
+    }
+  ]
+}

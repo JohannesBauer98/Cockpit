@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "id": "credit-suisse-double-rounding",
+      "provider": "CREDITSUISSE_HTML_TABLE",
+      "method": "CSQuoteFeed.getPrice",
+      "quotes": [
+        {
+          "date": "2025-01-02",
+          "value": "10012345679",
+          "high": "0",
+          "low": "0",
+          "volume": "0"
+        },
+        {
+          "date": "2025-01-03",
+          "value": "12345612345679",
+          "high": "0",
+          "low": "0",
+          "volume": "0"
+        },
+        {
+          "date": "2025-01-04",
+          "value": "1",
+          "high": "0",
+          "low": "0",
+          "volume": "0"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "sifting-bars",
+      "provider": "SIFTING",
+      "method": "SiftingQuoteFeed.extract",
+      "quotes": [
+        {
+          "date": "2026-09-10",
+          "value": "7657415000000",
+          "high": "7855435000000",
+          "low": "7646995000000",
+          "volume": "8200"
+        },
+        {
+          "date": "2026-09-11",
+          "value": "7722570500000",
+          "high": "7989315000000",
+          "low": "7607015000000",
+          "volume": "8013"
+        },
+        {
+          "date": "2026-09-12",
+          "value": "10212345679",
+          "high": "10312345679",
+          "low": "0",
+          "volume": "5000000000"
+        },
+        {
+          "date": "2026-09-13",
+          "value": "200000000",
+          "high": "-1",
+          "low": "-1",
+          "volume": "9223372036854775807"
+        },
+        {
+          "date": "2026-09-14",
+          "value": "300000000",
+          "high": "-1",
+          "low": "-1",
+          "volume": "100000000000000000"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "network": false,
+  "errors": [],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "c943bd97520e37f1726370cd12a20ac54ed7c9d9957f20c9ad6bcd63fc52d14b",
+    "harnessSha256": "88ce57921fcfb39f67b8073a23e7375a357e724a013c5f3129ed77cdcc73c3ab",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T23:40:44.607060+00:00"
+  }
+}

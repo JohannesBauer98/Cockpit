@@ -209,12 +209,22 @@ public class PortfolioOracle {
                 boolean valid=Transaction.Unit.isWithinRoundingTolerance(Money.of("EUR",Long.parseLong(sample[0])),Money.of("USD",Long.parseLong(sample[1])),new BigDecimal(sample[2]));cases.add(Map.of("amount",sample[0],"forex",sample[1],"rate",sample[2],"valid",valid));
             } result.put("fxUnitTolerance",cases);
         }
+        if ("1".equals(System.getenv("PP_ORACLE_SPLIT_PRECISION"))) {
+            var split=new name.abuchen.portfolio.ui.wizards.splits.StockSplitModel(client,client.getSecurities().get(0));var scenarios=new ArrayList<Object>();
+            for(var ratio:List.of(new String[]{"1","3"},new String[]{"7","3"},new String[]{"3","7"})) {
+                split.setNewShares(new BigDecimal(ratio[0]));split.setOldShares(new BigDecimal(ratio[1]));
+                for(long value:new long[]{1L,100000000L,123456789012345678L,999999999999999999L}) scenarios.add(Map.of("newShares",ratio[0],"oldShares",ratio[1],"input",Long.toString(value),"shares",Long.toString(split.calculateNewStock(value)),"quote",Long.toString(split.calculateNewQuote(value))));
+            }
+            result.put("splitPrecision",scenarios);
+        }
         if ("1".equals(System.getenv("PP_ORACLE_REBALANCE"))) {
             var taxonomy=new Taxonomy("Rebalance test"); var root=new Classification("root","Root");root.setWeight(10000);taxonomy.setRootNode(root);
             var stocks=new Classification(root,"stocks","Stocks");stocks.setWeight(6000);root.addChild(stocks);stocks.addAssignment(new Classification.Assignment(client.getSecurities().get(0),10000));if("1".equals(System.getenv("PP_ORACLE_REBALANCE_MULTI")))stocks.addAssignment(new Classification.Assignment(client.getAccounts().get(1),10000));
             var cash=new Classification(root,"cash","Cash");cash.setWeight(4000);root.addChild(cash);cash.addAssignment(new Classification.Assignment(client.getAccounts().get(0),10000));
+            if("1".equals(System.getenv("PP_ORACLE_REBALANCE_EXCLUDE_STOCK")))taxonomy.setUsedForRebalancing(client.getSecurities().get(0),false);
             var model=new name.abuchen.portfolio.ui.views.taxonomy.TaxonomyModel(new ExchangeRateProviderFactory(client),client,taxonomy);var scenarios=new ArrayList<Object>();
-            for(long amount:new long[]{0,10000,-10000}) {model.setAmountToInvest(Money.of(client.getBaseCurrency(),amount));var solution=model.getRebalancingSolution();var rows=new ArrayList<Object>();for(var vehicle:solution.getInvestmentVehicles())rows.add(Map.of("id",vehicle.getUUID(),"change",Long.toString(solution.getMoney(vehicle).getAmount()),"exact",solution.isExact(vehicle),"ambiguous",solution.isAmbigous(vehicle)));rows.sort(Comparator.comparing(Object::toString));scenarios.add(Map.of("amount",Long.toString(amount),"items",rows));}result.put("rebalance",scenarios);result.put("rebalanceDate",LocalDate.now().toString());
+            long[] rebalanceAmounts = "1".equals(System.getenv("PP_ORACLE_REBALANCE_ROUNDING")) ? java.util.stream.LongStream.rangeClosed(-50,50).toArray() : new long[]{0,10000,-10000};
+            for(long amount:rebalanceAmounts) {model.setAmountToInvest(Money.of(client.getBaseCurrency(),amount));var solution=model.getRebalancingSolution();var rows=new ArrayList<Object>();for(var vehicle:solution.getInvestmentVehicles())rows.add(Map.of("id",vehicle.getUUID(),"change",Long.toString(solution.getMoney(vehicle).getAmount()),"exact",solution.isExact(vehicle),"ambiguous",solution.isAmbigous(vehicle)));rows.sort(Comparator.comparing(Object::toString));scenarios.add(Map.of("amount",Long.toString(amount),"items",rows));}result.put("rebalance",scenarios);result.put("rebalanceDate",LocalDate.now().toString());
         }
         if ("1".equals(System.getenv("PP_ORACLE_TAXONOMY"))) {
             var taxonomy=new Taxonomy("Allocation test"); var root=new Classification("root","Root"); root.setWeight(10000); taxonomy.setRootNode(root);

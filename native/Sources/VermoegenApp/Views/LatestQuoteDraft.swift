@@ -1,6 +1,8 @@
 import Foundation
 import PortfolioCore
 
+let quoteURLFeeds: Set<String> = ["GENERIC-JSON", "GENERIC_HTML_TABLE", "CREDITSUISSE_HTML_TABLE"]
+
 struct LatestQuoteDraft {
   static let tickerKey = "TICKER-SYMBOL-LATEST"
   static let jsonFields = [
@@ -35,8 +37,7 @@ struct LatestQuoteDraft {
     let feedChanged = feed != previous.feed
     if feedChanged { updated.latestFeed = Self.nonempty(feed) }
     if ticker != previous.ticker { properties[Self.tickerKey] = Self.nonempty(ticker) }
-    if ["GENERIC-JSON", "GENERIC_HTML_TABLE"].contains(feed) && (feedChanged || url != previous.url)
-    {
+    if quoteURLFeeds.contains(feed) && (feedChanged || url != previous.url) {
       guard let url = Self.nonempty(url), let address = URLComponents(string: url),
         address.scheme == "https", address.host != nil, address.user == nil, address.password == nil
       else {

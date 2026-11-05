@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-11-05T23:48:14.548171+00:00",
+  "baseline": "Portfolio Performance 0.90.0",
+  "originalFixture": "reference/cs-sifting-quote-fixtures.pp-0.90.0.json",
+  "exactOriginalQuotes": 8,
+  "fields": [
+    "date",
+    "value",
+    "high",
+    "low",
+    "volume"
+  ],
+  "allMarketChecks": 189,
+  "nativeLogSha256": "39b8797febd64afc41325c782279a2287284e4bbf8001b1f0c068628ab2fc6df",
+  "transportChecks": [
+    "Sifting 900-day inclusive windows with header-only API key and gzip",
+    "Sifting HTTP429 no retry and body redaction",
+    "Sifting transient503 retry",
+    "Sifting later403 rejects complete update",
+    "Sifting full page without date progression rejected"
+  ],
+  "liveChecks": {
+    "CreditSuisse": "Public official NAV URL failed DNS resolution; no successful live result verified.",
+    "Sifting": "No real API key supplied; authenticated live quotes not verified."
+  },
+  "differences": [
+    "Invalid/overflow quote values are explicitly rejected.",
+    "Sifting unknown asset class is rejected rather than silently defaulting to stocks.",
+    "Later Sifting page failure rejects whole result; no partial history is committed."
+  ],
+  "officialDocumentation": [
+    "https://sifting.io/docs/historical/stocks"
+  ],
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/CreditSuisseQuotes.swift": "e1c251f2e37c2f199070300cef2e1181e52256a2b6e43dcd6488689f86e76756",
+    "native/Sources/PortfolioMarketData/SiftingQuotes.swift": "5fc17c549d8a939fa667f68d006aca7e5252c4a15b0964980251673c824b0b38",
+    "native/Sources/PortfolioMarketData/FloatingQuoteValues.swift": "c4ea53b0671e2aa2b6bc02f544abf7f9b77b7f77c6463674bf84669d09821bfa"
+  },
+  "nativeProviderChecksIncludingOriginalFixtures": 29
+}

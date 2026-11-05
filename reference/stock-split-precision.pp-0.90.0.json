@@ -1,0 +1,188 @@
+{
+  "clientFilterDefinitions": [],
+  "date": "2025-06-30",
+  "baseCurrency": "EUR",
+  "units": {
+    "money": "minor units (10^2)",
+    "quote": "10^8",
+    "shares": "10^8"
+  },
+  "counts": {
+    "securities": 1,
+    "portfolios": 1,
+    "accounts": 1
+  },
+  "balances": [
+    {
+      "accountId": "22222222-2222-4222-8222-222222222222",
+      "currency": "EUR",
+      "balance": "130611"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Logo",
+      "id": "logo",
+      "type": "java.lang.String"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Gesamtkostenquote (TER)",
+      "id": "ter",
+      "type": "java.lang.Double"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Fondsgr\u00f6\u00dfe",
+      "id": "aum",
+      "type": "java.lang.Long"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Anbieter",
+      "id": "vendor",
+      "type": "java.lang.String"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Kaufgeb\u00fchr (prozentual)",
+      "id": "acquisitionFee",
+      "type": "java.lang.Double"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Verwaltungsgeb\u00fchr (prozentual)",
+      "id": "managementFee",
+      "type": "java.lang.Double"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [
+    {
+      "value": "93844",
+      "shares": "750000000",
+      "price": "12512500000",
+      "currency": "EUR",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "portfolioId": "33333333-3333-4333-8333-333333333333"
+    }
+  ],
+  "splitPrecision": [
+    {
+      "shares": "0",
+      "input": "1",
+      "quote": "3",
+      "newShares": "1",
+      "oldShares": "3"
+    },
+    {
+      "shares": "33333333",
+      "input": "100000000",
+      "quote": "300000000",
+      "newShares": "1",
+      "oldShares": "3"
+    },
+    {
+      "shares": "41152263000000000",
+      "input": "123456789012345678",
+      "quote": "370370367000000000",
+      "newShares": "1",
+      "oldShares": "3"
+    },
+    {
+      "shares": "333333333300000000",
+      "input": "999999999999999999",
+      "quote": "3000000000000000000",
+      "newShares": "1",
+      "oldShares": "3"
+    },
+    {
+      "shares": "2",
+      "input": "1",
+      "quote": "0",
+      "newShares": "7",
+      "oldShares": "3"
+    },
+    {
+      "shares": "233333333",
+      "input": "100000000",
+      "quote": "42857143",
+      "newShares": "7",
+      "oldShares": "3"
+    },
+    {
+      "shares": "288065841000000000",
+      "input": "123456789012345678",
+      "quote": "52910052430000000",
+      "newShares": "7",
+      "oldShares": "3"
+    },
+    {
+      "shares": "2333333333000000000",
+      "input": "999999999999999999",
+      "quote": "428571428600000000",
+      "newShares": "7",
+      "oldShares": "3"
+    },
+    {
+      "shares": "0",
+      "input": "1",
+      "quote": "2",
+      "newShares": "3",
+      "oldShares": "7"
+    },
+    {
+      "shares": "42857143",
+      "input": "100000000",
+      "quote": "233333333",
+      "newShares": "3",
+      "oldShares": "7"
+    },
+    {
+      "shares": "52910052430000000",
+      "input": "123456789012345678",
+      "quote": "288065841000000000",
+      "newShares": "3",
+      "oldShares": "7"
+    },
+    {
+      "shares": "428571428600000000",
+      "input": "999999999999999999",
+      "quote": "2333333333000000000",
+      "newShares": "3",
+      "oldShares": "7"
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "cc9c81fbb9b26ee0c189d15df3d9193c2cf042439ba06d6f74079aa8eca5b547",
+    "harnessSha256": "d77300bec8e446fac95acce0e1ad2483b6927bda3f4c27ce4ba54961153751b4",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T23:38:36.783428+00:00",
+    "options": {
+      "date": "2025-06-30",
+      "startExclusive": null,
+      "trades": false,
+      "rebalance": false,
+      "rebalanceMulti": false,
+      "splitPrecision": true,
+      "interest": false,
+      "interestLong": false,
+      "payments": false,
+      "eonia": false,
+      "irrCases": false,
+      "weights": null,
+      "portfolio": null,
+      "account": null,
+      "portfolios": null,
+      "accounts": null,
+      "generatePlans": false
+    }
+  }
+}

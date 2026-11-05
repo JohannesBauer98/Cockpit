@@ -17,6 +17,7 @@ public struct ImportPreview: Codable, Sendable {
     public var errors: [String] = []
     public var source: String
     public var commerzbank: CommerzbankImportMetadata?
+    public var comdirect: BankTaxReconciliationMetadata?
     public init(source: String) { self.source = source }
 }
 

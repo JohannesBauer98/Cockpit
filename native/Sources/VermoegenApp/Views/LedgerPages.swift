@@ -13,10 +13,24 @@ struct SecuritiesPage: View {
   @State private var status = "all"
   @State private var watchlist = ""
   @State private var discovering = false
+  @State private var selectedIds: Set<String> = []
+  @State private var statusChange: SecurityStatusChange?
   @State private var sortOrder = [KeyPathComparator(\Security.name, comparator: .localizedStandard)]
 
+  private struct SecurityStatusChange {
+    let ids: Set<String>
+    let retired: Bool
+    let identity: UUID
+
+    var action: String { retired ? "Inaktiv setzen" : "Aktivieren" }
+  }
+
+  private var selectedWatchlist: Watchlist? {
+    model.document.watchlists.first { $0.id == watchlist }
+  }
+
   private var filtered: [Security] {
-    let membership = model.document.watchlists.first(where: { $0.id == watchlist }).map {
+    let membership = selectedWatchlist.map {
       Set($0.securityIds)
     }
     return model.document.securities.filter { security in
@@ -93,6 +107,7 @@ struct SecuritiesPage: View {
               HStack { filters }
               VStack(alignment: .leading) { filters }
             }.padding(.horizontal, 14)
+            selectionBar(rows).padding(.horizontal, 14)
             if rows.isEmpty {
               EmptyPanel(
                 model.document.securities.isEmpty
@@ -102,6 +117,23 @@ struct SecuritiesPage: View {
               securityTable(rows)
             }
           }
+        }
+        .onChange(of: model.document.watchlists.map(\.id)) { _, ids in
+          if !ids.contains(watchlist) { watchlist = "" }
+        }
+        .onChange(of: search) { _, _ in selectedIds = [] }
+        .onChange(of: status) { _, _ in selectedIds = [] }
+        .onChange(of: watchlist) { _, _ in selectedIds = [] }
+        .confirmationDialog(
+          "Wertpapierstatus ändern?",
+          isPresented: Binding(
+            get: { statusChange != nil }, set: { if !$0 { statusChange = nil } }),
+          titleVisibility: .visible, presenting: statusChange
+        ) { change in
+          Button(change.action) { applyStatus(change) }
+          Button("Abbrechen", role: .cancel) {}
+        } message: { change in
+          Text("Die Änderung betrifft \(change.ids.count) ausgewählte Wertpapiere.")
         }
       }
     }
@@ -123,21 +155,17 @@ struct SecuritiesPage: View {
   }
 
   private func securityTable(_ rows: [Security]) -> some View {
-    Table(rows, sortOrder: $sortOrder) {
+    Table(rows, selection: $selectedIds, sortOrder: $sortOrder) {
       TableColumn("Wertpapier", value: \.name) { row in
-        Button {
-          focusedId = row.id
-        } label: {
-          HStack {
-            SymbolTile(name: row.name, code: row.ticker)
-            VStack(alignment: .leading, spacing: 2) {
-              Text(row.name).fontWeight(.medium).lineLimit(1)
-              if let identifier = row.isin ?? row.wkn {
-                Text(identifier).font(.caption2).foregroundStyle(.secondary)
-              }
+        HStack {
+          SymbolTile(name: row.name, code: row.ticker)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(row.name).fontWeight(.medium).lineLimit(1)
+            if let identifier = row.isin ?? row.wkn {
+              Text(identifier).font(.caption2).foregroundStyle(.secondary)
             }
           }
-        }.buttonStyle(.plain)
+        }
       }.width(min: 175, ideal: 250)
       TableColumn("Ticker") { row in Text(row.ticker ?? "—") }.width(min: 52, ideal: 70)
       TableColumn("Währung", value: \.currency).width(min: 54, ideal: 65)
@@ -150,10 +178,114 @@ struct SecuritiesPage: View {
       }.width(min: 83, ideal: 105)
       TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
         min: 58, ideal: 75)
-      TableColumn(" ") { row in EditButton(label: "\(row.name) bearbeiten") { edit(.security(row)) }
-      }.width(34)
-    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-      height: tableHeight(rows.count, rowHeight: 38))
+      TableColumn(" ") { row in
+        HStack {
+          Button {
+            focusedId = row.id
+          } label: {
+            Image(systemName: "chevron.right")
+          }
+          .buttonStyle(.borderless).help("Details öffnen")
+          .accessibilityLabel("Details zu \(row.name) öffnen")
+          EditButton(label: "\(row.name) bearbeiten") { edit(.security(row)) }
+        }
+      }.width(58)
+    }
+    .contextMenu(forSelectionType: String.self) { ids in
+      let selected = selectedSecurities(ids, visible: rows)
+      selectionActions(selected)
+    } primaryAction: { ids in
+      if ids.count == 1 { focusedId = ids.first }
+    }
+    .onChange(of: rows.map(\.id)) { _, visible in selectedIds.formIntersection(visible) }
+    .accessibilityHint("Mit Umschalt oder Befehl mehrere Wertpapiere auswählen.")
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(rows.count, rowHeight: 38))
+  }
+
+  @ViewBuilder private func selectionBar(_ rows: [Security]) -> some View {
+    let selected = selectedSecurities(selectedIds, visible: rows)
+    if !selected.isEmpty {
+      HStack {
+        Label("\(selected.count) ausgewählt", systemImage: "checkmark.circle")
+          .font(.caption).foregroundStyle(.secondary)
+        Spacer()
+        SelectionQuoteUpdateMenu(
+          model: model, securities: selected, title: "Kurse der Auswahl aktualisieren")
+        Menu("Auswahl bearbeiten") { selectionActions(selected) }
+        Button("Auswahl aufheben") { selectedIds = [] }.buttonStyle(.link)
+      }
+    } else if let watchlist = selectedWatchlist {
+      let members = selectedSecurities(
+        Set(watchlist.securityIds), visible: model.document.securities)
+      HStack {
+        Text(watchlist.name).font(.caption).foregroundStyle(.secondary)
+        Spacer()
+        SelectionQuoteUpdateMenu(
+          model: model, securities: members, title: "Kurse der Watchlist aktualisieren")
+      }
+    }
+  }
+
+  @ViewBuilder private func selectionActions(_ selected: [Security]) -> some View {
+    let ids = Set(selected.map(\.id))
+    if let security = selected.first, selected.count == 1 {
+      Button("Details öffnen") { focusedId = security.id }
+      SecurityBookingMenu(security: security, model: model, edit: edit)
+    }
+    if selected.contains(where: { $0.retired == true }) {
+      Button("Aktivieren …") { requestStatus(ids, retired: false) }
+    }
+    if selected.contains(where: { $0.retired != true }) {
+      Button("Inaktiv setzen …") { requestStatus(ids, retired: true) }
+    }
+    if !ids.isEmpty && !model.document.watchlists.isEmpty {
+      let targets = model.document.watchlists.filter { !ids.isSubset(of: Set($0.securityIds)) }
+      if !targets.isEmpty {
+        Menu("Zu Watchlist hinzufügen") {
+          ForEach(targets) { list in
+            Button(list.name) { updateWatchlist(ids, list: list, adding: true) }
+          }
+        }
+      }
+      let containing = model.document.watchlists.filter { !ids.isDisjoint(with: $0.securityIds) }
+      if !containing.isEmpty {
+        Menu("Aus Watchlist entfernen") {
+          ForEach(containing) { list in
+            Button(list.name) { updateWatchlist(ids, list: list, adding: false) }
+          }
+        }
+      }
+    }
+  }
+
+  private func requestStatus(_ ids: Set<String>, retired: Bool) {
+    statusChange = SecurityStatusChange(
+      ids: ids, retired: retired, identity: model.documentIdentity)
+  }
+
+  private func applyStatus(_ change: SecurityStatusChange) {
+    guard change.identity == model.documentIdentity else { return }
+    mutateSelection(
+      description: change.retired ? "Wertpapiere deaktiviert" : "Wertpapiere aktiviert"
+    ) {
+      try changeSecurityStatus(change.ids, retired: change.retired, in: &$0)
+    }
+  }
+
+  private func updateWatchlist(_ ids: Set<String>, list: Watchlist, adding: Bool) {
+    mutateSelection(description: "Watchlist \(list.name) geändert") {
+      try changeWatchlistMembership(ids, watchlistId: list.id, adding: adding, in: &$0)
+    }
+  }
+
+  private func mutateSelection(
+    description: String, _ mutation: (inout PortfolioDocument) throws -> Int
+  ) {
+    var document = model.document
+    do {
+      if try mutation(&document) > 0 { model.saveDocument(document, description: description) }
+    } catch { model.error = error.localizedDescription }
   }
 }
 
@@ -235,6 +367,7 @@ private struct SecurityDetail: View {
         separator: " · ")
     ) {
       HStack {
+        SecurityBookingMenu(security: security, model: model, edit: edit)
         let historical = canUpdateHistoricalQuotes(security)
         let latest = canUpdateLatestQuote(security)
         if historical || latest {
@@ -267,6 +400,7 @@ private struct SecurityDetail: View {
       }.padding(13)
     }
     latestPanel
+    SecurityPositionsPanel(model: model, security: security)
     QuoteUpdateProgress(model: model)
     Panel {
       VStack(alignment: .leading, spacing: 12) {
@@ -331,6 +465,7 @@ private struct SecurityDetail: View {
         }
       }
     }
+    SecurityBookingHistory(model: model, security: security, edit: edit)
     SecurityEventsPanel(security: security, model: model)
   }
 

@@ -519,6 +519,15 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   func updateQuotes(securityId: String, mode: QuoteUpdateMode = .both) {
     startQuoteUpdate(document.securities.filter { $0.id == securityId }, mode: mode)
   }
+  func updateQuotes(securityIds: Set<String>, mode: QuoteUpdateMode = .both) {
+    // Explicit selection can include retired securities, like PP's table action.
+    startQuoteUpdate(
+      document.securities.filter {
+        securityIds.contains($0.id)
+          && ((mode != .latest && ($0.feed ?? "MANUAL") != "MANUAL")
+            || (mode != .historical && canRequestLatestQuote(for: $0)))
+      }, mode: mode)
+  }
   func updateAllQuotes() { updateAllQuotes(mode: .both) }
   func updateAllQuotes(mode: QuoteUpdateMode) {
     startQuoteUpdate(
@@ -532,7 +541,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   private func startQuoteUpdate(_ securities: [Security], mode: QuoteUpdateMode) {
     guard databaseReady, !quoteUpdating else { return }
     guard !securities.isEmpty else {
-      error = "Keine aktiven Wertpapiere mit passender Kursquelle vorhanden."
+      error = "Keine ausgewählten Wertpapiere mit passender Kursquelle vorhanden."
       return
     }
     quoteUpdating = true

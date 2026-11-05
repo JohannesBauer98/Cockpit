@@ -161,6 +161,12 @@ public func downloadQuotes(
   ppAccessToken: String? = nil, apiKey: String? = nil
 ) async throws -> QuoteResult {
   let feed = security.feed ?? "MANUAL"
+  if feed == "SIFTING" {
+    return try await downloadSiftingQuotes(for: security, from: from, apiKey: apiKey)
+  }
+  if feed == "CREDITSUISSE_HTML_TABLE" {
+    return try await downloadCreditSuisseQuotes(for: security)
+  }
   if feed == "AMFIINDIA" { return try await downloadAMFIQuotes(for: security) }
   if feed == "GENERIC_HTML_TABLE" { return try await downloadHTMLQuotes(for: security) }
   if feed == "GENERIC-JSON" { return try await downloadJSONQuotes(for: security) }

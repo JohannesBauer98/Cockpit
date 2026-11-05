@@ -62,6 +62,7 @@ do {
       id: "public-feed-check", name: arguments[2], currency: arguments[3],
       isin: arguments[1] == "AMFIINDIA" ? arguments[2] : nil, ticker: arguments[2],
       feed: arguments[1],
+      feedUrl: arguments[1] == "CREDITSUISSE_HTML_TABLE" ? arguments[2] : nil,
       feedProperties: arguments[1] == "MFAPI" ? ["SCHEMECODE": arguments[2]] : nil)
     if command == "latest" {
       if let latest = try await downloadLatestQuote(

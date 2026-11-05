@@ -160,5 +160,5 @@ public func assembleImportBatch(_ batch: ImportBatchPreview, including fileIds: 
   let selection = ImportBatchSelection(
     preview: result, transactionFileIds: sources,
     transactionSourceFileIds: sources.mapValues { [$0] }, selectedFileIds: fileIds)
-  return reconcileCommerzbankImport(batch.files, selection: selection)
+  return reconcileComdirectImport(batch.files, selection: reconcileCommerzbankImport(batch.files, selection: selection))
 }
