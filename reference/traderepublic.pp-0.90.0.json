@@ -1,0 +1,424 @@
+{
+  "bank": "traderepublic",
+  "cases": [
+    {
+      "file": "traderepublic-Dividende01.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-09-25T00:00",
+          "currency": "EUR",
+          "amount": "418",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "93",
+          "isin": "IE00B652H904",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "511",
+              "forexCurrency": "USD",
+              "forexAmount": "563",
+              "exchangeRate": "0.9074410163"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "89",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "511",
+          "forexGrossValue": "563",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9074410163",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Dividende02.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-09-12T00:00",
+          "currency": "EUR",
+          "amount": "310",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "106",
+          "isin": "US5949181045",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "416",
+              "forexCurrency": "USD",
+              "forexAmount": "460",
+              "exchangeRate": "0.9041591320"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "62",
+              "forexCurrency": "USD",
+              "forexAmount": "69",
+              "exchangeRate": "0.9041591320"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "42",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "416",
+          "forexGrossValue": "460",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9041591320",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Kauf01.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-05-13T12:14",
+          "currency": "EUR",
+          "amount": "2505",
+          "shares": "100000000",
+          "fees": "100",
+          "taxes": "0",
+          "isin": "IE00BKM4GZ66",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Kauf20.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-10-15T17:48",
+          "currency": "EUR",
+          "amount": "100100",
+          "shares": "1253510000",
+          "fees": "100",
+          "taxes": "0",
+          "isin": "US68389XCV55",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Kauf23.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-06-24T19:21",
+          "currency": "EUR",
+          "amount": "25100",
+          "shares": "482718600",
+          "fees": "100",
+          "taxes": "0",
+          "isin": "NL0011683594",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Sparplan13.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-10-02T00:00",
+          "currency": "EUR",
+          "amount": "200000",
+          "shares": "33613445300",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE000OEF25S1",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Verkauf01.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2019-06-18T17:50",
+          "currency": "EUR",
+          "amount": "179229",
+          "shares": "8000000000",
+          "fees": "100",
+          "taxes": "3231",
+          "isin": "AU000000CUV3",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3063",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "168",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Verkauf02.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-06-10T11:42",
+          "currency": "EUR",
+          "amount": "359400",
+          "shares": "50000000000",
+          "fees": "100",
+          "taxes": "0",
+          "isin": "DE000TR95XU9",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-06-10T11:42",
+          "currency": "EUR",
+          "amount": "2163",
+          "shares": "50000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000TR95XU9",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Verkauf06.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-01-25T11:32",
+          "currency": "EUR",
+          "amount": "34",
+          "shares": "1600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A3H23V7",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2021-01-25T11:32",
+          "currency": "EUR",
+          "amount": "100",
+          "shares": "1600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A3H23V7",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "traderepublic-Verkauf16.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2026-06-30T21:33",
+          "currency": "EUR",
+          "amount": "1133882",
+          "shares": "5000000000",
+          "fees": "100",
+          "taxes": "3768",
+          "isin": "LU0252633754",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3572",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "196",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "fixtures": [
+      {
+        "file": "traderepublic-Dividende01.txt",
+        "sha256": "58995aa99cdb2ef181403e4441e28029833dbac251ada3e5178afde6def12b87"
+      },
+      {
+        "file": "traderepublic-Dividende02.txt",
+        "sha256": "072867bbd0e6c6be64075dbf5f58c8bad6740ae450ad98bc635950c44deecfeb"
+      },
+      {
+        "file": "traderepublic-Kauf01.txt",
+        "sha256": "63aee2d71015d078638264e00343167e6234d1cf46b820ff94bc6f8ba715fd43"
+      },
+      {
+        "file": "traderepublic-Kauf20.txt",
+        "sha256": "d0b5df1f1ad323176157e205daba1c173ca8dc8ab1c7462801cc25866db17e9a"
+      },
+      {
+        "file": "traderepublic-Kauf23.txt",
+        "sha256": "68df1350a785c885e4a720ba283c01d8b77db5fa026bde386cc2c76028c69843"
+      },
+      {
+        "file": "traderepublic-Sparplan13.txt",
+        "sha256": "fd6958e83832f96b0a95ecfce9b9e76c2f6865ecd5468af50e8b8de4a705a0e3"
+      },
+      {
+        "file": "traderepublic-Verkauf01.txt",
+        "sha256": "776f0c8c3e58adab7c0c8b8de129add5a80463b3b33e186af2b1e7e81910d8e3"
+      },
+      {
+        "file": "traderepublic-Verkauf02.txt",
+        "sha256": "9073e81569d89f6b2136ac1ea0d75ffa3500ef4db97e1f2526ceea5e9bbf2fb7"
+      },
+      {
+        "file": "traderepublic-Verkauf06.txt",
+        "sha256": "c586ec939e4af96221ecd4974929473ea0509a201e377c4b41d69dea6a382447"
+      },
+      {
+        "file": "traderepublic-Verkauf16.txt",
+        "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
+      }
+    ],
+    "executedAt": "2026-11-05T21:42:00.473487+00:00"
+  }
+}

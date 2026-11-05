@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "implementation": "Native Swift PortfolioCore",
+  "checkedAt": "2026-11-05T21:33:47.058712+00:00",
+  "checked": {
+    "cases": 384605,
+    "fields": [
+      "isMarketHoliday"
+    ],
+    "calendars": [
+      "default",
+      "minimum",
+      "TARGET2",
+      "de",
+      "nyse",
+      "euronext",
+      "six",
+      "asx",
+      "lse",
+      "sse",
+      "tsx",
+      "empty",
+      "first-of-the-month"
+    ],
+    "rangeStart": "1950-01-01",
+    "rangeEnd": "2030-12-31"
+  },
+  "differences": [],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "7936194d4beeb7d1bbc5f5d584def0e84a49937c01c4d79f69ecc7b3177c30e2",
+    "inputSha256": "58f2dcff1ddb61e2a89775c6cedea89e1b6f1457aadad74682c9a55295a6e492",
+    "executedAt": "2026-11-05T21:33:47.058712+00:00"
+  },
+  "implementationSourceSha256": "edb50e431bf0ac4c35a32bb2fa0b9affeb776beda4de645992718581ac465872",
+  "comparisonHarnessSha256": "02f8a64146b5452cf9eb41a11243ed6d42f3b130820d17cda99f055b83ffb8c2",
+  "ppCalendarSourceSha256": "aaef877882d18e8d92977299a427c1fed39202aaad915a851a09783868c8af08"
+}

@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Run the independent, original Portfolio Performance 0.90.0 Java core."""
+from pathlib import Path
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[2]
+plugins = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
+java_home = Path(os.environ.get("JAVA_HOME", str(plugins / "name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home")))
+compiler = Path(os.environ.get("PP_ECJ", str(root / ".local/oracle/ecj-3.39.0.jar")))
+core = plugins / "name.abuchen.portfolio_0.90.0.jar"
+sha256 = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+expected = "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948"
+args = sys.argv[1:]
+if not args or any(not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) for value in args[1:3]):
+    sys.exit("Aufruf: python3 tools/oracle/run.py <XML> [Enddatum] [Startdatum] [EZB-XML]")
+source = Path(args[0]).resolve()
+end = args[1] if len(args) > 1 else datetime.date.today().isoformat()
+if not compiler.exists() or sha256(compiler) != expected:
+    sys.exit("Der geprüfte Eclipse-Compiler ECJ 3.39.0 fehlt oder seine SHA256-Prüfsumme stimmt nicht.")
+classpath = os.pathsep.join(map(str, [core] + sorted(path for path in plugins.glob("*.jar") if not path.name.startswith("name.abuchen.portfolio_"))))
+classes = root / ".local/oracle/classes"
+classes.mkdir(parents=True, exist_ok=True)
+java = str(java_home / "bin/java")
+subprocess.run([java, "-jar", str(compiler), "-21", "-cp", classpath, "-d", str(classes), str(root / "tools/oracle/PortfolioOracle.java")], check=True, capture_output=True, text=True)
+parameters = [str(source), end] + ([args[2]] if len(args) > 2 else []) + ([str(Path(args[3]).resolve())] if len(args) > 3 else [])
+result = json.loads(subprocess.check_output([java, "-cp", os.pathsep.join([str(classes), classpath]), "PortfolioOracle"] + parameters, text=True))
+result["provenance"] = {"engine": "Portfolio Performance", "version": "0.90.0", "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b", "coreJarSha256": sha256(core), "inputSha256": sha256(source), "harnessSha256": sha256(root / "tools/oracle/PortfolioOracle.java"), "compilerSha256": expected, "executedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+result["provenance"]["options"] = {"date": end, "startExclusive": args[2] if len(args) > 2 else None, "trades": os.environ.get("PP_ORACLE_TRADES") == "1", "generatePlans": os.environ.get("PP_ORACLE_GENERATE") == "1"}
+if len(args) > 3:
+    result["provenance"]["ratesSha256"] = sha256(Path(args[3]))
+print(json.dumps(result, indent=2))

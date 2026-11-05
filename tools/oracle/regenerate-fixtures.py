@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Regenerate original outputs for the small public native regression corpus."""
+from pathlib import Path
+import json
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[2]
+for bank in ('traderepublic', 'scalablecapital', 'baaderbank', 'ingdiba', 'dkb', 'comdirect', 'consorsbank', 'ibflex'):
+    files = sorted((root / 'reference/importers').glob(bank + '-*.txt')) if bank != 'ibflex' else [root / 'reference/importers/synthetic-flex.xml']
+    report = json.loads(subprocess.check_output([sys.executable, str(root / 'tools/oracle/run-pdf.py'), bank, *map(str, files)], text=True))
+    if any(case['errors'] or any(tx.get('failure') for tx in case['transactions']) for case in report['cases']):
+        raise SystemExit(f'Originalfehler in {bank}; Referenz wird nicht ersetzt.')
+    (root / 'reference' / (bank + '.pp-0.90.0.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+    print(f'{bank}: {len(files)} Original-Fixtures')

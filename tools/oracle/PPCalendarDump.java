@@ -1,0 +1,2 @@
+import name.abuchen.portfolio.util.TradeCalendarManager;import java.time.LocalDate;
+public class PPCalendarDump {public static void main(String[] args){for(String code:new String[]{"default","minimum","TARGET2","de","nyse","euronext","six","asx","lse","sse","tsx","empty","first-of-the-month"})for(LocalDate d=LocalDate.parse("1950-01-01");d.isBefore(LocalDate.parse("2031-01-01"));d=d.plusDays(1))System.out.println(code+" "+d+" "+TradeCalendarManager.getInstance(code).isHoliday(d));}}

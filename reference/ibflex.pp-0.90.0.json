@@ -1,0 +1,121 @@
+{
+  "bank": "ibflex",
+  "cases": [
+    {
+      "file": "synthetic-flex.xml",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-01-02T10:30:15",
+          "currency": "EUR",
+          "amount": "100125",
+          "shares": "1000000000",
+          "fees": "125",
+          "taxes": "0",
+          "isin": "DE0001234567",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "125",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-06-02T15:40",
+          "currency": "EUR",
+          "amount": "24900",
+          "shares": "200000000",
+          "fees": "100",
+          "taxes": "0",
+          "isin": "DE0001234567",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-01-01T00:00",
+          "currency": "EUR",
+          "amount": "200000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-06-01T00:00",
+          "currency": "EUR",
+          "amount": "1049",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "185",
+          "isin": "DE0001234567",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "185",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "fixtures": [
+      {
+        "file": "synthetic-flex.xml",
+        "sha256": "1f86c8ee5d91edc4057c1e408c3da57119dcf60b4594d9d4fd9709b29812b11a"
+      }
+    ],
+    "executedAt": "2026-11-05T21:42:08.798191+00:00"
+  }
+}

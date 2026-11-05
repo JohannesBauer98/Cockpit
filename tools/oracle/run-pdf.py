@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Execute original PP bank parsers; development only, no app dependency."""
+from pathlib import Path
+import datetime
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[2]
+plugins = Path(os.environ.get('PP_PLUGINS', '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'))
+java_home = Path(os.environ.get('JAVA_HOME', str(plugins / 'name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home')))
+compiler = Path(os.environ.get('PP_ECJ', str(root / '.local/oracle/ecj-3.39.0.jar')))
+core = plugins / 'name.abuchen.portfolio_0.90.0.jar'
+harness = root / 'tools/oracle/PdfOracle.java'
+sha256 = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+expected = '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
+if len(sys.argv) < 3:
+    sys.exit('Aufruf: python3 tools/oracle/run-pdf.py <Bank> <Textdateien...>')
+bank, files = sys.argv[1], [Path(p).resolve() for p in sys.argv[2:]]
+if not compiler.exists() or sha256(compiler) != expected:
+    sys.exit('Der geprüfte ECJ-Compiler3.39.0 fehlt oder die SHA256-Prüfsumme stimmt nicht.')
+classes = root / '.local/oracle/classes'
+classes.mkdir(parents=True, exist_ok=True)
+classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
+java = str(java_home / 'bin/java')
+subprocess.run([java, '-jar', str(compiler), '-21', '-cp', classpath, '-d', str(classes), str(harness)], check=True, capture_output=True, text=True)
+cases = json.loads(subprocess.check_output([java, '-cp', os.pathsep.join([str(classes), classpath]), 'PdfOracle', bank, *map(str, files)], text=True))
+print(json.dumps({'bank': bank, 'cases': cases, 'provenance': {'engine': 'Portfolio Performance', 'version': '0.90.0', 'sourceCommit': '789cbb149c2d891d9c353dbac467a15f91e5890b', 'coreJarSha256': sha256(core), 'harnessSha256': sha256(harness), 'compilerSha256': expected, 'fixtures': [{'file': p.name, 'sha256': sha256(p)} for p in files], 'executedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()}}, ensure_ascii=False, indent=2))

@@ -1,0 +1,2263 @@
+{
+  "passed": true,
+  "scope": "Kauf/Verkauf/Sparplan/Dividenden-Text-Fixtures dreier Banken; unsupported bedeutet keine Importfähigkeit.",
+  "checkedAt": "2026-11-05T20:57:51.531Z",
+  "reports": [
+    {
+      "bank": "traderepublic",
+      "total": 87,
+      "matched": 41,
+      "unsupported": 46,
+      "mismatched": 0,
+      "cases": [
+        {
+          "file": "Dividende01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende06.txt",
+          "status": "unsupported",
+          "errors": [
+            "Dividendenabrechnung ist nicht vollständig aufgelöst; Brutto, Netto und Steuern passen nicht zusammen"
+          ]
+        },
+        {
+          "file": "Dividende07.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende08.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende09.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende10.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende11.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende12.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende13.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende14.txt",
+          "status": "unsupported",
+          "errors": [
+            "Dividendenabrechnung ist nicht vollständig aufgelöst; Brutto, Netto und Steuern passen nicht zusammen"
+          ]
+        },
+        {
+          "file": "Dividende15.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende16.txt",
+          "status": "unsupported",
+          "errors": [
+            "Dividendenabrechnung ist nicht vollständig aufgelöst; Brutto, Netto und Steuern passen nicht zusammen"
+          ]
+        },
+        {
+          "file": "Dividende17.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende18.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende19.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende20.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende21.txt",
+          "status": "unsupported",
+          "errors": [
+            "Dividendenbeleg benötigt genau eine ISIN"
+          ]
+        },
+        {
+          "file": "Dividende22.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende23.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende24.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende25.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende26.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende27.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende28.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende29.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende30.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende31.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende32.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "DividendeStorno01.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "DividendeStorno02.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "DividendeStorno03.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "Kauf01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf06.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf07.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf08.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf09.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf10.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf11.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf12.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf13.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf14.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf15.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf16.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf17.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 10.57, Gebühren/Steuern 0, Netto 13.21. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Kauf18.txt",
+          "status": "unsupported",
+          "errors": [
+            "Ausführung wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf19.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf20.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf21.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf22.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 500.39, Gebühren/Steuern 0, Netto 501.39. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Kauf23.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Sparplan01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan06.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Sparplan07.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Sparplan08.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Sparplan09.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan10.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan11.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplan12.txt",
+          "status": "unsupported",
+          "errors": [
+            "Ungültige Zahl: 3.226355"
+          ]
+        },
+        {
+          "file": "Sparplan13.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Verkauf01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf02.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 3595, Gebühren/Steuern 1, Netto 3615.63. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf03.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 1200, Gebühren/Steuern 1, Netto 1338.58. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf06.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 0.34, Gebühren/Steuern 1, Netto 0.66. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf07.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 624.6, Gebühren/Steuern 1, Netto 628.41. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf08.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 302.88, Gebühren/Steuern 1, Netto 315.22. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf09.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf10.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf11.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Verkauf12.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf13.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 1129.5, Gebühren/Steuern 58, Netto 1100. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf14.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf15.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 1027.5, Gebühren/Steuern 0, Netto 1026.5. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf16.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 11377.5, Gebühren/Steuern 75.36, Netto 11338.82. Keine Buchung erzeugt."
+          ]
+        }
+      ],
+      "provenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "harnessSha256": "5e8722b4a260c9d7e67a8691f46eff29bcb59fd3e2ab8261ad02fca8967ed240",
+        "fixtures": [
+          {
+            "file": "Dividende01.txt",
+            "sha256": "58995aa99cdb2ef181403e4441e28029833dbac251ada3e5178afde6def12b87"
+          },
+          {
+            "file": "Dividende02.txt",
+            "sha256": "072867bbd0e6c6be64075dbf5f58c8bad6740ae450ad98bc635950c44deecfeb"
+          },
+          {
+            "file": "Dividende03.txt",
+            "sha256": "25eabd31d6585cd936f4dbfb945ebaef249d20f64def892001e396b023f19cd1"
+          },
+          {
+            "file": "Dividende04.txt",
+            "sha256": "ab46e07087ecd29ceb648f168e09e3835b75b1b68a94f51e586468180f437314"
+          },
+          {
+            "file": "Dividende05.txt",
+            "sha256": "83c7fc33b6f3afae9c5c6752cfe8631132cf67192f773b9e91de2bdee41c3dfa"
+          },
+          {
+            "file": "Dividende06.txt",
+            "sha256": "32f6d1590b43599eacbbb3d566d7558ac77610009aad5cf8ccd1c5285b6d3e67"
+          },
+          {
+            "file": "Dividende07.txt",
+            "sha256": "826b7fceded3eab08458949f20ccccb660e11a8494374ed51dc9d4cf75b738c1"
+          },
+          {
+            "file": "Dividende08.txt",
+            "sha256": "b7e46ec6fffee44576eef47769cb1058828f2c5c8eb833c2aa9a66831122ea27"
+          },
+          {
+            "file": "Dividende09.txt",
+            "sha256": "4ec7b5692448a98b1293fe7bf152442a045c1897b429355b83df9184ae5a6124"
+          },
+          {
+            "file": "Dividende10.txt",
+            "sha256": "49596ace636570b81544bfc3864922a65f19949b5fdf6e84320e3d8e19bf0b51"
+          },
+          {
+            "file": "Dividende11.txt",
+            "sha256": "a018df6fe1598d430a17cb80551851e28968c842f4308375ea7152d832a5ec1b"
+          },
+          {
+            "file": "Dividende12.txt",
+            "sha256": "0ccf28f0a99785d922c9bb2b0bbf9119bd9405b8ec122bf8e8e752ba7121ef9e"
+          },
+          {
+            "file": "Dividende13.txt",
+            "sha256": "2ee842190cb1d647f7f274c3eef3da29c6124810ee6f388ac44eae9e4e88a866"
+          },
+          {
+            "file": "Dividende14.txt",
+            "sha256": "6020f5e1167802191e98706deba116e4ad824a06b0a417bf47b2a74d309e2dba"
+          },
+          {
+            "file": "Dividende15.txt",
+            "sha256": "60c6df722baa9b27db4bb4352c6a56b8eb7b561d9f7a8313430ed77c0780ea1f"
+          },
+          {
+            "file": "Dividende16.txt",
+            "sha256": "65f45bb2e4e62c207970b365b46640a478f2deca2707f2a7d55e4782092f2c70"
+          },
+          {
+            "file": "Dividende17.txt",
+            "sha256": "245016fa9eda12605c488c74b8267dcc2cfe6a8d929bdd6f27a457bce9aeddc9"
+          },
+          {
+            "file": "Dividende18.txt",
+            "sha256": "5a5a11ff64e857211a5c9e663559bb207e022f749d269f70c5cb6d09713d71d7"
+          },
+          {
+            "file": "Dividende19.txt",
+            "sha256": "64297c68d47c462ce9f2bd1edc152774c931a6b9041f7351383765b2e3e80865"
+          },
+          {
+            "file": "Dividende20.txt",
+            "sha256": "96d231c720e9c22f65369fbcf9258b051fdf2afb3b88034f4f47da475adb26b5"
+          },
+          {
+            "file": "Dividende21.txt",
+            "sha256": "68699177b90dcde3e7b5cc6077ccf7cc605e953bc344e8c6680fb852ce89f7b6"
+          },
+          {
+            "file": "Dividende22.txt",
+            "sha256": "a46e38850d9e81a20c7132476aedda5761cc8ae86fc341d30b3d4cab8c6256f1"
+          },
+          {
+            "file": "Dividende23.txt",
+            "sha256": "5b14e61cff1bc768a0a5b0598517061c6c9975474900f66ebfc3d212d5d9c942"
+          },
+          {
+            "file": "Dividende24.txt",
+            "sha256": "bc8b1011bcc79c7cebe75d66b6298da582bca9e0f2562d1bb48ab1f64dfbab77"
+          },
+          {
+            "file": "Dividende25.txt",
+            "sha256": "d6c3aa50be50bbf29328bfaec927f504ff852e8504152e6ae0b4c4e4e125592d"
+          },
+          {
+            "file": "Dividende26.txt",
+            "sha256": "a866645b5ad052207dd39506f785cf2a5164118779b988d33d42ab1b6619d80a"
+          },
+          {
+            "file": "Dividende27.txt",
+            "sha256": "84fddb22ad10d85d305a1603484a83b54c8d2744287b0e885dbc7bc56e39f94c"
+          },
+          {
+            "file": "Dividende28.txt",
+            "sha256": "1b5e2bedab42c6e0c19f5df7dbcaf0d8cc353fe0e777771e044100f2b2debaf1"
+          },
+          {
+            "file": "Dividende29.txt",
+            "sha256": "eb24ac6bbf92fad8d840e8121940d31abb6b0ffd0b04e3691aa4c0815a3fc06b"
+          },
+          {
+            "file": "Dividende30.txt",
+            "sha256": "52c3c6fce474cb688dc651cfa82b49e47dd228bedad97a522e25515b49b2348f"
+          },
+          {
+            "file": "Dividende31.txt",
+            "sha256": "c9d669ff0c74bbd6c224f9c8cef55c631799081d03f493bdec5b07e51a156579"
+          },
+          {
+            "file": "Dividende32.txt",
+            "sha256": "48afa8064833299253b4325a755f77ae056f692dcabcc998bdab6901b94ffd68"
+          },
+          {
+            "file": "DividendeStorno01.txt",
+            "sha256": "5c3deb61a7222ef4c02b58844f54d0b3fd920fbacffa41992f0bb8ccae9348ed"
+          },
+          {
+            "file": "DividendeStorno02.txt",
+            "sha256": "b25fc2c650445a2bf2f3f9de2eb9e45a82bfb89fc89dff83cf16954f8d81760e"
+          },
+          {
+            "file": "DividendeStorno03.txt",
+            "sha256": "635c56a8bac836eabd41289299e822d29493d425ee629e89d86abce7075980ee"
+          },
+          {
+            "file": "Kauf01.txt",
+            "sha256": "63aee2d71015d078638264e00343167e6234d1cf46b820ff94bc6f8ba715fd43"
+          },
+          {
+            "file": "Kauf02.txt",
+            "sha256": "bfdb0c28acdbff3a8dfff0a220995b828e245984c169e2adc7813d1cd04dd61d"
+          },
+          {
+            "file": "Kauf03.txt",
+            "sha256": "b7edda47364bf0e90641ccb04774270f0a5ec5d4a4d036c1be8d964dacdc9ad8"
+          },
+          {
+            "file": "Kauf04.txt",
+            "sha256": "084b8aa5ab5698badad30c180227eff593e443754da939d361a6b17f8469d7d4"
+          },
+          {
+            "file": "Kauf05.txt",
+            "sha256": "9e5bd1d207b6256d6c448212f40e54883315a2d1dd3c0e98476fce208e2d7a16"
+          },
+          {
+            "file": "Kauf06.txt",
+            "sha256": "93b1f209ee1c76165af601d6c3c98a64b23ca49ad46ff23e84928fd358fa97ad"
+          },
+          {
+            "file": "Kauf07.txt",
+            "sha256": "b2ec6d5e226a8060a3632ee92709258461dc4367e90da1982e0db5a95933c9a9"
+          },
+          {
+            "file": "Kauf08.txt",
+            "sha256": "07de5d8dc43936ed57f56ff1606c92d49b1c574b578d99c2a7f76feeae6c249f"
+          },
+          {
+            "file": "Kauf09.txt",
+            "sha256": "de1558d8a769076dd152388660184f8291ab9d935ac6e8aba85c96df5ffcfc47"
+          },
+          {
+            "file": "Kauf10.txt",
+            "sha256": "7db4c39061ae708bbc9e86bc5b92d69d2fab6016fb93ec487644031168c69e1f"
+          },
+          {
+            "file": "Kauf11.txt",
+            "sha256": "e7a0583a31969ab19dd6d6a9de7a15bd2f72847a1a2d616cde65661cfabce899"
+          },
+          {
+            "file": "Kauf12.txt",
+            "sha256": "ec7521f9c9442dd7b67cc6094ecbf0cb8b6d5e9ca97613b97a4a529daab55484"
+          },
+          {
+            "file": "Kauf13.txt",
+            "sha256": "3f392a2fd41c3afc3416f864659a7d0814e1687898f55008249e5b40caf3ba19"
+          },
+          {
+            "file": "Kauf14.txt",
+            "sha256": "0caddaeb35df2120b6a216d286cdfb6832b1aa049a98e45f73556eabb26144aa"
+          },
+          {
+            "file": "Kauf15.txt",
+            "sha256": "15cad249f761c8cfa6abe5bb66914dc763e6cd8b343e1d124287fc33b3c5cdf2"
+          },
+          {
+            "file": "Kauf16.txt",
+            "sha256": "18121ab68a7bca8674393af33442cf5a398215c9231ea3de067d45e4e85c6b45"
+          },
+          {
+            "file": "Kauf17.txt",
+            "sha256": "bc5d518cb752ac871e4849296b5a694d007f6a75f69dac46ef27177dc31d12e6"
+          },
+          {
+            "file": "Kauf18.txt",
+            "sha256": "ae182041b280459b2ca967606f2776548f5e002959bd3f78cb4535627e3954a7"
+          },
+          {
+            "file": "Kauf19.txt",
+            "sha256": "c7b140741c4b20fc9c843ca1d4ccf8b9713d7749dabd4530e752007125763d79"
+          },
+          {
+            "file": "Kauf20.txt",
+            "sha256": "d0b5df1f1ad323176157e205daba1c173ca8dc8ab1c7462801cc25866db17e9a"
+          },
+          {
+            "file": "Kauf21.txt",
+            "sha256": "4218a433b111821d8056753c101817b95d13bea7ced1a8bf92c828d7da2122d4"
+          },
+          {
+            "file": "Kauf22.txt",
+            "sha256": "11d38bc09ca71c964aa811afa0c440a6b4cc7baf4bfbf5120a71848e775e4013"
+          },
+          {
+            "file": "Kauf23.txt",
+            "sha256": "68df1350a785c885e4a720ba283c01d8b77db5fa026bde386cc2c76028c69843"
+          },
+          {
+            "file": "Sparplan01.txt",
+            "sha256": "1b759c0bfa5b4d6906255d231f9266ab5db4fae59daba4ea5ad635e511ed50f1"
+          },
+          {
+            "file": "Sparplan02.txt",
+            "sha256": "6af99edb66a50e01a76c7835bff3944d2b37f20b883c4c346d30c686e5c1cccd"
+          },
+          {
+            "file": "Sparplan03.txt",
+            "sha256": "93a8c8d370b1e96b2e6f9f99f87c5f502b74b6d381768834ddb64f0acf2f8641"
+          },
+          {
+            "file": "Sparplan04.txt",
+            "sha256": "01a34b543768dce9bd5ffeaad990737cc0410f510a9162b98d0359096ddc32f0"
+          },
+          {
+            "file": "Sparplan05.txt",
+            "sha256": "d490233e90d4ddaa2ea75ee17097fd9d1963429ca702d8d45a46a8b3c71a9684"
+          },
+          {
+            "file": "Sparplan06.txt",
+            "sha256": "18e2f7560390104588df5e35794a0e687ca4cc9061865303c3526135f34cd1e4"
+          },
+          {
+            "file": "Sparplan07.txt",
+            "sha256": "5e326e122b70f2af4ba5ed247397198d7d243a970cd577f27dd192c4b8b7cbea"
+          },
+          {
+            "file": "Sparplan08.txt",
+            "sha256": "d560cd8b34c4675a2c39c12c2834c1953bb7a85070e7c6c9f1444233a8d972da"
+          },
+          {
+            "file": "Sparplan09.txt",
+            "sha256": "200a2a63b6b07cc960878dd47372eddb7d4f208e2464501687571a01141fea5f"
+          },
+          {
+            "file": "Sparplan10.txt",
+            "sha256": "1445ead59299bae8da5a49bfcdbb9cb662207cd7e1fb7cf9a44fb55a45c75e60"
+          },
+          {
+            "file": "Sparplan11.txt",
+            "sha256": "6bb1fd1771a6cdcc5b1c60a20e0706169c07cedcbcc3ab1a93d08f4da984ddfa"
+          },
+          {
+            "file": "Sparplan12.txt",
+            "sha256": "36a244fd0db9a754c4852d6e9faebec00baf3b78734154f2a1a942089e361703"
+          },
+          {
+            "file": "Sparplan13.txt",
+            "sha256": "fd6958e83832f96b0a95ecfce9b9e76c2f6865ecd5468af50e8b8de4a705a0e3"
+          },
+          {
+            "file": "Verkauf01.txt",
+            "sha256": "776f0c8c3e58adab7c0c8b8de129add5a80463b3b33e186af2b1e7e81910d8e3"
+          },
+          {
+            "file": "Verkauf02.txt",
+            "sha256": "9073e81569d89f6b2136ac1ea0d75ffa3500ef4db97e1f2526ceea5e9bbf2fb7"
+          },
+          {
+            "file": "Verkauf03.txt",
+            "sha256": "be6fa06a89ef19bc0a8efeb59b77099b1228c99cec4f6bef53604557fdba7a44"
+          },
+          {
+            "file": "Verkauf04.txt",
+            "sha256": "9d9065d5d3e9475e80688c8ed63022fe532bf9a44a9b9d5db0d680e394a2b15d"
+          },
+          {
+            "file": "Verkauf05.txt",
+            "sha256": "ef8b5de1c8dde5264a55d9adac6315f4040622bba395ff36afa1c04156f91f00"
+          },
+          {
+            "file": "Verkauf06.txt",
+            "sha256": "c586ec939e4af96221ecd4974929473ea0509a201e377c4b41d69dea6a382447"
+          },
+          {
+            "file": "Verkauf07.txt",
+            "sha256": "b84c69a66100971170befdfb5d66d81bfb613983f826a3ff644c5357642c58d6"
+          },
+          {
+            "file": "Verkauf08.txt",
+            "sha256": "c91507fa3d696a78e6358bfbfe740af871267aef261ea4d83819b62297e95422"
+          },
+          {
+            "file": "Verkauf09.txt",
+            "sha256": "bda27a21cd13ea54bceb7347c79dc6994b1cae615c2ac83391eb4baa78c13787"
+          },
+          {
+            "file": "Verkauf10.txt",
+            "sha256": "317fef5f9d3506bf83f32ffd3fc009d2bc3374da89200a7c2553057e70496665"
+          },
+          {
+            "file": "Verkauf11.txt",
+            "sha256": "9cdfe57ffdce8fdf6021e1514abd5162574e8ceef6caa83086368c96a1c93f99"
+          },
+          {
+            "file": "Verkauf12.txt",
+            "sha256": "f956a7ae28184443ee30f7db3a6fb9aa0b36f884cbe6382c456a2003fbe223e5"
+          },
+          {
+            "file": "Verkauf13.txt",
+            "sha256": "db93637be3f8088e46b1c9776c15692a8d12e5c021066d6954c261f2a507345a"
+          },
+          {
+            "file": "Verkauf14.txt",
+            "sha256": "2ba61f932848f2d08f96fceed78353c67d6b373bfbdfd755b8a545690d606cfa"
+          },
+          {
+            "file": "Verkauf15.txt",
+            "sha256": "eea34824bf46d3647176fe406b58addee4734ab2b3d2b9232d4c96ddc4d70627"
+          },
+          {
+            "file": "Verkauf16.txt",
+            "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
+          }
+        ],
+        "executedAt": "2026-11-05T20:57:49.095Z"
+      }
+    },
+    {
+      "bank": "scalablecapital",
+      "total": 41,
+      "matched": 33,
+      "unsupported": 8,
+      "mismatched": 0,
+      "cases": [
+        {
+          "file": "Dividende01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende06.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende07.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende08.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende09.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende10.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende11.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende12.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Kauf01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung06.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung07.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung08.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung09.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung10.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung11.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung12.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung13.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung14.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung15.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung16.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Sparplanausfuehrung17.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf04.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 1176.42, Gebühren/Steuern 101.02, Netto 1125.91. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf05.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf06.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf07.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 10897.6, Gebühren/Steuern 733.5, Netto 11264.35. Keine Buchung erzeugt."
+          ]
+        }
+      ],
+      "provenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "harnessSha256": "5e8722b4a260c9d7e67a8691f46eff29bcb59fd3e2ab8261ad02fca8967ed240",
+        "fixtures": [
+          {
+            "file": "Dividende01.txt",
+            "sha256": "5b7c593851d5f2b48627a2fcfa974956875c3a75e4bf6f45088329b3f3e594e1"
+          },
+          {
+            "file": "Dividende02.txt",
+            "sha256": "eebc76b7e3b33f086efca3df23f09cc2e9454e77a40bf918793711945d0ea45a"
+          },
+          {
+            "file": "Dividende03.txt",
+            "sha256": "eb74d56a986b7e2a2c6e73a5a96343567270d008894864b9f149c9bbeb8e795e"
+          },
+          {
+            "file": "Dividende04.txt",
+            "sha256": "76cb58da0902f75ad4e14d6ef1ff517735bf380a174475080899e263d70d1307"
+          },
+          {
+            "file": "Dividende05.txt",
+            "sha256": "1ce1dbea34b8eccecba7116a59ffc71ef98c297763a3f23043efa133adfddad2"
+          },
+          {
+            "file": "Dividende06.txt",
+            "sha256": "5931e298272d8bebff46154803aa92c906855caf389a44576d867522f95341ec"
+          },
+          {
+            "file": "Dividende07.txt",
+            "sha256": "65cbdf53e852d3406bf1c5e859fa0bf9ff209d61fac3fd166961dba779b6f126"
+          },
+          {
+            "file": "Dividende08.txt",
+            "sha256": "7b3cd31969e43913c7620b97cdeefea8722db454e0bac64be1936b8837feea35"
+          },
+          {
+            "file": "Dividende09.txt",
+            "sha256": "0a2f043ed84d6a7c56e296369e0ef620d79ea1e3efca922de57f7fa7944f544a"
+          },
+          {
+            "file": "Dividende10.txt",
+            "sha256": "6106c32bf7ce03fce18a2f3ddce8991f7534f98bcaeae427563d2112ed05f012"
+          },
+          {
+            "file": "Dividende11.txt",
+            "sha256": "0760ad636eae4f65664bba8155b77517c5e521e068d84e684ee04fd991949095"
+          },
+          {
+            "file": "Dividende12.txt",
+            "sha256": "8189e3e2b2acd2b38385724a96c4cccd0862a9bb676f5fccd6f21feb60cf082e"
+          },
+          {
+            "file": "Kauf01.txt",
+            "sha256": "ccd71b6341db1f9415de5796a0da7f0d7ea0c9882ca8803163681443eb051a5b"
+          },
+          {
+            "file": "Kauf02.txt",
+            "sha256": "5980bd3859db258061999372478d5589d83a5723d25a0f1c45f55f71f77b77e0"
+          },
+          {
+            "file": "Kauf03.txt",
+            "sha256": "6c559f291e80eea11b69b7645fd2434cdafa0294314008f527893f0c4a689b1e"
+          },
+          {
+            "file": "Kauf04.txt",
+            "sha256": "cfb4dd1bf500ecd05ae5950b1e5401f83ba25b289e5177695b9596287c67a903"
+          },
+          {
+            "file": "Kauf05.txt",
+            "sha256": "77c2ae236ee28aae026ed5dde23be02aa7588b64d125ca11ec4bf2552eb97b03"
+          },
+          {
+            "file": "Sparplanausfuehrung01.txt",
+            "sha256": "7ff2e5ce814a3efd8de335f3fab890469898fc9f997f6431cf8763fa9f666fa8"
+          },
+          {
+            "file": "Sparplanausfuehrung02.txt",
+            "sha256": "b53ea137d2107056633315c2d2680c017c4da7eca3e97b312e025411d4d4dba5"
+          },
+          {
+            "file": "Sparplanausfuehrung03.txt",
+            "sha256": "50f977d63e4d05fbf6963c3dfcc9de9c19e60570c6d29d687baa8e7cb9d9a44c"
+          },
+          {
+            "file": "Sparplanausfuehrung04.txt",
+            "sha256": "295dc8a32900958b109e76e335c5cf70755f8fca90880fb88209ec9f38f2adb4"
+          },
+          {
+            "file": "Sparplanausfuehrung05.txt",
+            "sha256": "41dc9037b7daee51a72acc9a2ee67c72cf49982df3f9b83899dd168970ebb388"
+          },
+          {
+            "file": "Sparplanausfuehrung06.txt",
+            "sha256": "886f252a8d7f3f3f2ab71d82d3d06d2356ae66bdf98e48fcbaa046da753918dd"
+          },
+          {
+            "file": "Sparplanausfuehrung07.txt",
+            "sha256": "496e1f73a8fa15bdb869ee504bb9532894f5bf75b9dd51a2cc92289ec0ac73d1"
+          },
+          {
+            "file": "Sparplanausfuehrung08.txt",
+            "sha256": "1d6cde3671896e0d46a84f06347d68a004516f12db041324560f70b8ae0fd96a"
+          },
+          {
+            "file": "Sparplanausfuehrung09.txt",
+            "sha256": "ebf540aaa2e7931d51bc53db19f1ab384d367f4b757afdd32f5bf4e2da8e4332"
+          },
+          {
+            "file": "Sparplanausfuehrung10.txt",
+            "sha256": "0ef3301da8e3ec672ae1461d931a197373ccffb5e72ef305aff5f2bcf3247a77"
+          },
+          {
+            "file": "Sparplanausfuehrung11.txt",
+            "sha256": "2655d9a795c4d6eca7a0d30b321e1dce3c818869308f9ae07e6c386f5f77ae16"
+          },
+          {
+            "file": "Sparplanausfuehrung12.txt",
+            "sha256": "621927bb5b17f55db50e15eca8649ef10b2af768c733cebe79f848ada13ad90a"
+          },
+          {
+            "file": "Sparplanausfuehrung13.txt",
+            "sha256": "abc3f20ec5b8cfb2e2a93fd9ee37557cba4d6694bd7ce1007371fb3bc6af2814"
+          },
+          {
+            "file": "Sparplanausfuehrung14.txt",
+            "sha256": "e4ec5257558c19a66c583d66c9058385d261f6c736a476ce237b3f3ff5c553d3"
+          },
+          {
+            "file": "Sparplanausfuehrung15.txt",
+            "sha256": "cfeb189f2f2788f486c2c2e9abff81c6ceedcd3a954122be9021bc27c721c7f8"
+          },
+          {
+            "file": "Sparplanausfuehrung16.txt",
+            "sha256": "6e1b167be7e5a6673c2c189f97021571a1c2b9e7b115201c3eb9c7cae946aa6d"
+          },
+          {
+            "file": "Sparplanausfuehrung17.txt",
+            "sha256": "c865b0567946145a11d33f567cd056ff5f6b51e70c17711f7a8d26a63bdff029"
+          },
+          {
+            "file": "Verkauf01.txt",
+            "sha256": "6d33bb280de0f0558a63a97aaccf7d00222374f4d423f7a21e1d780a992795a9"
+          },
+          {
+            "file": "Verkauf02.txt",
+            "sha256": "3557c48152ac99c8c7f6776863facb15d0c940653db07a78541b184711d8d754"
+          },
+          {
+            "file": "Verkauf03.txt",
+            "sha256": "566118e8a1b3d332b99ec414cb8838ff6223c2bdcce5ae306473275e5590435c"
+          },
+          {
+            "file": "Verkauf04.txt",
+            "sha256": "85cfdf2305ac92f3138eb8196743a7c545294f9c6900d96924b53ebb99c8b0f7"
+          },
+          {
+            "file": "Verkauf05.txt",
+            "sha256": "cea0fb7a8760f19cb88f17b6540e983cd291fe379799a6d8075a540694001231"
+          },
+          {
+            "file": "Verkauf06.txt",
+            "sha256": "8047eabd46e998839b5107aa72bbbd3cf34fa0ea362962cd3cd3d6fd720b73cb"
+          },
+          {
+            "file": "Verkauf07.txt",
+            "sha256": "23894f2726e29f8b0502c9a30533ef0afe2bc7b5de81957c90d69be84ce57921"
+          }
+        ],
+        "executedAt": "2026-11-05T20:57:50.246Z"
+      }
+    },
+    {
+      "bank": "baaderbank",
+      "total": 94,
+      "matched": 46,
+      "unsupported": 48,
+      "mismatched": 0,
+      "cases": [
+        {
+          "file": "Dividende01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende02.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht erkannt"
+          ]
+        },
+        {
+          "file": "Dividende03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende05.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende06.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende07.txt",
+          "status": "unsupported",
+          "errors": [
+            "Dividendenabrechnung ist nicht vollständig aufgelöst; Brutto, Netto und Steuern passen nicht zusammen"
+          ]
+        },
+        {
+          "file": "Dividende08.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende09.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende10.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende11.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende12.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende13.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende14.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende15.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende16.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende17.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende18.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende19.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende20.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende21.txt",
+          "status": "unsupported",
+          "errors": [
+            "Dividendenabrechnung ist nicht vollständig aufgelöst; Brutto, Netto und Steuern passen nicht zusammen"
+          ]
+        },
+        {
+          "file": "Dividende22.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende23.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Dividende24.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende25.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende26.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Dividende27.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "DividendeStorno01.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "DividendeStorno02.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "DividendeStorno03.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "DividendeStorno04.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "DividendeStorno05.txt",
+          "status": "unsupported",
+          "errors": [
+            "Storno/Reklassifizierung benötigt die Zuordnung zur ursprünglichen Buchung"
+          ]
+        },
+        {
+          "file": "Kauf01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf06.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf07.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf08.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf09.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf10.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Kauf11.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Kauf12.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf13.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Kauf14.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf15.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf16.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf17.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf18.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf19.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf20.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf21.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf22.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf23.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 1041.04, Gebühren/Steuern 0, Netto 1042.04. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Kauf24.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf25.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf26.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf27.txt",
+          "status": "unsupported",
+          "errors": [
+            "Kurswert wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf28.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf29.txt",
+          "status": "unsupported",
+          "errors": [
+            "Kurswert wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf30.txt",
+          "status": "unsupported",
+          "errors": [
+            "Handelsdatum wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf31.txt",
+          "status": "unsupported",
+          "errors": [
+            "Handelsdatum wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf32.txt",
+          "status": "unsupported",
+          "errors": [
+            "Kurswert wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf33.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 11030.77, Gebühren/Steuern 0, Netto 11043.9. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Kauf34.txt",
+          "status": "unsupported",
+          "errors": [
+            "Handelsdatum wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf35.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf36.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Kauf37.txt",
+          "status": "unsupported",
+          "errors": [
+            "Wertpapierposition wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Kauf38.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 167.6, Gebühren/Steuern 0, Netto 168.6. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Kauf39.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf01.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf02.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf03.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf04.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf05.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf06.txt",
+          "status": "unsupported",
+          "errors": [
+            "Kurswert wurde nicht eindeutig erkannt"
+          ]
+        },
+        {
+          "file": "Verkauf07.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf08.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf09.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf10.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf11.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf12.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf13.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf14.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf15.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf16.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf17.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 2792.72, Gebühren/Steuern 0, Netto 2785.4. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf18.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf19.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf20.txt",
+          "status": "unsupported",
+          "errors": [
+            "Unterstützt werden derzeit Wertpapierabrechnungen Kauf/Verkauf, keine anderen Belegtypen"
+          ]
+        },
+        {
+          "file": "Verkauf21.txt",
+          "status": "matched",
+          "differences": []
+        },
+        {
+          "file": "Verkauf22.txt",
+          "status": "unsupported",
+          "errors": [
+            "Abrechnung nicht vollständig aufgelöst: Kurswert 48.22, Gebühren/Steuern 1.65, Netto 45.57. Keine Buchung erzeugt."
+          ]
+        },
+        {
+          "file": "Verkauf23.txt",
+          "status": "matched",
+          "differences": []
+        }
+      ],
+      "provenance": {
+        "engine": "Portfolio Performance",
+        "version": "0.90.0",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "harnessSha256": "5e8722b4a260c9d7e67a8691f46eff29bcb59fd3e2ab8261ad02fca8967ed240",
+        "fixtures": [
+          {
+            "file": "Dividende01.txt",
+            "sha256": "a52cfcdf9d1b382d53ccc9941d90033261bf876333e03b6a103e9badd3a3978f"
+          },
+          {
+            "file": "Dividende02.txt",
+            "sha256": "4779199f631717fa27b7f04cf0e5efdf7b39f295510ec50f8209351c96da1fc4"
+          },
+          {
+            "file": "Dividende03.txt",
+            "sha256": "88b840e9b0e58bb9b0d37f40fba6227b9e2bae22dab8d9838098958028e8d188"
+          },
+          {
+            "file": "Dividende04.txt",
+            "sha256": "a9f81f24d8f6e577c356a7689cfd635a067520419ae037a064b5f63ec3f039ed"
+          },
+          {
+            "file": "Dividende05.txt",
+            "sha256": "599ccf18f48641f55482debad8c9fec6f5b258b4436ef9a262fa8be744ee6643"
+          },
+          {
+            "file": "Dividende06.txt",
+            "sha256": "9c91618dc992e0deacccec98d7f1f88e3f424f45927e557644fa2e8aad3ddce1"
+          },
+          {
+            "file": "Dividende07.txt",
+            "sha256": "a868197466a396a60b9e30e9f1505df1e1ebec66da5e216ca51d887333c48745"
+          },
+          {
+            "file": "Dividende08.txt",
+            "sha256": "84b72239dda89c622cf8b111e130b7e6f053d21ee68dcb7003a97255ee732e40"
+          },
+          {
+            "file": "Dividende09.txt",
+            "sha256": "596f3d8c6bbdca9886e8a151c6f825469caa2ddbbce4e450af7a7ac8830e202d"
+          },
+          {
+            "file": "Dividende10.txt",
+            "sha256": "55e77b13415ed6a79ad7edf4d99f35d8d4d49c843b58d85a79b7300dde4c4a05"
+          },
+          {
+            "file": "Dividende11.txt",
+            "sha256": "eaa8d3eaea32ce6c72c9377eacba0526f5088309426c52c5eedaec7665ff40a0"
+          },
+          {
+            "file": "Dividende12.txt",
+            "sha256": "a15ccf14ba1c05f7cbf7635028e72ed43d265ccecbf6cfb65cecc7bf6037a79d"
+          },
+          {
+            "file": "Dividende13.txt",
+            "sha256": "c8cad544eae7126c10dccee14784337a0360908c856340a11bd7ed4cda3ad696"
+          },
+          {
+            "file": "Dividende14.txt",
+            "sha256": "da7d1cea0d6c026a225c75ce08432502466320d368ad543d233870f1cdf59bed"
+          },
+          {
+            "file": "Dividende15.txt",
+            "sha256": "eb57728139459c04b34da77f3b35cd20b07cdb252353b25a019fd82456f63b45"
+          },
+          {
+            "file": "Dividende16.txt",
+            "sha256": "99a4609c538d3c2a80d3a402b311b8c3b0d56dd4957e82bc1c92fca4a7dfb79d"
+          },
+          {
+            "file": "Dividende17.txt",
+            "sha256": "e1c98ce5d4519a6c310ecf9d94f5fcdf871ba451c43a0d644853075d5b21ce6a"
+          },
+          {
+            "file": "Dividende18.txt",
+            "sha256": "c684782716cda7efc2cb2c9d30a312822e07142d49fec5920edca81ccc16b676"
+          },
+          {
+            "file": "Dividende19.txt",
+            "sha256": "1b67567cbaa825107936e1af3eaf9e4acafe0aa5579d01368c331d0418301d94"
+          },
+          {
+            "file": "Dividende20.txt",
+            "sha256": "bd414913410ac129fa5e979032d99b74fcd8bd3361d663a664a4cd484df964a2"
+          },
+          {
+            "file": "Dividende21.txt",
+            "sha256": "46ff14df2a3f31da7ac4d533df46602a184918af8903d9719c49a4d5ad212411"
+          },
+          {
+            "file": "Dividende22.txt",
+            "sha256": "4286cf612bfb2a01e6dd50e028da104ad14623a6441c5cfb372bb61baca59d47"
+          },
+          {
+            "file": "Dividende23.txt",
+            "sha256": "4a6926ac6aad4b3f5b0ac41e5552ba63451f0c490accb63fba8aaeb0bac08b4c"
+          },
+          {
+            "file": "Dividende24.txt",
+            "sha256": "bbc3134675dc689a4c2d162879ee56316b4571ce1f93c59d2133af55f588897f"
+          },
+          {
+            "file": "Dividende25.txt",
+            "sha256": "26261503aaa053492fb5e4d34e121623ff1615c34bc02bb670c6168ce136ca1f"
+          },
+          {
+            "file": "Dividende26.txt",
+            "sha256": "96db4da18ef1dc855aae1ef15fbb63ede7a7710e7fee2d5ce51cbccf6042ffa8"
+          },
+          {
+            "file": "Dividende27.txt",
+            "sha256": "1a4e95b28a9f24fa7b6808d586a664aad48a0ef7f0f10d998782bf0d0bf1eb86"
+          },
+          {
+            "file": "DividendeStorno01.txt",
+            "sha256": "6ce10de4a39cd3d79698578dd197288d10045688b159ec10f66eff3c4ef76dad"
+          },
+          {
+            "file": "DividendeStorno02.txt",
+            "sha256": "727eca125f278580798a0d8e2454e1674b13b079c89707a492a0a59fa24c6b31"
+          },
+          {
+            "file": "DividendeStorno03.txt",
+            "sha256": "db925fff3af848daa7010d941b8b95ea0db455c08fb8ddcb22c5c4a5846fd066"
+          },
+          {
+            "file": "DividendeStorno04.txt",
+            "sha256": "1576c78587679a9b6bf4f9cee37482a69c18ca6b158a8ab110f8458915577adc"
+          },
+          {
+            "file": "DividendeStorno05.txt",
+            "sha256": "40c6bf83ea32dac3d9ce10a2a723682648bd1100a22da9d02fb5f8dfb0e618ca"
+          },
+          {
+            "file": "Kauf01.txt",
+            "sha256": "197815979f2417b734511d6e64356ad8be2c395aa6bc0e0e968ce293947aca10"
+          },
+          {
+            "file": "Kauf02.txt",
+            "sha256": "4fc983e033a30efafe2421c487098f01bc53c8cea2f2fc3faf009c4b62a8dc8f"
+          },
+          {
+            "file": "Kauf03.txt",
+            "sha256": "93741eb5a1a6f94b755160f08c75dbdb8e424581acec52a90771fc7a7d14f053"
+          },
+          {
+            "file": "Kauf04.txt",
+            "sha256": "b354d001530ed08bc21844893fbba59f21e63dd8e57de4c63dba9d761bbc67c6"
+          },
+          {
+            "file": "Kauf05.txt",
+            "sha256": "7ba0205a50094c366a41d95acc99297aed7fef785c4a0c01fcaa68c309bf3a01"
+          },
+          {
+            "file": "Kauf06.txt",
+            "sha256": "915c9d6aeae3b3f01a05ecfcaf122c3c34da45b57efbe065213d88ee546a0f41"
+          },
+          {
+            "file": "Kauf07.txt",
+            "sha256": "c56b5f29e81c024074f5f059f4452c21463180883dc99f940325f77258da0b99"
+          },
+          {
+            "file": "Kauf08.txt",
+            "sha256": "170d3e6c2e10dd887e99d9c3018eb2d8f56f20bb3bd5be91e56e4f160ee274db"
+          },
+          {
+            "file": "Kauf09.txt",
+            "sha256": "ac5182bdd9fecf73d3a72508d02824b15f5698c18c0becf5ed76424c291599cf"
+          },
+          {
+            "file": "Kauf10.txt",
+            "sha256": "d2f8ebf86ebee0a284406eac31ab2806af989377f1436177ecd636e025d70076"
+          },
+          {
+            "file": "Kauf11.txt",
+            "sha256": "dea5b40ec5d62c90a10c01e96c212b15648e4ee85eed60f1054ece4e639489be"
+          },
+          {
+            "file": "Kauf12.txt",
+            "sha256": "9930f142d990289bdfe5e1ebd0f90e07885a7104c1f4db6d5d128175e08dc450"
+          },
+          {
+            "file": "Kauf13.txt",
+            "sha256": "5c2667b924dba97c4c60f8eecdf59d7cf03c8f50cd498792ca4b41840f8e9847"
+          },
+          {
+            "file": "Kauf14.txt",
+            "sha256": "f14b6e74c620219a9cd95c7ccff0c3efbfb1c47f1547dc495c6e429314eccc9d"
+          },
+          {
+            "file": "Kauf15.txt",
+            "sha256": "ae8efa8bcb7b85966a30bd0e4154256063341cb4a64229616ee1ee90b57e9f04"
+          },
+          {
+            "file": "Kauf16.txt",
+            "sha256": "9889183169cdd6edac21d5c39c37500401c6e70733ae9a934add986fa3750193"
+          },
+          {
+            "file": "Kauf17.txt",
+            "sha256": "bd9531ed0c7c146d67541bc190a456a85433e401e6652dd6d0ef41a66c3674b1"
+          },
+          {
+            "file": "Kauf18.txt",
+            "sha256": "24234d61c0e68e50969920545f95a91265800d65683467b5294d752fd1e54ce5"
+          },
+          {
+            "file": "Kauf19.txt",
+            "sha256": "280e912b4eea08a22f138871d12fc6741532a3205165702d83caef0f8235339d"
+          },
+          {
+            "file": "Kauf20.txt",
+            "sha256": "ac6837feaba519f33c630ba7df1639c301a494c4c901a18b4649dd0094ec7806"
+          },
+          {
+            "file": "Kauf21.txt",
+            "sha256": "6afd75f80280192495c8870d7972c949592953edf1939f69969d5c9c65f7c9f7"
+          },
+          {
+            "file": "Kauf22.txt",
+            "sha256": "8d3cfe902c736e4c311d98311226efc65e3abd341394e10e8b26f3c91d42c51b"
+          },
+          {
+            "file": "Kauf23.txt",
+            "sha256": "e48e2398b11ef414fd3b597db25f778fb6c0e62f6feee0174536d50ba171bdbc"
+          },
+          {
+            "file": "Kauf24.txt",
+            "sha256": "94e32f7b9d2e05dfc125788b4ee20f4a3a909e1302a431244dc18cd7074777dd"
+          },
+          {
+            "file": "Kauf25.txt",
+            "sha256": "6188b7e596e3a205bd8c57cda98004ef2e0398cae5164bbe65a08d6e3f4b2e5d"
+          },
+          {
+            "file": "Kauf26.txt",
+            "sha256": "0162b26bb0f027c16f949df3c87e25400b205640922b3407e7aace6fe7799321"
+          },
+          {
+            "file": "Kauf27.txt",
+            "sha256": "1a0ad5e6865ec352815a08fa34250c0814f546cee8123ede0a1d872d27bbc03a"
+          },
+          {
+            "file": "Kauf28.txt",
+            "sha256": "7bc2209aa8d05a920b5074fd5a1550e0753160cced2527d37ae3e0ae2da1856a"
+          },
+          {
+            "file": "Kauf29.txt",
+            "sha256": "ae0d5add02e908e182656e777d3d70808c285bdfb536312e628a708ffafecb5d"
+          },
+          {
+            "file": "Kauf30.txt",
+            "sha256": "797d29e2be96b8246fe060f493550b1b80abe23124530bad6b50543cea67e0d5"
+          },
+          {
+            "file": "Kauf31.txt",
+            "sha256": "1d9da9d795a0947729bdeb00d0b5d642a00287c4265b8d91176d4cc5b42ffe82"
+          },
+          {
+            "file": "Kauf32.txt",
+            "sha256": "34cd5a3804fc89fcd1f329f6e3aaefc0528dcbcdd26b84751a326452a000e348"
+          },
+          {
+            "file": "Kauf33.txt",
+            "sha256": "4af5c7919d8347e97945cb54056c62abd0f13af786e24a107982623611a5e46a"
+          },
+          {
+            "file": "Kauf34.txt",
+            "sha256": "c4d098b8d4450771193cad7d5a2ab5b0b099caebef9b6ec63f639cbabbbb96b5"
+          },
+          {
+            "file": "Kauf35.txt",
+            "sha256": "a6f5d3dc8e8215d4abbcb8beb453cd2d4fd2e138879f9c93a31c7836b1cbca50"
+          },
+          {
+            "file": "Kauf36.txt",
+            "sha256": "ea4366dd6b84e14ba529fd9b47ce7f1238a31392c4da2bace729f6156f55a4cb"
+          },
+          {
+            "file": "Kauf37.txt",
+            "sha256": "725f137979ab060bcd2aecef974ffee00760cd3c94862f4e99c6f10d3f1b74c1"
+          },
+          {
+            "file": "Kauf38.txt",
+            "sha256": "7ecc6b10e5a2459812b677b5150de9c9933e1a276ea4d03749c5dcf8e602360a"
+          },
+          {
+            "file": "Kauf39.txt",
+            "sha256": "6551531c6ba5a074dca6959fc692da5477a52a573bb07186660cc28a6422ea4f"
+          },
+          {
+            "file": "Verkauf01.txt",
+            "sha256": "2f67352a0e67b29c9e708aa8557db28b1482d71f3928298f92eeb6650a2343ae"
+          },
+          {
+            "file": "Verkauf02.txt",
+            "sha256": "aaa79102f932a594b5b41c82814b04fd736b4f907d2c9d41bc1122faf5d771e4"
+          },
+          {
+            "file": "Verkauf03.txt",
+            "sha256": "4a01274186d9139d7019424e3df83657628a80c4a33f9b08e7d10114369f618e"
+          },
+          {
+            "file": "Verkauf04.txt",
+            "sha256": "bdbed5b41a7b18ec6ee6ec4c05c815a2265c19ef8bf2085b1dda352e728f8c32"
+          },
+          {
+            "file": "Verkauf05.txt",
+            "sha256": "25ac636dab5a4089b678aa6445d4a4fe783232b1a057a36108716293d592765a"
+          },
+          {
+            "file": "Verkauf06.txt",
+            "sha256": "74fb32bc97b13fa9daf6e3ca76cf93be9fa1616137ea935c0f80760de49f8665"
+          },
+          {
+            "file": "Verkauf07.txt",
+            "sha256": "2dc9f1689860984e36e09f519137a476e64dc7618b3008a156fc615139b54bb0"
+          },
+          {
+            "file": "Verkauf08.txt",
+            "sha256": "7662218564eeb8c3fd7a3f689fef0731d28ebf7e4ca58a6a1c34850795bf197c"
+          },
+          {
+            "file": "Verkauf09.txt",
+            "sha256": "4598857ea1d0af63ff49fd270edbbb6de5483e3d702f842d9861ad0d242cae1b"
+          },
+          {
+            "file": "Verkauf10.txt",
+            "sha256": "f2b589ac06abeb7284cde3d65f89b9ccc9821d2807c1cdb1346f588c115fdc75"
+          },
+          {
+            "file": "Verkauf11.txt",
+            "sha256": "32a386fda3a4550fd6c847780ea614de8a3bf48d4082086add4695d0f794a060"
+          },
+          {
+            "file": "Verkauf12.txt",
+            "sha256": "94f94f032591c6628dd90bd618af456820464f23ff9fa06386bb049f385266a2"
+          },
+          {
+            "file": "Verkauf13.txt",
+            "sha256": "8b61e1e5dbc5a150f2c2b477f8e994bd2f00c7d1d44a65dfa15bac6249695519"
+          },
+          {
+            "file": "Verkauf14.txt",
+            "sha256": "812b364b43334d2f633d05282629efe33909c7e7dbbe1290860a301c775ba875"
+          },
+          {
+            "file": "Verkauf15.txt",
+            "sha256": "db41cf0c09bc321f75e6f5d10557e73928384a8c94b42bbcd6218621ef75f74e"
+          },
+          {
+            "file": "Verkauf16.txt",
+            "sha256": "e052702a041c3b31214acfb512c8647d629db02604dcbca92198576b07cf9a4a"
+          },
+          {
+            "file": "Verkauf17.txt",
+            "sha256": "861a8c2961d5bf9d673a6079e77ac3d976bc8560b503893446fb77bc4b2a7635"
+          },
+          {
+            "file": "Verkauf18.txt",
+            "sha256": "e12c6abc403bdcba0e2e9e2e7729435966dcdf6da3d4a6d3eb906ad0709c0061"
+          },
+          {
+            "file": "Verkauf19.txt",
+            "sha256": "b87569c5d526e0cc3e415026ccc1d7d0c9392c0fd3966cbf3bda26dff50b60ea"
+          },
+          {
+            "file": "Verkauf20.txt",
+            "sha256": "16c964d1fdb6d8c1397f413091cf979344f8437f1868ca75dcff082f8e471b20"
+          },
+          {
+            "file": "Verkauf21.txt",
+            "sha256": "f2e6d47c96892b8a591038490b07659b2a1d340dd25b5c4c6e8aff8bb7921062"
+          },
+          {
+            "file": "Verkauf22.txt",
+            "sha256": "862acd6a78cd60d99d7a19861374eaa099a0efd19a7d3dac34e3599426d74f59"
+          },
+          {
+            "file": "Verkauf23.txt",
+            "sha256": "cd777012ea65d7d314028aaf28d638e6b400323ea8697d0aa7cf7f85e95217cc"
+          }
+        ],
+        "executedAt": "2026-11-05T20:57:51.517Z"
+      }
+    }
+  ]
+}

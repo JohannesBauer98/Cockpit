@@ -1,0 +1,58 @@
+import Foundation
+import PortfolioCore
+
+public struct CSVMapping: Sendable {
+    public var columns: [String: String]
+    public var delimiter: Character?
+    public var decimalSeparator: Character?
+    public init(columns: [String: String] = [:], delimiter: Character? = nil, decimalSeparator: Character? = nil) { self.columns = columns; self.delimiter = delimiter; self.decimalSeparator = decimalSeparator }
+}
+public func readCSV(_ text: String, delimiter: Character) throws -> [[String]] {
+    let input = Array(text.trimmingPrefix("\u{feff}")); var rows: [[String]] = [], row: [String] = [], cell = "", quoted = false, afterQuote = false, index = 0
+    while index < input.count {
+        let ch = input[index]; index += 1
+        if quoted { if ch == "\"" { if index < input.count && input[index] == "\"" { cell.append(ch); index += 1 } else { quoted = false; afterQuote = true } } else { cell.append(ch) }; continue }
+        if ch == "\"" { guard cell.isEmpty && !afterQuote else { throw PortfolioIOError.invalid("Unerwartetes CSV-Anführungszeichen") }; quoted = true; continue }
+        if ch == delimiter { row.append(cell); cell = ""; afterQuote = false; continue }
+        if ch == "\n" || ch == "\r" || ch == "\r\n" { if ch == "\r", index < input.count, input[index] == "\n" { index += 1 }; row.append(cell); if row.contains(where: { !$0.isEmpty }) { rows.append(row) }; row = []; cell = ""; afterQuote = false; continue }
+        guard !afterQuote || ch.isWhitespace else { throw PortfolioIOError.invalid("Zeichen nach geschlossenem CSV-Feld") }; if !afterQuote { cell.append(ch) }
+    }
+    guard !quoted else { throw PortfolioIOError.invalid("Nicht geschlossenes CSV-Feld") }; row.append(cell); if row.contains(where: { !$0.isEmpty }) { rows.append(row) }; return rows
+}
+public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping = CSVMapping()) -> ImportPreview {
+    var result = ImportPreview(source: "CSV")
+    do {
+        let first = text.components(separatedBy: .newlines).first ?? "", delimiter = mapping.delimiter ?? (first.contains(";") ? ";" : first.contains("\t") ? "\t" : ",")
+        var rows = try readCSV(text, delimiter: delimiter); guard rows.count > 1 else { throw PortfolioIOError.invalid("CSV enthält keine Buchungen") }
+        let headers = rows.removeFirst().map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard Set(headers).count == headers.count else { throw PortfolioIOError.invalid("Doppelte Spaltenüberschrift") }
+        let columns = ["date": "Datum", "type": "Typ", "owner": "Konto/Depot", "security": "Wertpapier", "isin": "ISIN", "ticker": "Ticker", "amount": "Betrag", "currency": "Währung", "shares": "Stück", "note": "Notiz", "fee": "Gebühren", "tax": "Steuern"].merging(mapping.columns) { _, new in new }
+        for field in ["date", "type", "amount"] { guard headers.contains(columns[field]!) else { throw PortfolioIOError.invalid("Pflichtspalte fehlt: \(columns[field]!)") } }
+        func get(_ row: [String], _ key: String) -> String { guard let column = columns[key], let index = headers.firstIndex(of: column), row.indices.contains(index) else { return "" }; return row[index] }
+        let owners = Set(rows.map { get($0, "owner") }.filter { !$0.isEmpty }); guard owners.count <= 1 else { throw PortfolioIOError.invalid("CSV enthält mehrere Konten/Depots. Vor dem Import nach Ziel trennen, um doppelte Gegenbuchungen zu vermeiden.") }
+        if !owners.isEmpty { result.warnings.append("Kontoname wird dem ausgewählten Zielkonto/Depot zugeordnet.") }
+        let aliases = ["KAUF": "BUY", "VERKAUF": "SELL", "EINZAHLUNG": "DEPOSIT", "AUSZAHLUNG": "REMOVAL", "ENTNAHME": "REMOVAL", "DIVIDENDE": "DIVIDENDS", "DIVIDENDEN": "DIVIDENDS", "ZINSEN": "INTEREST", "GEBÜHREN": "FEES", "STEUERN": "TAXES", "STEUERERSTATTUNG": "TAX_REFUND", "EINLIEFERUNG": "DELIVERY_INBOUND", "AUSLIEFERUNG": "DELIVERY_OUTBOUND"]
+        let supported: Set<String> = ["BUY", "SELL", "DEPOSIT", "REMOVAL", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "FEES", "FEES_REFUND", "TAXES", "TAX_REFUND", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"]
+        for (index, row) in rows.enumerated() {
+            do {
+                guard row.count == headers.count else { throw PortfolioIOError.invalid("Falsche Spaltenanzahl") }
+                let rawType = get(row, "type").trimmingCharacters(in: .whitespaces).uppercased(), type = aliases[rawType] ?? rawType
+                guard supported.contains(type) else { throw PortfolioIOError.invalid("Nicht unterstützter Buchungstyp: \(rawType)") }
+                let code = try importCurrency(get(row, "currency").isEmpty ? context.baseCurrency : get(row, "currency")), locale = mapping.decimalSeparator == "," ? "de" : mapping.decimalSeparator == "." ? "en" : "auto"
+                let amount = try absolute(importNumber(get(row, "amount"), locale: locale, precision: 2)), shares = try absolute(importNumber(get(row, "shares").isEmpty ? "0" : get(row, "shares"), locale: locale)), date = try importDate(get(row, "date"))
+                var units: [TransactionUnit] = []
+                for (field, type) in [("fee", "FEE"), ("tax", "TAX")] where !get(row, field).isEmpty { let amount = try absolute(importNumber(get(row, field), locale: locale, precision: 2)); if amount != "0" { units.append(TransactionUnit(type: type, amount: amount, currency: code)) } }
+                let name = get(row, "security"), isin = get(row, "isin"), ticker = get(row, "ticker")
+                let security = name.isEmpty && isin.isEmpty && ticker.isEmpty ? nil : try importSecurity(&result, context, name: name, isin: isin, ticker: ticker, currency: code)
+                try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: code, shares: shares, securityID: security?.id, units: units, note: get(row, "note"))
+            } catch { result.errors.append("Zeile \(index + 2): \(error.localizedDescription)") }
+        }
+    } catch { result.errors.append(error.localizedDescription) }
+    return result
+}
+
+public func exportCSV(_ document: PortfolioDocument) -> String {
+    func quoted(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+    let rows = [["Datum", "Typ", "Konto/Depot", "Wertpapier", "Betrag", "Währung", "Stück", "Notiz"]] + document.transactions.map { tx in [tx.date, tx.type, document.accounts.first { $0.id == tx.ownerId }?.name ?? document.portfolios.first { $0.id == tx.ownerId }?.name ?? tx.ownerId, document.securities.first { $0.id == tx.securityId }?.name ?? "", tx.amount, tx.currency, tx.shares, tx.note ?? ""] }
+    return "\u{feff}" + rows.map { $0.map(quoted).joined(separator: ";") }.joined(separator: "\r\n")
+}

@@ -1,0 +1,13 @@
+<FlexQueryResponse queryName="Synthetic" type="AF">
+  <FlexStatements count="1"><FlexStatement accountId="TEST" fromDate="20250101" toDate="20251231">
+    <Trades>
+      <Trade accountId="TEST" currency="EUR" assetCategory="STK" symbol="TEST" description="Synthetisches Wertpapier" isin="DE0001234567" quantity="10" multiplier="1" buySell="BUY" netCash="-1001.25" ibCommission="-1.25" ibCommissionCurrency="EUR" taxes="0" tradeDate="20250102" tradeTime="103015" tradeID="123" transactionID="456" levelOfDetail="EXECUTION"/>
+      <Trade accountId="TEST" currency="EUR" assetCategory="STK" symbol="TEST" description="Synthetisches Wertpapier" isin="DE0001234567" quantity="-2" multiplier="1" buySell="SELL" netCash="249" ibCommission="-1" ibCommissionCurrency="EUR" taxes="0" tradeDate="20250602" tradeTime="154000" tradeID="124" transactionID="457" levelOfDetail="EXECUTION"/>
+    </Trades>
+    <CashTransactions>
+      <CashTransaction accountId="TEST" currency="EUR" dateTime="20250101" amount="2000" type="Deposits &amp; Withdrawals" description="Einzahlung"/>
+      <CashTransaction accountId="TEST" currency="EUR" dateTime="20250601" amount="12.34" type="Dividends" symbol="TEST" isin="DE0001234567" description="Dividende"/>
+      <CashTransaction accountId="TEST" currency="EUR" dateTime="20250601" amount="-1.85" type="Withholding Tax" symbol="TEST" isin="DE0001234567" description="Steuer"/>
+    </CashTransactions>
+  </FlexStatement></FlexStatements>
+</FlexQueryResponse>

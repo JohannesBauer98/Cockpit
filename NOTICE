@@ -1,0 +1,21 @@
+Vermögen
+
+Native Swift/SwiftUI portfolio application developed for this repository.
+
+Financial models, import/export behavior, selected parsing rules and public test
+fixtures are derived from or compared with Portfolio Performance 0.90.0:
+https://github.com/portfolio-performance/portfolio
+Source commit: 789cbb149c2d891d9c353dbac467a15f91e5890b
+
+Copyright notices in upstream source files and fixtures remain applicable.
+Portfolio Performance is provided under the Eclipse Public License 1.0.
+The EPL-1.0 text is included in LICENSE. This repository is distributed under
+EPL-1.0, including its native translations of Portfolio Performance components.
+
+The native application uses Apple's system frameworks and SQLite. It does not
+include, launch or embed the former Node/React prototype or Portfolio Performance.
+The original Portfolio Performance Java program is used only as a development
+oracle when explicitly running tools/oracle.
+
+REA is an optional MIT-licensed development tool installed separately under
+.local/tools; it is not included in the application bundle.

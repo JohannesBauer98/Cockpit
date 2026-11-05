@@ -1,0 +1,1610 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "name": "Portfolio Performance",
+    "version": "0.90.0",
+    "commit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "pdfRegistry": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
+    "pdfImporterCount": 142
+  },
+  "fullParity": false,
+  "features": [
+    {
+      "id": "xml.import",
+      "title": "XML-Import und Referenzen",
+      "area": "io",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
+      "scope": "Relative Referenzen, IDs und Bestandsdaten; keine universelle Migrationszusage.",
+      "evidence": []
+    },
+    {
+      "id": "xml.export",
+      "title": "XML-Export mit Metadatenerhalt",
+      "area": "io",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
+      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte und Gegenbuchungen vom Original geladen. Ereignis-/Feed-Metadaten und Aktiensplit-Rundlauf nativ geprüft.",
+      "evidence": []
+    },
+    {
+      "id": "cash.native",
+      "title": "Kontostände in Kontowährung",
+      "area": "core",
+      "status": "verified",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/AccountSnapshot.java",
+      "scope": "Synthetisches Fixture: Einzahlung, Kauf, Verkauf, Dividende, Gebühr und Stichtagsfilter.",
+      "evidence": [
+        "reference/synthetic.native.comparison.json"
+      ]
+    },
+    {
+      "id": "holdings.native",
+      "title": "Bestände in Wertpapierwährung",
+      "area": "core",
+      "status": "verified",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/PortfolioSnapshot.java",
+      "scope": "Synthetisches Fixture: Kauf, Teilverkauf, historischer Kurs, Stückzahl und Cent-Rundung.",
+      "evidence": [
+        "reference/synthetic.native.comparison.json"
+      ]
+    },
+    {
+      "id": "valuation.fx",
+      "title": "Mehrwährungsbewertung",
+      "area": "core",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/money/CurrencyConverterImpl.java",
+      "scope": "Datierte EZB-Kurse und PP-Rundung; privater EUR/USD-Gesamtwert und Jahresrenditen verglichen.",
+      "evidence": []
+    },
+    {
+      "id": "cost.fifo",
+      "title": "FIFO-Einstandswerte",
+      "area": "core",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/security/CostCalculation.java",
+      "scope": "Native FIFO-/Durchschnittsbewertung und Erfolgszuordnung, transaktionsspezifisches FX sowie Long-/Short-Trades gegen synthetische Originalwerte geprüft; vollständige Geschäftsvorfallabdeckung offen.",
+      "evidence": []
+    },
+    {
+      "id": "returns.irr",
+      "title": "Interner Zinsfuß",
+      "area": "core",
+      "status": "verified",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/math/IRR.java",
+      "scope": "Synthetische Periode 2024-12-31 bis 2025-06-30; Original-IRR mit Toleranz 0,00000001 Prozentpunkten.",
+      "evidence": [
+        "reference/synthetic.native.comparison.json"
+      ]
+    },
+    {
+      "id": "returns.twr",
+      "title": "Zeitgewichtete Rendite",
+      "area": "core",
+      "status": "verified",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
+      "scope": "Synthetische Periode 2024-12-31 bis 2025-06-30; Original-TWR mit Toleranz 0,00000001 Prozentpunkten.",
+      "evidence": [
+        "reference/synthetic.native.comparison.json"
+      ]
+    },
+    {
+      "id": "returns.attribution",
+      "title": "Performance-Zerlegung",
+      "area": "core",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
+      "scope": "Native FIFO-/Durchschnitts-Erfolgszuordnung für Gewinne, Erträge, Kosten, Steuern und FX; synthetische Originalwerte und privater Jahresvergleich geprüft.",
+      "evidence": [
+        "reference/synthetic-extended.pp-0.90.0.json",
+        "native/Checks/CoreChecks.swift"
+      ]
+    },
+    {
+      "id": "trades.analysis",
+      "title": "Abgeschlossene Trades",
+      "area": "core",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/trades/TradeCollector.java",
+      "scope": "Native Long-/Short-Trades mit Einstieg, Ausstieg, Ergebnis, Haltedauer und IRR; synthetische Originalfälle geprüft, vollständige Transfer-/Derivateabdeckung offen. Richtungswechsel über Null werden nativ anteilig aufgeteilt; PP weist diese zwei Referenzfälle mit TradeCollectorException ab (bewusste Erweiterung, keine Parität).",
+      "evidence": [
+        "reference/short-trade.pp-0.90.0.json",
+        "native/Checks/CoreChecks.swift",
+        "reference/crossing-trade.pp-0.90.0.json",
+        "reference/crossing-long-trade.pp-0.90.0.json"
+      ]
+    },
+    {
+      "id": "taxonomies.read",
+      "title": "Klassifikationen lesen",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Taxonomy.java",
+      "scope": "Hierarchie und gewichtete Zuordnungen aus XML; Soll/Ist mit Teilzuordnung und direkter Elternzuordnung gegen originales TaxonomyModel geprüft.",
+      "evidence": [
+        "reference/taxonomy-allocation.pp-0.90.0.json",
+        "native/Checks/CoreChecks.swift"
+      ]
+    },
+    {
+      "id": "taxonomies.edit",
+      "title": "Klassifikationen bearbeiten",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Taxonomy.java",
+      "scope": "Klassifikationen und Zuordnungen editierbar; bearbeitetes XML vom Original geladen.",
+      "evidence": []
+    },
+    {
+      "id": "watchlists.read",
+      "title": "Watchlists lesen",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Watchlist.java",
+      "scope": "Namen und Wertpapierreferenzen aus XML.",
+      "evidence": []
+    },
+    {
+      "id": "watchlists.edit",
+      "title": "Watchlists bearbeiten",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Watchlist.java",
+      "scope": "Listen und Zuordnungen editierbar; Original-PP-UI-Vergleich offen.",
+      "evidence": []
+    },
+    {
+      "id": "plans.execute",
+      "title": "Sparpläne ausführen",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/InvestmentPlan.java",
+      "scope": "Native Terminplanung und Buchungserzeugung;13 Handelskalender über384.605 Tage im Zeitraum1950–2030 gegen Original geprüft. Weitere Kalender und vollständige Planvarianten offen.",
+      "evidence": [
+        "reference/calendars.native.comparison.json"
+      ]
+    },
+    {
+      "id": "dashboards.edit",
+      "title": "Dashboards bearbeiten",
+      "area": "ui",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
+      "scope": "Konfigurationen erhalten und bearbeiten; vollständige PP-Widget-Parität offen.",
+      "evidence": []
+    },
+    {
+      "id": "transactions.edit",
+      "title": "Buchungen bearbeiten",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Transaction.java",
+      "scope": "Bestehende skalare Buchungsdaten; neue verknüpfte Buchungen separat.",
+      "evidence": []
+    },
+    {
+      "id": "transactions.create",
+      "title": "Verknüpfte Buchungen anlegen",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/BuySellEntry.java",
+      "scope": "Atomare Konto-/Depotpaare; Original-PP lädt neue und bearbeitete XML-Dateien.",
+      "evidence": []
+    },
+    {
+      "id": "quotes.manual",
+      "title": "Kurse manuell bearbeiten",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/SecurityPrice.java",
+      "scope": "Native manuelle Kurse und Kurs-CSV mit exakter Skalierung, Datum-/Konfliktprüfung und Export.",
+      "evidence": [
+        "native/Checks/ImportChecks.swift"
+      ]
+    },
+    {
+      "id": "quotes.providers",
+      "title": "Online-Kursquellen",
+      "area": "online",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
+      "scope": "Native Kursadapter einschließlich PP-Feed; echter anonymer PP-Sample-Abruf (29 Kurse) ausgeführt, noch kein unabhängiger Kurswertevergleich; OAuth-PKCE/Callback und Keychain implementiert. Interaktiver PP-ID-Login und authentifizierter Live-Abruf noch nicht geprüft.",
+      "evidence": [
+        "native/Checks/MarketDataChecks.swift"
+      ]
+    },
+    {
+      "id": "search.providers",
+      "title": "Online-Wertpapiersuche",
+      "area": "online",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/SecuritySearchProvider.java",
+      "scope": "Suchprovider und Metadatenübernahme.",
+      "evidence": []
+    },
+    {
+      "id": "import.csv",
+      "title": "CSV-Import",
+      "area": "io",
+      "status": "implemented",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
+      "scope": "Native Swift-CSV, quotierte mehrzeilige Felder, deutsche/englische Zahlen, Datum, Spaltenzuordnung und Vorschau; ein Zielkonto/-depot je Datei.",
+      "evidence": []
+    },
+    {
+      "id": "export.csv",
+      "title": "CSV-Export",
+      "area": "io",
+      "status": "implemented",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/Extractor.java",
+      "scope": "Nativer Buchungsexport mit quotierten Feldern und expliziten Dezimalstrings.",
+      "evidence": []
+    },
+    {
+      "id": "import.pdf",
+      "title": "PDF-Import-Framework",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
+      "scope": "Native Textparser und Vorschau für sieben Banken; 280/497 Originalfälle belegt, Fehler blockieren Import. 135 weitere registrierte Adapter noch nicht implementiert.",
+      "evidence": []
+    },
+    {
+      "id": "import.ib",
+      "title": "Interactive-Brokers-Import",
+      "area": "io",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/ibflex/IBFlexStatementExtractor.java",
+      "scope": "STK/ETF/BOND/OPT, Cashflows, Stornos, Gebühren und Quellensteuerzuordnung; synthetische Original-Parserreferenz.",
+      "evidence": [
+        "reference/ibflex.pp-0.90.0.json"
+      ]
+    },
+    {
+      "id": "events",
+      "title": "Wertpapierereignisse",
+      "area": "model",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/SecurityEvent.java",
+      "scope": "Native Splitvorschau mit historischen Stück-/Kursanpassungen, Ereignissen und XML-Metadatenerhalt; strukturelle Rundläufe geprüft, keine vollständige Corporate-Action-Parität.",
+      "evidence": [
+        "native/Checks/IOChecks.swift"
+      ]
+    },
+    {
+      "id": "benchmark",
+      "title": "Benchmarkvergleich",
+      "area": "core",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
+      "scope": "Native Wertpapierbenchmarks und Periodenvergleich gegen synthetische Originalwerte; vollständige Provider-/Indexabdeckung offen.",
+      "evidence": [
+        "reference/synthetic-extended.pp-0.90.0.json",
+        "native/Checks/CoreChecks.swift"
+      ]
+    },
+    {
+      "id": "risk",
+      "title": "Risiko und Drawdown",
+      "area": "core",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
+      "scope": "Volatilität, Drawdown und Erholungsdauer gegen synthetische Original-PP-Referenz geprüft.",
+      "evidence": [
+        "reference/synthetic-extended.pp-0.90.0.json",
+        "native/Checks/CoreChecks.swift"
+      ]
+    },
+    {
+      "id": "storage.sqlite",
+      "title": "SQLite-Persistenz",
+      "area": "storage",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
+      "scope": "Lokale autoritative Datenbank; PP nutzt XML als Dateiformat.",
+      "evidence": []
+    },
+    {
+      "id": "ui.workbench",
+      "title": "Deutsche Arbeitsoberfläche",
+      "area": "ui",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
+      "scope": "Bestände, Wertpapiere, Konten, Depots und Buchungen; keine SWT-Paritätszusage.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ABNAMROGroupPDFExtractor",
+      "title": "ABNAMROGroup",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:33",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AdvanziaBankPDFExtractor",
+      "title": "AdvanziaBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:34",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AJBellSecuritiesLimitedPDFExtractor",
+      "title": "AJBellSecuritiesLimited",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:35",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AkfBankPDFExtractor",
+      "title": "AkfBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:36",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ArkeaDirectBankPDFExtractor",
+      "title": "ArkeaDirectBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:37",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AudiBankPDFExtractor",
+      "title": "AudiBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:38",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AustrianAnadiBankPDFExtractor",
+      "title": "AustrianAnadiBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:39",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AlpacCapitalPDFExtractor",
+      "title": "AlpacCapital",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:40",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AlpianPDFExtractor",
+      "title": "Alpian",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:41",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ApoBankPDFExtractor",
+      "title": "ApoBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:42",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AvivaPLCPDFExtractor",
+      "title": "AvivaPLC",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:43",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.AyvensBankPDFExtractor",
+      "title": "AyvensBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:44",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BaaderBankPDFExtractor",
+      "title": "BaaderBank",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:45",
+      "scope": "Native Swift-Regeln: 88 von 94 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
+    },
+    {
+      "id": "pdf.Bank11PDFExtractor",
+      "title": "Bank11",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:46",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.Bank99PDFExtractor",
+      "title": "Bank99",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:47",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BancoBilbaoVizcayaArgentariaPDFExtractor",
+      "title": "BancoBilbaoVizcayaArgentaria",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:48",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BankSLMPDFExtractor",
+      "title": "BankSLM",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:49",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BarclaysBankIrelandPLCPDFExtractor",
+      "title": "BarclaysBankIrelandPLC",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:50",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BasellandschaftlicheKantonalbankPDFExtractor",
+      "title": "BasellandschaftlicheKantonalbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:51",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BawagAGPDFExtractor",
+      "title": "BawagAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:52",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BigbankPDFExtractor",
+      "title": "Bigbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:53",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BisonPDFExtractor",
+      "title": "Bison",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:54",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BondoraCapitalPDFExtractor",
+      "title": "BondoraCapital",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:55",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BourseDirectPDFExtractor",
+      "title": "BourseDirect",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:56",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BoursoBankPDFExtractor",
+      "title": "BoursoBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:57",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BSDEXPDFExtractor",
+      "title": "BSDEX",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:58",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.BundesschatzPDFExtractor",
+      "title": "Bundesschatz",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:59",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.C24BankGmbHPDFExtractor",
+      "title": "C24BankGmbH",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:60",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.CetesDirectoPDFExtractor",
+      "title": "CetesDirecto",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:61",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ChasePDFExtractor",
+      "title": "Chase",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:62",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ComdirectPDFExtractor",
+      "title": "Comdirect",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:63",
+      "scope": "Native Swift-Regeln: 14 von 96 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
+    },
+    {
+      "id": "pdf.CommerzbankPDFExtractor",
+      "title": "Commerzbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:64",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.CommSecPDFExtractor",
+      "title": "CommSec",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:65",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ComputersharePDFExtractor",
+      "title": "Computershare",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:66",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ConsorsbankPDFExtractor",
+      "title": "Consorsbank",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:67",
+      "scope": "Native Swift-Regeln: 17 von 79 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
+    },
+    {
+      "id": "pdf.CreditMutuelAllianceFederalePDFExtractor",
+      "title": "CreditMutuelAllianceFederale",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:68",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.CreditSuisseAGPDFExtractor",
+      "title": "CreditSuisseAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:69",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.CrowdestorPDFExtractor",
+      "title": "Crowdestor",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:70",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DABPDFExtractor",
+      "title": "DAB",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:71",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DADATBankenhausPDFExtractor",
+      "title": "DADATBankenhaus",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:72",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DebitumInvestmentsPDFExtractor",
+      "title": "DebitumInvestments",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:73",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DegiroPDFExtractor",
+      "title": "Degiro",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:74",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DekaBankPDFExtractor",
+      "title": "DekaBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:75",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DeutscheBankPDFExtractor",
+      "title": "DeutscheBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:76",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DirectaSimPDFExtractor",
+      "title": "DirectaSim",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:77",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.Direkt1822BankPDFExtractor",
+      "title": "Direkt1822Bank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:78",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DkbPDFExtractor",
+      "title": "Dkb",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:79",
+      "scope": "Native Swift-Regeln: 17 von 43 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
+    },
+    {
+      "id": "pdf.DreiBankenEDVPDFExtractor",
+      "title": "DreiBankenEDV",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:80",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.DZBankGruppePDFExtractor",
+      "title": "DZBankGruppe",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:81",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.EasyBankAGPDFExtractor",
+      "title": "EasyBankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:82",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.EbasePDFExtractor",
+      "title": "Ebase",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:83",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ErsteBankPDFExtractor",
+      "title": "ErsteBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:84",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.EstateGuruPDFExtractor",
+      "title": "EstateGuru",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:85",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ETradePDFExtractor",
+      "title": "ETrade",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:86",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FidelityInternationalPDFExtractor",
+      "title": "FidelityInternational",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:87",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FILFondbankPDFExtractor",
+      "title": "FILFondbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:88",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FindependentAGPDFExtractor",
+      "title": "FindependentAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:89",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FinTechGroupBankPDFExtractor",
+      "title": "FinTechGroupBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:90",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FirstradeSecuritiesIncPDFExtractor",
+      "title": "FirstradeSecuritiesInc",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:91",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FondsdepotBankPDFExtractor",
+      "title": "FondsdepotBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:92",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FordMoneyPDFExtractor",
+      "title": "FordMoney",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:93",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.FreiburgerKantonalbankPDFExtractor",
+      "title": "FreiburgerKantonalbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:94",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.GenoBrokerPDFExtractor",
+      "title": "GenoBroker",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:95",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.GinmonPDFExtractor",
+      "title": "Ginmon",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:96",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.GladbacherBankAGPDFExtractor",
+      "title": "GladbacherBankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:97",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.HargreavesLansdownPlcExtractor",
+      "title": "HargreavesLansdownPlc",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:98",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.HelloBankPDFExtractor",
+      "title": "HelloBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:99",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.HypothekarbankLenzburgAGPDFExtractor",
+      "title": "HypothekarbankLenzburgAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:100",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.INGDiBaPDFExtractor",
+      "title": "INGDiBa",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:101",
+      "scope": "Native Swift-Regeln: 26 von 57 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
+    },
+    {
+      "id": "pdf.JTDirektbankPDFExtractor",
+      "title": "JTDirektbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:102",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.KBCGroupNVPDFExtractor",
+      "title": "KBCGroupNV",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:103",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.KeytradeBankPDFExtractor",
+      "title": "KeytradeBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:104",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.KFintechPDFExtractor",
+      "title": "KFintech",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:105",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.MerkurPrivatBankPDFExtractor",
+      "title": "MerkurPrivatBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:106",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.MeDirectBankPlcPDFExtractor",
+      "title": "MeDirectBankPlc",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:107",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.MLPBankingAGPDFExtractor",
+      "title": "MLPBankingAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:108",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ModenaEstoniaPDFExtractor",
+      "title": "ModenaEstonia",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:109",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.MorganStanleyPDFExtractor",
+      "title": "MorganStanley",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:110",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.N26BankAGPDFExtractor",
+      "title": "N26BankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:111",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.NeonSwitzerlandAGPDFExtractor",
+      "title": "NeonSwitzerlandAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:112",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.NIBCBankPDFExtractor",
+      "title": "NIBCBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:113",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.NordaxBankABPDFExtractor",
+      "title": "NordaxBankAB",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:114",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.NorddeutscheLandesbankPDFExtractor",
+      "title": "NorddeutscheLandesbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:115",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.OldenburgischeLandesbankAGPDFExtractor",
+      "title": "OldenburgischeLandesbankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:116",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.LGTBankPDFExtractor",
+      "title": "LGTBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:117",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.LibertyVorsorgeAGPDFExtractor",
+      "title": "LibertyVorsorgeAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:118",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.LiechtensteinischeLBPDFExtractor",
+      "title": "LiechtensteinischeLB",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:119",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.LimeTradingCorpPDFExtractor",
+      "title": "LimeTradingCorp",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:120",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.OnvistaPDFExtractor",
+      "title": "Onvista",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:121",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.OpenBankSAPDFExtractor",
+      "title": "OpenBankSA",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:122",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.OrangeBankPDFExtractor",
+      "title": "OrangeBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:123",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.PictetCieGruppeSAPDFExtractor",
+      "title": "PictetCieGruppeSA",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:124",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.PostbankPDFExtractor",
+      "title": "Postbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:125",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.PostfinancePDFExtractor",
+      "title": "Postfinance",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:126",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.QuestradeGroupPDFExtractor",
+      "title": "QuestradeGroup",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:127",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.QuirinBankAGPDFExtractor",
+      "title": "QuirinBankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:128",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.RaiffeisenBankgruppePDFExtractor",
+      "title": "RaiffeisenBankgruppe",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:129",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.RaisinBankAGPDFExtractor",
+      "title": "RaisinBankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:130",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.RelaiPDFExtractor",
+      "title": "Relai",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:131",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.RenaultBankDirektPDFExtractor",
+      "title": "RenaultBankDirekt",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:132",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.RevolutLtdPDFExtractor",
+      "title": "RevolutLtd",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:133",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.RobinhoodPDFExtractor",
+      "title": "Robinhood",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:134",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SantanderConsumerBankPDFExtractor",
+      "title": "SantanderConsumerBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:135",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SaxoBankPDFExtractor",
+      "title": "SaxoBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:136",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SberbankEuropeAGPDFExtractor",
+      "title": "SberbankEuropeAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:137",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SBrokerPDFExtractor",
+      "title": "SBroker",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:138",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ScalableCapitalPDFExtractor",
+      "title": "ScalableCapital",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:139",
+      "scope": "Native Swift-Regeln: 41 von 41 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
+    },
+    {
+      "id": "pdf.SchelhammerCapitalBankAG",
+      "title": "SchelhammerCapitalBankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:140",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SchwabPDFExtractor",
+      "title": "Schwab",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:141",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ScorePriorityIncPDFExtractor",
+      "title": "ScorePriorityInc",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:142",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SelfWealthPDFExtractor",
+      "title": "SelfWealth",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:143",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SimpelPDFExtractor",
+      "title": "Simpel",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:144",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SolarisbankAGPDFExtractor",
+      "title": "SolarisbankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:145",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.StakeshopPtyLtdPDFExtractor",
+      "title": "StakeshopPtyLtd",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:146",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.StGallerKantonalbankPDFExtractor",
+      "title": "StGallerKantonalbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:147",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SunrisePDFExtractor",
+      "title": "Sunrise",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:148",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SuresseDirektBankPDFExtractor",
+      "title": "SuresseDirektBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:149",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SutorBankGmbHPDFExtractor",
+      "title": "SutorBankGmbH",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:150",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SwisscardAECSPDFExtractor",
+      "title": "SwisscardAECS",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:151",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SwissquotePDFExtractor",
+      "title": "Swissquote",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:152",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.SydbankASPDFExtractor",
+      "title": "SydbankAS",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:153",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.TargobankPDFExtractor",
+      "title": "Targobank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:154",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ThurgauerKantonalbankPDFExtractor",
+      "title": "ThurgauerKantonalbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:155",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.TigerBrokersPteLtdPDFExtractor",
+      "title": "TigerBrokersPteLtd",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:156",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.TradegateAGPDFExtractor",
+      "title": "TradegateAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:157",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.TradeRepublicPDFExtractor",
+      "title": "TradeRepublic",
+      "area": "pdf",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
+      "scope": "Native Swift-Regeln: 77 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
+    },
+    {
+      "id": "pdf.Trading212PDFExtractor",
+      "title": "Trading212",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:159",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.UBSAGBankingAGPDFExtractor",
+      "title": "UBSAGBankingAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:160",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.UmweltbankAGPDFExtractor",
+      "title": "UmweltbankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:161",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.UnicreditPDFExtractor",
+      "title": "Unicredit",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:162",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.UpvestPDFExtractor",
+      "title": "Upvest",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:163",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.VanguardGroupEuropePDFExtractor",
+      "title": "VanguardGroupEurope",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:164",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.VBankAGPDFExtractor",
+      "title": "VBankAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:165",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.VDKBankNVPDFExtractor",
+      "title": "VDKBankNV",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:166",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.VolksbankWienPDFExtractor",
+      "title": "VolksbankWien",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:167",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.VolkswagenBankPDFExtractor",
+      "title": "VolkswagenBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:168",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.VZVermoegenszentrumAGPDFExtractor",
+      "title": "VZVermoegenszentrumAG",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:169",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.WealthsimpleInvestmentsIncPDFExtractor",
+      "title": "WealthsimpleInvestmentsInc",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:170",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.WirBankPDFExtractor",
+      "title": "WirBank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:171",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.WitheBoxGmbHPDFExtractor",
+      "title": "WitheBoxGmbH",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:172",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.WeberbankPDFExtractor",
+      "title": "Weberbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:173",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    },
+    {
+      "id": "pdf.ZuercherKantonalbankPDFExtractor",
+      "title": "ZuercherKantonalbank",
+      "area": "pdf",
+      "status": "planned",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:174",
+      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Execute the original PP parsers for the pinned public native-test corpus.
+
+Development only: requires Python, PP 0.90.0 and the checked ECJ JAR.
+The native application has no dependency on this toolchain.
+"""
+from pathlib import Path
+import json
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[2]
+source = root / 'work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf'
+reports = []
+for bank in ('traderepublic', 'scalablecapital', 'baaderbank', 'ingdiba', 'dkb', 'comdirect', 'consorsbank'):
+    files = sorted(p for p in (source / bank).glob('*.txt') if p.name.startswith(('Kauf', 'Verkauf', 'Sparplan', 'Dividende')))
+    if not files:
+        raise SystemExit(f'Fehlendes Tag-0.90.0-Fixture-Verzeichnis: {source / bank}')
+    result = subprocess.run([sys.executable, str(root / 'tools/oracle/run-pdf.py'), bank, *map(str, files)], check=True, capture_output=True, text=True)
+    reports.append(json.loads(result.stdout))
+output = root / '.local/oracle/native-pdf-corpus-values.json'
+output.parent.mkdir(parents=True, exist_ok=True)
+output.write_text(json.dumps(reports, ensure_ascii=False, indent=2) + '\n')
+print(f'Originalwerte für {sum(len(r["cases"]) for r in reports)} öffentliche Fixtures erzeugt: {output}')

@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-11-05T21:47:57.130112+00:00",
+  "target": "native macOS Swift/SwiftUI",
+  "baseline": "Portfolio Performance 0.90.0",
+  "sourceTreeSha256": "3a6f64be7af53a28b7869d655d155671640a32e5644012f2b166d72bbd5c091e",
+  "releaseBinarySha256": "a50652ab2e101c3cd37c8c7a8b18cbe865c6e7942cc2148e211252cb6025c525",
+  "releaseBuild": "passed",
+  "adHocSignatureVerification": "passed",
+  "nativeChecks": {
+    "total": 510,
+    "core": 46,
+    "xmlAndImports": 349,
+    "sqlite": 23,
+    "marketData": 24,
+    "privateOriginalComparisons": 68
+  },
+  "nativeViewAssertions": 24,
+  "dashboardCatalog": {
+    "originalTypes": 63,
+    "knownNativeTypes": 63,
+    "implementedDefaultRenderers": 57
+  },
+  "calendarComparisonCases": 384605,
+  "pdfOriginalCorpus": {
+    "matched": 280,
+    "total": 497,
+    "mismatchesAmongAccepted": 0
+  },
+  "factoryChecks": "passed",
+  "factoryUnitTests": 6,
+  "livePublicFeeds": {
+    "PP": "NVD.F:29 prices",
+    "Yahoo": "AAPL:26 prices",
+    "Kraken": "XBTEUR:36 prices",
+    "CoinGecko": "BTC/EUR:36 prices"
+  },
+  "limitations": [
+    "Full product parity is not established.",
+    "Interactive app appearance and workflows await an unlocked Mac.",
+    "OAuth protocol and cancellation paths are implemented and reviewed; real user login is not yet tested.",
+    "Six dashboard types and additional configurations remain unsupported.",
+    "PDF support covers seven banks partially; remaining registered PP importers are pending.",
+    "GitHub Actions workflow is configured but has not run remotely."
+  ],
+  "privateSourceUnchanged": true
+}
