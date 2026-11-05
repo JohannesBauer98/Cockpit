@@ -3,6 +3,7 @@ import PortfolioCore
 
 private final class ExportGraph {
     let graph: XMLGraph
+    let originalTrivia: [String: Int]
     var references: [ObjectIdentifier: XMLNodeModel] = [:]
     var securities: [String: XMLNodeModel] = [:]
     var accounts: [String: XMLNodeModel] = [:]
@@ -10,6 +11,7 @@ private final class ExportGraph {
     var transactions: [String: XMLNodeModel] = [:]
     init(_ xml: String) throws {
         graph = XMLGraph(try parseTree(xml))
+        originalTrivia = xmlTriviaInventory(graph.root)
         try graph.root.walk { n in if n.attributes["reference"] != nil { references[ObjectIdentifier(n)] = try graph.resolve(n) } }
         func definitions(_ container: String, _ tag: String) throws -> [String: XMLNodeModel] {
             var output: [String: XMLNodeModel] = [:]
@@ -65,7 +67,7 @@ private final class ExportGraph {
                 let node = XMLNodeModel(alias ?? input.name, attributes: attributes); outRefs.append((node, target)); return node
             }
             var attributes = target.attributes.merging(attrs) { _, new in new }; attributes["reference"] = nil
-            let node = XMLNodeModel(alias ?? input.name, attributes: attributes); node.text = target.text; emitted[key] = node
+            let node = XMLNodeModel(alias ?? input.name, attributes: attributes); node.text = target.text; node.leadingTrivia = target.leadingTrivia; node.trailingTrivia = target.trailingTrivia; node.documentSuffix = target.documentSuffix; node.parsedText = target.parsedText; node.parsedTextContent = target.parsedTextContent; emitted[key] = node
             for child in target.children { var attributes: [String: String] = [:]; if child.attributes["reference"] != nil { attributes = child.attributes; attributes["reference"] = nil }; node.append(try copy(child, child.name, attributes)) }
             return node
         }
@@ -78,6 +80,7 @@ private final class ExportGraph {
             let parts = Array(repeating: "..", count: a.count - index) + b.dropFirst(index).map { $0.path.split(separator: "/").last.map(String.init) ?? "" }
             node.attributes["reference"] = parts.isEmpty ? "." : parts.joined(separator: "/")
         }
+        guard xmlTriviaInventory(output) == originalTrivia else { throw PortfolioIOError.invalid("Diese Strukturänderung würde XML-Kommentare oder Verarbeitungsanweisungen entfernen; Export abgebrochen") }
         return try serializeXML(output)
     }
 }
@@ -87,10 +90,8 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
     guard document.version == 70 else { throw PortfolioIOError.invalid("Nur PP-XML-Version 70 kann exportiert werden") }
     let source = document.rawXml ?? "<client><version>70</version><baseCurrency>EUR</baseCurrency><securities/><accounts/><portfolios/><watchlists/><plans/><taxonomies/><dashboards/></client>"
     let original = try parsePortfolioXML(source)
-    var document = document
-    if document.properties == nil { document.properties = original.properties }
+    let document = hydrateLegacyMetadata(document, original: original)
     if document.rawXml != nil, normalized(original) == normalized(document) { return source }
-    guard !source.contains("<!--"), source.range(of: "<\\?(?!xml\\b)", options: .regularExpression) == nil else { throw PortfolioIOError.invalid("Änderungen an XML-Kommentaren/Verarbeitungsanweisungen werden noch nicht verlustfrei unterstützt") }
     let g = try ExportGraph(source), root = g.graph.root
     try g.reconcile("securities", "security", document.securities.map(\.id), &g.securities)
     try g.reconcile("accounts", "account", document.accounts.map(\.id), &g.accounts)
@@ -169,6 +170,7 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
         let cross = g.transactions[a.id]!.add("crossEntry", attributes: ["class": cls])
         for (name, node) in definitions { g.link(cross, name, node) }; g.link(g.transactions[b.id]!, "crossEntry", cross, attributes: ["class": cls])
     }
+    try exportSecurityAttributes(document, original: original, root: root, securities: g.securities)
     try exportAncillary(document, original: original, graph: g)
     let xml = try g.emit(), actual = try parsePortfolioXML(xml)
     guard normalized(actual) == normalized(document) else { throw PortfolioIOError.invalid("Diese Änderung kann noch nicht verlustfrei als PP-XML exportiert werden") }
@@ -233,6 +235,10 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
 
 private func normalized(_ original: PortfolioDocument) -> PortfolioDocument {
     var d = original; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.properties?.isEmpty == true { d.properties = nil }
+    d.securityAttributeDefinitions = d.securityAttributeDefinitions?.isEmpty == true ? nil : d.securityAttributeDefinitions?.map { var value = $0; value.sourcePath = nil; return value }.sorted { $0.id < $1.id }
+    for i in d.securities.indices {
+        d.securities[i].typedAttributes = d.securities[i].typedAttributes?.isEmpty == true ? nil : d.securities[i].typedAttributes?.mapValues { var value = $0; value.sourcePath = nil; return value }
+    }
     let groups = Dictionary(grouping: d.transactions.filter { $0.crossEntryId != nil }, by: { $0.crossEntryId! }).mapValues { $0.map(\.id).sorted().joined(separator: "|") }
     d.securities = d.securities.map { var x = $0; x.sourcePath = nil; x.retired = x.retired ?? false; if x.feedProperties?.isEmpty == true { x.feedProperties = nil }; x.events = x.events?.isEmpty == true ? nil : x.events?.map { var e = $0; e.sourcePath = nil; return e }; return x }.sorted { $0.id < $1.id }
     d.accounts = d.accounts.map { var x = $0; x.sourcePath = nil; x.retired = x.retired ?? false; return x }.sorted { $0.id < $1.id }

@@ -14,13 +14,13 @@ private enum AnalysisTab: String, CaseIterable, Identifiable {
 
 struct AnalysisKey: Equatable {
   var options: OverviewOptions
-  var revision: Int64
+  var document: DocumentStamp
   var count: Int
   var selection: String
 
   @MainActor init(_ model: AppModel, selection: String = "") {
     options = model.options
-    revision = model.documentRevision
+    document = DocumentStamp(model)
     count = model.document.transactions.count
     self.selection = selection
   }
@@ -61,7 +61,7 @@ struct PerformancePage: View {
         ForEach(AnalysisTab.allCases) { Text($0.rawValue).tag($0) }
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 385)
       Spacer()
-      PeriodPicker(period: $model.period)
+      PeriodPicker(model: model)
     }
     DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(model.overview))
     if let failure {
@@ -163,9 +163,9 @@ struct PerformancePage: View {
     }
   }
 
-  private var riskPanel: some View {
+  @ViewBuilder private var riskPanel: some View {
     let result = calculateRisk(model.overview?.timeline ?? [])
-    return Panel {
+    Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle("Risikokennzahlen", "Schwankung und Rückgänge im gewählten Zeitraum")
         LazyVGrid(
@@ -192,6 +192,7 @@ struct PerformancePage: View {
         DataWarnings(title: "Hinweise zur Risikobewertung", messages: result.warnings)
       }.padding(14)
     }
+    RiskReturnPanel(model: model, portfolioRisk: result, onSecurity: onSecurity)
   }
 
   private var securityPanel: some View {
@@ -358,91 +359,4 @@ func metricDetail(_ title: String, _ value: String) -> some View {
     Text(title).font(.caption).foregroundStyle(.secondary)
     Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
   }.accessibilityElement(children: .combine)
-}
-
-struct TradesPage: View {
-  @ObservedObject var model: AppModel
-  let onSecurity: (String) -> Void
-  @State private var report: TradeCollection?
-  @State private var pending = false
-  @State private var error: String?
-
-  private struct Trade: Identifiable {
-    let id: Int
-    let row: ClosedTrade
-  }
-
-  var body: some View {
-    PageTitle(
-      title: "Abgeschlossene Trades",
-      subtitle: "Realisierte Ergebnisse und Haltedauer geschlossener Positionen."
-    ) {
-      PortfolioPicker(model: model)
-    }
-    PeriodPicker(period: $model.period)
-    if let error { DataWarnings(title: "Auswertung fehlgeschlagen", messages: [error]) }
-    DataWarnings(title: "Hinweise zu Trades", messages: report?.warnings ?? [])
-    Panel {
-      VStack(alignment: .leading, spacing: 8) {
-        PanelTitle("Handelsabschlüsse", "\(report?.trades.count ?? 0) Trades im gewählten Zeitraum")
-          .padding([.horizontal, .top], 14)
-        if pending {
-          ProgressView().frame(maxWidth: .infinity, minHeight: 135)
-        } else if let report, !report.trades.isEmpty {
-          table(report.trades)
-        } else {
-          EmptyPanel(
-            "Keine abgeschlossenen Trades",
-            "Verkaufte Positionen im gewählten Zeitraum erscheinen hier.")
-        }
-      }
-    }.task(id: AnalysisKey(model)) {
-      let document = model.document
-      let options = model.options
-      pending = true
-      error = nil
-      do {
-        let value = try await Task.detached { try collectClosedTrades(document, options: options) }
-          .value
-        if !Task.isCancelled { report = value }
-      } catch let failure {
-        if !Task.isCancelled {
-          error = failure.localizedDescription
-          report = nil
-        }
-      }
-      if !Task.isCancelled { pending = false }
-    }
-  }
-
-  private func table(_ trades: [ClosedTrade]) -> some View {
-    let names = ledgerNames(model.document)
-    let rows = trades.sorted { $0.end > $1.end }.enumerated().map {
-      Trade(id: $0.offset, row: $0.element)
-    }
-    return Table(rows) {
-      TableColumn("Wertpapier") { item in
-        Button(names[item.row.securityId] ?? "Wertpapier") { onSecurity(item.row.securityId) }
-          .buttonStyle(.link).lineLimit(1)
-      }.width(min: 125)
-      TableColumn("Richtung") { item in Text(item.row.isLong ? "Long" : "Short") }.width(min: 55)
-      TableColumn("Eröffnung") { item in
-        Text(WorkbenchFormat.dayLabel(item.row.start)).monospacedDigit()
-      }.width(min: 72)
-      TableColumn("Schließung") { item in
-        Text(WorkbenchFormat.dayLabel(item.row.end)).monospacedDigit()
-      }.width(min: 72)
-      TableColumn("Stück") { item in Text(WorkbenchFormat.number(item.row.shares)).monospacedDigit()
-      }.width(min: 50)
-      TableColumn("Ergebnis") { item in
-        Text(WorkbenchFormat.money(item.row.profitLoss, item.row.currency)).monospacedDigit()
-      }.width(min: 72)
-      TableColumn("Rendite") { item in
-        Text(WorkbenchFormat.percent(item.row.returnPercent, signed: true)).foregroundStyle(
-          WorkbenchFormat.percentColor(item.row.returnPercent)
-        ).monospacedDigit()
-      }.width(min: 71)
-      TableColumn("Dauer") { item in Text("\(item.row.holdingDays) Tage") }.width(min: 61)
-    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(rows.count))
-  }
 }

@@ -67,3 +67,15 @@ public func calculateBenchmark(
     securityId: securityId, currency: target, startDate: start, endDate: end, changePercent: change,
     annualizedReturnPercent: annual, timeline: timeline, warnings: [])
 }
+
+/// Risk of a benchmark's daily cumulative return series, using the same PP calendar rules.
+public func calculateBenchmarkRisk(_ benchmark: BenchmarkResult, calendar: String = "default")
+  -> RiskMetrics
+{
+  let points = benchmark.timeline.map {
+    TimelinePoint(date: $0.date, value: $0.value, invested: 0, returnPercent: $0.returnPercent)
+  }
+  var risk = calculateRisk(points, calendar: calendar)
+  risk.warnings = Array(Set(risk.warnings + benchmark.warnings)).sorted()
+  return risk
+}

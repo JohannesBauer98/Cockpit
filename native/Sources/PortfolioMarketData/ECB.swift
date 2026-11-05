@@ -51,7 +51,8 @@ public func downloadECBRates(currencies: Set<String>? = nil) async throws -> [Ex
   let url = URL(string: "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml")!
   var request = URLRequest(url: url)
   request.timeoutInterval = 45
-  let (data, response) = try await URLSession.shared.data(for: request)
+  let (data, response) = try await boundedResponse(
+    for: request, session: .shared, limit: 64 * 1024 * 1024)
   guard (response as? HTTPURLResponse)?.statusCode == 200 else {
     throw MarketDataError.invalid("Die EZB-Wechselkurse sind momentan nicht erreichbar.")
   }

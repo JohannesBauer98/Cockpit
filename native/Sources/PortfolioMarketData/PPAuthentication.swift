@@ -68,17 +68,28 @@ public enum PPOAuth {
   }
 }
 
-@MainActor private enum PPKeychain {
-  static let query: [String: Any] = [
-    kSecClass as String: kSecClassGenericPassword,
-    kSecAttrService as String: "de.johannes.vermoegen.pp-oauth",
-    kSecAttrAccount as String: "refresh-token",
-  ]
+/// Replaceable storage keeps protocol tests separate from the user's Keychain.
+@MainActor public protocol PPTokenStorage: AnyObject {
+  func contains() -> Bool
+  func read() throws -> String?
+  func write(_ token: String) throws
+  func delete() throws
+}
+public typealias PPOAuthTransport = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
-  static func contains() -> Bool {
+@MainActor final class KeychainSecret: PPTokenStorage {
+  let query: [String: Any]
+  init(service: String = "de.johannes.vermoegen.pp-oauth", account: String = "refresh-token") {
+    query = [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: service, kSecAttrAccount as String: account,
+    ]
+  }
+
+  func contains() -> Bool {
     SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
   }
-  static func read() throws -> String? {
+  func read() throws -> String? {
     var request = query
     request[kSecReturnData as String] = true
     var result: CFTypeRef?
@@ -92,7 +103,7 @@ public enum PPOAuth {
     }
     return token
   }
-  static func write(_ token: String) throws {
+  func write(_ token: String) throws {
     let attributes: [String: Any] = [kSecValueData as String: Data(token.utf8)]
     var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
     if status == errSecItemNotFound {
@@ -103,15 +114,15 @@ public enum PPOAuth {
     }
     guard status == errSecSuccess else {
       throw MarketDataError.invalid(
-        "Anmeldung konnte nicht im Schlüsselbund gespeichert werden (\(status)).")
+        "Zugangsdaten konnten nicht im Schlüsselbund gespeichert werden (\(status)).")
     }
   }
-  static func delete() throws {
+  func delete() throws {
     let status = SecItemDelete(query as CFDictionary)
     guard status == errSecSuccess || status == errSecItemNotFound
     else {
       throw MarketDataError.invalid(
-        "Anmeldung konnte nicht aus dem Schlüsselbund entfernt werden (\(status)).")
+        "Zugangsdaten konnten nicht aus dem Schlüsselbund entfernt werden (\(status)).")
     }
   }
 }
@@ -139,7 +150,9 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
     let parameters = NWParameters.tcp
     parameters.requiredLocalEndpoint = .hostPort(
       host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: port)!)
-    listener = try NWListener(using: parameters, on: NWEndpoint.Port(rawValue: port)!)
+    // requiredLocalEndpoint already carries the port. Passing on: as well
+    // makes Network.framework reject the parameters with EINVAL.
+    listener = try NWListener(using: parameters)
     self.state = state
     redirect = "http://localhost:\(port)/success"
   }
@@ -254,15 +267,19 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
   private var generation = 0
   private var signingIn = false
   private let session: URLSession
+  private let storage: any PPTokenStorage
+  private let transport: PPOAuthTransport?
 
-  public init() {
+  public init(tokenStorage: (any PPTokenStorage)? = nil, transport: PPOAuthTransport? = nil) {
+    self.storage = tokenStorage ?? KeychainSecret()
+    self.transport = transport
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieStorage = nil
     configuration.timeoutIntervalForRequest = 35
     session = URLSession(
       configuration: configuration, delegate: OAuthRedirectGuard(), delegateQueue: nil)
   }
-  public var hasSession: Bool { PPKeychain.contains() }
+  public var hasSession: Bool { storage.contains() }
 
   public func signIn(openBrowser: (URL) -> Bool) async throws {
     guard !signingIn else {
@@ -284,6 +301,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
     let state = try PPOAuth.randomString()
     let verifier = try PPOAuth.randomString()
     var server: OAuthCallbackServer?
+    var lastFailure = ""
     for port in [UInt16(49968), 55968, 59968] {
       do {
         let candidate = try OAuthCallbackServer(port: port, state: state)
@@ -307,12 +325,13 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
         break
       } catch {
         if generation != attempt || Task.isCancelled { throw CancellationError() }
+        lastFailure = error.localizedDescription
         continue
       }
     }
     guard let server else {
       throw MarketDataError.invalid(
-        "Kein lokaler Anmeldeport ist frei. Bitte eine laufende PP-Anmeldung zuerst beenden.")
+        "Der lokale Anmeldeempfänger konnte nicht starten. \(lastFailure)")
     }
     activeServer = server
     let timeout = Task {
@@ -341,7 +360,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
     guard let refresh = tokens.refreshToken, !refresh.isEmpty else {
       throw MarketDataError.invalid("Der Dienst hat keine erneuerbare Anmeldung geliefert.")
     }
-    try PPKeychain.write(refresh)
+    try storage.write(refresh)
     accessToken = nil
     expiry = .distantPast
   }
@@ -363,7 +382,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
     let attempt = generation
     let taskID = UUID()
     let task = Task { @MainActor in
-      guard let refresh = try PPKeychain.read() else {
+      guard let refresh = try storage.read() else {
         throw MarketDataError.invalid(
           "Bitte unter Einstellungen mit der Portfolio Performance ID anmelden.")
       }
@@ -371,7 +390,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
         "grant_type": "refresh_token", "refresh_token": refresh, "resource": PPOAuth.resource,
       ])
       guard self.generation == attempt else { throw CancellationError() }
-      if let rotated = tokens.refreshToken { try PPKeychain.write(rotated) }
+      if let rotated = tokens.refreshToken { try storage.write(rotated) }
       self.accessToken = tokens.accessToken
       self.expiry = Date().addingTimeInterval(tokens.expiresIn ?? 300)
       return tokens.accessToken
@@ -388,20 +407,25 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
     refreshing = nil
     accessToken = nil
     expiry = .distantPast
-    let refresh = try PPKeychain.read()
-    try PPKeychain.delete()
+    let refresh = try storage.read()
+    try storage.delete()
     if let refresh {
       var request = URLRequest(url: URL(string: PPOAuth.issuer + "/token/revocation")!)
       request.httpMethod = "POST"
       request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
       request.httpBody = PPOAuth.formBody(["client_id": PPOAuth.clientID, "token": refresh])
-      let (_, response) = try await session.data(for: request)
+      let (_, response) = try await send(request)
       guard let response = response as? HTTPURLResponse, (200...299).contains(response.statusCode)
       else {
         throw MarketDataError.invalid(
           "Lokal abgemeldet; die serverseitige Abmeldung konnte nicht bestätigt werden.")
       }
     }
+  }
+
+  private func send(_ request: URLRequest) async throws -> (Data, URLResponse) {
+    if let transport { return try await transport(request) }
+    return try await boundedResponse(for: request, session: session, limit: 65536)
   }
 
   private struct Tokens: Decodable {
@@ -420,7 +444,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
     request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
     request.httpBody = PPOAuth.formBody(
       fields.merging(["client_id": PPOAuth.clientID]) { _, new in new })
-    let (data, response) = try await session.data(for: request)
+    let (data, response) = try await send(request)
     try Task.checkCancellation()
     guard let response = response as? HTTPURLResponse, response.statusCode == 200,
       data.count < 65536,

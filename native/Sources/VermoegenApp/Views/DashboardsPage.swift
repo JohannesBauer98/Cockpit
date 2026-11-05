@@ -3,7 +3,7 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
-private let supportedWidgets = DashboardWidgetKind.allCases.filter(\.native)
+private let supportedWidgets = DashboardWidgetKind.allCases
 private let reportingPeriods: [(String, String)] = [
   ("E", "Letzter Handelstag"), ("A", "Vorige Woche"), ("B", "Voriger Monat"),
   ("C", "Voriges Quartal"),
@@ -52,6 +52,7 @@ private func dashboardGroups(_ column: DashboardColumn) -> [DashboardGroup] {
 
 struct DashboardsPage: View {
   @ObservedObject var model: AppModel
+  let onSecurity: (String) -> Void
   @State private var selection = ""
   @State private var editor: EditableItem<Dashboard>?
   @State private var results: [DashboardPosition: DashboardReportResult] = [:]
@@ -187,23 +188,20 @@ struct DashboardsPage: View {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
           PanelTitle(widgetTitle(widget))
-          if kind.native {
-            if kind.needsPeriod,
-              let interval = interval(for: widget, dashboard: dashboard, date: model.valuationDate)
-            {
-              Text(
-                "\(WorkbenchFormat.dayLabel(interval.start)) – \(WorkbenchFormat.dayLabel(interval.end))"
-              )
-              .font(.caption2).foregroundStyle(.secondary)
-            }
-            if pending {
-              ProgressView().controlSize(.small).accessibilityLabel("Wird berechnet")
-            } else if let result = results[position] {
-              DashboardReportView(report: result.report)
-              DataWarnings(title: "Bewertungshinweise", messages: result.warnings)
-            }
-          } else {
-            unsupported(widget)
+          if kind.needsPeriod,
+            let interval = interval(for: widget, dashboard: dashboard, date: model.valuationDate)
+          {
+            Text(
+              "\(WorkbenchFormat.dayLabel(interval.start)) – \(WorkbenchFormat.dayLabel(interval.end))"
+            )
+            .font(.caption2).foregroundStyle(.secondary)
+          }
+          if pending {
+            ProgressView().controlSize(.small).accessibilityLabel("Wird berechnet")
+          } else if let result = results[position] {
+            DashboardReportView(
+              report: result.report, configuration: widget.configuration, onSecurity: onSecurity)
+            DataWarnings(title: "Bewertungshinweise", messages: result.warnings)
           }
         }.padding(13)
       }
@@ -240,7 +238,7 @@ struct DashboardsPage: View {
       for (column, group) in dashboard.columns.enumerated() {
         for (position, widget) in group.widgets.enumerated() {
           if Task.isCancelled { return values }
-          guard let kind = DashboardWidgetKind(rawValue: widget.type), kind.native,
+          guard let kind = DashboardWidgetKind(rawValue: widget.type),
             ![.heading, .description, .spacer, .currentDate, .collapsibleSection].contains(kind)
           else { continue }
           let key = DashboardPosition(column: column, widget: position)
@@ -277,7 +275,9 @@ private func interval(for widget: DashboardWidget, dashboard: Dashboard?, date: 
     let year = WorkbenchFormat.calendar.component(.year, from: date)
     return DashboardInterval(start: "\(year - 1)-12-31", end: "\(year)-12-31")
   }
-  if kind == .holdingsChart || kind == .latestPrice || kind == .website {
+  if kind == .holdingsChart || kind == .latestPrice || kind == .website || kind == .dividendEvents
+    || kind == .limitExceeded || kind == .followUp
+  {
     let day = WorkbenchFormat.iso(date)
     return DashboardInterval(start: day, end: day)
   }
@@ -295,6 +295,8 @@ private func interval(for widget: DashboardWidget, dashboard: Dashboard?, date: 
 
 private struct DashboardReportView: View {
   let report: DashboardReport
+  let configuration: [String: String]
+  let onSecurity: (String) -> Void
 
   var body: some View {
     switch report {
@@ -307,7 +309,12 @@ private struct DashboardReportView: View {
       }
       ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
         HStack(alignment: .firstTextBaseline, spacing: 7) {
-          Text(row.title).lineLimit(2).help(row.title)
+          if let id = row.securityId {
+            Button(row.title) { onSecurity(id) }.buttonStyle(.link).lineLimit(2)
+              .accessibilityHint("Öffnet die Wertpapierdetails")
+          } else {
+            Text(row.title).lineLimit(2).help(row.title)
+          }
           Spacer()
           Text(formatDashboardNumber(row.value)).monospacedDigit().lineLimit(1)
         }.font(.subheadline).accessibilityElement(children: .combine)
@@ -316,7 +323,10 @@ private struct DashboardReportView: View {
         }
       }
     case .chart(let value, let isReturn):
-      DashboardSeriesChart(output: value, isReturn: isReturn)
+      DashboardSeriesChart(
+        output: value, isReturn: isReturn,
+        showYAxis: configuration["SHOW_Y_AXIS"]?.lowercased() != "false",
+        height: dashboardChartHeight(configuration["HEIGHT"]))
     case .heatmap(let points, let style):
       if points.isEmpty {
         Text("Keine bewertbaren Daten im Zeitraum.").font(.caption).foregroundStyle(.secondary)
@@ -341,9 +351,12 @@ private struct DashboardReportView: View {
       if slices.isEmpty {
         Text("Keine positiven Positionen am Stichtag.").font(.caption).foregroundStyle(.secondary)
       } else {
-        Chart(slices) { slice in
+        Chart(Array(slices.enumerated()), id: \.element.id) { index, slice in
           SectorMark(angle: .value("Wert", slice.value), innerRadius: .ratio(0.62), angularInset: 1)
-            .foregroundStyle(by: .value("Position", slice.name))
+            .foregroundStyle(
+              slice.color.map(dashboardColor)
+                ?? WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
+            )
             .accessibilityLabel(slice.name).accessibilityValue(
               WorkbenchFormat.money(slice.value, currency))
         }.frame(height: 180).chartLegend(.hidden)
@@ -409,6 +422,7 @@ private struct DashboardEarningsMonthView: View {
 }
 
 private func formatDashboardNumber(_ number: DashboardNumber) -> String {
+  if case .text(let label) = number.style { return label }
   guard let value = number.value else { return "—" }
   if value.isInfinite { return value < 0 ? "−∞" : "∞" }
   guard value.isFinite else { return "—" }
@@ -430,6 +444,7 @@ private func formatDashboardNumber(_ number: DashboardNumber) -> String {
   case .quote(let currency):
     return value.formatted(.number.precision(.fractionLength(2...8)).locale(WorkbenchFormat.locale))
       + " " + currency
+  case .text(let label): return label
   }
 }
 
@@ -596,6 +611,34 @@ private struct DashboardSheet: View {
             value: scaledSetting(index, position, "FIRE_RETURNS", multiplier: 0.01),
             format: .number.locale(WorkbenchFormat.locale))
         }
+        if let kind = DashboardWidgetKind(rawValue: widget.type),
+          kind == .limitExceeded || kind == .followUp
+        {
+          let type = kind == .limitExceeded ? "limit" : "date"
+          let options = (model.document.securityAttributeDefinitions ?? []).filter {
+            $0.kind == type
+          }
+          Picker("Attribut", selection: widgetSetting(index, position, "ATTRIBUTE_UUID")) {
+            Text("Alle passenden Attribute").tag("")
+            ForEach(options) { Text($0.name).tag($0.id) }
+          }
+          if kind == .followUp {
+            Picker("Fälligkeit", selection: widgetSetting(index, position, "REPORTING_PERIOD")) {
+              Text("Heute und früher").tag("")
+              Text("Heute und früher").tag("PAST")
+              Text("Heute und später").tag("FUTURE")
+            }
+            Picker("Reihenfolge", selection: widgetSetting(index, position, "SORT_DIRECTION")) {
+              Text("Früheste zuerst").tag("")
+              Text("Früheste zuerst").tag("ASCENDING")
+              Text("Späteste zuerst").tag("DESCENDING")
+            }
+          }
+        }
+        if let kind = DashboardWidgetKind(rawValue: widget.type) {
+          DashboardWidgetOptions(
+            kind: kind, widget: $columns[index].widgets[position], document: model.document)
+        }
         Button("Element entfernen", role: .destructive) {
           columns[index].widgets.remove(at: position)
         }
@@ -612,6 +655,10 @@ private struct DashboardSheet: View {
             type: value,
             configuration: DashboardWidgetKind(rawValue: value)?.needsPeriod == true
               ? ["REPORTING_PERIOD": "L1Y0"] : [:]))
+        if value == DashboardWidgetKind.topContributors.rawValue {
+          columns[index].widgets[columns[index].widgets.count - 1].configuration["LAYOUT"] =
+            "ONLY_SECURITIES"
+        }
         add = ""
       }
     }

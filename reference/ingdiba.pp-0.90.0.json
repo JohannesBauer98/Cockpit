@@ -3,7 +3,6 @@
   "cases": [
     {
       "errors": [],
-      "file": "ingdiba-Dividende01.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -14,6 +13,7 @@
           "fees": "0",
           "taxes": "1510",
           "isin": "US5801351017",
+          "wkn": "856958",
           "securityCurrency": "USD",
           "units": [
             {
@@ -55,11 +55,100 @@
           "exchangeRate": "0.9527230253",
           "failure": null
         }
-      ]
+      ],
+      "file": "ingdiba-Dividende01.txt"
     },
     {
       "errors": [],
-      "file": "ingdiba-Kauf10.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2020-01-02T00:00",
+          "currency": "EUR",
+          "amount": "2003",
+          "shares": "30400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B53QG562",
+          "wkn": "A0YEDX",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "ingdiba-Dividende14.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2016-05-12T00:00",
+          "currency": "EUR",
+          "amount": "46804",
+          "shares": "50000000000",
+          "fees": "0",
+          "taxes": "18196",
+          "isin": "DE000TLX1005",
+          "wkn": "TLX100",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7946",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7946",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "437",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "437",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "715",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "715",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "ingdiba-Dividende15.txt"
+    },
+    {
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
@@ -70,6 +159,7 @@
           "fees": "2308",
           "taxes": "0",
           "isin": "US76954A1034",
+          "wkn": "A3C47B",
           "securityCurrency": "USD",
           "units": [
             {
@@ -103,7 +193,143 @@
           "exchangeRate": "0.8724762534",
           "failure": null
         }
-      ]
+      ],
+      "file": "ingdiba-Kauf10.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-09-15T00:00",
+          "currency": "EUR",
+          "amount": "11000",
+          "shares": "369390000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0109392836",
+          "wkn": "937446",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "11000",
+              "forexCurrency": "USD",
+              "forexAmount": "10985",
+              "exchangeRate": "1.0013047000"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": "USD",
+              "forexAmount": "0",
+              "exchangeRate": "1.0013047000"
+            }
+          ],
+          "grossValue": "11000",
+          "forexGrossValue": "10985",
+          "forexCurrency": "USD",
+          "exchangeRate": "1.0013047000",
+          "failure": null
+        }
+      ],
+      "file": "ingdiba-Kauf11.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-16T14:40:15",
+          "currency": "EUR",
+          "amount": "61557",
+          "shares": "1000000000",
+          "fees": "642",
+          "taxes": "0",
+          "isin": "XS2263517364",
+          "wkn": "A27DLG",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "642",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "ingdiba-Kauf12.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-12-01T12:00",
+          "currency": "EUR",
+          "amount": "741",
+          "shares": "10000000000",
+          "fees": "494",
+          "taxes": "265",
+          "isin": "DE000A3H22F2",
+          "wkn": "A3H22F",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "252",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "13",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "494",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "ingdiba-Verkauf05.txt"
+    },
+    {
+      "errors": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-05-22T00:00",
+          "currency": "EUR",
+          "amount": "202000",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A254UR5",
+          "wkn": "A254UR",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "ingdiba-Verkauf13.txt"
     }
   ],
   "provenance": {
@@ -111,7 +337,7 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "be5ee2a33abed6721a65b98b84b720e2bb69b6bf8c23f25aacc07a3c83ccb2d6",
+    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
       {
@@ -119,10 +345,34 @@
         "sha256": "b906523b76578f844bab8c6cba9e9c60cc0d4df1513e49f5410bd0b5b18f6e2b"
       },
       {
+        "file": "ingdiba-Dividende14.txt",
+        "sha256": "1eec0da92a126b7f8d3467d433ec0fe836de859d141c7e14f93d831aa08c809e"
+      },
+      {
+        "file": "ingdiba-Dividende15.txt",
+        "sha256": "605a8bfd832119605bbc95b1c91cbfe6610e58f0a9facd654177c1739449b52b"
+      },
+      {
         "file": "ingdiba-Kauf10.txt",
         "sha256": "b0df433185aaded3bba941984356601921f2a7dde63d1422d3df19a535ed2b8c"
+      },
+      {
+        "file": "ingdiba-Kauf11.txt",
+        "sha256": "425c40331649dcfce2328cbb5c61a87a7ca50319ffe192fab5920c75bd2b6a6a"
+      },
+      {
+        "file": "ingdiba-Kauf12.txt",
+        "sha256": "03c7dfa75ff2415381bf9d05306f09934769dccce9c8200e9b4d0545eac7c078"
+      },
+      {
+        "file": "ingdiba-Verkauf05.txt",
+        "sha256": "da37a9215c9ac7a07ae2ec7608e1a05ffdf93ed71afc072a18e7187da53a551e"
+      },
+      {
+        "file": "ingdiba-Verkauf13.txt",
+        "sha256": "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5"
       }
     ],
-    "executedAt": "2026-11-05T21:42:04.178326+00:00"
+    "executedAt": "2026-11-05T22:20:31.048301+00:00"
   }
 }

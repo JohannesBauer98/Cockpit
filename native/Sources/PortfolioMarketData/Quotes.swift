@@ -117,10 +117,14 @@ public func parseCoinGeckoQuotes(_ data: Data) throws -> QuoteResult {
 
 public func downloadQuotes(
   for security: Security, from: String = "2000-01-01", coinGeckoKey: String? = nil,
-  ppAccessToken: String? = nil
+  ppAccessToken: String? = nil, apiKey: String? = nil
 ) async throws -> QuoteResult {
   let feed = security.feed ?? "MANUAL"
   if feed == "GENERIC_HTML_TABLE" { return try await downloadHTMLQuotes(for: security) }
+  if feed == "GENERIC-JSON" { return try await downloadJSONQuotes(for: security) }
+  if ["ALPHAVANTAGE", "EODHISTORICALDATA"].contains(feed) {
+    return try await downloadAPIQuotes(for: security, from: from, apiKey: apiKey)
+  }
   if feed == "PP" {
     return try await downloadPPQuotes(for: security, from: from, accessToken: ppAccessToken)
   }
@@ -170,7 +174,7 @@ public func downloadQuotes(
       URLQueryItem(name: "days", value: String(days)),
       URLQueryItem(name: "interval", value: "daily"),
     ]
-    if let coinGeckoKey { headers["x-cg-demo-api-key"] = coinGeckoKey }
+    if let key = coinGeckoKey ?? apiKey { headers["x-cg-demo-api-key"] = key }
   case "MANUAL":
     throw MarketDataError.invalid("Für dieses Wertpapier werden Kurse manuell gepflegt.")
   default:
@@ -183,7 +187,11 @@ public func downloadQuotes(
   var request = URLRequest(url: url)
   request.timeoutInterval = 35
   headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
-  let (data, response) = try await URLSession.shared.data(for: request)
+  let session = URLSession(
+    configuration: .ephemeral, delegate: APIQuoteRedirectGuard(), delegateQueue: nil)
+  defer { session.invalidateAndCancel() }
+  let (data, response) = try await boundedResponse(
+    for: request, session: session, limit: 20 * 1024 * 1024)
   guard let response = response as? HTTPURLResponse, response.statusCode == 200 else {
     throw MarketDataError.invalid(
       "Der Kursanbieter ist momentan nicht erreichbar oder begrenzt Anfragen.")

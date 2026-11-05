@@ -43,6 +43,20 @@ public class PortfolioOracle {
             }
         }
         Client client = ClientFactory.load(Files.newBufferedReader(Path.of(args[0])));
+        String unusualFixture = System.getenv("PP_ORACLE_MAKE_UNUSUAL_PAIR");
+        if (unusualFixture != null) {
+            var entry=new BuySellEntry(client.getPortfolios().get(0),client.getAccounts().get(0));
+            entry.setType(PortfolioTransaction.Type.BUY);entry.setDate(LocalDate.of(2024,2,1).atTime(10,0));entry.setCurrencyCode("EUR");entry.setAmount(20000);entry.setShares(200000000L);entry.setSecurity(client.getSecurities().get(0));entry.insert();
+            entry.getAccountTransaction().setDateTime(LocalDate.of(2024,2,2).atTime(11,0));entry.getAccountTransaction().setShares(100000000L);entry.getAccountTransaction().addUnit(new Transaction.Unit(Transaction.Unit.Type.FEE,Money.of("EUR",100)));
+            ClientFactory.save(client,Path.of(unusualFixture).toFile());
+        }
+        String transferFixture = System.getenv("PP_ORACLE_MAKE_TRANSFER");
+        if (transferFixture != null) {
+            var source = new Portfolio("Short transfer source"); source.setReferenceAccount(client.getAccounts().get(0)); client.addPortfolio(source);
+            var entry = new PortfolioTransferEntry(source,client.getPortfolios().get(0));
+            entry.setDate(LocalDate.of(2024,7,1).atStartOfDay()); entry.setSecurity(client.getSecurities().get(0)); entry.setCurrencyCode("EUR"); entry.setShares(500000000L); entry.insert();
+            ClientFactory.save(client, Path.of(transferFixture).toFile());
+        }
         String portfolioFilter=System.getenv("PP_ORACLE_PORTFOLIO"), accountFilter=System.getenv("PP_ORACLE_ACCOUNT");
         if(portfolioFilter!=null) {var p=client.getPortfolios().stream().filter(x->x.getUUID().equals(portfolioFilter)).findFirst().orElseThrow(); client=new PortfolioClientFilter(p,p.getReferenceAccount()).filter(client);}
         else if(accountFilter!=null) {var a=client.getAccounts().stream().filter(x->x.getUUID().equals(accountFilter)).findFirst().orElseThrow();client=new PortfolioClientFilter(Collections.emptyList(),List.of(a)).filter(client);}
@@ -59,6 +73,21 @@ public class PortfolioOracle {
             balances.add(Map.of("accountId", account.getUUID(), "currency", account.getCurrencyCode(), "balance", Long.toString(snapshot.getUnconvertedFunds().getAmount())));
         }
         result.put("balances", balances);
+        var attributeDefinitions = client.getSettings().getAttributeTypes().filter(t -> t.getTarget() == Security.class).map(t -> Map.of("id",t.getId(),"name",t.getName(),"target",t.getTarget().getName(),"type",t.getType().getName())).toList();
+        result.put("securityAttributeDefinitions", attributeDefinitions);
+        var securityAttributes = new ArrayList<Object>();
+        for (var security : client.getSecurities()) {
+            var values = new TreeMap<String,Object>();
+            for (var entry : security.getAttributes().getMap().entrySet()) {
+                var value = entry.getValue();
+                if (value instanceof LocalDate d) values.put(entry.getKey(),Map.of("kind","date","date",d.toString()));
+                else if (value instanceof LimitPrice limit) values.put(entry.getKey(),Map.of("kind","limit","operator",limit.getRelationalOperator().name(),"value",Long.toString(limit.getValue())));
+                else values.put(entry.getKey(),Map.of("kind","other","value",String.valueOf(value)));
+            }
+            if(!values.isEmpty()) securityAttributes.add(Map.of("securityId",security.getUUID(),"values",values));
+        }
+        result.put("securityAttributes",securityAttributes);
+
         var plans = new ArrayList<Object>();
         for (InvestmentPlan plan : client.getPlans()) { var p = new LinkedHashMap<String,Object>(); p.put("name",plan.getName()); p.put("accountId",plan.getAccount()==null?null:plan.getAccount().getUUID()); p.put("securityId",plan.getSecurity()==null?null:plan.getSecurity().getUUID()); p.put("portfolioId",plan.getPortfolio()==null?null:plan.getPortfolio().getUUID()); p.put("start",plan.getStart().toString()); p.put("interval",plan.getInterval()); p.put("amount",Long.toString(plan.getAmount())); p.put("fees",Long.toString(plan.getFees())); p.put("taxes",Long.toString(plan.getTaxes())); p.put("type",plan.getPlanType()==null?null:plan.getPlanType().toString()); p.put("transactionCount",plan.getTransactions().size()); p.put("nextDate",plan.getDateOfNextTransactionToBeGenerated().toString()); plans.add(p); }
         result.put("plans",plans);
@@ -104,6 +133,13 @@ public class PortfolioOracle {
             var attribution=new LinkedHashMap<String,Object>();var perfSnap=new ClientPerformanceSnapshot(client,converter,Interval.of(start,date));
             for(var type:ClientPerformanceSnapshot.CategoryType.values())attribution.put(type.name(),Long.toString(perfSnap.getValue(type).getAmount()));
             result.put("attribution",attribution);
+            var averageAttribution=new LinkedHashMap<String,Object>();var averageSnapshot=new ClientPerformanceSnapshot(client,converter,Interval.of(start,date),false);
+            for(var type:ClientPerformanceSnapshot.CategoryType.values())averageAttribution.put(type.name(),Long.toString(averageSnapshot.getValue(type).getAmount()));
+            result.put("attributionMovingAverage",averageAttribution);
+            var attributionPositions=new ArrayList<Object>();
+            for(var type:ClientPerformanceSnapshot.CategoryType.values()) {var category=perfSnap.getCategoryByType(type); if(category==null)continue;for(var position:category.getPositions()) {var row=new LinkedHashMap<String,Object>();row.put("category",type.name());row.put("securityId",position.getSecurity()==null?null:position.getSecurity().getUUID());row.put("label",position.getLabel());row.put("value",Long.toString(position.getValue().getAmount()));attributionPositions.add(row);}}
+            result.put("attributionPositions",attributionPositions);
+
             var records = new ArrayList<Object>();
             for (var record : LazySecurityPerformanceSnapshot.create(client, converter, Interval.of(start,date)).getRecords()) {
                 var r = new LinkedHashMap<String,Object>(); r.put("securityId", record.getSecurity().getUUID());
@@ -114,13 +150,26 @@ public class PortfolioOracle {
             }
             result.put("securityPerformance", records);
             var benchmarks = new ArrayList<Object>();
-            for (var security:client.getSecurities()) {var b=PerformanceIndex.forSecurity(index,security);var r=new LinkedHashMap<String,Object>();r.put("securityId",security.getUUID());r.put("start",b.getActualInterval().getStart().toString());r.put("end",b.getActualInterval().getEnd().toString());r.put("return",Double.toString(b.getFinalAccumulatedPercentage()));r.put("irr",Double.toString(b.getPerformanceIRR()));benchmarks.add(r);}
+            for (var security:client.getSecurities()) {var b=PerformanceIndex.forSecurity(index,security);var r=new LinkedHashMap<String,Object>();r.put("securityId",security.getUUID());r.put("start",b.getActualInterval().getStart().toString());r.put("end",b.getActualInterval().getEnd().toString());r.put("return",Double.toString(b.getFinalAccumulatedPercentage()));r.put("irr",Double.toString(b.getPerformanceIRR()));r.put("periodVolatility",Double.toString(b.getVolatility().getStandardDeviation()));r.put("annualizedVolatility",Double.toString(b.getVolatility().getAnnualizedStandardDeviation()));r.put("downsideDeviation",Double.toString(b.getVolatility().getSemiDeviation()));r.put("maxDrawdown",Double.toString(b.getDrawdown().getMaxDrawdown()));benchmarks.add(r);}
             result.put("benchmarks",benchmarks);
         }
         if ("1".equals(System.getenv("PP_ORACLE_TRADES"))) {
             var trades=new ArrayList<Object>();var tradeErrors=new ArrayList<Object>();var collector=new TradeCollector(client,new NativeCurrency(client.getBaseCurrency()));
             for (var security:client.getSecurities()) try { for(var trade:collector.collect(security)) if(trade.getEnd().isPresent()) {var item=new LinkedHashMap<String,Object>();item.put("securityId",security.getUUID());item.put("portfolioId",trade.getPortfolio().getUUID());item.put("start",trade.getStart().toString());item.put("end",trade.getEnd().get().toString());item.put("shares",Long.toString(trade.getShares()));item.put("entryValue",Long.toString(trade.getEntryValue().getAmount()));item.put("exitValue",Long.toString(trade.getExitValue().getAmount()));item.put("profitLoss",Long.toString(trade.getProfitLoss().getAmount()));item.put("return",Double.toString(trade.getReturn()));item.put("irr",Double.toString(trade.getIRR()));item.put("holdingDays",trade.getHoldingPeriod());trades.add(item);} } catch (Exception e) {tradeErrors.add(Map.of("securityId",security.getUUID(),"type",e.getClass().getSimpleName(),"message",e.getMessage()));}
             result.put("trades",trades); result.put("tradeErrors",tradeErrors);
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_FX_TOLERANCE"))) {
+            var cases = new ArrayList<Object>();
+            for (var sample : List.of(new String[]{"10000","12500","0.8"},new String[]{"10000","12500","0.803"},new String[]{"10000","12500","0.81"},new String[]{"1","2","0.8"},new String[]{"0","1","0.5"})) {
+                boolean valid=Transaction.Unit.isWithinRoundingTolerance(Money.of("EUR",Long.parseLong(sample[0])),Money.of("USD",Long.parseLong(sample[1])),new BigDecimal(sample[2]));cases.add(Map.of("amount",sample[0],"forex",sample[1],"rate",sample[2],"valid",valid));
+            } result.put("fxUnitTolerance",cases);
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_REBALANCE"))) {
+            var taxonomy=new Taxonomy("Rebalance test"); var root=new Classification("root","Root");root.setWeight(10000);taxonomy.setRootNode(root);
+            var stocks=new Classification(root,"stocks","Stocks");stocks.setWeight(6000);root.addChild(stocks);stocks.addAssignment(new Classification.Assignment(client.getSecurities().get(0),10000));
+            var cash=new Classification(root,"cash","Cash");cash.setWeight(4000);root.addChild(cash);cash.addAssignment(new Classification.Assignment(client.getAccounts().get(0),10000));
+            var model=new name.abuchen.portfolio.ui.views.taxonomy.TaxonomyModel(new ExchangeRateProviderFactory(client),client,taxonomy);var scenarios=new ArrayList<Object>();
+            for(long amount:new long[]{0,10000,-10000}) {model.setAmountToInvest(Money.of(client.getBaseCurrency(),amount));var solution=model.getRebalancingSolution();var rows=new ArrayList<Object>();for(var vehicle:solution.getInvestmentVehicles())rows.add(Map.of("id",vehicle.getUUID(),"change",Long.toString(solution.getMoney(vehicle).getAmount()),"exact",solution.isExact(vehicle),"ambiguous",solution.isAmbigous(vehicle)));rows.sort(Comparator.comparing(Object::toString));scenarios.add(Map.of("amount",Long.toString(amount),"items",rows));}result.put("rebalance",scenarios);result.put("rebalanceDate",LocalDate.now().toString());
         }
         if ("1".equals(System.getenv("PP_ORACLE_TAXONOMY"))) {
             var taxonomy=new Taxonomy("Allocation test"); var root=new Classification("root","Root"); root.setWeight(10000); taxonomy.setRootNode(root);

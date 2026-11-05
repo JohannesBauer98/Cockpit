@@ -140,39 +140,22 @@ enum DashboardWidgetKind: String, CaseIterable, Identifiable, Sendable {
   var needsPeriod: Bool {
     switch self {
     case .heading, .description, .currentDate, .collapsibleSection, .spacer, .latestPrice, .website,
-      .fire, .holdingsChart:
+      .fire, .holdingsChart, .limitExceeded, .followUp, .dividendEvents:
       false
     default:
       true
-    }
-  }
-
-  var native: Bool {
-    switch self {
-    case .heading, .description, .totalSum, .ttwr, .ttwrAnnualized, .irr, .absoluteChange,
-      .delta, .absoluteDelta, .savings, .monthlyTransfers, .investedCapital,
-      .absoluteInvestedCapital, .ratio, .fire,
-      .maxDrawdown, .currentDrawdown, .drawdownDuration, .drawdownChart, .volatility,
-      .annualVolatility, .sharpe, .semiVolatility, .calculation, .topContributorsReturn,
-      .returnChart, .assetChart, .holdingsChart, .clientSeriesChart,
-      .monthlyReturnHeatmap, .yearlyReturnHeatmap, .earnings, .earningsHeatmap, .monthlyEarnings,
-      .quarterlyEarnings, .yearlyEarnings, .taxesHeatmap, .feesHeatmap, .taxRate, .feeRate,
-      .tradeStatistics, .tradeProfitLoss, .tradeHoldingPeriod, .tradeTurnover,
-      .activityChart, .eventList, .exchangeRate, .website, .currentDate, .collapsibleSection,
-      .latestPrice, .distanceFromHigh, .targetChart, .rebalancingChart, .taxonomyChart, .spacer,
-      .allTimeHigh:
-      true
-    default:
-      false
     }
   }
 
   var acceptsTaxonomy: Bool {
-    self == .targetChart || self == .rebalancingChart || self == .taxonomyChart
+    [.targetChart, .rebalancingChart, .taxonomyChart, .earningsByTaxonomy].contains(self)
   }
 
   var usesEarnings: Bool {
-    [.earningsHeatmap, .monthlyEarnings, .quarterlyEarnings, .yearlyEarnings, .earnings].contains(
+    [
+      .earningsHeatmap, .monthlyEarnings, .quarterlyEarnings, .yearlyEarnings, .earnings,
+      .earningsByTaxonomy,
+    ].contains(
       self)
   }
   var isEarningsChart: Bool {
@@ -193,6 +176,7 @@ enum DashboardWidgetKind: String, CaseIterable, Identifiable, Sendable {
       "REPORTING_PERIOD", "HEIGHT", "SHOW_Y_AXIS", "COLLAPSED", "FLAG_COLORED_VALUE",
     ]
     if self == .returnChart || self == .assetChart { keys.insert("CONFIG_UUID") }
+    if self == .returnChart { keys.insert("AGGREGATION") }
     if acceptsTaxonomy { keys.insert("TAXONOMY") }
     if ![.heading, .description, .spacer, .currentDate, .collapsibleSection].contains(self) {
       keys.insert("DATA_SERIES")
@@ -205,12 +189,27 @@ enum DashboardWidgetKind: String, CaseIterable, Identifiable, Sendable {
     if self == .website { keys.insert("URL") }
     if self == .fire { keys.formUnion(["FIRE_NUMBER", "FIRE_MONTHLY_SAVINGS", "FIRE_RETURNS"]) }
     if self == .topContributorsReturn { keys.insert("COUNT") }
+    if self == .topContributors { keys.formUnion(["COUNT", "LAYOUT"]) }
+    if self == .dividendEvents {
+      keys.formUnion(["DATE_TYPE_FILTER", "SECURITY_FILTER", "START_YEAR"])
+    }
+    if self == .investmentsHeatmap { keys.formUnion(["EARNING_TYPE", "NET_GROSS"]) }
+    if usesEarnings
+      || [
+        .tradeStatistics, .tradeProfitLoss, .tradeHoldingPeriod, .activityChart, .holdingsChart,
+        .dividendEvents, .monthlyTransfers, .investmentsHeatmap, .taxesHeatmap, .feesHeatmap,
+      ].contains(self)
+    {
+      keys.insert("CLIENT_FILTER")
+    }
     if self == .clientSeriesChart { keys.insert("CLIENT_DATA_SERIES") }
     if self == .earnings { keys.insert("LAYOUT") }
     if usesEarnings { keys.formUnion(["EARNING_TYPE", "NET_GROSS"]) }
     if isEarningsChart { keys.insert("START_YEAR") }
     if self == .activityChart { keys.formUnion(["AGGREGATION", "TRANSACTION_FILTER"]) }
     if self == .eventList { keys.formUnion(["EVENT_TYPE", "SORT_DIRECTION"]) }
+    if self == .limitExceeded || self == .followUp { keys.insert("ATTRIBUTE_UUID") }
+    if self == .followUp { keys.insert("SORT_DIRECTION") }
     if self == .tradeHoldingPeriod { keys.insert("METRIC") }
     return configuration.keys.filter { !keys.contains($0) }.sorted()
   }

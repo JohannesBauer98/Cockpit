@@ -45,7 +45,7 @@ private struct PriceCSVSheet: View {
   @State private var decimalSeparator = ""
   @State private var replace = false
   @State private var loading = false
-  @State private var revision: Int64?
+  @State private var document: DocumentStamp?
   @State private var preview: PriceCSVPreview?
   @State private var error: String?
 
@@ -124,7 +124,7 @@ private struct PriceCSVSheet: View {
         if rows.contains(where: { $0.status == .changed }) {
           Toggle("Vorhandene Kurse mit abweichendem Wert ersetzen", isOn: $replace)
         }
-        if revision != model.documentRevision {
+        if document != DocumentStamp(model) {
           Text("Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.").font(
             .caption
           ).foregroundStyle(.secondary)
@@ -141,7 +141,7 @@ private struct PriceCSVSheet: View {
         )
         .disabled(
           count == 0 || loading || preview?.errors.isEmpty != true
-            || revision != model.documentRevision)
+            || document != DocumentStamp(model))
       }
     }.padding(16).frame(width: 625)
       .onChange(of: mappingKey) { _, _ in clearPreview() }
@@ -182,7 +182,7 @@ private struct PriceCSVSheet: View {
 
   private func clearPreview() {
     preview = nil
-    revision = nil
+    document = nil
     replace = false
     error = nil
   }
@@ -196,7 +196,7 @@ private struct PriceCSVSheet: View {
       delimiter: delimiter.first,
       decimalSeparator: decimalSeparator.first
     )
-    let expected = model.documentRevision
+    let expected = DocumentStamp(model)
     loading = true
     Task {
       do {
@@ -207,9 +207,9 @@ private struct PriceCSVSheet: View {
           }
           return parsePriceCSV(try String(contentsOf: url, encoding: .utf8), mapping: mapping)
         }.value
-        if model.documentRevision == expected {
+        if DocumentStamp(model) == expected {
           preview = result
-          revision = expected
+          document = expected
         } else {
           error = "Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau."
         }
@@ -219,7 +219,7 @@ private struct PriceCSVSheet: View {
   }
 
   private func commit() {
-    guard let preview, preview.errors.isEmpty, let revision, revision == model.documentRevision
+    guard let preview, preview.errors.isEmpty, document == DocumentStamp(model)
     else { return }
     let candidates = rows.filter { $0.status == .new || (replace && $0.status == .changed) }.map(
       \.price)

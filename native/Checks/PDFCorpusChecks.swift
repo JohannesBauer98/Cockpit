@@ -13,6 +13,7 @@ func runNativePDFCorpusChecks() throws -> Int {
     func normalized(_ row: [String: Any]) -> [String: String] {
         var value: [String: String] = [:]
         for key in ["type", "currency", "amount", "shares", "fees", "taxes", "isin", "securityCurrency", "grossValue", "forexGrossValue", "forexCurrency", "exchangeRate"] { value[key] = row[key] as? String ?? "" }
+        if value["isin"] == "" { value["wkn"] = row["wkn"] as? String ?? "" }
         if let rate = value["exchangeRate"], !rate.isEmpty { value["exchangeRate"] = str(decimal(rate)) }
         if let units = row["units"] as? [[String: Any]] { value["units"] = canonicalImportUnits(units) }
         let date = row["date"] as? String ?? ""; value["date"] = date.count == 16 ? date + ":00" : date
@@ -28,7 +29,7 @@ func runNativePDFCorpusChecks() throws -> Int {
             let expected = (item["transactions"] as! [[String: Any]]).map(normalized)
             let actual = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }.map { tx -> [String: String] in
                 let sec = result.securities.first { $0.id == tx.securityId }, gross = tx.units.first { $0.type == "GROSS_VALUE" }
-                var row: [String: Any] = ["type": tx.type, "date": tx.date, "currency": tx.currency, "amount": str(decimal(tx.amount) * 100), "shares": str(decimal(tx.shares) * 100000000), "isin": sec?.isin ?? "", "securityCurrency": sec?.currency ?? "", "fees": str(tx.units.filter { $0.type == "FEE" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100), "taxes": str(tx.units.filter { $0.type == "TAX" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100)]
+                var row: [String: Any] = ["type": tx.type, "date": tx.date, "currency": tx.currency, "amount": str(decimal(tx.amount) * 100), "shares": str(decimal(tx.shares) * 100000000), "isin": sec?.isin ?? "", "wkn": sec?.wkn ?? "", "securityCurrency": sec?.currency ?? "", "fees": str(tx.units.filter { $0.type == "FEE" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100), "taxes": str(tx.units.filter { $0.type == "TAX" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100)]
                 row["units"] = originalScaleImportUnits(tx)
                 if let gross { row["grossValue"] = str(decimal(gross.amount) * 100); row["forexGrossValue"] = gross.forexAmount.map { str(decimal($0) * 100) }; row["forexCurrency"] = gross.forexCurrency; row["exchangeRate"] = gross.exchangeRate }
                 return normalized(row)

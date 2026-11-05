@@ -7,7 +7,8 @@ public struct ImportContext: Sendable {
     public var baseCurrency: String
     public var existingSecurities: [Security]
     public var accountCurrency: String?
-    public init(accountId: String, portfolioId: String? = nil, baseCurrency: String = "EUR", existingSecurities: [Security] = [], accountCurrency: String? = nil) { self.accountId = accountId; self.portfolioId = portfolioId; self.baseCurrency = baseCurrency; self.existingSecurities = existingSecurities; self.accountCurrency = accountCurrency }
+    public var currencyAccountIds: [String: String]
+    public init(accountId: String, portfolioId: String? = nil, baseCurrency: String = "EUR", existingSecurities: [Security] = [], accountCurrency: String? = nil, currencyAccountIds: [String: String] = [:]) { self.accountId = accountId; self.portfolioId = portfolioId; self.baseCurrency = baseCurrency; self.existingSecurities = existingSecurities; self.accountCurrency = accountCurrency; self.currencyAccountIds = currencyAccountIds }
 }
 public struct ImportPreview: Codable, Sendable {
     public var securities: [Security] = []
@@ -52,12 +53,13 @@ func decimalValue(_ s: String) -> Decimal { Decimal(string: s, locale: Locale(id
 func decimalString(_ d: Decimal) -> String { NSDecimalNumber(decimal: d).stringValue }
 func rounded(_ d: Decimal, scale: Int = 2, mode: Decimal.RoundingMode = .plain) -> Decimal { var x = d, result = Decimal(); NSDecimalRound(&result, &x, scale, mode); return result }
 func absolute(_ s: String) -> String { decimalString(abs(decimalValue(s))) }
-func importSecurity(_ result: inout ImportPreview, _ context: ImportContext, name: String?, isin: String? = nil, ticker: String? = nil, currency: String) throws -> Security {
+func importSecurity(_ result: inout ImportPreview, _ context: ImportContext, name: String?, isin: String? = nil, wkn: String? = nil, ticker: String? = nil, currency: String) throws -> Security {
     let isin = isin.flatMap { $0.isEmpty ? nil : $0.uppercased() }, ticker = ticker.flatMap { $0.isEmpty ? nil : $0 }
     if let isin, regexFirst(isin, "^[A-Z]{2}[A-Z0-9]{9}[0-9]$") == nil { throw PortfolioIOError.invalid("Ungültiges ISIN-Format") }
-    if let found = (context.existingSecurities + result.securities).first(where: { s in if let isin { return s.isin == isin }; if let ticker { return s.ticker == ticker && s.currency == currency }; return s.name == name && s.currency == currency }) { return found }
-    guard !(name ?? "").isEmpty || isin != nil || ticker != nil else { throw PortfolioIOError.invalid("Wertpapierkennung fehlt") }
-    let security = Security(id: UUID().uuidString.lowercased(), name: (name?.isEmpty == false ? name : nil) ?? ticker ?? isin!, currency: try importCurrency(currency), isin: isin, ticker: ticker, feed: "MANUAL")
+    if let wkn, regexFirst(wkn, "^[A-Z0-9]{6}$") == nil { throw PortfolioIOError.invalid("Ungültiges WKN-Format") }
+    if let found = (context.existingSecurities + result.securities).first(where: { s in if let isin { return s.isin == isin }; if let wkn { return s.wkn == wkn }; if let ticker { return s.ticker == ticker && s.currency == currency }; return s.name == name && s.currency == currency }) { return found }
+    guard !(name ?? "").isEmpty || isin != nil || wkn != nil || ticker != nil else { throw PortfolioIOError.invalid("Wertpapierkennung fehlt") }
+    let security = Security(id: UUID().uuidString.lowercased(), name: (name?.isEmpty == false ? name : nil) ?? ticker ?? isin ?? wkn!, currency: try importCurrency(currency), isin: isin, wkn: wkn, ticker: ticker, feed: "MANUAL")
     result.securities.append(security); return security
 }
 func appendImportTransaction(_ result: inout ImportPreview, _ context: ImportContext, type: String, date: String, amount: String, currency: String, shares: String = "0", securityID: String? = nil, units: [TransactionUnit] = [], note: String? = nil) throws {

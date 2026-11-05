@@ -12,6 +12,8 @@ struct AttributionDetail {
   var realized: Decimal
   var unrealized: Decimal
   var currency: Decimal
+  var realizedBySecurity: [String: Decimal]
+  var unrealizedBySecurity: [String: Decimal]
 }
 func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptions, rates: RateBook)
   throws -> AttributionDetail
@@ -21,7 +23,9 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
   }
   let target = options.currency ?? doc.baseCurrency
   let (scoped, accountIds, _) = scopedTransactions(doc, options)
-  let txs = scoped.filter { localDay($0.date) <= options.date }.sorted { $0.date < $1.date }
+  let txs = scoped.filter { localDay($0.date) <= options.date }.sorted {
+    transactionTimeKey($0.date) < transactionTimeKey($1.date)
+  }
   let securities = Dictionary(uniqueKeysWithValues: doc.securities.map { ($0.id, $0) })
   var positions: [String: Decimal] = [:]
   var lots: [String: [PeriodLot]] = [:]
@@ -30,7 +34,10 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
   var lastEnd: [String: Transaction] = [:]
   var averages: [String: PeriodAverage] = [:]
   var shortBasis: [String: Decimal] = [:]
+  var shortTransfers: Set<String> = []
   var realized: Decimal = 0
+  var realizedBySecurity: [String: Decimal] = [:]
+  var unrealizedBySecurity: [String: Decimal] = [:]
   let portfolioTransactions = orderedPortfolioTransactions(
     txs.filter { $0.ownerType == "portfolio" })
   for t in scoped { if let id = t.crossEntryId { groups[id, default: []].append(t) } }
@@ -144,16 +151,51 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
     let q = try decimal(t.shares)
     guard q >= 0 else { throw PortfolioCalculationError.unsupported("Negative Stückzahl.") }
     let previous = positions[k] ?? 0
+    // A negative position moves opposite to the securities in a PP transfer:
+    // the receiving short has TRANSFER_OUT; the closing short has TRANSFER_IN.
+    if t.type == "TRANSFER_OUT", previous <= 0, let group = t.crossEntryId,
+      let peer = groups[group]?.first(where: {
+        $0.id != t.id && $0.ownerType == "portfolio" && $0.type == "TRANSFER_IN"
+      }),
+      peer.securityId == sid, (positions[key(peer.ownerId, sid)] ?? 0) <= -q
+    {
+      positions[k] = previous - q
+      shortBasis[k, default: 0] += 0
+      shortTransfers.insert(group)
+      continue
+    }
+    if t.type == "TRANSFER_IN", previous < 0, let group = t.crossEntryId,
+      shortTransfers.contains(group),
+      let peer = groups[group]?.first(where: {
+        $0.id != t.id && $0.ownerType == "portfolio" && $0.type == "TRANSFER_OUT"
+      }),
+      peer.securityId == sid, q <= -previous
+    {
+      let transferred = rounded((shortBasis[k] ?? 0) * q / -previous)
+      shortBasis[k, default: 0] -= transferred
+      shortBasis[key(peer.ownerId, sid), default: 0] += transferred
+      positions[k] = previous + q
+      if positions[k] == 0 { shortBasis.removeValue(forKey: k) }
+      shortTransfers.remove(group)
+      continue
+    }
     if previous < 0 {
       if ["BUY", "DELIVERY_INBOUND"].contains(t.type) {
-        guard q <= -previous else {
-          throw PortfolioCalculationError.unsupported(
-            "Richtungswechsel eines Leerverkaufs in der Erfolgsrechnung wird noch nicht unterstützt."
-          )
-        }
         positions[k] = previous + q
         shortBasis[k, default: 0] += try gross(t, s)
-        if positions[k] == 0 { shortBasis.removeValue(forKey: k) }
+        if let newShares = positions[k], newShares > 0 {
+          let basis = shortBasis.removeValue(forKey: k) ?? 0
+          if options.costMethod == "movingAverage" {
+            var avg = averages[sid] ?? PeriodAverage()
+            avg.shares += newShares
+            avg.value += basis
+            averages[sid] = avg
+          } else {
+            lots[k, default: []].append(PeriodLot(shares: newShares, value: basis))
+          }
+        } else if positions[k] == 0 {
+          shortBasis.removeValue(forKey: k)
+        }
         continue
       }
       if ["SELL", "DELIVERY_OUTBOUND"].contains(t.type) {
@@ -165,6 +207,38 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
     }
     if previous == 0 && ["SELL", "DELIVERY_OUTBOUND"].contains(t.type) {
       positions[k] = -q
+      shortBasis[k] = 0
+      continue
+    }
+    if previous > 0 && q > previous && ["SELL", "DELIVERY_OUTBOUND"].contains(t.type) {
+      let proceeds = try gross(t, s)
+      let gain: Decimal
+      if options.costMethod == "movingAverage" {
+        var avg = averages[sid] ?? PeriodAverage()
+        if q > avg.shares {
+          // PP resets the average and records no realized gain when a sale
+          // exceeds the total shares held by the moving-average calculation.
+          gain = 0
+          avg.shares = 0
+          avg.value = 0
+        } else {
+          guard avg.shares > 0 else {
+            throw PortfolioCalculationError.unsupported(
+              "Gleitender Einstand für Richtungswechsel unvollständig.")
+          }
+          let relieved = rounded(avg.value * q / avg.shares)
+          gain = proceeds - relieved
+          avg.shares -= q
+          avg.value -= relieved
+        }
+        averages[sid] = avg
+      } else {
+        let parts = try take(k, previous)
+        gain = parts.reduce(Decimal(0)) { $0 + rounded(proceeds * $1.shares / q) - $1.value }
+      }
+      realized += gain
+      realizedBySecurity[sid, default: 0] += gain
+      positions[k] = previous - q
       shortBasis[k] = 0
       continue
     }
@@ -181,7 +255,9 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
             "Gleitender Einstand für Verkauf unvollständig.")
         }
         let relieved = rounded(avg.value * q / avg.shares)
-        realized += (try gross(t, s)) - relieved
+        let gain = (try gross(t, s)) - relieved
+        realized += gain
+        realizedBySecurity[sid, default: 0] += gain
         avg.shares -= q
         avg.value -= relieved
       } else if t.type == "TRANSFER_OUT" {
@@ -201,7 +277,11 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
       positions[k, default: 0] -= q
       let parts = try take(k, q)
       let proceeds = try gross(t, s)
-      for part in parts { realized += rounded(proceeds * part.shares / q) - part.value }
+      for part in parts {
+        let gain = rounded(proceeds * part.shares / q) - part.value
+        realized += gain
+        realizedBySecurity[sid, default: 0] += gain
+      }
     } else if t.type == "TRANSFER_OUT" {
       positions[k, default: 0] -= q
     } else if t.type == "TRANSFER_IN" {
@@ -249,7 +329,9 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
   var unrealized: Decimal = 0
   for (sid, value) in values {
     guard let s = securities[sid] else { continue }
-    unrealized += try convert(value, s.currency, options.date) - (remaining[sid] ?? 0)
+    let gain = try convert(value, s.currency, options.date) - (remaining[sid] ?? 0)
+    unrealized += gain
+    unrealizedBySecurity[sid, default: 0] += gain
   }
   var currencyGain: Decimal = 0
   for account in doc.accounts where accountIds.contains(account.id) && account.currency != target {
@@ -296,5 +378,7 @@ func calculateAttributionDetail(_ doc: PortfolioDocument, options: OverviewOptio
       try convert(balanceEnd, account.currency, options.date)
       - convert(balanceStart, account.currency, from)
   }
-  return AttributionDetail(realized: realized, unrealized: unrealized, currency: currencyGain)
+  return AttributionDetail(
+    realized: realized, unrealized: unrealized, currency: currencyGain,
+    realizedBySecurity: realizedBySecurity, unrealizedBySecurity: unrealizedBySecurity)
 }

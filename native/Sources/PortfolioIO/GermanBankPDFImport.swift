@@ -16,76 +16,153 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
     let text = raw.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression) }.joined(separator: "\n")
     var result = ImportPreview(source: bank)
     do {
-        guard regexFirst(text, "(?im)^(?:STORNO|Stornierung|Stornoabrechnung|.*Korrekturabrechnung)\\b") == nil else { throw PortfolioIOError.invalid("Storno-/Korrekturabrechnung benötigt Originalzuordnung") }
-        if ["ING", "DKB"].contains(bank), regexFirst(text, "^(?:Dividendengutschrift|Ertragsgutschrift|Zinsgutschrift|Gutschrift von Investmentertr.gen)$", options: .anchorsMatchLines) != nil { try appendGermanBankDividend(text, bank: bank, context: context, result: &result); return result }
-        let isin = try pdfISIN(text), type: String, date: String, name: String, shares: String, currency: String, securityCurrency: String, gross: String
-        var amount: String, refund = Decimal.zero
+        guard regexFirst(text, "(?im)^(?:\\*+ )?(?:STORNO|Stornierung|Stornoabrechnung|.*Korrekturabrechnung)\\b") == nil else { throw PortfolioIOError.invalid("Storno-/Korrekturabrechnung benötigt Originalzuordnung") }
+        if bank == "Comdirect", regexFirst(text, "^Dividendengutschrift$", options: .anchorsMatchLines) != nil { try appendComdirectDividend(text, context: context, result: &result); return result }
+        if bank == "Consorsbank", regexFirst(text, "^(?:Dividenden|Ertrags|Zins)gutschrift(?: / Neuabrechnung)?$", options: [.anchorsMatchLines, .caseInsensitive]) != nil { try appendConsorsDividend(text, context: context, result: &result); return result }
+        if bank == "ING", regexFirst(text, "^Vorabpauschale per St.ck", options: .anchorsMatchLines) != nil, regexFirst(text, "^Gesamtbetrag zu Ihren Lasten", options: .anchorsMatchLines) != nil { try appendINGAdvanceTax(text, context: context, result: &result); return result }
+        if ["ING", "DKB"].contains(bank), regexFirst(text.components(separatedBy: "Nominale Wertpapierbezeichnung ISIN").first ?? text, "^(?:Dividendengutschrift|Ertragsgutschrift(?: nach . 27 KStG)?|Zinsgutschrift|Gutschrift von Investmentertr.gen|Aussch.ttung (?:Investmentfonds|aus Genussschein)|Kapitalr.ckzahlung)(?: b\\. NV-Bescheinigung.*)?$", options: .anchorsMatchLines) != nil { try appendGermanBankDividend(text, bank: bank, context: context, result: &result); return result }
+        if bank == "Consorsbank", regexFirst(text, "^ST (\(pdfNumber)) WKN: [A-Z0-9]{6}$", options: .anchorsMatchLines) != nil { try appendConsorsLegacyTrade(text, context: context, result: &result); return result }
+        let isin = try pdfISIN(text), type: String, date: String, name: String, shares: String, currency: String, securityCurrency: String
+        var gross: String
+        var amount: String, refund = Decimal.zero, refundDate: String?
+        var refundUnits: [TransactionUnit] = []
         var units: [TransactionUnit] = []
         func fee(_ value: String, _ code: String, type: String = "FEE") throws { let value = try pdfAmount(value); if value != "0" { units.append(TransactionUnit(type: type, amount: value, currency: try importCurrency(code))) } }
         if bank == "ING" {
-            type = try pdfMatch(text, "^Wertpapierabrechnung (Kauf|Verkauf)(?: aus Sparplan)?$", "Kauf/Verkauf")[1] == "Kauf" ? "BUY" : "SELL"
+            let kind = try pdfMatch(text, "^(?:Wertpapierabrechnung )?(Kauf(?: Einmalanlage| Zeichnung| aus Sparplan| aus Wiederanlage Fondsaussch.ttung| aus Wiederanlage einer Aussch.ttung)?|Bezug|Verkauf(?: aus Kapitalma.nahme)?|Verk\\. Teil-/Bezugsr\\.|R.ckzahlung|Einl.sung)$", "Kauf/Verkauf")[1]
+            type = kind.hasPrefix("Kauf") || kind == "Bezug" ? "BUY" : "SELL"
             name = try pdfMatch(text, "^Wertpapierbezeichnung (.+)$", "Wertpapiername")[1]
-            shares = try importNumber(pdfMatch(text, "^Nominale (?:St.ck )?(\(pdfNumber))(?: St.ck)?$", "Stückzahl")[1], locale: "de")
-            let execution = try pdfMatch(text, "^(?:Ausf.hrungstag|Schlusstag) / -zeit (\(pdfDay))(?: um ([0-9]{2}:[0-9]{2}:[0-9]{2}) Uhr)?", "Ausführung")
+            shares = try ingNominalShares(text)
+            let execution = try pdfMatch(text, "^(?:Ausf.hrungstag|Schlusstag|F.lligkeit)(?: / -zeit)? (\(pdfDay))(?: um ([0-9]{2}:[0-9]{2}:[0-9]{2}) Uhr)?", "Ausführung", last: true)
             date = try importDate(execution[1] + (execution[2].isEmpty ? "" : " " + execution[2]))
-            let value = try pdfMatch(text, "^Kurswert ([A-Z]{3}) (\(pdfNumber))$", "Kurswert"), net = try pdfMatch(text, "^Endbetrag zu Ihren (?:Lasten|Gunsten) ([A-Z]{3}) (\(pdfNumber))$", "Endbetrag")
+            let value = try pdfMatch(text, "^Kurswert ([A-Z]{3}) (\(pdfNumber))$", "Kurswert"), net = try pdfMatch(text, "^Endbetrag(?: zu Ihren (?:Lasten|Gunsten))? ([A-Z]{3}) (\(pdfNumber))$", "Endbetrag")
             securityCurrency = value[1]; currency = net[1]; amount = try pdfAmount(net[2])
+            var foreignGross = decimalValue(try pdfAmount(value[2])), interest = Decimal.zero
+            if let discount = regexFirst(text, "^Rabatt \(securityCurrency) - (\(pdfNumber))$", options: .anchorsMatchLines) {
+                let rebate = decimalValue(try pdfAmount(discount[1])), percent = decimalValue(try importNumber(pdfMatch(text, "^Der regul.re Ausgabeaufschlag von (\(pdfNumber))%", "Ausgabeaufschlag")[1], locale: "de"))
+                guard percent >= 0 && rounded(foreignGross * percent / (100 + percent)) == rebate else { throw PortfolioIOError.invalid("Nicht vollständig rabattierter Ausgabeaufschlag benötigt separate Gebührenzuordnung") }
+                foreignGross -= rebate
+            }
+            if let coupon = regexFirst(text, "^St.ckzinsen ([A-Z]{3}) (\(pdfNumber)) \\(", options: .anchorsMatchLines) {
+                guard coupon[1] == currency && currency == securityCurrency else { throw PortfolioIOError.invalid("Fremdwährungsstückzinsen benötigen eigene Umrechnung") }; interest = decimalValue(try pdfAmount(coupon[2]))
+            }
             if securityCurrency != currency {
                 let fx = try pdfMatch(text, "^.*Devisenkurs \(currency) (\(pdfNumber)) \\(\(securityCurrency) = (\(pdfNumber))\\)$", "Devisenkurs")
                 gross = try pdfAmount(fx[1]); let quoted = decimalValue(try importNumber(fx[2], locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Wechselkurs muss positiv sein") }
-                units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: try pdfAmount(value[2]), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quoted, scale: 10))))
-            } else { gross = try pdfAmount(value[2]) }
+                units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(foreignGross), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quoted, scale: 10))))
+            } else { gross = decimalString(foreignGross + interest) }
             for line in text.components(separatedBy: "\n") {
-                if let row = regexFirst(line, "^(Provision|Handelsplatzgeb.hr|Handelsentgelt|Auslandsentgelt|Franz. Transaktionssteuer|Kapitalertragsteuer|Solidarit.tszuschlag|Kirchensteuer)(?: [^\\n]*?)? ([A-Z]{3}) (\(pdfNumber))$") { try fee(row[3], row[2], type: regexFirst(row[1], "steuer|Solidarit") == nil ? "FEE" : "TAX") }
+                if let row = regexFirst(line, "^(Provision|B.rsenentgelt|Variables Transaktionsentgelt|Courtage|Handelsplatzgeb.hr|Handelsentgelt|Auslandsentgelt|Franz. Transaktionssteuer|Kapitalertragsteuer|KapSt anteilig|Solidarit.tszuschlag|Kirchensteuer)(?: [^\\n]*?)? ([A-Z]{3}) (\(pdfNumber))$") { try fee(row[3], row[2], type: regexFirst(row[1], "steuer|Solidarit|KapSt") == nil ? "FEE" : "TAX") }
             }
         } else if bank == "DKB" {
-            type = try pdfMatch(text, "^Wertpapier Abrechnung (Kauf|Verkauf|Ausgabe Investmentfonds|R.cknahme Investmentfonds)$", "Kauf/Verkauf")[1].hasPrefix("Verkauf") || text.contains("Abrechnung Rücknahme Investmentfonds") ? "SELL" : "BUY"
-            let security = try pdfMatch(text, "^St.ck (\(pdfNumber)) (.+?) \(isin) \\([A-Z0-9]+\\)$", "Wertpapierposition")
-            shares = try importNumber(security[1], locale: "de"); name = security[2]
-            let execution = try pdfMatch(text, "^Schlusstag(?:/-Zeit)? (\(pdfDay))(?: ([0-9]{2}:[0-9]{2}(?::[0-9]{2})?))?", "Schlusstag"); date = try importDate(execution[1] + (execution[2].isEmpty ? "" : " " + execution[2]))
-            let nets = regexMatches(text, "^Ausmachender Betrag (\(pdfNumber))[+-]? ([A-Z]{3})$", options: .anchorsMatchLines)
+            let kind = try pdfMatch(text, "^(?:Wertpapier Abrechnung )?(Kauf(?: Direkthandel)?|Verkauf(?: Direkthandel| aus Kapitalma.nahme)?|Ausgabe Investmentfonds|R.cknahme Investmentfonds|Gesamtk.ndigung|Teilr.ckzahlung mit Nennwert.nderung|Teilliquidation mit Nennwertreduzierung|Einl.sung bei Gesamtf.lligkeit)$", "Kauf/Verkauf")[1]
+            type = kind.hasPrefix("Kauf") || kind == "Ausgabe Investmentfonds" ? "BUY" : "SELL"
+            let position = try dkbPosition(text, isin: isin); shares = position.shares; name = position.name
+            date = try dkbTradeDate(text)
+            let taxSections = text.components(separatedBy: "Steuerliche Ausgleichrechnung")
+            guard taxSections.count <= 2 else { throw PortfolioIOError.invalid("Mehrere Steuer-Ausgleichrechnungen benötigen separate Zuordnung") }
+            let nets = regexMatches(taxSections[0], "^Ausmachender Betrag (\(pdfNumber))[+-]? ([A-Z]{3})$", options: .anchorsMatchLines)
             guard nets.count == 1 else { throw PortfolioIOError.invalid("Mehrere Abrechnungsbeträge/Steuerausgleich benötigen getrennte Zuordnung") }
             amount = try pdfAmount(nets[0][1]); currency = nets[0][2]
-            securityCurrency = try pdfMatch(text, "^Ausf.hrungskurs \(pdfNumber) ([A-Z]{3})", "Ausführungskurs")[1]
-            gross = try pdfAmount(pdfMatch(text, "^Kurswert (\(pdfNumber))[+-]? \(currency)$", "Kurswert")[1])
+            securityCurrency = try required(position.nominalCurrency ?? regexFirst(text, "^(?:Ausf.hrungskurs|Abrech\\.-Preis) \(pdfNumber) ([A-Z]{3})", options: .anchorsMatchLines)?[1] ?? regexFirst(text, "^R.ckzahlungsbetrag / St.ck \(pdfNumber) ([A-Z]{3})", options: .anchorsMatchLines)?[1], "Wertpapierwährung")
+            var proceeds = decimalValue(try pdfAmount(pdfMatch(text, "^(?:Kurswert|R.ckzahlungsbetrag) (\(pdfNumber))[+-]? \(currency)$", "Kurswert/Rückzahlung")[1]))
+            if let coupon = regexFirst(text, "^St.ckzinsen f.r [0-9]+ Tage per \(pdfDay) (\(pdfNumber))[+-]? ([A-Z]{3})$", options: .anchorsMatchLines) {
+                guard coupon[2] == currency else { throw PortfolioIOError.invalid("Fremdwährungsstückzinsen benötigen eigene Zuordnung") }; proceeds += decimalValue(try pdfAmount(coupon[1]))
+            }
+            gross = decimalString(proceeds)
             if securityCurrency != currency {
                 let quoted = decimalValue(try importNumber(pdfMatch(text, "^Devisenkurs \\(\(currency)/\(securityCurrency)\\) (\(pdfNumber))", "Devisenkurs")[1], locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Ungültiger Wechselkurs") }
                 units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(rounded(decimalValue(gross) * quoted)), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quoted, scale: 10))))
             }
             for line in text.components(separatedBy: "\n") {
-                if let row = regexFirst(line, "^(Provision|Fremde Auslagen|Eigene Spesen|Transaktionsentgelt B.rse|.bertragungs-/Liefergeb.hr|Kapitalertragsteuer|Solidarit.tszuschlag|Kirchensteuer)(?: .+?)? (\(pdfNumber))- ([A-Z]{3})$") { try fee(row[2], row[3], type: regexFirst(row[1], "steuer|Solidarit") == nil ? "FEE" : "TAX") }
+                if let row = regexFirst(line, "^(Provision|Maklercourtage|Abwicklungskosten B.rse|Fremde Abwicklungsgeb.hr|Fremde Auslagen|Eigene Spesen|Transaktionsentgelt B.rse|.bertragungs-/Liefergeb.hr|Kapitalertragsteuer|Solidarit.tszuschlag|Kirchensteuer)(?: .+?)? (\(pdfNumber))- ([A-Z]{3})$") { try fee(row[2], row[3], type: regexFirst(row[1], "steuer|Solidarit|KapSt") == nil ? "FEE" : "TAX") }
+            }
+            if taxSections.count == 2 {
+                let refunds = regexMatches(taxSections[1], "^Ausmachender Betrag (\(pdfNumber))[+]? ([A-Z]{3})$", options: .anchorsMatchLines)
+                if !refunds.isEmpty {
+                    guard refunds.count == 1, refunds[0][2] == currency, !refunds[0][1].hasPrefix("-") else { throw PortfolioIOError.invalid("Steuerausgleich ist keine eindeutige Erstattung") }
+                    refund = decimalValue(try pdfAmount(refunds[0][1])); refundDate = try dkbTradeDate(taxSections[1])
+                    let taxRows = regexMatches(taxSections[1], "^(?:Kapitalertragsteuer|Solidarit.tszuschlag|Kirchensteuer).*? (\(pdfNumber)) ([A-Z]{3})$", options: .anchorsMatchLines)
+                    guard taxRows.allSatisfy({ $0[2] == currency }), try taxRows.reduce(Decimal.zero, { $0 + decimalValue(try pdfAmount($1[1])) }) == refund else { throw PortfolioIOError.invalid("Steuererstattung nicht vollständig aufgelöst") }
+                    if let fx = units.first(where: { $0.type == "GROSS_VALUE" }), let rate = fx.exchangeRate {
+                        refundUnits = [TransactionUnit(type: "GROSS_VALUE", amount: decimalString(refund), currency: currency, forexAmount: decimalString(rounded(refund / decimalValue(rate), mode: .bankers)), forexCurrency: securityCurrency, exchangeRate: rate)]
+                    }
+                }
             }
         } else if bank == "Consorsbank" {
-            let execution = try pdfMatch(text, "^(KAUF|VERKAUF) AM (\(pdfDay)) UM ([0-9]{2}:[0-9]{2}:[0-9]{2})", "Ausführung")
-            type = execution[1] == "KAUF" ? "BUY" : "SELL"; date = try importDate(execution[2] + " " + execution[3])
+            let execution = try pdfMatch(text, "^(KAUF(?: EUREX)?|VERKAUF(?: KAPITALMA.N\\.)?|VERK\\. TEIL-/BEZUGSR\\.) AM (\(pdfDay))(?: UM ([0-9]{2}:[0-9]{2}:[0-9]{2}))?", "Ausführung")
+            type = execution[1].hasPrefix("KAUF") ? "BUY" : "SELL"; date = try importDate(execution[2] + (execution[3].isEmpty ? "" : " " + execution[3]))
             name = try pdfMatch(text, "^(.+?) [A-Z0-9]{6} \(isin)$", "Wertpapiername")[1]
-            shares = try importNumber(pdfMatch(text, "^ST (\(pdfNumber))$", "Stückzahl")[1], locale: "de")
-            let value = regexFirst(text, "^Kurswert ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines) ?? regexFirst(text, "^Kurswert (\(pdfNumber)) ([A-Z]{3})$", options: .anchorsMatchLines).map { [$0[0], $0[2], $0[1]] }
+            if let stock = regexFirst(text, "^ST (\(pdfNumber))(?: Letzte F.lligkeit \(pdfDay))?$", options: .anchorsMatchLines) { shares = try importNumber(stock[1], locale: "de") }
+            else {
+                let nominal = try pdfMatch(text, "^([A-Z]{3}) (\(pdfNumber))(?: Letzte F.lligkeit \(pdfDay))?$", "Nominalbetrag")
+                guard regexFirst(text, "^Preis pro Anteil \(pdfNumber) %$", options: .anchorsMatchLines) != nil else { throw PortfolioIOError.invalid("Nominale ohne Prozentnotierung") }
+                shares = decimalString(decimalValue(try importNumber(nominal[2], locale: "de")) / 100)
+            }
+            let value = regexFirst(text, "^(?:Kurswert|Nettoinventarwert) ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines) ?? regexFirst(text, "^(?:Kurswert|Nettoinventarwert) (\(pdfNumber)) ([A-Z]{3})$", options: .anchorsMatchLines).map { [$0[0], $0[2], $0[1]] }
             guard let value else { throw PortfolioIOError.invalid("Kurswert fehlt") }; securityCurrency = value[1]
-            let net = regexFirst(text, "^Wert \(pdfDay) ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines) ?? regexFirst(text, "^zu(?:lasten|gunsten) Konto-Nr\\. .* (\(pdfNumber)) ([A-Z]{3})$", options: .anchorsMatchLines).map { [$0[0], $0[2], $0[1]] }
+            var net = regexFirst(text, "^Wert \(pdfDay) ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines) ?? regexFirst(text, "^zu(?:lasten|gunsten) Konto-Nr\\. .* (\(pdfNumber)) ([A-Z]{3})$", options: .anchorsMatchLines).map { [$0[0], $0[2], $0[1]] }
+            if let converted = regexFirst(text, "^Wert \(pdfDay) [A-Z]{3} \(pdfNumber)\numger\\. zum Devisenkurs [A-Z]{3} \(pdfNumber) ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines) { net = converted }
             guard let net else { throw PortfolioIOError.invalid("Kontobelastung/-gutschrift fehlt") }; currency = net[1]; amount = try pdfAmount(net[2])
             if currency != securityCurrency {
-                gross = try pdfAmount(pdfMatch(text, "^Kurswert in \(currency) (\(pdfNumber)) \(currency)$", "Kurswert in Kontowährung")[1])
-                let quoted = decimalValue(try importNumber(pdfMatch(text, "^Devisenkurs (\(pdfNumber)) \(currency) / \(securityCurrency)$", "Devisenkurs")[1], locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Ungültiger Wechselkurs") }
-                units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: try pdfAmount(value[2]), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quoted, scale: 10))))
+                let legacy = regexFirst(text, "^umger\\. zum Devisenkurs \(securityCurrency) (\(pdfNumber)) \(currency) (\(pdfNumber))$", options: .anchorsMatchLines)
+                let quote = legacy?[1] ?? regexFirst(text, "^Devisenkurs (\(pdfNumber)) \(currency) / \(securityCurrency)$", options: .anchorsMatchLines)?[1]
+                let quoted = decimalValue(try importNumber(required(quote, "Devisenkurs"), locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Ungültiger Wechselkurs") }
+                let rate = rounded(1 / quoted, scale: 10)
+                let explicit = legacy?[2] ?? regexFirst(text, "^Kurswert in \(currency) (\(pdfNumber)) \(currency)$", options: .anchorsMatchLines)?[1]
+                gross = try explicit.map(pdfAmount) ?? decimalString(rounded(decimalValue(try pdfAmount(value[2])) * rate))
+                units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: try pdfAmount(value[2]), forexCurrency: securityCurrency, exchangeRate: decimalString(rate)))
             } else { gross = try pdfAmount(value[2]) }
+            if let interest = regexFirst(text, "^St.ckzins Zinsvaluta \(pdfDay) [0-9]+ Tage (\(pdfNumber)) ([A-Z]{3})$", options: .anchorsMatchLines) {
+                guard interest[2] == currency && currency == securityCurrency else { throw PortfolioIOError.invalid("Fremdwährungsstückzins benötigt eigene Zuordnung") }
+                gross = decimalString(decimalValue(gross) + decimalValue(try pdfAmount(interest[1])))
+            }
             for line in text.components(separatedBy: "\n") {
-                let pattern = "^(B.rsenplatzgeb.hr|Handelsentgelt|Provision|Grundgeb.hr|Eig. Spesen|Transaktionsentgelt|Franzoesische Finanztransaktionssteuer|KAPST|KIST|SOLZ)(?: [^\\n]*?)? ([A-Z]{3}) (\(pdfNumber))$"
-                let row = regexFirst(line, pattern) ?? regexFirst(line, "^(Provision|Grundgeb.hr|B.rsenplatzgeb.hr|Handelsentgelt|Transaktionsentgelt|Eig. Spesen) (\(pdfNumber)) ([A-Z]{3})$").map { [$0[0], $0[1], $0[3], $0[2]] }
-                if let row { try fee(row[3], row[2], type: (["KAPST", "KIST", "SOLZ"].contains(row[1]) || row[1].contains("steuer")) ? "TAX" : "FEE") }
+                let labels = "B.rsenplatzgeb.hr|Handelsplatzkosten|Handelsentgelt|Courtage|Provision|Grundgeb.hr|Eig\\. Spesen|Fremde Spesen|Transaktionsentgelt|Consorsbank Ausgabegeb.hr|Franz(?:oesische|.sische) Finanztransaktionssteuer|Spanische Finanztransaktionssteuer|KAPST|KIST|SOLZ|Kapitalertrags?steuer|Solidarit.tszuschlag|Kirchensteuer"
+                let row = regexFirst(line, "^(?:abzgl\\. )?(" + labels + ")(?: .*?)? ([A-Z]{3}) (\(pdfNumber))$")
+                    ?? regexFirst(line, "^(?:abzgl\\. )?(" + labels + ")(?: .*?)? (\(pdfNumber)) ([A-Z]{3})$").map { [$0[0], $0[1], $0[3], $0[2]] }
+                if let row {
+                    let category = regexFirst(row[1], "steuer|Solidarit|KAPST|KIST|SOLZ") == nil ? "FEE" : "TAX"
+                    if row[2] == currency { try fee(row[3], currency, type: category) }
+                    else if row[2] == securityCurrency, let rate = units.first(where: { $0.type == "GROSS_VALUE" })?.exchangeRate {
+                        let amount = try pdfAmount(row[3]); units.append(TransactionUnit(type: category, amount: decimalString(rounded(decimalValue(amount) * decimalValue(rate))), currency: currency, forexAmount: amount, forexCurrency: securityCurrency, exchangeRate: rate))
+                    } else { throw PortfolioIOError.invalid("Kostenwährung ohne belegten Wechselkurs") }
+                }
             }
         } else {
-            type = try pdfMatch(text, "^Wertpapier(kauf|verkauf)\\b", "Kauf/Verkauf")[1] == "kauf" ? "BUY" : "SELL"
+            type = try pdfMatch(text, "^(?:\\* )?Wertpapier(kauf|verkauf)\\b", "Kauf/Verkauf")[1] == "kauf" ? "BUY" : "SELL"
             let day = try pdfMatch(text, "^Gesch.ftstag : (\(pdfDay))", "Geschäftstag")[1], time = regexFirst(text, "^Handelszeit : ([0-9]{2}:[0-9]{2})", options: .anchorsMatchLines)?[1]
             date = try importDate(day + (time.map { " " + $0 } ?? ""))
             name = try pdfMatch(text, "^Wertpapier-Bezeichnung WPKNR/ISIN\\n(.+?) [A-Z0-9]{6}$", "Wertpapiername")[1]
-            let position = try pdfMatch(text, "^St\\. (\(pdfNumber)) ([A-Z]{3}) \(pdfNumber)", "Stückzahl")
+            let position = try pdfMatch(text, "^(?:Summe )?St\\. (\(pdfNumber)) ([A-Z]{3}) (\(pdfNumber))", "Stückzahl")
             shares = try importNumber(position[1], locale: "de"); securityCurrency = position[2]
-            let value = try pdfMatch(text, "^Kurswert : ([A-Z]{3}) (\(pdfNumber))$", "Kurswert"); gross = try pdfAmount(value[2])
             let net = try pdfMatch(text, "^.*Zu Ihren (?:Lasten|Gunsten)(?: vor Steuern)?\\n.*?\\b\(pdfDay) ([A-Z]{3}) (\(pdfNumber))$", "Kontobetrag")
-            currency = net[1]; amount = try pdfAmount(net[2]); guard currency == securityCurrency && value[1] == currency else { throw PortfolioIOError.invalid("Comdirect-Fremdwährung benötigt separate Regel") }
-            for line in text.components(separatedBy: "\n") {
-                if let row = regexFirst(line, "^(Provision|B.rsenplatzabh.ng\\. Entgelt|Fremde Spesen|Abwicklungsentgelt|Transaktionsentgelt) : ([A-Z]{3}) (\(pdfNumber))$") { try fee(row[3], row[2]) }
+            currency = net[1]; amount = try pdfAmount(net[2])
+            let value = regexFirst(text, "^(?:Kurswert|Gesamtkurswert) : ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines)
+                ?? regexFirst(text, "^Summe St\\. \(pdfNumber) [A-Z]{3} \(pdfNumber) ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines)
+            let rawGross: Decimal
+            if let value { guard value[1] == securityCurrency else { throw PortfolioIOError.invalid("Kurswertwährung passt nicht zum Wertpapier") }; rawGross = decimalValue(try pdfAmount(value[2])) }
+            else {
+                guard text.contains("Festpreis pro Stück") else { throw PortfolioIOError.invalid("Kurswert fehlt") }
+                rawGross = rounded(decimalValue(shares) * decimalValue(try importNumber(position[3], locale: "de")))
+            }
+            var rate = Decimal(1)
+            if currency != securityCurrency {
+                let quoted = decimalValue(try importNumber(pdfMatch(text, "Umrechn\\. zum Dev\\. kurs (\(pdfNumber))", "Devisenkurs")[1], locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Ungültiger Devisenkurs") }
+                rate = rounded(1 / quoted, scale: 10)
+            }
+            gross = decimalString(rounded(rawGross * rate))
+            if let discount = regexFirst(text, "^\(pdfNumber)% Reduktion Kaufaufschlag : \(currency) (\(pdfNumber))-?$", options: .anchorsMatchLines) {
+                guard type == "BUY" && currency == securityCurrency else { throw PortfolioIOError.invalid("Fremdwährungs-Kaufaufschlag benötigt separate Regel") }; gross = decimalString(decimalValue(gross) - decimalValue(try pdfAmount(discount[1])))
+            }
+            if currency != securityCurrency { units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(rawGross), forexCurrency: securityCurrency, exchangeRate: decimalString(rate))) }
+            for line in (text.components(separatedBy: "Steuerliche Behandlung:").first ?? text).components(separatedBy: "\n") {
+                if let row = regexFirst(line, "^(Provision|Gesamtprovision|Umschreibeentgelt|Abwickl\\.entgelt Clearstream|B.rsenplatzabh.ng\\. Entgelt|Fremde Spesen|Abwicklungsentgelt|Transaktionsentgelt) : ([A-Z]{3}) (\(pdfNumber))-?$") {
+                    let value = try pdfAmount(row[3])
+                    if row[2] == currency { try fee(row[3], currency) }
+                    else if row[2] == securityCurrency { units.append(TransactionUnit(type: "FEE", amount: decimalString(rounded(decimalValue(value) * rate)), currency: currency, forexAmount: value, forexCurrency: securityCurrency, exchangeRate: decimalString(rate))) }
+                    else { throw PortfolioIOError.invalid("Comdirect-Gebühr in dritter Währung") }
+                }
             }
         }
         if bank == "Comdirect", text.contains("Steuerliche Behandlung:") {
@@ -94,15 +171,28 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
             guard let tax = regexFirst(compact, "(abgef.hrteSteuern|erstatteteSteuern)([A-Z]{3})([+-]?[0-9.]+,[0-9]{2})"), tax[2] == currency else { throw PortfolioIOError.invalid("Zugehörige Steuerbehandlung nicht vollständig erkannt") }
             var value = decimalValue(try pdfAmount(tax[3]))
             if let credit = regexFirst(compact, "\\(angerechneteausl.ndischeQuellensteuer:\(currency)([0-9.]+,[0-9]{2})\\)") { value += decimalValue(try pdfAmount(credit[1])) }
-            if tax[1].hasPrefix("erstattete") { refund = value }
-            else { try fee(decimalString(value).replacingOccurrences(of: ".", with: ","), currency, type: "TAX"); amount = decimalString(decimalValue(amount) - value) }
+            if tax[1].hasPrefix("erstattete") {
+                refund = value
+                if let fx = units.first(where: { $0.type == "GROSS_VALUE" }), let rate = fx.exchangeRate {
+                    refundUnits = [TransactionUnit(type: "GROSS_VALUE", amount: decimalString(refund), currency: currency, forexAmount: decimalString(rounded(refund / decimalValue(rate), mode: .bankers)), forexCurrency: securityCurrency, exchangeRate: rate)]
+                }
+            }
+            else { try fee(decimalString(value).replacingOccurrences(of: ".", with: ","), currency, type: "TAX"); amount = decimalString(decimalValue(amount) + (type == "BUY" ? value : -value)) }
         }
         guard units.allSatisfy({ $0.currency == currency }) else { throw PortfolioIOError.invalid("Kosten in anderer Währung benötigen belegte Umrechnung") }
         let charges = units.filter { ["FEE", "TAX"].contains($0.type) }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
         guard decimalValue(gross) + (type == "BUY" ? charges : -charges) == decimalValue(amount) else { throw PortfolioIOError.invalid("Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen") }
         let security = try importSecurity(&result, context, name: name, isin: isin, currency: securityCurrency)
         try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: currency, shares: shares, securityID: security.id, units: units, note: bank + " · Wertpapierabrechnung")
-        if refund > 0 { try appendImportTransaction(&result, context, type: "TAX_REFUND", date: String(date.prefix(10)) + "T00:00:00", amount: decimalString(refund), currency: currency, shares: shares, securityID: security.id, note: bank + " · Steuererstattung") }
+        if refund > 0 { try appendImportTransaction(&result, context, type: "TAX_REFUND", date: refundDate ?? String(date.prefix(10)) + "T00:00:00", amount: decimalString(refund), currency: currency, shares: shares, securityID: security.id, units: refundUnits, note: bank + " · Steuererstattung") }
     } catch { result.errors.append(error.localizedDescription) }
     return result
+}
+
+// PP interprets currency nominal amounts as percentage-quoted bond quantities.
+func ingNominalShares(_ text: String) throws -> String {
+    if let stock = regexFirst(text, "^Nominale (?:St.ck )?(\(pdfNumber))(?: St.ck)?$", options: .anchorsMatchLines) { return try importNumber(stock[1], locale: "de") }
+    let bond = regexFirst(text, "^Nominale [A-Z]{3} (\(pdfNumber))$", options: .anchorsMatchLines) ?? regexFirst(text, "^Nominale (\(pdfNumber)) [A-Z]{3}$", options: .anchorsMatchLines)
+    guard let bond else { throw PortfolioIOError.invalid("Nominalstückzahl nicht erkannt") }
+    return decimalString(decimalValue(try importNumber(bond[1], locale: "de")) / 100)
 }

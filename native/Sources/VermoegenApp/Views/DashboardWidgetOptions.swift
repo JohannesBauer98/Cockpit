@@ -1,0 +1,194 @@
+import PortfolioCore
+import SwiftUI
+
+struct DashboardWidgetOptions: View {
+  let kind: DashboardWidgetKind
+  @Binding var widget: DashboardWidget
+  let document: PortfolioDocument
+
+  var body: some View {
+    if selectsFilter {
+      optionPicker("Konto-/Depotfilter", key: "CLIENT_FILTER", options: portfolioFilters)
+    } else if selectsSeries {
+      optionPicker("Datenreihe", key: "DATA_SERIES", options: seriesOptions)
+    }
+    if kind == .ratio {
+      optionPicker("Vergleichsdatenreihe", key: "SECONDARY_DATA_SERIES", options: seriesOptions)
+    }
+    if kind.usesEarnings {
+      optionPicker(
+        "Ertragsart", key: "EARNING_TYPE",
+        options: [
+          ("EARNINGS", "Dividenden und Zinsen"), ("DIVIDENDS", "Dividenden"),
+          ("INTEREST", "Zinsen"),
+        ])
+      grossNetPicker
+    }
+    if kind == .investmentsHeatmap {
+      optionPicker(
+        "Buchungsauswahl", key: "EARNING_TYPE",
+        options: [("INVESTMENTS_MINUS_REVENUE", "Käufe und Verkäufe"), ("INVESTMENTS", "Käufe")])
+      grossNetPicker
+    }
+    if kind == .returnChart {
+      optionPicker(
+        "Zeitliche Gruppierung", key: "AGGREGATION",
+        options: DashboardChartAggregation.allCases.map { ($0.rawValue, $0.label) },
+        defaultLabel: "Täglich")
+    }
+    if kind == .tradeHoldingPeriod {
+      optionPicker("Zeiteinheit", key: "METRIC", options: [("DAY", "Tage"), ("YEAR", "Jahre")])
+    }
+    if kind == .topContributors || kind == .topContributorsReturn {
+      Stepper(
+        "Anzahl der Einträge: \(contributorCount)",
+        value: Binding(
+          get: { contributorCount },
+          set: { widget.configuration["COUNT"] = String($0) }
+        ), in: 1...10)
+      if kind == .topContributors {
+        Toggle(
+          "Nur Wertpapier-Kursbeiträge",
+          isOn: Binding(
+            get: { settingValues(widget, "LAYOUT").contains("ONLY_SECURITIES") },
+            set: { widget.configuration["LAYOUT"] = $0 ? "ONLY_SECURITIES" : nil }
+          ))
+        if !settingValues(widget, "LAYOUT").contains("ONLY_SECURITIES") {
+          Text("Das erweiterte Layout ist noch nicht verfügbar.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+      }
+    }
+    if kind == .activityChart {
+      optionPicker(
+        "Gruppierung", key: "AGGREGATION",
+        options: [
+          ("COUNT", "Anzahl je Monat"), ("SUM", "Betrag je Monat"),
+          ("COUNT_BY_YEAR", "Anzahl je Jahr"), ("SUM_BY_YEAR", "Betrag je Jahr"),
+        ])
+      optionPicker(
+        "Buchungen", key: "TRANSACTION_FILTER",
+        options: [
+          ("ALL_TRANSACTIONS", "Alle Wertpapiergeschäfte"), ("BUYS_ONLY", "Nur Käufe"),
+          ("SELLS_ONLY", "Nur Verkäufe"), ("ALL_INBOUND", "Käufe und Einlieferungen"),
+          ("ALL_OUTBOUND", "Verkäufe und Auslieferungen"),
+        ])
+    }
+    if kind == .dividendEvents {
+      optionPicker(
+        "Wertpapierauswahl", key: "SECURITY_FILTER",
+        options: [("ALL", "Alle"), ("ACTIVE", "Aktive"), ("OWNED", "Gehaltene")])
+      optionPicker(
+        "Datumsart", key: "DATE_TYPE_FILTER",
+        options: [
+          ("ALL_DATES", "Ex- und Zahlungstage"), ("EX_DIVIDEND_DATE", "Ex-Tage"),
+          ("PAYMENT_DATE", "Zahlungstage"),
+        ])
+      optionPicker(
+        "Termine ab", key: "START_YEAR",
+        options: [
+          ("TODAY", "Heute"), ("ONE_WEEK_AGO", "Vor einer Woche"),
+          ("ONE_MONTH_AGO", "Vor einem Monat"), ("THREE_MONTHS_AGO", "Vor drei Monaten"),
+        ])
+    }
+    if [.calculation, .taxRate, .feeRate].contains(kind) {
+      optionPicker(
+        "Einstandsmethode", key: "COST_METHOD",
+        options: [("FIFO", "FIFO"), ("MOVING_AVERAGE", "Gleitender Durchschnitt")])
+    }
+    if chartKind {
+      optionPicker(
+        "Diagrammhöhe", key: "HEIGHT",
+        options: [
+          ("SMALLER", "Klein"), ("NORMAL", "Normal"), ("BIGGER", "Groß"),
+          ("TWOX", "Doppelt"), ("THREEX", "Dreifach"), ("FOURX", "Vierfach"), ("FIVEX", "Fünffach"),
+        ])
+      optionPicker(
+        "Y-Achse", key: "SHOW_Y_AXIS", options: [("true", "Anzeigen"), ("false", "Ausblenden")])
+    }
+  }
+
+  private var contributorCount: Int { min(10, dashboardContributorCount(widget)) }
+
+  private var grossNetPicker: some View {
+    optionPicker("Berechnung", key: "NET_GROSS", options: [("NET", "Netto"), ("GROSS", "Brutto")])
+  }
+
+  private var selectsFilter: Bool {
+    kind.usesEarnings
+      || [
+        .dividendEvents, .investmentsHeatmap, .monthlyTransfers, .feesHeatmap, .taxesHeatmap,
+        .tradeStatistics, .tradeProfitLoss, .tradeHoldingPeriod, .activityChart, .holdingsChart,
+      ].contains(kind)
+  }
+
+  private var selectsSeries: Bool {
+    [
+      .totalSum, .ttwr, .ttwrAnnualized, .irr, .absoluteChange, .delta, .absoluteDelta, .savings,
+      .investedCapital, .fire, .absoluteInvestedCapital, .ratio, .maxDrawdown, .currentDrawdown,
+      .drawdownDuration, .drawdownChart, .volatility, .annualVolatility, .sharpe, .semiVolatility,
+      .calculation, .topContributors, .topContributorsReturn, .clientSeriesChart, .tradeTurnover,
+      .taxRate, .feeRate, .allTimeHigh,
+    ].contains(kind)
+  }
+
+  private var chartKind: Bool {
+    [
+      .returnChart, .assetChart, .clientSeriesChart, .drawdownChart, .monthlyEarnings,
+      .quarterlyEarnings, .yearlyEarnings, .activityChart,
+    ].contains(kind)
+  }
+
+  private var portfolioFilters: [(String, String)] {
+    document.portfolios.flatMap { row -> [(String, String)] in
+      var result = [(row.id, row.name)]
+      if let account = row.referenceAccountId {
+        result.append((row.id + "," + account, row.name + " + Verrechnungskonto"))
+      }
+      return result
+    }
+  }
+
+  private var seriesOptions: [(String, String)] {
+    var options = document.accounts.map { ("Account" + $0.id, "Konto · " + $0.name) }
+    options += document.portfolios.flatMap { row -> [(String, String)] in
+      var result = [("Portfolio" + row.id, "Depot · " + row.name)]
+      if row.referenceAccountId != nil {
+        result.append(("[+]Portfolio" + row.id, "Depot + Verrechnungskonto · " + row.name))
+      }
+      return result
+    }
+    if ![
+      .calculation, .topContributors, .topContributorsReturn, .taxRate, .feeRate, .tradeTurnover,
+    ].contains(kind) {
+      options += document.securities.map { ("Security" + $0.id, "Wertpapier · " + $0.name) }
+    }
+    if kind == .ttwr || kind == .ttwrAnnualized {
+      options += document.securities.map { ("[b]Security" + $0.id, "Benchmark · " + $0.name) }
+    }
+    return options
+  }
+
+  private func optionPicker(
+    _ label: String, key: String, options: [(String, String)], defaultLabel: String? = nil
+  ) -> some View {
+    let current = widget.configuration[key] ?? ""
+    return Picker(
+      label,
+      selection: Binding(
+        get: { widget.configuration[key] ?? "" },
+        set: { widget.configuration[key] = optional($0) }
+      )
+    ) {
+      Text(
+        defaultLabel
+          ?? ((key == "DATA_SERIES" || key == "SECONDARY_DATA_SERIES" || key == "CLIENT_FILTER")
+            ? "Gesamtes Portfolio" : "Standard")
+      ).tag("")
+      if !current.isEmpty && !options.contains(where: { $0.0 == current }) {
+        Text("Importierte Auswahl").tag(current)
+      }
+      ForEach(options, id: \.0) { Text($0.1).tag($0.0) }
+    }
+  }
+}

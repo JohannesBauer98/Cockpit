@@ -29,17 +29,19 @@ public class PdfOracle {
             var items = extractor.extract(input, errors);
             var transactions = new ArrayList<Object>();
             for (var item : items) {
-                Transaction tx = null;
-                String type = null;
-                if (item.getSubject() instanceof BuySellEntry entry) { tx = entry.getPortfolioTransaction(); type = entry.getPortfolioTransaction().getType().name(); }
-                else if (item.getSubject() instanceof AccountTransaction entry) { tx = entry; type = entry.getType().name(); }
-                else if (item.getSubject() instanceof PortfolioTransaction entry) { tx = entry; type = entry.getType().name(); }
-                if (tx == null) continue;
+                List<Transaction> subjects;
+                if (item.getSubject() instanceof BuySellEntry entry) subjects = List.of(entry.getPortfolioTransaction());
+                else if (item.getSubject() instanceof AccountTransferEntry entry) subjects = List.of(entry.getSourceTransaction(), entry.getTargetTransaction());
+                else if (item.getSubject() instanceof Transaction entry) subjects = List.of(entry);
+                else continue;
+                for (Transaction tx : subjects) {
+                String type = tx instanceof AccountTransaction account ? account.getType().name() : ((PortfolioTransaction) tx).getType().name();
                 var row = new LinkedHashMap<String,Object>();
                 row.put("type", type); row.put("date", tx.getDateTime().toString()); row.put("currency", tx.getCurrencyCode());
                 row.put("amount", Long.toString(tx.getAmount())); row.put("shares", Long.toString(tx.getShares()));
                 row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
+                row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
                 row.put("units", tx.getUnits().map(unit -> {
                     var values = new LinkedHashMap<String,Object>();
@@ -57,6 +59,7 @@ public class PdfOracle {
                     row.put("exchangeRate", unit.getExchangeRate() == null ? null : unit.getExchangeRate().toPlainString());
                 }
                 row.put("failure", item.getFailureMessage()); transactions.add(row);
+                }
             }
             outputs.add(Map.of("file", path.getFileName().toString(), "transactions", transactions, "errors", errors.stream().map(Exception::toString).toList()));
         }

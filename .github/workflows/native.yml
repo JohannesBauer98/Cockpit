@@ -21,6 +21,8 @@ jobs:
           python3 tools/factory.py check
           python3 -m unittest discover -s factory -p 'test_*.py'
       - name: Check native business rules and public reference cases
+        env:
+          PP_LOCAL_OAUTH_CHECK: '1'
         run: python3 tools/check-native.py
       - name: Check native report and import view models
         run: python3 native/UITests/check.py

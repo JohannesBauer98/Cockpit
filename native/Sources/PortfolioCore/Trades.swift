@@ -68,8 +68,7 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
     ["BUY", "DELIVERY_INBOUND"].contains(t.type) ? 0 : t.type.hasPrefix("TRANSFER_") ? 1 : 2
   }
   func timed(_ t: Transaction) -> Bool {
-    let s = String(t.date.dropFirst(10))
-    return !s.isEmpty && s != "T00:00" && s != "T00:00:00"
+    transactionTimeKey(t.date) != localDay(t.date) + "T00:00:00.000000000"
   }
   let txs = doc.transactions.enumerated().filter {
     $0.element.ownerType == "portfolio" && localDay($0.element.date) <= options.date
@@ -79,7 +78,11 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
     let d1 = localDay(x.date)
     let d2 = localDay(y.date)
     if d1 != d2 { return d1 < d2 }
-    if timed(x) && timed(y) { return x.date == y.date ? a.offset < b.offset : x.date < y.date }
+    if timed(x) && timed(y) {
+      let xKey = transactionTimeKey(x.date)
+      let yKey = transactionTimeKey(y.date)
+      return xKey == yKey ? a.offset < b.offset : xKey < yKey
+    }
     let p = priority(x)
     let q = priority(y)
     return p == q ? a.offset < b.offset : p < q
@@ -139,7 +142,35 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
         continue
       }
       let sourceKey = key(peer.ownerId, sid)
+      if let first = lots[k]?.first, !first.isLong {
+        // A short moves in the opposite direction to the securities.
+        guard lots[sourceKey]?.first?.isLong != true else {
+          warnings.append("Depotübertrag \(t.id) trifft auf einen gegenläufigen Bestand.")
+          continue
+        }
+        var shortLots = lots[k] ?? []
+        guard let moved = consume(&shortLots, quantity) else {
+          warnings.append("Depotübertrag \(t.id) überschreitet den verfügbaren Short-Bestand.")
+          continue
+        }
+        lots[k] = shortLots
+        lots[sourceKey, default: []].append(
+          contentsOf: moved.map {
+            var x = $0
+            x.portfolioId = peer.ownerId
+            return x
+          })
+        continue
+      }
+      guard lots[k]?.first?.isLong != false else {
+        warnings.append("Depotübertrag \(t.id) trifft auf einen gegenläufigen Bestand.")
+        continue
+      }
       var source = lots[sourceKey] ?? []
+      guard source.first?.isLong != false else {
+        warnings.append("Depotübertrag \(t.id) trifft auf einen gegenläufigen Bestand.")
+        continue
+      }
       guard let moved = consume(&source, quantity) else {
         warnings.append("Depotübertrag \(t.id) überschreitet den verfügbaren FIFO-Bestand.")
         continue

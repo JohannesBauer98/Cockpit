@@ -78,7 +78,8 @@ public func downloadPPQuotes(for security: Security, from: String, accessToken: 
   let session = URLSession(
     configuration: configuration, delegate: PPQuoteRedirectGuard(), delegateQueue: nil)
   defer { session.finishTasksAndInvalidate() }
-  let (data, response) = try await session.data(for: request)
+  let (data, response) = try await boundedResponse(
+    for: request, session: session, limit: 20 * 1024 * 1024)
   guard let response = response as? HTTPURLResponse else {
     throw MarketDataError.invalid("Keine Antwort vom PP-Kursdienst.")
   }

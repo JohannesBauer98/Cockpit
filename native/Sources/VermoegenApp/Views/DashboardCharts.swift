@@ -10,11 +10,15 @@ import SwiftUI
 struct DashboardChartRequest: Hashable, Sendable {
   let isReturn: Bool
   let configurationId: String?
+  let aggregation: DashboardChartAggregation?
   let from: String
 
   init(widget: DashboardWidget, from: String) {
     isReturn = widget.type == "CHART"
     configurationId = widget.configuration["CONFIG_UUID"]
+    aggregation =
+      isReturn
+      ? widget.configuration["AGGREGATION"].flatMap(DashboardChartAggregation.init(rawValue:)) : nil
     self.from = from
   }
 }
@@ -28,6 +32,7 @@ struct DashboardChartOutput: Sendable {
     let width: Double
     let dashed: Bool
     let bar: Bool
+    var area = false
   }
   struct Point: Identifiable, Sendable {
     let id: String
@@ -106,6 +111,7 @@ struct DashboardChartCatalog {
       let color = fields.indices.contains(1) ? parseColor(fields[1]) : nil
       let width = fields.indices.contains(4) ? min(4, max(0.5, Double(fields[4]) ?? 1.5)) : 1.8
       let dashed = fields.indices.contains(2) && fields[2].contains("DASH")
+      let area = fields.indices.contains(3) && fields[3].lowercased() == "true"
       let points: [(String, Double)]
       let label: String
       var bar = false
@@ -146,12 +152,14 @@ struct DashboardChartCatalog {
           continue
         }
       }
-      let values = points.compactMap { day, value in
+      let displayed = request.aggregation.map { $0.aggregate(points, compounding: bar) } ?? points
+      let values = displayed.compactMap { day, value in
         chartDate(day).map { DashboardChartOutput.Point(id: day, date: $0, value: value) }
       }
       series.append(
         DashboardChartOutput.Series(
-          id: id, label: label, points: values, color: color, width: width, dashed: dashed, bar: bar
+          id: id, label: label, points: values, color: color, width: width, dashed: dashed,
+          bar: bar, area: area
         ))
     }
     if unsupported > 0 {
@@ -179,6 +187,8 @@ private func chartDate(_ value: String) -> Date? {
 struct DashboardSeriesChart: View {
   let output: DashboardChartOutput
   let isReturn: Bool
+  var showYAxis = true
+  var height: CGFloat = 190
 
   var body: some View {
     if output.series.allSatisfy({ $0.points.isEmpty }) {
@@ -194,6 +204,12 @@ struct DashboardSeriesChart: View {
               BarMark(x: .value("Datum", point.date), y: .value("Wert", point.value))
                 .foregroundStyle(color(series, index: index).opacity(0.75))
             } else {
+              if series.area {
+                AreaMark(
+                  x: .value("Datum", point.date), y: .value("Wert", point.value),
+                  series: .value("Datenreihe", series.id), stacking: .unstacked
+                ).foregroundStyle(color(series, index: index).opacity(0.18))
+              }
               LineMark(
                 x: .value("Datum", point.date), y: .value("Wert", point.value),
                 series: .value("Datenreihe", series.id)
@@ -206,16 +222,19 @@ struct DashboardSeriesChart: View {
       }.chartYAxis {
         AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { value in
           AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
-          AxisValueLabel {
-            if let number = value.as(Double.self) {
-              Text(
-                isReturn
-                  ? WorkbenchFormat.percent(number)
-                  : number.formatted(.number.notation(.compactName).locale(WorkbenchFormat.locale)))
+          if showYAxis {
+            AxisValueLabel {
+              if let number = value.as(Double.self) {
+                Text(
+                  isReturn
+                    ? WorkbenchFormat.percent(number)
+                    : number.formatted(
+                      .number.notation(.compactName).locale(WorkbenchFormat.locale)))
+              }
             }
           }
         }
-      }.frame(height: 190).accessibilityLabel(
+      }.frame(height: height).accessibilityLabel(
         isReturn ? "Renditeentwicklung" : "Vermögensentwicklung")
       LazyVGrid(
         columns: [GridItem(.adaptive(minimum: 112), spacing: 6)], alignment: .leading, spacing: 3
@@ -230,12 +249,7 @@ struct DashboardSeriesChart: View {
   }
 
   private func color(_ series: DashboardChartOutput.Series, index: Int) -> Color {
-    if let code = series.color {
-      return Color(
-        red: Double(code >> 16 & 0xff) / 255, green: Double(code >> 8 & 0xff) / 255,
-        blue: Double(code & 0xff) / 255)
-    }
-    return WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
+    series.color.map(dashboardColor) ?? WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
   }
 }
 
@@ -340,4 +354,71 @@ func configuredClientChart(_ settings: String?, timeline: [TimelinePoint]) -> Da
     !raw.isEmpty && series.count < Set(raw).count
     ? ["Einige konfigurierte Datenreihen werden in dieser Ansicht noch nicht ausgewertet."] : []
   return DashboardChartOutput(series: series, warnings: warnings)
+}
+
+enum DashboardChartAggregation: String, CaseIterable, Identifiable, Sendable {
+  case weekly = "WEEKLY"
+  case monthly = "MONTHLY"
+  case quarterly = "QUARTERLY"
+  case yearly = "YEARLY"
+
+  var id: Self { self }
+
+  var label: String {
+    switch self {
+    case .weekly: "Wöchentlich"
+    case .monthly: "Monatlich"
+    case .quarterly: "Quartalsweise"
+    case .yearly: "Jährlich"
+    }
+  }
+
+  func aggregate(_ points: [(String, Double)], compounding: Bool) -> [(String, Double)] {
+    var calendar = WorkbenchFormat.calendar
+    calendar.firstWeekday = 2
+    var result: [(String, Double)] = []
+    var bucket: String?
+    for (day, value) in points {
+      guard let date = WorkbenchFormat.day(day) else { continue }
+      let key: String =
+        switch self {
+        case .weekly:
+          calendar.dateInterval(of: .weekOfYear, for: date).map { WorkbenchFormat.iso($0.start) }
+            ?? day
+        case .monthly: String(day.prefix(7))
+        case .quarterly:
+          String(day.prefix(4)) + "-" + String((calendar.component(.month, from: date) - 1) / 3)
+        case .yearly: String(day.prefix(4))
+        }
+      if bucket != key || result.isEmpty {
+        result.append((day, value))
+      } else {
+        let prior = result.removeLast().1
+        let combined = compounding ? ((1 + prior / 100) * (1 + value / 100) - 1) * 100 : value
+        result.append((day, combined))
+      }
+      bucket = key
+    }
+    return result
+  }
+}
+
+func dashboardColor(_ code: UInt32) -> Color {
+  Color(
+    red: Double(code >> 16 & 0xff) / 255,
+    green: Double(code >> 8 & 0xff) / 255,
+    blue: Double(code & 0xff) / 255)
+}
+
+func dashboardChartHeight(_ raw: String?) -> CGFloat {
+  switch raw {
+  case "SMALLER": 70
+  case "NORMAL": 140
+  case "BIGGER": 210
+  case "TWOX": 280
+  case "THREEX": 420
+  case "FOURX": 560
+  case "FIVEX": 700
+  default: 190
+  }
 }

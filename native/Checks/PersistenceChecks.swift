@@ -4,9 +4,44 @@ import PortfolioIO
 import PortfolioPersistence
 
 func runPersistenceChecks() throws -> Int {
+  let codecChecks = try runDocumentCodecChecks()
   let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
     "vermoegen-check-\(UUID().uuidString)")
   defer { try? FileManager.default.removeItem(at: directory) }
+  let newURL = directory.appendingPathComponent("new.sqlite")
+  let newStore = try PortfolioStore.createNew(newURL)
+  try newStore.save(PortfolioDocument(), name: "Eigenes Vermögen")
+  var createRejected = false
+  do { _ = try PortfolioStore.createNew(newURL) } catch { createRejected = true }
+  try require(
+    createRejected && (try newStore.info()).name == "Eigenes Vermögen",
+    "Neues Portfolio überschreibt auch bei gleichem Dateinamen keine vorhandene Datei")
+  let openedStore = try PortfolioStore.openExisting(newURL)
+  try require(
+    try openedStore.info().name == "Eigenes Vermögen",
+    "Öffnen erhält den gespeicherten Projektnamen")
+  let unrelatedURL = directory.appendingPathComponent("unrelated.sqlite")
+  let unrelated = Data("Eine ganz andere Datei".utf8)
+  try unrelated.write(to: unrelatedURL)
+  var openRejected = false
+  do { _ = try PortfolioStore.openExisting(unrelatedURL) } catch { openRejected = true }
+  try require(
+    openRejected && (try Data(contentsOf: unrelatedURL)) == unrelated,
+    "Öffnen einer fremden Datei wird ohne Initialisierung oder Veränderung abgewiesen")
+  let missingURL = directory.appendingPathComponent("missing.sqlite")
+  openRejected = false
+  do { _ = try PortfolioStore.openExisting(missingURL) } catch { openRejected = true }
+  try require(
+    openRejected && !FileManager.default.fileExists(atPath: missingURL.path),
+    "Ein fehlendes zuletzt geöffnetes Portfolio wird nicht stillschweigend leer neu angelegt")
+  let closedURL = directory.appendingPathComponent("closed.sqlite")
+  var closed: PortfolioStore? = try PortfolioStore.createNew(closedURL)
+  try closed?.save(PortfolioDocument(), name: "Geschlossen")
+  closed = nil
+  let reopenedClosed = try PortfolioStore.openExisting(closedURL)
+  try require(
+    try reopenedClosed.info().name == "Geschlossen",
+    "Ein vollständig geschlossenes WAL-Portfolio lässt sich erneut validieren und öffnen")
   let store = try PortfolioStore(url: directory.appendingPathComponent("portfolio.sqlite"))
   var document = PortfolioDocument(
     accounts: [Account(id: "a", name: "Cash", currency: "EUR")],
@@ -24,6 +59,49 @@ func runPersistenceChecks() throws -> Int {
   try require(
     document.transactions.first(where: { $0.ownerType == "account" })?.units.isEmpty == true,
     "Gebühren werden nur einmal verbucht")
+  var unusualTrade = document
+  let cashIndex = unusualTrade.transactions.firstIndex { $0.ownerType == "account" }!
+  unusualTrade.transactions[cashIndex].shares = "1"
+  unusualTrade.transactions[cashIndex].units = [
+    TransactionUnit(type: "TAX", amount: "0.25", currency: "EUR")
+  ]
+  var noteOnly = trade
+  noteOnly.note = "Neue Notiz"
+  try LedgerCommands.upsert(noteOnly, in: &unusualTrade)
+  try require(
+    unusualTrade.transactions[cashIndex].shares == "1"
+      && unusualTrade.transactions[cashIndex].units.first?.amount == "0.25",
+    "Notizbearbeitung löscht keine importierten Stück-/Unit-Felder der Gegenbuchung")
+  var fxTrade = document
+  let tradeIndex = fxTrade.transactions.firstIndex { $0.id == "t" }!
+  fxTrade.transactions[tradeIndex].amount = "101"
+  fxTrade.transactions[cashIndex].amount = "101"
+  fxTrade.transactions[tradeIndex].units.append(
+    TransactionUnit(
+      type: "GROSS_VALUE", amount: "100", currency: "EUR",
+      forexAmount: "125", forexCurrency: "USD", exchangeRate: "0.8"))
+  let beforeFXEdit = fxTrade
+  var alteredFX = fxTrade.transactions[tradeIndex]
+  alteredFX.amount = "201"
+  var fxEditRejected = false
+  do { try LedgerCommands.upsert(alteredFX, in: &fxTrade) } catch { fxEditRejected = true }
+  try require(
+    fxEditRejected && fxTrade == beforeFXEdit,
+    "Betragsänderung mit veraltetem Fremdwährungsbrutto wird atomar abgewiesen")
+  alteredFX.units[1].amount = "200"
+  alteredFX.units[1].forexAmount = "250"
+  try LedgerCommands.upsert(alteredFX, in: &fxTrade)
+  try require(
+    fxTrade.transactions[cashIndex].amount == "201",
+    "Explizit angepasste Fremdwährungseinheit erlaubt die konsistente Betragsänderung")
+  let beforeCashEdit = fxTrade
+  var alteredCash = fxTrade.transactions[cashIndex]
+  alteredCash.amount = "301"
+  fxEditRejected = false
+  do { try LedgerCommands.upsert(alteredCash, in: &fxTrade) } catch { fxEditRejected = true }
+  try require(
+    fxEditRejected && fxTrade == beforeCashEdit,
+    "Edit der Cash-Gegenbuchung kann kein unverändertes FX-Brutto der Depotseite hinterlassen")
   let before = try store.info().revision
   try store.save(document, name: "Test", description: "Kauf", expectedRevision: before)
   let restored = try store.read()
@@ -114,10 +192,67 @@ func runPersistenceChecks() throws -> Int {
   }
   try require(
     rejected && (try store.read()) == valid, "Rückgängig überschreibt keine fremde neue Revision")
+  var feeTransfer = transfer
+  feeTransfer.id = "fx-with-fee"
+  feeTransfer.units = [TransactionUnit(type: "FEE", amount: "2", currency: "EUR")]
+  var withFees = valid
+  try LedgerCommands.upsert(feeTransfer, in: &withFees, targetOwnerId: "usd", targetAmount: "110")
+  try require(
+    withFees.transactions.first(where: { $0.id == "fx-with-fee" })?.units.contains {
+      $0.type == "FEE" && $0.amount == "2"
+    } == true,
+    "Neue Fremdwährungsüberträge erhalten eingegebene Gebühren neben der Umrechnungseinheit")
+  var invalidNumber = feeTransfer
+  invalidNumber.amount = "١٢٣"
+  rejected = false
+  do {
+    try LedgerCommands.upsert(
+      invalidNumber, in: &withFees, targetOwnerId: "usd", targetAmount: "110")
+  } catch { rejected = true }
+  try require(
+    rejected, "Nicht normalisierte Ziffern werden nicht als Dezimalbetrag null interpretiert")
+  var invalidStore = valid
+  invalidStore.transactions[0].date = "not-a-date"
+  let revisionBeforeInvalidSave = try store.info().revision
+  rejected = false
+  do { try store.save(invalidStore, name: "Invalid") } catch { rejected = true }
+  try require(
+    rejected && (try store.info().revision) == revisionBeforeInvalidSave
+      && (try store.read()) == valid,
+    "SQLite erzwingt die Fachinvarianten auch bei direktem API-Zugriff atomar")
+  let redoStore = try PortfolioStore(url: directory.appendingPathComponent("redo.sqlite"))
+  var counterpartMetadata = valid
+  let sourceIndex = counterpartMetadata.transactions.firstIndex { $0.id == "fx" }!
+  let targetIndex = counterpartMetadata.transactions.firstIndex { $0.type == "TRANSFER_IN" }!
+  counterpartMetadata.transactions[targetIndex].date = "2026-01-03T10:24:15.123456789"
+  counterpartMetadata.transactions[targetIndex].note = "Eigene Referenz der Zielbank"
+  var changedSource = counterpartMetadata.transactions[sourceIndex]
+  changedSource.amount = "160"
+  try LedgerCommands.upsert(changedSource, in: &counterpartMetadata, targetAmount: "176")
+  try require(
+    counterpartMetadata.transactions[targetIndex].date == "2026-01-03T10:24:15.123456789"
+      && counterpartMetadata.transactions[targetIndex].note == "Eigene Referenz der Zielbank",
+    "Betragsänderung erhält abweichende unveränderte Zeit und Notiz der Gegenbuchung")
+  let firstRevision = try redoStore.save(valid, name: "Gespeichert")
+  try redoStore.undo(expectedRevision: firstRevision)
+  try require(
+    try redoStore.canRedo(), "Rückgängig erhält den alten aktuellen Stand zum Wiederholen")
+  let reopened = try PortfolioStore(url: directory.appendingPathComponent("redo.sqlite"))
+  let undoRevision = try reopened.info().revision
+  try reopened.redo(expectedRevision: undoRevision)
+  try require(
+    (try reopened.read()) == valid && !(try reopened.canRedo()),
+    "Wiederholen funktioniert nach erneutem Öffnen der Datenbank")
+  try reopened.undo(expectedRevision: try reopened.info().revision)
+  try reopened.save(
+    PortfolioDocument(), name: "Neuer Zweig", expectedRevision: try reopened.info().revision)
+  rejected = false
+  do { try reopened.redo() } catch StoreError.noRedo { rejected = true }
+  try require(rejected, "Eine neue Änderung nach Rückgängig verwirft den alten Wiederholen-Zweig")
   if let path = ProcessInfo.processInfo.environment["PP_EXAMPLE_FILE"] {
     let imported = try parsePortfolioXML(String(contentsOfFile: path, encoding: .utf8))
     try LedgerCommands.validate(imported)
-    return 23
+    return 39 + codecChecks
   }
-  return 22
+  return 38 + codecChecks
 }

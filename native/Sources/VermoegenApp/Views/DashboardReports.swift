@@ -6,6 +6,7 @@ struct DashboardNumber: Sendable {
     case currency(String)
     case percentage, ratio, rate, days, years, count
     case quote(String)
+    case text(String)
   }
   var value: Double?
   let style: Style
@@ -16,6 +17,7 @@ struct DashboardReportRow: Identifiable, Sendable {
   var id: String { title }
   let title: String
   let value: DashboardNumber
+  var securityId: String? = nil
 }
 
 enum DashboardReport: Sendable {
@@ -43,6 +45,7 @@ struct DashboardSlice: Identifiable, Sendable {
   let id: String
   let name: String
   let value: Double
+  var color: UInt32? = nil
 }
 
 struct DashboardEarningsMonth: Identifiable, Sendable {
@@ -118,12 +121,14 @@ struct DashboardReportCache {
   let costMethod: String
   let chartCatalog: DashboardChartCatalog
   let riskFreeRate: Double?
+  private let exchange: PortfolioFX?
 
   init(document: PortfolioDocument, costMethod: String) {
     self.document = document
     self.costMethod = costMethod
     chartCatalog = DashboardChartCatalog(rawXML: document.rawXml)
     riskFreeRate = riskFreeRatePercent(document)
+    exchange = try? PortfolioFX(document)
   }
 
   mutating func snapshot(_ scope: DashboardScope, interval: DashboardInterval) throws
@@ -180,6 +185,13 @@ struct DashboardReportCache {
           "Optionen aus Portfolio Performance werden noch nicht ausgewertet: \(unknown.joined(separator: ", "))."
         ))
     }
+    if kind == .returnChart, let raw = widget.configuration["AGGREGATION"], !raw.isEmpty,
+      DashboardChartAggregation(rawValue: raw) == nil
+    {
+      return DashboardReportResult(
+        report: .unavailable("Diese importierte zeitliche Gruppierung wird noch nicht ausgewertet.")
+      )
+    }
     do {
       if kind == .website {
         guard let raw = widget.configuration["URL"], let url = URL(string: raw),
@@ -190,13 +202,28 @@ struct DashboardReportCache {
         }
         return DashboardReportResult(report: .website(url))
       }
+      if kind == .limitExceeded || kind == .followUp {
+        return attributeReport(widget, kind: kind, date: interval.end)
+      }
       if kind.requiresSecurity { return securityReport(widget, kind: kind, interval: interval) }
-      if kind.acceptsTaxonomy { return try taxonomyReport(widget, kind: kind, interval: interval) }
-      guard let scope = DashboardScope.resolve(widget.configuration["DATA_SERIES"]) else {
+      guard let scope = configuredScope(widget) else {
         return DashboardReportResult(
           report: .unavailable("Die ausgewählte Datenreihe wird noch nicht ausgewertet."))
       }
+      if kind == .earningsByTaxonomy {
+        return earningsTaxonomyReport(widget, scope: scope, interval: interval)
+      }
+      if kind.acceptsTaxonomy { return try taxonomyReport(widget, kind: kind, interval: interval) }
       if kind == .exchangeRate { return try exchangeRateReport(widget, interval: interval) }
+      if kind == .investmentsHeatmap {
+        return investmentHeatmap(widget, scope: scope, interval: interval)
+      }
+      if kind == .dividendEvents {
+        return try dividendReport(widget, scope: scope, today: interval.end)
+      }
+      if kind == .topContributors {
+        return try contributionReport(widget, scope: scope, interval: interval)
+      }
       if kind == .ratio { return try ratioReport(widget, scope: scope, interval: interval) }
       if kind == .activityChart { return activityReport(widget, scope: scope, interval: interval) }
       if kind == .holdingsChart { return try holdingsReport(scope, interval: interval) }
@@ -207,7 +234,7 @@ struct DashboardReportCache {
         return try tradeReport(widget, kind: kind, scope: scope, interval: interval)
       }
       if kind == .earnings { return earningsList(widget, scope: scope, interval: interval) }
-      if kind == .dividendEvents || kind == .eventList {
+      if kind == .eventList {
         return eventsReport(widget, kind: kind, interval: interval)
       }
       let series = try snapshot(scope, interval: interval)
@@ -226,7 +253,7 @@ struct DashboardReportCache {
         let catalog = chartCatalog
         let snapshotDocument = document
         let chart = catalog.render(request, document: snapshotDocument, overview: overview) { id in
-          guard let scope = DashboardScope.resolve(id), scope != .client else { return nil }
+          guard let scope = resolvedSeries(id), scope != .client else { return nil }
           let item = try snapshot(scope, interval: interval)
           return DashboardScopedLine(
             label: scopeName(scope),
@@ -402,7 +429,8 @@ struct DashboardReportCache {
     _ widget: DashboardWidget, kind: DashboardWidgetKind, scope: DashboardScope,
     interval: DashboardInterval
   ) throws -> DashboardReportResult {
-    guard scope == .client else {
+    guard let options = scope.options(interval, costMethod: costMethod), options.accountId == nil
+    else {
       throw ViewInputError("Die Handelsauswertung dieser Auswahl ist noch nicht verfügbar.")
     }
     let method = widget.configuration["COST_METHOD"] ?? "FIFO"
@@ -410,9 +438,7 @@ struct DashboardReportCache {
       throw ViewInputError(
         "Diese Einstandsmethode wird für abgeschlossene Trades noch nicht ausgewertet.")
     }
-    let result = try collectClosedTrades(
-      document,
-      options: OverviewOptions(date: interval.end, from: interval.start, costMethod: costMethod))
+    let result = try collectClosedTrades(document, options: options)
     let trades = result.trades
     let report: DashboardReport
     if kind == .tradeStatistics {
@@ -475,23 +501,16 @@ struct DashboardReportCache {
   private func earningsList(
     _ widget: DashboardWidget, scope: DashboardScope, interval: DashboardInterval
   ) -> DashboardReportResult {
-    let account: String? = if case .account(let id) = scope { id } else { nil }
-    guard scope == .client || account != nil else {
+    guard let accounts = earningsAccounts(for: scope) else {
       return DashboardReportResult(
         report: .unavailable("Diese Ertragsdatenreihe wird noch nicht ausgewertet."))
     }
     let names = ledgerNames(document)
-    let selection = widget.configuration["EARNING_TYPE"] ?? "EARNINGS"
-    let types: Set<String> =
-      switch selection {
-      case "DIVIDENDS": ["DIVIDENDS"]
-      case "INTEREST": ["INTEREST", "INTEREST_CHARGE"]
-      default: ["DIVIDENDS", "INTEREST", "INTEREST_CHARGE"]
-      }
+    let types = earningTypes(widget)
     let gross = widget.configuration["NET_GROSS"] == "GROSS"
     let rows = document.transactions.filter { row in
       let day = String(row.date.prefix(10))
-      return row.ownerType == "account" && (account == nil || account == row.ownerId)
+      return row.ownerType == "account" && accounts.contains(row.ownerId)
         && types.contains(row.type) && day > interval.start && day <= interval.end
     }.sorted { $0.date > $1.date }
     var warnings: [String] = []
@@ -506,12 +525,15 @@ struct DashboardReportCache {
       let debit = row.type == "INTEREST_CHARGE"
       let converted: Decimal?
       if let net = WorkbenchFormat.decimal(row.amount) {
-        let charges = row.units.filter {
-          ($0.type == "FEE" || $0.type == "TAX") && $0.currency == row.currency
+        if let charges = gross ? transactionDeductions(row) : 0 {
+          let raw = gross ? net + (debit ? -charges : charges) : net
+          converted = convertedMoney(debit ? -raw : raw, currency: row.currency, day: day)
+        } else {
+          converted = nil
+          warnings.append(
+            "Gebühren- oder Steuereinheiten für \(subject) am \(day) sind nicht in der Buchungswährung bewertbar."
+          )
         }
-        .reduce(Decimal.zero) { $0 + (WorkbenchFormat.decimal($1.amount) ?? 0) }
-        let raw = gross ? net + (debit ? -charges : charges) : net
-        converted = convertedMoney(debit ? -raw : raw, currency: row.currency, day: day)
       } else {
         converted = nil
       }
@@ -541,19 +563,40 @@ struct DashboardReportCache {
       report: .earnings(
         months, currency: document.baseCurrency, total: total,
         layout: widget.configuration["LAYOUT"] ?? "EXPAND_CURRENT_MONTH",
-        currentMonth: String(interval.end.prefix(7))), warnings: warnings)
+        currentMonth: String(WorkbenchFormat.iso(Date.now).prefix(7))), warnings: warnings)
   }
 
-  private func convertedMoney(_ value: Decimal, currency: String, day: String) -> Decimal? {
+  func convertedMoney(_ value: Decimal, currency: String, day: String) -> Decimal? {
     if value == 0 || currency == document.baseCurrency { return value }
-    guard
-      let raw = try? exchangeRate(document, from: currency, to: document.baseCurrency, date: day),
+    guard let raw = try? exchange?.rate(from: currency, to: document.baseCurrency, date: day),
       let rate = WorkbenchFormat.decimal(raw)
     else { return nil }
-    var value = value * rate
-    var rounded = Decimal()
-    NSDecimalRound(&rounded, &value, 2, .plain)
-    return rounded
+    return dashboardCent(value * rate)
+  }
+
+  func configuredScope(_ widget: DashboardWidget) -> DashboardScope? {
+    let filter = WorkbenchFormat.trimmed(widget.configuration["CLIENT_FILTER"] ?? "")
+    if !filter.isEmpty { return defaultFilter(filter) }
+    return resolvedSeries(widget.configuration["DATA_SERIES"])
+  }
+
+  private func resolvedSeries(_ id: String?) -> DashboardScope? {
+    if let id, let parsed = DashboardDataSeriesKind.parse(id), parsed.kind == .clientFilter {
+      return defaultFilter(parsed.value)
+    }
+    return DashboardScope.resolve(id)
+  }
+
+  private func defaultFilter(_ id: String) -> DashboardScope? {
+    let values = id.split(separator: ",").map(String.init)
+    guard let portfolio = document.portfolios.first(where: { $0.id == values.first }) else {
+      return nil
+    }
+    if values.count == 1 { return .portfolio(portfolio.id, includeAccount: false) }
+    if values.count == 2 && values[1] == portfolio.referenceAccountId {
+      return .portfolio(portfolio.id, includeAccount: true)
+    }
+    return nil
   }
 
   private mutating func holdingsReport(_ scope: DashboardScope, interval: DashboardInterval) throws
@@ -599,7 +642,7 @@ struct DashboardReportCache {
         report: .unavailable("Für diese Auswahl werden keine Wertpapierrenditen berechnet."))
     }
     let records = try calculateSecurityPerformance(document, options: options)
-    let count = max(1, min(50, widget.configuration["COUNT"].flatMap(Int.init) ?? 5))
+    let count = dashboardContributorCount(widget)
     let rows = records.filter { $0.twr != nil }.sorted { ($0.twr ?? 0) > ($1.twr ?? 0) }.prefix(
       count)
     return DashboardReportResult(
@@ -661,7 +704,7 @@ struct DashboardReportCache {
   private mutating func ratioReport(
     _ widget: DashboardWidget, scope: DashboardScope, interval: DashboardInterval
   ) throws -> DashboardReportResult {
-    guard let other = DashboardScope.resolve(widget.configuration["SECONDARY_DATA_SERIES"]) else {
+    guard let other = resolvedSeries(widget.configuration["SECONDARY_DATA_SERIES"]) else {
       return DashboardReportResult(
         report: .unavailable("Die Vergleichsdatenreihe wird noch nicht ausgewertet."))
     }
@@ -709,10 +752,10 @@ struct DashboardReportCache {
   private func activityReport(
     _ widget: DashboardWidget, scope: DashboardScope, interval: DashboardInterval
   ) -> DashboardReportResult {
-    guard scope == .client else {
+    guard let options = scope.options(interval, costMethod: costMethod), options.accountId == nil
+    else {
       return DashboardReportResult(
-        report: .unavailable(
-          "Der ausgewählte Filter wird für die Handelsaktivität noch nicht angewandt."))
+        report: .unavailable("Die Handelsaktivität wird für diese Auswahl noch nicht berechnet."))
     }
     let aggregation = widget.configuration["AGGREGATION"] ?? "COUNT"
     let yearly = aggregation.hasSuffix("_BY_YEAR")
@@ -729,6 +772,7 @@ struct DashboardReportCache {
     let chartSeries = types.enumerated().map { position, type in
       let rows = document.transactions.filter { row in
         row.ownerType == "portfolio" && row.type == type
+          && (options.portfolioId == nil || row.ownerId == options.portfolioId)
           && String(row.date.prefix(10)) > interval.start
           && String(row.date.prefix(10)) <= interval.end
       }
@@ -736,18 +780,13 @@ struct DashboardReportCache {
         let day = String(row.date.prefix(10))
         if !asSum { return (day, 1) }
         guard let amount = WorkbenchFormat.decimal(row.amount),
-          let rateString = try? exchangeRate(
-            document, from: row.currency, to: document.baseCurrency, date: day),
-          let rate = WorkbenchFormat.decimal(rateString)
+          let converted = convertedMoney(amount, currency: row.currency, day: day)
         else {
           warnings.append(
             "Der Wechselkurs \(row.currency)/\(document.baseCurrency) am \(day) fehlt.")
           return nil
         }
-        var converted = amount * rate
-        var rounded = Decimal()
-        NSDecimalRound(&rounded, &converted, 2, .plain)
-        return (day, NSDecimalNumber(decimal: rounded).doubleValue)
+        return (day, NSDecimalNumber(decimal: converted).doubleValue)
       }
       let periods = sumPeriods(values, period: yearly ? .year : .month)
       let points = periods.compactMap { point in

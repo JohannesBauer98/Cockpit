@@ -1,0 +1,14 @@
+<FlexQueryResponse queryName="Synthetic Actions" type="AF">
+  <FlexStatements count="1"><FlexStatement accountId="TEST" fromDate="20250101" toDate="20251231">
+    <CorporateActions>
+      <CorporateAction accountId="TEST" currency="EUR" assetCategory="STK" symbol="ACTION" description="Synthetische Einlieferung" isin="DE0001234567" quantity="10" proceeds="0" reportDate="20250102"/>
+      <CorporateAction accountId="TEST" currency="EUR" assetCategory="STK" symbol="ACTION" description="Synthetische Auslieferung" isin="DE0001234567" quantity="-5" proceeds="0" reportDate="20250103"/>
+      <CorporateAction accountId="TEST" currency="EUR" assetCategory="STK" symbol="ACTION" description="Synthetischer Bezug" isin="DE0001234567" quantity="2" proceeds="25.12" reportDate="20250104"/>
+      <CorporateAction accountId="TEST" currency="EUR" assetCategory="STK" symbol="ACTION" description="Synthetische Barabfindung" isin="DE0001234567" quantity="-1" proceeds="15.34" reportDate="20250105"/>
+    </CorporateActions>
+    <SalesTaxes>
+      <SalesTax accountId="TEST" currency="EUR" salesTax="-2.15" date="20250106" taxableDescription="Umsatzsteuer Marktdaten" taxableTransactionID="100" transactionID="101"/>
+      <SalesTax accountId="TEST" currency="EUR" salesTax="1.25" date="20250107" taxableDescription="Erstattung Umsatzsteuer" taxableTransactionID="100" transactionID="102"/>
+    </SalesTaxes>
+  </FlexStatement></FlexStatements>
+</FlexQueryResponse>

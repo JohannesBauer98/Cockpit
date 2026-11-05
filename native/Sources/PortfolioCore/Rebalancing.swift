@@ -1,0 +1,114 @@
+import Foundation
+
+public struct SimpleRebalancingItem: Codable, Sendable, Equatable, Identifiable {
+  public var id: String { vehicleId }
+  public var vehicleId: String
+  public var name: String
+  public var currentValue: String
+  public var targetValue: String
+  public var change: String
+}
+
+public struct SimpleRebalancing: Codable, Sendable, Equatable {
+  public var currency: String
+  public var amountToInvest: String
+  public var items: [SimpleRebalancingItem]
+  public var warnings: [String]
+}
+
+/// PP-compatible restricted rebalancing: one fully assigned vehicle per leaf,
+/// no direct parent assignments, no excluded vehicles or overlapping categories.
+/// The caller supplies the vehicles explicitly so no opaque PP exclusion flag is guessed.
+public func calculateSimpleRebalancing(
+  _ document: PortfolioDocument, taxonomyId: String, options: OverviewOptions,
+  amountToInvest: String, includedVehicleIds: Set<String>
+) throws -> SimpleRebalancing {
+  guard let taxonomy = document.taxonomies.first(where: { $0.id == taxonomyId }) else {
+    throw PortfolioCalculationError.unsupported("Taxonomie nicht gefunden.")
+  }
+  let amount = try decimal(amountToInvest)
+  guard rounded(amount) == amount else {
+    throw PortfolioCalculationError.unsupported(
+      "Der Anlage- oder Entnahmebetrag muss auf Cent genau sein.")
+  }
+  let allocation = try calculateTaxonomyAllocation(
+    document, taxonomyId: taxonomyId, options: options)
+  guard let totalText = allocation.totalValue, let total = try? decimal(totalText), total >= 0,
+    let rootValue = allocation.items.first?.actualValue, try decimal(rootValue) == total
+  else {
+    throw PortfolioCalculationError.unsupported(
+      "Für das Rebalancing müssen alle Positionen vollständig bewertet und zugeordnet sein.")
+  }
+  let byCategory = Dictionary(uniqueKeysWithValues: allocation.items.map { ($0.categoryId, $0) })
+  var names: [String: String] = [:]
+  for (id, name) in document.securities.map({ ($0.id, $0.name) })
+    + document.accounts.map({ ($0.id, $0.name) })
+  {
+    guard names[id] == nil else {
+      throw PortfolioCalculationError.unsupported("Anlageobjekte haben doppelte IDs.")
+    }
+    names[id] = name
+  }
+  var seen: Set<String> = []
+  var result: [SimpleRebalancingItem] = []
+  // Java Math.round(x) rounds exact negative half-cent ties toward positive infinity.
+  func javaMoneyRound(_ value: Decimal) -> Decimal {
+    rounded(value + Decimal(string: "0.005")!, scale: 2, mode: .down)
+  }
+  func visit(_ node: Classification, _ contribution: Decimal) throws {
+    guard let row = byCategory[node.id], let actualText = row.actualValue,
+      let targetText = row.targetValue
+    else {
+      throw PortfolioCalculationError.unsupported("Klassifikation ist nicht vollständig bewertet.")
+    }
+    if node.children.isEmpty {
+      guard node.assignments.count == 1, let assignment = node.assignments.first,
+        try decimal(assignment.weight) == 10000, seen.insert(assignment.vehicleId).inserted,
+        includedVehicleIds.contains(assignment.vehicleId), let name = names[assignment.vehicleId]
+      else {
+        throw PortfolioCalculationError.unsupported(
+          "Rebalancing unterstützt derzeit je Blatt genau eine vollständig und eindeutig zugeordnete Anlage."
+        )
+      }
+      let actual = try decimal(actualText)
+      let target = try decimal(targetText)
+      let change = target - actual + contribution
+      result.append(
+        SimpleRebalancingItem(
+          vehicleId: assignment.vehicleId, name: name,
+          currentValue: decimalString(actual), targetValue: decimalString(actual + change),
+          change: decimalString(change)))
+      return
+    }
+    guard node.assignments.isEmpty else {
+      throw PortfolioCalculationError.unsupported(
+        "Direkte Zuordnungen übergeordneten Kategorien sind beim Rebalancing noch nicht unterstützt."
+      )
+    }
+    var weights: [(Classification, Decimal)] = []
+    for child in node.children {
+      guard let raw = child.weight else {
+        throw PortfolioCalculationError.unsupported("Ein Zielgewicht fehlt.")
+      }
+      let weight = try decimal(raw)
+      guard weight >= 0 else {
+        throw PortfolioCalculationError.unsupported("Negatives Zielgewicht.")
+      }
+      weights.append((child, weight))
+    }
+    guard weights.reduce(Decimal(0), { $0 + $1.1 }) == 10000 else {
+      throw PortfolioCalculationError.unsupported("Zielgewichte müssen je Kategorie 100 % ergeben.")
+    }
+    for (child, weight) in weights {
+      try visit(child, javaMoneyRound(contribution * weight / 10000))
+    }
+  }
+  try visit(taxonomy.root, amount)
+  guard seen == includedVehicleIds else {
+    throw PortfolioCalculationError.unsupported(
+      "Anlageauswahl und Taxonomie stimmen nicht überein.")
+  }
+  return SimpleRebalancing(
+    currency: allocation.currency, amountToInvest: decimalString(amount),
+    items: result.sorted { $0.vehicleId < $1.vehicleId }, warnings: allocation.warnings)
+}

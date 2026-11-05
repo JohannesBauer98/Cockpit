@@ -1,6 +1,16 @@
 import PortfolioCore
 import SwiftUI
 
+struct DocumentStamp: Equatable {
+  let identity: UUID
+  let revision: Int64
+
+  @MainActor init(_ model: AppModel) {
+    identity = model.documentIdentity
+    revision = model.documentRevision
+  }
+}
+
 struct RootView: View {
   @ObservedObject var model: AppModel
   @State private var editor: NativeEditor?
@@ -20,7 +30,7 @@ struct RootView: View {
           "Portfolio",
           sections: [.overview, .securities, .accounts, .transactions, .plans, .watchlists])
         sidebarSection("Analyse", sections: [.performance, .allocation, .trades, .dashboards])
-        sidebarSection("Verwaltung", sections: [.transfer, .settings])
+        sidebarSection("Verwaltung", sections: [.currencies, .transfer, .settings])
       }
       .listStyle(.sidebar)
       .navigationSplitViewColumnWidth(min: 176, ideal: 205, max: 260)
@@ -30,6 +40,7 @@ struct RootView: View {
         VStack(alignment: .leading, spacing: 15) {
           sectionContent
         }
+        .id(model.documentIdentity)
         .frame(maxWidth: 1380, alignment: .leading)
         .padding(.horizontal, 25)
         .padding(.top, 21)
@@ -43,6 +54,11 @@ struct RootView: View {
     .navigationSplitViewStyle(.balanced)
     .tint(WorkbenchStyle.teal)
     .environment(\.locale, WorkbenchFormat.locale)
+    .onChange(of: model.documentIdentity) { _, _ in
+      editor = nil
+      focusedSecurity = nil
+      focusedOwner = nil
+    }
     .sheet(item: $editor) { value in
       NativeEditorSheet(editor: value, model: model)
     }
@@ -151,11 +167,13 @@ struct RootView: View {
     case .plans:
       PlansPage(model: model)
     case .dashboards:
-      DashboardsPage(model: model)
+      DashboardsPage(model: model, onSecurity: openSecurity)
     case .watchlists:
       WatchlistsPage(model: model, onSecurity: openSecurity)
     case .trades:
       TradesPage(model: model, onSecurity: openSecurity)
+    case .currencies:
+      CurrenciesPage(model: model)
     case .transfer:
       TransferPage(model: model)
     case .settings:

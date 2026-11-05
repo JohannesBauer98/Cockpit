@@ -72,7 +72,7 @@ func validateIdentifiers(_ doc: PortfolioDocument) throws {
     }
   }
 }
-struct RateBook {
+struct RateBook: Sendable {
   private var pairs: [String: [(String, Decimal)]] = [:]
   private var bases: Set<String> = []
   init(_ rates: [ExchangeRate]) throws {
@@ -170,8 +170,26 @@ func valuationQuote(
       value: decimalString(rounded(gross / shares, scale: 8, mode: .bankers))), true
   )
 }
+/// Comparable LocalDateTime key; textual precision does not change the instant.
+func transactionTimeKey(_ value: String) -> String {
+  let day = localDay(value)
+  guard value.count > 10 else { return day + "T00:00:00.000000000" }
+  let suffix = String(value.dropFirst(10))
+  guard suffix.hasPrefix("T") else { return value }
+  let components = suffix.dropFirst().split(separator: ":", omittingEmptySubsequences: false)
+  guard components.count == 2 || components.count == 3 else { return value }
+  let seconds = components.count == 3 ? String(components[2]) : "00"
+  let fields = seconds.split(separator: ".", omittingEmptySubsequences: false)
+  guard fields.count <= 2, fields[0].count == 2 else { return value }
+  let fraction = fields.count == 2 ? String(fields[1]) : ""
+  guard fraction.count <= 9, fraction.allSatisfy(\.isNumber) else { return value }
+  return day + "T" + components[0] + ":" + components[1] + ":" + fields[0] + "." + fraction
+    + String(repeating: "0", count: 9 - fraction.count)
+}
 func isLaterTransaction(_ candidate: Transaction, _ previous: Transaction) throws -> Bool {
-  if candidate.date != previous.date { return candidate.date > previous.date }
+  let candidateKey = transactionTimeKey(candidate.date)
+  let previousKey = transactionTimeKey(previous.date)
+  if candidateKey != previousKey { return candidateKey > previousKey }
   return try decimal(candidate.amount) > decimal(previous.amount)
 }
 /// Latest available rate on or before the date; one unit of `from` equals the returned units of `to`.
@@ -180,4 +198,23 @@ public func exchangeRate(_ document: PortfolioDocument, from: String, to: String
 {
   guard validDay(date) else { throw PortfolioCalculationError.invalidDate(date) }
   return try RateBook(document.exchangeRates ?? []).rate(from, to, date).map(decimalString)
+}
+
+/// Indexed historical FX lookup, reusable across a report instead of rebuilding the rate index.
+public struct PortfolioFX: Sendable {
+  private let book: RateBook
+  public init(_ document: PortfolioDocument) throws {
+    book = try RateBook(document.exchangeRates ?? [])
+  }
+  public func rate(from: String, to: String, date: String) throws -> String? {
+    guard validDay(date) else { throw PortfolioCalculationError.invalidDate(date) }
+    return book.rate(from, to, date).map(decimalString)
+  }
+  /// Convert a decimal monetary amount using the PP cent-rounding rule.
+  public func convert(_ amount: String, from: String, to: String, date: String) throws -> String? {
+    guard validDay(date) else { throw PortfolioCalculationError.invalidDate(date) }
+    let value = try decimal(amount)
+    if value == 0 { return "0" }
+    return book.rate(from, to, date).map { decimalString(halfDown(value * $0, scale: 2)) }
+  }
 }

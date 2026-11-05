@@ -1,0 +1,174 @@
+{
+  "date": "2024-12-31",
+  "baseCurrency": "EUR",
+  "units": {
+    "quote": "10^8",
+    "shares": "10^8",
+    "money": "minor units (10^2)"
+  },
+  "counts": {
+    "portfolios": 2,
+    "accounts": 1,
+    "securities": 1
+  },
+  "balances": [
+    {
+      "currency": "EUR",
+      "balance": "0",
+      "accountId": "22222222-2222-4222-8222-222222222222"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "name": "Logo",
+      "id": "logo",
+      "type": "java.lang.String",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Gesamtkostenquote (TER)",
+      "id": "ter",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Fondsgr\u00f6\u00dfe",
+      "id": "aum",
+      "type": "java.lang.Long",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Anbieter",
+      "id": "vendor",
+      "type": "java.lang.String",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Kaufgeb\u00fchr (prozentual)",
+      "id": "acquisitionFee",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security"
+    },
+    {
+      "name": "Verwaltungsgeb\u00fchr (prozentual)",
+      "id": "managementFee",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [
+    {
+      "portfolioId": "27d5c2a5-f5b3-48b0-a94a-a0aa096885d6",
+      "value": "-50000",
+      "shares": "-500000000",
+      "price": "10000000000",
+      "currency": "EUR",
+      "securityId": "11111111-1111-4111-8111-111111111111"
+    },
+    {
+      "portfolioId": "33333333-3333-4333-8333-333333333333",
+      "value": "-50000",
+      "shares": "-500000000",
+      "price": "10000000000",
+      "currency": "EUR",
+      "securityId": "11111111-1111-4111-8111-111111111111"
+    }
+  ],
+  "performance": {
+    "startExclusive": "2024-06-30",
+    "endInclusive": "2024-12-31",
+    "rateUnit": "ratio; multiply by 100 for percentage",
+    "irr": "-2.4091839634365897E-14",
+    "twr": "0.0",
+    "startValue": "-100000",
+    "endValue": "-100000",
+    "warnings": []
+  },
+  "risk": {
+    "annualizedVolatility": "0.0",
+    "periodVolatility": "0.0",
+    "downsideDeviation": "0.0",
+    "maxDrawdown": "0.0",
+    "maxDrawdownStart": "2024-06-30",
+    "maxDrawdownEnd": "2024-06-30",
+    "longestDrawdownDays": 184,
+    "longestRecoveryDays": 184
+  },
+  "attribution": {
+    "INITIAL_VALUE": "-100000",
+    "CAPITAL_GAINS": "0",
+    "REALIZED_CAPITAL_GAINS": "0",
+    "EARNINGS": "0",
+    "FEES": "0",
+    "TAXES": "0",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "0",
+    "FINAL_VALUE": "-100000"
+  },
+  "attributionMovingAverage": {
+    "INITIAL_VALUE": "-100000",
+    "CAPITAL_GAINS": "0",
+    "REALIZED_CAPITAL_GAINS": "0",
+    "EARNINGS": "0",
+    "FEES": "0",
+    "TAXES": "0",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "0",
+    "FINAL_VALUE": "-100000"
+  },
+  "attributionPositions": [
+    {
+      "category": "TRANSFERS",
+      "label": "Einlagen / Einlieferungen",
+      "value": "0"
+    },
+    {
+      "category": "TRANSFERS",
+      "label": "Entnahmen / Auslieferungen",
+      "value": "0"
+    }
+  ],
+  "securityPerformance": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "shares": "-1000000000",
+      "startValue": "-100000",
+      "endValue": "-100000",
+      "dividends": "0",
+      "irr": "-2.4091839634365897E-14",
+      "twr": "0.0",
+      "fifoCost": "-100000",
+      "movingAverageCost": "-100000",
+      "fees": "0",
+      "taxes": "0"
+    }
+  ],
+  "benchmarks": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "start": "2024-06-30",
+      "end": "2024-12-31",
+      "return": "0.0",
+      "irr": "-2.4091839634365897E-14"
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "0149503a50325c88f5121b6d26e5a2ab24525afa9cc8184f5c7934ec56eb11b4",
+    "harnessSha256": "c4fecde8bed39eeadec70f92c61df60f20819929dbf9eb0fc2b97c3b579278a9",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T21:56:16.322394+00:00",
+    "options": {
+      "date": "2024-12-31",
+      "startExclusive": "2024-06-30",
+      "trades": false,
+      "generatePlans": false
+    }
+  }
+}

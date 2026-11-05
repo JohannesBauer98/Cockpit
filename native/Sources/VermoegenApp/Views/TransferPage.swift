@@ -152,7 +152,7 @@ private let csvColumns: [(String, String)] = [
 private struct BookingPreview: Identifiable {
   let id = UUID()
   let source: ImportPreview
-  let revision: Int64
+  let document: DocumentStamp
   let duplicates: Set<String>
 }
 
@@ -274,7 +274,7 @@ private struct BookingImportPanel: View {
       columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
       delimiter: delimiter.first, decimalSeparator: decimal.first)
     let kind = kind
-    let revision = model.documentRevision
+    let stamp = DocumentStamp(model)
     loading = true
     error = nil
     Task {
@@ -282,12 +282,12 @@ private struct BookingImportPanel: View {
         let source = try await Task.detached {
           try loadBookingImport(url: url, kind: kind, context: context, mapping: mapping)
         }.value
-        guard model.documentRevision == revision else {
+        guard DocumentStamp(model) == stamp else {
           throw ViewInputError(
             "Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau.")
         }
         preview = BookingPreview(
-          source: source, revision: revision, duplicates: model.duplicateImportIds(source))
+          source: source, document: stamp, duplicates: model.duplicateImportIds(source))
       } catch let failure { error = failure.localizedDescription }
       loading = false
     }
@@ -339,6 +339,10 @@ private struct BookingPreviewSheet: View {
       DataWarnings(title: "Importfehler", messages: preview.source.errors)
       DataWarnings(title: "Importhinweise", messages: preview.source.warnings)
       if let error { Text(error).foregroundStyle(.red).font(.caption) }
+      if preview.document != DocumentStamp(model) {
+        Text("Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
       if !preview.source.transactions.isEmpty { table }
       HStack {
         Text("\(count) zur Übernahme").font(.caption).foregroundStyle(.secondary)
@@ -347,7 +351,8 @@ private struct BookingPreviewSheet: View {
         Button("Buchungen übernehmen", action: save).keyboardShortcut(.defaultAction).buttonStyle(
           .borderedProminent
         )
-        .disabled(count == 0 || !preview.source.errors.isEmpty)
+        .disabled(
+          count == 0 || !preview.source.errors.isEmpty || preview.document != DocumentStamp(model))
       }
     }.padding(16).frame(width: 760)
   }
@@ -397,7 +402,8 @@ private struct BookingPreviewSheet: View {
 
   private func save() {
     if model.commitImport(
-      preview.source, includingDuplicates: include, expectedRevision: preview.revision)
+      preview.source, includingDuplicates: include, expectedRevision: preview.document.revision,
+      expectedIdentity: preview.document.identity)
     {
       dismiss()
     } else {

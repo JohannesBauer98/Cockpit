@@ -13,6 +13,12 @@ final class XMLNodeModel {
     var attributes: [String: String]
     var text = ""
     var children: [XMLNodeModel] = []
+    // Comments and processing instructions keep their position relative to elements.
+    var leadingTrivia: [String] = []
+    var trailingTrivia: [String] = []
+    var documentSuffix: [String] = []
+    var parsedText: String?
+    var parsedTextContent = ""
     weak var parent: XMLNodeModel?
     var path = ""
     init(_ name: String, attributes: [String: String] = [:]) { self.name = name; self.attributes = attributes }
@@ -39,14 +45,24 @@ private final class TreeParser: NSObject, XMLParserDelegate {
     var root: XMLNodeModel?
     var current: XMLNodeModel?
     var failure: Error?
+    var prologue: [String] = []
     func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName qName: String?, attributes: [String: String]) {
         let node = XMLNodeModel(qName ?? name, attributes: attributes)
-        if let current { current.append(node) } else if root == nil { root = node } else { failure = PortfolioIOError.invalid("XML enthält mehrere Wurzeln"); parser.abortParsing() }
+        if let current { node.leadingTrivia = current.trailingTrivia; current.trailingTrivia = []; current.append(node) } else if root == nil { node.leadingTrivia = prologue; root = node } else { failure = PortfolioIOError.invalid("XML enthält mehrere Wurzeln"); parser.abortParsing() }
         current = node
     }
-    func parser(_ parser: XMLParser, foundCharacters string: String) { current?.text += string }
-    func parser(_ parser: XMLParser, foundCDATA block: Data) { current?.text += String(decoding: block, as: UTF8.self) }
-    func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName qName: String?) { current = current?.parent }
+    func appendTrivia(_ value: String) {
+        if let current { current.trailingTrivia.append(value); current.parsedTextContent += value }
+        else if let root { root.documentSuffix.append(value) }
+        else { prologue.append(value) }
+    }
+    func parser(_ parser: XMLParser, foundComment comment: String) { appendTrivia("<!--" + comment + "-->") }
+    func parser(_ parser: XMLParser, foundProcessingInstructionWithTarget target: String, data: String?) {
+        appendTrivia("<?" + target + (data.map { " " + $0 } ?? "") + "?>")
+    }
+    func parser(_ parser: XMLParser, foundCharacters string: String) { current?.text += string; current?.parsedTextContent += xmlEscape(string) }
+    func parser(_ parser: XMLParser, foundCDATA block: Data) { let value = String(decoding: block, as: UTF8.self); current?.text += value; current?.parsedTextContent += xmlEscape(value) }
+    func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName qName: String?) { current?.parsedText = current?.text; current = current?.parent }
     func parser(_ parser: XMLParser, parseErrorOccurred error: Error) { failure = error }
 }
 
@@ -107,6 +123,17 @@ func serializeXML(_ node: XMLNodeModel) throws -> String {
     let attrs = node.attributes.sorted { $0.key < $1.key }.map { " \($0.key)=\"\(xmlEscape($0.value, attribute: true))\"" }.joined()
     let content = node.text.trimmingCharacters(in: .whitespacesAndNewlines)
     if !node.children.isEmpty && !content.isEmpty { throw PortfolioIOError.invalid("Gemischter XML-Inhalt kann nicht verlustfrei geändert werden: \(node.name)") }
-    if node.children.isEmpty && node.text.isEmpty { return "<\(node.name)\(attrs)/>" }
-    return "<\(node.name)\(attrs)>" + (node.children.isEmpty ? xmlEscape(node.text) : try node.children.map(serializeXML).joined()) + "</\(node.name)>"
+    let prefix = node.leadingTrivia.joined(), suffix = node.documentSuffix.joined()
+    if node.children.isEmpty && !node.trailingTrivia.isEmpty {
+        guard node.parsedText == node.text else { throw PortfolioIOError.invalid("Textänderung mit eingebettetem XML-Kommentar oder Verarbeitungsanweisung ist nicht verlustfrei zuordenbar: \(node.name)") }
+        return prefix + "<\(node.name)\(attrs)>" + node.parsedTextContent + "</\(node.name)>" + suffix
+    }
+    if node.children.isEmpty && node.text.isEmpty && node.trailingTrivia.isEmpty { return prefix + "<\(node.name)\(attrs)/>" + suffix }
+    return prefix + "<\(node.name)\(attrs)>" + (node.children.isEmpty ? xmlEscape(node.text) : try node.children.map(serializeXML).joined()) + node.trailingTrivia.joined() + "</\(node.name)>" + suffix
+}
+
+func xmlTriviaInventory(_ root: XMLNodeModel) -> [String: Int] {
+    var result: [String: Int] = [:]
+    root.walk { node in for value in node.leadingTrivia + node.trailingTrivia + node.documentSuffix { result[value, default: 0] += 1 } }
+    return result
 }
