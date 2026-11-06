@@ -694,6 +694,8 @@
 "Für Portfolio Performance, Tabellen oder eine lokale Sicherung" = "For Portfolio Performance, spreadsheets or a local backup";
 "Für Umbuchungen und Depotüberträge wähle hier die Art und das zweite Ziel aus." = "For account or portfolio transfers, select the transfer type and second account here.";
 "Für das Portfolio sind noch keine Referenzkurse gespeichert." = "No reference rates have been saved for this portfolio yet.";
+"Für den Gesamtsaldo fehlen Kurse oder Wechselkurse zum Stichtag." = "Quotes or exchange rates for the total balance are missing on the valuation date.";
+"Für den Gesamtsaldo fehlen Wechselkurse zum Stichtag." = "Exchange rates for the total balance are missing on the valuation date.";
 "Für den Import ist ein Konto in der Buchungswährung erforderlich." = "Import requires an account in the transaction currency.";
 "Für den Zeitraum liegen keine vollständigen Renditen vor." = "Complete returns are unavailable for the period.";
 "Für den prozentualen Gewinn fehlt der Marktwert oder der Einstand." = "The market value or cost basis is missing for the percentage gain.";
@@ -739,6 +741,8 @@
 "Gesamtes Portfolio" = "Entire Portfolio";
 "Gesamtes Portfolio · Vorschläge aus den Zielgewichten und den ausgewählten Anlagen" = "Entire portfolio · Proposals based on target weights and selected assets";
 "Gesamtrendite" = "Total Return";
+"Gesamtsaldo wird berechnet" = "Calculating total balance";
+"Gesamtsaldo" = "Total Balance";
 "Gesamtvermögen" = "Total Assets";
 "Geschlossen" = "Closed";
 "Gespeicherte Auswahl" = "Saved Selection";
@@ -998,6 +1002,7 @@
 "Konto öffnen" = "Open account";
 "Konto-/Depotfilter" = "Account / Portfolio Filter";
 "Kontodetails" = "Account details";
+"Kontosalden und Depotwerte zum gewählten Stichtag." = "Account balances and portfolio values as of the selected date.";
 "Kontostand" = "Account Balance";
 "Kontostände und Wertpapierbestände je Konto oder Depot." = "Balances and securities holdings by account or portfolio.";
 "Kontoumbuchungen" = "Cash account transfers";
@@ -1270,7 +1275,9 @@
 "Rückgängig machen" = "Undo";
 "Rückgängig …" = "Undo …";
 "SQLite-Sicherung des lokalen Portfolios erstellen." = "Create a SQLite backup of the local portfolio.";
+"Salden in Kontowährung · Gesamtsaldo inklusive inaktiver Konten" = "Balances in each account’s currency · Total includes inactive accounts";
 "Salden in der jeweiligen Kontowährung" = "Balances in each account’s currency";
+"Salden konnten nicht berechnet werden" = "Could not calculate balances";
 "Saldo" = "Balance";
 "Saldo der Konten" = "Account Balance";
 "Saldo oder Bestand" = "Balance or holdings";
@@ -1491,6 +1498,7 @@
 "Wertpapier-CSV: %@ neu, %@ geändert" = "Securities CSV: %@ added, %@ updated";
 "Wertpapierabrechnungen (PDF)" = "Securities statements (PDF)";
 "Wertpapierauswahl" = "Security Selection";
+"Wertpapierbestand ohne Verrechnungskonto · Gesamtsaldo inklusive inaktiver Depots" = "Securities value excluding reference accounts · Total includes inactive portfolios";
 "Wertpapierbuchungen" = "Securities transactions";
 "Wertpapierdaten übernommen." = "Security data imported.";
 "Wertpapiere" = "Securities";
