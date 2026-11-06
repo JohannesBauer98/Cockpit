@@ -38,7 +38,7 @@ private func finTechNote(_ text: String) throws -> String? {
     return notes.first
 }
 
-private func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omitsForeignFee: Bool) throws -> [TransactionUnit] {
+private func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omitsForeignFee: Bool, refund: String?) throws -> [TransactionUnit] {
     var units: [TransactionUnit] = []
     // PP processes withholding first, then aggregate withholding/KESt, then the three fees.
     for (label, type) in [("Gez\\. (?:Quellenst\\.|Quellensteuer)", "TAX"), ("\\*+ *Einbeh\\. (?:Steuer|KESt)", "TAX"), ("\\*+ *Einbeh\\. SichSt", "TAX"), ("Provision", "FEE"), ("Eigene Spesen", "FEE"), ("\\* *Fremde Spesen", "FEE"), ("Gesamtgeb.hr", "FEE")] {
@@ -49,7 +49,10 @@ private func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omit
                 guard decimalValue(value.amount) == 0 else { throw PortfolioIOError.invalid("Flatex: Originalparser lässt diese nichtnullige Fremdspesen-Zeile aus") }
                 continue
             }
-            guard decimalValue(value.amount) >= 0 else { throw PortfolioIOError.invalid("Flatex: Steuererstattung benötigt eigene Regeln") }
+            if decimalValue(value.amount) < 0 {
+                if label == "\\*+ *Einbeh\\. (?:Steuer|KESt)", value.currency == currency, value.amount == refund { continue }
+                throw PortfolioIOError.invalid("Flatex: Steuererstattung benötigt eigene Regeln")
+            }
             if value.currency == currency {
                 units.append(TransactionUnit(type: type, amount: value.amount, currency: currency))
             } else if value.currency == "USD", let fx {
@@ -68,11 +71,30 @@ private func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omit
     return units
 }
 
+private func finTechPurchaseRefund(_ text: String, body: String) throws -> String? {
+    guard let tax = try finTechMoney(body, label: "\\*\\*Einbeh\\. Steuer", required: false),
+          decimalValue(tax.amount) < 0 else { return nil }
+    guard tax.currency == "EUR", text.contains("negative Werte bedeuten Steuererstattung") else {
+        throw PortfolioIOError.invalid("Flatex: the purchase tax refund has no verified EUR breakdown.")
+    }
+    let components = ["Kapitalertragsteuer", "Solidaritätszuschlag", "Kirchensteuer"]
+    let amounts = try components.map { try finTechMoney(text, label: $0)! }
+    guard amounts.allSatisfy({ $0.currency == "EUR" && decimalValue($0.amount) <= 0 }),
+          amounts.reduce(Decimal.zero, { $0 + decimalValue($1.amount) }) == decimalValue(tax.amount) else {
+        throw PortfolioIOError.invalid("Flatex: the purchase tax refund does not match its components.")
+    }
+    return tax.amount
+}
+
 func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     let text = raw.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression) }.joined(separator: "\n")
     var result = ImportPreview(source: "Flatex / FinTech Group Bank")
     do {
         guard regexFirst(text, "(?i)Storno|Stornierung|Reklassifiz") == nil else { throw PortfolioIOError.invalid("Flatex-Storno benötigt die ursprüngliche Buchung") }
+        if regexFirst(text, "^Kontoauszug Nr", options: .anchorsMatchLines) != nil {
+            try appendFinTechCashStatement(text, context: context, result: &result)
+            return result
+        }
         guard regexFirst(text, "^(?:Sammelabrechnung|Kontoauszug|Depotauszug|Vorabpauschale(?:$| zum )|.*Crypto|.*Krypto|Best.tigung Dividendenaussch.ttung mit Neuanlage)", options: [.anchorsMatchLines, .caseInsensitive]) == nil else { throw PortfolioIOError.invalid("Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln") }
         let trades = regexMatches(text, "^Wertpapierabrechnung (Kauf|Verkauf)(?: Fonds/Zertifikate)?$", options: .anchorsMatchLines)
         let incomes = regexMatches(text, "^(Dividendengutschrift(?: f.r .*Wertpapiere)?|Ertragsmitteilung - aussch.ttender/teilthesaurierender Fonds|Zinsgutschrift)$", options: .anchorsMatchLines)
@@ -94,7 +116,8 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         let quotedRate = try declaredRates.first.map { try importNumber($0[1], locale: "de", precision: 10) }
         let fx = try declaredRates.first.map { try FinTechFX($0[1]) }
         let omitsForeignFee = regexFirst(raw, "^\\*Fremde Spesen[: ]", options: .anchorsMatchLines) != nil
-        var units = try finTechUnits(body, currency: net.currency, fx: fx, omitsForeignFee: omitsForeignFee)
+        let refund = trades.first?[1] == "Kauf" && fx == nil ? try finTechPurchaseRefund(text, body: body) : nil
+        var units = try finTechUnits(body, currency: net.currency, fx: fx, omitsForeignFee: omitsForeignFee, refund: refund)
         if omitsForeignFee {
             result.warnings.append("Die separat beginnende Nullzeile *Fremde Spesen wird wie im Original ohne zusätzliche Gebühren-Unit übernommen.")
         }
@@ -149,10 +172,16 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         }
         let charges = units.filter { $0.type != "GROSS_VALUE" }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
         let expected = decimalValue(grossEuro) + (type == "BUY" ? charges : -charges)
-        guard expected == abs(decimalValue(net.amount)) else { throw PortfolioIOError.invalid("Flatex: Brutto, Kosten/Steuern und Nettobetrag stimmen nicht überein") }
+        guard expected + (refund.map(decimalValue) ?? 0) == abs(decimalValue(net.amount)) else { throw PortfolioIOError.invalid("Flatex: Brutto, Kosten/Steuern und Nettobetrag stimmen nicht überein") }
         let security = try importSecurity(&result, context, name: name, isin: position[2], wkn: position[3], currency: securityCurrency)
         guard security.currency == securityCurrency else { throw PortfolioIOError.invalid("Flatex: abweichende vorhandene Wertpapierwährung benötigt Original-FX-Nachweis") }
-        try appendImportTransaction(&result, context, type: type, date: date, amount: absolute(net.amount), currency: net.currency, shares: shares, securityID: security.id, units: units, note: try finTechNote(text))
+        let note = try finTechNote(text)
+        try appendImportTransaction(&result, context, type: type, date: date, amount: decimalString(expected), currency: net.currency, shares: shares, securityID: security.id, units: units, note: note)
+        if let refund {
+            guard let note else { throw PortfolioIOError.invalid("Flatex: the tax refund must identify the purchase.") }
+            try appendImportTransaction(&result, context, type: "TAX_REFUND", date: date, amount: absolute(refund), currency: net.currency, shares: shares, securityID: security.id, note: note)
+            result.atomicBookingGroups = [result.transactions.map(\.id)]
+        }
         if type == "DIVIDENDS" { result.transactions[result.transactions.count - 1].exDate = exDate }
     } catch { result.errors.append(error.localizedDescription); result.transactions = []; result.securities = [] }
     return result

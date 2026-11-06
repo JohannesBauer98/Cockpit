@@ -10,7 +10,7 @@ func runCSVTransferChecks() throws -> Int {
     func csv(_ values: [String: String]) -> String { columns.map(\.1).joined(separator: ";") + "\n" + columns.map { values[$0.0] ?? "" }.joined(separator: ";") }
     func scaled(_ value: String, _ factor: Decimal) -> String { NSDecimalNumber(decimal: Decimal(string: value)! * factor).stringValue }
     func canonical(_ x: String) -> String { NSDecimalNumber(decimal: Decimal(string: x)!).stringValue }
-    var count = 0
+    var count = try runCSVNamedTargetChecks()
     for scenario in fixtures {
         let id = scenario["id"] as! String, original = results[id]!, values = scenario["values"] as! [String: String]
         let account = scenario["extractor"] as! String == "account"
@@ -109,4 +109,37 @@ func runCSVTransferChecks() throws -> Int {
     let wrongPortfolio = parseCSV(portfolioCSV.replacingOccurrences(of: ";Depot A;", with: ";Depot B;"), context: portfolioContext, mapping: portfolioMapping)
     try require(!wrongPortfolio.errors.isEmpty && wrongPortfolio.transactions.isEmpty && wrongPortfolio.securities.isEmpty, "Secondary portfolio name cannot silently route primary"); count += 1
     return count
+}
+
+private func runCSVNamedTargetChecks() throws -> Int {
+    let accounts = [Account(id: "a", name: "Alpha", currency: "EUR"), Account(id: "b", name: "Beta", currency: "EUR"),
+                    Account(id: "c", name: "Archived", currency: "EUR", retired: true)]
+    let portfolios = [Portfolio(id: "p", name: "Growth", referenceAccountId: "a"),
+                      Portfolio(id: "q", name: "Income", referenceAccountId: "b")]
+    let header = "Datum;Typ;Betrag;Währung;Konto;Gegenkonto;Depot;Gegendepot;ISIN;Stück\n"
+    let mapping = CSVMapping(namedTargets: CSVNamedTargets(accounts: accounts, portfolios: portfolios))
+    let context = ImportContext(accountId: "")
+    let valid = parseCSV(header + """
+        2025-01-01;DEPOSIT;10;EUR;Beta;;;;;
+        2025-01-02;BUY;20;EUR;Alpha;;Growth;;US0378331005;2
+        2025-01-03;TRANSFER_OUT;7;EUR;Beta;Alpha;;;;
+        2025-01-04;TRANSFER_OUT;0;EUR;;;Growth;Income;US0378331005;1
+        """, context: context, mapping: mapping)
+    try require(valid.errors.isEmpty && valid.transactions.map(\.ownerId) == ["b", "p", "a", "b", "a", "p", "q"], "Named CSV rows resolve cash and securities destinations: \(valid.errors)")
+    let pairCounts = Dictionary(grouping: valid.transactions.compactMap(\.crossEntryId), by: { $0 }).values.map(\.count)
+    try require(pairCounts.sorted() == [2, 2, 2], "Named CSV routes preserve buy and transfer pairs")
+    let document = PortfolioDocument(securities: valid.securities, accounts: accounts, portfolios: portfolios, transactions: valid.transactions)
+    let restored = try parsePortfolioXML(exportPortfolioXML(document))
+    try require(restored.transactions.count == 7 && Set(restored.transactions.map(\.ownerId)) == ["a", "b", "p", "q"], "Named CSV destinations survive XML exchange")
+    let rejectedRows = ["2025-01-01;DEPOSIT;10;EUR;Growth;;;;;", "2025-01-01;DEPOSIT;10;EUR;Archived;;;;;",
+                        "2025-01-01;DEPOSIT;10;EUR;Beta;;Growth;;;", "2025-01-01;TRANSFER_OUT;10;EUR;Beta;Beta;;;;",
+                        "2025-01-01;BUY;10;EUR;;;Growth;;US0378331005;1"]
+    for row in rejectedRows {
+        let denied = parseCSV(header + row, context: context, mapping: mapping)
+        try require(!denied.errors.isEmpty && denied.transactions.isEmpty && denied.securities.isEmpty, "Named CSV never guesses missing, retired or incompatible destinations")
+    }
+    let ambiguous = CSVMapping(namedTargets: CSVNamedTargets(accounts: accounts + [Account(id: "d", name: "Beta", currency: "EUR")], portfolios: portfolios))
+    let denied = parseCSV(header + "2025-01-01;DEPOSIT;10;EUR;Beta;;;;;", context: context, mapping: ambiguous)
+    try require(!denied.errors.isEmpty && denied.transactions.isEmpty, "Named CSV rejects ambiguous exact names")
+    return 4 + rejectedRows.count
 }

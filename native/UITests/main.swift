@@ -1991,6 +1991,12 @@ func writeTextPDF(_ text: String, to url: URL) throws {
   } else {
     throw CheckFailure(description: "PDF file limit was ignored")
   }
+  let cash = directory.appendingPathComponent("Flatex.pdf")
+  try writeTextPDF(try String(contentsOfFile: "reference/fintechgroupbank-cash/synthetic-cash.txt", encoding: .utf8), to: cash)
+  let cashBatch = try PDFImportLoader.load([cash], context: context)
+  let cashPreview = cashBatch.files[0].preview
+  try require(cashPreview.errors.isEmpty && cashPreview.transactions.map(\.type) == ["DEPOSIT"]
+    && cashPreview.transactions.map(\.amount) == ["100"], "PDFKit extracts the synthetic Flatex EUR cash statement: \(cashPreview.errors)")
 }
 
 try checkPDFImportReview()

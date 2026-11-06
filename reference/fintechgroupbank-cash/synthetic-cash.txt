@@ -1,0 +1,8 @@
+FinTech Group Bank AG
+Kontoauszug Nr: 001/2025 Seite 1 von 1
+Kontowährung: EUR
+Alter Saldo vom 31.12.2024 in EUR 50,00+
+Buchungs- Valuta Buchungstext Betrag
+datum in EUR
+29.01. 29.01. Überweisung 100,00+
+Neuer Saldo 31.03.2025 Nr. 001/2025 Währung EUR 150,00+

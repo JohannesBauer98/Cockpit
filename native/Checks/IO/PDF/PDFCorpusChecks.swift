@@ -61,6 +61,16 @@ func runNativePDFCorpusChecks() throws -> Int {
             total += 1
             let file = item["file"] as! String, input = String(decoding: try Data(contentsOf: root.appendingPathComponent("work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/\(bank)/\(file)")), as: UTF8.self)
             let originalRows = item["transactions"] as! [[String: Any]]
+            let originalErrors = item["errors"] as! [String]
+            let originalSkips = item["skippedItems"] as? [[String: Any]] ?? []
+            let failed = originalRows.contains { $0["failure"] as? String != nil }
+            // Original output is evidence for triage; it does not establish that the statement reconciles.
+            let originalOutcome: String
+            if !originalErrors.isEmpty { originalOutcome = "parser-error" }
+            else if failed { originalOutcome = "failed-item" }
+            else if !originalRows.isEmpty { originalOutcome = "financial-output" }
+            else if !originalSkips.isEmpty { originalOutcome = "skip-only" }
+            else { originalOutcome = "no-output" }
             var fixtureContext = context
             if ["orangebank", "nordaxbankab"].contains(bank) {
                 fixtureContext.accountCurrency = "EUR"
@@ -132,7 +142,10 @@ func runNativePDFCorpusChecks() throws -> Int {
                 fixtureContext.currencyAccountIds = ["USD": "cash-usd"]
             }
             let result = parsePDFText(input, context: fixtureContext)
-            if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
+            if !result.errors.isEmpty {
+                cases.append(["file": file, "status": "unsupported", "errors": result.errors, "originalOutcome": originalOutcome])
+                continue
+            }
             let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)
             // Native Swissquote FX units store exchange rates to twelve decimal places.
             let roundRate = bank == "swissquote"
@@ -147,8 +160,6 @@ func runNativePDFCorpusChecks() throws -> Int {
                 if let gross { row["grossValue"] = str(decimal(gross.amount) * 100); row["forexGrossValue"] = gross.forexAmount.map { str(decimal($0) * 100) }; row["forexCurrency"] = gross.forexCurrency; row["exchangeRate"] = gross.exchangeRate }
                 return normalized(row, strict: strict, roundRate: roundRate)
             }
-            let originalErrors = item["errors"] as! [String]
-            let failed = originalRows.contains { $0["failure"] as? String != nil }
             let nativeSkips = result.skippedItems ?? []
             if let correction = (correctedCetes?["cases"] as? [[String: Any]])?.first(where: { $0["file"] as? String == file }) {
                 let correctedRows = correction["transactions"] as! [[String: Any]]
@@ -178,11 +189,10 @@ func runNativePDFCorpusChecks() throws -> Int {
             if bank == "targobank", originalErrors.isEmpty, !originalRows.isEmpty, result.transactions.isEmpty,
                !result.warnings.isEmpty, sameSkippedValues(originalRows),
                originalRows.allSatisfy({ $0["failure"] is String && $0["type"] as? String == "TAXES" && $0["amount"] as? String == "0" }) {
-                cases.append(["file": file, "status": "unsupported", "reason": "Steuerbeilage ohne Buchungsbetrag. Kann im Stapel einer Hauptabrechnung zugeordnet werden."])
+                cases.append(["file": file, "status": "unsupported", "originalOutcome": originalOutcome, "reason": "Steuerbeilage ohne Buchungsbetrag. Kann im Stapel einer Hauptabrechnung zugeordnet werden."])
                 continue
             }
             if actual != expected || !originalErrors.isEmpty || failed { mismatches.append(bank + "/" + file); cases.append(["file": file, "status": "mismatch", "actual": actual, "expected": expected]); continue }
-            let originalSkips = item["skippedItems"] as? [[String: Any]] ?? []
             if !originalSkips.isEmpty || !nativeSkips.isEmpty {
                 guard sameSkippedValues(originalSkips), !nativeSkips.isEmpty, !result.warnings.isEmpty else {
                     mismatches.append(bank + "/" + file); cases.append(["file": file, "status": "mismatch", "reason": "Explicit original skipped items differ"]); continue
@@ -208,7 +218,10 @@ func runNativePDFCorpusChecks() throws -> Int {
     let supported = Set(results.flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { accepted.contains($0["status"] as? String ?? "") }.map { bank + "/" + ($0["file"] as! String) } })
     let previouslySupported = Set((prior["reports"] as! [[String: Any]]).flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { accepted.contains($0["status"] as? String ?? "") }.map { bank + "/" + ($0["file"] as! String) } })
     let regressions = previouslySupported.subtracting(supported).sorted()
-    let summary: [String: Any] = ["passed": mismatches.isEmpty && regressions.isEmpty, "regressions": regressions, "implementation": "Native Swift PortfolioIO", "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b", "total": total, "matched": checked, "skipped": skipped, "corrected": corrected, "unsupported": total - checked - skipped - corrected - mismatches.count, "mismatches": mismatches, "reports": results, "checkedAt": ISO8601DateFormatter().string(from: Date())]
+    let originalOutcomes = results.flatMap { report in
+        (report["cases"] as! [[String: Any]]).compactMap { $0["originalOutcome"] as? String }
+    }.reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
+    let summary: [String: Any] = ["passed": mismatches.isEmpty && regressions.isEmpty, "regressions": regressions, "implementation": "Native Swift PortfolioIO", "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b", "total": total, "matched": checked, "skipped": skipped, "corrected": corrected, "unsupported": total - checked - skipped - corrected - mismatches.count, "protectedOriginalOutcomes": originalOutcomes, "mismatches": mismatches, "reports": results, "checkedAt": ISO8601DateFormatter().string(from: Date())]
     let data = try JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys])
     try data.write(to: root.appendingPathComponent(".local/oracle/native-pdf-corpus.comparison.json"), options: .atomic)
     try require(mismatches.isEmpty, "Native PDF original mismatches: \(mismatches)")

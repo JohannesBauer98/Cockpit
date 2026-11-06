@@ -43,11 +43,26 @@ public struct ImportPreview: Codable, Sendable {
     public var errors: [String] = []
     public var source: String
     public var skippedItems: [ImportSkippedItem]?
+    /// Preview-only groups for separate ledger bookings that must be selected together.
+    public var atomicBookingGroups: [[String]]?
     public var commerzbank: CommerzbankImportMetadata?
     public var comdirect: BankTaxReconciliationMetadata?
     public var targobank: TargobankImportMetadata?
     public var arkeaTaxBases: [String: String]?
     public init(source: String) { self.source = source }
+
+    public func linkedBookingIds(including ids: Set<String>) -> Set<String> {
+        var linked = ids
+        let pairs = Dictionary(grouping: transactions.compactMap { tx in tx.crossEntryId.map { ($0, tx.id) } }, by: { $0.0 })
+            .values.map { $0.map { $0.1 } }
+        let groups = pairs + (atomicBookingGroups ?? [])
+        var previousCount: Int
+        repeat {
+            previousCount = linked.count
+            for group in groups where !linked.isDisjoint(with: group) { linked.formUnion(group) }
+        } while linked.count != previousCount
+        return linked
+    }
 }
 
 func regexMatches(_ text: String, _ pattern: String, options: NSRegularExpression.Options = []) -> [[String]] {
