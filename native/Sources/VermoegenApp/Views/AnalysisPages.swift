@@ -64,18 +64,21 @@ struct PerformancePage: View {
 
   var body: some View {
     PageTitle(
-      title: "Performance", subtitle: "Wertentwicklung, Rendite und Erträge im gewählten Zeitraum."
+      title: "Performance",
+      subtitle: L10n.text("Wertentwicklung, Rendite und Erträge im gewählten Zeitraum.")
     ) { ReportScopePicker(model: model) }
     HStack {
-      Picker("Analyse", selection: $tab) {
-        ForEach(AnalysisTab.allCases) { Text($0.rawValue).tag($0) }
+      Picker(L10n.text("Analyse"), selection: $tab) {
+        ForEach(AnalysisTab.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 385)
       Spacer()
       PeriodPicker(model: model)
     }
-    DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(model.overview))
+    DataWarnings(
+      title: L10n.text("Bewertungshinweise"), messages: valuationWarnings(model.overview))
     if !pending, let failure {
-      DataWarnings(title: "Kennzahlen konnten nicht berechnet werden", messages: [failure])
+      DataWarnings(
+        title: L10n.text("Kennzahlen konnten nicht berechnet werden"), messages: [failure])
     }
     Group {
       switch tab {
@@ -97,17 +100,18 @@ struct PerformancePage: View {
         spacing: 10
       ) {
         MetricCard(
-          title: "Interner Zinsfuß", value: WorkbenchFormat.percent(overview?.irr, signed: true),
-          detail: "Geldgewichtete Rendite", symbol: "chart.xyaxis.line", featured: true)
+          title: L10n.text("Interner Zinsfuß"),
+          value: WorkbenchFormat.percent(overview?.irr, signed: true),
+          detail: L10n.text("Geldgewichtete Rendite"), symbol: "chart.xyaxis.line", featured: true)
         MetricCard(
-          title: "Zeitgewichtete Rendite",
+          title: L10n.text("Zeitgewichtete Rendite"),
           value: WorkbenchFormat.percent(overview?.twr, signed: true),
-          detail: "Bereinigt um externe Zahlungsflüsse", symbol: "waveform.path")
+          detail: L10n.text("Bereinigt um externe Zahlungsflüsse"), symbol: "waveform.path")
         MetricCard(
-          title: "Einstandswert",
+          title: L10n.text("Einstandswert"),
           value: WorkbenchFormat.money(
             overview?.invested, overview?.baseCurrency ?? model.document.baseCurrency),
-          detail: "Offene Positionen zum Stichtag", symbol: "wallet.bifold")
+          detail: L10n.text("Offene Positionen zum Stichtag"), symbol: "wallet.bifold")
       }
       PerformanceProfilePanel(model: model, selection: $profileId)
       if !pending, let attribution { attributionPanel(attribution) }
@@ -118,29 +122,36 @@ struct PerformancePage: View {
     Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
-          "Beiträge zur Wertentwicklung", "Erträge, Kosten und Marktbewegungen im Zeitraum")
+          L10n.text("Beiträge zur Wertentwicklung"),
+          L10n.text("Erträge, Kosten und Marktbewegungen im Zeitraum"))
         LazyVGrid(
           columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], alignment: .leading,
           spacing: 11
         ) {
-          metricDetail("Anfangswert", WorkbenchFormat.money(value.startValue, value.currency))
-          metricDetail("Endwert", WorkbenchFormat.money(value.endValue, value.currency))
           metricDetail(
-            "Externe Nettozuflüsse", WorkbenchFormat.money(value.netExternalFlows, value.currency))
-          metricDetail("Bruttoerträge", WorkbenchFormat.money(value.earningsGross, value.currency))
-          metricDetail("Gebühren", WorkbenchFormat.money(value.fees, value.currency))
-          metricDetail("Steuern", WorkbenchFormat.money(value.taxes, value.currency))
+            L10n.text("Anfangswert"), WorkbenchFormat.money(value.startValue, value.currency))
+          metricDetail(L10n.text("Endwert"), WorkbenchFormat.money(value.endValue, value.currency))
           metricDetail(
-            "Realisierte Kursgewinne", WorkbenchFormat.money(value.realizedGain, value.currency))
+            L10n.text("Externe Nettozuflüsse"),
+            WorkbenchFormat.money(value.netExternalFlows, value.currency))
           metricDetail(
-            "Unrealisierte Kursgewinne", WorkbenchFormat.money(value.unrealizedGain, value.currency)
+            L10n.text("Bruttoerträge"), WorkbenchFormat.money(value.earningsGross, value.currency))
+          metricDetail(L10n.text("Gebühren"), WorkbenchFormat.money(value.fees, value.currency))
+          metricDetail(L10n.text("Steuern"), WorkbenchFormat.money(value.taxes, value.currency))
+          metricDetail(
+            L10n.text("Realisierte Kursgewinne"),
+            WorkbenchFormat.money(value.realizedGain, value.currency))
+          metricDetail(
+            L10n.text("Unrealisierte Kursgewinne"),
+            WorkbenchFormat.money(value.unrealizedGain, value.currency)
           )
-          metricDetail("Währungseffekt", WorkbenchFormat.money(value.currencyGain, value.currency))
           metricDetail(
-            "Anlage- und Währungseffekt",
+            L10n.text("Währungseffekt"), WorkbenchFormat.money(value.currencyGain, value.currency))
+          metricDetail(
+            L10n.text("Anlage- und Währungseffekt"),
             WorkbenchFormat.money(value.investmentAndCurrencyChange, value.currency))
         }
-        DataWarnings(title: "Hinweise", messages: value.warnings)
+        DataWarnings(title: L10n.text("Hinweise"), messages: value.warnings)
       }.padding(14)
     }
   }
@@ -148,17 +159,23 @@ struct PerformancePage: View {
   private var incomePanel: some View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle("Ertragsbuchungen", "Dividenden und Zinsen im Berichtsbereich").padding(
+        PanelTitle(
+          L10n.text("Ertragsbuchungen"), L10n.text("Dividenden und Zinsen im Berichtsbereich")
+        ).padding(
           [.horizontal, .top], 14)
         if pending {
           ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         } else if income.isEmpty {
           EmptyPanel(
-            "Keine Erträge im Zeitraum", "Ändere den Zeitraum oder den Berichtsbereich.")
+            L10n.text("Keine Erträge im Zeitraum"),
+            L10n.text("Ändere den Zeitraum oder den Berichtsbereich."))
         } else {
           if case .group = model.reportScopeSelection {
-            Text("Beträge gemäß Gruppenanteilen. Beim Bearbeiten öffnet sich die Originalbuchung.")
-              .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
+            Text(
+              L10n.text(
+                "Beträge gemäß Gruppenanteilen. Beim Bearbeiten öffnet sich die Originalbuchung.")
+            )
+            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
           }
           BookingTable(rows: income, document: model.document) { row in
             if let original = originalReportBooking(row, in: model.document) {
@@ -174,29 +191,37 @@ struct PerformancePage: View {
     let result = calculateRisk(model.overview?.timeline ?? [])
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle("Risikokennzahlen", "Schwankung und Rückgänge im gewählten Zeitraum")
+        PanelTitle(
+          L10n.text("Risikokennzahlen"), L10n.text("Schwankung und Rückgänge im gewählten Zeitraum")
+        )
         LazyVGrid(
           columns: [GridItem(.adaptive(minimum: 145), spacing: 10)], alignment: .leading,
           spacing: 12
         ) {
           metricDetail(
-            "Volatilität (annualisiert)",
+            L10n.text("Volatilität (annualisiert)"),
             WorkbenchFormat.percent(result.annualizedVolatilityPercent))
           metricDetail(
-            "Volatilität im Zeitraum", WorkbenchFormat.percent(result.periodVolatilityPercent))
+            L10n.text("Volatilität im Zeitraum"),
+            WorkbenchFormat.percent(result.periodVolatilityPercent))
           metricDetail(
-            "Abwärtsabweichung", WorkbenchFormat.percent(result.downsideDeviationPercent))
-          metricDetail("Maximaler Drawdown", WorkbenchFormat.percent(result.maxDrawdownPercent))
+            L10n.text("Abwärtsabweichung"), WorkbenchFormat.percent(result.downsideDeviationPercent)
+          )
           metricDetail(
-            "Drawdown von / bis",
+            L10n.text("Maximaler Drawdown"), WorkbenchFormat.percent(result.maxDrawdownPercent))
+          metricDetail(
+            L10n.text("Drawdown von / bis"),
             "\(WorkbenchFormat.dayLabel(result.maxDrawdownStart)) – \(WorkbenchFormat.dayLabel(result.maxDrawdownEnd))"
           )
-          metricDetail("Längster Drawdown", result.longestDrawdownDays.map { "\($0) Tage" } ?? "—")
           metricDetail(
-            "Längste Erholungszeit", result.longestRecoveryDays.map { "\($0) Tage" } ?? "—")
-          metricDetail("Beobachtete Handelstage", String(result.observations))
+            L10n.text("Längster Drawdown"),
+            result.longestDrawdownDays.map { L10n.text("%@ Tage", String(describing: $0)) } ?? "—")
+          metricDetail(
+            L10n.text("Längste Erholungszeit"),
+            result.longestRecoveryDays.map { L10n.text("%@ Tage", String(describing: $0)) } ?? "—")
+          metricDetail(L10n.text("Beobachtete Handelstage"), String(result.observations))
         }
-        DataWarnings(title: "Hinweise zur Risikobewertung", messages: result.warnings)
+        DataWarnings(title: L10n.text("Hinweise zur Risikobewertung"), messages: result.warnings)
       }.padding(14)
     }
     RiskReturnPanel(model: model, portfolioRisk: result, onSecurity: onSecurity)
@@ -215,44 +240,48 @@ struct PerformancePage: View {
       }.map(SecurityResult.init)
     return Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Wertpapierperformance", subtitle: "Rendite und Erträge je Wertpapier") {
-          SearchField(placeholder: "Wertpapier suchen", value: $search)
+        PanelTitle(
+          title: L10n.text("Wertpapierperformance"),
+          subtitle: L10n.text("Rendite und Erträge je Wertpapier")
+        ) {
+          SearchField(placeholder: L10n.text("Wertpapier suchen"), value: $search)
         }.padding([.horizontal, .top], 14)
         if pending {
           ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         } else if rows.isEmpty {
           EmptyPanel(
-            "Keine Wertpapierperformance",
+            L10n.text("Keine Wertpapierperformance"),
             visible.isEmpty && !items.isEmpty
-              ? "Inaktive Wertpapiere kannst du unter Einstellungen → Allgemein einblenden."
-              : "Für diese Auswahl liegen keine Kennzahlen vor.")
+              ? L10n.text(
+                "Inaktive Wertpapiere kannst du unter Einstellungen → Allgemein einblenden.")
+              : L10n.text("Für diese Auswahl liegen keine Kennzahlen vor."))
         } else {
           Table(rows) {
-            TableColumn("Wertpapier") { row in
+            TableColumn(L10n.text("Wertpapier")) { row in
               Button(row.value.name) { onSecurity(row.id) }.buttonStyle(.link).lineLimit(1)
             }.width(min: 140)
-            TableColumn("Endwert") { row in
+            TableColumn(L10n.text("Endwert")) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.endValue, row.value.currency)
               ).monospacedDigit()
             }.width(min: 74, ideal: 100)
-            TableColumn("Zeitgew. Rendite") { row in
+            TableColumn(L10n.text("Zeitgew. Rendite")) { row in
               FinancialValue(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
             }.width(min: 80, ideal: 96)
-            TableColumn("Int. Zinsfuß") { row in
+            TableColumn(L10n.text("Int. Zinsfuß")) { row in
               FinancialValue(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
             }.width(min: 67, ideal: 85)
-            TableColumn("Dividenden") { row in
+            TableColumn(L10n.text("Dividenden")) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.dividends, row.value.currency)
               ).monospacedDigit()
             }.width(min: 71, ideal: 92)
-            TableColumn("Gebühren") { row in
+            TableColumn(L10n.text("Gebühren")) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.fees, row.value.currency)
               ).monospacedDigit()
             }.width(min: 62, ideal: 76)
-            TableColumn("Steuern") { row in
+            TableColumn(L10n.text("Steuern")) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.taxes, row.value.currency)
               ).monospacedDigit()
@@ -261,7 +290,7 @@ struct PerformancePage: View {
             height: tableHeight(rows.count))
         }
         DataWarnings(
-          title: "Hinweise zur Wertpapierperformance",
+          title: L10n.text("Hinweise zur Wertpapierperformance"),
           messages: visible.flatMap { row in row.warnings.map { "\(row.name): \($0)" } }
         )
         .padding(.horizontal, 14).padding(.bottom, 8)
@@ -272,13 +301,14 @@ struct PerformancePage: View {
   private var benchmarkPanel: some View {
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(title: "Benchmark", subtitle: "Vergleich mit dem Kursverlauf eines Wertpapiers")
-        {
+        PanelTitle(
+          title: "Benchmark", subtitle: L10n.text("Vergleich mit dem Kursverlauf eines Wertpapiers")
+        ) {
           Picker(
-            "Wertpapier",
+            L10n.text("Wertpapier"),
             selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
           ) {
-            Text("Benchmark wählen").tag("")
+            Text(L10n.text("Benchmark wählen")).tag("")
             ForEach(benchmarks) {
               Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
             }
@@ -289,23 +319,25 @@ struct PerformancePage: View {
         } else if let benchmark {
           HStack(spacing: 20) {
             metricDetail(
-              "Benchmark im Zeitraum",
+              L10n.text("Benchmark im Zeitraum"),
               WorkbenchFormat.percent(benchmark.changePercent, signed: true))
             metricDetail(
-              "Benchmark annualisiert",
+              L10n.text("Benchmark annualisiert"),
               WorkbenchFormat.percent(benchmark.annualizedReturnPercent, signed: true))
             metricDetail(
-              "Portfolio, zeitgewichtet", WorkbenchFormat.percent(model.overview?.twr, signed: true)
+              L10n.text("Portfolio, zeitgewichtet"),
+              WorkbenchFormat.percent(model.overview?.twr, signed: true)
             )
           }
           FinancialContent(minHeight: 215) {
             BenchmarkChart(benchmark: benchmark, portfolio: model.overview?.timeline ?? [])
               .id(selectedBenchmark)
           }
-          DataWarnings(title: "Benchmark-Hinweise", messages: benchmark.warnings)
+          DataWarnings(title: L10n.text("Benchmark-Hinweise"), messages: benchmark.warnings)
         } else {
           EmptyPanel(
-            "Keine Benchmark gewählt", "Wähle ein Wertpapier mit Kurshistorie aus.",
+            L10n.text("Keine Benchmark gewählt"),
+            L10n.text("Wähle ein Wertpapier mit Kurshistorie aus."),
             symbol: "chart.line.uptrend.xyaxis")
         }
       }.padding(14)
@@ -377,7 +409,8 @@ private struct PerformanceProfilePanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
-          title: "Renditeentwicklung", subtitle: "Zeitgewichtete Rendite und ausgewählte Vergleiche"
+          title: L10n.text("Renditeentwicklung"),
+          subtitle: L10n.text("Zeitgewichtete Rendite und ausgewählte Vergleiche")
         ) {
           ChartProfileManagerButton(
             model: model, initialSet: .performance, initialProfileId: profileId
@@ -393,7 +426,7 @@ private struct PerformanceProfilePanel: View {
         } else {
           ChartProfilePicker(profiles: profiles, selection: $selection).frame(maxWidth: 350)
           if completed != key {
-            ProgressView("Diagramm wird berechnet")
+            ProgressView(L10n.text("Diagramm wird berechnet"))
               .frame(maxWidth: .infinity, minHeight: 110)
           } else if let rendered {
             switch rendered.report {
@@ -402,10 +435,11 @@ private struct PerformanceProfilePanel: View {
                 output: output, isReturn: isReturn, currency: model.document.baseCurrency,
                 height: 230)
             case .unavailable(let message):
-              DataWarnings(title: "Profil konnte nicht berechnet werden", messages: [message])
+              DataWarnings(
+                title: L10n.text("Profil konnte nicht berechnet werden"), messages: [message])
             default: EmptyView()
             }
-            DataWarnings(title: "Bewertungshinweise", messages: rendered.warnings)
+            DataWarnings(title: L10n.text("Bewertungshinweise"), messages: rendered.warnings)
           }
         }
       }.padding(14)
@@ -467,7 +501,9 @@ private struct BenchmarkChart: View {
       byDate[date, default: Point(date: date)].portfolio = value
     }
     for point in benchmark.timeline {
-      guard let date = WorkbenchFormat.day(point.date), point.returnPercent.isFinite else { continue }
+      guard let date = WorkbenchFormat.day(point.date), point.returnPercent.isFinite else {
+        continue
+      }
       byDate[date, default: Point(date: date)].benchmark = point.returnPercent
     }
     let dates = byDate.keys.sorted()
@@ -490,14 +526,15 @@ private struct BenchmarkChart: View {
             if let value = point.portfolio {
               if portfolioCount > 1 {
                 AreaMark(
-                  x: .value("Datum", point.date), yStart: .value("Untergrenze", baseline),
-                  yEnd: .value("Rendite", value)
+                  x: .value(L10n.text("Datum"), point.date),
+                  yStart: .value(L10n.text("Untergrenze"), baseline),
+                  yEnd: .value(L10n.text("Rendite"), value)
                 )
                 .foregroundStyle(WorkbenchChartStyle.areaGradient())
                 .accessibilityHidden(true)
                 LineMark(
-                  x: .value("Datum", point.date), y: .value("Rendite", value),
-                  series: .value("Reihe", "Portfolio")
+                  x: .value(L10n.text("Datum"), point.date), y: .value(L10n.text("Rendite"), value),
+                  series: .value(L10n.text("Reihe"), "Portfolio")
                 )
                 .foregroundStyle(WorkbenchChartStyle.primary)
                 .lineStyle(WorkbenchChartStyle.lineStroke)
@@ -508,8 +545,8 @@ private struct BenchmarkChart: View {
             if let value = point.benchmark {
               if benchmarkCount > 1 {
                 LineMark(
-                  x: .value("Datum", point.date), y: .value("Rendite", value),
-                  series: .value("Reihe", "Benchmark")
+                  x: .value(L10n.text("Datum"), point.date), y: .value(L10n.text("Rendite"), value),
+                  series: .value(L10n.text("Reihe"), "Benchmark")
                 )
                 .foregroundStyle(WorkbenchChartStyle.muted)
                 .lineStyle(WorkbenchChartStyle.comparisonStroke)
@@ -536,7 +573,7 @@ private struct BenchmarkChart: View {
         .workbenchDateAxis(spansYears: !calendar.isDate(first, equalTo: last, toGranularity: .year))
         .workbenchValueAxis { WorkbenchFormat.percent($0, fractionDigits: 0...2) }
         .frame(height: 215)
-        .accessibilityLabel("Vergleich von Benchmark und Portfolio")
+        .accessibilityLabel(L10n.text("Vergleich von Benchmark und Portfolio"))
 
         HStack(spacing: 14) {
           Label("Portfolio", systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
@@ -558,13 +595,14 @@ private struct BenchmarkChart: View {
       .onChange(of: last) { _, _ in selection.reset() }
     } else {
       EmptyPanel(
-        "Keine bewertbare Zeitreihe", "Für den Zeitraum liegen keine vollständigen Renditen vor.",
+        L10n.text("Keine bewertbare Zeitreihe"),
+        L10n.text("Für den Zeitraum liegen keine vollständigen Renditen vor."),
         symbol: "chart.xyaxis.line")
     }
   }
 
   private func returnPoint(date: Date, value: Double, color: Color) -> some ChartContent {
-    PointMark(x: .value("Datum", date), y: .value("Rendite", value))
+    PointMark(x: .value(L10n.text("Datum"), date), y: .value(L10n.text("Rendite"), value))
       .foregroundStyle(color)
       .symbolSize(48)
   }

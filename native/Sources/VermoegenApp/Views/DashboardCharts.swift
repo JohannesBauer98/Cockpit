@@ -121,7 +121,9 @@ struct DashboardChartCatalog {
       timeline: overview.timeline, openingPayments: openingPayments)
     if let id = request.configurationId, configuration?.id != id {
       warnings.append(
-        "Die referenzierte Diagrammkonfiguration wurde nicht gefunden. Es wird die verfügbare Standardansicht angezeigt."
+        L10n.text(
+          "Die referenzierte Diagrammkonfiguration wurde nicht gefunden. Es wird die verfügbare Standardansicht angezeigt."
+        )
       )
     }
     var unsupported = 0
@@ -134,7 +136,8 @@ struct DashboardChartCatalog {
       let style = DashboardProfileStyle(row, isReturn: request.isReturn)
       if !style.issues.isEmpty {
         let details = style.issues.joined(separator: ", ")
-        warnings.append("Die Darstellung der Diagrammreihe \(id) wurde angepasst (\(details)).")
+        warnings.append(
+          L10n.text("Die Darstellung der Diagrammreihe %@ wurde angepasst (%@).", id, details))
       }
       guard style.isVisible else { continue }
       let points: [(String, Double)]
@@ -193,7 +196,9 @@ struct DashboardChartCatalog {
     }
     if unsupported > 0 {
       warnings.append(
-        "\(unsupported) importierte Datenreihen werden in dieser Ansicht noch nicht berechnet.")
+        L10n.text(
+          "%@ importierte Datenreihen werden in dieser Ansicht noch nicht berechnet.",
+          String(unsupported)))
     }
     return DashboardChartOutput(
       series: series, warnings: warnings + clientSeries.warnings, usesProfileStyles: true)
@@ -254,12 +259,13 @@ struct DashboardSeriesChart: View {
     if dates.isEmpty {
       if output.series.contains(where: { !$0.points.isEmpty }) {
         EmptyPanel(
-          "Keine Linie sichtbar", "Das Profil unterdrückt die Striche und Flächen der Reihen.",
+          L10n.text("Keine Linie sichtbar"),
+          L10n.text("Das Profil unterdrückt die Striche und Flächen der Reihen."),
           symbol: "eye.slash")
       } else {
         EmptyPanel(
-          "Keine bewertbare Zeitreihe",
-          "Für dieses Diagramm sind keine vollständigen Bewertungsdaten vorhanden.",
+          L10n.text("Keine bewertbare Zeitreihe"),
+          L10n.text("Für dieses Diagramm sind keine vollständigen Bewertungsdaten vorhanden."),
           symbol: "chart.xyaxis.line")
       }
     } else {
@@ -279,32 +285,38 @@ struct DashboardSeriesChart: View {
             } else if series.stroke == .none {
               // A visible NONE series still contributes to the original axis range.
               LineMark(
-                x: .value("Datum", point.date), y: .value("Wert", point.value),
-                series: .value("Datenreihe", series.id)
+                x: .value(L10n.text("Datum"), point.date),
+                y: .value(L10n.text("Wert"), point.value),
+                series: .value(L10n.text("Datenreihe"), series.id)
               )
               .opacity(0).accessibilityHidden(true)
             } else {
               if series.area || (!output.usesProfileStyles && layers.count == 1) {
                 let area = AreaMark(
-                  x: .value("Datum", point.date), y: .value("Wert", point.value),
-                  series: .value("Datenreihe", series.id), stacking: .unstacked
+                  x: .value(L10n.text("Datum"), point.date),
+                  y: .value(L10n.text("Wert"), point.value),
+                  series: .value(L10n.text("Datenreihe"), series.id), stacking: .unstacked
                 ).zIndex(layer.areaZ)
                 area.foregroundStyle(
                   WorkbenchChartStyle.areaGradient(color(series, index: layer.paletteIndex)))
               }
               LineMark(
-                x: .value("Datum", point.date), y: .value("Wert", point.value),
-                series: .value("Datenreihe", series.id)
+                x: .value(L10n.text("Datum"), point.date),
+                y: .value(L10n.text("Wert"), point.value),
+                series: .value(L10n.text("Datenreihe"), series.id)
               )
               .foregroundStyle(color(series, index: layer.paletteIndex))
               .lineStyle(stroke)
               .zIndex(layer.markZ)
               if series.points.count == 1 || point.date == date {
-                PointMark(x: .value("Datum", point.date), y: .value("Wert", point.value))
-                  .foregroundStyle(color(series, index: layer.paletteIndex))
-                  .symbolSize(35)
-                  .zIndex(layer.markZ + 0.5)
-                  .accessibilityHidden(series.points.count != 1)
+                PointMark(
+                  x: .value(L10n.text("Datum"), point.date),
+                  y: .value(L10n.text("Wert"), point.value)
+                )
+                .foregroundStyle(color(series, index: layer.paletteIndex))
+                .symbolSize(35)
+                .zIndex(layer.markZ + 0.5)
+                .accessibilityHidden(series.points.count != 1)
               }
             }
           }
@@ -319,7 +331,8 @@ struct DashboardSeriesChart: View {
       .workbenchDateAxis(spansYears: dates.first.map(year) != dates.last.map(year))
       .workbenchValueAxis(showLabels: showYAxis, format: axisLabel)
       .frame(height: height)
-      .accessibilityLabel(isReturn ? "Renditeentwicklung" : "Vermögensentwicklung")
+      .accessibilityLabel(
+        isReturn ? L10n.text("Renditeentwicklung") : L10n.text("Vermögensentwicklung"))
       if output.usesProfileStyles && output.series.contains(where: { $0.bar && $0.drawsMarks }) {
         chart.chartXScale(range: .plotDimension(padding: 8))
       } else {
@@ -349,7 +362,7 @@ struct DashboardSeriesChart: View {
         }
       }.font(.caption2)
     }
-    DataWarnings(title: "Diagrammhinweise", messages: output.warnings)
+    DataWarnings(title: L10n.text("Diagrammhinweise"), messages: output.warnings)
   }
 
   private func axisLabel(_ value: Double) -> String {
@@ -373,7 +386,7 @@ struct DashboardSeriesChart: View {
     _ point: DashboardChartOutput.Point, layer: DashboardChartOutput.PlotLayer
   ) -> some ChartContent {
     let mark = BarMark(
-      x: .value("Datum", point.date), y: .value("Wert", point.value),
+      x: .value(L10n.text("Datum"), point.date), y: .value(L10n.text("Wert"), point.value),
       stacking: output.usesProfileStyles ? .unstacked : .standard
     )
     .foregroundStyle(
@@ -385,7 +398,7 @@ struct DashboardSeriesChart: View {
     .opacity(selection.value == nil || selection.value == point.date ? 1 : 0.48)
     .zIndex(layer.markZ)
     if layer.groupedBar {
-      mark.position(by: .value("Zahlungsreihe", layer.id))
+      mark.position(by: .value(L10n.text("Zahlungsreihe"), layer.id))
     } else {
       mark
     }
@@ -404,12 +417,14 @@ struct DashboardSeriesChart: View {
         }
         .accessibilityHidden(true)
       }
-      .help("\(series.label) mit getrennten Farben für nichtnegative und negative Werte")
-      .accessibilityHint("Zwei Farben für nichtnegative und negative Werte")
+      .help(
+        L10n.text("%@ mit getrennten Farben für nichtnegative und negative Werte", series.label)
+      )
+      .accessibilityHint(L10n.text("Zwei Farben für nichtnegative und negative Werte"))
     } else if !series.bar && series.stroke == .none {
       Label(series.label, systemImage: "eye.slash")
         .foregroundStyle(.secondary).lineLimit(1)
-        .help("Linie ausgeblendet").accessibilityHint("Linie ausgeblendet")
+        .help(L10n.text("Linie ausgeblendet")).accessibilityHint(L10n.text("Linie ausgeblendet"))
     } else {
       Label(series.label, systemImage: series.bar ? "chart.bar" : "minus")
         .foregroundStyle(primary).lineLimit(1).help(series.label)
@@ -449,7 +464,8 @@ private struct ClientChartSeries {
     let data = clientChartPoints(aspect, timeline: selected, isReturn: isReturn)
     if data?.incomplete == true {
       let warning =
-        "Zahlungswerte sind wegen fehlender Wechselkurse oder Buchungsdaten unvollständig."
+        L10n.text(
+          "Zahlungswerte sind wegen fehlender Wechselkurse oder Buchungsdaten unvollständig.")
       if !warnings.contains(warning) { warnings.append(warning) }
     }
     return data
@@ -464,7 +480,9 @@ private struct ClientChartSeries {
       return points
     } catch {
       warnings.append(
-        "Zahlungen am ersten Intervalltag konnten nicht berechnet werden: \(error.localizedDescription)"
+        L10n.text(
+          "Zahlungen am ersten Intervalltag konnten nicht berechnet werden: %@",
+          error.localizedDescription)
       )
       enriched = []
       return []
@@ -498,7 +516,7 @@ private func clientChartPoints(
         guard let previous, let value = point.returnPercent, previous > -100 else { return nil }
         return (point.date, ((100 + value) / (100 + previous) - 1) * 100)
       }
-      return ClientChartPoints(label: "Tagesrendite", points: points, bar: true)
+      return ClientChartPoints(label: L10n.text("Tagesrendite"), points: points, bar: true)
     default: return nil
     }
   }
@@ -528,36 +546,41 @@ private func clientChartPoints(
       label: label, points: points, bar: !accumulated, incomplete: incomplete)
   }
   switch aspect {
-  case .totals: return map("Depot und Konten", { $0.value })
+  case .totals: return map(L10n.text("Depot und Konten"), { $0.value })
   case .transfers, .accumulatedTransfers:
     let accumulated = aspect == .accumulatedTransfers
     return payments(
-      accumulated ? "Kumulierte Nettozuflüsse" : "Nettozuflüsse", accumulated: accumulated
+      accumulated ? L10n.text("Kumulierte Nettozuflüsse") : L10n.text("Nettozuflüsse"),
+      accumulated: accumulated
     ) { point in
       guard let inbound = point.inbound, let outbound = point.outbound else { return nil }
       return inbound - outbound
     }
-  case .investedCapital: return map("Anfangswert + Nettozuflüsse", { $0.invested })
+  case .investedCapital: return map(L10n.text("Anfangswert + Nettozuflüsse"), { $0.invested })
   case .absoluteInvestedCapital:
-    return map("Investiertes Kapital seit Beginn", { $0.absoluteInvested })
-  case .delta: return map("Wertänderung nach Kapitalflüssen", { $0.value - $0.invested })
+    return map(L10n.text("Investiertes Kapital seit Beginn"), { $0.absoluteInvested })
+  case .delta: return map(L10n.text("Wertänderung nach Kapitalflüssen"), { $0.value - $0.invested })
   case .allTimeDelta:
     return map(
-      "Wertänderung seit Beginn", { point in point.absoluteInvested.map { point.value - $0 } })
+      L10n.text("Wertänderung seit Beginn"),
+      { point in point.absoluteInvested.map { point.value - $0 } })
   case .dividends, .accumulatedDividends:
-    return payments("Dividenden", accumulated: aspect == .accumulatedDividends, { $0.dividendsNet })
+    return payments(
+      L10n.text("Dividenden"), accumulated: aspect == .accumulatedDividends, { $0.dividendsNet })
   case .interest, .accumulatedInterest:
     return payments(
-      "Zinsen", accumulated: aspect == .accumulatedInterest, { $0.interestNet })
+      L10n.text("Zinsen"), accumulated: aspect == .accumulatedInterest, { $0.interestNet })
   case .interestCharge, .accumulatedInterestCharge:
     return payments(
-      "Zinsbelastungen", accumulated: aspect == .accumulatedInterestCharge, { $0.interestCharges })
+      L10n.text("Zinsbelastungen"), accumulated: aspect == .accumulatedInterestCharge,
+      { $0.interestCharges })
   case .earnings, .accumulatedEarnings:
-    return payments("Erträge", accumulated: aspect == .accumulatedEarnings, { $0.earningsNet })
+    return payments(
+      L10n.text("Erträge"), accumulated: aspect == .accumulatedEarnings, { $0.earningsNet })
   case .fees, .accumulatedFees:
-    return payments("Gebühren", accumulated: aspect == .accumulatedFees, { $0.fees })
+    return payments(L10n.text("Gebühren"), accumulated: aspect == .accumulatedFees, { $0.fees })
   case .taxes, .accumulatedTaxes:
-    return payments("Steuern", accumulated: aspect == .accumulatedTaxes, { $0.taxes })
+    return payments(L10n.text("Steuern"), accumulated: aspect == .accumulatedTaxes, { $0.taxes })
   case .dailyReturn: return nil
   }
 }
@@ -582,7 +605,7 @@ func configuredClientChart(
   }
   let warnings =
     selection.isEditable
-    ? [] : ["Einige importierte Diagrammreihen konnten nicht geladen werden."]
+    ? [] : [L10n.text("Einige importierte Diagrammreihen konnten nicht geladen werden.")]
   return DashboardChartOutput(series: series, warnings: warnings + clientSeries.warnings)
 }
 
@@ -596,10 +619,10 @@ enum DashboardChartAggregation: String, CaseIterable, Identifiable, Sendable {
 
   var label: String {
     switch self {
-    case .weekly: "Wöchentlich"
-    case .monthly: "Monatlich"
-    case .quarterly: "Quartalsweise"
-    case .yearly: "Jährlich"
+    case .weekly: L10n.text("Wöchentlich")
+    case .monthly: L10n.text("Monatlich")
+    case .quarterly: L10n.text("Quartalsweise")
+    case .yearly: L10n.text("Jährlich")
     }
   }
 

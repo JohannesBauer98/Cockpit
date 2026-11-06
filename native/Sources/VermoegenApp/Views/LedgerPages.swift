@@ -22,7 +22,7 @@ struct SecuritiesPage: View {
     let retired: Bool
     let identity: UUID
 
-    var action: String { retired ? "Inaktiv setzen" : "Aktivieren" }
+    var action: String { retired ? L10n.text("Inaktiv setzen") : L10n.text("Aktivieren") }
   }
 
   private var selectedWatchlist: Watchlist? {
@@ -49,7 +49,9 @@ struct SecuritiesPage: View {
     {
       SecurityDetail(security: security, model: model, back: { self.focusedId = nil }, edit: edit)
     } else {
-      PageTitle(title: "Wertpapiere", subtitle: "Stammdaten, Kurse und Bestände.") {
+      PageTitle(
+        title: L10n.text("Wertpapiere"), subtitle: L10n.text("Stammdaten, Kurse und Bestände.")
+      ) {
         HStack {
           let active = model.document.securities.filter { $0.retired != true }
           let historical = active.contains(where: canUpdateHistoricalQuotes)
@@ -67,7 +69,7 @@ struct SecuritiesPage: View {
           Button {
             discovering = true
           } label: {
-            Label("Wertpapiere suchen …", systemImage: "magnifyingglass")
+            Label(L10n.text("Wertpapiere suchen …"), systemImage: "magnifyingglass")
           }
           .sheet(isPresented: $discovering) {
             SecurityDiscoverySheet(model: model, openExisting: { focusedId = $0 })
@@ -75,23 +77,27 @@ struct SecuritiesPage: View {
           Button {
             edit(.security(nil))
           } label: {
-            Label("Wertpapier hinzufügen", systemImage: "plus")
+            Label(L10n.text("Wertpapier hinzufügen"), systemImage: "plus")
           }
           .buttonStyle(.borderedProminent)
         }
       }
       QuoteUpdateProgress(model: model)
-      DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
+      DataWarnings(title: L10n.text("Hinweise zum Kursabruf"), messages: model.quoteWarnings)
       DividendUpdateStatus(model: model)
-      Picker("Ansicht", selection: $tab) {
-        Text("Stammdaten").tag("list")
-        Text("Bestände").tag("positions")
+      Picker(L10n.text("Ansicht"), selection: $tab) {
+        Text(L10n.text("Stammdaten")).tag("list")
+        Text(L10n.text("Bestände")).tag("positions")
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
       if tab == "positions" {
-        DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(model.overview))
+        DataWarnings(
+          title: L10n.text("Bewertungshinweise"), messages: valuationWarnings(model.overview))
         Panel {
           VStack(alignment: .leading, spacing: 9) {
-            PanelTitle(title: "Offene Positionen", subtitle: "Bestände zum Bewertungsstichtag") {
+            PanelTitle(
+              title: L10n.text("Offene Positionen"),
+              subtitle: L10n.text("Bestände zum Bewertungsstichtag")
+            ) {
               ReportScopePicker(model: model)
             }
             .padding([.horizontal, .top], 14)
@@ -105,8 +111,10 @@ struct SecuritiesPage: View {
           VStack(alignment: .leading, spacing: 9) {
             let rows = filtered
             PanelTitle(
-              "Wertpapierverzeichnis",
-              "\(rows.count) von \(model.document.securities.count) Wertpapieren"
+              L10n.text("Wertpapierverzeichnis"),
+              L10n.text(
+                "%@ von %@ Wertpapieren", String(rows.count),
+                String(model.document.securities.count))
             ).padding([.horizontal, .top], 14)
             ViewThatFits(in: .horizontal) {
               HStack { filters }
@@ -116,10 +124,10 @@ struct SecuritiesPage: View {
             if rows.isEmpty {
               EmptyPanel(
                 model.document.securities.isEmpty
-                  ? "Keine Wertpapiere" : "Keine passenden Wertpapiere",
+                  ? L10n.text("Keine Wertpapiere") : L10n.text("Keine passenden Wertpapiere"),
                 visibility == .active && !model.document.securities.isEmpty
-                  ? "Passe die Suche an oder blende inaktive Wertpapiere unter Einstellungen → Allgemein ein."
-                  : "Lege ein Wertpapier an oder ändere die Auswahl.")
+                  ? L10n.text("Passe die Suche an oder blende inaktive Wertpapiere unter Einstellungen → Allgemein ein.")
+                  : L10n.text("Lege ein Wertpapier an oder ändere die Auswahl."))
             } else {
               securityTable(rows)
             }
@@ -136,28 +144,30 @@ struct SecuritiesPage: View {
         }
         .onChange(of: watchlist) { _, _ in selectedIds = [] }
         .confirmationDialog(
-          "Wertpapierstatus ändern?",
+          L10n.text("Wertpapierstatus ändern?"),
           isPresented: Binding(
             get: { statusChange != nil }, set: { if !$0 { statusChange = nil } }),
           titleVisibility: .visible, presenting: statusChange
         ) { change in
           Button(change.action) { applyStatus(change) }
-          Button("Abbrechen", role: .cancel) {}
+          Button(L10n.text("Abbrechen"), role: .cancel) {}
         } message: { change in
-          Text("Die Änderung betrifft \(change.ids.count) ausgewählte Wertpapiere.")
+          Text(
+            L10n.text("Die Änderung betrifft %@ ausgewählte Wertpapiere.", String(change.ids.count))
+          )
         }
       }
     }
   }
 
   @ViewBuilder private var filters: some View {
-    SearchField(placeholder: "Name, ISIN oder Ticker", value: $search)
+    SearchField(placeholder: L10n.text("Name, ISIN oder Ticker"), value: $search)
     if visibility == .all {
-      Toggle("Nur inaktive", isOn: $onlyInactive)
+      Toggle(L10n.text("Nur inaktive"), isOn: $onlyInactive)
     }
     if !model.document.watchlists.isEmpty {
       Picker("Watchlist", selection: $watchlist) {
-        Text("Alle").tag("")
+        Text(L10n.text("Alle")).tag("")
         ForEach(model.document.watchlists) { Text($0.name).tag($0.id) }
       }.frame(maxWidth: 205)
     }
@@ -165,7 +175,7 @@ struct SecuritiesPage: View {
 
   private func securityTable(_ rows: [Security]) -> some View {
     Table(rows, selection: $selectedIds, sortOrder: $sortOrder) {
-      TableColumn("Wertpapier", value: \.name) { row in
+      TableColumn(L10n.text("Wertpapier"), value: \.name) { row in
         HStack {
           SymbolTile(name: row.name, code: row.ticker)
           VStack(alignment: .leading, spacing: 2) {
@@ -177,8 +187,8 @@ struct SecuritiesPage: View {
         }
       }.width(min: 175, ideal: 250)
       TableColumn("Ticker") { row in Text(row.ticker ?? "—") }.width(min: 52, ideal: 70)
-      TableColumn("Währung", value: \.currency).width(min: 54, ideal: 65)
-      TableColumn("Letzter Kurs") { row in
+      TableColumn(L10n.text("Währung"), value: \.currency).width(min: 54, ideal: 65)
+      TableColumn(L10n.text("Letzter Kurs")) { row in
         VStack(alignment: .leading, spacing: 2) {
           let price = lastPrice(row)
           FinancialValue(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
@@ -194,9 +204,9 @@ struct SecuritiesPage: View {
           } label: {
             Image(systemName: "chevron.right")
           }
-          .buttonStyle(.borderless).help("Details öffnen")
-          .accessibilityLabel("Details zu \(row.name) öffnen")
-          EditButton(label: "\(row.name) bearbeiten") { edit(.security(row)) }
+          .buttonStyle(.borderless).help(L10n.text("Details öffnen"))
+          .accessibilityLabel(L10n.text("Details zu %@ öffnen", row.name))
+          EditButton(label: L10n.text("%@ bearbeiten", row.name)) { edit(.security(row)) }
         }
       }.width(58)
     }
@@ -207,7 +217,7 @@ struct SecuritiesPage: View {
       if ids.count == 1 { focusedId = ids.first }
     }
     .onChange(of: rows.map(\.id)) { _, visible in selectedIds.formIntersection(visible) }
-    .accessibilityHint("Mit Umschalt oder Befehl mehrere Wertpapiere auswählen.")
+    .accessibilityHint(L10n.text("Mit Umschalt oder Befehl mehrere Wertpapiere auswählen."))
     .tableStyle(.inset(alternatesRowBackgrounds: true))
     .frame(height: tableHeight(rows.count, rowHeight: 38))
   }
@@ -216,13 +226,13 @@ struct SecuritiesPage: View {
     let selected = selectedSecurities(selectedIds, visible: rows)
     if !selected.isEmpty {
       HStack {
-        Label("\(selected.count) ausgewählt", systemImage: "checkmark.circle")
+        Label(L10n.text("%@ ausgewählt", String(selected.count)), systemImage: "checkmark.circle")
           .font(.caption).foregroundStyle(.secondary)
         Spacer()
         SelectionQuoteUpdateMenu(
-          model: model, securities: selected, title: "Kurse der Auswahl aktualisieren")
-        Menu("Auswahl bearbeiten") { selectionActions(selected) }
-        Button("Auswahl aufheben") { selectedIds = [] }.buttonStyle(.link)
+          model: model, securities: selected, title: L10n.text("Kurse der Auswahl aktualisieren"))
+        Menu(L10n.text("Auswahl bearbeiten")) { selectionActions(selected) }
+        Button(L10n.text("Auswahl aufheben")) { selectedIds = [] }.buttonStyle(.link)
       }
     } else if let watchlist = selectedWatchlist {
       let members = selectedSecurities(
@@ -231,7 +241,7 @@ struct SecuritiesPage: View {
         Text(watchlist.name).font(.caption).foregroundStyle(.secondary)
         Spacer()
         SelectionQuoteUpdateMenu(
-          model: model, securities: members, title: "Kurse der Watchlist aktualisieren")
+          model: model, securities: members, title: L10n.text("Kurse der Watchlist aktualisieren"))
       }
     }
   }
@@ -239,20 +249,20 @@ struct SecuritiesPage: View {
   @ViewBuilder private func selectionActions(_ selected: [Security]) -> some View {
     let ids = Set(selected.map(\.id))
     if let security = selected.first, selected.count == 1 {
-      Button("Details öffnen") { focusedId = security.id }
+      Button(L10n.text("Details öffnen")) { focusedId = security.id }
       SecurityBookingMenu(security: security, model: model, edit: edit)
       SecurityPlanButton(securityId: security.id, model: model, edit: edit)
     }
     if selected.contains(where: { $0.retired == true }) {
-      Button("Aktivieren …") { requestStatus(ids, retired: false) }
+      Button(L10n.text("Aktivieren …")) { requestStatus(ids, retired: false) }
     }
     if selected.contains(where: { $0.retired != true }) {
-      Button("Inaktiv setzen …") { requestStatus(ids, retired: true) }
+      Button(L10n.text("Inaktiv setzen …")) { requestStatus(ids, retired: true) }
     }
     if !ids.isEmpty && !model.document.watchlists.isEmpty {
       let targets = model.document.watchlists.filter { !ids.isSubset(of: Set($0.securityIds)) }
       if !targets.isEmpty {
-        Menu("Zu Watchlist hinzufügen") {
+        Menu(L10n.text("Zu Watchlist hinzufügen")) {
           ForEach(targets) { list in
             Button(list.name) { updateWatchlist(ids, list: list, adding: true) }
           }
@@ -260,7 +270,7 @@ struct SecuritiesPage: View {
       }
       let containing = model.document.watchlists.filter { !ids.isDisjoint(with: $0.securityIds) }
       if !containing.isEmpty {
-        Menu("Aus Watchlist entfernen") {
+        Menu(L10n.text("Aus Watchlist entfernen")) {
           ForEach(containing) { list in
             Button(list.name) { updateWatchlist(ids, list: list, adding: false) }
           }
@@ -318,7 +328,8 @@ struct SearchField: View {
         } label: {
           Image(systemName: "xmark.circle.fill")
         }
-        .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel("Suche leeren")
+        .buttonStyle(.plain).foregroundStyle(.secondary).accessibilityLabel(
+          L10n.text("Suche leeren"))
       }
     }.padding(6).background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
       .frame(minWidth: 135, idealWidth: 220, maxWidth: 290)
@@ -328,7 +339,7 @@ struct SearchField: View {
 struct StatusPill: View {
   let active: Bool
   var body: some View {
-    Text(active ? "Aktiv" : "Inaktiv").font(.caption2.weight(.medium))
+    Text(active ? L10n.text("Aktiv") : L10n.text("Inaktiv")).font(.caption2.weight(.medium))
       .foregroundStyle(active ? WorkbenchStyle.teal : Color.secondary)
       .padding(.horizontal, 5).padding(.vertical, 2)
       .background(
@@ -364,7 +375,7 @@ private struct SecurityPlanButton: View {
       else { return }
       edit(.securityPlan(launch))
     } label: {
-      Label("Sparplan anlegen …", systemImage: "calendar.badge.plus")
+      Label(L10n.text("Sparplan anlegen …"), systemImage: "calendar.badge.plus")
     }
   }
 }
@@ -389,8 +400,9 @@ private struct SecurityDetail: View {
   }
 
   var body: some View {
-    Button(action: back) { Label("Alle Wertpapiere", systemImage: "chevron.left") }.buttonStyle(
-      .link)
+    Button(action: back) { Label(L10n.text("Alle Wertpapiere"), systemImage: "chevron.left") }
+      .buttonStyle(
+        .link)
     PageTitle(
       title: security.name,
       subtitle: [security.isin, security.ticker, security.currency].compactMap { $0 }.joined(
@@ -411,7 +423,7 @@ private struct SecurityDetail: View {
         Button {
           edit(.security(security))
         } label: {
-          Label("Bearbeiten", systemImage: "pencil")
+          Label(L10n.text("Bearbeiten"), systemImage: "pencil")
         }
       }
     }
@@ -419,7 +431,7 @@ private struct SecurityDetail: View {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 22) {
           let newest = lastPrice(security)
-          LabeledContent("Kursstand") {
+          LabeledContent(L10n.text("Kursstand")) {
             FinancialValue(WorkbenchFormat.quote(newest?.value, security.currency))
           }.fixedSize(horizontal: true, vertical: false)
           Text(WorkbenchFormat.dayLabel(newest?.date))
@@ -436,10 +448,13 @@ private struct SecurityDetail: View {
     QuoteUpdateProgress(model: model)
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(title: "Kursverlauf", subtitle: "Historische Kurse in \(security.currency)") {
-          Picker("Kurszeitraum", selection: $interval) {
-            Text("1 J").tag("year")
-            Text("Gesamt").tag("all")
+        PanelTitle(
+          title: L10n.text("Kursverlauf"),
+          subtitle: L10n.text("Historische Kurse in %@", security.currency)
+        ) {
+          Picker(L10n.text("Kurszeitraum"), selection: $interval) {
+            Text(L10n.text("1 J")).tag("year")
+            Text(L10n.text("Gesamt", key: "period.all")).tag("all")
           }.pickerStyle(.segmented).labelsHidden().frame(width: 110)
         }
         quoteChart
@@ -449,44 +464,50 @@ private struct SecurityDetail: View {
             Text(quoteProviderTitle(feed)).font(.caption).foregroundStyle(.secondary)
             Spacer()
             if feed != discontinuedPortfolioReportFeed && !canUpdateHistoricalQuotes(security) {
-              Text("Online-Abruf hier noch nicht verfügbar").font(.caption).foregroundStyle(
-                .secondary)
+              Text(L10n.text("Online-Abruf hier noch nicht verfügbar")).font(.caption)
+                .foregroundStyle(
+                  .secondary)
             }
             if feed == "PP" && !model.ppSignedIn {
-              Button("PP-Anmeldung") { model.selection = .settings }
+              Button(L10n.text("PP-Anmeldung")) { model.selection = .settings }
                 .buttonStyle(.link)
-                .help("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich.")
+                .help(
+                  L10n.text("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich."))
             }
           }
         }
-        DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
+        DataWarnings(title: L10n.text("Hinweise zum Kursabruf"), messages: model.quoteWarnings)
       }.padding(14)
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         let quotes = historicalQuotes
-        PanelTitle(title: "Historische Kurse", subtitle: "\(quotes.count) Einträge") {
+        PanelTitle(
+          title: L10n.text("Historische Kurse"),
+          subtitle: L10n.text("%@ Einträge", String(quotes.count))
+        ) {
           PriceCSVControls(security: security, model: model)
           Button {
             edit(.price(security, nil, target: .history))
           } label: {
-            Label("Kurs erfassen", systemImage: "plus")
+            Label(L10n.text("Kurs erfassen"), systemImage: "plus")
           }.buttonStyle(.borderedProminent)
         }.padding([.top, .horizontal], 14)
         if quotes.isEmpty {
           EmptyPanel(
-            "Keine Kurse",
-            "Erfasse einen Kurs oder importiere Kurshistorien aus Portfolio Performance.")
+            L10n.text("Keine Kurse"),
+            L10n.text("Erfasse einen Kurs oder importiere Kurshistorien aus Portfolio Performance.")
+          )
         } else {
           Table(quotes) {
-            TableColumn("Datum") { row in
+            TableColumn(L10n.text("Datum")) { row in
               Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
             }.width(min: 105, ideal: 150)
-            TableColumn("Kurs") { row in
+            TableColumn(L10n.text("Kurs")) { row in
               FinancialValue(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
             }
             TableColumn(" ") { row in
-              EditButton(label: "Historischen Kurs bearbeiten") {
+              EditButton(label: L10n.text("Historischen Kurs bearbeiten")) {
                 edit(.price(security, row.price, target: .history))
               }
             }.width(34)
@@ -505,12 +526,16 @@ private struct SecurityDetail: View {
       VStack(alignment: .leading, spacing: 8) {
         let feed = latestQuoteFeed(for: security)
         let label = quoteProviderTitle(feed)
-        PanelTitle(title: "Letzter Kurs", subtitle: "Separat gespeicherter Kurswert · \(label)") {
+        PanelTitle(
+          title: L10n.text("Letzter Kurs"),
+          subtitle: L10n.text("Separat gespeicherter Kurswert · %@", label)
+        ) {
           Button {
             edit(.price(security, security.latest, target: .latest))
           } label: {
             Label(
-              security.latest == nil ? "Letzten Kurs erfassen" : "Letzten Kurs bearbeiten",
+              security.latest == nil
+                ? L10n.text("Letzten Kurs erfassen") : L10n.text("Letzten Kurs bearbeiten"),
               systemImage: security.latest == nil ? "plus" : "pencil")
           }
         }
@@ -523,33 +548,34 @@ private struct SecurityDetail: View {
           if let details = security.latestDetails {
             HStack(spacing: 16) {
               if let high = details.high {
-                LabeledContent("Tageshoch") {
+                LabeledContent(L10n.text("Tageshoch")) {
                   FinancialValue(WorkbenchFormat.quote(high, security.currency))
                 }.fixedSize(horizontal: true, vertical: false)
               }
               if let low = details.low {
-                LabeledContent("Tagestief") {
+                LabeledContent(L10n.text("Tagestief")) {
                   FinancialValue(WorkbenchFormat.quote(low, security.currency))
                 }.fixedSize(horizontal: true, vertical: false)
               }
               if let volume = details.volume {
-                LabeledContent("Volumen") {
+                LabeledContent(L10n.text("Volumen")) {
                   FinancialValue(WorkbenchFormat.number(volume))
                 }.fixedSize(horizontal: true, vertical: false)
               }
             }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
           }
           if security.prices.contains(where: { $0.date == latest.date }) {
-            Text("Für diesen Tag ist zusätzlich ein historischer Kurs gespeichert.")
+            Text(L10n.text("Für diesen Tag ist zusätzlich ein historischer Kurs gespeichert."))
               .font(.caption).foregroundStyle(.secondary)
           }
         } else {
-          Text("Kein separater letzter Kurs vorhanden.").font(.caption).foregroundStyle(.secondary)
+          Text(L10n.text("Kein separater letzter Kurs vorhanden.")).font(.caption).foregroundStyle(
+            .secondary)
         }
         if feed == "PP" && security.feed != "PP" && !model.ppSignedIn {
-          Button("PP-Anmeldung") { model.selection = .settings }
+          Button(L10n.text("PP-Anmeldung")) { model.selection = .settings }
             .buttonStyle(.link)
-            .help("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich.")
+            .help(L10n.text("Für Kurse außerhalb des freien Angebots ist eine PP-ID erforderlich."))
         }
       }.padding(14)
     }
@@ -572,7 +598,8 @@ private struct SecurityDetail: View {
         date: day, value: value, detail: WorkbenchFormat.quote(quote.price.value, security.currency))
     }
     return PriceHistoryChart(
-      points: points, valueLabel: "Kurs", chartLabel: "Historischer Kursverlauf", height: 215
+      points: points, valueLabel: L10n.text("Kurs"),
+      chartLabel: L10n.text("Historischer Kursverlauf"), height: 215
     )
     .id(security.id)
     .id(interval)
@@ -589,24 +616,29 @@ struct AccountsPage: View {
   var body: some View {
     let accounts = visibility.accounts(in: model.document)
     let portfolios = visibility.portfolios(in: model.document)
-    PageTitle("Konten & Depots", "Kontostände und Wertpapierbestände je Konto oder Depot.")
+    PageTitle(
+      L10n.text("Konten & Depots"),
+      L10n.text("Kontostände und Wertpapierbestände je Konto oder Depot."))
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Konten", subtitle: "Salden in der jeweiligen Kontowährung") {
+        PanelTitle(
+          title: L10n.text("Konten"), subtitle: L10n.text("Salden in der jeweiligen Kontowährung")
+        ) {
           Button {
             edit(.account(nil))
           } label: {
-            Label("Konto hinzufügen", systemImage: "plus")
+            Label(L10n.text("Konto hinzufügen"), systemImage: "plus")
           }
         }.padding([.top, .horizontal], 14)
         if model.document.accounts.isEmpty {
           EmptyPanel(
-            "Keine Konten", "Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an.",
+            L10n.text("Keine Konten"),
+            L10n.text("Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an."),
             symbol: "building.columns")
         } else if accounts.isEmpty {
           EmptyPanel(
-            "Keine aktiven Konten",
-            "Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden.",
+            L10n.text("Keine aktiven Konten"),
+            L10n.text("Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden."),
             symbol: "building.columns")
         } else {
           accountTable(accounts)
@@ -615,21 +647,24 @@ struct AccountsPage: View {
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Depots", subtitle: "Verwahrung und Verrechnungskonten") {
+        PanelTitle(
+          title: L10n.text("Depots"), subtitle: L10n.text("Verwahrung und Verrechnungskonten")
+        ) {
           Button {
             edit(.portfolio(nil))
           } label: {
-            Label("Depot hinzufügen", systemImage: "plus")
+            Label(L10n.text("Depot hinzufügen"), systemImage: "plus")
           }
         }.padding([.top, .horizontal], 14)
         if model.document.portfolios.isEmpty {
           EmptyPanel(
-            "Keine Depots", "Lege ein Depot an, um Wertpapierpositionen zu verwalten.",
+            L10n.text("Keine Depots"),
+            L10n.text("Lege ein Depot an, um Wertpapierpositionen zu verwalten."),
             symbol: "tray.full")
         } else if portfolios.isEmpty {
           EmptyPanel(
-            "Keine aktiven Depots",
-            "Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden.",
+            L10n.text("Keine aktiven Depots"),
+            L10n.text("Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden."),
             symbol: "tray.full")
         } else {
           portfolioTable(portfolios)
@@ -653,15 +688,15 @@ struct AccountsPage: View {
       if minus.contains(row.type) { result[row.ownerId, default: 0] -= amount }
     }
     return Table(accounts) {
-      TableColumn("Konto") { row in
+      TableColumn(L10n.text("Konto")) { row in
         Button {
           openDetail(.account(row.id))
         } label: {
           Label(row.name, systemImage: "building.columns")
         }.buttonStyle(.plain)
       }.width(min: 130, ideal: 220)
-      TableColumn("Währung", value: \.currency).width(min: 62, ideal: 82)
-      TableColumn("Saldo") { row in
+      TableColumn(L10n.text("Währung"), value: \.currency).width(min: 62, ideal: 82)
+      TableColumn(L10n.text("Saldo")) { row in
         FinancialValue(
           WorkbenchFormat.money(
             NSDecimalNumber(decimal: balances[row.id] ?? 0).stringValue, row.currency)
@@ -680,14 +715,14 @@ struct AccountsPage: View {
     let names = Dictionary(
       model.document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     return Table(portfolios) {
-      TableColumn("Depot") { row in
+      TableColumn(L10n.text("Depot")) { row in
         Button {
           openDetail(.portfolio(row.id))
         } label: {
           Label(row.name, systemImage: "tray.full")
         }.buttonStyle(.plain)
       }.width(min: 130, ideal: 220)
-      TableColumn("Verrechnungskonto") { row in
+      TableColumn(L10n.text("Verrechnungskonto")) { row in
         Text(row.referenceAccountId.flatMap { names[$0] } ?? "—")
       }.width(min: 112, ideal: 174)
       TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
@@ -709,9 +744,9 @@ struct AccountsPage: View {
       } label: {
         Image(systemName: "list.bullet.rectangle")
       }.buttonStyle(.borderless)
-        .help("Buchungen öffnen")
-        .accessibilityLabel("Buchungen für \(name) öffnen")
-      EditButton(label: "\(name) bearbeiten") { edit(editor) }
+        .help(L10n.text("Buchungen öffnen"))
+        .accessibilityLabel(L10n.text("Buchungen für %@ öffnen", name))
+      EditButton(label: L10n.text("%@ bearbeiten", name)) { edit(editor) }
     }
   }
 }
@@ -739,7 +774,7 @@ struct BookingTable: View {
       rows.sorted(using: sort.wrappedValue), selection: selection ?? $localSelection,
       sortOrder: sort
     ) {
-      TableColumn("Datum", value: \.date) { row in
+      TableColumn(L10n.text("Datum"), value: \.date) { row in
         let time = WorkbenchFormat.transactionTime(row.date)
         VStack(alignment: .leading, spacing: 2) {
           Text(WorkbenchFormat.dayLabel(row.date))
@@ -748,18 +783,19 @@ struct BookingTable: View {
           }
         }.monospacedDigit()
       }.width(min: 73, ideal: 90)
-      TableColumn("Buchungsart") { row in Text(bookingLabel(row.type)) }.width(min: 80, ideal: 125)
-      TableColumn("Konto / Depot") { row in
+      TableColumn(L10n.text("Buchungsart")) { row in Text(bookingLabel(row.type)) }.width(
+        min: 80, ideal: 125)
+      TableColumn(L10n.text("Konto / Depot")) { row in
         VStack(alignment: .leading, spacing: 2) {
           Text(owners[row] ?? "—").lineLimit(1)
           if let counterpart = counterpartNames[row.id] {
             Text(counterpart).font(.caption2).foregroundStyle(.secondary)
-              .lineLimit(1).help("Gegenkonto oder -depot: " + counterpart)
-              .accessibilityLabel("Gegenkonto oder -depot " + counterpart)
+              .lineLimit(1).help(L10n.text("Gegenkonto oder -depot: %@", counterpart))
+              .accessibilityLabel(L10n.text("Gegenkonto oder -depot %@", counterpart))
           }
         }
       }.width(min: 90, ideal: 135)
-      TableColumn("Wertpapier") { row in
+      TableColumn(L10n.text("Wertpapier")) { row in
         VStack(alignment: .leading, spacing: 2) {
           Text(row.securityId.flatMap { securities[$0] } ?? "—").lineLimit(1)
           if !hidesFinancialValues, let note = row.note, !note.isEmpty {
@@ -767,22 +803,23 @@ struct BookingTable: View {
           }
         }
       }.width(min: 112, ideal: 210)
-      TableColumn("Stück") { row in
+      TableColumn(L10n.text("Stück")) { row in
         FinancialValue(
           WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares)
         ).monospacedDigit()
       }.width(min: 55, ideal: 72)
-      TableColumn("Betrag") { row in
+      TableColumn(L10n.text("Betrag")) { row in
         FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
           .monospacedDigit().fontWeight(.medium)
       }.width(min: 83, ideal: 110)
-      TableColumn(" ") { row in EditButton(label: "Buchung bearbeiten") { edit(row) } }.width(30)
+      TableColumn(" ") { row in EditButton(label: L10n.text("Buchung bearbeiten")) { edit(row) } }
+        .width(30)
     }
     .contextMenu(forSelectionType: String.self) { ids in
       if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) {
-        Button("Buchung bearbeiten") { edit(row) }
+        Button(L10n.text("Buchung bearbeiten")) { edit(row) }
         if let duplicate, BookingCopyDraft.supports(row, in: document) {
-          Button("Buchung duplizieren …") { duplicate(row.id) }
+          Button(L10n.text("Buchung duplizieren …")) { duplicate(row.id) }
         }
       }
     } primaryAction: { ids in

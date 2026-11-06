@@ -25,7 +25,7 @@ struct RootView: View {
       }
     }
     .tint(WorkbenchStyle.accent)
-    .environment(\.locale, WorkbenchFormat.locale)
+    .environment(\.locale, AppLanguage.current.locale)
     .background {
       PortfolioUndoShortcuts(model: model)
         .frame(width: 0, height: 0)
@@ -84,7 +84,7 @@ struct RootView: View {
       .id(hidesFinancialValues)
     }
     .alert(
-      "Aktion fehlgeschlagen",
+      L10n.text("Aktion fehlgeschlagen"),
       isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })
     ) {
       Button("OK", role: .cancel) { model.error = nil }
@@ -108,9 +108,9 @@ struct RootView: View {
           "Portfolio",
           sections: [.overview, .securities, .accounts, .groups, .watchlists])
         sidebarSection(
-          "Analyse", sections: [.performance, .allocation, .trades, .payments, .dashboards])
-        sidebarSection("Buchungen & Import", sections: [.transactions, .plans, .transfer])
-        sidebarSection("Verwaltung", sections: [.currencies, .settings])
+          L10n.text("Analyse"), sections: [.performance, .allocation, .trades, .payments, .dashboards])
+        sidebarSection(L10n.text("Buchungen & Import"), sections: [.transactions, .plans, .transfer])
+        sidebarSection(L10n.text("Verwaltung"), sections: [.currencies, .settings])
       }
       .listStyle(.sidebar)
       .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
@@ -145,7 +145,7 @@ struct RootView: View {
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 1) {
         Text("Vermögen").font(.system(size: 16, weight: .semibold))
-        Text("Portfolioverwaltung").font(.caption).foregroundStyle(.secondary)
+        Text(L10n.text("Portfolioverwaltung")).font(.caption).foregroundStyle(.secondary)
       }
       Spacer()
     }.padding(.horizontal, 14).padding(.vertical, 10)
@@ -165,10 +165,10 @@ struct RootView: View {
         Button {
           searching = true
         } label: {
-          Label("Im Vermögen suchen", systemImage: "magnifyingglass")
+          Label(L10n.text("Im Vermögen suchen"), systemImage: "magnifyingglass")
         }
         .keyboardShortcut("k", modifiers: [.command])
-        .help("Im Vermögen suchen (⌘K)")
+        .help(L10n.text("Im Vermögen suchen (⌘K)"))
         Button {
           hidesFinancialValues.toggle()
         } label: {
@@ -179,14 +179,15 @@ struct RootView: View {
         }
         .help(financialVisibilityAction)
         .accessibilityIdentifier("financial-visibility-toggle")
-        .accessibilityValue(hidesFinancialValues ? FinancialVisibility.hiddenLabel : "Werte sichtbar")
+        .accessibilityValue(
+          hidesFinancialValues ? FinancialVisibility.hiddenLabel : L10n.text("Werte sichtbar"))
         sectionToolbar
       }
     }
   }
 
   private var financialVisibilityAction: String {
-    hidesFinancialValues ? "Werte einblenden" : "Werte ausblenden"
+    hidesFinancialValues ? L10n.text("Werte einblenden") : L10n.text("Werte ausblenden")
   }
 
   @ViewBuilder private var sectionToolbar: some View {
@@ -196,10 +197,10 @@ struct RootView: View {
     ]
     .contains(model.selection) {
       DatePicker(
-        "Bewertungsstichtag", selection: $model.valuationDate, displayedComponents: .date
+        L10n.text("Bewertungsstichtag"), selection: $model.valuationDate, displayedComponents: .date
       )
       .labelsHidden()
-      .help("Bewertungsstichtag")
+      .help(L10n.text("Bewertungsstichtag"))
     }
     if [.overview, .transactions].contains(model.selection) {
       Button {
@@ -216,16 +217,16 @@ struct RootView: View {
         }
         createBooking(context)
       } label: {
-        Label("Buchung erfassen", systemImage: "plus")
+        Label(L10n.text("Buchung erfassen"), systemImage: "plus")
       }
-      .help("Buchung erfassen")
+      .help(L10n.text("Buchung erfassen"))
       .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
     }
     if model.selection == .securities {
       Button {
         presentEditor(.security(nil))
       } label: {
-        Label("Wertpapier hinzufügen", systemImage: "plus")
+        Label(L10n.text("Wertpapier hinzufügen"), systemImage: "plus")
       }
     }
   }
@@ -236,7 +237,7 @@ struct RootView: View {
       HStack(spacing: 7) {
         Circle().fill(model.databaseReady ? WorkbenchStyle.teal : Color.secondary)
           .frame(width: 6, height: 6).accessibilityHidden(true)
-        Text(model.databaseReady ? model.projectName : "Keine Datenbank geöffnet")
+        Text(model.databaseReady ? model.projectName : L10n.text("Keine Datenbank geöffnet"))
           .fontWeight(.medium).lineLimit(1)
         Spacer(minLength: 8)
         if model.busy { ProgressView().controlSize(.mini) }
@@ -244,7 +245,7 @@ struct RootView: View {
           Text(
             hidesFinancialValues
               ? FinancialVisibility.hiddenLabel
-              : (model.status.isEmpty ? "Lokal gespeichert" : model.status)
+              : (model.status.isEmpty ? L10n.text("Lokal gespeichert") : model.status)
           ).lineLimit(1)
         }
       }.font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 13).padding(.vertical, 5)
@@ -360,7 +361,7 @@ struct RootView: View {
   private func presentEditor(_ value: NativeEditor) {
     guard model.databaseReady else { return }
     guard value.hasCurrentTarget(in: model.document) else {
-      model.error = "Der Eintrag wurde geändert. Bitte wähle ihn erneut aus."
+      model.error = L10n.text("Der Eintrag wurde geändert. Bitte wähle ihn erneut aus.")
       return
     }
     editor = NativeEditorPresentation(value, model: model)
@@ -378,7 +379,7 @@ struct RootView: View {
     guard model.databaseReady, stamp == DocumentStamp(model),
       let draft = BookingCopyDraft(sourceId: id, document: model.document, stamp: stamp)
     else {
-      model.error = "Die Buchung wurde geändert. Wähle sie erneut aus."
+      model.error = L10n.text("Die Buchung wurde geändert. Wähle sie erneut aus.")
       return
     }
     presentEditor(.bookingCopy(draft))
@@ -388,12 +389,13 @@ struct RootView: View {
     AppSection.allCases.map { section in
       let keywords: [String]
       switch section {
-      case .overview: keywords = ["Vermögen", "Bestände"]
-      case .securities: keywords = ["Kurse", "Stammdaten"]
-      case .accounts: keywords = ["Kontostand", "Depotbestand", "Saldoverlauf"]
-      case .transactions: keywords = ["Journal", "Transaktionen"]
-      case .transfer: keywords = ["Sicherung", "Backup", "XML", "CSV", "PDF", "Flex"]
-      case .currencies: keywords = ["Wechselkurse", "Umrechner"]
+      case .overview: keywords = ["Vermögen", L10n.text("Bestände")]
+      case .securities: keywords = [L10n.text("Kurse"), L10n.text("Stammdaten")]
+      case .accounts:
+        keywords = [L10n.text("Kontostand"), L10n.text("Depotbestand"), L10n.text("Saldoverlauf")]
+      case .transactions: keywords = ["Journal", L10n.text("Transaktionen")]
+      case .transfer: keywords = [L10n.text("Sicherung"), "Backup", "XML", "CSV", "PDF", "Flex"]
+      case .currencies: keywords = [L10n.text("Wechselkurse"), L10n.text("Umrechner")]
       default: keywords = []
       }
       return WorkbenchSearchSection(

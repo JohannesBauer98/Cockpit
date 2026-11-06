@@ -30,16 +30,16 @@ struct LedgerDetailPage: View {
   var body: some View {
     let key = key
     Button(action: back) {
-      Label("Alle Konten & Depots", systemImage: "chevron.left")
+      Label(L10n.text("Alle Konten & Depots"), systemImage: "chevron.left")
     }.buttonStyle(.borderless)
     switch owner {
     case .account(let account):
       heading(
-        account.name, subtitle: "Konto · \(account.currency)", note: account.note,
+        account.name, subtitle: L10n.text("Konto · %@", account.currency), note: account.note,
         retired: account.retired == true)
     case .portfolio(let portfolio):
       heading(
-        portfolio.name, subtitle: "Depot", note: portfolio.note,
+        portfolio.name, subtitle: L10n.text("Depot"), note: portfolio.note,
         retired: portfolio.retired == true)
     }
     Group {
@@ -50,9 +50,10 @@ struct LedgerDetailPage: View {
           error: completed == key ? error : nil)
       case .portfolio(let portfolio):
         if completed != key {
-          ProgressView("Werte werden berechnet").frame(maxWidth: .infinity, minHeight: 100)
+          ProgressView(L10n.text("Werte werden berechnet")).frame(
+            maxWidth: .infinity, minHeight: 100)
         } else if let error {
-          DataWarnings(title: "Depot konnte nicht berechnet werden", messages: [error])
+          DataWarnings(title: L10n.text("Depot konnte nicht berechnet werden"), messages: [error])
         } else if let report {
           PortfolioDetailPanel(
             portfolio: portfolio, report: report, document: model.document,
@@ -68,17 +69,17 @@ struct LedgerDetailPage: View {
     let note = hidesFinancialValues ? nil : note.flatMap(optional)
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
-      Button("Stammdaten bearbeiten") { editOwner(from: stamp) }
+      Button(L10n.text("Stammdaten bearbeiten")) { editOwner(from: stamp) }
       Menu {
-        Button("CSV-Buchungen importieren …") { launchImport(.csv, from: stamp) }
-        Button("PDF-Abrechnungen importieren …") { launchImport(.pdf, from: stamp) }
+        Button(L10n.text("CSV-Buchungen importieren …")) { launchImport(.csv, from: stamp) }
+        Button(L10n.text("PDF-Abrechnungen importieren …")) { launchImport(.pdf, from: stamp) }
       } label: {
-        Label("Buchungen importieren", systemImage: "square.and.arrow.down")
+        Label(L10n.text("Buchungen importieren"), systemImage: "square.and.arrow.down")
       }
       Button {
         openBookings(owner.target)
       } label: {
-        Label("Buchungen öffnen", systemImage: "list.bullet.rectangle")
+        Label(L10n.text("Buchungen öffnen"), systemImage: "list.bullet.rectangle")
       }.buttonStyle(.borderedProminent)
     }
     if retired || note != nil {
@@ -132,25 +133,29 @@ private struct AccountDetailPanel: View {
 
   var body: some View {
     MetricCard(
-      title: "Kontostand",
+      title: L10n.text("Kontostand"),
       value: WorkbenchFormat.money(
         overview?.balances.first { $0.accountId == account.id }?.balance, account.currency),
-      detail: "Stand \(WorkbenchFormat.dayLabel(model.options.date))", symbol: "wallet.bifold",
+      detail: L10n.text("Stand %@", WorkbenchFormat.dayLabel(model.options.date)),
+      symbol: "wallet.bifold",
       featured: true)
-    DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(overview))
+    DataWarnings(title: L10n.text("Bewertungshinweise"), messages: valuationWarnings(overview))
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(title: "Saldoverlauf", subtitle: "Tagessalden in \(account.currency)") {
+        PanelTitle(
+          title: L10n.text("Saldoverlauf"),
+          subtitle: L10n.text("Tagessalden in %@", account.currency)
+        ) {
           PeriodPicker(model: model)
         }
         if let overview {
           WealthChart(
             points: overview.timeline, currency: account.currency, showCapital: false,
-            valueLabel: "Saldo", chartLabel: "Saldoverlauf")
+            valueLabel: L10n.text("Saldo"), chartLabel: L10n.text("Saldoverlauf"))
         } else if let error {
-          DataWarnings(title: "Konto konnte nicht berechnet werden", messages: [error])
+          DataWarnings(title: L10n.text("Konto konnte nicht berechnet werden"), messages: [error])
         } else {
-          ProgressView("Saldoverlauf wird berechnet")
+          ProgressView(L10n.text("Saldoverlauf wird berechnet"))
             .frame(maxWidth: .infinity, minHeight: 100)
         }
       }.padding(15)
@@ -172,21 +177,24 @@ private struct PortfolioDetailPanel: View {
     let securities = visibility.visibleSecurityIDs(in: document)
     let positions = report.positions.filter { securities.contains($0.id) }
     MetricCard(
-      title: "Depotwert",
+      title: L10n.text("Depotwert"),
       value: WorkbenchFormat.money(overview.securitiesValue, currency),
-      detail: "Stand \(WorkbenchFormat.dayLabel(overview.date)) · ohne Verrechnungskonto",
+      detail: L10n.text(
+        "Stand %@ · ohne Verrechnungskonto", WorkbenchFormat.dayLabel(overview.date)),
       symbol: "tray.full", featured: true)
-    DataWarnings(title: "Bewertungshinweise zum Depot", messages: valuationWarnings(overview))
+    DataWarnings(
+      title: L10n.text("Bewertungshinweise zum Depot"), messages: valuationWarnings(overview))
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
-          "Offene Positionen",
-          "\(positions.count) Positionen zum Stichtag · Berichtswährung \(currency)"
+          L10n.text("Offene Positionen"),
+          L10n.text(
+            "%@ Positionen zum Stichtag · Berichtswährung %@", String(positions.count), currency)
         ).padding([.top, .horizontal], 14)
         if positions.isEmpty {
           EmptyPanel(
-            "Keine sichtbaren Positionen",
-            "Prüfe den Stichtag oder blende inaktive Wertpapiere unter Einstellungen → Allgemein ein.")
+            L10n.text("Keine sichtbaren Positionen"),
+            L10n.text("Prüfe den Stichtag oder blende inaktive Wertpapiere unter Einstellungen → Allgemein ein."))
         } else {
           PortfolioPositionsTable(
             positions: positions, currency: currency, document: document,
@@ -197,8 +205,11 @@ private struct PortfolioDetailPanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         if let account = document.accounts.first(where: { $0.id == portfolio.referenceAccountId }) {
-          PanelTitle(title: "Verrechnungskonto", subtitle: "Separater Saldo zum Stichtag") {
-            Button("Konto öffnen") { openAccount(.account(account.id)) }
+          PanelTitle(
+            title: L10n.text("Verrechnungskonto"),
+            subtitle: L10n.text("Separater Saldo zum Stichtag")
+          ) {
+            Button(L10n.text("Konto öffnen")) { openAccount(.account(account.id)) }
           }
           HStack {
             Text(account.name)
@@ -206,13 +217,14 @@ private struct PortfolioDetailPanel: View {
             FinancialValue(WorkbenchFormat.money(report.referenceBalance?.balance, account.currency))
               .monospacedDigit().fontWeight(.medium)
           }
-          DataWarnings(title: "Hinweise zum Verrechnungskonto", messages: report.referenceWarnings)
+          DataWarnings(
+            title: L10n.text("Hinweise zum Verrechnungskonto"), messages: report.referenceWarnings)
         } else {
           PanelTitle(
-            "Verrechnungskonto",
+            L10n.text("Verrechnungskonto"),
             portfolio.referenceAccountId == nil
-              ? "Kein Verrechnungskonto hinterlegt"
-              : "Das verknüpfte Konto ist nicht verfügbar")
+              ? L10n.text("Kein Verrechnungskonto hinterlegt")
+              : L10n.text("Das verknüpfte Konto ist nicht verfügbar"))
         }
       }.padding(14)
     }
@@ -231,7 +243,7 @@ private struct PortfolioPositionsTable: View {
       document.securities.compactMap { security in security.ticker.map { (security.id, $0) } },
       uniquingKeysWith: { first, _ in first })
     Table(positions) {
-      TableColumn("Wertpapier") { position in
+      TableColumn(L10n.text("Wertpapier")) { position in
         Button {
           onSecurity(position.id)
         } label: {
@@ -241,19 +253,19 @@ private struct PortfolioPositionsTable: View {
           }
         }.buttonStyle(.plain)
       }.width(min: 145, ideal: 205)
-      TableColumn("Stück") { position in
+      TableColumn(L10n.text("Stück")) { position in
         FinancialValue(WorkbenchFormat.number(position.holding.shares)).monospacedDigit()
       }.width(min: 52, ideal: 68)
-      TableColumn("Marktwert (\(currency))") { position in
+      TableColumn(L10n.text("Marktwert (%@)", currency)) { position in
         FinancialValue(WorkbenchFormat.money(position.metrics.value, currency)).monospacedDigit()
       }.width(min: 96, ideal: 118)
-      TableColumn("Einstand (\(currency))") { position in
+      TableColumn(L10n.text("Einstand (%@)", currency)) { position in
         FinancialValue(WorkbenchFormat.money(position.metrics.costBasis, currency)).monospacedDigit()
       }.width(min: 96, ideal: 118)
-      TableColumn("Gewinn (\(currency))") { position in
+      TableColumn(L10n.text("Gewinn (%@)", currency)) { position in
         FinancialValue(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
       }.width(min: 90, ideal: 112)
-      TableColumn("Gewinn (%)") { position in
+      TableColumn(L10n.text("Gewinn (%)")) { position in
         if !hidesFinancialValues, let help = position.gainPercentHelp {
           Text(position.gainPercentText).foregroundStyle(.secondary)
             .help(help).accessibilityLabel(help)
@@ -269,7 +281,7 @@ private struct PortfolioPositionsTable: View {
     if !hidesFinancialValues,
       positions.contains(where: { WorkbenchFormat.decimal($0.metrics.costBasis) == 0 })
     {
-      Text("Bei einem Einstand von 0 bleibt der prozentuale Gewinn offen.")
+      Text(L10n.text("Bei einem Einstand von 0 bleibt der prozentuale Gewinn offen."))
         .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 14)
     }
   }

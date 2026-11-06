@@ -45,8 +45,8 @@ enum DashboardMonthlyHeatmapConfiguration {
 
     var title: String {
       switch self {
-      case .alpha: "Differenz in Prozentpunkten"
-      case .relative: "Verhältnis der Renditefaktoren"
+      case .alpha: L10n.text("Differenz in Prozentpunkten")
+      case .relative: L10n.text("Verhältnis der Renditefaktoren")
       }
     }
 

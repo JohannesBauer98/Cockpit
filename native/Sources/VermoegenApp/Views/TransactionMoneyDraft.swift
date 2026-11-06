@@ -5,7 +5,7 @@ func editedTransactionCharges(
   _ units: [TransactionUnit], fee: String, tax: String, currency: String
 ) throws -> [TransactionUnit] {
   var result = units
-  for (type, text, label) in [("FEE", fee, "Gebühr"), ("TAX", tax, "Steuer")] {
+  for (type, text, label) in [("FEE", fee, L10n.text("Gebühr")), ("TAX", tax, L10n.text("Steuer"))] {
     let index = result.firstIndex { $0.type == type }
     let value = WorkbenchFormat.trimmed(text)
     if value.isEmpty {
@@ -67,7 +67,7 @@ struct ForeignGrossDraft: Equatable {
       } ?? true
     guard let pair else {
       if financialChange && !indices.isEmpty {
-        throw ViewInputError("Die importierten Umrechnungsdaten passen zur ursprünglichen Währung.")
+        throw ViewInputError(L10n.text("Die importierten Umrechnungsdaten passen zur ursprünglichen Währung."))
       }
       return
     }
@@ -77,17 +77,17 @@ struct ForeignGrossDraft: Equatable {
     let entered = amount != previous.amount || rate != previous.rate
     guard financialChange || entered else { return }
     guard indices.count <= 1 else {
-      throw ViewInputError("Die Buchung enthält mehrere importierte Umrechnungseinheiten.")
+      throw ViewInputError(L10n.text("Die Buchung enthält mehrere importierte Umrechnungseinheiten."))
     }
     guard !amount.isEmpty, !rate.isEmpty else {
-      throw ViewInputError("Gib Fremdwährungsbrutto und Wechselkurs aus dem Beleg ein.")
+      throw ViewInputError(L10n.text("Gib Fremdwährungsbrutto und Wechselkurs aus dem Beleg ein."))
     }
     let foreignAmount =
       amount == previous.amount
-      ? amount : try WorkbenchFormat.localizedDecimal(amount, label: "Fremdwährungsbrutto")
+      ? amount : try WorkbenchFormat.localizedDecimal(amount, label: L10n.text("Fremdwährungsbrutto"))
     let exchangeRate =
       rate == previous.rate
-      ? rate : try WorkbenchFormat.localizedDecimal(rate, label: "Wechselkurs", fractionDigits: 12)
+      ? rate : try WorkbenchFormat.localizedDecimal(rate, label: L10n.text("Wechselkurs"), fractionDigits: 12)
     let unit = try buildGrossValueUnit(
       transaction: transaction, forexAmount: foreignAmount, forexCurrency: pair.base,
       exchangeRate: exchangeRate)

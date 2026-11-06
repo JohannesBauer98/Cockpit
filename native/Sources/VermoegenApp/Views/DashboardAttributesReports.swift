@@ -38,8 +38,8 @@ extension DashboardReportCache {
       return DashboardReportResult(
         report: .unavailable(
           kind == .limitExceeded
-            ? "Es sind keine Kurslimitattribute vorhanden."
-            : "Es sind keine Datumsattribute für Wiedervorlagen vorhanden."))
+            ? L10n.text("Es sind keine Kurslimitattribute vorhanden.")
+            : L10n.text("Es sind keine Datumsattribute für Wiedervorlagen vorhanden.")))
     }
     let requested = available.first { $0.id == widget.configuration["ATTRIBUTE_UUID"] }
     let definitions = requested.map { [$0] } ?? available
