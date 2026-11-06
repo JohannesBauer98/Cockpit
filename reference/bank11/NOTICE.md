@@ -1,23 +1,11 @@
-# Bank11-Kontoauszüge
+# Bank11 account statements
 
-Die zwei Textdateien stammen bytegleich aus dem PP-0.90.0-Tag
-(`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/bank11/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0, siehe
-[`../importers/LICENSE-PP.txt`](../importers/LICENSE-PP.txt).
+The two text files were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/bank11/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`Bank11PDFExtractor` für beide öffentlichen Testdateien. Eingabe-, JAR-
-und Oracle-Prüfsummen stehen im JSON. Mit registriertem Extractor:
+`original.pp-0.90.0.json` records the output of the installed `Bank11PDFExtractor` for both public test files. It includes checksums for the inputs, JAR, and oracle. Run with the registered extractor:
 
 ```sh
 python3 tools/oracle/run-pdf.py bank11 reference/bank11/Kontoauszug*.txt
 ```
 
-Verglichen wurden 34 EUR-Buchungen in Originalreihenfolge. Sie umfassen
-Überweisungsgutschriften, Überweisungsaufträge, eine Umbuchung und
-Habenzinsen. Vermögen gleicht zusätzlich die Beträge mit den gedruckten
-Anfangs- und Endsalden ab. Unbekannte Buchungszeilen, Fremdwährung und
-Dokumente mit mehrdeutiger Kontonummer oder Auszugsnummer werden abgewiesen.
-Die Referenzen enthalten extrahierten Text.
+The comparison covers 34 EUR transactions in original order, including incoming and outgoing payments, an account transfer, and credit interest. Vermögen reconciles amounts with the printed opening and closing balances. It rejects unknown transaction rows, foreign currencies, and documents with an ambiguous account or statement number. The references use extracted text.

@@ -5,7 +5,7 @@ import name.abuchen.portfolio.model.*;
 import name.abuchen.portfolio.datatransfer.*;
 import name.abuchen.portfolio.datatransfer.pdf.*;
 
-/** Originalparser aus dem installierten PP-JAR, keine Workbench-Regeln. */
+/** Use the original parsers from the installed PP JAR. */
 public class DABPDFOracle {
     public static void main(String[] args) throws Exception {
         var outputs = new ArrayList<Object>();

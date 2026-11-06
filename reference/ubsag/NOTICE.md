@@ -1,36 +1,35 @@
 # UBS Switzerland AG
 
-Die 12 öffentlichen Belegtexte stammen bytegleich aus dem Snapshot
-von Portfolio Performance 0.90.0 unter
+The 12 public statement texts are byte-for-byte copies from the Portfolio
+Performance 0.90.0 snapshot under
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/ubsag/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0. [Lizenz](../importers/LICENSE-PP.txt)
+They were authored by Andreas Buchen and the Portfolio Performance contributors.
+The applicable [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) is included.
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`UBSAGBankingAGPDFExtractor`. Verglichen wurden 12 Buchungen.
+`original.pp-0.90.0.json` contains output from the installed
+`UBSAGBankingAGPDFExtractor`. The comparison covers 12 transactions.
 
-| Beleggruppe | Texte | Buchungen |
+| Statement group | Texts | Transactions |
 | --- | ---: | --- |
-| UBS e-banking | 2 | 1 Kauf und 1 Verkauf |
-| Börsenabrechnungen | 4 | 2 Käufe und 2 Verkäufe |
-| Kapitalmaßnahmen | 3 | 3 Verkäufe aus Kapitalrückzahlung, Fusion oder Spitzenausgleich |
-| Dividendenzahlungen | 2 | 2 Gutschriften |
-| Depotführung | 1 | 1 Gebührenbuchung |
+| UBS e-banking | 2 | 1 purchase and 1 sale |
+| Exchange confirmations | 4 | 2 purchases and 2 sales |
+| Corporate actions | 3 | 3 sales from a return of capital, a merger, or cash in lieu of fractional shares |
+| Dividend payments | 2 | 2 credits |
+| Securities custody | 1 | 1 fee transaction |
 
-`existing-security.pp-0.90.0.json` enthält sieben Originalvergleiche
-für bereits vorhandene Wertpapiere. Bewertungswährungen werden
-berücksichtigt, wenn der Wechselkurs im Beleg ausgewiesen ist. Valor und
-Börsenkürzel bleiben beim XML-Austausch erhalten.
+`existing-security.pp-0.90.0.json` contains seven original comparisons
+for existing securities. The importer accounts for valuation currencies
+when the statement gives an exchange rate. Valor and exchange symbols are
+preserved in XML interchange.
 
-Beim historischen Kaufbeleg `Kauf03.txt` prüft Vermögen die Umrechnung
-mit dem Belegkurs. Es speichert den Kehrwert entsprechend der
-Originalausgabe und zeigt diese Abweichung in der Vorschau. Bei der
-Kapitalrückzahlung meldet die Vorschau die Übernahme als Verkauf mit
-Stückzahl. Beim Spitzenausgleich meldet sie, dass Belegdatum und Valuta
-in unterschiedlichen Jahren liegen.
+For historical purchase confirmation `Kauf03.txt`, Vermögen checks the
+conversion at the printed rate. It stores the inverse as the original does
+and flags the difference in the preview. For the return of capital, the
+preview reports an import as a sale with a share count. For cash in lieu of
+fractional shares, it reports that the statement and value dates fall in
+different years.
 
-Die Prüfungen verwenden extrahierten Text. Weitere Beleglayouts sind
-durch diese Referenzen nicht belegt.
+The checks use extracted text and cover the layouts described here.
 
 ```sh
 python3 tools/oracle/run-pdf.py ubsag reference/ubsag/*.txt

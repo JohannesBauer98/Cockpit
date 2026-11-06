@@ -1,3 +1,4 @@
+@testable import VermoegenApp
 import PortfolioCore
 
 @MainActor
@@ -29,10 +30,10 @@ func runTypedLedgerOwnerChecks(_ check: (Bool, String) throws -> Void) throws {
   try check(
     journal.rows(scope: accountScope).map(\.id) == [deposit.id, cashLeg.id]
       && journal.rows(scope: depotScope).map(\.id) == [depotLeg.id],
-    "Journal trennt Konten und Depots mit gleicher ID einschließlich Gegenbuchungen")
+    "The journal distinguishes accounts and portfolios sharing an ID, including counterentries")
   try check(
     journal.rows(scope: .group("depotOnly")).map(\.id) == [depotLeg.id],
-    "Depotgruppe übernimmt keine unverbundene Buchung eines gleich codierten Kontos")
+    "A portfolio group excludes unlinked bookings from an account with the same ID")
   try check(
     journal.counterpartNames(for: [cashLeg, depotLeg])
       == [cashLeg.id: depot.name, depotLeg.id: account.name],
@@ -41,20 +42,20 @@ func runTypedLedgerOwnerChecks(_ check: (Bool, String) throws -> Void) throws {
   try check(
     index.results(matching: "Einlage Liquiditätsreserve").map(\.id) == [.transaction(deposit.id)]
       && index.results(matching: "Einlage Anlagedepot").isEmpty,
-    "Globale Suche ordnet Buchungen dem tatsächlichen Ziel zu")
+    "Global search resolves transactions to their actual destinations")
   let cashDefaults = BookingDefaults(document, context: BookingContext(owner: accountScope.target))
   let depotDefaults = BookingDefaults(document, context: BookingContext(owner: depotScope.target))
   try check(
     cashDefaults.ownerType == "account" && cashDefaults.type == "DEPOSIT"
       && depotDefaults.ownerType == "portfolio" && depotDefaults.type == "BUY",
-    "Buchung aus einem Journal behält Konto- oder Depottyp bei gleicher ID")
+    "A journal transaction preserves its owner type when an account and portfolio share an ID")
   let dividend = securityBookingContext(
     security, type: "DIVIDENDS", scope: .portfolio(shared), document: document)
   try check(
     dividend.owner == .account(shared) && LedgerDetailTarget(depotLeg) == .portfolio(shared),
-    "Dividenden und die Detailnavigation aus der Suche behalten den Zieltyp")
+    "Dividends and search navigation preserve the destination type")
   document.accounts = []
   try check(
     !accountScope.exists(in: document) && depotScope.exists(in: document),
-    "Ein gelöschtes Konto verweist nicht auf ein Depot mit gleicher ID")
+    "A deleted account cannot resolve to a portfolio with the same ID")
 }

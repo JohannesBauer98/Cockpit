@@ -1,3 +1,4 @@
+@testable import VermoegenApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -58,11 +59,11 @@ func checkDashboardMonthlyHeatmap() throws {
     widget.configuration["REPORTING_PERIOD"] = sample.periodCode
     guard let interval = DashboardInterval.parse(sample.periodCode, relativeTo: Date.now) else {
       throw CheckFailure(
-        description: "Originaler Berichtszeitraum lässt sich nicht lesen: \(sample.id)")
+        description: "Could not read the original reporting period for \(sample.id)")
     }
     try require(
       interval == .init(start: sample.fromDate, end: sample.endDate),
-      "Importierter Zeitraum behält seine originalen Grenzen: \(sample.id)")
+      "The imported interval keeps its original bounds for \(sample.id)")
     let result = cache.evaluate(widget, kind: kind, interval: interval)
     guard case .monthlyHeatmap(let matrix) = result.report else {
       throw CheckFailure(description: "Monats-Heatmap muss Berichtsdaten liefern: \(sample.id)")
@@ -71,10 +72,10 @@ func checkDashboardMonthlyHeatmap() throws {
       title == "Σ" ? "sum" : title == "s" ? "sd" : String(index + 1)
     }
     try require(
-      matrix.columns.map(\.id) == expectedColumns, "Monatsspalten und Zusätze: \(sample.id)")
+      matrix.columns.map(\.id) == expectedColumns, "Monthly columns and additions for \(sample.id)")
     let expectedRows = sample.rows.map { $0.label == "x̄ geom" ? "geom" : $0.label }
     try require(
-      matrix.rows.map(\.id) == expectedRows, "Originaljahre und Mittelwertzeile: \(sample.id)")
+      matrix.rows.map(\.id) == expectedRows, "Original years and average row for \(sample.id)")
     for (row, expected) in zip(matrix.rows, sample.rows) {
       try require(row.cells.count == expected.values.count, "Spaltenanzahl: \(sample.id)/\(row.id)")
       for (index, cells) in zip(row.cells, expected.values).enumerated() {
@@ -112,24 +113,24 @@ func checkDashboardMonthlyHeatmap() throws {
       DashboardInterval.parse($0, relativeTo: Date(timeIntervalSince1970: 1_740_787_200))
     })
   else {
-    throw CheckFailure(description: "Widget und Berichtszeitraum gingen im XML-Rundlauf verloren")
+    throw CheckFailure(description: "An XML round trip lost the widget and reporting period")
   }
   try require(
     stored.configuration == widget.configuration,
-    "XML-Rundlauf erhält Auswahl und Original-Wirewerte")
+    "An XML round trip preserves the selection and original serialized values")
   var cache = DashboardReportCache(document: parsed, costMethod: "fifo")
   let restored = cache.evaluate(stored, kind: kind, interval: interval)
   guard case .monthlyHeatmap(let matrix) = restored.report, let row = matrix.rows.first else {
-    throw CheckFailure(description: "Importierte Monatsoptionen müssen auswertbar bleiben")
+    throw CheckFailure(description: "Imported monthly options must remain usable")
   }
   try require(
     matrix.schema == .blueGrayOrange && row.cells[4] == .outsidePeriod
       && approximate(row.cells[5].number, ((1.1 / 1.05) - 1) * 100),
-    "XML → PP-Zeitfenster → relative Monatsrendite und Farbschema")
+    "The XML reporting period determines the relative monthly return and color scheme")
   try require(
     matrix.seriesDescription.contains(document.accounts[0].name)
       && matrix.seriesDescription.contains(document.accounts[1].name),
-    "Primär- und Vergleichsreihe stehen in der Ansicht")
+    "The view shows the primary and comparison series")
 
   let scope = PortfolioReportScope.account(document.accounts[0].id)
   var scoped = DashboardReportCache(
@@ -140,27 +141,27 @@ func checkDashboardMonthlyHeatmap() throws {
     let scopedRow = scopeMatrix.rows.first
   else {
     throw CheckFailure(
-      description: "Nicht ausgewählte Vergleichsreihe darf gültige Monatszeile nicht entfernen")
+      description: "An unselected comparison series must leave the valid monthly row visible")
   }
   try require(
     scopedRow.cells[4] == .outsidePeriod && scopedRow.cells[5] == .unavailable
       && excluded.warnings.contains { $0.contains("Berichtsbereich") },
-    "Ausgeschlossene Vergleichsreihe führt zu offener Rendite, kein Rückfall auf Einzelrendite")
+    "An excluded comparison leaves relative return blank")
   var unknown = widget
   unknown.configuration[Config.baselineKey] = "Client-PreTax-totals"
   unknown.configuration[Config.operatorKey] = "RELATIVE,UNBEKANNT"
   let imported = cache.evaluate(unknown, kind: kind, interval: interval)
   guard case .monthlyHeatmap(let unknownMatrix) = imported.report else {
     throw CheckFailure(
-      description: "Ungestützte Vergleichsreihe darf nicht zu Einzelrendite werden")
+      description: "An unsupported comparison series must keep relative return unavailable")
   }
   try require(
     unknownMatrix.rows.first?.cells[5] == .unavailable && imported.warnings.count >= 2
       && !Config.calculation(unknown.configuration[Config.operatorKey]).valid,
-    "Ungestützte importierte Vergleichsreihe und Rechenoption bleiben gekennzeichnet")
+    "Unsupported comparison series and calculation options remain marked")
   try require(
     Config.Operator.relative.apply(primary: 0, baseline: -100) == nil,
-    "Totalausfall der Vergleichsreihe erzeugt keinen unendlichen relativen Wert")
+    "An unavailable comparison yields a finite relative result or no result")
 
   var foreign = document
   foreign.securities[0].currency = "USD"
@@ -171,10 +172,10 @@ func checkDashboardMonthlyHeatmap() throws {
   let fx = missingFX.evaluate(foreignWidget, kind: kind, interval: interval)
   guard case .monthlyHeatmap(let fxMatrix) = fx.report else {
     throw CheckFailure(
-      description: "Monatsansicht mit fehlendem Benchmark-FX muss die Lücke zeigen")
+      description: "The monthly view must show the gap caused by missing benchmark FX")
   }
   try require(
     fxMatrix.rows.first?.cells[5] == .unavailable
       && fx.warnings.contains { $0.localizedCaseInsensitiveContains("Wechselkurs") },
-    "Fehlender Benchmark-Wechselkurs bleibt erklärt und offen")
+    "Missing benchmark FX leaves the result blank with an explanation")
 }

@@ -23,7 +23,7 @@ harness = root / 'tools/oracle/QuoteOracle.java'
 sha256 = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 compiler_hash = '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
 if not compiler.exists() or sha256(compiler) != compiler_hash:
-    sys.exit('Der geprüfte ECJ-Compiler 3.39.0 fehlt oder seine SHA256-Prüfsumme stimmt nicht.')
+    sys.exit('The pinned ECJ 3.39.0 compiler is missing or has a different SHA-256 checksum.')
 classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
 classes = root / '.local/oracle/quote-classes'
 classes.mkdir(parents=True, exist_ok=True)

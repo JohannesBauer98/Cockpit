@@ -10,7 +10,7 @@ import name.abuchen.portfolio.datatransfer.ibflex.IBFlexStatementExtractor;
 import name.abuchen.portfolio.datatransfer.xtb.XTBCSVExtractor;
 import name.abuchen.portfolio.datatransfer.traderepublic.TradeRepublicCSVExtractor;
 
-/** Originalparser aus dem installierten PP-JAR, keine Workbench-Regeln. */
+/** Use the original parsers from the installed PP JAR. */
 public class PdfOracle {
     private static List<SecuritySearchProvider> offlineCoins(CoinGeckoQuoteFeed.Coin... coins) {
         return List.of(new SecuritySearchProvider() {

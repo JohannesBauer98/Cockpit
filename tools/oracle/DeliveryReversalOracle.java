@@ -13,7 +13,7 @@ import name.abuchen.portfolio.model.TransactionPair;
 import name.abuchen.portfolio.money.Money;
 import name.abuchen.portfolio.ui.views.actions.RevertDeliveryAction;
 
-/** Führt die unveränderte UI-Aktion auf synthetischen Lieferungen aus. */
+/** Run the original UI action on synthetic deliveries. */
 public class DeliveryReversalOracle
 {
     private static final String EUR = "EUR";

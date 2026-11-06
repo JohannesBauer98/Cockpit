@@ -21,29 +21,35 @@ enum AppLanguage: String, CaseIterable, Identifiable {
   }
 
   static func preferred(in defaults: UserDefaults = .standard) -> Self {
-    defaults.string(forKey: preferenceKey).flatMap(Self.init(rawValue:)) ?? .german
+    defaults.string(forKey: preferenceKey).flatMap(Self.init(rawValue:)) ?? .english
   }
 
   func translationBundle(in resources: Bundle) -> Bundle? {
-    guard self == .english else { return nil }
-    return resources.url(forResource: rawValue, withExtension: "lproj").flatMap(Bundle.init(url:))
+    resources.url(forResource: rawValue, withExtension: "lproj").flatMap(Bundle.init(url:))
   }
 }
 
 enum L10n {
-  private static let englishBundle: Bundle? = {
-    #if SWIFT_PACKAGE
-      let resources = Bundle.module
-    #else
-      let resources = Bundle.main
-    #endif
-    return AppLanguage.current.translationBundle(in: resources)
-  }()
+  private static let translationBundle = AppLanguage.current.translationBundle(in: .module)
 
-  static func text(_ german: String, _ arguments: CVarArg..., key: String? = nil) -> String {
+  static func text(_ english: String, _ arguments: CVarArg..., key: String? = nil) -> String {
     let format =
-      englishBundle?.localizedString(forKey: key ?? german, value: german, table: nil)
-      ?? german
+      AppLanguage.current == .german
+      ? translationBundle?.localizedString(forKey: key ?? english, value: english, table: nil) ?? english
+      : english
+    return formatted(format, arguments)
+  }
+
+  // Some import labels and stored history descriptions still carry German text.
+  static func legacyText(_ source: String, _ arguments: CVarArg...) -> String {
+    let format =
+      AppLanguage.current == .english
+      ? translationBundle?.localizedString(forKey: source, value: source, table: "Legacy") ?? source
+      : source
+    return formatted(format, arguments)
+  }
+
+  private static func formatted(_ format: String, _ arguments: [CVarArg]) -> String {
     guard !arguments.isEmpty else { return format }
     return String(format: format, locale: AppLanguage.current.locale, arguments: arguments)
   }

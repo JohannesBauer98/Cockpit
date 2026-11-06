@@ -21,14 +21,14 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 release.summarize_pdf_corpus(dict(corpus, **update), 'invalid')
 
     def test_full_result_requires_consistent_nonempty_modules(self):
-        log = 'Native Prüfungen bestanden: 20 (Kern 4, XML 4, Datenbank 4, Kurse 4, Anmeldung 4, private Referenz 0)'
+        log = 'Native checks passed: 20 (Core 4, IO 4, Persistence 4, Market data 4, Authentication 4, Private reference 0)'
         self.assertEqual(release.parse_native_checks(log)['total'], 20)
-        for bad in (log.replace('20 (', '19 ('), log.replace('XML 4', 'XML 0'), 'Ausgewählte Prüfmodule: core\n' + log, log + '\n' + log, 'Build succeeded'):
+        for bad in (log.replace('20 (', '19 ('), log.replace('IO 4', 'IO 0'), 'Selected check modules: core\n' + log, log + '\n' + log, 'Build succeeded'):
             with self.assertRaises(ValueError):
                 release.parse_native_checks(bad)
 
     def test_successful_process_alone_is_not_test_evidence(self):
-        self.assertEqual(release.parse_view_checks('131 native Ansichts- und CSV-Prüfungen bestanden.'), 131)
+        self.assertEqual(release.parse_view_checks('131 native view and CSV checks passed.'), 131)
         self.assertEqual(release.parse_factory_tests('Ran 6 tests in 0.001s\n\nOK\n'), 6)
         for parse, log in ((release.parse_view_checks, 'Build complete'), (release.parse_factory_tests, 'Ran 6 tests in 0.001s\nFAILED'), (release.parse_factory_tests, 'Ran 0 tests in 0s\nOK')):
             with self.assertRaises(ValueError):
@@ -41,8 +41,11 @@ class ReleaseEvidenceTests(unittest.TestCase):
                 (root / name).mkdir()
             swift = root / 'native/App.swift'
             fixture = root / 'reference/test.json'
+            localization = root / 'native/Resources/en.lproj/Localizable.strings'
+            localization.parent.mkdir(parents=True)
             swift.write_text('old')
             fixture.write_text('{}')
+            localization.write_text('"File" = "File";')
             before = release.verification_inputs(root)
             source_before = release.native_source_hash(root)
             (root / '.local/private.xml').write_text('private')
@@ -53,6 +56,9 @@ class ReleaseEvidenceTests(unittest.TestCase):
             self.assertEqual(source_before, release.native_source_hash(root))
             swift.write_text('new')
             self.assertNotEqual(source_before, release.native_source_hash(root))
+            source_after = release.native_source_hash(root)
+            localization.write_text('"File" = "Portfolio File";')
+            self.assertNotEqual(source_after, release.native_source_hash(root))
 
     def test_symlinked_verification_input_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

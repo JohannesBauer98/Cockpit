@@ -1,35 +1,34 @@
 # Quirin Privatbank AG
 
-Die 30 öffentlichen Belegtexte stammen bytegleich aus dem Snapshot
-von Portfolio Performance 0.90.0 unter
+The 30 public statement texts are byte-for-byte copies from the Portfolio
+Performance 0.90.0 snapshot at
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/quirinbankag/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0. [Lizenz](../importers/LICENSE-PP.txt)
+The authors are Andreas Buchen and the Portfolio Performance contributors.
+The Eclipse Public License 1.0 applies. [License](../importers/LICENSE-PP.txt)
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`QuirinBankAGPDFExtractor`. Die Swift-Prüfung vergleicht alle 120 Buchungen.
+`original.pp-0.90.0.json` contains the output of the installed
+`QuirinBankAGPDFExtractor`. The Swift check compares all 120 bookings.
 
-| Beleggruppe | Texte | Buchungen |
+| Statement group | Texts | Bookings |
 | --- | ---: | --- |
-| Kauf und Verkauf | 10 | 10 Geschäfte und eine Steuergutschrift |
-| Ertragsabrechnungen | 5 | 5 Ausschüttungen einschließlich Fremdwährung |
-| Vorabpauschalen | 2 | 2 Steuerbelastungen |
-| Kontoauszüge | 12 | 83 Einzahlungen, Auszahlungen, Gebühren, Rückvergütungen, Steuern, Steuergutschriften und Zinsen |
-| Quartalsbericht | 1 | 19 Wertpapierumsätze |
+| Purchases and sales | 10 | 10 trades and one tax credit |
+| Income statements | 5 | 5 distributions including foreign currency |
+| Advance lump-sum taxes | 2 | 2 tax debits |
+| Account statements | 12 | 83 deposits, withdrawals, fees, rebates, taxes, tax credits, and interest bookings |
+| Quarterly report | 1 | 19 securities transactions |
 
-Der Kontoauszug verweist für Wertpapierumsätze, wertpapierbezogene Steuern
-und unbekannte Geldbewegungen auf Einzelabrechnungen oder manuelle Prüfung.
-Die Vorschau weist auf Saldenabweichungen und mehrere Kontokennungen hin.
-Im Quartalsbericht werden Trades ohne zusammengefasste Kosten übernommen.
-Wenn die Spalte Gebühren/Steuern einen Betrag enthält, braucht der Umsatz
-seine Einzelabrechnung. Ein aus dem Quartalsbericht abgeleiteter Prüffall
-bestätigt dieses Verhalten zusätzlich im Original-JAR.
+For securities transactions, securities-related taxes, and unrecognized
+cash movements, the account statement points to individual confirmations
+or manual review. The preview flags balance discrepancies and multiple
+account identifiers. The quarterly report imports trades without
+aggregated costs. An amount in the fees and taxes column means the trade
+requires its individual confirmation. A check derived from the quarterly
+report also confirms this behavior in the original JAR.
 
-Zwei historische Kaufbelege behalten die Originalwerte für Nettobetrag
-und Kosteneinheiten. Die Vorschau meldet die Abweichung bei den Gebühren
-im einen Fall und die im Nettobetrag enthaltene Mehrwertsteuer im anderen.
-Die Prüfungen verwenden extrahierten Text. Weitere PDF-Layouts sind durch
-diese Referenzen nicht belegt.
+Two historical purchase confirmations retain the original values for the
+net amount and cost units. The preview reports a fee discrepancy in one
+case and VAT included in the net amount in the other. The checks use
+extracted text. Other PDF layouts are outside their scope.
 
 ```sh
 python3 tools/oracle/run-pdf.py quirinbankag reference/quirinbankag/*.txt

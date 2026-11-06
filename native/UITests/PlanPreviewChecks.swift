@@ -1,3 +1,4 @@
+@testable import VermoegenApp
 import Foundation
 import PortfolioCore
 

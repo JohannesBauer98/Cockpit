@@ -1,14 +1,14 @@
 # Liechtensteinische Landesbank AG
 
-Die 21 Textbelege in `fixtures/` sind bytegetreue Kopien der öffentlichen Tests von Portfolio Performance 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Sie stammen aus `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/liechtensteinischelb/` und stehen unter der beiliegenden EPL-1.0. Die Sollwerte stammen aus dem installierten Original-JAR.
+The 21 statement texts in `fixtures/` are byte-for-byte copies of public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. They come from `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/liechtensteinischelb/` and are available under the accompanying EPL-1.0. The expected values come from the installed original JAR.
 
-Der native Vergleich bestätigt 19 Buchungen aus 17 öffentlichen Belegen. Geprüft sind sechs Käufe und vier Verkäufe, vier Ertragsabrechnungen und drei vollständige Kontoauszüge. Die Varianten umfassen prozentnotierte Anleihen mit Marchzinsen, Steuern und Gebühren, inverse und je 100 Fremdwährungseinheiten quotierte Wechselkurse, Ex-Daten, Valorenkennungen, Callgeldzinsen und Kontoüberträge. Marchzinsen gehen wie im Original in den Zahlbetrag und die Notiz ein. Bei einem bereits per ISIN zugeordneten Wertpapier bleibt eine vorhandene deutsche WKN erhalten.
+The native comparison confirms 19 bookings from 17 public statements. The checks cover six purchases, four sales, four income statements, and three complete account statements. The variants include percentage-quoted bonds with accrued interest, taxes, and fees, inverse exchange rates and rates quoted per 100 units of foreign currency, ex-dates, Valor identifiers, call deposit interest, and account transfers. As in the original, accrued interest contributes to the settlement amount and the note. A security already matched by ISIN retains its existing German WKN.
 
-Vier öffentliche Belege erzeugen keine Buchungen.
+Four public statements produce no bookings.
 
-- `Depoteingang01.txt` enthält keinen Einlieferungswert. Auch das Original verlangt dessen manuelle Ergänzung.
-- `VerkaufStorno01.txt` erfordert eine Zuordnung zur ursprünglichen Buchung. Das Original meldet einen Storno-Fehler.
-- `Festgeld01.txt` wird wie im Original mit Betrag, Datum, Währung und Begründung als übersprungen ausgewiesen.
-- `Depotauszug01.txt` enthält nicht eindeutig zuordenbare Wertpapierbewegungen und widersprüchliche gedruckte Salden. Das Original liefert aus diesem Auszug nur die Einzahlung.
+- `Depoteingang01.txt` has no delivery value. The original also requires manual entry of that value.
+- `VerkaufStorno01.txt` requires a match to the original booking. The original reports a reversal error.
+- `Festgeld01.txt` is shown as skipped with the amount, date, currency, and reason, as in the original.
+- `Depotauszug01.txt` contains ambiguous securities movements and conflicting printed balances. The original extracts only the deposit from this statement.
 
-Die abgeleitete Variante `variants/DepotauszugGutschrift.txt` übernimmt Saldovortrag und Einzahlung aus dem öffentlichen Depotauszug und ergänzt einen dazu passenden Schlussstand. Für diese Variante bestätigt das Original-JAR dieselbe Einzahlung.
+The derived variant `variants/DepotauszugGutschrift.txt` takes the opening balance and deposit from the public account statement and adds a matching closing balance. The original JAR confirms the same deposit for this variant.

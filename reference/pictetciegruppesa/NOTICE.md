@@ -1,26 +1,25 @@
 # Banque Pictet & Cie SA
 
-Die sechs öffentlichen Belegtexte stammen bytegleich aus dem Snapshot
-von Portfolio Performance 0.90.0 unter
+The six public statement texts are byte-for-byte copies from the Portfolio
+Performance 0.90.0 snapshot at
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/pictetciegruppesa/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0. [Lizenz](../importers/LICENSE-PP.txt)
+The authors are Andreas Buchen and the Portfolio Performance contributors.
+The Eclipse Public License 1.0 applies. [License](../importers/LICENSE-PP.txt)
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`PictetCieGruppeSAPDFExtractor`. Alle sechs Buchungen wurden verglichen.
-Sie umfassen vier Käufe einschließlich einer prozentual notierten
-Zeichnung, einen Verkauf und eine ordentliche Dividende. Der Vergleich
-deckt die Steuer- und Gebührentypen, die Transaktionsreferenz und
-zusammengezogene Textspalten der Abrechnungen ab.
+`original.pp-0.90.0.json` contains the output of the installed
+`PictetCieGruppeSAPDFExtractor`. The comparison covers all six bookings.
+They include four purchases, one of which is a percentage-quoted
+subscription, one sale, and one ordinary dividend. The comparison covers
+tax and fee types, the transaction reference, and merged text columns
+in the statements.
 
-Handelsbuchungen verwenden wie im Original die Auftragszeit. Die
-Dividende verwendet den Buchungstag und behält den Ex-Tag. Zwei aus
-`Kauf02.txt` abgeleitete Fälle bestätigen mit dem Original-JAR die
-Zeitumrechnung von 12 Uhr morgens und 12 Uhr mittags.
+Trades use the order time, as in the original. The dividend uses the
+booking date and retains the ex-date. Two checks derived from
+`Kauf02.txt` verify conversion of midnight and noon with the original JAR.
 
-Die Referenzen verwenden extrahierten Text in GBP und USD. Weitere
-Beleglayouts, Fremdwährungsumrechnungen und vom Beleg abweichende
-Stückzinsbehandlungen sind durch diese Prüfungen nicht belegt.
+The references use extracted text for GBP and USD bookings. Other
+statement layouts, foreign currency conversions, and accrued interest
+handling that differs from the statement are outside these checks.
 
 ```sh
 python3 tools/oracle/run-pdf.py pictetciegruppesa reference/pictetciegruppesa/*.txt

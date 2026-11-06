@@ -12,15 +12,11 @@ Portfolio Performance is provided under the Eclipse Public License 1.0.
 The EPL-1.0 text is included in LICENSE. This repository is distributed under
 EPL-1.0, including its native translations of Portfolio Performance components.
 
-The native application uses Apple's system frameworks and SQLite. It does not
-include, launch or embed the former Node/React prototype or Portfolio Performance.
-The original Portfolio Performance Java program is used only as a development
+The native application uses Apple's system frameworks and SQLite.
+The original Portfolio Performance Java program is used as a development
 oracle when explicitly running tools/oracle.
 
-REA is an optional MIT-licensed development tool installed separately under
-.local/tools; it is not included in the application bundle.
-
-The native Singulärwertzerlegung in PortfolioCore/CommonsSVD.swift is adapted
+The singular value decomposition in PortfolioCore is adapted
 from Apache Commons Math 3.6.1 (SingularValueDecomposition and FastMath.hypot),
 Copyright 2001–2016 The Apache Software Foundation, under Apache License 2.0.
 The Apache license and notices, including the Orekit attribution, are included

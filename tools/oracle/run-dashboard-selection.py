@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Liest den nativen synthetischen XML-Export mit PP 0.90.0 und dessen AspectConfig.
+"""Read a native synthetic XML export using PP 0.90.0 and its AspectConfig.
 
-Eingabe erzeugen: PP_DASHBOARD_SELECTION_XML_OUTPUT="$PWD/work/selection.xml" python3 native/UITests/check.py
+Generate the input: PP_DASHBOARD_SELECTION_XML_OUTPUT="$PWD/work/selection.xml" python3 native/UITests/check.py
 """
 
 import hashlib
@@ -29,7 +29,7 @@ def sha256(path):
 
 
 if len(sys.argv) != 2:
-    raise SystemExit(f"Aufruf: {sys.argv[0]} XML-Export")
+    raise SystemExit(f"Usage: {sys.argv[0]} XML_EXPORT")
 xml = Path(sys.argv[1])
 expected_hashes = {
     CORE: "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
@@ -38,7 +38,7 @@ expected_hashes = {
 }
 for path, expected in expected_hashes.items():
     if sha256(path) != expected:
-        raise SystemExit(f"Unerwartete SHA256-Prüfsumme: {path}")
+        raise SystemExit(f"Unexpected SHA-256 checksum: {path}")
 classpath = os.pathsep.join(map(str, [CORE, UI] + sorted(
     path for path in PLUGINS.glob("*.jar")
     if not path.name.startswith(("name.abuchen.portfolio_", "name.abuchen.portfolio.ui_"))

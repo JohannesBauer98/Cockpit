@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt unabhängige Referenzwerte für Investitionsheatmap und Lieferungsumkehr."""
+"""Generate independent reference values for the investment heatmap and delivery reversal."""
 
 import argparse
 import hashlib
@@ -42,9 +42,9 @@ parser.add_argument("mode", choices=["delivery", "heatmap"])
 args = parser.parse_args()
 for jar, expected in JARS.items():
     if sha256(PLUGINS / jar) != expected:
-        raise SystemExit(f"Unerwartete SHA256-Prüfsumme: {jar}")
+        raise SystemExit(f"Unexpected SHA-256 checksum: {jar}")
 if sha256(ECJ) != COMPILER_SHA:
-    raise SystemExit("Unerwartete SHA256-Prüfsumme des Compilers.")
+    raise SystemExit("Unexpected compiler SHA-256 checksum.")
 
 classpath = os.pathsep.join(map(str, [PLUGINS / jar for jar in JARS] + sorted(
     path for path in PLUGINS.glob("*.jar")

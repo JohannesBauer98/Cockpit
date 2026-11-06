@@ -16,7 +16,7 @@ import name.abuchen.portfolio.online.QuoteFeedData;
 import name.abuchen.portfolio.online.impl.ECBDataPortalQuoteFeed;
 import name.abuchen.portfolio.online.impl.EurostatHICPQuoteFeed;
 
-/** Entwicklungsadapter: Original-PP-Kursparser und Merge; nur ECB_COMBINED_LIVE nutzt Netzwerk. */
+/** Call the original PP quote parser and merge. Only ECB_COMBINED_LIVE uses the network. */
 public class QuoteOracle {
     private static Security security(String id) throws Exception {var ctor=Security.class.getDeclaredConstructor(String.class);ctor.setAccessible(true);return ctor.newInstance(id);}
     private static LatestSecurityPrice latest(com.google.gson.JsonObject p) {

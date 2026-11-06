@@ -1,19 +1,19 @@
 # Revolut
 
-Die fünf Textbelege sind bytegleiche Kopien der öffentlichen Tests von
-Portfolio Performance 0.90.0 (Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`)
-aus `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/revolutltd/`.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The five text statements are byte-for-byte copies of public Portfolio Performance
+0.90.0 tests (commit `789cbb149c2d891d9c353dbac467a15f91e5890b`) from
+`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/revolutltd/`.
+The applicable [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) is included.
 
-`original.pp-0.90.0.json` enthält den Vergleich mit dem installierten
-`RevolutLtdPDFExtractor`. Abgedeckt sind der ältere USD-Kontoauszug,
-moderne Kontoauszüge mit Kauf, Verkauf, Dividende, Einzahlung und
-Robo-Verwaltungsgebühr sowie die Kaufbestätigung mit Abrechnungsbetrag.
-Die Vorschau meldet Differenzen zwischen den ausgewiesenen
-Kassenbeständen und den Bewegungen der modernen Auszüge. Beim älteren
-Auszug entspricht der Buchungsbetrag der ausgewiesenen Kontobelastung.
-Die Differenz zum Ausführungskurs ist dort nicht aufgeschlüsselt.
+`original.pp-0.90.0.json` contains the comparison with the installed
+`RevolutLtdPDFExtractor`. Coverage includes the older USD account statement,
+modern account statements with purchases, sales, dividends, deposits and a
+robo-management fee, and the purchase confirmation with a settlement amount.
+The preview reports discrepancies between the stated cash balances and
+transactions in the modern statements. In the older statement, the booking
+amount matches the stated account debit. That statement leaves the difference
+from the execution price unexplained.
 
-Die ältere Verkaufsbestätigung enthält nur einen Stückpreis und keinen
-Gesamtbetrag. Das Original-JAR bucht den Stückpreis als Gesamtbetrag.
-Der native Import sperrt diesen Beleg vollständig.
+The older sale confirmation gives only a per-share price. The original JAR
+books that price as the total amount. The native importer rejects the document
+in full.

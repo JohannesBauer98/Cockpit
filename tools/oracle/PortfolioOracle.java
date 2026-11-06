@@ -12,14 +12,14 @@ import name.abuchen.portfolio.snapshot.filter.PortfolioClientFilter;
 import name.abuchen.portfolio.snapshot.trades.TradeCollector;
 import name.abuchen.portfolio.util.Interval;
 
-/** Führt ausschließlich Originalklassen aus Portfolio Performance aus. */
+/** Run the original Portfolio Performance classes. */
 public class PortfolioOracle {
     private static final Map<String,NavigableMap<LocalDate,BigDecimal>> rates = new HashMap<>();
     private static BigDecimal eurRate(LocalDate date, String currency) {
         if (currency.equals("EUR")) return BigDecimal.ONE;
         var history = rates.get(currency);
         var entry = history == null ? null : history.floorEntry(date);
-        if (entry == null) throw new IllegalArgumentException("Oracle benötigt explizite FX-Referenz: " + currency + " am " + date);
+        if (entry == null) throw new IllegalArgumentException("The oracle needs an explicit reference rate for " + currency + " on " + date);
         return entry.getValue();
     }
     private record NativeCurrency(String getTermCurrency) implements CurrencyConverter {
@@ -132,7 +132,7 @@ public class PortfolioOracle {
         result.put("holdings", holdings);
         if (args.length > 2) {
             LocalDate start = LocalDate.parse(args[2]);
-            if (!start.isBefore(date)) throw new IllegalArgumentException("Beginn muss vor Ende liegen");
+            if (!start.isBefore(date)) throw new IllegalArgumentException("The start date must precede the end date");
             var converter = new NativeCurrency(client.getBaseCurrency());
             var snapshotStart = ClientSnapshot.create(client, converter, start);
             var snapshotEnd = ClientSnapshot.create(client, converter, date);

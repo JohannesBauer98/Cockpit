@@ -19,7 +19,7 @@ import name.abuchen.portfolio.money.ExchangeRate;
 import name.abuchen.portfolio.snapshot.PerformanceIndex;
 import name.abuchen.portfolio.util.Interval;
 
-/** Liest die Tagesreihen des Original-Widgets aus dem unveränderten PP-PerformanceIndex. */
+/** Read the widget daily series from the original PP PerformanceIndex. */
 public class DashboardClientSeriesOracle
 {
     private static final Map<String, TreeMap<LocalDate, BigDecimal>> rates = new HashMap<>();
@@ -48,7 +48,7 @@ public class DashboardClientSeriesOracle
         var history = rates.get(currency);
         var rate = history == null ? null : history.floorEntry(date);
         if (rate == null)
-            throw new IllegalArgumentException("Oracle benötigt einen Wechselkurs für " + currency + " am " + date);
+            throw new IllegalArgumentException("The oracle needs an exchange rate for " + currency + " on " + date);
         return rate.getValue();
     }
 

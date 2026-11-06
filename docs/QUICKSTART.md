@@ -1,0 +1,22 @@
+# Try Vermögen on macOS
+
+Open the disk image and drag **Vermögen** into **Applications**. If you received an app ZIP, extract it and open `Vermoegen.app`. The Apple Silicon build requires macOS 14 or later. The app is ad hoc signed. macOS may block the first launch of a downloaded build.
+
+## Open an example portfolio
+
+1. Select **New Portfolio File …** and choose a fresh local SQLite file. You can keep the default folder or choose a dedicated test directory.
+2. Choose **File → Import PP XML …** and select an unencrypted Portfolio Performance XML file. The app imports a copy into the active database and preserves the source XML.
+3. Open **Overview** and **Transactions**. Select a report scope to see how the report changes. Open a transaction to inspect its values.
+4. Use the **File** menu to save a separate backup or export the current portfolio as PP XML. Choose **Close Portfolio File** to return to the file picker.
+
+For an isolated test session, run the following command from the directory containing the app.
+
+```sh
+open -n --env VERMOEGEN_DATA_DIR="$PWD/Vermoegen-Test-Data" "$PWD/Vermoegen.app"
+```
+
+## Review a statement before importing
+
+Choose **Import & Export** and open the transaction import form. Select a text-based statement PDF and assign the destination account and securities portfolio where required. Inspect the preview and compare dates, amounts, currencies, fees, taxes, and any matched transactions against the document before applying it. Potential duplicates are initially deselected. A failed file shows its error in the preview and can be excluded from a batch.
+
+The matching source archive includes `docs/IMPORT_GAPS.md` with the supported format variants.

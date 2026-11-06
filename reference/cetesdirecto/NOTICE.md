@@ -1,28 +1,9 @@
 # Cetesdirecto
 
-Der öffentliche Textbeleg stammt bytegleich aus Portfolio Performance
-0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, unter
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/cetesdirecto/`.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The public statement text was copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/cetesdirecto/`. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` zeigt den unveränderten Originalvergleich. Der
-geprüfte Auszug weist in der Buchungstabelle und im Glossar aus, dass
-COMPSI ein Kauf von Anteilen des BONDDIA-Liquiditätsfonds ist. Die
-Originalversion bucht diese Belastungen als Ausschüttungen. Außerdem
-liest sie das Tausendertrennzeichen in Stückzahlen als Dezimalzeichen,
-den laufenden Saldo als Steuer und die wechselnde Buchungsreferenz als
-Wertpapierkennung.
+`original.pp-0.90.0.json` records the unchanged original comparison. The statement's transaction table and glossary identify COMPSI as a purchase of units in the BONDDIA liquidity fund. The original records those debits as distributions. It also interprets a thousands separator as a decimal point in share counts, the running balance as tax, and the changing transaction reference as a security identifier.
 
-`corrected.upstream.json` vergleicht denselben Text mit der
-[Upstream-Korrektur #6175](https://github.com/portfolio-performance/portfolio/pull/6175).
-Der zum genannten Blob gehörende Extractor wurde separat mit ECJ gegen
-das gepinnte 0.90.0-JAR kompiliert und mit dem Oracle ausgeführt. Eine
-temporäre lokale Kopie des JARs ohne Signaturdateien ermöglichte es,
-den separat kompilierten Extractor vorzuladen. Das installierte JAR
-diente unverändert dem Vergleich mit der Originalversion.
+`corrected.upstream.json` compares the same text with the upstream correction. The extractor from the recorded blob was compiled separately with ECJ against the pinned 0.90.0 JAR and run through the oracle. A temporary local copy of the JAR without signature files allowed the separately compiled extractor to load first. The installed JAR remained unchanged for the original comparison. [Upstream correction #6175](https://github.com/portfolio-performance/portfolio/pull/6175)
 
-Der native Import vergleicht außerdem jeden laufenden MXN-Saldo und
-ordnet Steuerbelastungen über Folio, Datum und Emittentenserie zu. Die
-zwölf Wertpapierbewegungen und ihre Gegenbuchungen ergeben den
-ausgewiesenen Kassenanstieg von 0,52 MXN. Andere Buchungsarten sperren
-den Auszug.
+The native import also reconciles every running MXN balance and assigns tax debits by folio, date, and issuer series. The twelve securities movements and their linked entries produce the printed MXN 0.52 cash increase. Other transaction types block the statement.

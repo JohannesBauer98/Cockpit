@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ausführung des installierten PP-0.90.0-Dividendenanbieters ohne Netzwerk."""
+"""Run the installed PP 0.90.0 dividend provider offline."""
 from pathlib import Path
 import datetime, hashlib, json, os, subprocess, sys
 root = Path(__file__).resolve().parents[2]
@@ -10,9 +10,9 @@ core = plugins / 'name.abuchen.portfolio_0.90.0.jar'
 fixture = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / 'reference/dividend-provider-fixtures.json'
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 if not compiler.exists() or sha(compiler) != '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948':
-    sys.exit('Geprüfter Eclipse-Compiler fehlt oder Prüfsumme stimmt nicht.')
+    sys.exit('The pinned Eclipse compiler is missing or has a different checksum.')
 if not core.exists() or sha(core) != '0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8':
-    sys.exit('Geprüfte Portfolio-Performance-0.90.0-JAR fehlt oder Prüfsumme stimmt nicht.')
+    sys.exit('The pinned Portfolio Performance 0.90.0 JAR is missing or has a different checksum.')
 classpath = os.pathsep.join(map(str, [core] + sorted(path for path in plugins.glob('*.jar') if not path.name.startswith('name.abuchen.portfolio_'))))
 classes = root / '.local/oracle/dividend-classes'
 classes.mkdir(parents=True, exist_ok=True)

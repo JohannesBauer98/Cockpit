@@ -1,22 +1,7 @@
-# DEGIRO-Referenzbelege
+# DEGIRO reference statements
 
-Die 79 Textdateien unter `fixtures/` stammen unverändert aus
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/degiro/`
-von Portfolio Performance 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
-Sie stehen unter Eclipse Public License 1.0. Der Lizenztext liegt unter
-`../importers/LICENSE-PP.txt`. Die Autoren sind Andreas Buchen und die Mitwirkenden
-von Portfolio Performance.
+The 79 text files in `fixtures/` were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/degiro/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-Die Oracle führt den unveränderten Original-Extractor aus dem installierten
-JAR aus. Das Skript prüft die SHA-256-Werte von Original-JAR und Eclipse-Compiler.
-In einem Checkout mit lokal bereitgestelltem ECJ lässt sich der Vergleich mit
-`python3 reference/degiro/oracle/run-degiro-pdf.py` reproduzieren. Das Skript
-vergleicht öffentliche Textbelege mit UTF-8-Ersatz für ungültige Bytefolgen.
-Es startet keine grafische Anwendung. Die Hashes in der Ausgabe beziehen sich
-auf die unveränderten Quelldateien.
+The oracle runs the unchanged extractor from the installed JAR and checks the SHA-256 hashes of the JAR and Eclipse compiler. In a checkout with ECJ available locally, reproduce the comparison with `python3 reference/degiro/oracle/run-degiro-pdf.py`. The script reads public text documents, applies UTF-8 replacement for invalid byte sequences, and hashes the unmodified files. It runs without the app GUI.
 
-Die Swift-Prüfung vergleicht die öffentliche PDF-Textvorschau mit diesen Werten.
-Sie prüft Konten und Depots, die Buchungsverknüpfungen, die Reihenfolge der
-Betragskomponenten und den XML-Rundlauf. Für vier ADR-/GDR-Gebührenbuchungen
-übernimmt Vermögen den gedruckten Wertpapiernamen. PP liefert dort einen leeren
-Namen. Die betroffenen Beträge und Wertpapierkennungen stimmen überein.
+The Swift check compares the public PDF text preview with these values, including accounts and securities portfolios, linked transactions, the order of amount components, and XML round trips. Vermögen uses the printed security names on four ADR or GDR fee transactions for which PP provides empty names. Amounts and security identifiers match.
