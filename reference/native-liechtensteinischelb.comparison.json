@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T12:18:16.219474+00:00",
+  "implementation": "Nativer Swift-Adapter für die Liechtensteinische Landesbank AG",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 21,
+    "financialMatchedDocuments": 17,
+    "originalFinancialRows": 19,
+    "protectedPublicDocuments": 4,
+    "originalMatchedSkippedItems": 1,
+    "syntheticVariantsCompared": 1,
+    "nativeDebugChecks": 136,
+    "xmlRoundTrips": 18
+  },
+  "comparison": [
+    "Sechs Käufe und vier Verkäufe, vier Ertragsabrechnungen und drei saldierte Kontoauszüge stimmen mit dem Original-JAR überein.",
+    "Geprüft sind prozentnotierte Anleihen, Marchzinsen, Valorenkennungen, Ex-Daten, inverse und je 100 Einheiten quotierte FX-Kurse, Steuern, Gebühren, Gegenbuchungen und XML-Rundläufe.",
+    "Eine saldierte Variante aus den Gutschriftzeilen des Depotauszugs bestätigt den Originalbetrag. Der Festgeldbeleg erscheint wie im Original als übersprungen."
+  ],
+  "protectedDocuments": {
+    "Depotauszug01.txt": "Wertpapierbewegungen und widersprüchliche Salden",
+    "Depoteingang01.txt": "Einlieferungswert fehlt",
+    "Festgeld01.txt": "Wie im Original als übersprungen ausgewiesen",
+    "VerkaufStorno01.txt": "Storno benötigt die ursprüngliche Buchung"
+  },
+  "limits": [
+    "Kontoauszüge werden nur vollständig abgestimmt übernommen. Gemischte Depotauszüge benötigen eindeutig zugeordnete Einzelbelege.",
+    "Einlieferungen ohne Anschaffungswert und Stornierungen werden vollständig zurückgewiesen.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/liechtensteinischelb/liechtensteinischelb.pp-0.90.0.json",
+    "originalReportSha256": "e71c3fb6de2a83d05e3c0f1ce96890fa4f43fecd9d830ffbbf0cd6ac7bd72fe3",
+    "nativeSources": {
+      "native/Checks/LiechtensteinischeLBChecks.swift": "efa3713a3384b6004f176fb9b754b0b9421ad689b7478eea6165b0c38975c616",
+      "native/Sources/PortfolioIO/LiechtensteinischeLBPDFAmounts.swift": "65dc5b30b71d0cdee7c987aeb1ccc90beab4809fe5ae60f7632b816070b5d0be",
+      "native/Sources/PortfolioIO/LiechtensteinischeLBPDFImport.swift": "ae0851c051cd602a3e88e70bdc41ae1e09a23b6fff428326b27ace26cb309800",
+      "native/Sources/PortfolioIO/LiechtensteinischeLBPDFStatement.swift": "98cd77e7a0bc81feb7c45ef69fc89cb032bd4bc397579675a9abd3feddd9291d"
+    },
+    "nativeExecutableSha256": "cb57c76278020f7dbf59fa8448fa0837540098b15ed8a603c80fe97192b6abfd",
+    "nativeDebugLogSha256": "01c54182e26b2213f925c1520e4c2e1e7b41fa62490f4165122f9098811da454"
+  }
+}

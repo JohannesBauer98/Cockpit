@@ -1,0 +1,1140 @@
+{
+  "bank": "kbcgroupnv",
+  "cases": [
+    {
+      "file": "Aankoop01.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-02-02T14:50:02",
+          "currency": "EUR",
+          "source": "Aankoop01.txt",
+          "note": "Borderel 275825809",
+          "exDate": null,
+          "amount": "86850",
+          "shares": "1500000000",
+          "fees": "750",
+          "taxes": "300",
+          "isin": "NL0013654783",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "PROSUS N.V. (AS)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "750",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Aankoop02.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-03-13T10:33:16",
+          "currency": "EUR",
+          "source": "Aankoop02.txt",
+          "note": "Borderel 019564655",
+          "exDate": null,
+          "amount": "1524993",
+          "shares": "39500000000",
+          "fees": "6055",
+          "taxes": "5298",
+          "isin": "BE0974256852",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COLRUYT GROUP NV (BR)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5298",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2271",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3784",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Dividende01.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-01-24T02:35:28",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Borderel 003308592",
+          "exDate": "2024-01-11T00:00",
+          "amount": "286279",
+          "shares": "206500000000",
+          "fees": "4828",
+          "taxes": "126209",
+          "isin": "IE00B3F81R35",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ISHAR.III CORE EUR CORP BD UC ETF-D",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "125195",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1014",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "4828",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Dividende02.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-14T02:39:42",
+          "currency": "USD",
+          "source": "Dividende02.txt",
+          "note": "Borderel 019817049",
+          "exDate": "2025-02-28T00:00",
+          "amount": "637",
+          "shares": "213000000000",
+          "fees": "0",
+          "taxes": "577",
+          "isin": "CA32076V1031",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "FIRST MAJESTIC SILVER CORP",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "304",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "273",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Dividende03.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-01-02T02:38:33",
+          "currency": "USD",
+          "source": "Dividende03.txt",
+          "note": "Borderel 000167639",
+          "exDate": "2023-12-14T00:00",
+          "amount": "1023",
+          "shares": "4300000000",
+          "fees": "0",
+          "taxes": "697",
+          "isin": "US0126531013",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "CP ALBEMARLE CORP (NY) 14.12.23",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "258",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "439",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Dividende04.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-01-29T02:35:19",
+          "currency": "EUR",
+          "source": "Dividende04.txt",
+          "note": "Borderel 006631462",
+          "exDate": "2025-01-16T00:00",
+          "amount": "127604",
+          "shares": "91200000000",
+          "fees": "2152",
+          "taxes": "56256",
+          "isin": "IE00B3F81R35",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ISHAR.III CORE EUR CORP BD UC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "55804",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "452",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2152",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Dividende05.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-05-29T02:37:36",
+          "currency": "EUR",
+          "source": "Dividende05.txt",
+          "note": "Borderel 067498551",
+          "exDate": "2026-05-21T00:00",
+          "amount": "1123",
+          "shares": "100000000000",
+          "fees": "19",
+          "taxes": "495",
+          "isin": "IE00B1XNHC34",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ISHARES PLCS P GL.CLEAN ENERGY T.-D",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": "USD",
+              "forexAmount": "0",
+              "exchangeRate": "0.8530297912"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "491",
+              "forexCurrency": "USD",
+              "forexAmount": "576",
+              "exchangeRate": "0.8530297912"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": "USD",
+              "forexAmount": "5",
+              "exchangeRate": "0.8530297912"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": "USD",
+              "forexAmount": "22",
+              "exchangeRate": "0.8530297912"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1637",
+              "forexCurrency": "USD",
+              "forexAmount": "1920",
+              "exchangeRate": "0.8530297912"
+            }
+          ],
+          "grossValue": "1637",
+          "forexGrossValue": "1920",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8530297912",
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-05-29T09:57:53",
+          "currency": "EUR",
+          "source": "Dividende05.txt",
+          "note": "Borderel 067784648",
+          "exDate": "2026-05-27T00:00",
+          "amount": "6405",
+          "shares": "2500000000",
+          "fees": "0",
+          "taxes": "2745",
+          "isin": "BE0003717312",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CP SOFINA (BR) 27.05.26",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2745",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "MultiblerAankoopVerkoop01.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-09-02T10:01:45",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop01.txt",
+          "note": "Borderel 040826294",
+          "exDate": null,
+          "amount": "12582415",
+          "shares": "107000000000",
+          "fees": "19051",
+          "taxes": "99055",
+          "isin": "IE00B3F81R35",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ISHAR.III CORE EUR CORP BD UC ETF-D",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "83915",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "15140",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "19051",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2024-09-02T10:37:23",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop01.txt",
+          "note": "Borderel 040836544",
+          "exDate": null,
+          "amount": "5047727",
+          "shares": "9400000000",
+          "fees": "5000",
+          "taxes": "6071",
+          "isin": "IE00B5BMR087",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "IS CO S&P500 U.ETF USD(ACC-PTG.K",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6071",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-09-02T11:46:58",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop01.txt",
+          "note": "Borderel 040854432",
+          "exDate": null,
+          "amount": "3856000",
+          "shares": "40000000000",
+          "fees": "6000",
+          "taxes": "0",
+          "isin": "DE0001141836",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "GERMANY 21-26 0% 10/04 REGS",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "6000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-09-02T11:53",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop01.txt",
+          "note": "Borderel 040855313",
+          "exDate": null,
+          "amount": "3673200",
+          "shares": "40000000000",
+          "fees": "6000",
+          "taxes": "0",
+          "isin": "ES0000012I08",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "SPAIN 21-28 0% 31/01",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "6000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-09-02T11:58:19",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop01.txt",
+          "note": "Borderel 040855874",
+          "exDate": null,
+          "amount": "3617128",
+          "shares": "40000000000",
+          "fees": "6000",
+          "taxes": "4328",
+          "isin": "EU000A3KWCF4",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "EUROP UN 21-28 0% 04/10 REGS MTN",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4328",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "6000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-09-02T12:09:44",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop01.txt",
+          "note": "Borderel 040857050",
+          "exDate": null,
+          "amount": "3562262",
+          "shares": "40000000000",
+          "fees": "6000",
+          "taxes": "4262",
+          "isin": "EU000A3KRJQ6",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "EUROPEAN UNION 21-29 0% 04/07 REGS",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4262",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "6000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "MultiblerAankoopVerkoop02.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-03-05T12:33:57",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop02.txt",
+          "note": "Borderel 016789124",
+          "exDate": null,
+          "amount": "672717",
+          "shares": "100000000000",
+          "fees": "2711",
+          "taxes": "2372",
+          "isin": "IT0003128367",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ENEL SPA (MI)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2372",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "211",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-03-05T12:33:57",
+          "currency": "EUR",
+          "source": "MultiblerAankoopVerkoop02.txt",
+          "note": "Borderel 016789126",
+          "exDate": null,
+          "amount": "313331",
+          "shares": "52000000000",
+          "fees": "2500",
+          "taxes": "1109",
+          "isin": "BE0003810273",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "PROXIMUS SA (BR)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1109",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-03-05T15:30",
+          "currency": "USD",
+          "source": "MultiblerAankoopVerkoop02.txt",
+          "note": "Borderel 016841507",
+          "exDate": null,
+          "amount": "1071820",
+          "shares": "3900000000",
+          "fees": "4255",
+          "taxes": "3723",
+          "isin": "US88160R1014",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "TESLA INC (NY)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "3723",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "1595",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2660",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-03-05T15:30:01",
+          "currency": "USD",
+          "source": "MultiblerAankoopVerkoop02.txt",
+          "note": "Borderel 016844337",
+          "exDate": null,
+          "amount": "153822",
+          "shares": "3600000000",
+          "fees": "2660",
+          "taxes": "550",
+          "isin": "CH0334081137",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "CRISPR THERAPEUTICS AG (NY)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "550",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2655",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Rekeninguittreksel01.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2024-09-04T00:00",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel01.txt",
+          "note": "Overschrijving naar klant",
+          "exDate": null,
+          "amount": "3233970",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Rekeninguittreksel02.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-08-18T00:00",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel02.txt",
+          "note": "Provisionering rekening klant",
+          "exDate": null,
+          "amount": "5000000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Rekeninguittreksel03.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-06-12T11:55:21",
+          "currency": "USD",
+          "source": "Rekeninguittreksel03.txt",
+          "note": "Borderel 017462864",
+          "exDate": null,
+          "amount": "6960612",
+          "shares": "230000000000",
+          "fees": "5361",
+          "taxes": "8370",
+          "isin": "IE00BKM4GZ66",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES PLC CORE MSC E.M.IM UC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "8370",
+              "forexCurrency": "EUR",
+              "forexAmount": "7806",
+              "exchangeRate": "1.0722124353"
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "5361",
+              "forexCurrency": "EUR",
+              "forexAmount": "5000",
+              "exchangeRate": "1.0722124353"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "USD",
+              "amount": "6974343",
+              "forexCurrency": "EUR",
+              "forexAmount": "6491822",
+              "exchangeRate": "1.0722124353"
+            }
+          ],
+          "grossValue": "6974343",
+          "forexGrossValue": "6491822",
+          "forexCurrency": "EUR",
+          "exchangeRate": "1.0722124353",
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2023-06-12T00:00",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel03.txt",
+          "note": "Provisionering rekening klant",
+          "exDate": null,
+          "amount": "4500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2023-06-12T00:00",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel03.txt",
+          "note": "Provisionering rekening klant",
+          "exDate": null,
+          "amount": "13267391",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Rekeninguittreksel04.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-09-05T00:00",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel04.txt",
+          "note": "Provisionering rekening klant",
+          "exDate": null,
+          "amount": "500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Rekeninguittreksel05.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-08-05T09:05:43",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel05.txt",
+          "note": "Borderel 036075923",
+          "exDate": null,
+          "amount": "3769098",
+          "shares": "167000000000",
+          "fees": "15190",
+          "taxes": "13292",
+          "isin": "DE000ENER6Y0",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "SIEMENS ENERGY AG NA ON (FR)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "13292",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5696",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "9494",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2024-08-05T00:00",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel05.txt",
+          "note": "Bewaarloon",
+          "exDate": null,
+          "amount": "17948",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "Rekeninguittreksel06.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2025-01-30T00:00",
+          "currency": "EUR",
+          "source": "Rekeninguittreksel06.txt",
+          "note": "Overschrijving naar klant",
+          "exDate": null,
+          "amount": "127500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "d7d0835932dc1520333d512a2d9baa5c355f96c6eeef3754fdc7abe62733ff67",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Aankoop01.txt",
+        "sha256": "114559510346d27e924058697751521a132408fe9673ff57bb2868f3ec4f85a6"
+      },
+      {
+        "file": "Aankoop02.txt",
+        "sha256": "56f06174498189bb54283dd82243b981274b344c06e46afc091e24050f7c6a9b"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "9ab5e2c9d0459ccf03af248d0b4d3cd84064410109f1c2584103ec51b47a9e6f"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "c61df6490eda1fa9515895de8ca000b4dcedefd45fdf1efd3e6253b7f8220a65"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "80178d7dcf4c1b988b25db6454cf6c52d0b8d0373a28f83bc0fb22491363a9c9"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "978f1bc15e3678be17064a309097371c9182ac7da526070bd2df1c352ece7579"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "8730570198767f9211b624d28a43aee5707e4da6fef3059e0f529b1e65781c33"
+      },
+      {
+        "file": "MultiblerAankoopVerkoop01.txt",
+        "sha256": "be341b86c05e660adfce6c75b72d30d8d47345698ad8b3895c775ac7e17c4541"
+      },
+      {
+        "file": "MultiblerAankoopVerkoop02.txt",
+        "sha256": "8356ab04945865ca08fb2556be1b86461219dde048c418ec1b5485227ac00583"
+      },
+      {
+        "file": "Rekeninguittreksel01.txt",
+        "sha256": "76975ef2a5178d48e59e91cc29c14952c0371b0ed5412bb9fa5ed0983340160f"
+      },
+      {
+        "file": "Rekeninguittreksel02.txt",
+        "sha256": "0007a9a300188287ef02e8423536c905a6bfc04b50a56c635278c6bbf84ee6e0"
+      },
+      {
+        "file": "Rekeninguittreksel03.txt",
+        "sha256": "a77b2ebd96f6b93b700d8f1d95a9d840e5f2d62ab3e2039f03778df2a4480dfb"
+      },
+      {
+        "file": "Rekeninguittreksel04.txt",
+        "sha256": "4764fc2e0ce5fac7c89bd35dfec0ddf71dae1274d6acf7da52a6b41777e9ca0e"
+      },
+      {
+        "file": "Rekeninguittreksel05.txt",
+        "sha256": "efe6ea063cb6abb786a52165618e3e79e50605fcb0177fecf167d0d9b017d00d"
+      },
+      {
+        "file": "Rekeninguittreksel06.txt",
+        "sha256": "40f4b2170c8876f502fcf2840964a6b0825cbd25d8cea6c3fdbe936468c95869"
+      }
+    ],
+    "executedAt": "2026-11-06T12:20:08.115415+00:00"
+  }
+}

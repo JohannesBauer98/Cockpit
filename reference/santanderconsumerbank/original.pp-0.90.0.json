@@ -1,0 +1,1015 @@
+{
+  "bank": "santanderconsumerbank",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-06-16T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Abrechnungsnr. 00000000000 | Quartalsdividende",
+          "exDate": "2021-05-20T00:00",
+          "amount": "207",
+          "shares": "200000000",
+          "fees": "0",
+          "taxes": "37",
+          "isin": "US88579Y1010",
+          "wkn": "851745",
+          "securityCurrency": "USD",
+          "securityName": "3M CO. REGISTERED SHARES DL -,01",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "244",
+              "forexCurrency": "USD",
+              "forexAmount": "296",
+              "exchangeRate": "0.8239268353"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "37",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "244",
+          "forexGrossValue": "296",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8239268353",
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-05-10T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "Abrechnungsnr. 0000000000",
+          "exDate": "2021-05-06T00:00",
+          "amount": "1920",
+          "shares": "200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008404005",
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "securityName": "ALLIANZ SE VINK.NAMENS-AKTIEN O.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-06-30T00:00",
+          "currency": "EUR",
+          "source": "Dividende03.txt",
+          "note": "Abrechnungsnr. 00000000000",
+          "exDate": "2023-06-15T00:00",
+          "amount": "32796",
+          "shares": "49500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": "A1JX52",
+          "securityCurrency": "USD",
+          "securityName": "VANGUARD FTSE ALL-WORLD U.ETF REGISTERED SHARES USD DIS.ON",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "32796",
+              "forexCurrency": "USD",
+              "forexAmount": "36000",
+              "exchangeRate": "0.9109957183"
+            }
+          ],
+          "grossValue": "32796",
+          "forexGrossValue": "36000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9109957183",
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-06-27T00:00",
+          "currency": "EUR",
+          "source": "Dividende04.txt",
+          "note": "Abrechnungsnr. 00000000000",
+          "exDate": "2024-06-13T00:00",
+          "amount": "29195",
+          "shares": "49500000000",
+          "fees": "0",
+          "taxes": "7115",
+          "isin": "IE00B3RBWM25",
+          "wkn": "A1JX52",
+          "securityCurrency": "USD",
+          "securityName": "VANGUARD FTSE ALL-WORLD U.ETF REGISTERED SHARES USD DIS.ON",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "36310",
+              "forexCurrency": "USD",
+              "forexAmount": "39048",
+              "exchangeRate": "0.9298865538"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6215",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "341",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "559",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "36310",
+          "forexGrossValue": "39048",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9298865538",
+          "failure": null
+        }
+      ],
+      "file": "Dividende04.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-03-17T16:53:45",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Auftragsnummer 000000/00.00 | Limit billigst",
+          "exDate": null,
+          "amount": "32586",
+          "shares": "200000000",
+          "fees": "790",
+          "taxes": "0",
+          "isin": "US88579Y1010",
+          "wkn": "851745",
+          "securityCurrency": "EUR",
+          "securityName": "3M CO. REGISTERED SHARES DL -,01",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "790",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-03-17T16:38:35",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Auftragsnummer 000000/00.00 | Limit billigst",
+          "exDate": null,
+          "amount": "43080",
+          "shares": "200000000",
+          "fees": "850",
+          "taxes": "0",
+          "isin": "DE0008404005",
+          "wkn": "840400",
+          "securityCurrency": "EUR",
+          "securityName": "ALLIANZ SE VINK.NAMENS-AKTIEN O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "790",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "60",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-05-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "497",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "166",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "166",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2023-05-15T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "von Konto AT123456789012345678 lautend auf Max Muster",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2023-05-19T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "von Konto AT123456789012345678 lautend auf Max Muster",
+          "exDate": null,
+          "amount": "3400",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2023-05-20T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "auf Konto IBAN AT123456789012345678",
+          "exDate": null,
+          "amount": "100",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2022-12-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-01-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-02-28T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-03-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-04-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-05-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-06-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-07-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-08-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-09-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-10-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-11-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2023-12-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug03.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2017-03-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": "ÜBERWEISUNG",
+          "exDate": null,
+          "amount": "587",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2017-04-28T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": "ÜBERWEISUNG",
+          "exDate": null,
+          "amount": "1000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2017-01-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2017-06-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2017-07-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2017-08-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug04.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-11-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "1372",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "457",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "457",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": "Einzahlung von Konto bK553176205628587457",
+          "exDate": null,
+          "amount": "26322",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-24T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": "Einzahlung von Konto mI079617074233785537",
+          "exDate": null,
+          "amount": "3800000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-24T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": "Einzahlung von Konto Lr976088571958963679",
+          "exDate": null,
+          "amount": "850",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-27T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": "Einzahlung von Konto UH251100718800015609",
+          "exDate": null,
+          "amount": "600000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug05.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2026-01-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "Habenzinsen",
+          "exDate": null,
+          "amount": "618",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "206",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "206",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "Einzahlung von Konto AT123456789012345678",
+          "exDate": null,
+          "amount": "1000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "Einzahlung von Konto AT123456789012345678",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "Einzahlung von Konto AT123456789012345678",
+          "exDate": null,
+          "amount": "370000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-22T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "Einzahlung von Konto AT123456789012345678",
+          "exDate": null,
+          "amount": "251875",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-26T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "Einzahlung von Konto AT123456789012345678",
+          "exDate": null,
+          "amount": "40000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "Einzahlung von Konto AT123456789012345678",
+          "exDate": null,
+          "amount": "2014096",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug06.txt",
+      "errors": [],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "3074cf90fc503a115fcb05f758770fa5ebeca8d690fdea4c4b67914df5d02ce8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "d983751c46b3bdba4729f0024b5befa2c1e295c0da73f947002dd45bb769972e"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "3d17d70f6f3d879bb2733885d23222138511f2928e4110c2aa59035ec6467c1b"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "19e5d8834932cb01f6dacbb3a5f1fb1051d0ceba65f2c607ce6816460d53ec91"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "8f211211a74e184229e53643be1453912eeb79e099717ea173bddc16f034b82a"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "3639f4bb48a7994b074c43125f15d021f29613e8a8592feec1bc7e0e33638de7"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "c658c9c71054cc15e8a4047c8ef41f537ceaf10dd2c0942310a8b5b664a57571"
+      },
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "bf7c76f1a8c92f49c27299838f142810b58849447cc4790ff36c821032b081fb"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "2e86f5d7840716948e210b275e7c0fffe8a1fc626d1903bf704618a2c1691f99"
+      },
+      {
+        "file": "Kontoauszug03.txt",
+        "sha256": "bca3273c0b2035fd7083df7cb8e8fd8ad21a7dd8d823c7555849f54d45de1b6b"
+      },
+      {
+        "file": "Kontoauszug04.txt",
+        "sha256": "f91b254a18894feccc3b12312445b7358d0311763754a73e72117848bb0c6277"
+      },
+      {
+        "file": "Kontoauszug05.txt",
+        "sha256": "eee304d2024375777e8ecf5d16b3735fc9045804d46a009af71e4f0ca7d3ab7d"
+      },
+      {
+        "file": "Kontoauszug06.txt",
+        "sha256": "cfe8faac75156f6e4ff0290c4645812d53270de724bac152cc064541e89a8cca"
+      }
+    ],
+    "executedAt": "2026-11-06T12:26:59.293636+00:00"
+  }
+}

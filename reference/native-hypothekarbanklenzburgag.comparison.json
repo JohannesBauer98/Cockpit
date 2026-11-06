@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T12:29:59.386613+00:00",
+  "implementation": "Nativer Swift-Adapter für die Hypothekarbank Lenzburg AG",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 24,
+    "financialMatchedDocuments": 24,
+    "originalFinancialRows": 24,
+    "originalMatchedExistingSecurityContexts": 11,
+    "protectedPublicDocuments": 0,
+    "nativeDebugChecks": 249,
+    "xmlRoundTrips": 35
+  },
+  "comparison": [
+    "Elf Käufe, fünf Verkäufe und Titelrückzahlungen sowie acht Ertragsabrechnungen stimmen mit dem Original-JAR überein.",
+    "Geprüft sind auch Forex-Brutto-Units, Steuern und Gebühren, Valoren und Ex-Daten, Gegenbuchungen, XML-Rundläufe und elf originale CHF-Bestandskontexte.",
+    "Die Vorschau erläutert die PP-Zuordnung der umgerechneten Finanztransaktionssteuer und des zusätzlichen anrechenbaren Steuerrückbehalts. Mutationen von Nettobeträgen, Abzügen, Kursen und Buchungsrichtungen werden vollständig zurückgewiesen."
+  ],
+  "limits": [
+    "Die Einheiten der beiden dokumentierten Steuer-Sonderfälle folgen der Abbildung des Original-JARs. Die Beträge werden mit sämtlichen gedruckten Abzügen abgestimmt.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/hypothekarbanklenzburgag/hypothekarbanklenzburgag.pp-0.90.0.json",
+    "originalReportSha256": "629d4aa42a569cf4be6811e68360cba1ac1081b8d7b191cefb169f32bf1f046c",
+    "nativeSources": {
+      "native/Checks/HypothekarbankLenzburgChecks.swift": "62c32b7102c47a31f7fbbb30ef86304c7a66233d47e39fb2669901a87064c3f1",
+      "native/Sources/PortfolioIO/HypothekarbankLenzburgPDFAmounts.swift": "7472894a8ca11da020a0410c3aa0000bfd1fc206483e84cdcb53802e94e03a8b",
+      "native/Sources/PortfolioIO/HypothekarbankLenzburgPDFImport.swift": "bfe5c6b9c187713eb248ad0f6d8131c1fee0f0ac87fe3b4cbd3b32203931a5b9"
+    },
+    "nativeExecutableSha256": "bee8f2c1558c0e30ada2ba957707418898f6d6c479fc1cd31ddd21db11befd14",
+    "nativeDebugLogSha256": "2f382c2a2f98c7bb2e423ad70fb42be8ee1fad21fa257d892b23a86ad7f3d77c"
+  }
+}

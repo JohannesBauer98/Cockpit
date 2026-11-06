@@ -1,0 +1,2442 @@
+{
+  "bank": "filfondbank",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2018-07-25T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Turnus halbjährlich",
+          "exDate": null,
+          "amount": "3",
+          "shares": "9300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B2QWCY14",
+          "wkn": "A0Q1YY",
+          "securityCurrency": "EUR",
+          "securityName": "iShs S&P SmallCap 600 UCITS ET",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-08-08T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "Turnus jährlich",
+          "exDate": null,
+          "amount": "1567",
+          "shares": "1029900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0048578792",
+          "wkn": "973270",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity F.- Europ.Growth F. A",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-07-08T00:00",
+          "currency": "EUR",
+          "source": "Dividende03.txt",
+          "note": "Turnus monatlich",
+          "exDate": null,
+          "amount": "1546",
+          "shares": "42727200000",
+          "fees": "0",
+          "taxes": "377",
+          "isin": "LU0731782826",
+          "wkn": "A1JSY2",
+          "securityCurrency": "EUR",
+          "securityName": "Fil. Fd-Gbl.Div.Fd.A Mln.EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "329",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "18",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "30",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-04-16T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung01.txt",
+          "note": "Auftrags-Nr. 2536717769 | Splitkauf",
+          "exDate": null,
+          "amount": "177",
+          "shares": "4500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0446734526",
+          "wkn": "A0X97T",
+          "securityCurrency": "USD",
+          "securityName": "UBS Msci Pacific exJap.U ETF A",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "177",
+              "forexCurrency": "USD",
+              "forexAmount": "199",
+              "exchangeRate": "0.8887561680"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "177",
+          "forexGrossValue": "199",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8887561680",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-05-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung01.txt",
+          "note": "Auftrags-Nr. 2536921666 | Wiederanlage",
+          "exDate": null,
+          "amount": "96",
+          "shares": "900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B9M6SJ31",
+          "wkn": "A1W02Q",
+          "securityCurrency": "EUR",
+          "securityName": "ISHS Gbl.Corp.Bd.EU Hgd.U.ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-09-03T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung02.txt",
+          "note": "Auftrags-Nr. 2539808855",
+          "exDate": null,
+          "amount": "21000",
+          "shares": "241700000",
+          "fees": "52",
+          "taxes": "0",
+          "isin": "LU0629459743",
+          "wkn": "A1JA1R",
+          "securityCurrency": "USD",
+          "securityName": "UBS-MSCI WLD.SOC.RESP.A.D.E.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "20948",
+              "forexCurrency": "USD",
+              "forexAmount": "22964",
+              "exchangeRate": "0.9122065090"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "52",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "20948",
+          "forexGrossValue": "22964",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9122065090",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-09-03T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung02.txt",
+          "note": "Auftrags-Nr. 2539808856",
+          "exDate": null,
+          "amount": "9000",
+          "shares": "787700000",
+          "fees": "44",
+          "taxes": "0",
+          "isin": "LU1048313891",
+          "wkn": "A110QD",
+          "securityCurrency": "USD",
+          "securityName": "UBS Emer.Mkt.Soc.Resp.UETFADIS",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "8956",
+              "forexCurrency": "USD",
+              "forexAmount": "9818",
+              "exchangeRate": "0.9122065090"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "44",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "8956",
+          "forexGrossValue": "9818",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9122065090",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-10-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung02.txt",
+          "note": "Auftrags-Nr. 2540401210",
+          "exDate": null,
+          "amount": "21000",
+          "shares": "240900000",
+          "fees": "52",
+          "taxes": "0",
+          "isin": "LU0629459743",
+          "wkn": "A1JA1R",
+          "securityCurrency": "USD",
+          "securityName": "UBS-MSCI WLD.SOC.RESP.A.D.E.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "20948",
+              "forexCurrency": "USD",
+              "forexAmount": "22847",
+              "exchangeRate": "0.9168701354"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "52",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "20948",
+          "forexGrossValue": "22847",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9168701354",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-10-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung02.txt",
+          "note": "Auftrags-Nr. 2540401213",
+          "exDate": null,
+          "amount": "9000",
+          "shares": "772800000",
+          "fees": "44",
+          "taxes": "0",
+          "isin": "LU1048313891",
+          "wkn": "A110QD",
+          "securityCurrency": "USD",
+          "securityName": "UBS Emer.Mkt.Soc.Resp.UETFADIS",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "8956",
+              "forexCurrency": "USD",
+              "forexAmount": "9768",
+              "exchangeRate": "0.9168701354"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "44",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "8956",
+          "forexGrossValue": "9768",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9168701354",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-10-15T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung02.txt",
+          "note": "Auftrags-Nr. 2540818151 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "100",
+          "shares": "1100000",
+          "fees": "0",
+          "taxes": "1",
+          "isin": "LU0629459743",
+          "wkn": "A1JA1R",
+          "securityCurrency": "USD",
+          "securityName": "UBS-MSCI WLD.SOC.RESP.A.D.E.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "101",
+              "forexCurrency": "USD",
+              "forexAmount": "112",
+              "exchangeRate": "0.8978014638"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "101",
+          "forexGrossValue": "112",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8978014638",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-10-15T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung02.txt",
+          "note": "Auftrags-Nr. 2540818151 | Verwahrentgelt Fonds 2019",
+          "exDate": null,
+          "amount": "101",
+          "shares": "1100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0629459743",
+          "wkn": "A1JA1R",
+          "securityCurrency": "USD",
+          "securityName": "UBS-MSCI WLD.SOC.RESP.A.D.E.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "101",
+              "forexCurrency": "USD",
+              "forexAmount": "112",
+              "exchangeRate": "0.8978014638"
+            }
+          ],
+          "grossValue": "101",
+          "forexGrossValue": "112",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8978014638",
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-07-09T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung03.txt",
+          "note": "Auftrags-Nr. 2568216341",
+          "exDate": null,
+          "amount": "46400",
+          "shares": "400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009779884",
+          "wkn": "977988",
+          "securityCurrency": "EUR",
+          "securityName": "Amundi Aktien Rohstoffe",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung03.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-08-09T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung04.txt",
+          "note": "Auftrags-Nr. 2539291225 | Wiederanlage",
+          "exDate": null,
+          "amount": "1567",
+          "shares": "104900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0048578792",
+          "wkn": "973270",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity F.- Europ.Growth F. A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung04.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-01-15T00:00",
+          "currency": "USD",
+          "source": "Fondabrechnung05.txt",
+          "note": "Auftrags-Nr. 2534379721 | Wiederanlage",
+          "exDate": null,
+          "amount": "2083",
+          "shares": "26600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": "A1JX52",
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE AllWorld UETF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung05.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-01-14T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung06.txt",
+          "note": "Auftrags-Nr. 2534364118",
+          "exDate": null,
+          "amount": "600000",
+          "shares": "8755700000",
+          "fees": "1914",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": "A1JX52",
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE AllWorld UETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "598086",
+              "forexCurrency": "USD",
+              "forexAmount": "680046",
+              "exchangeRate": "0.8794788560"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1017",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "897",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "598086",
+          "forexGrossValue": "680046",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8794788560",
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung06.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-11-03T16:51:24",
+          "currency": "EUR",
+          "source": "Fondabrechnung07.txt",
+          "note": "Auftrags-Nr. 2581216",
+          "exDate": null,
+          "amount": "3000",
+          "shares": "31600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "AT0000A1QA38",
+          "wkn": "A2DHT6",
+          "securityCurrency": "EUR",
+          "securityName": "Own 360 Standortfds Österr. A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung07.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2567655380 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "36300000",
+          "fees": "50",
+          "taxes": "0",
+          "isin": "LU0075056555",
+          "wkn": "986932",
+          "securityCurrency": "USD",
+          "securityName": "BGF World Mining Fund A2 USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1950",
+              "forexCurrency": "USD",
+              "forexAmount": "2293",
+              "exchangeRate": "0.8504110036"
+            }
+          ],
+          "grossValue": "1950",
+          "forexGrossValue": "2293",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8504110036",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2567655380 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "45900000",
+          "fees": "50",
+          "taxes": "0",
+          "isin": "DE0009807016",
+          "wkn": "980701",
+          "securityCurrency": "EUR",
+          "securityName": "hausInvest",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2567655380 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "114500000",
+          "fees": "50",
+          "taxes": "0",
+          "isin": "LU0048578792",
+          "wkn": "973270",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity F.- Europ.Growth F. A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2567655380 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "102200000",
+          "fees": "54",
+          "taxes": "0",
+          "isin": "LU0114760746",
+          "wkn": "941034",
+          "securityCurrency": "EUR",
+          "securityName": "Templeton Growth (Euro) Fund",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "54",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2567655380 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "73900000",
+          "fees": "51",
+          "taxes": "0",
+          "isin": "LU0088814487",
+          "wkn": "988525",
+          "securityCurrency": "EUR",
+          "securityName": "Fid Fd - Euro Blue Chip Fd A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "51",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2568789861 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "34900000",
+          "fees": "48",
+          "taxes": "0",
+          "isin": "LU0075056555",
+          "wkn": "986932",
+          "securityCurrency": "USD",
+          "securityName": "BGF World Mining Fund A2 USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "48",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1952",
+              "forexCurrency": "USD",
+              "forexAmount": "2305",
+              "exchangeRate": "0.8469903469"
+            }
+          ],
+          "grossValue": "1952",
+          "forexGrossValue": "2305",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8469903469",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2568789861 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "45900000",
+          "fees": "47",
+          "taxes": "0",
+          "isin": "DE0009807016",
+          "wkn": "980701",
+          "securityCurrency": "EUR",
+          "securityName": "hausInvest",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "47",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2568789861 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "113500000",
+          "fees": "50",
+          "taxes": "0",
+          "isin": "LU0048578792",
+          "wkn": "973270",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity F.- Europ.Growth F. A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2568789861 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "103100000",
+          "fees": "53",
+          "taxes": "0",
+          "isin": "LU0114760746",
+          "wkn": "941034",
+          "securityCurrency": "EUR",
+          "securityName": "Templeton Growth (Euro) Fund",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "53",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2568789861 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "73300000",
+          "fees": "52",
+          "taxes": "0",
+          "isin": "LU0088814487",
+          "wkn": "988525",
+          "securityCurrency": "EUR",
+          "securityName": "Fid Fd - Euro Blue Chip Fd A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "52",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-10T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2569249320 | Wiederanlage",
+          "exDate": null,
+          "amount": "537",
+          "shares": "30700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0048578792",
+          "wkn": "973270",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity F.- Europ.Growth F. A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-10T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung08.txt",
+          "note": "Auftrags-Nr. 2569273184 | Wiederanlage",
+          "exDate": null,
+          "amount": "243",
+          "shares": "9000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0088814487",
+          "wkn": "988525",
+          "securityCurrency": "EUR",
+          "securityName": "Fid Fd - Euro Blue Chip Fd A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung08.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2018-10-10T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung09.txt",
+          "note": "Auftrags-Nr. 2526343587",
+          "exDate": null,
+          "amount": "89760",
+          "shares": "463300000",
+          "fees": "0",
+          "taxes": "2400",
+          "isin": "DE0008488214",
+          "wkn": "848821",
+          "securityCurrency": "EUR",
+          "securityName": "UBS(D) Equity Fd.-Global Opp.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2115",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "116",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "169",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-10-10T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung09.txt",
+          "note": "Auftrags-Nr. 2526343590",
+          "exDate": null,
+          "amount": "63732",
+          "shares": "2221100000",
+          "fees": "0",
+          "taxes": "1294",
+          "isin": "LU0049112450",
+          "wkn": "973285",
+          "securityCurrency": "USD",
+          "securityName": "Fidelity Fd-Pacific Fund A USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "65026",
+              "forexCurrency": "USD",
+              "forexAmount": "75562",
+              "exchangeRate": "0.8605622397"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1140",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "63",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "91",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "65026",
+          "forexGrossValue": "75562",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8605622397",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-10-11T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung09.txt",
+          "note": "Auftrags-Nr. 2526343592",
+          "exDate": null,
+          "amount": "88019",
+          "shares": "377200000",
+          "fees": "0",
+          "taxes": "834",
+          "isin": "LU0323578657",
+          "wkn": "A0M430",
+          "securityCurrency": "EUR",
+          "securityName": "FvS SICAV-Multiple Opportun. R",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "735",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "40",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "59",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-10-10T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung09.txt",
+          "note": "Auftrags-Nr. 2526343593",
+          "exDate": null,
+          "amount": "80773",
+          "shares": "636700000",
+          "fees": "0",
+          "taxes": "916",
+          "isin": "DE000A0M8HD2",
+          "wkn": "A0M8HD",
+          "securityCurrency": "EUR",
+          "securityName": "Frankfurter Aktienfd.für Stift",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "807",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "44",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "65",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-10-10T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung09.txt",
+          "note": "Auftrags-Nr. 2526343595",
+          "exDate": null,
+          "amount": "74975",
+          "shares": "2941900000",
+          "fees": "0",
+          "taxes": "3365",
+          "isin": "GB00B39R2S49",
+          "wkn": "A0Q349",
+          "securityCurrency": "EUR",
+          "securityName": "M&G Global Dividend Fund A EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2965",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "163",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "237",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung09.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2018-09-07T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung10.txt",
+          "note": "Auftrags-Nr. 2525653390",
+          "exDate": null,
+          "amount": "88362",
+          "shares": "5378100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0227384020",
+          "wkn": "A0HF3W",
+          "securityCurrency": "EUR",
+          "securityName": "Nordea Stable Return BP EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-09-07T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung10.txt",
+          "note": "Auftrags-Nr. 2525653392",
+          "exDate": null,
+          "amount": "77684",
+          "shares": "4332600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0325074333",
+          "wkn": "A0M5KA",
+          "securityCurrency": "EUR",
+          "securityName": "JPM-HIGHB.US ST. A DIST EO",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-09-07T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung10.txt",
+          "note": "Auftrags-Nr. 2525653393",
+          "exDate": null,
+          "amount": "69458",
+          "shares": "4943600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0289228842",
+          "wkn": "A0MNZ3",
+          "securityCurrency": "EUR",
+          "securityName": "JPM-Europe Eq Plus A dist-EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung10.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "43",
+          "shares": "400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0002635265",
+          "wkn": "263526",
+          "securityCurrency": "EUR",
+          "securityName": "iShares Pfandbriefe (DE)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "9",
+          "shares": "300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B02KXM00",
+          "wkn": "A0DK61",
+          "securityCurrency": "EUR",
+          "securityName": "iShares EURO STOXX Small U ETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "10",
+          "shares": "200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B0M63284",
+          "wkn": "A0HGV5",
+          "securityCurrency": "EUR",
+          "securityName": "ISHS-EUR.PROP.YLD.UC.ETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "8",
+          "shares": "100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B2QWCY14",
+          "wkn": "A0Q1YY",
+          "securityCurrency": "USD",
+          "securityName": "iShs S&P SmallCap 600 UCITS ET",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": "USD",
+              "forexAmount": "9",
+              "exchangeRate": "0.8797581721"
+            }
+          ],
+          "grossValue": "8",
+          "forexGrossValue": "9",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8797581721",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "43",
+          "shares": "4300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B3QL0Y14",
+          "wkn": "A1JJAD",
+          "securityCurrency": "EUR",
+          "securityName": "Global Short Fixed I.F.EUR Dis",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "26",
+          "shares": "2500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B42THM37",
+          "wkn": "A1JH9Z",
+          "securityCurrency": "EUR",
+          "securityName": "Emerging Mark.Value F.EUR Dis",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "15",
+          "shares": "600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B5KQNG97",
+          "wkn": "A1C19C",
+          "securityCurrency": "USD",
+          "securityName": "HSBC S&P 500 ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "15",
+              "forexCurrency": "USD",
+              "forexAmount": "17",
+              "exchangeRate": "0.8799811332"
+            }
+          ],
+          "grossValue": "15",
+          "forexGrossValue": "17",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799811332",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "17",
+          "shares": "600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B945VV12",
+          "wkn": "A1T8FS",
+          "securityCurrency": "EUR",
+          "securityName": "Vanguard FTSE Devel.Euro.UETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "5",
+          "shares": "200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B95PGT31",
+          "wkn": "A1T8FU",
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE Japan UCITS ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": "USD",
+              "forexAmount": "6",
+              "exchangeRate": "0.8799811332"
+            }
+          ],
+          "grossValue": "5",
+          "forexGrossValue": "6",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799811332",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-07-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "11",
+          "shares": "100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B9M6SJ31",
+          "wkn": "A1W02Q",
+          "securityCurrency": "EUR",
+          "securityName": "ISHS Gbl.Corp.Bd.EU Hgd.U.ETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "43",
+          "shares": "400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0002635265",
+          "wkn": "263526",
+          "securityCurrency": "EUR",
+          "securityName": "iShares Pfandbriefe (DE)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "9",
+          "shares": "300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B02KXM00",
+          "wkn": "A0DK61",
+          "securityCurrency": "EUR",
+          "securityName": "iShares EURO STOXX Small U ETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "10",
+          "shares": "200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B0M63284",
+          "wkn": "A0HGV5",
+          "securityCurrency": "EUR",
+          "securityName": "ISHS-EUR.PROP.YLD.UC.ETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "8",
+          "shares": "100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B2QWCY14",
+          "wkn": "A0Q1YY",
+          "securityCurrency": "USD",
+          "securityName": "iShs S&P SmallCap 600 UCITS ET",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": "USD",
+              "forexAmount": "9",
+              "exchangeRate": "0.8797581721"
+            }
+          ],
+          "grossValue": "8",
+          "forexGrossValue": "9",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8797581721",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "43",
+          "shares": "4300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B3QL0Y14",
+          "wkn": "A1JJAD",
+          "securityCurrency": "EUR",
+          "securityName": "Global Short Fixed I.F.EUR Dis",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "26",
+          "shares": "2500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B42THM37",
+          "wkn": "A1JH9Z",
+          "securityCurrency": "EUR",
+          "securityName": "Emerging Mark.Value F.EUR Dis",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "15",
+          "shares": "600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B5KQNG97",
+          "wkn": "A1C19C",
+          "securityCurrency": "USD",
+          "securityName": "HSBC S&P 500 ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "15",
+              "forexCurrency": "USD",
+              "forexAmount": "17",
+              "exchangeRate": "0.8799811332"
+            }
+          ],
+          "grossValue": "15",
+          "forexGrossValue": "17",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799811332",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-01T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "17",
+          "shares": "600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B945VV12",
+          "wkn": "A1T8FS",
+          "securityCurrency": "EUR",
+          "securityName": "Vanguard FTSE Devel.Euro.UETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "5",
+          "shares": "200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B95PGT31",
+          "wkn": "A1T8FU",
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE Japan UCITS ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": "USD",
+              "forexAmount": "6",
+              "exchangeRate": "0.8799811332"
+            }
+          ],
+          "grossValue": "5",
+          "forexGrossValue": "6",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799811332",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-07-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung11.txt",
+          "note": "Auftrags-Nr. 2538422391 | lfd. Vermögensverwaltungsentgelt",
+          "exDate": null,
+          "amount": "11",
+          "shares": "100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B9M6SJ31",
+          "wkn": "A1W02Q",
+          "securityCurrency": "EUR",
+          "securityName": "ISHS Gbl.Corp.Bd.EU Hgd.U.ETF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung11.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-01-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung12.txt",
+          "note": "Auftrags-Nr. 2530389235 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "46600000",
+          "fees": "50",
+          "taxes": "0",
+          "isin": "DE0009807016",
+          "wkn": "980701",
+          "securityCurrency": "EUR",
+          "securityName": "hausInvest",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2019-01-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung12.txt",
+          "note": "Auftrags-Nr. 2531092602 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "59700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009807016",
+          "wkn": "980701",
+          "securityCurrency": "EUR",
+          "securityName": "hausInvest",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2019-01-02T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung12.txt",
+          "note": "Auftrags-Nr. 2531092602 | Depotführungsentgelt 2018",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "59700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009807016",
+          "wkn": "980701",
+          "securityCurrency": "EUR",
+          "securityName": "hausInvest",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung12.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2016-01-04T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung13.txt",
+          "note": "Auftrags-Nr. 2490116288 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "102600000",
+          "fees": "49",
+          "taxes": "0",
+          "isin": "LU0075056555",
+          "wkn": "986932",
+          "securityCurrency": "USD",
+          "securityName": "BGF World Mining Fund A2 USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "49",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1951",
+              "forexCurrency": "USD",
+              "forexAmount": "2089",
+              "exchangeRate": "0.9341621220"
+            }
+          ],
+          "grossValue": "1951",
+          "forexGrossValue": "2089",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9341621220",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2016-01-04T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung13.txt",
+          "note": "Auftrags-Nr. 2490116288 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "47400000",
+          "fees": "47",
+          "taxes": "0",
+          "isin": "DE0009807016",
+          "wkn": "980701",
+          "securityCurrency": "EUR",
+          "securityName": "hausInvest",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "47",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2016-01-04T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung13.txt",
+          "note": "Auftrags-Nr. 2490116288 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "144900000",
+          "fees": "51",
+          "taxes": "0",
+          "isin": "LU0048578792",
+          "wkn": "973270",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity F.- Europ.Growth F. A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "51",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2016-01-04T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung13.txt",
+          "note": "Auftrags-Nr. 2490116288 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "127200000",
+          "fees": "54",
+          "taxes": "0",
+          "isin": "LU0114760746",
+          "wkn": "941034",
+          "securityCurrency": "EUR",
+          "securityName": "Templeton Growth (Euro) Fund",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "54",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2016-01-04T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung13.txt",
+          "note": "Auftrags-Nr. 2490116288 | Splitkauf",
+          "exDate": null,
+          "amount": "2000",
+          "shares": "89900000",
+          "fees": "51",
+          "taxes": "0",
+          "isin": "LU0088814487",
+          "wkn": "988525",
+          "securityCurrency": "EUR",
+          "securityName": "Fid Fd - Euro Blue Chip Fd A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "51",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2016-01-04T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung13.txt",
+          "note": "Auftrags-Nr. 2490658604 | Entgeltbelastung",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "163400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0114760746",
+          "wkn": "941034",
+          "securityCurrency": "EUR",
+          "securityName": "Templeton Growth (Euro) Fund",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2016-01-04T00:00",
+          "currency": "EUR",
+          "source": "Fondabrechnung13.txt",
+          "note": "Auftrags-Nr. 2490658604 | Depotführungsentgelt",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "163400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0114760746",
+          "wkn": "941034",
+          "securityCurrency": "EUR",
+          "securityName": "Templeton Growth (Euro) Fund",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Fondabrechnung13.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-04-30T00:00",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Auftrags-Nr. 2616145223",
+          "exDate": null,
+          "amount": "2600",
+          "shares": "26300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BJ0KDQ92",
+          "wkn": "A1XB5U",
+          "securityCurrency": "USD",
+          "securityName": "Xtrackers MSCI World UCITS ETF 1C",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2600",
+              "forexCurrency": "USD",
+              "forexAmount": "2766",
+              "exchangeRate": "0.9400289717"
+            }
+          ],
+          "grossValue": "2600",
+          "forexGrossValue": "2766",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9400289717",
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-06-24T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Auftrags-Nr. 0263897940",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "215600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0731782404",
+          "wkn": "A1JSY0",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity Funds - Global Dividend Fund A QINCOME (EUR)",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-06-15T11:15:38",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": "Auftrags-Nr. 2667709223",
+          "exDate": null,
+          "amount": "40000",
+          "shares": "945100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B4X9L533",
+          "wkn": "A1C9KK",
+          "securityCurrency": "USD",
+          "securityName": "HSBC MSCI WORLD ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "40000",
+              "forexCurrency": "USD",
+              "forexAmount": "46123",
+              "exchangeRate": "0.8672477805"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "40000",
+          "forexGrossValue": "46123",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8672477805",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-06-15T11:14:49",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": "Auftrags-Nr. 2667756179",
+          "exDate": null,
+          "amount": "40000",
+          "shares": "2222300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE000OJ5TQP4",
+          "wkn": "A3EB9T",
+          "securityCurrency": "USD",
+          "securityName": "Future of Defense UCITS ETF Ac",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "40000",
+              "forexCurrency": "USD",
+              "forexAmount": "46123",
+              "exchangeRate": "0.8672477805"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "40000",
+          "forexGrossValue": "46123",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8672477805",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-06-15T00:00",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": "Auftrags-Nr. 2667761620",
+          "exDate": null,
+          "amount": "40000",
+          "shares": "771100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "EE3600102901",
+          "wkn": "A0PEF0",
+          "securityCurrency": "EUR",
+          "securityName": "Avaron Emerging Europe Fund C",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-07-17T00:00",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Auftrags-Nr. 8364413825",
+          "exDate": null,
+          "amount": "5030",
+          "shares": "215600000",
+          "fees": "0",
+          "taxes": "6",
+          "isin": "LU0731782404",
+          "wkn": "A1JSY0",
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity Funds - Global Dividend Fund A QINCOME (EUR)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": [],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "0eb940a55f39c17fc4672960019cb095d93806bee60ccf96107da1b258680876",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "aad44a92ac418687b96044724746c64f912f8f8242f2553553f9c648afcc7539"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "7cf55015611d397797efa4c13c1549859d067909c1ca640e36f8e7595bec8bc2"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "4452ac52635ab241df11c6d4a9d230fc6cdc1208b190c0f82876b1d032bacb56"
+      },
+      {
+        "file": "Fondabrechnung01.txt",
+        "sha256": "b91b7b1ceeeb00f79a7a0071fefa86839c36645493fd574b23d9b1ef62bdae8e"
+      },
+      {
+        "file": "Fondabrechnung02.txt",
+        "sha256": "58a4bef1c4156a3e68c4ca1c436e14421def873a4480c34bdb55ef4bd0bafbb9"
+      },
+      {
+        "file": "Fondabrechnung03.txt",
+        "sha256": "90e2f7ffa515ddfad90c256b871207fe52acc724e09105e7d36629c9551d63c6"
+      },
+      {
+        "file": "Fondabrechnung04.txt",
+        "sha256": "40f3ef9df76cfe49f60b442d97430dd7a8c4bf677156da86d72b1b44e773315e"
+      },
+      {
+        "file": "Fondabrechnung05.txt",
+        "sha256": "bf4627fae528be6407f63d0b39651ecb9d99347408dba2e3512022541eca2fac"
+      },
+      {
+        "file": "Fondabrechnung06.txt",
+        "sha256": "b4680f9daf594d2da7995dec4a3f947ecb43b9dd4f75edb73670e493bba0465e"
+      },
+      {
+        "file": "Fondabrechnung07.txt",
+        "sha256": "9a4408bf54dc21e88e3bd46f9f2ce758dc99c3503a2e6efd38a40129cece75fc"
+      },
+      {
+        "file": "Fondabrechnung08.txt",
+        "sha256": "72a73e009265374644aebcc198295d26cb377cfc3cf0b87251443c554ccf683c"
+      },
+      {
+        "file": "Fondabrechnung09.txt",
+        "sha256": "6dce1d52193c3420f657165b737403782ff66effb3a9238a45d3fe0ade819907"
+      },
+      {
+        "file": "Fondabrechnung10.txt",
+        "sha256": "d53176fb4b54edd485f61fcbe285f77ee6dfaa406ae6cfd6fb51c6f8240aabd7"
+      },
+      {
+        "file": "Fondabrechnung11.txt",
+        "sha256": "741b62bc6e27caee92a5135e24700f1ae63619861b95777f13ac49f5c12c1706"
+      },
+      {
+        "file": "Fondabrechnung12.txt",
+        "sha256": "300fc1ac19a29d8476b1a3c1135e53fbfca7a578ca91bab581d48dcff477fe69"
+      },
+      {
+        "file": "Fondabrechnung13.txt",
+        "sha256": "4f0762c6d2761abf0b58739805d1067f5de80f5d83597992300d83ce1156efc8"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "1c473b58d59339171a86016ac7e19b7b2d1c209404d9db8470dd2225ce5c944b"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "aa85bf9c2fc9c6cfc05e4564aa3f61c1f04ac2db2164bbd6986a8ac685931a49"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "95fbed2d5c828c6b73815f61aba9ec7ec9ab878e532ae0fd5e59b114c8fb56b4"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "cf4805a5d70ee2715ad83ab45539155c26921af61ffba887f3d49bc44de1d7d1"
+      }
+    ],
+    "executedAt": "2026-11-06T12:10:54.124417+00:00"
+  }
+}

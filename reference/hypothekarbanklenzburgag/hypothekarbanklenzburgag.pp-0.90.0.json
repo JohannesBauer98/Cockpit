@@ -1,0 +1,1483 @@
+{
+  "bank": "hypothekarbanklenzburgag",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-06-26T00:00",
+          "currency": "CHF",
+          "source": "Dividende01.txt",
+          "note": "Quartalsdividende | Transaktion 65062408",
+          "exDate": "2024-06-13T00:00",
+          "amount": "11696",
+          "shares": "16800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": "18575459",
+          "securityCurrency": "USD",
+          "securityName": "Van FTSE All Wr",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "11696",
+              "forexCurrency": "USD",
+              "forexAmount": "13253",
+              "exchangeRate": "0.88255"
+            }
+          ],
+          "grossValue": "11696",
+          "forexGrossValue": "13253",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.88255",
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-07-02T00:00",
+          "currency": "CHF",
+          "source": "Dividende02.txt",
+          "note": "Quartalsdividende | Transaktion 65379273",
+          "exDate": "2024-06-24T00:00",
+          "amount": "266",
+          "shares": "700000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B6YX5D40",
+          "wkn": "13976063",
+          "securityCurrency": "USD",
+          "securityName": "SPDR S&P US Di",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "266",
+              "forexCurrency": "USD",
+              "forexAmount": "299",
+              "exchangeRate": "0.88835"
+            }
+          ],
+          "grossValue": "266",
+          "forexGrossValue": "299",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.88835",
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-04-04T00:00",
+          "currency": "CHF",
+          "source": "Dividende03.txt",
+          "note": "Jahresdividende | Transaktion 46148061",
+          "exDate": "2024-04-02T00:00",
+          "amount": "14300",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "7700",
+          "isin": "CH0008742519",
+          "wkn": "874251",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Akt Swisscom AG Nom.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "7700",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-04-25T00:00",
+          "currency": "CHF",
+          "source": "Dividende04.txt",
+          "note": "Jahresdividende | Transaktion 57923179",
+          "exDate": "2024-04-23T00:00",
+          "amount": "5687",
+          "shares": "2500000000",
+          "fees": "0",
+          "taxes": "3063",
+          "isin": "CH0008837566",
+          "wkn": "883756",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Akt Allreal Holding AG Nom.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "3063",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-04-25T00:00",
+          "currency": "CHF",
+          "source": "Dividende05.txt",
+          "note": "Transaktion 62847906",
+          "exDate": "2024-04-23T00:00",
+          "amount": "8750",
+          "shares": "2500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0008837566",
+          "wkn": "883756",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Akt Allreal Holding AG Nom.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Dividende05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-12T00:00",
+          "currency": "CHF",
+          "source": "Dividende06.txt",
+          "note": "Halbjahresdividende | Transaktion 55134009",
+          "exDate": "2023-08-10T00:00",
+          "amount": "675",
+          "shares": "900000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "GB0000536739",
+          "wkn": "370440",
+          "securityCurrency": "GBP",
+          "securityName": "Registered Shs Ashtead Group PLC Nom.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "675",
+              "forexCurrency": "GBP",
+              "forexAmount": "605",
+              "exchangeRate": "1.11565"
+            }
+          ],
+          "grossValue": "675",
+          "forexGrossValue": "605",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.11565",
+          "failure": null
+        }
+      ],
+      "file": "Dividende06.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-05-13T00:00",
+          "currency": "CHF",
+          "source": "Dividende07.txt",
+          "note": "Jahresdividende | Transaktion 78321807",
+          "exDate": "2025-05-09T00:00",
+          "amount": "373",
+          "shares": "200000000",
+          "fees": "0",
+          "taxes": "133",
+          "isin": "DE000TLX1005",
+          "wkn": "19625225",
+          "securityCurrency": "EUR",
+          "securityName": "Namen-Akt Talanx AG",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "506",
+              "forexCurrency": "EUR",
+              "forexAmount": "540",
+              "exchangeRate": "0.93673"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "133",
+              "forexCurrency": "EUR",
+              "forexAmount": "142",
+              "exchangeRate": "0.93673"
+            }
+          ],
+          "grossValue": "506",
+          "forexGrossValue": "540",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.93673",
+          "failure": null
+        }
+      ],
+      "file": "Dividende07.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-10-13T00:00",
+          "currency": "CHF",
+          "source": "Dividende08.txt",
+          "note": "Quartalsdividende | Transaktion 56086336",
+          "exDate": "2023-09-29T00:00",
+          "amount": "19",
+          "shares": "400000000",
+          "fees": "0",
+          "taxes": "5",
+          "isin": "US74762E1029",
+          "wkn": "852865",
+          "securityCurrency": "USD",
+          "securityName": "Registered Shs Quanta Services Inc",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": "USD",
+              "forexAmount": "5",
+              "exchangeRate": "0.90675"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "24",
+              "forexCurrency": "USD",
+              "forexAmount": "26",
+              "exchangeRate": "0.90675"
+            }
+          ],
+          "grossValue": "24",
+          "forexGrossValue": "26",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.90675",
+          "failure": null
+        }
+      ],
+      "file": "Dividende08.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-03-14T00:00",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": "Transaktion 61327806-0002",
+          "exDate": null,
+          "amount": "397414",
+          "shares": "72000000000",
+          "fees": "1974",
+          "taxes": "592",
+          "isin": "IE000716YHJ7",
+          "wkn": "125615212",
+          "securityCurrency": "CHF",
+          "securityName": "Accum Shs USD Inve FTSE All",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "592",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "1974",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-04-04T00:00",
+          "currency": "CHF",
+          "source": "Kauf02.txt",
+          "note": "Transaktion 62108127-0002",
+          "exDate": null,
+          "amount": "25186",
+          "shares": "4400000000",
+          "fees": "125",
+          "taxes": "38",
+          "isin": "IE000716YHJ7",
+          "wkn": "125615212",
+          "securityCurrency": "CHF",
+          "securityName": "Accum Shs USD Inve FTSE All",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "38",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "125",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-04-04T00:00",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Transaktion 62108136-0002",
+          "exDate": null,
+          "amount": "26010",
+          "shares": "400000000",
+          "fees": "129",
+          "taxes": "39",
+          "isin": "IE00BKS7L097",
+          "wkn": "51992937",
+          "securityCurrency": "CHF",
+          "securityName": "Accum Shs USD Inv S&P 500 ESG",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "39",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "129",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-09-03T00:00",
+          "currency": "CHF",
+          "source": "Kauf04.txt",
+          "note": "Transaktion 52584421-1234",
+          "exDate": null,
+          "amount": "92978",
+          "shares": "800000000",
+          "fees": "462",
+          "taxes": "139",
+          "isin": "IE00B3RBWM25",
+          "wkn": "18575459",
+          "securityCurrency": "CHF",
+          "securityName": "Ptg.Shs Van FTSE All Wr",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "139",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "462",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-09-03T00:00",
+          "currency": "CHF",
+          "source": "Kauf05.txt",
+          "note": "Transaktion 85741290-0003",
+          "exDate": null,
+          "amount": "46187",
+          "shares": "700000000",
+          "fees": "229",
+          "taxes": "69",
+          "isin": "IE00B6YX5D40",
+          "wkn": "13976063",
+          "securityCurrency": "CHF",
+          "securityName": "Shs SPDR S&P US Di",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "69",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "229",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-09-03T00:00",
+          "currency": "CHF",
+          "source": "Kauf06.txt",
+          "note": "Transaktion 12301780-0324",
+          "exDate": null,
+          "amount": "51920",
+          "shares": "11300000000",
+          "fees": "258",
+          "taxes": "77",
+          "isin": "IE000V93BNU0",
+          "wkn": "113303241",
+          "securityCurrency": "CHF",
+          "securityName": "Accum Shs USD Inv MSC Wld ESG",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "77",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "258",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf06.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-10-09T00:00",
+          "currency": "CHF",
+          "source": "Kauf07.txt",
+          "note": "Transaktion 69155585-0002",
+          "exDate": null,
+          "amount": "539937",
+          "shares": "1500000000",
+          "fees": "5338",
+          "taxes": "801",
+          "isin": "US5949181045",
+          "wkn": "951692",
+          "securityCurrency": "CHF",
+          "securityName": "Registered Shs Microsoft Corp",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "801",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5338",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf07.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-02-04T00:00",
+          "currency": "CHF",
+          "source": "Kauf08.txt",
+          "note": "Transaktion 41805757-0041",
+          "exDate": null,
+          "amount": "15263",
+          "shares": "1900000000",
+          "fees": "15",
+          "taxes": "23",
+          "isin": "IE00BFNM3G45",
+          "wkn": "43695283",
+          "securityCurrency": "USD",
+          "securityName": "Accum Shs Unhedged USD iSh MSCI USA",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "15225",
+              "forexCurrency": "USD",
+              "forexAmount": "16540",
+              "exchangeRate": "0.9206000000"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "23",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "15",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "15225",
+          "forexGrossValue": "16540",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9206000000",
+          "failure": null
+        }
+      ],
+      "file": "Kauf08.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-09-29T00:00",
+          "currency": "CHF",
+          "source": "Kauf09.txt",
+          "note": "Transaktion 55679687-0038",
+          "exDate": null,
+          "amount": "21376",
+          "shares": "21800000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0189613653",
+          "wkn": "18961365",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Anteile -I-A1- UBSCHIF-BCHACP",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf09.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-04-08T00:00",
+          "currency": "CHF",
+          "source": "Kauf10.txt",
+          "note": "Transaktion 62225588-0006",
+          "exDate": null,
+          "amount": "477478",
+          "shares": "500000000",
+          "fees": "0",
+          "taxes": "715",
+          "isin": "CH1108676268",
+          "wkn": "110867626",
+          "securityCurrency": "USD",
+          "securityName": "Underlying Tracker Asset Segregated SPV",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "476763",
+              "forexCurrency": "USD",
+              "forexAmount": "526170",
+              "exchangeRate": "0.9061000000"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "715",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "476763",
+          "forexGrossValue": "526170",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9061000000",
+          "failure": null
+        }
+      ],
+      "file": "Kauf10.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-12-12T00:00",
+          "currency": "CHF",
+          "source": "Kauf11.txt",
+          "note": "Transaktion 87724268-0144",
+          "exDate": null,
+          "amount": "42423",
+          "shares": "4600000000",
+          "fees": "0",
+          "taxes": "63",
+          "isin": "ES0113900J37",
+          "wkn": "817651",
+          "securityCurrency": "EUR",
+          "securityName": "Registered Shs Banco Santander SA Nom.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "42360",
+              "forexCurrency": "EUR",
+              "forexAmount": "45406",
+              "exchangeRate": "0.9329100000"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "63",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "42360",
+          "forexGrossValue": "45406",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.9329100000",
+          "failure": null
+        }
+      ],
+      "file": "Kauf11.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-12-27T00:00",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": "Transaktion 1234567-0131",
+          "exDate": null,
+          "amount": "63421",
+          "shares": "1000000000",
+          "fees": "319",
+          "taxes": "48",
+          "isin": "CH0012335540",
+          "wkn": "1233554",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Akt Vontobel Holding AG Nom. CHF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "48",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "319",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-07-29T00:00",
+          "currency": "CHF",
+          "source": "Verkauf02.txt",
+          "note": "Transaktion 66334665-0076",
+          "exDate": null,
+          "amount": "2946",
+          "shares": "500000000",
+          "fees": "5",
+          "taxes": "4",
+          "isin": "IE00BFNM3L97",
+          "wkn": "43671001",
+          "securityCurrency": "USD",
+          "securityName": "Accum Shs Unhedged USD iShs Jap ESG",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "2955",
+              "forexCurrency": "USD",
+              "forexAmount": "3340",
+              "exchangeRate": "0.8846500000"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2955",
+          "forexGrossValue": "3340",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8846500000",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-10-10T00:00",
+          "currency": "CHF",
+          "source": "Verkauf03.txt",
+          "note": "Transaktion 55973830-0045",
+          "exDate": null,
+          "amount": "21415",
+          "shares": "21800000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0189613653",
+          "wkn": "18961365",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Anteile -I-A1- UBSCHIF-BCHACP",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-08-11T00:00",
+          "currency": "CHF",
+          "source": "Verkauf04.txt",
+          "note": "Transaktion 82230675",
+          "exDate": null,
+          "amount": "372825",
+          "shares": "500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH1108676268",
+          "wkn": "110867626",
+          "securityCurrency": "USD",
+          "securityName": "Underlying Tracker Asset Segregated SPV",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "372825",
+              "forexCurrency": "USD",
+              "forexAmount": "460335",
+              "exchangeRate": "0.8099000000"
+            }
+          ],
+          "grossValue": "372825",
+          "forexGrossValue": "460335",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8099000000",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-12-12T00:00",
+          "currency": "CHF",
+          "source": "Verkauf05.txt",
+          "note": "Transaktion 87724790-0054",
+          "exDate": null,
+          "amount": "12401",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "19",
+          "isin": "US8725401090",
+          "wkn": "978121",
+          "securityCurrency": "USD",
+          "securityName": "Registered Shs TJX Companies Inc Nom.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "12420",
+              "forexCurrency": "USD",
+              "forexAmount": "15609",
+              "exchangeRate": "0.7957000000"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "12420",
+          "forexGrossValue": "15609",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.7957000000",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf05.txt",
+      "errors": []
+    }
+  ],
+  "existingSecurityCases": [
+    {
+      "existingISIN": "IE00B3RBWM25",
+      "existingCurrency": "CHF",
+      "result": {
+        "file": "Dividende01.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2024-06-26T00:00",
+            "currency": "CHF",
+            "source": "Dividende01.txt",
+            "note": "Quartalsdividende | Transaktion 65062408",
+            "exDate": "2024-06-13T00:00",
+            "amount": "11696",
+            "shares": "16800000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "IE00B3RBWM25",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "IE00B6YX5D40",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Dividende02.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2024-07-02T00:00",
+            "currency": "CHF",
+            "source": "Dividende02.txt",
+            "note": "Quartalsdividende | Transaktion 65379273",
+            "exDate": "2024-06-24T00:00",
+            "amount": "266",
+            "shares": "700000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "IE00B6YX5D40",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "GB0000536739",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Dividende06.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2023-09-12T00:00",
+            "currency": "CHF",
+            "source": "Dividende06.txt",
+            "note": "Halbjahresdividende | Transaktion 55134009",
+            "exDate": "2023-08-10T00:00",
+            "amount": "675",
+            "shares": "900000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "GB0000536739",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "DE000TLX1005",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2025-05-13T00:00",
+            "currency": "CHF",
+            "source": "Dividende07.txt",
+            "note": "Jahresdividende | Transaktion 78321807",
+            "exDate": "2025-05-09T00:00",
+            "amount": "373",
+            "shares": "200000000",
+            "fees": "0",
+            "taxes": "133",
+            "isin": "DE000TLX1005",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "133",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Dividende07.txt"
+      }
+    },
+    {
+      "existingISIN": "US74762E1029",
+      "existingCurrency": "CHF",
+      "result": {
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2023-10-13T00:00",
+            "currency": "CHF",
+            "source": "Dividende08.txt",
+            "note": "Quartalsdividende | Transaktion 56086336",
+            "exDate": "2023-09-29T00:00",
+            "amount": "19",
+            "shares": "400000000",
+            "fees": "0",
+            "taxes": "5",
+            "isin": "US74762E1029",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende08.txt"
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3G45",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Kauf08.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-02-04T00:00",
+            "currency": "CHF",
+            "source": "Kauf08.txt",
+            "note": "Transaktion 41805757-0041",
+            "exDate": null,
+            "amount": "15263",
+            "shares": "1900000000",
+            "fees": "15",
+            "taxes": "23",
+            "isin": "IE00BFNM3G45",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "23",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "15",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "CH1108676268",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2024-04-08T00:00",
+            "currency": "CHF",
+            "source": "Kauf10.txt",
+            "note": "Transaktion 62225588-0006",
+            "exDate": null,
+            "amount": "477478",
+            "shares": "500000000",
+            "fees": "0",
+            "taxes": "715",
+            "isin": "CH1108676268",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "715",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Kauf10.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "ES0113900J37",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Kauf11.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2025-12-12T00:00",
+            "currency": "CHF",
+            "source": "Kauf11.txt",
+            "note": "Transaktion 87724268-0144",
+            "exDate": null,
+            "amount": "42423",
+            "shares": "4600000000",
+            "fees": "0",
+            "taxes": "63",
+            "isin": "ES0113900J37",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "63",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3L97",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf02.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2024-07-29T00:00",
+            "currency": "CHF",
+            "source": "Verkauf02.txt",
+            "note": "Transaktion 66334665-0076",
+            "exDate": null,
+            "amount": "2946",
+            "shares": "500000000",
+            "fees": "5",
+            "taxes": "4",
+            "isin": "IE00BFNM3L97",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "4",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "CH1108676268",
+      "existingCurrency": "CHF",
+      "result": {
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2025-08-11T00:00",
+            "currency": "CHF",
+            "source": "Verkauf04.txt",
+            "note": "Transaktion 82230675",
+            "exDate": null,
+            "amount": "372825",
+            "shares": "500000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH1108676268",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Verkauf04.txt",
+        "errors": [],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "US8725401090",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2025-12-12T00:00",
+            "currency": "CHF",
+            "source": "Verkauf05.txt",
+            "note": "Transaktion 87724790-0054",
+            "exDate": null,
+            "amount": "12401",
+            "shares": "100000000",
+            "fees": "0",
+            "taxes": "19",
+            "isin": "US8725401090",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "19",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Verkauf05.txt",
+        "errors": []
+      }
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "f055f31ac55cec1f5bac9a79397451aa2394c8ed2ab5e6b204d7d7aa36b94461",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/HypothekarbankLenzburgAGPDFExtractor.java",
+    "sourceSha256": "bc12c64e0a898b741935b8296e1448f03de4d7cc99cb1460a67eae5d4ca2dfec",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "e3fcb804855bbd3212c726f9cc33e898a4f466746af3bef85656c9442b8180ba"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "e15a103693c0f6d1a5cd0e86a0fd729d551699a6a5320d1fccb0fe52687d3b34"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "9b2640f606d39e9b5d9e96a636391b1caddb1b51b5f081fdf50ba19764a85deb"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "29348d7bfcdc171e1eea535c2ab57230434f86870a80903c41cdcb0f7913bd08"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "8e27d8b9738c56c6c3bc420aaa223d684960687158b78e16423e0d64113506ac"
+      },
+      {
+        "file": "Dividende06.txt",
+        "sha256": "61a854c5d03b70d60279e97a1a0edec5a117ab309772d72c5d9ea0e938509625"
+      },
+      {
+        "file": "Dividende07.txt",
+        "sha256": "686f6eb4f3137beb150d92ff58f03b4f6e51e48f14fdec52cc16344930436b5c"
+      },
+      {
+        "file": "Dividende08.txt",
+        "sha256": "63bb7c560f21d8a835ec5dbe4aef3eb2dd14beea04d4d827f0e53452f2cfc6d2"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "2583c6a172a338787b106f43b0eb67021de660df12d377b2b0a78f34573f20ab"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "deed14f12c57502df6a8c0b8b35c25df85b9820412648425d74abb8228daa081"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "b2eb6b6e9aa15b9d1901c3f5261f5cc98170c5d6965fd677f64c1606870b5d85"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "1b04091af18a032dbe644d31b670cfc52b0594ddd71c5a5d5df646437484651e"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "826d6cc5f3cda4c4ece40cadec2c7581725fb8e8d8f8b9e677135ad6187402bc"
+      },
+      {
+        "file": "Kauf06.txt",
+        "sha256": "536ec8412d7cbb95e527e3caa14e633f3f49ca38783d9290e5d2a73ddd6a02af"
+      },
+      {
+        "file": "Kauf07.txt",
+        "sha256": "b69383b36ccd8018dfdd6b113956c5c3d1f07558e4d9f749d7b18e26a68d69da"
+      },
+      {
+        "file": "Kauf08.txt",
+        "sha256": "b5e6bf9ac30a0fb6f3b5b73223b8b24e92ca9cd33668fc6d162a8a3dae09c048"
+      },
+      {
+        "file": "Kauf09.txt",
+        "sha256": "baed9ba57d47f171dababbd51d7052750359729b366acfcc1fe5cc6864d3e6be"
+      },
+      {
+        "file": "Kauf10.txt",
+        "sha256": "cd863fe8b5998c30d8fb572b89a897282a1515d3aa16cd4a4d649ad0e84e9804"
+      },
+      {
+        "file": "Kauf11.txt",
+        "sha256": "a37c2427b2adc00dcae73fb847c7687beffd5633de94624c757e7b06058ee1e3"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "9339b4c133a5188370a3f073c885e0fe869cbe51077b0db3abde0feb13e7f6ee"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "370bdc650dcbe002d398dfccaabc02eca86652610ba679dd85b625d3491a9599"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "5bf563cbbf64316bd4be1331615c2d6a195c4cfb9d41a5f36a92fed60418dc47"
+      },
+      {
+        "file": "Verkauf04.txt",
+        "sha256": "0e8a35043b7e737ae74831acdde1cd891266a8eef760c8ccde11ac9ac820ee2f"
+      },
+      {
+        "file": "Verkauf05.txt",
+        "sha256": "ee0b2214ee1c42c31e0763b6b19c3d6ff6c09d70f0e20abf6a073dd4c0b03652"
+      }
+    ],
+    "executedAt": "2026-11-06T12:28:16.819698+00:00"
+  }
+}

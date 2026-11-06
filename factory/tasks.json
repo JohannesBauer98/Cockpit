@@ -332,7 +332,7 @@
       "Dateiauswahl, Ausschluss/Wiederwahl und Quellenzuordnung bleiben stabil.",
       "Belegte bankgetrennte Steuernachbearbeitung behält exakte Originalwerte und Gegenbuchungen."
     ],
-    "scope": "95 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 47 Familien bleiben offen. Der Originalkorpus vergleicht 1651 finanzielle Belege und 15 reine Hinweise aus 1995 Originaltexten. 329 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
+    "scope": "110 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 32 Familien bleiben offen. Der Originalkorpus vergleicht 1858 finanzielle Belege und 16 reine Hinweise aus 2224 Originaltexten. 350 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
     "evidence": [
       "reference/native-comdirect-trades.comparison.json",
       "reference/native-commerzbank-batch.comparison.json",
@@ -676,7 +676,7 @@
     "id": "pdf.BankSLMPDFExtractor",
     "title": "PDF-Adapter BankSLM",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -688,8 +688,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. CHF- und EUR-Wertpapierhandel und Dividenden mit Valor, ISIN, Quellensteuer und Bestandswertpapieren. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/bankslm/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.BarclaysBankIrelandPLCPDFExtractor",
@@ -1098,7 +1100,7 @@
     "id": "pdf.CreditSuisseAGPDFExtractor",
     "title": "PDF-Adapter CreditSuisseAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1110,8 +1112,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "5 von 6 öffentlichen Originalbelegen finanziell verglichen. Kauf, Verkauf und Erträge mit separat ausgewiesenen Gebührenrückvergütungen. Ein Originalverkauf mit widersprüchlichem Rabatt bleibt gesperrt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/creditsuisseag/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.CrowdestorPDFExtractor",
@@ -1159,7 +1163,7 @@
     "id": "pdf.DADATBankenhausPDFExtractor",
     "title": "PDF-Adapter DADATBankenhaus",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1171,8 +1175,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "29 von 37 öffentlichen Originalbelegen finanziell verglichen. EUR-Auszüge, Dividenden, Käufe und Umbuchungen mit ausdrücklich gewähltem EUR-Gegenkonto. Acht Originale mit Storno, Abweichungen oder unklarer Zuordnung bleiben gesperrt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
+    ]
   },
   {
     "id": "pdf.DebitumInvestmentsPDFExtractor",
@@ -1490,7 +1496,7 @@
     "id": "pdf.FILFondbankPDFExtractor",
     "title": "PDF-Adapter FILFondbank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1502,8 +1508,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "19 von 20 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen mit Kauf, Verkauf, Erträgen und Depotentgelt. Ein widersprüchlicher Entgeltverkauf bleibt gesperrt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/filfondbank/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.FindependentAGPDFExtractor",
@@ -1572,7 +1580,7 @@
     "id": "pdf.FondsdepotBankPDFExtractor",
     "title": "PDF-Adapter FondsdepotBank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1584,8 +1592,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "10 von 10 öffentlichen Originalbelegen finanziell verglichen. Fonds-Käufe und -Verkäufe, Erträge, Wiederanlage, Gebühren und separate Steuererstattungen. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/fondsdepotbank/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.FordMoneyPDFExtractor",
@@ -1732,7 +1742,7 @@
     "id": "pdf.HypothekarbankLenzburgAGPDFExtractor",
     "title": "PDF-Adapter HypothekarbankLenzburgAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1744,8 +1754,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "24 von 24 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge und Titelrückzahlung mit FX und Quellensteuern. Zusätzlich elf Originalfälle mit bereits vorhandenem CHF-Wertpapier. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-hypothekarbanklenzburgag.comparison.json"
+    ]
   },
   {
     "id": "pdf.INGDiBaPDFExtractor",
@@ -1793,7 +1805,7 @@
     "id": "pdf.KBCGroupNVPDFExtractor",
     "title": "PDF-Adapter KBCGroupNV",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1805,14 +1817,16 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "14 von 15 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge und Kontoauszüge mit expliziter EUR- und USD-Kontozuordnung. Ein widersprüchlicher Fremdwährungsbeleg bleibt geschützt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/kbcgroupnv/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.KeytradeBankPDFExtractor",
     "title": "PDF-Adapter KeytradeBank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1824,8 +1838,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "21 von 21 öffentlichen Originalbelegen finanziell verglichen. Deutsch-, französisch- und niederländischsprachiger Handel und Erträge, EUR und USD mit belgischen Steuern und Provision. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/keytradebank/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.KFintechPDFExtractor",
@@ -1892,7 +1908,7 @@
     "id": "pdf.MLPBankingAGPDFExtractor",
     "title": "PDF-Adapter MLPBankingAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1904,8 +1920,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. EUR-Käufe und -Verkäufe, Erträge und Depotauszüge. Separat einzulesende Wertpapierumsätze und nicht eindeutig belegte Altentgelte werden angezeigt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
+    ]
   },
   {
     "id": "pdf.ModenaEstoniaPDFExtractor",
@@ -1972,7 +1990,7 @@
     "id": "pdf.NeonSwitzerlandAGPDFExtractor",
     "title": "PDF-Adapter NeonSwitzerlandAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1984,8 +2002,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "9 von 9 öffentlichen Originalbelegen finanziell verglichen. CHF-Simply3a-Tagesauszüge mit Fondskäufen und -verkäufen, Einzahlungen, Verwaltungsgebühren und vollständigem Saldenabgleich. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
+    ]
   },
   {
     "id": "pdf.NIBCBankPDFExtractor",
@@ -2111,7 +2131,7 @@
     "id": "pdf.LiechtensteinischeLBPDFExtractor",
     "title": "PDF-Adapter LiechtensteinischeLB",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2123,8 +2143,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "17 von 21 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Ausschüttungen, Kontoauszüge und Originalhinweis für Festgeld. Storno, unbewerteter Depoteingang und unsaldierter Depotauszug bleiben gesperrt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
+    ]
   },
   {
     "id": "pdf.LimeTradingCorpPDFExtractor",
@@ -2439,7 +2461,7 @@
     "id": "pdf.SantanderConsumerBankPDFExtractor",
     "title": "PDF-Adapter SantanderConsumerBank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2451,8 +2473,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen, Ausschüttungen und deutsche und österreichische Kontoauszüge mit Salden, Valuta und Zinssteuern. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/santanderconsumerbank/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.SaxoBankPDFExtractor",
@@ -2872,7 +2896,7 @@
     "id": "pdf.TigerBrokersPteLtdPDFExtractor",
     "title": "PDF-Adapter TigerBrokersPteLtd",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2884,8 +2908,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "4 von 11 öffentlichen Originalbelegen finanziell verglichen. USD-Kontoauszüge mit Handel, Erträgen und Einzahlungen. Sieben Originale mit abweichenden Dividendeneinheiten oder ausgelassenen Zeilen bleiben gesperrt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
+    ]
   },
   {
     "id": "pdf.TradegateAGPDFExtractor",
@@ -2953,7 +2979,7 @@
     "id": "pdf.UBSAGBankingAGPDFExtractor",
     "title": "PDF-Adapter UBSAGBankingAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2965,8 +2991,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. Schweizer und internationale Wertpapierabrechnungen mit Gebühren, Erträgen, Währungsumrechnung und Bestandswertpapieren. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/ubsag/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.UmweltbankAGPDFExtractor",
@@ -3233,7 +3261,7 @@
     "id": "pdf.ZuercherKantonalbankPDFExtractor",
     "title": "PDF-Adapter ZuercherKantonalbank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -3245,8 +3273,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. CHF- und Fremdwährungsabrechnungen, Kauf, Verkauf, Erträge und frankly-Fondszeichnung mit Valor. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-zuercherkantonalbank.comparison.json"
+    ]
   },
   {
     "id": "pdf-sbroker-fx-legacy",

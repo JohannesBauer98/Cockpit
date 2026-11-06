@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T12:23:20.941395+00:00",
+  "implementation": "Nativer Swift-Adapter für die Zürcher Kantonalbank",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 12,
+    "financialMatchedDocuments": 12,
+    "originalFinancialRows": 12,
+    "protectedPublicDocuments": 0,
+    "nativeDebugChecks": 86,
+    "xmlRoundTrips": 12
+  },
+  "comparison": [
+    "Sechs Käufe, zwei Verkäufe und vier Ertragsabrechnungen stimmen mit dem Original-JAR überein.",
+    "Geprüft sind auch Fondsausgabe und frankly-Zeichnung, Valorenkennungen, Ex-Daten, Fremdwährungs-, Steuer- und Gebühren-Units, Gegenbuchungen und XML-Rundläufe.",
+    "Ein vorhandener Fonds wird über seine eindeutige Valorenkennung zugeordnet. Mutationen von Nettobeträgen, Kurswährungen und Storno werden vollständig zurückgewiesen."
+  ],
+  "limits": [
+    "Die öffentliche frankly-Tabelle belegt eine saldierte Zeichnungsposition je Dokument.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/zuercherkantonalbank/zuercherkantonalbank.pp-0.90.0.json",
+    "originalReportSha256": "25c162066d6ae81a01bb17de334bfa823359d4eae6c717ff46be7aa77ab15ca2",
+    "nativeSources": {
+      "native/Checks/ZuercherKantonalbankChecks.swift": "8a44a0b5c697cb57d83469426def8e3377882da9521c15333ca32af8f3471783",
+      "native/Sources/PortfolioIO/ZuercherKantonalbankPDFImport.swift": "ace68e99edced3326bfaef4400786801da1383a9e34aed9075157228412da6a6"
+    },
+    "nativeExecutableSha256": "f8130e8f3f96110433f3bc5f87f9129a1de87bee529e89951de8d022dbef45ea",
+    "nativeDebugLogSha256": "f36743b054c52e48a11fef851cf4069ac35c637ca35e5412d35bee20c49ec33b"
+  }
+}
