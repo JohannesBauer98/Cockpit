@@ -100,6 +100,24 @@ func runNativePDFCorpusChecks() throws -> Int {
                 fixtureContext.accountCurrency = "EUR"
                 fixtureContext.pdfTransferAccount = Account(id: "b", name: "Gegenkonto", currency: "EUR")
             }
+            if bank == "genobroker" { fixtureContext.accountCurrency = "EUR" }
+            if bank == "findependentag" { fixtureContext.accountCurrency = "CHF" }
+            if bank == "morganstanley" { fixtureContext.accountCurrency = "USD" }
+            if bank == "pictetciegruppesa" { fixtureContext.accountCurrency = originalRows.first?["currency"] as? String ?? "EUR" }
+            if bank == "stgallerkantonalbank" { fixtureContext.accountCurrency = originalRows.first?["currency"] as? String ?? "EUR" }
+            if bank == "lgtbank" { fixtureContext.accountCurrency = originalRows.first?["currency"] as? String ?? "CHF" }
+            if bank == "questradegroup" { fixtureContext.accountCurrency = originalRows.first?["currency"] as? String ?? "CAD" }
+            if bank == "trading212" { fixtureContext.accountCurrency = "EUR" }
+            if bank == "wirbank" { fixtureContext.accountCurrency = "CHF" }
+            if bank == "revolutltd" { fixtureContext.accountCurrency = originalRows.first?["currency"] as? String ?? "EUR" }
+            if bank == "limetradingcorp" { fixtureContext.accountCurrency = "USD" }
+            if bank == "libertyvorsorgeag" { fixtureContext.accountCurrency = "CHF" }
+            if ["weberbank", "merkurprivatbank", "vdkbanknv"].contains(bank) { fixtureContext.accountCurrency = "EUR" }
+            if bank == "oldenburgischelandesbankag" { fixtureContext.accountCurrency = "EUR" }
+            if bank == "unicredit" {
+                fixtureContext.accountCurrency = "EUR"
+                fixtureContext.currencyAccountIds = ["USD": "cash-usd"]
+            }
             let result = parsePDFText(input, context: fixtureContext)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
             let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)

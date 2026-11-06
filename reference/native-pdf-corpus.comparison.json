@@ -1,7 +1,7 @@
 {
-  "checkedAt" : "2026-11-06T12:36:16Z",
+  "checkedAt" : "2026-11-06T12:54:30Z",
   "implementation" : "Native Swift PortfolioIO",
-  "matched" : 1858,
+  "matched" : 2049,
   "mismatches" : [
 
   ],
@@ -21504,10 +21504,2147 @@
       },
       "skipped" : 0,
       "total" : 12
+    },
+    {
+      "bank" : "genobroker",
+      "cases" : [
+        {
+          "errors" : [
+            "GENO Broker: Die Quellensteueranrechnung verändert die Bemessungsgrundlage. Der Beleg weist keinen dazugehörigen Steuerabzug aus."
+          ],
+          "file" : "Dividende01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende06.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "GENO Broker: Die Quellensteueranrechnung verändert die Bemessungsgrundlage. Der Beleg weist keinen dazugehörigen Steuerabzug aus."
+          ],
+          "file" : "Dividende07.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "GENO Broker: Die Fusion benötigt eine Kapitalmaßnahme mit Zuordnung beider Depotpositionen und Anschaffungsdaten."
+          ],
+          "file" : "Fusion01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Ungültiges Datum: 00.00.2023"
+          ],
+          "file" : "Kauf01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 11,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:32:12.242141+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "d5079f8c2fb1e7418cd5f5f188aa0b1bf9988538afc5febfd84d60fa3a1bb33e"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "4bc3083a08c4b6ec4b91d534e17ebf81fdf8275600e1183af9b555e4369a765c"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "ddd1ada764ffc2a7dbe6abbbc32cfa8f6172bc385d621059edeec31cbf5e4852"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "1d0140e5b1c77ad1f4cd901f35187606623aca795e7fd5eb8f1e8290d709ef33"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "9a3ab125a55a048ce4acf16a4db2b4df95d6acc410eea17f76daabe7ac623379"
+          },
+          {
+            "file" : "Dividende06.txt",
+            "sha256" : "49b82597e29d072c11580d4abcc66dadd6e9c2489635f6c14aec54d42da213d2"
+          },
+          {
+            "file" : "Dividende07.txt",
+            "sha256" : "4b4e4911c082dfcd4fa6f417aa8c107d5410507444285e645d2c3c92c2ebecf1"
+          },
+          {
+            "file" : "Fusion01.txt",
+            "sha256" : "a68d418d9eeaa2fb572dfe5362f6db455b3bdf7926f5b7cb939a4e0751fea18f"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "303eb306a2a552f3729680c26e96143de4bf8f31973efa6b1f724b9633883e57"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "b9d29fc1c147b2e973d49e9765a2610a586294e53006930164edbbaab3fdf42e"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "7473f4ec68fabf57e75199fb9b03ecb0cc0807e3e503affae4d8984bb4f62acf"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "0c0716cdff954d022b1874a88a1556b7de85a1e35d018fa1b82f9b2309ea879a"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "221bfcae6466e53055403a653abcc56ba1b08bb2e06d9086866fe0c811f22042"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "b10e460ea430ece1bfcef3fc6ab5471b57ec4bd9c5881722631017959113fca4"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "57fa190de5a375d32703dafd751e51153d75bec4c1f154a77a93b24ad70b602e"
+          }
+        ],
+        "harnessSha256" : "600f9698ae4c679fb35d3aa0b17574bda4931ad8002d9b408487ffe9c898c6b6",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 15
+    },
+    {
+      "bank" : "findependentag",
+      "cases" : [
+        {
+          "file" : "Depotgebuehren01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Einzahlung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Einzahlung02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Einzahlung03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Gebuehrenerstattung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verwaltungsgebuehren01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 23,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:37:54.520656+00:00",
+        "fixtures" : [
+          {
+            "file" : "Depotgebuehren01.txt",
+            "sha256" : "fab074a601b1dbd1634179920e229edd1654c562fca73baaa272e0a07bb77e77"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "448ac8755dfa36bbc5a2437133f9da7547a2170176c15426d119982139a901ce"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "997477b929a80be5e6fc71b0375b8817ffc2d2d169774e2e08bc9380c6909f8c"
+          },
+          {
+            "file" : "Einzahlung01.txt",
+            "sha256" : "f63f16fd86214b0431d8918b3b8c92b8ed98012833ee2b93742aded4ca0c73f9"
+          },
+          {
+            "file" : "Einzahlung02.txt",
+            "sha256" : "fad2862b595321ae6cc0ee8c9081f28f777b0f7d81ee0be30cc8f5ea0292262c"
+          },
+          {
+            "file" : "Einzahlung03.txt",
+            "sha256" : "e9145a9502ed7823dfb183630a111dfea9ca1a11a5f218afdf09edce63e3d4a7"
+          },
+          {
+            "file" : "Gebuehrenerstattung01.txt",
+            "sha256" : "5fd6b039e16b7c1fe58a099ef6d83b9332c4ecc3b80e2f0617b55c0ff539c617"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "937c0bba7fed39cba33de94f3caf6766f282845ed54d00e657587fc2fb03aa8b"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "2ca4031dbb6a75ad864217c44e2b25e8e0697238e89364b04a0a950d12692612"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "c74eb3195f98f6700a96004078bda3576011a0a4f26855722e9a2d3b73f73aaf"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "eeb94098b544f9586174dee2a4b2c5f2ef8090372300b0cff95579d6e889b2db"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "ab7c49ab6d33e5c59ed0fd314c072377fee1ee904bdff56d1d2346cc1bab088b"
+          },
+          {
+            "file" : "Kauf06.txt",
+            "sha256" : "f98ac5c9c22032c274f8aedbff014e0945062126b29d8b50cc3ff820b80f5279"
+          },
+          {
+            "file" : "Kauf07.txt",
+            "sha256" : "fe0d6e7fdbbaeebd94510de3c9124fbc625971b710de95159ebb00fb1036aa26"
+          },
+          {
+            "file" : "Kauf08.txt",
+            "sha256" : "598dd288c119c955021739ce56c376279f582bfa185e8056250606816468fd69"
+          },
+          {
+            "file" : "Kauf09.txt",
+            "sha256" : "a90a8675ce855c1879b16c2575a4cb3b163cc91e1c99d86e799c19942037b4b2"
+          },
+          {
+            "file" : "Kauf10.txt",
+            "sha256" : "e2369cef34c6aee95c89d01530b99af76b149761cbdcfdf1f94c945a77cd4631"
+          },
+          {
+            "file" : "Kauf11.txt",
+            "sha256" : "14e7fd43c7ed940533baecbb709f44197049ddcef8c506bd754b93016941596c"
+          },
+          {
+            "file" : "Kauf12.txt",
+            "sha256" : "14430ed12fcec8ffb526e098c138147036e41e557c0ae541f7aae2b7037983af"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "bf2de8211e48438b32400113a7809af6c001971b84d82cbf7a1454b677c89154"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "035278be034794ee2ad13f2a5dcc4ef391bda7208d0b8fde902fc265cb8eaa5d"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "db11b13c822ab55613cc8d811325d4867513b35dd52a2f79593012a54bc3e104"
+          },
+          {
+            "file" : "Verwaltungsgebuehren01.txt",
+            "sha256" : "9ac9f734b5503acd4c62a5a4f3cd5e0eed6361fe64f9850b5db2fd4a6600283d"
+          }
+        ],
+        "harnessSha256" : "140eb806ccb504a6cfb7e13e7087a6426b2a1533400111abee30756b141c8a87",
+        "source" : "work\/pp-0.90.0\/name.abuchen.portfolio\/src\/name\/abuchen\/portfolio\/datatransfer\/pdf\/FindependentAGPDFExtractor.java",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "sourceSha256" : "5d5a4bfa4ed284d68ccada879a09791bedb7e6ada9257cfe235a049db2b6421c",
+        "variants" : [
+          {
+            "file" : "variants\/Kaufpaket01.txt",
+            "sha256" : "263dc3d5451a40d1a4881789f1a60e63d46ed3b0394120abe7e8c16b2b0c186e"
+          }
+        ],
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 23
+    },
+    {
+      "bank" : "morganstanley",
+      "cases" : [
+        {
+          "errors" : [
+            "Morgan Stanley: Die Kontoübersicht benötigt für jede Buchung einen Einzelbeleg."
+          ],
+          "file" : "AccountSummary01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "DividendReinvestment01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "DividendReinvestment02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "QuarterlyStatement01.txt",
+          "skippedItems" : 2,
+          "status" : "matched"
+        },
+        {
+          "file" : "QuarterlyStatement02.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Release01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Release02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Release03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 7,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:37:07.637498+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AccountSummary01.txt",
+            "sha256" : "ee4b5c01f721476650fe5012517c334de8d00cb901b2dff9e1097366d15ca492"
+          },
+          {
+            "file" : "DividendReinvestment01.txt",
+            "sha256" : "ac0fcd73e97911e51f903898c2545ddb0f461b19e0baf16011f615bcb6d9aa36"
+          },
+          {
+            "file" : "DividendReinvestment02.txt",
+            "sha256" : "28072ca4d21d8950d5a4b78b3770f4f43cc148a61e4fe96474683f34fa98e949"
+          },
+          {
+            "file" : "QuarterlyStatement01.txt",
+            "sha256" : "e856564e4b8af6cb2cd423618fa68bad69a16ac84ebffaae30ad91d988e730bd"
+          },
+          {
+            "file" : "QuarterlyStatement02.txt",
+            "sha256" : "a52a8fe693bd44de1659773cc76f32e92dd2e726fb2fa58581b45df227b3ba04"
+          },
+          {
+            "file" : "Release01.txt",
+            "sha256" : "320a94ef068488f2e23c797b94f8abf64c13879df4e2fcf27bf39ece4ef9b335"
+          },
+          {
+            "file" : "Release02.txt",
+            "sha256" : "01426db0594611308be86d76cea7004248fd4fdace10e968f2d8a070b40e81e8"
+          },
+          {
+            "file" : "Release03.txt",
+            "sha256" : "d863abecd47e0fd8135cd2ccdf19aa66b14ba3ce8393be2d23d4fcab97e5a0d9"
+          }
+        ],
+        "harnessSha256" : "3912c9dea5d9cc697e8bd655632be4d887b069d442660872177266c32c4aa460",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 8
+    },
+    {
+      "bank" : "pictetciegruppesa",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 6,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:37:04.350456+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "207bf731e12f6fa306ac0f9469bfbe30d14414468b92319110517898bac39797"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "a7e04a5e73ba283a2bed4ef961e0d816753080c9ba7260fee47aefc76280c005"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "1197f8207b0d4d1276a4df7720a37f1f2ee95724a6b11e4e06c5844e30b92195"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "f665e541be31704ce4ee013dbd740a6df0a4c0362d5ec228ea1ed86c9185f183"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "e60b465879c9aa175b2df0fd6d861c187180ddfea38b3eec88e7b12e1bb50cd4"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "575e0a349f118648d49c3fdfa459fbc10ee0e944cb40a826ab4a31d5682d887d"
+          }
+        ],
+        "harnessSha256" : "3912c9dea5d9cc697e8bd655632be4d887b069d442660872177266c32c4aa460",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 6
+    },
+    {
+      "bank" : "stgallerkantonalbank",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 8,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:31:36.960832+00:00",
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "2420cb906a9b2c5dcace548701400f11fdb1e98d7a85081aab8af68595a911d2"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "25b0de83c868852acad97b4a7a80eac0fd4f2054bad3161acd3be17bcf949b33"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "9353b175beab5cb81c0fade1e932f6d580b8e92104473a26fe45d46c87e78289"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "d4aa397bc5bf413e00a3975bdf30d855b0dec12662b22c15f9c89a1e4f4434ec"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "06457f580323fef7c1b5beeaaba2f1499be8f19149fd2f117a6e462f75f82bbb"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "fdf40ac0a742645cec606c094bec58a7541f5ee4b12655f739d7189fb86fa4a4"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "c04faee5cd4b4c77eda0a435d7e81afadd455abb1075df97a22bda184932a93d"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "e54429de9c615318aba3d3129252d89109c546a02615e60deeaa39859afe004a"
+          }
+        ],
+        "harnessSha256" : "99ec748dbc3444fc6d902a71a24d9ed8378057616110aae9676476b9c3de2dce",
+        "source" : "work\/pp-0.90.0\/name.abuchen.portfolio\/src\/name\/abuchen\/portfolio\/datatransfer\/pdf\/StGallerKantonalbankPDFExtractor.java",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "sourceSha256" : "fecc09f5bd92f0a216b4e0bdb3978ad6b5b967dcf6919966baf873dae4821ef0",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 8
+    },
+    {
+      "bank" : "lgtbank",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 13,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:41:19.460394+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "d77449551b5e1487bdff56f3561b4cc21992337ca838684bcd2a5afb2ff1d3f8"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "2f9517c6abae675d88b6de28207939b42d598c1d2846c0e7f4b07df1d25890f4"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "1ee85a95efde1263b9cc4f2c3d07c7cf1e3f99e440e78efe6f59ab3c29919431"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "c93ed67083d9f4970d1cf44e1daace88f93a2633209de7f70cd74ce70463e6e0"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "3d1710efae834d265fd1d295dde8f650691ae8185aa8ae8978b4bdd5242a1818"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "cee04a534f15be484e6b0d91145625b9fec769ffd9f21777672b11b99f91b2e9"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "ac631cb2c76783e0099bc280e426b4f85e065650350c590b463b8fd7ec3ceb0d"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "8e26cc90ed44ca83dcd74dd2184bc1b3473f9f670783027f29e92afc5ea1f8d5"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "498a01cac51870e57be4bff39e38e88fc8627c3d11744a1a0a58b329dfa4042f"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "a5b7a36427f1c2fffb3e2d72d92df25db505c481be727461953dc908658c5f63"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "6bf3af71dda89d60cbd3765bb35c34cca4e25e6a7d3d87081edad6e5f2532243"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "132dfb8da3bd03841bf5c888270a83ad86a10efe4ddc3ecffa2cd1eb18c1cd64"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "8ebbb97dd427d31438bdf9339091899eb80f1ceef6404c12141d65ba25d8d156"
+          }
+        ],
+        "harnessSha256" : "28d047423f0b70e68edf156765282fed8a24e74625ec2872ac97cf7dd4b2492c",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 13
+    },
+    {
+      "bank" : "oldenburgischelandesbankag",
+      "cases" : [
+        {
+          "errors" : [
+            "Oldenburgische Landesbank: Stückzahl und Ausschüttung je Stück widersprechen dem Bruttobetrag."
+          ],
+          "file" : "Dividende01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Oldenburgische Landesbank: Die Fondsfusion benötigt eine Kapitalmaßnahme mit Anschaffungsdaten."
+          ],
+          "file" : "Fusion01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Oldenburgische Landesbank: Stückzahl und Ausführungskurs widersprechen dem Kurswert."
+          ],
+          "file" : "Kauf01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Oldenburgische Landesbank: Kurswert, Kosten, Steuern und Kontobetrag stimmen nicht überein."
+          ],
+          "file" : "Kauf02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Oldenburgische Landesbank: Kurswert, Kosten, Steuern und Kontobetrag stimmen nicht überein."
+          ],
+          "file" : "Kauf03.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Oldenburgische Landesbank: Die Stornierung benötigt die Zuordnung zur ursprünglichen Buchung."
+          ],
+          "file" : "StornoDividende01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Oldenburgische Landesbank: Die Stornierung benötigt die Zuordnung zur ursprünglichen Buchung."
+          ],
+          "file" : "StornoKauf01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale03.txt",
+          "reason" : "Buchung wird nicht unterstützt bzw. benötigt.",
+          "status" : "skipped"
+        }
+      ],
+      "matched" : 13,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:37:48.015472+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "1fa8399face2570929f430ba89003cad6e5c2bdf027f48a499a3bfc38ff5b70e"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "bd1401a11647f34c184fff30873eb445d11d3620d85838f25e1ef4d7953b0d5c"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "f33bc4baec31d75df7a12a4f3b81437d71b1f51231f5965e3c5de88013548b29"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "ecb0f03de8b16fb233231dc69dad32f4e44a0e6d1aa198a43d7f08947e5f4b28"
+          },
+          {
+            "file" : "Fusion01.txt",
+            "sha256" : "09846e476e68f0829625244f50517cd04a68df903f5907f112bd6578af9c32e9"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "f074fb92b609e06e40fbceb9d18668a4e8a9be2369bf1de4dfda5f3b19e31fd2"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "02dadd6c450c78461a16983566ae693625be681d3e7b10ab43a01babfc6a38b5"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "2dd78c06dfd4a03921e1a53cc726ca1ee08e4f8f51f1c744376e362c657a87da"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "0e755a0e747b06c6983f46c827e163f178396ffa0c79d57dd63ac7d4235a38f4"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "080a22ac10ca721402521042ed06cc179e1785f3e0355c45b772bbd57fbadc75"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "82ff980fd9bd99ffb68504bdb7d98e9cf5fb93cc00cd0d2a77b3faae0a79b56f"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "089c2f10db9ae813142425f71f007844dc3c10a449ecf62d1c2f9df267e4ecd3"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "23ff21399e18a80bafc2dc294cbbb1be8d1c745b666a29890746237982608710"
+          },
+          {
+            "file" : "StornoDividende01.txt",
+            "sha256" : "0338f16b251e314d3c4798ddf3305436ab330d3ce202553607b2112153a4055f"
+          },
+          {
+            "file" : "StornoKauf01.txt",
+            "sha256" : "b8e33b5079169d61f2ccf949ca0d0468917b6a085cb965ffa129450ef1e71e91"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "ffe7721a270274aa8e7c55092d13ce338b2c97c556889d013037d3a07a07dfaf"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "e6391a6779a1a211144455d36e398ed6d473b84577ea8b3f34d60c40a23be6ef"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "4edd297f6fb00905f41c6b36f558a7d9e4cd01aecf99b9a62618709211e31e4c"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "c5f870a2ed1f873416f510ca8b7d6df1981d418c65aabbe32874743fcd42cd2d"
+          },
+          {
+            "file" : "Vorabpauschale02.txt",
+            "sha256" : "3f23e5658cfbe500010047af35162a011e38fdb189fa252bf341697f94506a14"
+          },
+          {
+            "file" : "Vorabpauschale03.txt",
+            "sha256" : "4c82767f574c2a6780824de0e81fba4a86519fa2531c6ca6e8a4a8166c4198ff"
+          }
+        ],
+        "harnessSha256" : "5ba110ae425b13bfdc5e4e6503756cf7180f226bbb1efc6503c226b4043e7605",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 1,
+      "total" : 21
+    },
+    {
+      "bank" : "unicredit",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 9,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:38:35.597759+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "9d78eb07ed6e7697f1f1ab5879017afe452c1e9c795b219e77be55d3e9cd6e8c"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "3f033f7f942f2096472326d9446358bf74097c0d27d6ffacc44f69c6ab03310e"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "1cd946540485f4e68a236d7d0e76e3ea45b70e618324e128512546eb7ae50615"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "89465a5c48783445c0eb437012ce46a66732d8dd2ed8c02a426213fc611e470e"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "9296d22ca8902c9165a90f2d8b399f7e5dcb00f01e48e78813732010cde3e007"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "515a7d5f6bfc90f7710f4839b8e20c2c869b054f6da33c2d22439b98984899f7"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "a4cef6e1f8eb4a9b0a73f59fe52327fe78b4267977c17d1abbbac4559215dc03"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "06bf1bc648dbc59ed72f755fd3a94a8f0d407800d6302b118b24da5f7f4f0ddd"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "d45fc04e6650c5acaee2a37476472da926eccf51b82eea20b6312b9f423e87c3"
+          }
+        ],
+        "harnessSha256" : "28d047423f0b70e68edf156765282fed8a24e74625ec2872ac97cf7dd4b2492c",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 9
+    },
+    {
+      "bank" : "questradegroup",
+      "cases" : [
+        {
+          "file" : "AccountStatement01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy02.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Questrade: Stückzahl, Kurs, Brutto, Gebühren und Netto stimmen nicht überein."
+          ],
+          "file" : "Buy03.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Buy04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy05.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Questrade: Stückzahl, Kurs, Brutto, Gebühren und Netto stimmen nicht überein."
+          ],
+          "file" : "Buy06.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Questrade: Der Auszug enthält Buchungen außerhalb der belegten Transaktionstabelle."
+          ],
+          "file" : "Buy07.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Buy08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividend01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividend02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividend03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 10,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:44:45.394077+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AccountStatement01.txt",
+            "sha256" : "aacedaa5c3afee5f93a831ed27f00c625b8198c9f7967dcfe8746a09aaaa746c"
+          },
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "66d6d4b46660033dc4e9b24edbb9afc015bdd8145cf0f6f279bcacb0dda69e8e"
+          },
+          {
+            "file" : "Buy02.txt",
+            "sha256" : "b0b7eab6427c623b987ae31edfe9c2bbe8cc74487b19c4b60ec342d3e66bda52"
+          },
+          {
+            "file" : "Buy03.txt",
+            "sha256" : "8aba8d01f1e7f3a8f25ce940a6bb912809e6d1614daf11f9d22780acdf855db5"
+          },
+          {
+            "file" : "Buy04.txt",
+            "sha256" : "eb271cfd03917bd5817166604ffeca97de84badbc8fd30cb3a4c9af4537a4d15"
+          },
+          {
+            "file" : "Buy05.txt",
+            "sha256" : "306efd82fa0a758d722326e31be3b20bb422f5d1b2a00ac0ad732944a9d1de8e"
+          },
+          {
+            "file" : "Buy06.txt",
+            "sha256" : "941e8d16f59199a44166380757211798b8a0687a297be7a794affcbe6908fc5e"
+          },
+          {
+            "file" : "Buy07.txt",
+            "sha256" : "9b5f65e9bb365e3ffc46ffd891a4dfb4cbacf77aab7c6cb40186c3ff3139a088"
+          },
+          {
+            "file" : "Buy08.txt",
+            "sha256" : "6d96b22fd923ee6302c985a32c299b30a9ffd4047a7d847df0deaf1ea8ed929c"
+          },
+          {
+            "file" : "Dividend01.txt",
+            "sha256" : "1b2da98f183d6a2dc6f81363ea955c6e4c6dcbc85debe3528b915da8ff607261"
+          },
+          {
+            "file" : "Dividend02.txt",
+            "sha256" : "46c6451ed066de79c669a628fc2c2ac703f80586ce0750622abd3052c5eaa59b"
+          },
+          {
+            "file" : "Dividend03.txt",
+            "sha256" : "f8c3ddf8b1f1df15ca5aec586587d0c96ec858f89d88d38c9852e8b206a86198"
+          },
+          {
+            "file" : "Sell01.txt",
+            "sha256" : "3c9863de1ad8f4601afd76d69c5f69d633d1cbd4df63da7cab8dfbe75007557a"
+          }
+        ],
+        "harnessSha256" : "e31f55baa32eb14c8ec0d7d9459c8ead6d904bc1527ea28a53a621fdaef6479a",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 13
+    },
+    {
+      "bank" : "trading212",
+      "cases" : [
+        {
+          "file" : "Aktivitaetsauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Aktivitaetsauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Aktivitaetsauszug03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 3,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:38:34.068855+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Aktivitaetsauszug01.txt",
+            "sha256" : "5db022700ec411e44fc885f046a1a6f6b923bb9cffc8667bfac0623919e182f2"
+          },
+          {
+            "file" : "Aktivitaetsauszug02.txt",
+            "sha256" : "cd38dbef3288fad5dfd0b24cb9a32450186b0d38e0026083346d1cf935d9fa02"
+          },
+          {
+            "file" : "Aktivitaetsauszug03.txt",
+            "sha256" : "2a106eb1121afcce37854502c5febb781932102058d5e850441eb76f6c245ef9"
+          }
+        ],
+        "harnessSha256" : "28d047423f0b70e68edf156765282fed8a24e74625ec2872ac97cf7dd4b2492c",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "wirbank",
+      "cases" : [
+        {
+          "file" : "CreditNote01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "CreditNote02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "CreditNote03_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "CreditNote04_Francais.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "CreditNote05_ViacInvest_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende06_Francais.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "WIR Bank: Storno benötigt die ursprüngliche Buchung"
+          ],
+          "file" : "DividendeStorno01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Gebuehren01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Gebuehren02_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Gebuehren03_English.txt",
+          "reason" : "Buchung wird nicht unterstützt bzw. benötigt.",
+          "status" : "skipped"
+        },
+        {
+          "file" : "Gebuehren04_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Gebuehren05_Francais.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf06_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf10_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf11_Francais.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf12_ViacInvest.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf13_ViacInvest_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung04_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung05_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung06_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerrueckerstattung09_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf05_ViacInvest.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Zins01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Zins02_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Zins03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Zins04_Francais.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Zins05_English.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Zins06_Francais_2019.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 48,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:42:31.015114+00:00",
+        "fixtures" : [
+          {
+            "file" : "CreditNote01.txt",
+            "sha256" : "ae206e408f9a5bf89f4075e60fe41ea4da6e2bf860c41dbbc951099b738d05fe"
+          },
+          {
+            "file" : "CreditNote02.txt",
+            "sha256" : "eca546a57c74741a72d14d4dbc8ad81eb6382785ce74eaab329cba22439ff970"
+          },
+          {
+            "file" : "CreditNote03_English.txt",
+            "sha256" : "75d4aaca610fb7e1e3ce25c5d62d72e6897b13652d1f39adfe4e09f1419803e3"
+          },
+          {
+            "file" : "CreditNote04_Francais.txt",
+            "sha256" : "9a8b1702d6eb72c81ab30f573c6fa406a6dd38ea6dfd9f2e1ea83c90a75f4a62"
+          },
+          {
+            "file" : "CreditNote05_ViacInvest_English.txt",
+            "sha256" : "835dd6027b6df6e1663e38307a253aee51d522609e746bda36654490478a6089"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "ae3e343c57553d139a8f9d2c4e84d3bcdc7c20cb12997c6787c2e91c8b173364"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "74abb20f2bd1f2ebe7884670e545e0144e1abad5160e6ca148d352d7e8003d76"
+          },
+          {
+            "file" : "Dividende03_English.txt",
+            "sha256" : "16448319851278271bf95483bf3f0510730ef619f22e8252473c779404ab1dfc"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "3debc855fef48dbb23b9dcfaec2fa7e32196f73001879e91f64596df82bb8e2d"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "0c5c499f057e474bee36a2f69ef0095fbf5dadd550342d5d2918fac163317f6b"
+          },
+          {
+            "file" : "Dividende06_Francais.txt",
+            "sha256" : "cd7df76465048f9c89738656a98dd6105c746e8a9ec363b27441f15cb6728a07"
+          },
+          {
+            "file" : "DividendeStorno01.txt",
+            "sha256" : "6e7523c9aab6d9f02b655e6330c667aa504691b36b0ad5eb05147dc878fde099"
+          },
+          {
+            "file" : "Gebuehren01.txt",
+            "sha256" : "df4a93dbf23896a2bb044957fcd76ecce4b6603c9d75ba677d2d4ce31c48e0f2"
+          },
+          {
+            "file" : "Gebuehren02_English.txt",
+            "sha256" : "89da72d616a2b9340bb1fc63d9c24e04049c5ae02548d862afbc42a2805f2aba"
+          },
+          {
+            "file" : "Gebuehren03_English.txt",
+            "sha256" : "cdd09d1a9fe32ebe3161b6f8e025c42e2dcc21636c8656eeecb0a2e640f10a5e"
+          },
+          {
+            "file" : "Gebuehren04_English.txt",
+            "sha256" : "f58c04e3cebb01805db010e5d00059511a8bc55daa8707f33a2c964a18d3a89d"
+          },
+          {
+            "file" : "Gebuehren05_Francais.txt",
+            "sha256" : "431e9e9db16c7a4706eb88c7f8d47bf188de11505efeaebed607668e1b2b21aa"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "8dc78fe466f8d1e3db8c9c8f399dae4a39e01db6ca4394a12ff376016152cefa"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "3d9f926020b35d15a106e773a1ba86e5587c876cc627548e90f8ca2e0def72a8"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "292340f7a931d9fa7ea8a20b308971de263d4fc6c8b5de1d1278ce5a91c5db19"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "86d16b38fff46da3a846dc346fa454cb6a8689d42c7f28d8dc13e6d0a3ab23db"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "b528056ba4d9755ab2fcc0fd3328e044debe74bbfd365427f39ea659b9ba14b5"
+          },
+          {
+            "file" : "Kauf06_English.txt",
+            "sha256" : "4c17381c627e52f2977ece0e7b552eaaddf340e8cb11c3f3afc0e7eb6fb7cec8"
+          },
+          {
+            "file" : "Kauf07.txt",
+            "sha256" : "6fd10f1af0ae805afd62786e445d6c5e113937d2ae374e78175ac38dde15f51c"
+          },
+          {
+            "file" : "Kauf08.txt",
+            "sha256" : "4130080d04fe39606c78120acb27d9b8262fac7f1cf664ecc9c23b4f878661d5"
+          },
+          {
+            "file" : "Kauf09.txt",
+            "sha256" : "a01d2c4fe84f8a34dde961b8a96e9c583d3f524738b538121f7c9d8d4494095f"
+          },
+          {
+            "file" : "Kauf10_English.txt",
+            "sha256" : "a38ab7c1617dd12a6c20d192f0518179a9f795736f4e08a3fc6ae95bf3a96e48"
+          },
+          {
+            "file" : "Kauf11_Francais.txt",
+            "sha256" : "b44be4b4049d398b8ca7a6034f515969468a55821fba8f577b94dba9decb0e2e"
+          },
+          {
+            "file" : "Kauf12_ViacInvest.txt",
+            "sha256" : "34e2f000adfc2c0b634753bdf713f1c955bb03ca03182fa5982223888fbee68e"
+          },
+          {
+            "file" : "Kauf13_ViacInvest_English.txt",
+            "sha256" : "c39062792ea016487d605a0f6701b58e4160aafda0a7ac137c9f80313ccd5164"
+          },
+          {
+            "file" : "Steuerrueckerstattung01.txt",
+            "sha256" : "1ec6a60ea099b0f49113da5a2687c75d7503f9110821284307a8fab5355b164b"
+          },
+          {
+            "file" : "Steuerrueckerstattung02.txt",
+            "sha256" : "8aec837bfd1ca26a9dccb98ca4f6754ad4e2055501ad3a20593ed7f6a8bbc376"
+          },
+          {
+            "file" : "Steuerrueckerstattung03.txt",
+            "sha256" : "09163808df81e81f307c0b0f6bba16bffb22957664869a4dc7da274dbb3c7cbc"
+          },
+          {
+            "file" : "Steuerrueckerstattung04_English.txt",
+            "sha256" : "b52bac7348a88f829f94843e37af33790a2c49d75ee2653673b97acba25ad776"
+          },
+          {
+            "file" : "Steuerrueckerstattung05_English.txt",
+            "sha256" : "3707c9049cffb37ec4d9da87463bbc584fac2b68967d1e4f7366f66e3dfb8b19"
+          },
+          {
+            "file" : "Steuerrueckerstattung06_English.txt",
+            "sha256" : "c2d1c4b0dba0f21597404a583feae011e085a511a8ab1f5fa7181898aa929d0f"
+          },
+          {
+            "file" : "Steuerrueckerstattung07.txt",
+            "sha256" : "8ad9be1e067854d5753bb0b649c19e75c9acfd6576d95ac85588236051c5276f"
+          },
+          {
+            "file" : "Steuerrueckerstattung08.txt",
+            "sha256" : "edd7ca97d1424cd018fc31a8090d02dd39ddb48396c7203544e8b37621d112fd"
+          },
+          {
+            "file" : "Steuerrueckerstattung09_English.txt",
+            "sha256" : "6f335fc8be01a37cf21f0ca4b3a3e35aff926dc86d395dde6a40e88e68595314"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "39208c3b34628b7f72f15c111761b5c5adfbbb340af5e2012010a65ce24f3568"
+          },
+          {
+            "file" : "Verkauf02_English.txt",
+            "sha256" : "364f7f1ffbcc76682421f89080d90e3b60f7ef22c6f655a6cf48b93f1a3db94e"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "1538a6d751e0475f9eb99266839e9fed6c6c130e6238c8caa92ee4fa26b8e955"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "3b6474bc844fb91f01f1105741b1084a8b3bb188371267459e33402fcfc4f76b"
+          },
+          {
+            "file" : "Verkauf05_ViacInvest.txt",
+            "sha256" : "52b77a13d3182b3b602b0241721520123a671e22c246e200999dba43edad0331"
+          },
+          {
+            "file" : "Zins01.txt",
+            "sha256" : "1df1106f07fbf69560ca94227e9d2765b6f89a12a227085f8459891f869aa08f"
+          },
+          {
+            "file" : "Zins02_English.txt",
+            "sha256" : "0f3bf75d221eecbc456620dc3eefef10e246c615159a977aad227bb87d3ca21b"
+          },
+          {
+            "file" : "Zins03.txt",
+            "sha256" : "d0a70962afcf24a48e761f370f904ccced4f296cd974784bcda079cede7cb21d"
+          },
+          {
+            "file" : "Zins04_Francais.txt",
+            "sha256" : "53e8eb653e2b6ac312acb3f40943c80279bdc47f96387598ee566f8d7da2ffa3"
+          },
+          {
+            "file" : "Zins05_English.txt",
+            "sha256" : "a80cc6a13d7f8aacc74c2dd1b544a4a5f1b5a164fa2e98687fc871a43f7d5941"
+          },
+          {
+            "file" : "Zins06_Francais_2019.txt",
+            "sha256" : "27ad9984945f676e1d32a1aceeb669b8352d881ac049d81d25826cb2f8aef473"
+          }
+        ],
+        "harnessSha256" : "8b1814e09e246020e6502c378d057d3511526fb12ed7ff8113f7a65ca1a282d8",
+        "source" : "work\/pp-0.90.0\/name.abuchen.portfolio\/src\/name\/abuchen\/portfolio\/datatransfer\/pdf\/WirBankPDFExtractor.java",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "sourceSha256" : "2f87ac684e2dc88b071550ce8b6ddf7a64e1ecbb7d7d2da90cb1a496e19dddd1",
+        "version" : "0.90.0"
+      },
+      "skipped" : 1,
+      "total" : 50
+    },
+    {
+      "bank" : "revolutltd",
+      "cases" : [
+        {
+          "file" : "AccountStatement01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AccountStatement02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AccountStatement03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Revolut: In der Handelsbestätigung fehlt ein eindeutig ausgewiesener Abrechnungsbetrag."
+          ],
+          "file" : "Sell01.txt",
+          "status" : "unsupported"
+        }
+      ],
+      "matched" : 4,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:38:34.716417+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AccountStatement01.txt",
+            "sha256" : "0c15fda6d7e935bf636c91be2e0d42089cd86f4922dcb10678b86d89e02a7d92"
+          },
+          {
+            "file" : "AccountStatement02.txt",
+            "sha256" : "0e55b124114146c6dc19647a97eb01998c95cc16490f7a0b8f0001f52a23ce47"
+          },
+          {
+            "file" : "AccountStatement03.txt",
+            "sha256" : "3362262cd9a686579eea055d542be4838d67381f6ad633001a0ba7e39dbd1132"
+          },
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "e94eff4e655b31d278b8b75f8773e2e3bc61e0e9a58f2a20d72ed2bcca504329"
+          },
+          {
+            "file" : "Sell01.txt",
+            "sha256" : "06a344f37b312a062cdcd3f59d2b31d1ebe732d44f0309dc31b4d8bed7cfaedb"
+          }
+        ],
+        "harnessSha256" : "28d047423f0b70e68edf156765282fed8a24e74625ec2872ac97cf7dd4b2492c",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 5
+    },
+    {
+      "bank" : "limetradingcorp",
+      "cases" : [
+        {
+          "file" : "AccountStatement01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AccountStatement02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 2,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:49:59.502061+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AccountStatement01.txt",
+            "sha256" : "d2d977547f3a1eca6c1cbbbf11634dc3f64db3bf7a96795a9a5d1dcc0213872e"
+          },
+          {
+            "file" : "AccountStatement02.txt",
+            "sha256" : "a401664931a005ea581d5637593ea5adf6cab2545296511ddc88a8f706015561"
+          }
+        ],
+        "harnessSha256" : "64318850d8a795f922abf67e9dda1d8caa5e2f3b7b71497789b322f0376e5ef6",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 2
+    },
+    {
+      "bank" : "libertyvorsorgeag",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kapitalgewinn01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf04.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 10,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:47:08.348438+00:00",
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "cabcb097bee0d7fcb9bbd67750223324d0ae33a24725bf9c4761c469236446a5"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "c58bd8f2f385977cb180a350dc690373a29aa242075ddbecd6786191f8055211"
+          },
+          {
+            "file" : "Kapitalgewinn01.txt",
+            "sha256" : "125e4979d384b38f155dd51f4d0ecaf0819f9553a9fa94922c0c33312ea6e55b"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "700416b397c1e32bfe68fbea2997a0d0bef4cb7143508e33f92e31e5be80ab93"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "58512e3a300f8d221493557c78159bbc28b30b61404e0a35d5171999882479b6"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "e0894f44037251389f05b4d4f58578f838cc468c18128a49b57e71327537f2ae"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "abc26b736f21057894ef7bd2547d32683ac682b855bf3eb8db437cf37524b915"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "58da66ce9b02566808146609d8fe38ec9c78d23a978591a0a96a8b25b7d5ffab"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "ccba9b0b0bf58970cd0bc468abc0ff5fd55aefb8eb113828f8cad1aa529b7982"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "93738fc56ee2564976362c3444af226ebb0bb31a39d7909024d7019b648230b9"
+          }
+        ],
+        "harnessSha256" : "58ab4907a04827a4ea3b6e480db53b32a8ccdc742cad962dde90d810ff4a52b6",
+        "source" : "work\/pp-0.90.0\/name.abuchen.portfolio\/src\/name\/abuchen\/portfolio\/datatransfer\/pdf\/LibertyVorsorgeAGPDFExtractor.java",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "sourceSha256" : "a932a6ab35c581e3d014389e2e8fead796c08b5e9a529f4fce53e8a5d5d6ce52",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 10
+    },
+    {
+      "bank" : "weberbank",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 8,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:49:19.270240+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "5b44bfb87d3f23410fa34596d2788c930be83fc2556fe8dbccbe13bdd0e80735"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "be3902930bdcafb29be4da53db9aee73984a289e2af57259b026867d6c1ee416"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "a4ffacfe16b3cb0e624b97537b1e30e3f86ae0f0562c0f71c71387c391f81774"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "217fff0b40dabf9c2955f6909c8a5005293e76dff49aea805ee84dde1faa6c6e"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "9657f3d9991d42b543996559cfba68ca89c14e7a2e892e2c12c04f04bb1aace4"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "858fe6d170897d141dad258c3175f2fb66e89a7d8a7fc8fc276f3ebc3102e4a5"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "0cf073bc640dc79a062f835b4b4ea43e0167ff57b9c1434228197b473ff8c81a"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "affd3c4fd607156c0ebabf6fa7388880df71745a1efda3ebc8204cc9ffcac35a"
+          }
+        ],
+        "harnessSha256" : "64318850d8a795f922abf67e9dda1d8caa5e2f3b7b71497789b322f0376e5ef6",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 8
+    },
+    {
+      "bank" : "merkurprivatbank",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 12,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:45:24.954826+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "6ffbce9940147ea2b6e965e7662685ee3db514e4301937d7c44bf8caa1427017"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "5031c752d3410a42d4e57ee8b2a0db725b0430f8b9bcb29de4f2403124415c2e"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "d1ed717e12817f3d30a219a0f90eeb8d65571eb81b0877526c2418e8d9a4cc0c"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "506c7ff11cfd71ed063f1dd256644b04682bbee9a39f00884bc3ebc9bda3c947"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "98a171cf0fab6d0e185db98db4b0b9279ebf7244f023bd24ef8ddad46aa784ea"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "fa09b24a45edf299a8049afdba37ed12c1f5fa2e717a39afb00c4cce1aa9c2b6"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "b19c8b26bb852cc42ef8954e4d018de4cd6c684d837f2afe0c4191ad4715b77e"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "4f11ece0da24602d043b41d8b1b73dab5b5175bee4b105cd9d1679354d6b8efb"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "7cd946485dfe539da771f97359b4886bc9932832f3bae2fc1e2dfb6bd119ebbd"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "8d7c5e3c739ce139453ee32904c32cd6d6dbf7583a99d8896dfd39458eb62b58"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "abcacbb61f81b718d1d283914ac8ebf0e60b6a90e3c74d27d6c108cf534d02a7"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "d191985dc7d9e8ddfc198142744232df8c15a4ed03f82d7ecd56295ddcd43487"
+          }
+        ],
+        "harnessSha256" : "e10c74a1115b7d89c65cba59f7028a8706491396f56cebace9c3d08e28418dec",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 12
+    },
+    {
+      "bank" : "vdkbanknv",
+      "cases" : [
+        {
+          "file" : "Aankoop01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividend01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkoop01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkoop02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 4,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T12:46:13.377547+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Aankoop01.txt",
+            "sha256" : "487e6a9312193c5efd3a6d42154108cb574f502f1e6b96f86dadd04f60bdf138"
+          },
+          {
+            "file" : "Dividend01.txt",
+            "sha256" : "d6287e28cae57690244a31ab65794c85ec7ce1c77d1bafd0202d7b11cb485498"
+          },
+          {
+            "file" : "Verkoop01.txt",
+            "sha256" : "99365d0ab51e3189d289a3e9e035f9eba29612a4e0b385de3500b3bb8af8e229"
+          },
+          {
+            "file" : "Verkoop02.txt",
+            "sha256" : "34aef870e224d935878540cd088d7a25945fc74373e0a86c5738dd86943b390d"
+          }
+        ],
+        "harnessSha256" : "dfeffb8b3f25989ad7089ebcd263208620e6d52572af9e0fda41193a785e0cb1",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 4
     }
   ],
-  "skipped" : 16,
+  "skipped" : 18,
   "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total" : 2224,
-  "unsupported" : 350
+  "total" : 2434,
+  "unsupported" : 367
 }

@@ -1,0 +1,14 @@
+vdk bank nv
+Overzicht transactie voor rekening 100-0000000-01 op 17/01/2024
+Borderelreferentie: TEST.1 Referentie: T01
+Uitbetaling dividend in contanten van BE0003470755
+Ex-datum: 15/01/2024
+Betaaldatum: 17/01/2024
+Naam: Synthetischer Fonds
+Positie op ex-datum: 100
+Aan: 1,62 USD
+Totaal bedrag: 162,00 USD
+Belgische roerende voorheffing (30,00%): 48,60 USD
+Netto bedrag: 113,40 USD
+Wisselkoers USD/EUR 1,1
+Netto afrekening op BE25 0000 0000 0000 door storting van: 103,09 EUR

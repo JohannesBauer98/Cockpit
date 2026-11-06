@@ -17,9 +17,27 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Auch der Original-Extractor verarbeitet diese Abschnitte nicht; kein fehlender Originalport wird daraus abgeleitet. |
 
-110 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 32 Familien bleiben offen. Der Originalkorpus vergleicht 1858 finanzielle Belege und 16 reine Hinweise aus 2224 Originaltexten. 350 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+127 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 15 Familien bleiben offen. Der Originalkorpus vergleicht 2049 finanzielle Belege und 18 reine Hinweise aus 2434 Originaltexten. 367 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
 
 Für mehrwährungsfähige PDF-Adapter wie ebase und Swissquote lässt sich je Buchungswährung ein vorhandenes Konto auswählen. Bei Kontoüberträgen wird das gleichwährige Gegenkonto separat gewählt.
+
+- **Findependent.** CHF-Handel, Ausschüttungen, Gebühren und Einzahlungen. Neun Bestandskontexte und ein zusammengefügtes Kaufpaket sind separat verglichen.
+- **GenoBroker.** EUR-Wertpapierhandel und Ausschüttungen mit ausgewiesenen Gebühren und Steuern. Vier widersprüchliche Originale bleiben geschützt.
+- **LGT Bank.** Kauf, Verkauf und Ausschüttungen in CHF, DKK, EUR und USD mit Valor und Fremdwährungsangaben. Zwei Stapelvarianten prüfen die Wiederverwendung vorhandener Wertpapiere.
+- **Liberty Vorsorge.** CHF-Käufe und -Verkäufe, Ausschüttungen und Kapitalgewinn mit Valor, fragmentierten Textfeldern und Fremdwährungsangaben.
+- **Lime Trading.** USD-Auszüge mit Wertpapierhandel, Kontobewegungen und Quellensteuern. Ein separater Original-JAR-Abgleich bestätigt Einlieferung, Spin-off-Gebühr und Barzuteilung.
+- **Merkur Privatbank.** EUR-Wertpapierhandel, Ausschüttungen, Vorabpauschale und Kontoauszüge mit Saldenprüfung.
+- **Morgan Stanley.** USD-Dividendenwiederanlage, Quartalsauszüge und Mitarbeiteraktienfreigaben. Die Kontoübersicht verweist auf die benötigten Einzelbelege.
+- **Oldenburgische Landesbank.** EUR-Wertpapierhandel, Dividenden, Vorabpauschalen und Kontoauszüge. Fusion, Stornierungen und widersprüchliche Beträge bleiben geschützt.
+- **Pictet.** Wertpapierkäufe, -verkäufe und Erträge mit Wertpapierkennung, Gebühren und Fremdwährungsangaben.
+- **Questrade.** CAD- und USD-Belege für Handel, Einzahlungen und Ausschüttungen. Drei Käufe mit widersprüchlichen oder unbelegten Beträgen oder Währungen bleiben geschützt.
+- **Revolut.** Älterer USD-Auszug, moderne Kontoauszüge und Kaufbestätigung. Die ältere Verkaufsbestätigung ohne Abrechnungsbetrag bleibt geschützt.
+- **St.Galler Kantonalbank.** Schweizer Wertpapierhandel und Erträge mit Valoren, Gebühren und Fremdwährungsbelegen.
+- **Trading 212.** Aktivitätsauszüge mit EUR-Handel, Steuern, Zinsen, Einzahlungen und Kartenkäufen. Die Vorschau meldet separat abzugleichende Umtauschzeilen.
+- **UniCredit.** Käufe und Verkäufe, Dividenden und Vorabpauschalen mit expliziter EUR- oder USD-Kontozuordnung.
+- **VDK Bank.** EUR-Handel mit Anleihestückzinsen und Dividenden. Ein abgeleiteter Originalfall prüft eine USD-Dividende mit EUR-Abrechnung.
+- **Weberbank.** EUR-Handel, Dividende und Zins, Fremdwährungsanleihe mit Stückzinsen sowie separate Steuererstattungen.
+- **WIR Bank.** DE-, EN- und FR-Belege für Handel, Ausschüttungen, Gebühren und VIAC. Eine Stornierung bleibt gesperrt, eine Nullgebühr wird als Hinweis geführt.
 
 - **Bank SLM.** CHF- und EUR-Wertpapierhandel und Dividenden mit Valor, ISIN, Quellensteuer und Bestandswertpapieren.
 - **Credit Suisse.** Kauf, Verkauf und Erträge mit separat ausgewiesenen Gebührenrückvergütungen. Ein Originalverkauf mit widersprüchlichem Rabatt bleibt gesperrt.

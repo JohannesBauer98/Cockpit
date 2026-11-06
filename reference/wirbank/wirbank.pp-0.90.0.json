@@ -1,0 +1,2145 @@
+{
+  "bank": "wirbank",
+  "cases": [
+    {
+      "file": "CreditNote01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2019-01-15T00:00",
+          "currency": "CHF",
+          "source": "CreditNote01.txt",
+          "note": "Einzahlung ABCD",
+          "exDate": null,
+          "amount": "215000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "CreditNote02.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2020-01-15T00:00",
+          "currency": "CHF",
+          "source": "CreditNote02.txt",
+          "note": "Einzahlung ABCD",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "CreditNote03_English.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2019-12-17T00:00",
+          "currency": "CHF",
+          "source": "CreditNote03_English.txt",
+          "note": "Deposit BESR",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "CreditNote04_Francais.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2018-12-27T00:00",
+          "currency": "CHF",
+          "source": "CreditNote04_Francais.txt",
+          "note": "Versement BVRB",
+          "exDate": null,
+          "amount": "676800",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "CreditNote05_ViacInvest_English.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-01-08T00:00",
+          "currency": "CHF",
+          "source": "CreditNote05_ViacInvest_English.txt",
+          "note": "John Doe",
+          "exDate": null,
+          "amount": "61000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-05-21T00:00",
+          "currency": "CHF",
+          "source": "Dividende01.txt",
+          "note": "Ordentliche Dividende",
+          "exDate": null,
+          "amount": "4",
+          "shares": "24200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849654",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Pacific ex Japan",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-05-21T00:00",
+          "currency": "CHF",
+          "source": "Dividende02.txt",
+          "note": "Ordentliche Dividende",
+          "exDate": null,
+          "amount": "15",
+          "shares": "17600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849613",
+          "wkn": null,
+          "securityCurrency": "CAD",
+          "securityName": "CSIF Canada",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "15",
+              "forexCurrency": "CAD",
+              "forexAmount": "20",
+              "exchangeRate": "0.7466"
+            }
+          ],
+          "grossValue": "15",
+          "forexGrossValue": "20",
+          "forexCurrency": "CAD",
+          "exchangeRate": "0.7466",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende03_English.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-02-27T00:00",
+          "currency": "CHF",
+          "source": "Dividende03_English.txt",
+          "note": "Ordinary dividend",
+          "exDate": null,
+          "amount": "52",
+          "shares": "214200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B1FZSF77",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares US Property Yield",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "52",
+              "forexCurrency": "USD",
+              "forexAmount": "54",
+              "exchangeRate": "0.9645"
+            }
+          ],
+          "grossValue": "52",
+          "forexGrossValue": "54",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9645",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende04.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-02-04T00:00",
+          "currency": "CHF",
+          "source": "Dividende04.txt",
+          "note": "Ordentliche Dividende",
+          "exDate": null,
+          "amount": "3144",
+          "shares": "4781700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0629460089",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "UBS ETF MSCI USA SRI",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "3144",
+              "forexCurrency": "USD",
+              "forexAmount": "3426",
+              "exchangeRate": "0.91759"
+            }
+          ],
+          "grossValue": "3144",
+          "forexGrossValue": "3426",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.91759",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende05.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-14T00:00",
+          "currency": "CHF",
+          "source": "Dividende05.txt",
+          "note": "Ordentliche Dividende",
+          "exDate": null,
+          "amount": "1519",
+          "shares": "3164000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0032912732",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "UBS ETF SLI",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende06_Francais.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-24T00:00",
+          "currency": "CHF",
+          "source": "Dividende06_Francais.txt",
+          "note": "Dividende ordinaire",
+          "exDate": null,
+          "amount": "2",
+          "shares": "2700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849613",
+          "wkn": null,
+          "securityCurrency": "CAD",
+          "securityName": "CSIF Canada",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "2",
+              "forexCurrency": "CAD",
+              "forexAmount": "3",
+              "exchangeRate": "0.749"
+            }
+          ],
+          "grossValue": "2",
+          "forexGrossValue": "3",
+          "forexCurrency": "CAD",
+          "exchangeRate": "0.749",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "DividendeStorno01.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2022-05-23T00:00",
+          "currency": "CHF",
+          "source": "DividendeStorno01.txt",
+          "note": "Refund withholding tax",
+          "exDate": null,
+          "amount": "618",
+          "shares": "51500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849654",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Pacific ex Japan",
+          "units": [],
+          "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Gebuehren01.txt",
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2019-01-31T00:00",
+          "currency": "CHF",
+          "source": "Gebuehren01.txt",
+          "note": "VIAC Verwaltungsgebühr: 0.123%",
+          "exDate": null,
+          "amount": "111",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Gebuehren02_English.txt",
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2020-06-30T00:00",
+          "currency": "CHF",
+          "source": "Gebuehren02_English.txt",
+          "note": "VIAC administration fee: 0.47%",
+          "exDate": null,
+          "amount": "423",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Gebuehren03_English.txt",
+      "transactions": [],
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2023-07-31T00:00",
+          "amount": "0",
+          "currency": "CHF",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "FEES"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "Gebuehren04_English.txt",
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2023-10-31T00:00",
+          "currency": "CHF",
+          "source": "Gebuehren04_English.txt",
+          "note": "VIAC administration fee: 0.24%",
+          "exDate": null,
+          "amount": "545",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Gebuehren05_Francais.txt",
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2019-04-30T00:00",
+          "currency": "CHF",
+          "source": "Gebuehren05_Francais.txt",
+          "note": "Commission de gestion effective VIAC: 0.26%",
+          "exDate": null,
+          "amount": "310",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2018-07-05T00:00",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "36043",
+          "shares": "136900000",
+          "fees": "0",
+          "taxes": "46",
+          "isin": "IE00B5BMR087",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares Core S&P500",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "46",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "35997",
+              "forexCurrency": "USD",
+              "forexAmount": "35927",
+              "exchangeRate": "1.00195"
+            }
+          ],
+          "grossValue": "35997",
+          "forexGrossValue": "35927",
+          "forexCurrency": "USD",
+          "exchangeRate": "1.00195",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2018-07-04T00:00",
+          "currency": "CHF",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "10478",
+          "shares": "5100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0110869143",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF SPI Extra",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-01-07T00:00",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "100108",
+          "shares": "192400000",
+          "fees": "0",
+          "taxes": "168",
+          "isin": "IE00B5BMR087",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares Core S&P500",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "99940",
+              "forexCurrency": "USD",
+              "forexAmount": "100102",
+              "exchangeRate": "0.99838"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "168",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "99940",
+          "forexGrossValue": "100102",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.99838",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf04.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-01-07T00:00",
+          "currency": "CHF",
+          "source": "Kauf04.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "188694",
+          "shares": "176600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0033782431",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF SMI",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf05.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-01-07T00:00",
+          "currency": "CHF",
+          "source": "Kauf05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "71924",
+          "shares": "102400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0037606552",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CSIF Europe ex CH",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "71924",
+              "forexCurrency": "EUR",
+              "forexAmount": "63526",
+              "exchangeRate": "1.1322"
+            }
+          ],
+          "grossValue": "71924",
+          "forexGrossValue": "63526",
+          "forexCurrency": "EUR",
+          "exchangeRate": "1.1322",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf06_English.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-07-03T00:00",
+          "currency": "CHF",
+          "source": "Kauf06_English.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1130",
+          "shares": "11400000",
+          "fees": "0",
+          "taxes": "1",
+          "isin": "LU0629460675",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UBS ETF MSCI EMU SRI",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "1129",
+              "forexCurrency": "EUR",
+              "forexAmount": "1058",
+              "exchangeRate": "1.0672"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1129",
+          "forexGrossValue": "1058",
+          "forexCurrency": "EUR",
+          "exchangeRate": "1.0672",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf07.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-05-19T00:00",
+          "currency": "CHF",
+          "source": "Kauf07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "42147",
+          "shares": "47700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0037606552",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CSIF Europe ex CH",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "42147",
+              "forexCurrency": "EUR",
+              "forexAmount": "40234",
+              "exchangeRate": "1.04754"
+            }
+          ],
+          "grossValue": "42147",
+          "forexGrossValue": "40234",
+          "forexCurrency": "EUR",
+          "exchangeRate": "1.04754",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf08.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-31T00:00",
+          "currency": "CHF",
+          "source": "Kauf08.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2167",
+          "shares": "2500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0037606552",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CSIF Europe ex CH",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "2167",
+              "forexCurrency": "EUR",
+              "forexAmount": "2253",
+              "exchangeRate": "0.96175"
+            }
+          ],
+          "grossValue": "2167",
+          "forexGrossValue": "2253",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.96175",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf09.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-09-06T00:00",
+          "currency": "CHF",
+          "source": "Kauf09.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "44",
+          "shares": "100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0031419960",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIMF Money Market CHF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf10_English.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-09-08T00:00",
+          "currency": "CHF",
+          "source": "Kauf10_English.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "316",
+          "shares": "2700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0117044831",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Swisscanto Pacific ex Japan",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "316",
+              "forexCurrency": "USD",
+              "forexAmount": "354",
+              "exchangeRate": "0.89215"
+            }
+          ],
+          "grossValue": "316",
+          "forexGrossValue": "354",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.89215",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf11_Francais.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-05-19T00:00",
+          "currency": "CHF",
+          "source": "Kauf11_Francais.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3284",
+          "shares": "2700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849613",
+          "wkn": null,
+          "securityCurrency": "CAD",
+          "securityName": "CSIF Canada",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "3284",
+              "forexCurrency": "CAD",
+              "forexAmount": "4212",
+              "exchangeRate": "0.77983"
+            }
+          ],
+          "grossValue": "3284",
+          "forexGrossValue": "4212",
+          "forexCurrency": "CAD",
+          "exchangeRate": "0.77983",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf12_ViacInvest.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-01-09T00:00",
+          "currency": "CHF",
+          "source": "Kauf12_ViacInvest.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "170970",
+          "shares": "1683900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH1336969030",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "VIAC Equity North America Sustainable",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf13_ViacInvest_English.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-01-16T00:00",
+          "currency": "CHF",
+          "source": "Kauf13_ViacInvest_English.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "6772",
+          "shares": "68200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH1336969097",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "VIAC Equity Switzerland Sustainable",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung01.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2022-05-23T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung01.txt",
+          "note": "Rückerstattung Quellensteuer",
+          "exDate": null,
+          "amount": "1159",
+          "shares": "96600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849654",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Pacific ex Japan",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung02.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-02-27T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung02.txt",
+          "note": "Rückerstattung Quellensteuer",
+          "exDate": null,
+          "amount": "573",
+          "shares": "35300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0017844686",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Emerging Markets",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung03.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-02-27T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung03.txt",
+          "note": "Rückerstattung Quellensteuer",
+          "exDate": null,
+          "amount": "136",
+          "shares": "15400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0037606552",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Europe ex CH",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung04_English.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2021-02-25T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung04_English.txt",
+          "note": "Refund withholding tax",
+          "exDate": null,
+          "amount": "1728",
+          "shares": "184100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0037606552",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Europe ex CH",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung05_English.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2022-05-23T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung05_English.txt",
+          "note": "Refund withholding tax",
+          "exDate": null,
+          "amount": "165",
+          "shares": "10400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0017844686",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Emerging Markets",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung06_English.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2023-08-25T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung06_English.txt",
+          "note": "Refund withholding tax",
+          "exDate": null,
+          "amount": "34",
+          "shares": "42300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0489405321",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "Swisscanto Japan - IPF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung07.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-04-19T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung07.txt",
+          "note": "Rückerstattung Quellensteuer",
+          "exDate": null,
+          "amount": "5",
+          "shares": "43100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849613",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF Canada",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung08.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-05-29T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung08.txt",
+          "note": "Rückerstattung Verrechnungssteuer",
+          "exDate": null,
+          "amount": "1736",
+          "shares": "103400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH1390275134",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "UBS Emerging Markets",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Steuerrueckerstattung09_English.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-05-28T00:00",
+          "currency": "CHF",
+          "source": "Steuerrueckerstattung09_English.txt",
+          "note": "Refund Swiss withholding tax",
+          "exDate": null,
+          "amount": "5",
+          "shares": "19600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0030849613",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "UBS Canada",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2019-12-05T00:00",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4566",
+          "shares": "3000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0032400670",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "CSIF World ex CH",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "4566",
+              "forexCurrency": "USD",
+              "forexAmount": "4571",
+              "exchangeRate": "0.9989"
+            }
+          ],
+          "grossValue": "4566",
+          "forexGrossValue": "4571",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9989",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf02_English.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-02-05T00:00",
+          "currency": "CHF",
+          "source": "Verkauf02_English.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4824",
+          "shares": "3500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0033782431",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "CSIF SMI",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf03.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-06-09T00:00",
+          "currency": "CHF",
+          "source": "Verkauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "20069",
+          "shares": "13500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0209106761",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "CSIF Gold",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "20069",
+              "forexCurrency": "USD",
+              "forexAmount": "20576",
+              "exchangeRate": "0.97538"
+            }
+          ],
+          "grossValue": "20069",
+          "forexGrossValue": "20576",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.97538",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf04.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-09-08T00:00",
+          "currency": "CHF",
+          "source": "Verkauf04.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1441",
+          "shares": "14800000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH1220910934",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Swisscanto World ex CH Small Cap Responsible - IPF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "1441",
+              "forexCurrency": "USD",
+              "forexAmount": "1630",
+              "exchangeRate": "0.88393"
+            }
+          ],
+          "grossValue": "1441",
+          "forexGrossValue": "1630",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.88393",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf05_ViacInvest.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-01-16T00:00",
+          "currency": "CHF",
+          "source": "Verkauf05_ViacInvest.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1810",
+          "shares": "18100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH1336969030",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "VIAC Equity North America Sustainable",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Zins01.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2019-03-31T00:00",
+          "currency": "CHF",
+          "source": "Zins01.txt",
+          "note": "Zinssatz: 0.11% | Zinsperiode: März",
+          "exDate": null,
+          "amount": "4",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Zins02_English.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2020-06-30T00:00",
+          "currency": "CHF",
+          "source": "Zins02_English.txt",
+          "note": "Interest rate: 0.10% | Interest period: June",
+          "exDate": null,
+          "amount": "5",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Zins03.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2021-01-31T00:00",
+          "currency": "CHF",
+          "source": "Zins03.txt",
+          "note": "Zinssatz: 0.05% | Zinsperiode: Januar",
+          "exDate": null,
+          "amount": "19",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Zins04_Francais.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2022-05-31T00:00",
+          "currency": "CHF",
+          "source": "Zins04_Francais.txt",
+          "note": "Taux d’intérêt: 0.10% | Période d’intérêt: mai",
+          "exDate": null,
+          "amount": "4",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Zins05_English.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-10-31T00:00",
+          "currency": "CHF",
+          "source": "Zins05_English.txt",
+          "note": "Interest rate: 0.90% | Interest period: October",
+          "exDate": null,
+          "amount": "30",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Zins06_Francais_2019.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2019-11-30T00:00",
+          "currency": "CHF",
+          "source": "Zins06_Francais_2019.txt",
+          "note": "Taux d’intérêt: 0.20% | Période d’intérêt: novembre",
+          "exDate": null,
+          "amount": "115",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    }
+  ],
+  "existingSecurityCases": [
+    {
+      "existingISIN": "CH0030849613",
+      "existingCurrency": "CHF",
+      "result": {
+        "file": "Dividende02.txt",
+        "errors": [],
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2019-05-21T00:00",
+            "currency": "CHF",
+            "source": "Dividende02.txt",
+            "note": "Ordentliche Dividende",
+            "exDate": null,
+            "amount": "15",
+            "shares": "17600000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0030849613",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "IE00B1FZSF77",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2020-02-27T00:00",
+            "currency": "CHF",
+            "source": "Dividende03_English.txt",
+            "note": "Ordinary dividend",
+            "exDate": null,
+            "amount": "52",
+            "shares": "214200000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "IE00B1FZSF77",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Dividende03_English.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "LU0629460089",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende04.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2022-02-04T00:00",
+            "currency": "CHF",
+            "source": "Dividende04.txt",
+            "note": "Ordentliche Dividende",
+            "exDate": null,
+            "amount": "3144",
+            "shares": "4781700000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "LU0629460089",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "CH0030849613",
+      "existingCurrency": "CHF",
+      "result": {
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2022-05-24T00:00",
+            "currency": "CHF",
+            "source": "Dividende06_Francais.txt",
+            "note": "Dividende ordinaire",
+            "exDate": null,
+            "amount": "2",
+            "shares": "2700000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0030849613",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende06_Francais.txt"
+      }
+    },
+    {
+      "existingISIN": "IE00B5BMR087",
+      "existingCurrency": "CHF",
+      "result": {
+        "file": "Kauf01.txt",
+        "errors": [],
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2018-07-05T00:00",
+            "currency": "CHF",
+            "source": "Kauf01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "36043",
+            "shares": "136900000",
+            "fees": "0",
+            "taxes": "46",
+            "isin": "IE00B5BMR087",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "46",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "IE00B5BMR087",
+      "existingCurrency": "CHF",
+      "result": {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2019-01-07T00:00",
+            "currency": "CHF",
+            "source": "Kauf03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "100108",
+            "shares": "192400000",
+            "fees": "0",
+            "taxes": "168",
+            "isin": "IE00B5BMR087",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "168",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Kauf03.txt",
+        "errors": [],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "CH0037606552",
+      "existingCurrency": "CHF",
+      "result": {
+        "file": "Kauf05.txt",
+        "errors": [],
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2019-01-07T00:00",
+            "currency": "CHF",
+            "source": "Kauf05.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "71924",
+            "shares": "102400000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0037606552",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "LU0629460675",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Kauf06_English.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2020-07-03T00:00",
+            "currency": "CHF",
+            "source": "Kauf06_English.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1130",
+            "shares": "11400000",
+            "fees": "0",
+            "taxes": "1",
+            "isin": "LU0629460675",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "1",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "CH0037606552",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Kauf07.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-05-19T00:00",
+            "currency": "CHF",
+            "source": "Kauf07.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "42147",
+            "shares": "47700000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0037606552",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "CH0037606552",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-08-31T00:00",
+            "currency": "CHF",
+            "source": "Kauf08.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "2167",
+            "shares": "2500000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0037606552",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kauf08.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "CH0117044831",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-09-08T00:00",
+            "currency": "CHF",
+            "source": "Kauf10_English.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "316",
+            "shares": "2700000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0117044831",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kauf10_English.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "CH0030849613",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-05-19T00:00",
+            "currency": "CHF",
+            "source": "Kauf11_Francais.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3284",
+            "shares": "2700000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0030849613",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kauf11_Francais.txt"
+      }
+    },
+    {
+      "existingISIN": "CH0032400670",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Verkauf01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2019-12-05T00:00",
+            "currency": "CHF",
+            "source": "Verkauf01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "4566",
+            "shares": "3000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0032400670",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "CH0209106761",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf03.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2022-06-09T00:00",
+            "currency": "CHF",
+            "source": "Verkauf03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "20069",
+            "shares": "13500000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH0209106761",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "CH1220910934",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2023-09-08T00:00",
+            "currency": "CHF",
+            "source": "Verkauf04.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1441",
+            "shares": "14800000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH1220910934",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Verkauf04.txt",
+        "errors": []
+      }
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "8b1814e09e246020e6502c378d057d3511526fb12ed7ff8113f7a65ca1a282d8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/WirBankPDFExtractor.java",
+    "sourceSha256": "2f87ac684e2dc88b071550ce8b6ddf7a64e1ecbb7d7d2da90cb1a496e19dddd1",
+    "fixtures": [
+      {
+        "file": "CreditNote01.txt",
+        "sha256": "ae206e408f9a5bf89f4075e60fe41ea4da6e2bf860c41dbbc951099b738d05fe"
+      },
+      {
+        "file": "CreditNote02.txt",
+        "sha256": "eca546a57c74741a72d14d4dbc8ad81eb6382785ce74eaab329cba22439ff970"
+      },
+      {
+        "file": "CreditNote03_English.txt",
+        "sha256": "75d4aaca610fb7e1e3ce25c5d62d72e6897b13652d1f39adfe4e09f1419803e3"
+      },
+      {
+        "file": "CreditNote04_Francais.txt",
+        "sha256": "9a8b1702d6eb72c81ab30f573c6fa406a6dd38ea6dfd9f2e1ea83c90a75f4a62"
+      },
+      {
+        "file": "CreditNote05_ViacInvest_English.txt",
+        "sha256": "835dd6027b6df6e1663e38307a253aee51d522609e746bda36654490478a6089"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "ae3e343c57553d139a8f9d2c4e84d3bcdc7c20cb12997c6787c2e91c8b173364"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "74abb20f2bd1f2ebe7884670e545e0144e1abad5160e6ca148d352d7e8003d76"
+      },
+      {
+        "file": "Dividende03_English.txt",
+        "sha256": "16448319851278271bf95483bf3f0510730ef619f22e8252473c779404ab1dfc"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "3debc855fef48dbb23b9dcfaec2fa7e32196f73001879e91f64596df82bb8e2d"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "0c5c499f057e474bee36a2f69ef0095fbf5dadd550342d5d2918fac163317f6b"
+      },
+      {
+        "file": "Dividende06_Francais.txt",
+        "sha256": "cd7df76465048f9c89738656a98dd6105c746e8a9ec363b27441f15cb6728a07"
+      },
+      {
+        "file": "DividendeStorno01.txt",
+        "sha256": "6e7523c9aab6d9f02b655e6330c667aa504691b36b0ad5eb05147dc878fde099"
+      },
+      {
+        "file": "Gebuehren01.txt",
+        "sha256": "df4a93dbf23896a2bb044957fcd76ecce4b6603c9d75ba677d2d4ce31c48e0f2"
+      },
+      {
+        "file": "Gebuehren02_English.txt",
+        "sha256": "89da72d616a2b9340bb1fc63d9c24e04049c5ae02548d862afbc42a2805f2aba"
+      },
+      {
+        "file": "Gebuehren03_English.txt",
+        "sha256": "cdd09d1a9fe32ebe3161b6f8e025c42e2dcc21636c8656eeecb0a2e640f10a5e"
+      },
+      {
+        "file": "Gebuehren04_English.txt",
+        "sha256": "f58c04e3cebb01805db010e5d00059511a8bc55daa8707f33a2c964a18d3a89d"
+      },
+      {
+        "file": "Gebuehren05_Francais.txt",
+        "sha256": "431e9e9db16c7a4706eb88c7f8d47bf188de11505efeaebed607668e1b2b21aa"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "8dc78fe466f8d1e3db8c9c8f399dae4a39e01db6ca4394a12ff376016152cefa"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "3d9f926020b35d15a106e773a1ba86e5587c876cc627548e90f8ca2e0def72a8"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "292340f7a931d9fa7ea8a20b308971de263d4fc6c8b5de1d1278ce5a91c5db19"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "86d16b38fff46da3a846dc346fa454cb6a8689d42c7f28d8dc13e6d0a3ab23db"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "b528056ba4d9755ab2fcc0fd3328e044debe74bbfd365427f39ea659b9ba14b5"
+      },
+      {
+        "file": "Kauf06_English.txt",
+        "sha256": "4c17381c627e52f2977ece0e7b552eaaddf340e8cb11c3f3afc0e7eb6fb7cec8"
+      },
+      {
+        "file": "Kauf07.txt",
+        "sha256": "6fd10f1af0ae805afd62786e445d6c5e113937d2ae374e78175ac38dde15f51c"
+      },
+      {
+        "file": "Kauf08.txt",
+        "sha256": "4130080d04fe39606c78120acb27d9b8262fac7f1cf664ecc9c23b4f878661d5"
+      },
+      {
+        "file": "Kauf09.txt",
+        "sha256": "a01d2c4fe84f8a34dde961b8a96e9c583d3f524738b538121f7c9d8d4494095f"
+      },
+      {
+        "file": "Kauf10_English.txt",
+        "sha256": "a38ab7c1617dd12a6c20d192f0518179a9f795736f4e08a3fc6ae95bf3a96e48"
+      },
+      {
+        "file": "Kauf11_Francais.txt",
+        "sha256": "b44be4b4049d398b8ca7a6034f515969468a55821fba8f577b94dba9decb0e2e"
+      },
+      {
+        "file": "Kauf12_ViacInvest.txt",
+        "sha256": "34e2f000adfc2c0b634753bdf713f1c955bb03ca03182fa5982223888fbee68e"
+      },
+      {
+        "file": "Kauf13_ViacInvest_English.txt",
+        "sha256": "c39062792ea016487d605a0f6701b58e4160aafda0a7ac137c9f80313ccd5164"
+      },
+      {
+        "file": "Steuerrueckerstattung01.txt",
+        "sha256": "1ec6a60ea099b0f49113da5a2687c75d7503f9110821284307a8fab5355b164b"
+      },
+      {
+        "file": "Steuerrueckerstattung02.txt",
+        "sha256": "8aec837bfd1ca26a9dccb98ca4f6754ad4e2055501ad3a20593ed7f6a8bbc376"
+      },
+      {
+        "file": "Steuerrueckerstattung03.txt",
+        "sha256": "09163808df81e81f307c0b0f6bba16bffb22957664869a4dc7da274dbb3c7cbc"
+      },
+      {
+        "file": "Steuerrueckerstattung04_English.txt",
+        "sha256": "b52bac7348a88f829f94843e37af33790a2c49d75ee2653673b97acba25ad776"
+      },
+      {
+        "file": "Steuerrueckerstattung05_English.txt",
+        "sha256": "3707c9049cffb37ec4d9da87463bbc584fac2b68967d1e4f7366f66e3dfb8b19"
+      },
+      {
+        "file": "Steuerrueckerstattung06_English.txt",
+        "sha256": "c2d1c4b0dba0f21597404a583feae011e085a511a8ab1f5fa7181898aa929d0f"
+      },
+      {
+        "file": "Steuerrueckerstattung07.txt",
+        "sha256": "8ad9be1e067854d5753bb0b649c19e75c9acfd6576d95ac85588236051c5276f"
+      },
+      {
+        "file": "Steuerrueckerstattung08.txt",
+        "sha256": "edd7ca97d1424cd018fc31a8090d02dd39ddb48396c7203544e8b37621d112fd"
+      },
+      {
+        "file": "Steuerrueckerstattung09_English.txt",
+        "sha256": "6f335fc8be01a37cf21f0ca4b3a3e35aff926dc86d395dde6a40e88e68595314"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "39208c3b34628b7f72f15c111761b5c5adfbbb340af5e2012010a65ce24f3568"
+      },
+      {
+        "file": "Verkauf02_English.txt",
+        "sha256": "364f7f1ffbcc76682421f89080d90e3b60f7ef22c6f655a6cf48b93f1a3db94e"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "1538a6d751e0475f9eb99266839e9fed6c6c130e6238c8caa92ee4fa26b8e955"
+      },
+      {
+        "file": "Verkauf04.txt",
+        "sha256": "3b6474bc844fb91f01f1105741b1084a8b3bb188371267459e33402fcfc4f76b"
+      },
+      {
+        "file": "Verkauf05_ViacInvest.txt",
+        "sha256": "52b77a13d3182b3b602b0241721520123a671e22c246e200999dba43edad0331"
+      },
+      {
+        "file": "Zins01.txt",
+        "sha256": "1df1106f07fbf69560ca94227e9d2765b6f89a12a227085f8459891f869aa08f"
+      },
+      {
+        "file": "Zins02_English.txt",
+        "sha256": "0f3bf75d221eecbc456620dc3eefef10e246c615159a977aad227bb87d3ca21b"
+      },
+      {
+        "file": "Zins03.txt",
+        "sha256": "d0a70962afcf24a48e761f370f904ccced4f296cd974784bcda079cede7cb21d"
+      },
+      {
+        "file": "Zins04_Francais.txt",
+        "sha256": "53e8eb653e2b6ac312acb3f40943c80279bdc47f96387598ee566f8d7da2ffa3"
+      },
+      {
+        "file": "Zins05_English.txt",
+        "sha256": "a80cc6a13d7f8aacc74c2dd1b544a4a5f1b5a164fa2e98687fc871a43f7d5941"
+      },
+      {
+        "file": "Zins06_Francais_2019.txt",
+        "sha256": "27ad9984945f676e1d32a1aceeb669b8352d881ac049d81d25826cb2f8aef473"
+      }
+    ],
+    "executedAt": "2026-11-06T12:42:31.015114+00:00"
+  }
+}
