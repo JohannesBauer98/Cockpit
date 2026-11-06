@@ -54,7 +54,7 @@ try:
         'Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. '
         'The source XML stays intact. Backups and XML export are available in the same menu.\n\n'
         'Choose File → Close Portfolio File to return to the picker.\n\n'
-        'Vermoegen-Mac.zip contains the same app. Vermoegen-Quellcode.zip contains the Swift source, Factory evidence inventory, and developer documentation.\n\n'
+        'Vermoegen-Mac.zip contains the same app. Vermoegen-Quellcode.zip contains the Swift source, reference evidence, and developer documentation.\n\n'
         'Quickstart.md covers setup and test workflows. Verification.json records the completed checks and their scope.\n\n'
         'Source commit: ' + commit + '\n', encoding='utf-8')
     subprocess.run(['codesign', '--verify', '--strict', str(destination / bundle.name)], check=True)

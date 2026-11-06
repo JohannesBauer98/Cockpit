@@ -8,4 +8,4 @@
 | [Verification](VERIFICATION.md) | Reproduce the checks and interpret original comparisons |
 | [Import coverage and boundaries](IMPORT_GAPS.md) | Find format-specific support and limits |
 
-The [factory inventory](../factory/README.md) owns feature and task status. The [reference directory](../reference/README.md) owns test inputs and comparison evidence.
+The [reference directory](../reference/README.md) contains public test inputs and comparison evidence.

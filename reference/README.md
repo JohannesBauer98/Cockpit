@@ -8,4 +8,4 @@ This directory contains public or synthetic inputs and the results of independen
 - Bank directories and [importers](importers/NOTICE.md) contain public fixture text, provenance notices, and per-bank comparison data. Source text and identifiers retain their original language and encoding.
 - [HTML attribution](HTML-NOTICE.md) covers the public quote-feed examples.
 
-Use [Verification](../docs/VERIFICATION.md) to reproduce checks and [the factory inventory](../factory/README.md) to find evidence for a feature. Keep genuine portfolios, database files, and private oracle output under `.local`.
+Use [Verification](../docs/VERIFICATION.md) to reproduce checks and find recorded comparisons. Keep genuine portfolios, database files, and private oracle output under `.local`.
