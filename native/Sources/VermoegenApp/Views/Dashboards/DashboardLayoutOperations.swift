@@ -34,6 +34,17 @@ func moveDashboardWidget(
   return true
 }
 
+/// Drop slots are measured before the source widget is removed.
+func dashboardWidgetDestination(
+  from source: DashboardPosition, at slot: DashboardPosition, in columns: [DashboardColumn]
+) -> DashboardPosition? {
+  guard columns.indices.contains(slot.column),
+    (0...columns[slot.column].widgets.count).contains(slot.widget)
+  else { return nil }
+  let movesPastSource = source.column == slot.column && source.widget < slot.widget
+  return DashboardPosition(column: slot.column, widget: slot.widget - (movesPastSource ? 1 : 0))
+}
+
 func updateDashboardDraft(
   _ draft: Dashboard, original: Dashboard?, in document: inout PortfolioDocument
 ) throws {
