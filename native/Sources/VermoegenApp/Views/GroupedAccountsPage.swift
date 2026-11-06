@@ -140,7 +140,7 @@ struct GroupedAccountsPage: View {
         value: WorkbenchFormat.percent(value.twr, signed: true),
         detail: L10n.text("IZF %@", WorkbenchFormat.percent(value.irr, signed: true)),
         symbol: "waveform.path",
-        detailColor: WorkbenchFormat.percentColor(value.irr))
+        detailColor: WorkbenchFormat.percentColor(value.irr), masksValue: false)
     }
     Panel {
       VStack(alignment: .leading, spacing: 10) {

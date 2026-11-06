@@ -78,7 +78,7 @@ struct OverviewPage: View {
               "%@ zum Einstand",
               String(describing: WorkbenchFormat.percent(overview?.gainPercent, signed: true))),
           symbol: "chart.line.uptrend.xyaxis",
-          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent))
+          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent), masksValue: false)
       }
       if let overview {
         ViewThatFits(in: .horizontal) {
@@ -156,11 +156,13 @@ private struct OverviewHistoryPanel: View {
       Text(showsReturn ? L10n.text("Zeitgewichtete Rendite") : L10n.text("Gesamtvermögen"))
         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
-      FinancialValue(
-        showsReturn
-          ? WorkbenchFormat.percent(overview?.twr, signed: true)
-          : WorkbenchFormat.money(overview?.totalValue, currency)
-      )
+      Group {
+        if showsReturn {
+          Text(WorkbenchFormat.percent(overview?.twr, signed: true))
+        } else {
+          FinancialValue(WorkbenchFormat.money(overview?.totalValue, currency))
+        }
+      }
       .font(.system(size: 43, weight: .semibold))
       .monospacedDigit().tracking(-1.15).lineLimit(1).minimumScaleFactor(0.65)
       Text(
@@ -345,7 +347,7 @@ struct HoldingsTable: View {
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var sortOrder: [KeyPathComparator<Item>]?
-  @State private var privateNameOrder: SortOrder = .forward
+  @State private var privateSortOrder: [KeyPathComparator<Item>]?
   let holdings: [Holding]
   let document: PortfolioDocument
   let onSecurity: (String) -> Void
@@ -393,16 +395,12 @@ struct HoldingsTable: View {
       let sorting = Binding(
         get: {
           guard hidesFinancialValues else { return sortOrder ?? [defaultSort] }
-          return [
-            KeyPathComparator(
-              \Item.holding.name, comparator: .localizedStandard, order: privateNameOrder)
-          ]
+          return privateSortOrder ?? [nameSort]
         },
         set: { comparators in
           if hidesFinancialValues {
-            if let name = comparators.first(where: { $0.keyPath == \Item.holding.name }) {
-              privateNameOrder = name.order
-            }
+            let visibleComparators = comparators.filter { $0.keyPath != \Item.value }
+            if !visibleComparators.isEmpty { privateSortOrder = visibleComparators }
           } else {
             sortOrder = comparators
           }
@@ -420,13 +418,11 @@ struct HoldingsTable: View {
           }.buttonStyle(.plain)
         }.width(min: 170)
         TableColumn(L10n.text("Stück"), sortUsing: KeyPathComparator(\Item.shares)) { row in
-          FinancialValue(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
+          Text(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
         TableColumn(L10n.text("Kurs"), sortUsing: KeyPathComparator(\Item.price)) { row in
-          FinancialValue(
-            WorkbenchFormat.money(row.holding.price, row.holding.currency)
-          ).monospacedDigit()
+          Text(WorkbenchFormat.money(row.holding.price, row.holding.currency)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
         TableColumn(L10n.text("Marktwert"), sortUsing: KeyPathComparator(\Item.value)) { row in
@@ -439,12 +435,8 @@ struct HoldingsTable: View {
         TableColumn(
           L10n.text("Kursgewinn"), sortUsing: KeyPathComparator(\Item.holding.gainPercent)
         ) { row in
-          FinancialValue(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
-            .foregroundStyle(
-              hidesFinancialValues
-                ? Color.secondary
-                : WorkbenchFormat.percentColor(row.holding.gainPercent)
-            )
+          Text(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
+            .foregroundStyle(WorkbenchFormat.percentColor(row.holding.gainPercent))
             .monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 80, ideal: 92)
