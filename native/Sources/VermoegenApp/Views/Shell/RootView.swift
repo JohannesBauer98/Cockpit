@@ -159,7 +159,7 @@ struct RootView: View {
           .listItemTint(model.selection == .allocation ? AllocationStyle.accent : nil)
           .listRowBackground(
             section == .allocation && model.selection == .allocation
-              ? AllocationStyle.accent : nil
+              ? AllocationStyle.accent : Color.clear
           )
       }
     }
