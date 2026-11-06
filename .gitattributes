@@ -1,2 +1,12 @@
 # Original PP PDF text fixtures are byte-for-byte reference inputs.
 reference/importers/*.txt -text -whitespace
+reference/c24/*.txt -text -whitespace
+reference/bank11/*.txt -text -whitespace
+reference/raisinbankag/*.txt -text -whitespace
+reference/xtb-csv/*.csv -text -whitespace
+reference/traderepublic-csv/*.csv -text -whitespace
+reference/alpaccapital/fixtures/*.txt -text -whitespace
+reference/fordmoney/fixtures/*.txt -text -whitespace
+reference/tradegateag/*.txt -text -whitespace
+reference/onvista/fixtures/*.txt -text -whitespace
+reference/raisinbankag/probes/*.txt -text -whitespace

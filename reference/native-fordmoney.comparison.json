@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T10:46:49.479758+00:00",
+  "implementation": "Nativer Swift-Adapter für Ford-Money-Tagesgeldkontoauszüge",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 1,
+    "financialMatchedDocuments": 1,
+    "originalFinancialRows": 3,
+    "syntheticOriginalDocuments": 1,
+    "syntheticOriginalFinancialRows": 3,
+    "nativeDebugChecks": 17,
+    "xmlRoundTrips": 2
+  },
+  "comparison": [
+    "Der öffentliche PP-Beleg enthält Gutschrift, Auszahlung und Nettozins mit Kapitalertragsteuer und Solidaritätszuschlag.",
+    "Eine synthetische Kirchensteuerzeile ist separat gegen das Original-JAR verglichen. Die zusätzlichen Steuerbeträge stehen in der Reihenfolge der PP-Units.",
+    "Buchungsdatum, Richtung, centgenaue Beträge, Währung, Notizen und Steuer-Units sind im XML-Rundlauf geprüft."
+  ],
+  "limits": [
+    "Abgedeckt ist das belegte EUR-Monatslayout. Fremdwährungen, unbekannte oder unvollständige Buchungszeilen und nicht abstimmbare Zinsabschlüsse werden atomar abgewiesen.",
+    "Die gedruckten Anfangs- und Endsalden des anonymisierten Belegs werden nicht abgeglichen. Die beiden Zinsraten und die Steuerbeträge werden gegen die tabellarischen Einzelbuchungen geprüft.",
+    "Der gezielte Swift-Prüflauf verwendet den öffentlichen Parser-Dispatcher aus einem separaten Quell-Snapshot. Die App wurde nicht geöffnet."
+  ],
+  "provenance": {
+    "originalReports": {
+      "reference/fordmoney/fordmoney-kirchensteuer.pp-0.90.0.json": "5ad8bc6a4b38f832e57202efaf59478e6c2f495019c0275692fb579a5ee0741e",
+      "reference/fordmoney/fordmoney.pp-0.90.0.json": "4060f4c66181155043865026f57050abb9f5facbf03f46c87ba539edefc3126c"
+    },
+    "nativeSources": {
+      "native/Sources/PortfolioIO/FordMoneyPDFImport.swift": "6be42df407390f850bed7a382a227cf7d232d6a3d07ced6f5624738c09281fb9",
+      "native/Checks/FordMoneyChecks.swift": "d93488d6694640f1b1bcbda861f452e282b386ddee285a93ac0e780bfb941d87"
+    },
+    "nativeExecutableSha256": "5a9c1e3e56767b751090c512644d10ae1067591746d3dd5cb2909dab3a81d624",
+    "nativeDebugLogSha256": "086d0677985bb2c1b86f6179d213a8f544eda676029712eda55697b3a9b1b525"
+  }
+}

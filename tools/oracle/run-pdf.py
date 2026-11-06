@@ -25,10 +25,13 @@ if not files:
     sys.exit('Mindestens eine Textdatei erforderlich.')
 if not compiler.exists() or sha256(compiler) != expected:
     sys.exit('Der geprüfte ECJ-Compiler3.39.0 fehlt oder die SHA256-Prüfsumme stimmt nicht.')
+expected_core = json.loads((root / 'reference/fintechgroupbank.pp-0.90.0.json').read_text())['provenance']['coreJarSha256']
+if not core.is_file() or sha256(core) != expected_core:
+    sys.exit('Das installierte PP-0.90.0-Core-JAR stimmt nicht mit der gepinnten Referenz überein.')
 classes = root / '.local/oracle/classes'
 classes.mkdir(parents=True, exist_ok=True)
 classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
 java = str(java_home / 'bin/java')
 subprocess.run([java, '-jar', str(compiler), '-21', '-cp', classpath, '-d', str(classes), str(harness)], check=True, capture_output=True, text=True)
 cases = json.loads(subprocess.check_output([java, '-cp', os.pathsep.join([str(classes), classpath]), 'PdfOracle', bank, *(['--combine'] if combined else []), *map(str, files)], text=True))
-print(json.dumps({'bank': bank, 'cases': cases, 'provenance': {'existingSecurity': {'isin': os.environ.get('PP_PDF_SECURITY_ISIN'), 'currency': os.environ.get('PP_PDF_SECURITY_CURRENCY')}, 'engine': 'Portfolio Performance', 'version': '0.90.0', 'sourceCommit': '789cbb149c2d891d9c353dbac467a15f91e5890b', 'coreJarSha256': sha256(core), 'harnessSha256': sha256(harness), 'compilerSha256': expected, 'textDecoding': 'UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed', 'fixtures': [{'file': p.name, 'sha256': sha256(p)} for p in files], 'executedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()}}, ensure_ascii=False, indent=2))
+print(json.dumps({'bank': bank, 'cases': cases, 'provenance': {'existingSecurity': {'isin': os.environ.get('PP_PDF_SECURITY_ISIN'), 'currency': os.environ.get('PP_PDF_SECURITY_CURRENCY')}, 'engine': 'Portfolio Performance', 'version': '0.90.0', 'sourceCommit': '789cbb149c2d891d9c353dbac467a15f91e5890b', 'coreJarSha256': sha256(core), 'harnessSha256': sha256(harness), 'compilerSha256': expected, 'textDecoding': 'PP CSV extractor reads original bytes' if bank.endswith('-csv') else 'UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed', 'fixtures': [{'file': p.name, 'sha256': sha256(p)} for p in files], 'executedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()}}, ensure_ascii=False, indent=2))

@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-06T10:45:35.716964+00:00",
+  "checks": {
+    "matchedDocuments": 4,
+    "matchedTrades": 4,
+    "nativeAccountCounterparts": 4,
+    "nativeAssertions": 34,
+    "nativeXMLRoundTrips": 4,
+    "originalDocuments": 4
+  },
+  "implementation": "Nativer Swift-Import für Open Bank S.A.",
+  "limits": [
+    "Nur belegte EUR-Fondsabrechnungen ohne Umrechnung, Steuern oder Entgelte.",
+    "Buchungsbeträge stammen wie im Original aus dem gedruckten Nettobetrag. Stückzahl × Nettoinventarwert ist in einem Originalbeleg nicht gleich dem Nettobetrag und dient daher nicht als Ersatz.",
+    "Öffentliche Text-Fixtures über den normalen PDF-Text-Dispatcher im isolierten Swift-Paket."
+  ],
+  "nativeDebugLogSha256": "209dd31da46d9eb7cc4a2f2dd028bad66c923bfbc3d6383c7e48f77ada95f223",
+  "nativeSources": {
+    "native/Checks/OpenBankChecks.swift": "88e1225c6a68d8cdad728596df727f8323f5682562d6e12129754ead401f1c70",
+    "native/Sources/PortfolioIO/OpenBankPDFImport.swift": "836f22d8633caa772e91debaab2924cde785ff1a4a487859374642fbb0af62b0"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "fixtureHashes": {
+      "Kauf01.txt": "309cd88195e2e0b53034747c63c8ddd454dbf86a2398a90affaa9e44427d1e98",
+      "Kauf02.txt": "618418fdbeca386b9ca04da761ec20b51c6b7fbf4261a1495b5cece2a4eaa29f",
+      "Verkauf01.txt": "ae0fab4c424a010bb735599488a4c05a5a56a50a08b52702cabd46d59f1ede65",
+      "Verkauf02.txt": "d8b4c095ab8e01691afa81a64240f2154286d55465cd66773c69f95acff0bf2f"
+    },
+    "report": "reference/openbanksa/original.pp-0.90.0.json",
+    "reportSha256": "771a4d4629cb412e1f09982aa0c4b2b6c7bfccb6300040029cd0d3fee334f631",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Geprüfte EUR-Zeichnungen und Rückerstattungen einschließlich maximal verfügbarer Erstattung.",
+    "Konto-/Depot-Gegenbuchung, Wertpapierkennungen, genaue Stückzahl, Bewertungsdatum und Originaltransaktionsnummer.",
+    "PDF-Textvorschau, XML-Rundlauf und Dokumentauswahl im Stapel."
+  ]
+}

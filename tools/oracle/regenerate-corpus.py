@@ -11,12 +11,25 @@ import sys
 
 root = Path(__file__).resolve().parents[2]
 source = root / 'work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf'
+# Earlier adapters used selected trade/income variants. New families use their entire public corpus.
+selected_layouts = (
+    'scalablecapital', 'baaderbank', 'ingdiba', 'dkb', 'comdirect', 'consorsbank', 'sbroker', 'commerzbank',
+)
+all_layouts = (
+    'traderepublic', 'postbank', 'fintechgroupbank', 'n26bankag', 'deutschebank',
+    'dab', 'onvista', 'degiro', 'c24bankgmbh', 'alpaccapital', 'bank11', 'bundesschatz', 'raisinbankag',
+    'tradegateag', 'fordmoney', 'openbanksa',
+)
+extractor_names = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
 reports = []
-for bank in ('traderepublic', 'scalablecapital', 'baaderbank', 'ingdiba', 'dkb', 'comdirect', 'consorsbank', 'sbroker', 'commerzbank', 'postbank', 'fintechgroupbank', 'n26bankag', 'deutschebank'):
-    files = sorted(p for p in (source / bank).glob('*.txt') if bank in ('traderepublic', 'postbank', 'fintechgroupbank', 'n26bankag', 'deutschebank') or p.name.startswith(('Kauf', 'Verkauf', 'Sparplan', 'Dividende')))
+for bank in ('traderepublic', *selected_layouts, *all_layouts[1:]):
+    files = sorted(
+        path for path in (source / bank).glob('*.txt')
+        if bank in all_layouts or path.name.startswith(('Kauf', 'Verkauf', 'Sparplan', 'Dividende'))
+    )
     if not files:
         raise SystemExit(f'Fehlendes Tag-0.90.0-Fixture-Verzeichnis: {source / bank}')
-    extractor = 'n26' if bank == 'n26bankag' else bank
+    extractor = extractor_names.get(bank, bank)
     result = subprocess.run([sys.executable, str(root / 'tools/oracle/run-pdf.py'), extractor, *map(str, files)], check=True, capture_output=True, text=True)
     report = json.loads(result.stdout)
     report['bank'] = bank

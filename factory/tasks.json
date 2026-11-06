@@ -332,7 +332,7 @@
       "Dateiauswahl, Ausschluss/Wiederwahl und Quellenzuordnung bleiben stabil.",
       "Belegte bankgetrennte Steuernachbearbeitung behält exakte Originalwerte und Gegenbuchungen."
     ],
-    "scope": "Native PDF-Vorschau, einzelne Dateiauswahl, Fehler-/Dublettenprüfung und atomare Übernahme. Aktueller großer Korpus: 672 finanzielle Matches plus sechs reine Skip-Belege aus 960 Varianten; vollständige 248erTR-Inventur enthält119 finanzielle Matches. 13 teilweise implementierte Bankfamilien; 129 weitere Adapter bleiben zurückgestellt. Individuelle Units, Gebühren, Steuer, FX und Gegenbuchung sind vor Übernahme sichtbar.",
+    "scope": "24 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 118 Familien bleiben offen. Der Originalkorpus vergleicht 972 finanzielle Belege und 15 reine Hinweise aus 1236 Originaltexten. 249 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
     "evidence": [
       "reference/native-comdirect-trades.comparison.json",
       "reference/native-commerzbank-batch.comparison.json",
@@ -477,7 +477,7 @@
     "id": "pdf.AlpacCapitalPDFExtractor",
     "title": "PDF-Adapter AlpacCapital",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -489,8 +489,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Zwei Originalbelege mit fünf USD-Handelsbuchungen und einem Provisionsbetrag. Der native Wertpapiername verwendet das Symbol bei leerem Originalnamen. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-alpaccapital.comparison.json"
+    ]
   },
   {
     "id": "pdf.AlpianPDFExtractor",
@@ -593,7 +595,7 @@
     "id": "pdf.Bank11PDFExtractor",
     "title": "PDF-Adapter Bank11",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -605,8 +607,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Zwei Originalauszüge mit 34 Buchungen sowie nativer Kontrolle des Anfangs- und Endsaldos. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/bank11/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.Bank99PDFExtractor",
@@ -840,7 +844,7 @@
     "id": "pdf.BundesschatzPDFExtractor",
     "title": "PDF-Adapter Bundesschatz",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -852,14 +856,16 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Drei einseitige Original-EUR-Belege mit fünf Buchungen und zwei Steuer-Units. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/bundesschatz/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.C24BankGmbHPDFExtractor",
     "title": "PDF-Adapter C24BankGmbH",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -871,8 +877,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Acht EUR-Auszüge mit 67 Originalbuchungen. Nicht eindeutige Steuerzeilen und andere Währungen bleiben geschützt. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/c24/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.CetesDirectoPDFExtractor",
@@ -1084,7 +1092,7 @@
     "id": "pdf.DABPDFExtractor",
     "title": "PDF-Adapter DAB",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1096,8 +1104,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "55 von 65 öffentlichen Belegen, 95 Originalbuchungen und 86 geordnete Units. Zehn Layouts bleiben geschützt, darunter alle fünf vom Original als Fehler markierten Fälle. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-dab.comparison.json"
+    ]
   },
   {
     "id": "pdf.DADATBankenhausPDFExtractor",
@@ -1141,7 +1151,7 @@
     "id": "pdf.DegiroPDFExtractor",
     "title": "PDF-Adapter Degiro",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1153,8 +1163,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "64 von 79 öffentlichen Belegen mit 1.557 finanziell verglichenen Buchungszeilen. Vier ADR-Namen weichen dokumentiert ab. 15 geschützte Belege. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/degiro/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.DekaBankPDFExtractor",
@@ -1511,7 +1523,7 @@
     "id": "pdf.FordMoneyPDFExtractor",
     "title": "PDF-Adapter FordMoney",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1523,8 +1535,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Öffentlicher EUR-Kontoauszug mit drei Originalbuchungen und zwei Steuer-Units. Separater Originalvergleich für Kirchensteuer. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-fordmoney.comparison.json"
+    ]
   },
   {
     "id": "pdf.FreiburgerKantonalbankPDFExtractor",
@@ -2047,7 +2061,7 @@
     "id": "pdf.OnvistaPDFExtractor",
     "title": "PDF-Adapter Onvista",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2059,14 +2073,16 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "67 finanzielle Vergleiche und drei reine Hinweise aus 86 öffentlichen Belegen. 16 geschützte Varianten, 70 XML-Rundläufe. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/native-onvista.comparison.json"
+    ]
   },
   {
     "id": "pdf.OpenBankSAPDFExtractor",
     "title": "PDF-Adapter OpenBankSA",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2078,8 +2094,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Vier Originalabrechnungen mit zwei Käufen und zwei Verkäufen. Belegte EUR-Fonds ohne Gebühren und FX. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/openbanksa/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.OrangeBankPDFExtractor",
@@ -2224,7 +2242,7 @@
     "id": "pdf.RaisinBankAGPDFExtractor",
     "title": "PDF-Adapter RaisinBankAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2236,8 +2254,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Sieben öffentliche Originalbelege mit Käufen, Verkauf, Ausschüttungen und Vorabpauschale. Dazu ein separat originalverglichener Hinweis bei null Steuer. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/raisinbankag/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.RelaiPDFExtractor",
@@ -2743,7 +2763,7 @@
     "id": "pdf.TradegateAGPDFExtractor",
     "title": "PDF-Adapter TradegateAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2755,8 +2775,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Vollständiges öffentliches Inventar aus 19 Originalbelegen mit Handel, Dividenden, Steuern, Vorabpauschalen und Kontobewegungen. Weitere Layouts bleiben offen.",
+    "evidence": [
+      "reference/tradegateag/native.comparison.json"
+    ]
   },
   {
     "id": "pdf.TradeRepublicPDFExtractor",
@@ -2774,9 +2796,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "248 tatsächliche Originalbelege inventarisiert: 119 finanzielle Matches mit 128 Originalbuchungen und 119 XML-Rundläufen; 129 Varianten geschützt oder noch nicht unterstützt. Sieben angenommene englische Dividenden mit fehlender Quellensteuer korrigiert, vier belastete Vorabpauschalen ergänzt. Geordnete Null-/FX-Units, Metadaten und atomare Fehler durch 270 gezielte Prüfszenarien belegt. Keine vollständige TR-Adapterparität.",
+    "scope": "248 Originalbelege, 188 finanzielle Matches und fünf Hinweise ohne Buchung. 55 Belege bleiben im additiven Import geschützt. Eine separate Korrekturvorschau deckt zwei Storno-Layouts und eine Reklassifizierung ab.",
     "evidence": [
-      "reference/native-traderepublic-complete.comparison.json"
+      "reference/native-traderepublic-complete.comparison.json",
+      "reference/native-traderepublic-corrections.comparison.json"
     ]
   },
   {
@@ -3129,7 +3152,7 @@
     "id": "pdf-reversal-links",
     "title": "Bankstornos mit ausdrücklicher Originalzuordnung",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework",
       "cashflow-transactions"
@@ -3137,13 +3160,15 @@
     "features": [
       "import.pdf"
     ],
-    "scope": "Bankübergreifende Storno-Infrastruktur erst nach belegtem fachlichem Vertrag.",
+    "scope": "Trade Republic: Zwei Storno-Layouts und eine Reklassifizierung sind als ausdrücklich bestätigte Korrektur einer eindeutigen vorhandenen Dividende belegt. Kombinierter Storno mit Steuererstattung und weitere Banken bleiben offen.",
     "acceptance": [
       "Original-Stornoausgabe und Referenzbedeutung für TR/Baader/ING/DKB/Consors/S Broker inventarisieren.",
       "Vorschau verlangt eindeutige ursprüngliche Buchung und prüft Dubletten/Mehrfachstorno.",
       "Keine inverse Buchung allein aus dem Wort Storno ableiten."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-traderepublic-corrections.comparison.json"
+    ]
   },
   {
     "id": "pdf-corpus-boundaries",
@@ -3177,7 +3202,7 @@
       "import.csv",
       "export.csv"
     ],
-    "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei.",
+    "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Weitere implizite Kursmodi, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Ein allein angegebener Kurs für Dividenden, Steuern und Gebühren mit bekannter Fremdwährungswertpapierwährung ist in sieben Originalfällen belegt.",
     "acceptance": [
       "Explizite Depot-/Kontocashflow-Modi und PP-Währungscodes sowie ausgewählte Überträge gegen Originalmatrix vergleichen.",
       "Offene implizite Kursmodi und Zuordnung beliebiger unterschiedlicher Ziele je Zeile separat inventarisieren und originalbelegt erweitern.",
@@ -3185,7 +3210,8 @@
     ],
     "evidence": [
       "reference/native-csv-explicit.comparison.json",
-      "reference/native-csv-transfers.comparison.json"
+      "reference/native-csv-transfers.comparison.json",
+      "reference/csv-rate-only.pp-0.90.0.json"
     ]
   },
   {

@@ -1,0 +1,137 @@
+{
+  "bank": "openbanksa",
+  "cases": [
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-09-13T00:00",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Transaktion-Nr.: 0000500000",
+          "exDate": null,
+          "amount": "1000",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BD0NC144",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES EURO GOVT INF I'EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-09-27T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Transaktion-Nr.: 0000110300",
+          "exDate": null,
+          "amount": "91",
+          "shares": "600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0823415285",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BNP ENERGY TRANSITION P",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-09-21T00:00",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Transaktion-Nr.: 0000150500",
+          "exDate": null,
+          "amount": "401",
+          "shares": "300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU2403432821",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CLEOME INDEX USA EQUITIES V EURHDG ACC",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-10-20T00:00",
+          "currency": "EUR",
+          "source": "Verkauf02.txt",
+          "note": "Transaktion-Nr.: 0000881111",
+          "exDate": null,
+          "amount": "95",
+          "shares": "650000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0210245469",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ROBECO EURO GOVERMENT BONDS I'EUR ACC",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt"
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "4494e69d9b59406c9ce2a4c467340bda4c87d0628f0e4c4b16621c9f0f091439",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kauf01.txt",
+        "sha256": "309cd88195e2e0b53034747c63c8ddd454dbf86a2398a90affaa9e44427d1e98"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "618418fdbeca386b9ca04da761ec20b51c6b7fbf4261a1495b5cece2a4eaa29f"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "ae0fab4c424a010bb735599488a4c05a5a56a50a08b52702cabd46d59f1ede65"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "d8b4c095ab8e01691afa81a64240f2154286d55465cd66773c69f95acff0bf2f"
+      }
+    ],
+    "executedAt": "2026-11-06T10:43:18.510379+00:00"
+  }
+}

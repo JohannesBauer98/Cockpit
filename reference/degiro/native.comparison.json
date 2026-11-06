@@ -1,0 +1,361 @@
+{
+  "checkedAt": "2026-11-06T10:38:41.179070+00:00",
+  "checks": {
+    "completeOriginalMatches": 61,
+    "debugAssertions": 4973,
+    "financialBookings": 1557,
+    "financialMatches": 64,
+    "fixtureCount": 79,
+    "matchesWithPrintedADRNames": 3,
+    "nativeXMLRoundTrips": 64,
+    "orderedUnits": 1909,
+    "printedADRNames": 4,
+    "protectedDocuments": 15
+  },
+  "implementation": "Nativer Swift-Import für DEGIRO",
+  "limits": [
+    "Ohne belegte Zuordnung gesperrt bleiben Dividendenstornos, Dividenden ohne Wechselkurs, Einlieferungen ohne Einstandswert, mehrwährige Kontoauszüge und widersprüchliche Wertpapierwährungen.",
+    "Der Originalparser lässt einige Handelszeilen ohne verwendbare ISIN aus. Die native Vorschau meldet deren Anzahl. Kontobelege weisen auf ausgelassene Zeilen und den Abgleich mit der Quelle hin.",
+    "In vier ADR-/GDR-Gebührenbuchungen verwendet Vermögen den gedruckten Wertpapiernamen, während die Originalausgabe keinen Namen enthält.",
+    "Der automatisierte Swift-Lauf prüft den öffentlichen Textimport in einem isolierten Paket mit dem normalen Dispatcher. Es wurden öffentliche Textbelege verarbeitet."
+  ],
+  "nativeDebugLogSha256": "4e2f17bd72930bd78033ca2485a70d1791f56403610360f503e3a81ca0b25fed",
+  "nativeSources": {
+    "native/Checks/DegiroChecks.swift": "9c5d8394d5e24d225ceeceedd168f700eed8d677277ea0cdbccde8dcd86f3805",
+    "native/Sources/PortfolioIO/DegiroPDFImport.swift": "7da59703e8dae0cfc0decc0e8e3a8c6ac7b28a224879fa845baee88d0e7ffe5c",
+    "native/Sources/PortfolioIO/DegiroPDFStatement.swift": "9771f3b0fc6eab69eb128a7303b081b21417458f894268e3c8fda75616d687f6",
+    "native/Sources/PortfolioIO/DegiroPDFTrades.swift": "120d19ce8c3475fe38228f0814d55f2f6cdecda7a921b2ca33e4dd44381c5581",
+    "native/Sources/PortfolioIO/DegiroTradeLayout.swift": "3369f6bf0785874ab29c2970191397939ac67da21397880733a1ad97f33266a5"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "fixtureHashes": [
+      {
+        "file": "AccountStatement01.txt",
+        "sha256": "bc351c115eb3796aeb5bdfa197480e757b5aa34df07dcc232e4290c5704829dd"
+      },
+      {
+        "file": "AccountStatement02.txt",
+        "sha256": "1d257878e0b84d652ef940ea972c2611ac686c9b5bb58e1d77dfa32a064f3574"
+      },
+      {
+        "file": "AccountStatement03_synthetic.txt",
+        "sha256": "9ac7db502b8a5ae52d8fe2772a24649155e4d96d173a8c4688c97f1caa6a3d8a"
+      },
+      {
+        "file": "AccountStatement_french01.txt",
+        "sha256": "b5a99c00747c72da958c73c0029cb52b3afbcbce1bfc142d121602194c22fc23"
+      },
+      {
+        "file": "AccountStatement_french02_synthetic.txt",
+        "sha256": "235ee7320b2194b673019e455363eb155f1843c482a24dec432b70f55b1fc925"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "0f6b6d1b7b6b0918cacf0b46a89b1221fc88babe899e237d2d7161f27b58bb1d"
+      },
+      {
+        "file": "EstadoDeCuenta01.txt",
+        "sha256": "7d3f610d94ae40124c26b9915959ae8c1a57fd6f45d3f3aa0a532771ad47c3f3"
+      },
+      {
+        "file": "EstrattoConto01.txt",
+        "sha256": "dd3516a7f144a3c1bedea51e54fc274014806630d89f821f3d2bdf36cfcf630a"
+      },
+      {
+        "file": "EstrattoConto02.txt",
+        "sha256": "f2878e819dc6fe9f1785e7a6e0f51ff31491659490eda19ec8fafc393526329d"
+      },
+      {
+        "file": "EstrattoConto03.txt",
+        "sha256": "cce4e6333acd0a9657bdbed8ec15e53f6841ff3690e475bbe50750e1a4338cd5"
+      },
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "2cdd6f3f7bb7d96d813959a8f9cb6c0c37d298859ff0cf7265693cb051a5b298"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "1ca9fc8356c2f596c8b72fe38163440a04425cf3303d6e4ec7458f57acbea73f"
+      },
+      {
+        "file": "Kontoauszug03.txt",
+        "sha256": "3105a20a1b81603d458208a04fed54dc8b9e2a9af4e88c020561bd41481756cc"
+      },
+      {
+        "file": "Kontoauszug04.txt",
+        "sha256": "042d48498f23371ffca55a3197a75f4188e937b5a785a6eeb55442722605573d"
+      },
+      {
+        "file": "Kontoauszug05.txt",
+        "sha256": "f6703befc5867aafea8b32951c06ce62e2305ab839d42da89591035e4bc3333c"
+      },
+      {
+        "file": "Kontoauszug06.txt",
+        "sha256": "096b8b8c20a99814f2690ef32dc72b127d8e35782641a7226b463423fce17014"
+      },
+      {
+        "file": "Kontoauszug07.txt",
+        "sha256": "b8951052cbface1072b4d589b905a3cc063af32b2d908143fd0222c0c1ca431e"
+      },
+      {
+        "file": "Kontoauszug08.txt",
+        "sha256": "6bf8aace0f56a028c0e9dcc4f6f7f85d5444e9d81cbdd5245e34a58d8bb1eb83"
+      },
+      {
+        "file": "Kontoauszug08_extract_two_currencies.txt",
+        "sha256": "428774a349d039c08706b12a2113b8de3dcf633cd34b846da1064c4dfba45825"
+      },
+      {
+        "file": "Kontoauszug09.txt",
+        "sha256": "6353d3569194bb3e0007523934fdb667ed525f7e364eb7c212619a8c3d8d8a89"
+      },
+      {
+        "file": "Kontoauszug10.txt",
+        "sha256": "378c8bfcf96e4bd9d451e4d239b97bc3f267dd407461599d4d561e1be124f7a1"
+      },
+      {
+        "file": "Kontoauszug11.txt",
+        "sha256": "b6e1f1e855c8349c50a51c611f62d7d9965bf47b98ae3e77f1068dbfe3a36981"
+      },
+      {
+        "file": "Kontoauszug12.txt",
+        "sha256": "c9d9ed0957762b2732a8317382c215f6a84e2e74d957b30043b73ff16076b25f"
+      },
+      {
+        "file": "Kontoauszug13.txt",
+        "sha256": "956dcafbe695c1447ce88489097b61c5c2df0544cc36d0028c223aaf7502c058"
+      },
+      {
+        "file": "Kontoauszug14.txt",
+        "sha256": "453c28fb16426926f9f31c931291d9e53308e4f7f895eecace6443d8d6a8b1eb"
+      },
+      {
+        "file": "Kontoauszug15.txt",
+        "sha256": "b1e33b54f61d6e83406ab55f6145f01b474735da2252c5f10fc04507f20ce759"
+      },
+      {
+        "file": "Kontoauszug16.txt",
+        "sha256": "7dd109c2f730813f859e813b5a8ff9a2caf9ff6503339d324f7e04c13191b100"
+      },
+      {
+        "file": "Kontoauszug17.txt",
+        "sha256": "7921aea5dd3cc60f4f4763544543b2a1a08410e3e9dc7732755c7abdbba47c34"
+      },
+      {
+        "file": "Operazioni01.txt",
+        "sha256": "c10e074e46b700d1da28b62143ba5c1c16ed74aa9b036fcf9d6f94bc42f6b6ec"
+      },
+      {
+        "file": "Prehleductu01.txt",
+        "sha256": "49530494641cbd3fcf61e6d1b887ede6b8d3ae78898470fb5e2cd32194e400a8"
+      },
+      {
+        "file": "Rekeningoverzicht01.txt",
+        "sha256": "32b507e66896fcc3d12b642288f3dd8b70a14d878e34cd84e4226cf059561ae1"
+      },
+      {
+        "file": "Rekeningoverzicht02.txt",
+        "sha256": "e81210f14aab06995b9855376fa4971e24d51aa50506a1a17a230c25c09723bc"
+      },
+      {
+        "file": "Rekeningoverzicht03.txt",
+        "sha256": "53033a1bd6d77e0a6e9f2c76fa96c9d615aa3e0d91e0257bb39b087987566d34"
+      },
+      {
+        "file": "Rekeningoverzicht04.txt",
+        "sha256": "6441868ccb39799e370e6d348878122bb30cd4e8fd34a3084d11265392eb43aa"
+      },
+      {
+        "file": "Rekeningoverzicht05.txt",
+        "sha256": "cbd4987d55ccc909ccbbaec238029f4b127793b0d414f824e0cf0bb7fa451316"
+      },
+      {
+        "file": "Rekeningoverzicht06.txt",
+        "sha256": "16853edd49a687d48ab7985eae5048f2857c2c3a8540fa9f9f3d59d51d476aa5"
+      },
+      {
+        "file": "Rekeningoverzicht07.txt",
+        "sha256": "9e70da6bdd03c71fc1fbe748251240d1895d8514c49ebaeae14de435239781b5"
+      },
+      {
+        "file": "Transacciones01.txt",
+        "sha256": "d8715bd2bee626fcf1c9573956088ac2a52524917e66784c164bd7fecc5bcb5f"
+      },
+      {
+        "file": "Transacciones02.txt",
+        "sha256": "aa404f407ff797cbcd573ef488e3618033d84f305609c28822f416cd18f6b928"
+      },
+      {
+        "file": "Transacciones03.txt",
+        "sha256": "9bc32761591b017305db6391b5d9a1eefcdc77c894fe63bcc9bbe29fa77839b3"
+      },
+      {
+        "file": "Transacciones04.txt",
+        "sha256": "6f234aa5bc5ac0e80e28b5100692be8c44d867757541359b608697e29b2e02b8"
+      },
+      {
+        "file": "Transacoes01.txt",
+        "sha256": "939b9be433f7f16e3a91935873ac410abe25ab6d49bba37cdd03194de7e6c92e"
+      },
+      {
+        "file": "Transacties01.txt",
+        "sha256": "6e533e734d5e8ca5ad775ea06256aa2c1d3f3ea4b0ca3e71cdeb3cd5c6426f62"
+      },
+      {
+        "file": "Transactions_english01.txt",
+        "sha256": "5108e01b9d3da08535dc23d2cc9bfaa8d68783cd602458f88a9a099cfdeeb579"
+      },
+      {
+        "file": "Transactions_english02.txt",
+        "sha256": "2515be7260db830ce53ce9ac697aede800f161c48141b367b9bbd58549a47f85"
+      },
+      {
+        "file": "Transactions_english03.txt",
+        "sha256": "6686215b69cb8ec70b0d2883a9e51d67aad5a757b5f3947e0d0d825795a06f1f"
+      },
+      {
+        "file": "Transactions_french01.txt",
+        "sha256": "bdba5c32ed5386fbe7bc80c045af2c9ab7a6c1cb7de38ee5d36be283c33e21af"
+      },
+      {
+        "file": "Transactions_french02.txt",
+        "sha256": "1d2e68af3f759d17ac07ac9cac27771ad8c1d4279a6cf2dbe972b926058fd5c5"
+      },
+      {
+        "file": "Transactions_french03.txt",
+        "sha256": "2eaf0537f4d7db9e6d8a2aeebcddfe853d26824e2a6a33b408069b792ee25695"
+      },
+      {
+        "file": "Transakce01.txt",
+        "sha256": "e286823bdbca49413c5cbc4bcfab2aee9efe692239882a74138a0d8e7ed63feb"
+      },
+      {
+        "file": "Transakcje01.txt",
+        "sha256": "d78ba1b4059822daed5c7ea304e827ce212504234255104ae885de63bf9e91bf"
+      },
+      {
+        "file": "Transakcje02.txt",
+        "sha256": "f14ed0b97e6f1f078153aae897abde62f5a630fb40aed37638e9eb4e09b2587c"
+      },
+      {
+        "file": "Transakcje03.txt",
+        "sha256": "b964eadf6a4c190d86d45d1b1b5a27c08b33d1d0720e8795db331dac132dad6b"
+      },
+      {
+        "file": "Transaktionsuebersicht01.txt",
+        "sha256": "012878f64e4a322bf57efec3c1a61732356a176f1e3528e334569fc65d52e492"
+      },
+      {
+        "file": "Transaktionsuebersicht02.txt",
+        "sha256": "7f74d526a29c19829bddc2c319abc39c494631af4d2244975f67c236da07ee67"
+      },
+      {
+        "file": "Transaktionsuebersicht03.txt",
+        "sha256": "11ce7e42bb64236e7b855c2c89bfd09fde87a54a392ece34b9d0b44cff59a1c4"
+      },
+      {
+        "file": "Transaktionsuebersicht04.txt",
+        "sha256": "f1dcd4a655e0065214766e14181e7de4738ac33ed6507dfd140728b432bbffab"
+      },
+      {
+        "file": "Transaktionsuebersicht05.txt",
+        "sha256": "c29d64f0008f4bff7f4494e4f2a651f25e04d80dd791f3c237a7c0b08fa5d4de"
+      },
+      {
+        "file": "Transaktionsuebersicht06.txt",
+        "sha256": "aa30e871cc71a22979336e580d6a7ad06b2f82a3fa1cffdad21d737a409bef46"
+      },
+      {
+        "file": "Transaktionsuebersicht07.txt",
+        "sha256": "a0f46d88fea746399bc3903a34fe96bd0c092310f5fe3069f43dc539b6296de5"
+      },
+      {
+        "file": "Transaktionsuebersicht08.txt",
+        "sha256": "243f591f81379dca8b39fb94ee7b0393da3c505684161f70587784a1a68178f9"
+      },
+      {
+        "file": "Transaktionsuebersicht09.txt",
+        "sha256": "0d24cebe9ec17d141a9053790a47f91eebb54d1c48731f02720ec337ef4133b5"
+      },
+      {
+        "file": "Transaktionsuebersicht10.txt",
+        "sha256": "291fae1fbe84a2201130697d2e6fe9e5380f7611e89dba30bb4445d5a8d170b2"
+      },
+      {
+        "file": "Transaktionsuebersicht11.txt",
+        "sha256": "9028956c9540b228b4bd10fd7dd98959a8cc49a6edb846bcb49a6f2305e598a7"
+      },
+      {
+        "file": "Transaktionsuebersicht12.txt",
+        "sha256": "c03f3c22335a40b7d38597bc4d548e1053082d30a8b9680ec52c88b8e2a8913c"
+      },
+      {
+        "file": "Transaktionsuebersicht13.txt",
+        "sha256": "5705bceb00430926a9f8cfe03a96a9ba18b90ca5d9d9b7b4cd3a3fe14af51a7a"
+      },
+      {
+        "file": "Transaktionsuebersicht14.txt",
+        "sha256": "3690550dfaa78824f0c8914e3e3ceee8525ec9218331d624adebe1c734e47800"
+      },
+      {
+        "file": "Transaktionsuebersicht15.txt",
+        "sha256": "70fbfaca2870f9c8e99b469ab6abe2a924a996e206cfc39db24c4b46b3c6d925"
+      },
+      {
+        "file": "Transaktionsuebersicht16.txt",
+        "sha256": "471c9c2f16f29e5fff89341d790e1c6e600557e41fe4c0f34315744062d39685"
+      },
+      {
+        "file": "Transaktionsuebersicht17.txt",
+        "sha256": "22029a07fdbac2296b673ceafa7683bd360941b642322d78cf3fa9f70042bd6a"
+      },
+      {
+        "file": "Transaktionsuebersicht18.txt",
+        "sha256": "70fbfaca2870f9c8e99b469ab6abe2a924a996e206cfc39db24c4b46b3c6d925"
+      },
+      {
+        "file": "Transaktionsuebersicht19.txt",
+        "sha256": "99785006041e5022c17a6554b4f00895a773baa184ec4a939c234b74ce028679"
+      },
+      {
+        "file": "Transaktionsuebersicht20.txt",
+        "sha256": "25139e3189ffef2cd31d3bfea90fadca4d8d174330e15bbb47265c2176d1d597"
+      },
+      {
+        "file": "Transaktionsuebersicht21.txt",
+        "sha256": "c9b83a4eaa07be3c42622b05d17e9101ccb0d2d9bdc660b74983a1708613b206"
+      },
+      {
+        "file": "Transaktionsuebersicht22.txt",
+        "sha256": "741f06859ce0b36abf1c6bdd028bcb6a11ffe326c2e27c36e85ec5426533adbe"
+      },
+      {
+        "file": "Transaktionsuebersicht23.txt",
+        "sha256": "aa8082ce9b7523ad8fba90f164dd2e44d5c33a9e49e7994bdf3260bac8a83bd0"
+      },
+      {
+        "file": "Transaktionsuebersicht24.txt",
+        "sha256": "6711e700820af75fa8a3d7c4c80a8a779cd696df3966265012a11acd4e667998"
+      },
+      {
+        "file": "Transaktionsuebersicht25.txt",
+        "sha256": "2ba5e57d68d7e144aae401adde8bbdc668fba6d5fc2eb3b03b4fb11681a4ecb1"
+      },
+      {
+        "file": "Transaktionsuebersicht26_synthetic.txt",
+        "sha256": "4a4b146fecab8afb9ee94f11403be82864a4dec47a61afccbcb248ae75cdb7a9"
+      }
+    ],
+    "report": "reference/degiro/original.pp-0.90.0.json",
+    "reportSha256": "3922e130706a9b2ab44f5e6058f7b78006faf6efeacb7a974f1784fa165ecf18",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Geprüfte Transaktionsübersichten, einwährungsbezogene Kontobewegungen, Gebühren, Dividenden und Dividendenbeleg.",
+    "Originale Buchungstypen, Datum und Ex-Datum, Beträge und Stückzahlen, Wertpapierkennungen, Notizen und geordnete Betragskomponenten.",
+    "Konto-/Depot-Gegenbuchungen, XML-Rundläufe und Vorschau im gemischten Dokumentstapel über öffentliche Importfunktionen."
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "bank": "bundesschatz",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "EinUndAuszahlungen01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-12-30T00:00",
+          "currency": "EUR",
+          "source": "EinUndAuszahlungen01.txt",
+          "note": "AT745170342310484364",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2026-01-12T00:00",
+          "currency": "EUR",
+          "source": "EinUndAuszahlungen01.txt",
+          "note": "AT811215280026188132",
+          "exDate": null,
+          "amount": "253191",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "EinUndAuszahlungen02.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2026-05-05T00:00",
+          "currency": "EUR",
+          "source": "EinUndAuszahlungen02.txt",
+          "note": "DE74 5170 3423 1048 4364 41",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kontoauszug01.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-12-10T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "10.11.2025 - 10.12.2025 (1 Monat)",
+          "exDate": null,
+          "amount": "278",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "106",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "106",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2026-01-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "10.12.2025 - 12.01.2026 (1 Monat)",
+          "exDate": null,
+          "amount": "307",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "116",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "116",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "b3b214961561bf606cf836ff0372ee72344217fede0d7a9949966301097ea457",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "EinUndAuszahlungen01.txt",
+        "sha256": "3e389237cf8adc99e0d6fd9bd5df7a9afc3bbf9c8bc0e29b646a589bbda1b813"
+      },
+      {
+        "file": "EinUndAuszahlungen02.txt",
+        "sha256": "7d183649668b5d5d40e0a1296569cf5c64bdabc5e082689e99866692e9467af2"
+      },
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "bc297f8516dbab23fe25bb05c1fe1a033623db0ebe9488db356e17d84384052b"
+      }
+    ],
+    "executedAt": "2026-11-06T10:39:47.106459+00:00"
+  }
+}
