@@ -1,0 +1,122 @@
+{
+  "bank": "orangebank",
+  "cases": [
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2024-03-10T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "15083",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TRANSFER_OUT",
+          "date": "2024-03-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "15083",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TRANSFER_IN",
+          "date": "2024-03-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "15083",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TRANSFER_OUT",
+          "date": "2024-03-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TRANSFER_IN",
+          "date": "2024-03-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug01.txt"
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "78d5928523cfb070830d6285af37dc8e6e455655edae7615199f368772f02e6a",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "a9d8854d5b0265044479108dcedcab6b93e1e04c2f5eaba1e22277b26d5df4aa"
+      }
+    ],
+    "executedAt": "2026-11-06T11:05:21.751981+00:00"
+  }
+}

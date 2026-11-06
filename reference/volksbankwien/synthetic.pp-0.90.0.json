@@ -1,0 +1,67 @@
+{
+  "bank": "volksbankwien",
+  "cases": [
+    {
+      "errors": [],
+      "file": "synthetic-positive-dividend.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-11-14T00:00",
+          "currency": "EUR",
+          "source": "synthetic-positive-dividend.txt",
+          "note": null,
+          "exDate": "2022-11-10T00:00",
+          "amount": "2047",
+          "shares": "926200000",
+          "fees": "0",
+          "taxes": "546",
+          "isin": "DE0008491051",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UniGlobal Inh.-Ant. Ant.sch.kl.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "520",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "26",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "0dea2badfe4eb3ed43d86f42f16a57cca8835e55394c27e48d65cf95b560bbde",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-positive-dividend.txt",
+        "sha256": "19a14bd4f383f8780ae2dc50f48ac4b8146835b9a73b302467f052b157625772"
+      }
+    ],
+    "executedAt": "2026-11-06T11:17:54.897755+00:00"
+  }
+}

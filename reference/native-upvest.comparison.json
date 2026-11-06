@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:13:26.255363+00:00",
+  "implementation": "Nativer Swift-Adapter für Upvest-Wertpapierabrechnungen",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 3,
+    "financialMatchedDocuments": 3,
+    "originalFinancialRows": 3,
+    "nativeDebugChecks": 23,
+    "xmlRoundTrips": 3
+  },
+  "comparison": [
+    "Ein EUR-Kauf und zwei EUR-Verkäufe stimmen mit PP 0.90.0 in Betrag, Datum, Stückzahl, ISIN, Abrechnungsnummer und geordneten Steuer-Units einschließlich Nullsteuern überein.",
+    "Der zweisprachige Beleg erzeugt ein einziges Buchungspaar anhand der deutschen Abrechnung.",
+    "Gegenbuchung, Wiederverwendung einer vorhandenen ISIN und drei XML-Rundläufe sind separat geprüft."
+  ],
+  "limits": [
+    "Geprüft sind EUR-Wertpapierabrechnungen mit deutschem Abschnitt. Stornos, Fremdwährungsabrechnungen und unbekannte Kostenpositionen werden atomar abgewiesen.",
+    "Der gedruckte Kurswert ist die Bruttogrundlage. Der Stückkurs kann gerundet sein und wird nicht zur Neuberechnung des Bruttobetrags verwendet.",
+    "Der Swift-Test ruft den öffentlichen Parser im separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/upvest/upvest.pp-0.90.0.json",
+    "originalReportSha256": "0a213eb9ae66b7cc1789c2417b1f35183ed010be3902ef50dd4e7c6ab6a310d0",
+    "nativeSources": {
+      "native/Sources/PortfolioIO/UpvestPDFImport.swift": "52e9f9fec6f77c796bfcf841a1033d3bde34666b7de24e991bc233f67a0cdc04",
+      "native/Checks/UpvestChecks.swift": "53ccebb5ab9bb4136d2d147bcba8c5b2df0f04f21a70eb824dd7a928297169a5"
+    },
+    "nativeExecutableSha256": "d12ff6c304a3394b451adc811bbe12f15397962ea1076a95bbd99c6d8a98e7d4",
+    "nativeDebugLogSha256": "0f08317852f67cd0c87f569c28b37f1446f7949de303a0d71877d99d79f69062"
+  }
+}

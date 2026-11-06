@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:08:35.300065+00:00",
+  "implementation": "Nativer Swift-Adapter für Relai-Bitcoin-Transaktionsberichte",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 1,
+    "financialMatchedDocuments": 1,
+    "originalFinancialRows": 1,
+    "syntheticOriginalDocuments": 1,
+    "syntheticOriginalFinancialRows": 1,
+    "nativeDebugChecks": 18,
+    "xmlRoundTrips": 2
+  },
+  "comparison": [
+    "Öffentlicher CHF-Bitcoinkauf und synthetischer EUR-Kauf mit expliziter Nullgebühr stimmen im Betrag, in der Stückzahl, im Zeitstempel und in der Gebühren-Unit mit dem Original überein.",
+    "Bitcoin-Symbol und CoinGecko-ID stammen aus derselben lokalen Katalogantwort wie im Originaltest. Der gezielte Test vergleicht die Feed-Metadaten im XML-Rundlauf.",
+    "Gegenbuchung und Wiederverwendung eines vorhandenen eindeutigen Bitcoin-Wertpapiers sind separat geprüft."
+  ],
+  "limits": [
+    "Relai-BTC-Käufe sind für einen Bericht in CHF oder EUR belegt. Verkaufszeilen, gemischte Währungen und mehrdeutige Buchungen werden atomar abgewiesen.",
+    "Der gedruckte Fiatbetrag ist maßgeblich. Der gerundete Richtkurs wird nicht für die Berechnung der Buchung verwendet.",
+    "Der Swift-Test ruft den öffentlichen Parser im separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/relai/relai.pp-0.90.0.json",
+    "originalReportSha256": "40bf8f860b037fb85171b78c1c6f6f4d1b469ad0c77913719ee493eb6be8f224",
+    "nativeSources": {
+      "native/Sources/PortfolioIO/RelaiPDFImport.swift": "33e6e65c86b8ac91a6559036df2182c7dcd96485d2e1a8ef6827c3bc9d369733",
+      "native/Checks/RelaiChecks.swift": "60df0bcb2ec42693c3d496384e5ea8a5297cd98c20609288b7aec620ca126228"
+    },
+    "nativeExecutableSha256": "c269be465918159ec7bc51438125857b689cc893fbe9b2e324d082ed51f4da6c",
+    "nativeDebugLogSha256": "6d61f352091e143ffad2506ce22e56f8d2b358f826da0c148aee532dcab1bb8e"
+  }
+}

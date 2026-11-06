@@ -1,0 +1,135 @@
+{
+  "bank": "debituminvestments",
+  "cases": [
+    {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2026-01-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "REMOVAL"
+        },
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2026-01-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-31T00:00",
+          "currency": "EUR",
+          "source": "WithoutInterestOrTax.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "WithoutInterestOrTax.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2026-01-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "REMOVAL"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2026-01-31T00:00",
+          "currency": "EUR",
+          "source": "WithoutWithholding.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2026-01-31T00:00",
+          "currency": "EUR",
+          "source": "WithoutWithholding.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "275",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "WithoutWithholding.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "WithoutInterestOrTax.txt",
+        "sha256": "de550ae32333d967c786e5f83c78f68aa42053de83f9cf913683bde8e5d0edcd"
+      },
+      {
+        "file": "WithoutWithholding.txt",
+        "sha256": "a6ccaa0cd702da508d71cac9dcaf9058e426655506adb4253b65c4250374a35f"
+      }
+    ],
+    "executedAt": "2026-11-06T11:11:36.929286+00:00"
+  }
+}

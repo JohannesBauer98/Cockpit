@@ -36,11 +36,23 @@ func runNativePDFCorpusChecks() throws -> Int {
         for item in report["cases"] as! [[String: Any]] {
             total += 1
             let file = item["file"] as! String, input = String(decoding: try Data(contentsOf: root.appendingPathComponent("work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/\(bank)/\(file)")), as: UTF8.self)
-            let result = parsePDFText(input, context: context)
+            var fixtureContext = context
+            if ["orangebank", "nordaxbankab"].contains(bank) {
+                fixtureContext.accountCurrency = "EUR"
+                fixtureContext.pdfTransferAccount = Account(id: "b", name: "Gegenkonto", currency: "EUR")
+            }
+            if ["robinhood", "fidelityinternational", "schwab"].contains(bank) { fixtureContext.accountCurrency = "USD" }
+            if ["relai", "freiburgerkantonalbank", "thurgauerkantonalbank"].contains(bank) { fixtureContext.accountCurrency = "CHF" }
+            if bank == "avivaplc" { fixtureContext.accountCurrency = "GBP" }
+            if bank == "wealthsimpleInvestmentsInc" { fixtureContext.accountCurrency = "CAD" }
+            let result = parsePDFText(input, context: fixtureContext)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
             let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)
             let expected = (item["transactions"] as! [[String: Any]]).map { normalized($0, strict: strict) }
-            let actual = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }.map { tx -> [String: String] in
+            let actual = result.transactions.filter {
+                $0.ownerType == "portfolio" || $0.crossEntryId == nil
+                    || $0.type == "TRANSFER_IN" || $0.type == "TRANSFER_OUT"
+            }.map { tx -> [String: String] in
                 let sec = result.securities.first { $0.id == tx.securityId }, gross = tx.units.first { $0.type == "GROSS_VALUE" }
                 var row: [String: Any] = ["type": tx.type, "date": tx.date, "currency": tx.currency, "amount": str(decimal(tx.amount) * 100), "shares": str(decimal(tx.shares) * 100000000), "isin": sec?.isin ?? "", "wkn": sec?.wkn ?? "", "securityCurrency": sec?.currency ?? "", "fees": str(tx.units.filter { $0.type == "FEE" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100), "taxes": str(tx.units.filter { $0.type == "TAX" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100)]
                 row["units"] = originalScaleImportUnits(tx); row["note"] = tx.note; row["exDate"] = tx.exDate

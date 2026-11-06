@@ -8,7 +8,19 @@ public struct ImportContext: Sendable {
     public var existingSecurities: [Security]
     public var accountCurrency: String?
     public var currencyAccountIds: [String: String]
-    public init(accountId: String, portfolioId: String? = nil, baseCurrency: String = "EUR", existingSecurities: [Security] = [], accountCurrency: String? = nil, currencyAccountIds: [String: String] = [:]) { self.accountId = accountId; self.portfolioId = portfolioId; self.baseCurrency = baseCurrency; self.existingSecurities = existingSecurities; self.accountCurrency = accountCurrency; self.currencyAccountIds = currencyAccountIds }
+    public var pdfTransferAccount: Account?
+
+    public init(accountId: String, portfolioId: String? = nil, baseCurrency: String = "EUR",
+                existingSecurities: [Security] = [], accountCurrency: String? = nil,
+                currencyAccountIds: [String: String] = [:], pdfTransferAccount: Account? = nil) {
+        self.accountId = accountId
+        self.portfolioId = portfolioId
+        self.baseCurrency = baseCurrency
+        self.existingSecurities = existingSecurities
+        self.accountCurrency = accountCurrency
+        self.currencyAccountIds = currencyAccountIds
+        self.pdfTransferAccount = pdfTransferAccount
+    }
 }
 public struct ImportSkippedItem: Codable, Sendable {
     public var reason: String

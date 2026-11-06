@@ -17,7 +17,7 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Auch der Original-Extractor verarbeitet diese Abschnitte nicht; kein fehlender Originalport wird daraus abgeleitet. |
 
-24 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 118 Familien bleiben offen. Der Originalkorpus vergleicht 972 finanzielle Belege und 15 reine Hinweise aus 1236 Originaltexten. 249 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+56 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 86 Familien bleiben offen. Der Originalkorpus vergleicht 1039 finanzielle Belege und 15 reine Hinweise aus 1305 Originaltexten. 251 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
 
 - **DAB.** 55 von 65 öffentlichen Belegen, 95 Originalbuchungen und 86 geordnete Units. Zehn Layouts bleiben geschützt, darunter alle fünf vom Original als Fehler markierten Fälle.
 - **Onvista.** 67 finanzielle Vergleiche und drei reine Hinweise aus 86 öffentlichen Belegen. 16 geschützte Varianten, 70 XML-Rundläufe.
@@ -30,6 +30,39 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 - **Ford Money.** Öffentlicher EUR-Kontoauszug mit drei Originalbuchungen und zwei Steuer-Units. Separater Originalvergleich für Kirchensteuer.
 - **Openbank.** Vier Originalabrechnungen mit zwei Käufen und zwei Verkäufen. Belegte EUR-Fonds ohne Gebühren und FX.
 - **Tradegate.** Vollständiges öffentliches Inventar aus 19 Originalbelegen mit Handel, Dividenden, Steuern, Vorabpauschalen und Kontobewegungen.
+
+- **VW Bank.** EUR-Auszüge mit Überweisungen und Zinssteuer. Der Saldo wird abgeglichen.
+- **BAWAG.** Kreditkartenumsätze mit Valuta und Notiz, öffentliche EUR- und synthetische CHF-Fälle. Steuerzeilen sperren den Auszug.
+- **Orange Bank.** EUR-Zins und zwei Übertragspaare. Das Gegenkonto muss ausdrücklich gewählt werden.
+- **Relai.** BTC-Käufe mit Fiatbetrag, Gebühr, Gegenbuchung und CoinGecko-Kennung. Verkäufe und Mischwährungen bleiben geschützt.
+- **Robinhood.** USD-Kontoauszug mit Handel, Dividenden, Zinsen und Kontobewegungen. Ausstehende Trades und interne Sweep-Bewegungen werden mit Hinweis ausgelassen.
+- **Suresse Direkt Bank.** Fortlaufende EUR-Auszugsteile, Überweisungen und Zinsen ohne Steuerabzug. Ein Originalfall mit Doppelabzug bleibt geschützt.
+- **Nordax Bank / Bank Norwegian.** EUR-Zinsen, Kontobewegungen und Festgeldüberträge mit ausdrücklich gewähltem Gegenkonto.
+- **Upvest.** EUR-Kauf und Verkäufe mit Steuerpositionen. Ein zweisprachiger Beleg erzeugt ein Buchungspaar.
+- **Debitum Investments.** EUR-Erträge und Nullbetrags-Hinweise. Aggregierte Anlage- und Tilgungsbeträge werden wie im Original ausgelassen und in der Vorschau erklärt.
+- **Audi Bank.** EUR-Auszüge mit Wertstellung, Saldoabgleich und geordneten Steuern einschließlich Original-Nullwerten.
+- **Chase.** Deutsche EUR-Tagesgeldauszüge mit laufendem Saldenabgleich und geordneten Zinssteuern.
+- **Bank99.** EUR-Kontoauszüge mit getrenntem Buchungstag und Valuta, Zinsen, Bonus und Steuer. Anfangs- und Endsaldo werden abgeglichen.
+- **NIBC Direct.** EUR-Kauf und Ausschüttung mit USD-Brutto, Steuer, Ex-Tag und bestehendem EUR-Wertpapier.
+- **Fidelity International.** USD-Käufe und -Verkäufe aus Einzel- und mehrseitigen Belegen.
+- **Freiburger Kantonalbank.** CHF-Emissionszeichnung mit neunstelliger Valorennummer und Gegenbuchung.
+- **Volksbank Wien.** EUR-Dauerauftragskauf mit Spesen und Ertragsbeleg mit getrenntem Steuerabzug. Ein zusätzlicher Originalvergleich deckt eine Gutschrift ab.
+- **Aviva.** GBP-Fondsabrechnungen für Kauf und Verkauf mit Orderreferenz und belegten Kennungen.
+- **Simpel.** Kauf, Verkauf und Ausschüttungen. Achtstellige Stückzahl aus Betrag und Anteilswert. Nichtnullige Provisionen sind geschützt.
+- **Wealthsimple.** Zwei öffentliche Auszüge bleiben wegen vier Originalfehlern ohne Ticker gesperrt. Zwei separat originalverglichene Ableitungen mit ausdrücklich gesetzten Tickern belegen 93 CAD-/USD-Buchungen.
+- **Thurgauer Kantonalbank.** Nominalkauf in CHF mit AUD-Wertpapierwährung, Kurs- und Kostenangaben.
+- **Schwab.** USD-Wertpapierkäufe und Dividenden aus dem öffentlichen Kontoauszug.
+- **Crowdestor.** EUR-Flex-Auszug mit Einlage und Profit. Automatische Auszahlungen bleiben mit Hinweis ausgelassen.
+- **Ginmon.** EUR-Gebührenabrechnung mit Rechnungsnummer und Zeitraum.
+- **Sberbank Europe.** EUR-Tagesgeld mit Wertstellung. Gedruckte Salden werden wie im Original nicht als Buchung übernommen.
+- **Crédit Mutuel / Suravenir.** Einzelner Fonds-Kauf in EUR ohne Gebühr. Nettobetrag und Gegenbuchung sind belegt.
+- **Whitebox.** EUR-Gebührenabrechnungen mit einer oder mehreren Zeilen und deutschem Rechnungsdatum.
+- **Bigbank.** EUR-Ein- und Auszahlungen, interne Belastungen und Zinsen. Zu- und Abflusssummen werden geprüft.
+- **Solaris.** EUR-Rechnungsabschlüsse und Referenzkontoauszug. Buchungsdatum und Valuta folgen dem jeweiligen Originalformat.
+- **Modena Estonia.** EUR-Vault-Auszüge mit Zinsen, Boni, Forderungsrückkauf und Originalhinweis bei einem Nullbetrag.
+- **Ayvens Bank.** EUR-Auszüge mit Zinsen und Überweisungen. Der Parser gleicht die Zu- und Abgangssummen ab.
+- **MeDirect.** EUR-Kauf und -Verkauf mit Abrechnungsreferenz, Stückzahl und geordneten Kostenpositionen.
+- **Norddeutsche Landesbank.** EUR- und CHF-Dividenden mit Wertstellung, Ex-Tag, EUR-Netto, Brutto und belegter Quellensteuer.
 
 Comdirect unterstützt nun die belegten Dividenden-, Ausschüttungs- und Zinsgutschriften sowie positive separate Steuerbehandlungen. 19 Original-Mehrdateiszenarien belegen die bankgetrennte Zusammenführung von Ertrags-/Steuerpaaren. Vor der Einzel-Nachbearbeitung vorhandene Brutto-Units werden gesondert gespeichert und nur beim passenden ausgewählten Paar verwendet; Reihenfolge, Quelle und Dateiausschluss bleiben nachvollziehbar. Zusätzlich sind Courtage/Börsenspesen, zwei FX-Teilausführungen, zwei rabattierte Fremdwährungsfonds, eine prozentnotierte Nominalabrechnung, USD-Kontosteuer/-erstattung und drei negative Nettoverkäufe belegt. Bei letzteren werden Bruttoverkauf und separate Gebühren gebucht; die Summe muss dem negativen Banknetto entsprechen, einschließlich originaler FX-Units. Zusätzliche nichtnullige Steuern bei negativem Verkauf sowie erhöhte Fremdwährungs-Steuerbasen mit zusätzlicher Bruttokorrektur werden weiter abgewiesen. Bei Fondsrabatten folgt das FX-Brutto der Original-Nachberechnung; der gedruckte rabattierte Fremdwährungsbetrag wird zusätzlich auf Übereinstimmung mit dem Rabatt geprüft. Nullsteuer-Korrekturbelege, allgemeine Aufteilung zusammengesetzter PDFs und weitere Handels-/FX-Sonderfälle sind noch offen. Die widersprüchliche Original-Nettodividende22 sowie Kauf05 mit Kaufart trotz Bankgutschrift werden ausdrücklich abgewiesen. DKB verwendet zusätzlich die im Original registrierte Absenderzeile 10919 Berlin. Die ISIN wird aus der Wertpapierposition mit WKN gelesen; eine gleich aussehende Umsatzsteuer-ID ist kein zweites Wertpapier. Mehrere unterschiedliche Wertpapierpositionen bleiben Fehler. Kauf04 enthält acht Euro ungeklärte Differenz, Verkauf10/VerkaufStorno01 Original-Storno-Fehler; alle drei bleiben gesperrt.
 

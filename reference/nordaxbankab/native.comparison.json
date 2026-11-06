@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-06T11:12:57.760139+00:00",
+  "checks": {
+    "matchedAccountTransactions": 22,
+    "matchedDocuments": 4,
+    "matchedTransactionRows": 26,
+    "matchedTransferPairs": 2,
+    "nativeAssertions": 57,
+    "nativeXMLRoundTrips": 4,
+    "originalDocuments": 4
+  },
+  "implementation": "Nativer Swift-Import für Nordax Bank AB und Bank Norwegian",
+  "limits": [
+    "Vier öffentliche Textbelege über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket.",
+    "Die belegten Festgeldbelege weisen keine Quellensteuer oder Umrechnung aus. Unbekannte Formate werden abgewiesen."
+  ],
+  "nativeDebugLogSha256": "44da75f0c45d846ec473de66e589a95bd18b7e07b609e785c175a4dc6b989408",
+  "nativeSources": {
+    "native/Checks/NordaxBankChecks.swift": "c780744349bd15a704e984a11bba0ef9bdb775c34c125e2fa553b1865ed0e7e8",
+    "native/Sources/PortfolioIO/NordaxBankPDFImport.swift": "17820a7375b2504b08415cd488660f18c98f988d7d0cdee714138e8886ad341e"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "fixtureHashes": {
+      "AccountStatement01.txt": "f0563e0b1bd47e52b3aacb5a8e247cc8e9a67dc30e43827c72b0fb4a90d997b9",
+      "AccountStatement02.txt": "9e23eced95ed8a960ea4ed573c2c6e33f88fc8d8a3541cc4a92d84e3ccd38d43",
+      "AccountStatement03.txt": "a0139d47c1774bcb6ce5a1aa3e170eda66b14a0d4d72fd9948135cb8c3a2a324",
+      "AccountStatement04.txt": "5110cfe17a5489a287dfd37e116f1f70c44d5753c39ec062707c838f2cc0d75a"
+    },
+    "report": "reference/nordaxbankab/original.pp-0.90.0.json",
+    "reportSha256": "aca46edb434bdeeca44176a7c88b840b0f087f85acaf15f07a4d4effc8c4ebc1",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR-Festgeldauszug mit Zins und zwei ausgehenden Überträgen zu einem ausdrücklich ausgewählten EUR-Gegenkonto.",
+    "Bank-Norwegian-Tagesgeld mit Valutadatum, Zins, Einzahlungen, Auszahlungen und bis zu zwei Folgezeilen pro Notiz. Weitere Notizzeilen werden wie im Original ausgelassen und als Hinweis gemeldet.",
+    "Exakte Buchungsdaten, Beträge, Notizen und Übertragspaare im XML-Rundlauf. Schutz bei Saldenfehlern, unbekannten Zeilen, fehlenden Seiten oder widersprüchlicher Kontoauswahl."
+  ]
+}

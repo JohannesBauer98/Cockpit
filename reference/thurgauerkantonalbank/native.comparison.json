@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Thurgauer Kantonalbank",
+  "checks": {
+    "nativeChecks": 25,
+    "financialMatchedDocuments": 1,
+    "originalFinancialRows": 1,
+    "originalOrderedFXUnits": 4,
+    "syntheticMatchedDocuments": 1,
+    "syntheticFinancialRows": 1,
+    "syntheticOrderedFXUnits": 4,
+    "xmlRoundTrips": 2,
+    "protectedMutations": 12,
+    "batchSelections": 1
+  },
+  "scope": [
+    "AUD-Anleihekauf mit Prozentnotierung, Nominalteilung, Marchzins und CHF-Verrechnung.",
+    "Originaler CHF-Bruttowert, Umsatzabgabe und beide Gebühreneinheiten mit AUD-Betrag und gedrucktem AUD/CHF-Kurs.",
+    "Schweizer Valor im WKN-Feld, Handelsuhrzeit und Originalnotiz; abgeleiteter Ein-Rappen-Fall mit korrigierter Bruttoeinheit."
+  ],
+  "limits": [
+    "Ein öffentlicher extrahierter Originaltext und ein abgeleiteter Prüftext; keine App-Bedienung oder Aussage über unbekannte PDF-Layouts.",
+    "Andere Währungspaare, Handelsarten, uneindeutige Abrechnungen und Stornos werden abgewiesen."
+  ],
+  "provenance": {
+    "original": "reference/thurgauerkantonalbank/original.pp-0.90.0.json",
+    "synthetic": "reference/thurgauerkantonalbank/synthetic.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/ThurgauerKantonalbankPDFExtractor.java",
+    "sourceSha256": "67442211e57c5fa1d9aaf1dbe5d9785e4b425e3458b912d22c2e3724cccbc985",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/thurgauerkantonalbank/original.pp-0.90.0.json": "59fdabfea2ebcf550d4ca3404a4754a479d63273d9fee4fce90b57099d09a5eb",
+      "reference/thurgauerkantonalbank/synthetic.pp-0.90.0.json": "45a2dba31ec7d51704038a3aca9b04ef04f9cd538aae6fb7eede4bf4e4311a72",
+      "native/Sources/PortfolioIO/ThurgauerKantonalbankPDFImport.swift": "af0795fab55a574c2bd68215952219c95b7e9a3150254f1d94fb19fce9c968ba",
+      "native/Checks/ThurgauerKantonalbankChecks.swift": "bb6907287b3a30830a4870809fa2d620e896e6f35bab5cd0190086ade465f105"
+    },
+    "nativeLogSha256": "1f90dba35d11e43441d7835b502f1fb726d2f21c7bbb536e70e9ac6846264256"
+  }
+}

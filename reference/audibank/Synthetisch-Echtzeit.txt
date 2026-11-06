@@ -1,0 +1,9 @@
+PDFBox Version: 1.8.17
+-----------------------------------------
+Audi Bank · 38093 Braunschweig
+Kontoauszug / Saldenmitteilung Plus Konto online.pur
+Alter Kontostand in EUR: 100,00
+lfd. Buchungs- Umsatzinformationen Wertstellung Soll (EUR) Haben (EUR)
+Nr. datum
+1 06.01.2026 Gutschrift Echtzeit 05.01.2026 50,00
+Neuer Kontostand in EUR: 150,00

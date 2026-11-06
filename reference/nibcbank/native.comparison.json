@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-11-06T11:17:27.457329+00:00",
+  "checks": {
+    "matchedDocuments": 2,
+    "matchedSyntheticSales": 1,
+    "matchedWithExistingEURSecurity": 1,
+    "nativeAssertions": 32,
+    "nativeXMLRoundTrips": 4,
+    "originalDocuments": 2
+  },
+  "implementation": "Nativer Swift-Import für NIBC Bank N.V.",
+  "limits": [
+    "Verlustausgleich, sonstige Quellensteuervarianten und andere Währungspaare benötigen gesonderte Belege.",
+    "Zwei öffentliche Textbelege und zwei getrennte Vergleichsvarianten im isolierten Swift-Paket über den normalen PDF-Text-Dispatcher."
+  ],
+  "nativeDebugLogSha256": "4c16b2db1882f856f59ddf8409f937b1e34bec1353493b4739b757f3b9006096",
+  "nativeSources": {
+    "native/Checks/NIBCBankChecks.swift": "74cc07f55db6e57ec9722d75db08705188445bf11867e088bf54e7edb76d9453",
+    "native/Sources/PortfolioIO/NIBCBankPDFImport.swift": "0803b22afb289313986cb765a34ce0ac65a4ea4ce7c65fda9e9809110b0512d9"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "existing-eur.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Dividende01.txt": "e3120a8a45627c7bc59c92ad97176dbbbd4954501c6bb04507cdb0bcdd613ab6"
+        },
+        "matchedBookings": 1,
+        "report": "reference/nibcbank/existing-eur.pp-0.90.0.json",
+        "reportSha256": "802689f71b8887b5bf8f19e9e44654cb693eec71723de55977a9aa39ab91bdea"
+      },
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Dividende01.txt": "e3120a8a45627c7bc59c92ad97176dbbbd4954501c6bb04507cdb0bcdd613ab6",
+          "Kauf01.txt": "d3971af1c9b8750598a307e45195f3c578f6eae10580bd7fbe1e61d6dd8b689d"
+        },
+        "matchedBookings": 2,
+        "report": "reference/nibcbank/original.pp-0.90.0.json",
+        "reportSha256": "2dd49e47e5d98b0ad4fafd449e6728a6afcdc4541be4dc802b99c2979f35a5a9"
+      },
+      "synthetic-sale.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "synthetic-sale.txt": "aadbd706d0252e0ed3a0d0359050e738bd287ace84b6b2b8c20265397524e02b"
+        },
+        "matchedBookings": 1,
+        "report": "reference/nibcbank/synthetic-sale.pp-0.90.0.json",
+        "reportSha256": "c7f875900a324ce71afb540b3d605b675f53937427caa61002a00c7ee7bf1a4f"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR-Wertpapierkauf und strukturgleicher Verkauf mit Konto-/Depot-Gegenbuchung, Belegzeitpunkt, Limit und geordneten Gebühren.",
+    "USD-Ausschüttung auf EUR-Konto mit Ex-Datum, gedrucktem Brutto, Fremdwährungsbrutto, Kurs und geordneten Steuern.",
+    "Vorhandenes EUR-Wertpapier bleibt unverändert. PP speichert bei gleicher Wertpapier- und Kontowährung keine GROSS_VALUE-Unit. Stapelauswahl und XML-Rundlauf sind geprüft."
+  ]
+}

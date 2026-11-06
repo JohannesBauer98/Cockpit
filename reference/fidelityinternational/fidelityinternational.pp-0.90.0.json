@@ -1,0 +1,328 @@
+{
+  "bank": "fidelityinternational",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-12-08T00:00",
+          "currency": "USD",
+          "source": "SecurityBuy01.txt",
+          "note": "Ref. No. 23342-0D6SVL",
+          "exDate": null,
+          "amount": "44283",
+          "shares": "751460000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "31620M106",
+          "ticker": "FIS",
+          "securityCurrency": "USD",
+          "securityName": "FIDELITY NATL",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "SecurityBuy01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-12-12T00:00",
+          "currency": "USD",
+          "source": "SecuritySale01.txt",
+          "note": "Ref. No. 23346-K9T1Q9",
+          "exDate": null,
+          "amount": "242341",
+          "shares": "1400000000",
+          "fees": "13",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "11135F101",
+          "ticker": "AAPL",
+          "securityCurrency": "USD",
+          "securityName": "APPLE INC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "13",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "SecuritySale01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-07-19T00:00",
+          "currency": "USD",
+          "source": "SecuritySale02.txt",
+          "note": "Ref. No. 33107-zz91lf",
+          "exDate": null,
+          "amount": "288743",
+          "shares": "3000000000",
+          "fees": "7",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "31620M106",
+          "ticker": "FIS",
+          "securityCurrency": "USD",
+          "securityName": "FIDELITY NATL",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "7",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "SecuritySale02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-01-04T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation01.txt",
+          "note": "Ref. No. 20123-1XXXXX | Ord. No. 20123-XXXXX",
+          "exDate": null,
+          "amount": "101160",
+          "shares": "4000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "46428Q109",
+          "ticker": "SLV",
+          "securityCurrency": "USD",
+          "securityName": "ISHARES SILVER TR ISHARES",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-01-04T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation01.txt",
+          "note": "Ref. No. 20123-7RRRRRR | Ord. No. 20123-A2B3C",
+          "exDate": null,
+          "amount": "499440",
+          "shares": "2400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "464287622",
+          "ticker": "IWB",
+          "securityCurrency": "USD",
+          "securityName": "ISHARES RUSSELL 1000 INDEX FUND",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-01-04T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation01.txt",
+          "note": "Ref. No. 20123-XXXXX | Ord. No. 20123-XXXXX",
+          "exDate": null,
+          "amount": "508250",
+          "shares": "5000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "464288885",
+          "ticker": "EFG",
+          "securityCurrency": "USD",
+          "securityName": "ISHARES TR EAFE GRWTH ETF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-01-04T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation01.txt",
+          "note": "Ref. No. 20123-9JAVAC | Ord. No. 20123-ASDFG",
+          "exDate": null,
+          "amount": "501600",
+          "shares": "11400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "46434V621",
+          "ticker": "DGRO",
+          "securityCurrency": "USD",
+          "securityName": "ISHARES TRUST CORE DIVID GWTH",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-01-04T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation01.txt",
+          "note": "Ref. No. 20123-3COCOA | Ord. No. 20123-I789U",
+          "exDate": null,
+          "amount": "196945",
+          "shares": "3500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "46435U440",
+          "ticker": "BGRN",
+          "securityCurrency": "USD",
+          "securityName": "ISHARES TR GBL GREEN ETF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "TradeConfirmation01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-12-14T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation02.txt",
+          "note": "Ref. No. 12345-XXX45X | Ord. No. 12345-XX72X",
+          "exDate": null,
+          "amount": "399000",
+          "shares": "3000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "12345A789",
+          "ticker": "GOOG",
+          "securityCurrency": "USD",
+          "securityName": "ALPHABET INC CAP STK CL C",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2023-12-14T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation02.txt",
+          "note": "Ref. No. 12345-XX78X | Ord. No. 67890-I5XYZ",
+          "exDate": null,
+          "amount": "793520",
+          "shares": "20300000000",
+          "fees": "7",
+          "taxes": "0",
+          "isin": "CA1130041058",
+          "wkn": "113004105",
+          "ticker": "BAM",
+          "securityCurrency": "USD",
+          "securityName": "BROOKFIELD ASSET MANAGEMENT LTD CLASS",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "7",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2023-12-14T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation02.txt",
+          "note": "Ref. No. 12234-8OPOP | Ord. No. 12345-I8ZZZ",
+          "exDate": null,
+          "amount": "125",
+          "shares": "3200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CA1130041058",
+          "wkn": "113004105",
+          "ticker": "BAM",
+          "securityCurrency": "USD",
+          "securityName": "BROOKFIELD ASSET MANAGEMENT LTD CLASS",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-12-14T00:00",
+          "currency": "USD",
+          "source": "TradeConfirmation02.txt",
+          "note": "Ref. No. 12345-1X2X3X | Ord. No. 12345-A1B2C",
+          "exDate": null,
+          "amount": "442759",
+          "shares": "8000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CA67077M1086",
+          "wkn": "67077M108",
+          "ticker": "NTR",
+          "securityCurrency": "USD",
+          "securityName": "NUTRIEN LTD COM NPV",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "TradeConfirmation02.txt",
+      "errors": [],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "43fddfa48f9df2e72b426e3d8e0de30a39bcc24f93b11c4da7107fb3696cff81",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/FidelityInternationalPDFExtractor.java",
+    "sourceSha256": "b889eab4e502caa5076afcce58fc36d12ffa4af4fb72e93f7d09314e674742e7",
+    "fixtures": [
+      {
+        "file": "SecurityBuy01.txt",
+        "sha256": "c831a8df98c5d483775541f166074b9491875e35085a7c2de9ca4af3c67b784b"
+      },
+      {
+        "file": "SecuritySale01.txt",
+        "sha256": "0a5154d18f8f4bcd397c5f46e6c129f953b34e08b71201e6d1e28c14c1a11d8d"
+      },
+      {
+        "file": "SecuritySale02.txt",
+        "sha256": "0886fc1e91852aeaae221f4822dbd46b1ec498ecd3d9a005b9b4a03a71777c3c"
+      },
+      {
+        "file": "TradeConfirmation01.txt",
+        "sha256": "2ea33d69b1f69a778b306613686be0a70a492cc43df9abd5514d8ff6f14753a4"
+      },
+      {
+        "file": "TradeConfirmation02.txt",
+        "sha256": "38bd2ff4149216498e3fba2fe0978b9cfe1988a99fa1013cbb48e3a2547bb7c7"
+      }
+    ],
+    "executedAt": "2026-11-06T11:17:35.485059+00:00"
+  }
+}
