@@ -1,0 +1,3861 @@
+{
+  "bank": "easybankag",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2021-10-25T00:00",
+          "currency": "EUR",
+          "source": "AusbuchungWegenTitelumtausch01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "0",
+          "shares": "400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US4592001014",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "INTL BUSINESS MACHINES CORP. Registered Shares DL -,20",
+          "units": [],
+          "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "AusbuchungWegenTitelumtausch01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-06-28T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug01.txt",
+          "note": "REF: 38000220627-5336530-0000561",
+          "exDate": null,
+          "amount": "200000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Depotauszug01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-10-18T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug02.txt",
+          "note": "REF: 38000221017-1648514-0002320",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Depotauszug02.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-11-29T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug03.txt",
+          "note": "REF: 38000221128-0294080-0002067",
+          "exDate": null,
+          "amount": "1000000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Depotauszug03.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2022-09-30T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug04.txt",
+          "note": "Kontoführungsgebühr",
+          "exDate": null,
+          "amount": "450",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Depotauszug04.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-09T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": null,
+          "exDate": "2022-05-05T00:00",
+          "amount": "91069",
+          "shares": "11500000000",
+          "fees": "311",
+          "taxes": "32820",
+          "isin": "DE0008404005",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "A l l i a n z  S E vink.Namens-Aktien o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "62",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "32758",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "311",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-11T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": null,
+          "exDate": "2022-05-09T00:00",
+          "amount": "164980",
+          "shares": "125000000000",
+          "fees": "563",
+          "taxes": "59457",
+          "isin": "DE0005552004",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "D E U T S C H E  P O ST AG NAMENS-AKTIEN O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "113",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "59344",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "563",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende02.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-12T00:00",
+          "currency": "EUR",
+          "source": "Dividende03.txt",
+          "note": null,
+          "exDate": "2022-05-03T00:00",
+          "amount": "31556",
+          "shares": "120486000000",
+          "fees": "95",
+          "taxes": "19",
+          "isin": "IE00B9CQXS71",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "S P D R  S & P  G l ob.Div.Aristocr.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "31670",
+              "forexCurrency": "USD",
+              "forexAmount": "33616",
+              "exchangeRate": "0.9421074945"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "31670",
+          "forexGrossValue": "33616",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9421074945",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende03.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-17T00:00",
+          "currency": "EUR",
+          "source": "Dividende04.txt",
+          "note": null,
+          "exDate": "2022-04-21T00:00",
+          "amount": "12062",
+          "shares": "20000000000",
+          "fees": "95",
+          "taxes": "5238",
+          "isin": "US7427181091",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "P R O C T E R  &  G AMBLE CO., THE Registered Shares o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "17395",
+              "forexCurrency": "USD",
+              "forexAmount": "18266",
+              "exchangeRate": "0.9523356031"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5219",
+              "forexCurrency": "USD",
+              "forexAmount": "5480",
+              "exchangeRate": "0.9523356031"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "17395",
+          "forexGrossValue": "18266",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9523356031",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende04.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-24T00:00",
+          "currency": "EUR",
+          "source": "Dividende05.txt",
+          "note": null,
+          "exDate": "2022-05-19T00:00",
+          "amount": "17924",
+          "shares": "10000000000",
+          "fees": "95",
+          "taxes": "6481",
+          "isin": "DE0007164600",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "S A P  S E Inhaber-Aktien o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6462",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende05.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-27T00:00",
+          "currency": "EUR",
+          "source": "Dividende06.txt",
+          "note": null,
+          "exDate": "2022-05-12T00:00",
+          "amount": "10196",
+          "shares": "356857780000",
+          "fees": "95",
+          "taxes": "19",
+          "isin": "IE00B1XNHC34",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "i S h s I I - G l . C lean Energy U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10310",
+              "forexCurrency": "USD",
+              "forexAmount": "11063",
+              "exchangeRate": "0.9319230232"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10310",
+          "forexGrossValue": "11063",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9319230232",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende06.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-05T00:00",
+          "currency": "EUR",
+          "source": "Dividende07.txt",
+          "note": null,
+          "exDate": "2022-05-03T00:00",
+          "amount": "13775",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "5225",
+          "isin": "AT0000APOST4",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "O E S T E R R E I C H ISCHE POST AG AKTIEN O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5225",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende07.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-09T00:00",
+          "currency": "EUR",
+          "source": "Dividende08.txt",
+          "note": null,
+          "exDate": "2022-05-05T00:00",
+          "amount": "91069",
+          "shares": "11500000000",
+          "fees": "311",
+          "taxes": "32820",
+          "isin": "DE0008404005",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "A l l i a n z  S E vink.Namens-Aktien o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "62",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "32758",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "311",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende08.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-11T00:00",
+          "currency": "EUR",
+          "source": "Dividende09.txt",
+          "note": null,
+          "exDate": "2022-05-09T00:00",
+          "amount": "164980",
+          "shares": "125000000000",
+          "fees": "563",
+          "taxes": "59457",
+          "isin": "DE0005552004",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "D E U T S C H E  P O ST AG NAMENS-AKTIEN O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "113",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "59344",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "563",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende09.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-12T00:00",
+          "currency": "EUR",
+          "source": "Dividende10.txt",
+          "note": null,
+          "exDate": "2022-05-03T00:00",
+          "amount": "31556",
+          "shares": "120486000000",
+          "fees": "95",
+          "taxes": "19",
+          "isin": "IE00B9CQXS71",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "S P D R  S & P  G l ob.Div.Aristocr.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "31670",
+              "forexCurrency": "USD",
+              "forexAmount": "33616",
+              "exchangeRate": "0.9421074945"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "31670",
+          "forexGrossValue": "33616",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9421074945",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende10.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-24T00:00",
+          "currency": "EUR",
+          "source": "Dividende11.txt",
+          "note": null,
+          "exDate": "2022-05-19T00:00",
+          "amount": "17924",
+          "shares": "10000000000",
+          "fees": "95",
+          "taxes": "6481",
+          "isin": "DE0007164600",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "S A P  S E Inhaber-Aktien o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6462",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende11.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-27T00:00",
+          "currency": "EUR",
+          "source": "Dividende12.txt",
+          "note": null,
+          "exDate": "2022-05-12T00:00",
+          "amount": "10196",
+          "shares": "356857780000",
+          "fees": "95",
+          "taxes": "19",
+          "isin": "IE00B1XNHC34",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "i S h s I I - G l . C lean Energy U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10310",
+              "forexCurrency": "USD",
+              "forexAmount": "11063",
+              "exchangeRate": "0.9319230232"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10310",
+          "forexGrossValue": "11063",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9319230232",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende12.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-06-07T00:00",
+          "currency": "EUR",
+          "source": "Dividende13.txt",
+          "note": null,
+          "exDate": "2022-06-02T00:00",
+          "amount": "47850",
+          "shares": "120000000000",
+          "fees": "0",
+          "taxes": "18150",
+          "isin": "AT0000821103",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UNIQA Insurance Group AG Stamm-Aktien o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "18150",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende13.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-07-02T00:00",
+          "currency": "EUR",
+          "source": "Dividende14.txt",
+          "note": null,
+          "exDate": "2021-06-30T00:00",
+          "amount": "403",
+          "shares": "6000000000",
+          "fees": "0",
+          "taxes": "257",
+          "isin": "DE0005937007",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "MAN SE Inhaber-Stammaktien o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "83",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "174",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende14.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-11-02T00:00",
+          "currency": "EUR",
+          "source": "Dividende15.txt",
+          "note": null,
+          "exDate": "2022-10-05T00:00",
+          "amount": "1156",
+          "shares": "1600000000",
+          "fees": "4",
+          "taxes": "440",
+          "isin": "US46625H1005",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "JPMorgan Chase & Co. Registered Shares DL 1",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1600",
+              "forexCurrency": "USD",
+              "forexAmount": "1600",
+              "exchangeRate": "1.0002500625"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": "USD",
+              "forexAmount": "200",
+              "exchangeRate": "1.0002500625"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": "USD",
+              "forexAmount": "240",
+              "exchangeRate": "1.0002500625"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1600",
+          "forexGrossValue": "1600",
+          "forexCurrency": "USD",
+          "exchangeRate": "1.0002500625",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende15.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-10-17T00:00",
+          "currency": "EUR",
+          "source": "Dividende16.txt",
+          "note": null,
+          "exDate": "2022-10-17T00:00",
+          "amount": "104322",
+          "shares": "96648000000",
+          "fees": "262",
+          "taxes": "52",
+          "isin": "DE000A0F5UK5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h . S T . E u . 6 00 Bas.Res.U.ETF DE Inhaber-Anlageaktien",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "52",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "262",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende16.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-10-19T00:00",
+          "currency": "EUR",
+          "source": "Dividende17.txt",
+          "note": null,
+          "exDate": "2022-10-17T00:00",
+          "amount": "23249",
+          "shares": "75000000000",
+          "fees": "95",
+          "taxes": "19",
+          "isin": "DE000A0F5UH1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h . S T . G l . S el.Div.100 U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende17.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-09-28T00:00",
+          "currency": "EUR",
+          "source": "Dividende18.txt",
+          "note": null,
+          "exDate": "2022-09-15T00:00",
+          "amount": "11693",
+          "shares": "37495000000",
+          "fees": "95",
+          "taxes": "19",
+          "isin": "IE0032523478",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s - E O  C o r p Bd Lar.Cap U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende18.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-02-27T00:00",
+          "currency": "EUR",
+          "source": "Dividende19.txt",
+          "note": "2,5 % von 25.2.2022 bis 24.2.2023",
+          "exDate": "2023-02-25T00:00",
+          "amount": "4886",
+          "shares": "2000000000",
+          "fees": "95",
+          "taxes": "19",
+          "isin": "DE000A14J587",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "t h y s s e n k r u p p AG Medium Term Notes v.15(25)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende19.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-11-13T00:00",
+          "currency": "EUR",
+          "source": "Dividende20.txt",
+          "note": null,
+          "exDate": "2024-11-01T00:00",
+          "amount": "509",
+          "shares": "3180700000",
+          "fees": "95",
+          "taxes": "255",
+          "isin": "IE00B9CQXS71",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "SPDR S&P Glob.Div.Aristocr.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "859",
+              "forexCurrency": "USD",
+              "forexAmount": "918",
+              "exchangeRate": "0.9359790341"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "236",
+              "forexCurrency": "USD",
+              "forexAmount": "252",
+              "exchangeRate": "0.9359790341"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "859",
+          "forexGrossValue": "918",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9359790341",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-11-13T00:00",
+          "currency": "EUR",
+          "source": "Dividende20.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "236",
+          "shares": "3180700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B9CQXS71",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "SPDR S&P Glob.Div.Aristocr.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "236",
+              "forexCurrency": "USD",
+              "forexAmount": "252",
+              "exchangeRate": "0.9359790341"
+            }
+          ],
+          "grossValue": "236",
+          "forexGrossValue": "252",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9359790341",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende20.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-02-02T00:00",
+          "currency": "EUR",
+          "source": "Dividende21.txt",
+          "note": null,
+          "exDate": "2019-01-17T00:00",
+          "amount": "511",
+          "shares": "12000000000",
+          "fees": "2",
+          "taxes": "194",
+          "isin": "US3765461070",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Gladstone Investment Corp. Registered Shares DL -,001",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "707",
+              "forexCurrency": "USD",
+              "forexAmount": "816",
+              "exchangeRate": "0.8669267447"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "88",
+              "forexCurrency": "USD",
+              "forexAmount": "102",
+              "exchangeRate": "0.8669267447"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "106",
+              "forexCurrency": "USD",
+              "forexAmount": "122",
+              "exchangeRate": "0.8669267447"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "707",
+          "forexGrossValue": "816",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8669267447",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende21.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-02-03T00:00",
+          "currency": "EUR",
+          "source": "Dividende22.txt",
+          "note": null,
+          "exDate": "2020-01-23T00:00",
+          "amount": "547",
+          "shares": "12000000000",
+          "fees": "2",
+          "taxes": "209",
+          "isin": "US3765461070",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Gladstone Investment Corp. Registered Shares DL -,001",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "758",
+              "forexCurrency": "USD",
+              "forexAmount": "840",
+              "exchangeRate": "0.9021199820"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "95",
+              "forexCurrency": "USD",
+              "forexAmount": "105",
+              "exchangeRate": "0.9021199820"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "114",
+              "forexCurrency": "USD",
+              "forexAmount": "126",
+              "exchangeRate": "0.9021199820"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "758",
+          "forexGrossValue": "840",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9021199820",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende22.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-05-06T00:00",
+          "currency": "EUR",
+          "source": "Dividende23.txt",
+          "note": null,
+          "exDate": "2022-03-24T00:00",
+          "amount": "4660",
+          "shares": "10000000000",
+          "fees": "16",
+          "taxes": "1775",
+          "isin": "GB0002875804",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "BRITISH AMERICAN TOBACCO PLC Registered Shares LS -,25",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1775",
+              "forexCurrency": "GBP",
+              "forexAmount": "1498",
+              "exchangeRate": "1.1846235859"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "16",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "6451",
+              "forexCurrency": "GBP",
+              "forexAmount": "5445",
+              "exchangeRate": "1.1846235859"
+            }
+          ],
+          "grossValue": "6451",
+          "forexGrossValue": "5445",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.1846235859",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende23.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-02-03T00:00",
+          "currency": "EUR",
+          "source": "Dividende24.txt",
+          "note": null,
+          "exDate": "2023-12-21T00:00",
+          "amount": "4859",
+          "shares": "10000000000",
+          "fees": "17",
+          "taxes": "1851",
+          "isin": "GB0002875804",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "BRITISH AMERICAN TOBACCO PLC Registered Shares LS -,25",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1851",
+              "forexCurrency": "GBP",
+              "forexAmount": "1588",
+              "exchangeRate": "1.1653517614"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "17",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "6727",
+              "forexCurrency": "GBP",
+              "forexAmount": "5772",
+              "exchangeRate": "1.1653517614"
+            }
+          ],
+          "grossValue": "6727",
+          "forexGrossValue": "5772",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.1653517614",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-02-03T00:00",
+          "currency": "EUR",
+          "source": "Dividende24.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1850",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "GB0002875804",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "BRITISH AMERICAN TOBACCO PLC Registered Shares LS -,25",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1850",
+              "forexCurrency": "GBP",
+              "forexAmount": "1588",
+              "exchangeRate": "1.1653517614"
+            }
+          ],
+          "grossValue": "1850",
+          "forexGrossValue": "1588",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.1653517614",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende24.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-03-18T00:00",
+          "currency": "EUR",
+          "source": "Dividende25.txt",
+          "note": null,
+          "exDate": "2026-03-09T00:00",
+          "amount": "9200",
+          "shares": "70000000000",
+          "fees": "32",
+          "taxes": "3502",
+          "isin": "US02079K3059",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Alphabet Inc. Reg. Shs Cap.Stk Cl. A DL-,001",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "12734",
+              "forexCurrency": "USD",
+              "forexAmount": "14700",
+              "exchangeRate": "0.8662508663"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1592",
+              "forexCurrency": "USD",
+              "forexAmount": "1838",
+              "exchangeRate": "0.8662508663"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1910",
+              "forexCurrency": "USD",
+              "forexAmount": "2205",
+              "exchangeRate": "0.8662508663"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "32",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "12734",
+          "forexGrossValue": "14700",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8662508663",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende25.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-01-04T00:00",
+          "currency": "EUR",
+          "source": "DividendeStorno01.txt",
+          "note": null,
+          "exDate": "2020-12-22T00:00",
+          "amount": "738",
+          "shares": "18000000000",
+          "fees": "3",
+          "taxes": "281",
+          "isin": "US3765461070",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Gladstone Investment Corp. Registered Shares DL -,001",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1022",
+              "forexCurrency": "USD",
+              "forexAmount": "1260",
+              "exchangeRate": "0.8114577839"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "128",
+              "forexCurrency": "USD",
+              "forexAmount": "158",
+              "exchangeRate": "0.8114577839"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "153",
+              "forexCurrency": "USD",
+              "forexAmount": "189",
+              "exchangeRate": "0.8114577839"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1022",
+          "forexGrossValue": "1260",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8114577839",
+          "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "DividendeStorno01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DELIVERY_OUTBOUND",
+          "date": "2022-01-28T00:00",
+          "currency": "EUR",
+          "source": "KapitalmaßnahmeWegenEntflechtung01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "0",
+          "shares": "5000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "GB00B03MLX29",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Shell PLC Reg. Shares Class A EO -,07",
+          "units": [],
+          "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "KapitalmaßnahmeWegenEntflechtung01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Auftrags-Nr.: 00000000-3.5.2017",
+          "exDate": null,
+          "amount": "46843",
+          "shares": "694000000",
+          "fees": "428",
+          "taxes": "0",
+          "isin": "DE000A0F5UK5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h . S T . E u . 6 00 Bas.Res.U.ETF DE Inhaber-Anlageaktien",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "128",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "47572",
+          "shares": "7384000000",
+          "fees": "300",
+          "taxes": "0",
+          "isin": "IE00BYZK4776",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h a r e s  I V - Healthc.Innovation Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf02.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:05",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "47601",
+          "shares": "1575000000",
+          "fees": "430",
+          "taxes": "0",
+          "isin": "IE00BYWQWR46",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "V a n E c k  V i d  eSports UC. ETF Reg. Shares A USD Acc. o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "130",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf03.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf04.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "47631",
+          "shares": "685500000",
+          "fees": "300",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I I I - C o r e MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf04.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf05.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "47935",
+          "shares": "7880000000",
+          "fees": "300",
+          "taxes": "0",
+          "isin": "IE00BGL86Z12",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h a r e s  I V - Electr.Veh.+Dr.Tech Registered Shares USD Acc.o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf05.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf06.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "47998",
+          "shares": "6075000000",
+          "fees": "431",
+          "taxes": "0",
+          "isin": "IE00BZ0PKT83",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I V - E d g e MSCI Wo.Mult.U.ETF Registered Shares USD (Acc)o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "131",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf06.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf07.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "48394",
+          "shares": "967000000",
+          "fees": "300",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "L . M S C I  W a t . ESG F.(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf07.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf08.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "48927",
+          "shares": "1537300000",
+          "fees": "433",
+          "taxes": "0",
+          "isin": "IE00B9CQXS71",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "S P D R  S & P  G l ob.Div.Aristocr.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "133",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf08.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf09.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "49108",
+          "shares": "400000000",
+          "fees": "434",
+          "taxes": "0",
+          "isin": "IE0032523478",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s - E O  C o r p Bd Lar.Cap U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "134",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf09.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf10.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "70442",
+          "shares": "11020000000",
+          "fees": "300",
+          "taxes": "0",
+          "isin": "IE00BYZK4883",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I V - D i g i talisation U.ETF Registered Shares USD (Acc) oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf10.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf11.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "96067",
+          "shares": "9068000000",
+          "fees": "563",
+          "taxes": "0",
+          "isin": "IE00B1XNHC34",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I I - G l . C lean Energy U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "263",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf11.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04",
+          "currency": "EUR",
+          "source": "Kauf12.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "24310",
+          "shares": "562200000",
+          "fees": "366",
+          "taxes": "0",
+          "isin": "IE00BM67HK77",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "X t r . ( I E ) - M S CI Wrld Health Care Registered Shares 1C USD o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "66",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf12.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-13T09:04:12",
+          "currency": "EUR",
+          "source": "Kauf13.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "46486",
+          "shares": "1004000000",
+          "fees": "427",
+          "taxes": "0",
+          "isin": "IE00BM67HT60",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "X t r . ( I E ) - M S CI Wo.Inform.Techn. Registered Shares 1C USD o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "127",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf13.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-07-25T09:00:07",
+          "currency": "EUR",
+          "source": "Kauf14.txt",
+          "note": "Auftrags-Nr.: 36978407-25.7.2022",
+          "exDate": null,
+          "amount": "148252",
+          "shares": "8000000000",
+          "fees": "3612",
+          "taxes": "0",
+          "isin": "DE0005557508",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "D E U T S C H E  T E LEKOM AG NAMENS-AKTIEN O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "286",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2531",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "795",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf14.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-07-05T09:04:16",
+          "currency": "EUR",
+          "source": "Kauf15.txt",
+          "note": "Auftrags-Nr.: 25095540 | Limit: 42,500000",
+          "exDate": null,
+          "amount": "421001",
+          "shares": "10000000000",
+          "fees": "1001",
+          "taxes": "0",
+          "isin": "AT0000815402",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UBM Development AG STAMMAKTIEN O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "347",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "24",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "630",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf15.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-12-27T09:11:22",
+          "currency": "EUR",
+          "source": "Kauf16.txt",
+          "note": "Auftrags-Nr.: 25484466 | Limit: 73,400000",
+          "exDate": null,
+          "amount": "199780",
+          "shares": "2700000000",
+          "fees": "1600",
+          "taxes": "0",
+          "isin": "DE0006204407",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "KUKA AG Inhaber-Aktien o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1400",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf16.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-10-27T12:21:47",
+          "currency": "EUR",
+          "source": "Kauf17.txt",
+          "note": "Auftrags-Nr.: 25456794 | Limit: 59,150000",
+          "exDate": null,
+          "amount": "78059",
+          "shares": "1300000000",
+          "fees": "1164",
+          "taxes": "0",
+          "isin": "US1912161007",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COCA-COLA CO., THE Registered Shares DL -,25",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "69",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "895",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf17.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf18.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "36114",
+          "shares": "761700000",
+          "fees": "398",
+          "taxes": "0",
+          "isin": "IE00BM67HK77",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "X t r . ( I E ) - M S CI Wrld Health Care Registered Shares 1C USD o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "98",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf18.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf19.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "72678",
+          "shares": "8600000000",
+          "fees": "498",
+          "taxes": "0",
+          "isin": "IE00BZ0PKT83",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I V - E d g e MSCI Wo.Mult.U.ETF Registered Shares USD (Acc)o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "198",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf19.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf20.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "72709",
+          "shares": "605000000",
+          "fees": "499",
+          "taxes": "0",
+          "isin": "IE0032523478",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s - E O  C o r p Bd Lar.Cap U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "199",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf20.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf21.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "72960",
+          "shares": "2395400000",
+          "fees": "499",
+          "taxes": "0",
+          "isin": "IE00B9CQXS71",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "S P D R  S & P  G l ob.Div.Aristocr.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "199",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf21.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf22.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "73995",
+          "shares": "1006500000",
+          "fees": "502",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I I I - C o r e MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "202",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf22.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf23.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "74318",
+          "shares": "9998000000",
+          "fees": "503",
+          "taxes": "0",
+          "isin": "IE00BYZK4776",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h a r e s  I V - Healthc.Innovation Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "203",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf23.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf24.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "74648",
+          "shares": "1198000000",
+          "fees": "504",
+          "taxes": "0",
+          "isin": "DE000A0F5UK5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h . S T . E u . 6 00 Bas.Res.U.ETF DE Inhaber-Anlageaktien",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "204",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf24.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf25.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "74810",
+          "shares": "1376000000",
+          "fees": "300",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "L . M S C I  W a t . ESG F.(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf25.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf26.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "75164",
+          "shares": "11800000000",
+          "fees": "505",
+          "taxes": "0",
+          "isin": "IE00BGL86Z12",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h a r e s  I V - Electr.Veh.+Dr.Tech Registered Shares USD Acc.o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "205",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf26.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf27.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "76417",
+          "shares": "2889000000",
+          "fees": "509",
+          "taxes": "0",
+          "isin": "IE00BYWQWR46",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "V a n E c k  V i d  eSports UC. ETF Reg. Shares A USD Acc. o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "209",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf27.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf28.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "114829",
+          "shares": "17300000000",
+          "fees": "614",
+          "taxes": "0",
+          "isin": "IE00BYZK4883",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I V - D i g i talisation U.ETF Registered Shares USD (Acc) oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "314",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf28.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf29.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "149439",
+          "shares": "12816180000",
+          "fees": "709",
+          "taxes": "0",
+          "isin": "IE00B1XNHC34",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "i S h s I I - G l . C lean Energy U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "409",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf29.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kauf30.txt",
+          "note": "Auftrags-Nr.: 36338031-3.5.2017",
+          "exDate": null,
+          "amount": "76422",
+          "shares": "1567000000",
+          "fees": "509",
+          "taxes": "0",
+          "isin": "IE00BM67HT60",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "X t r . ( I E ) - M S CI Wo.Inform.Techn. Registered Shares 1C USD o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "209",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf30.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-12-29T13:01:06",
+          "currency": "EUR",
+          "source": "Kauf31.txt",
+          "note": "Auftrags-Nr.: 36075607-29.12.2022",
+          "exDate": null,
+          "amount": "2170650",
+          "shares": "75000000000",
+          "fees": "1995",
+          "taxes": "0",
+          "isin": "AT0000APOST4",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "O E S T E R R E I C H ISCHE POST AG AKTIEN O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf31.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-06-24T11:19:42",
+          "currency": "EUR",
+          "source": "Kauf32.txt",
+          "note": "Auftrags-Nr.: 86422324 | Limit: 96,450000 | Stückzinsen für 6 Tage: 1,55 EUR",
+          "exDate": null,
+          "amount": "290000",
+          "shares": "3000000000",
+          "fees": "495",
+          "taxes": "0",
+          "isin": "AT0000A0VRQ6",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Oesterreich, Republik Bundesanleihe 2012-2044/4",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf32.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-08-24T09:04:25",
+          "currency": "EUR",
+          "source": "Kauf33.txt",
+          "note": "Auftrags-Nr.: 28715469 | Limit: 41,500000",
+          "exDate": null,
+          "amount": "5314",
+          "shares": "100000000",
+          "fees": "1164",
+          "taxes": "0",
+          "isin": "US02209S1033",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Altria Group Inc. Registered Shares DL -,333",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "69",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "895",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf33.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-08-24T09:04:25",
+          "currency": "EUR",
+          "source": "Kauf34.txt",
+          "note": "Auftrags-Nr.: 28715469 | Limit: 41,500000",
+          "exDate": null,
+          "amount": "120350",
+          "shares": "2900000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US02209S1033",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Altria Group Inc. Registered Shares DL -,333",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf34.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-02-20T16:54:59",
+          "currency": "USD",
+          "source": "Kauf35.txt",
+          "note": "Auftrags-Nr.: 45286197 | Limit: 23,250000",
+          "exDate": null,
+          "amount": "60899",
+          "shares": "2500000000",
+          "fees": "2754",
+          "taxes": "0",
+          "isin": "US7033951036",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Patterson Companies Inc. Registered Shares DL -,01",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "1325",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "1303",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "126",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf35.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2024-12-31T00:00",
+          "currency": "EUR",
+          "source": "Steuerkorrektur01.txt",
+          "note": "Steuerkorrektur | 47346359-18.12.2024/Nr.1",
+          "exDate": null,
+          "amount": "176",
+          "shares": "5780200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B0M62Q58",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShs-MSCI World UCITS ETF Registered Shares USD (Dist)oN",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Steuerkorrektur01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-01-10T00:00",
+          "currency": "EUR",
+          "source": "Steuerkorrektur02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2311",
+          "shares": "75325900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BF4RFH31",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShsIII-MSCI Wld Sm.Ca.UCI.ETF Registered Shares USD(Acc)o.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Steuerkorrektur02.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2025-07-30T00:00",
+          "currency": "EUR",
+          "source": "Steuerkorrektur03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3076",
+          "shares": "17281100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UH1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.ST.Gl.Sel.Div.100 U.ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Steuerkorrektur03.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "DELIVERY_OUTBOUND",
+          "date": "2025-02-18T00:00",
+          "currency": "EUR",
+          "source": "Umtausch01.txt",
+          "note": "Auftrags-Nr.: 17374528 - 28.01.2025",
+          "exDate": null,
+          "amount": "1485",
+          "shares": "2700000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "AT0000A1Z023",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CONWERT IMMOBILIEN INVEST SE AKTIEN O.N./ANSPR.NACHZAHLUNG",
+          "units": [],
+          "failure": "Buchung wird nicht unterstützt bzw. benötigt."
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Umtausch01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-01-04T13:12:12",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Auftrags-Nr.: 25866072 | Limit: 51,520000",
+          "exDate": null,
+          "amount": "248291",
+          "shares": "5000000000",
+          "fees": "786",
+          "taxes": "9323",
+          "isin": "AT0000743059",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "OMV AG AKTIEN O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "9323",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "167",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "24",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "595",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf01.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-10-27T11:15:57",
+          "currency": "EUR",
+          "source": "Verkauf02.txt",
+          "note": "Auftrags-Nr.: 25058391 | Limit: 83,100000",
+          "exDate": null,
+          "amount": "215568",
+          "shares": "2700000000",
+          "fees": "1600",
+          "taxes": "7202",
+          "isin": "DE0006204407",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "KUKA AG Inhaber-Aktien o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7202",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1400",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf02.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-01-22T09:04:18",
+          "currency": "EUR",
+          "source": "Verkauf03.txt",
+          "note": "Auftrags-Nr.: 25521770 | Stoplimit: 2.725,000000",
+          "exDate": null,
+          "amount": "2141465",
+          "shares": "800000000",
+          "fees": "5515",
+          "taxes": "17820",
+          "isin": "US0231351067",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AMAZON.COM INC. Registered Shares DL -,01",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "17820",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "119",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5196",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf03.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-07-11T11:38:21",
+          "currency": "EUR",
+          "source": "Verkauf04.txt",
+          "note": "Auftrags-Nr.: 23456789 | Limit: 20,200000",
+          "exDate": null,
+          "amount": "39469",
+          "shares": "2000000000",
+          "fees": "931",
+          "taxes": "0",
+          "isin": "DE000A1R0RZ5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Ekosem-Agrar AG Inh.-Schv. v.2012(2020/2027)",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "185",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "71",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "675",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-07-15T00:00",
+          "currency": "EUR",
+          "source": "Verkauf04.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4255",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A1R0RZ5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Ekosem-Agrar AG Inh.-Schv. v.2012(2020/2027)",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf04.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-07-14T00:00",
+          "currency": "EUR",
+          "source": "Verkauf05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "198215",
+          "shares": "2000000000",
+          "fees": "250",
+          "taxes": "1535",
+          "isin": "DE000A2E4A94",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BDT Media Automation GmbH Nachr.Anl.v.2017(2019/2024)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1485",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "250",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-07-15T00:00",
+          "currency": "EUR",
+          "source": "Verkauf05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1485",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A2E4A94",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BDT Media Automation GmbH Nachr.Anl.v.2017(2019/2024)",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf05.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-02-18T10:56:36",
+          "currency": "EUR",
+          "source": "Verkauf06.txt",
+          "note": "Auftrags-Nr.: 49674060 | Limit: 9,900000",
+          "exDate": null,
+          "amount": "131175",
+          "shares": "13300000000",
+          "fees": "495",
+          "taxes": "0",
+          "isin": "AT0000A3EPA4",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ams-OSRAM AG Inhaber-Aktien o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-02-20T00:00",
+          "currency": "EUR",
+          "source": "Verkauf06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "10969",
+          "shares": "13300000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "AT0000A3EPA4",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ams-OSRAM AG Inhaber-Aktien o.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf06.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-05-23T00:00",
+          "currency": "EUR",
+          "source": "Verkauf07.txt",
+          "note": "Auftrags-Nr.: 66867637",
+          "exDate": null,
+          "amount": "627",
+          "shares": "38300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US9344231041",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Warner Bros. Discovery Inc. Reg. Shares Series A DL-,01",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2022-05-23T00:00",
+          "currency": "EUR",
+          "source": "Verkauf07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "61",
+          "shares": "38300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US9344231041",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Warner Bros. Discovery Inc. Reg. Shares Series A DL-,01",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf07.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-11-03T15:23:08",
+          "currency": "EUR",
+          "source": "Verkauf08.txt",
+          "note": "Auftrags-Nr.: 90702744",
+          "exDate": null,
+          "amount": "549908",
+          "shares": "17281100000",
+          "fees": "1075",
+          "taxes": "15837",
+          "isin": "DE000A0F5UH1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.ST.Gl.Sel.Div.100 U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "15837",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "80",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf08.txt"
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "7b0ee0f323fdbfbfb5ba5ae3a88fe04252ed417e85b3d1ab90cce4fd24510075",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "AusbuchungWegenTitelumtausch01.txt",
+        "sha256": "53cdec774de69e7a71d2ec5f560a3584b80d01b5684e1efdf95abbad29675cc1"
+      },
+      {
+        "file": "Depotauszug01.txt",
+        "sha256": "b90c3b5450068843846f10526323a589b90fd92b3c8c64cee66982f010ff2c27"
+      },
+      {
+        "file": "Depotauszug02.txt",
+        "sha256": "2f4cd1c1182d55cf9db723f30d8093743456ded47d6c5400b8048860a7f6f6e2"
+      },
+      {
+        "file": "Depotauszug03.txt",
+        "sha256": "43e0135745771c49c12c2e67e4b32284d126e6698e0beabf1e0b4e15216f374a"
+      },
+      {
+        "file": "Depotauszug04.txt",
+        "sha256": "2639e960db827b52f72a8e8e2c3bec09df5e810c0bb3f73853caf124762b9e42"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "cc40e048bdbb6e1577fe463bf4585b447e6ba74f000ce1361a1481271fa4c39d"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "38656b68fd84b60bb1afa064ecd292a6d2b5fc094280a07423b263a03484891f"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "d640b45dd5a35fbe07b1bcd2c9624119b1132a83938781a2017f24747bdc425f"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "007c0845bbdbb9575cf77e2b72529994c22b1474eabe82db7a2bb230a6cf71a2"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "8041450680116499cd9ed590612585f82295ebe4bfc02b9f8beefe8a9f336164"
+      },
+      {
+        "file": "Dividende06.txt",
+        "sha256": "6ec3cba77111b74659afb5b4f78ed1567f5e0a19150c6b63b6c67d33029bcc0e"
+      },
+      {
+        "file": "Dividende07.txt",
+        "sha256": "c686ef7addafc7425ec3265d70d9166e7b6be37aee3d28232d06e9bde02f3f60"
+      },
+      {
+        "file": "Dividende08.txt",
+        "sha256": "af561cec03bfe9fd4133a057dac6c656c9b6eed00c0cda57992d3e5059ee16fd"
+      },
+      {
+        "file": "Dividende09.txt",
+        "sha256": "2ccc750092873fa7bd8f9c664e070806d022d30372f80aa781bd609531c13fa6"
+      },
+      {
+        "file": "Dividende10.txt",
+        "sha256": "3248f2bf94f88c374dcaa74552ba78c785e044d4345e4addce0437736d3c2f3d"
+      },
+      {
+        "file": "Dividende11.txt",
+        "sha256": "d60bf611075539215c479d721552319d484291ea952213c0879f747c3cbbb945"
+      },
+      {
+        "file": "Dividende12.txt",
+        "sha256": "788cdbaa04dd16598baf7f5a8e14d826ab07641240582ae51f3a925644457edc"
+      },
+      {
+        "file": "Dividende13.txt",
+        "sha256": "ce9c3e894e001abb348c6b02877f1717b3dfc0166b7b7a2e595abf54108092a2"
+      },
+      {
+        "file": "Dividende14.txt",
+        "sha256": "6d8db3fa50015ffcf77b87edcf9a993f94979b965baae72a55850e101ca5a7ad"
+      },
+      {
+        "file": "Dividende15.txt",
+        "sha256": "a2abaf82dbb2d177de60b8c8e38d8987305222d58b9fe8dc07f3bf4a795ea995"
+      },
+      {
+        "file": "Dividende16.txt",
+        "sha256": "9feda13c4589ece8f2e2636b52a72ed9bfe13f5c0cd8b97758184d7f0268e727"
+      },
+      {
+        "file": "Dividende17.txt",
+        "sha256": "71817eed35ea85ba395768c40f3679cf80c706a24287d48853da8a91546a0436"
+      },
+      {
+        "file": "Dividende18.txt",
+        "sha256": "0ba41cdf35ddce66d5e949ecc4c2b6be3bc6c3b4b8db836aaaf5b6d0fa601ef5"
+      },
+      {
+        "file": "Dividende19.txt",
+        "sha256": "ad43e32ffadbe901e125ca21f0889867ddc2caef3b4067eaaeb60710b3e1f22f"
+      },
+      {
+        "file": "Dividende20.txt",
+        "sha256": "d297e4b7884a289d77ff52406342bc457b9a3cd6c218bd7a16ca8dc9d2e49f29"
+      },
+      {
+        "file": "Dividende21.txt",
+        "sha256": "c7f7a09c44a48a0e33ec0da94b3b71ae02d5d547928a356188f306f979c0b83f"
+      },
+      {
+        "file": "Dividende22.txt",
+        "sha256": "5d16c99d3f5a1cd65a238ad2ba19ed101fe4f52f965ea56f97bf5fe1422ae0c3"
+      },
+      {
+        "file": "Dividende23.txt",
+        "sha256": "11c968d0dc266efdc61c911efde5f70717ca34d95dacc2cad5e423d756160a56"
+      },
+      {
+        "file": "Dividende24.txt",
+        "sha256": "d220db9eb1ec51a11b321c17994881abdd6dfe025a60ef3b936ebeb5a611376f"
+      },
+      {
+        "file": "Dividende25.txt",
+        "sha256": "ff99dc787a634b59c1b7711f957208bfcfbf0f7c41e6c01689a499b331d04df0"
+      },
+      {
+        "file": "DividendeStorno01.txt",
+        "sha256": "ca9df95d98c16e3a92c35075f8240443a40ee8ff5ca6cf0522a89abaf60ca87a"
+      },
+      {
+        "file": "KapitalmaßnahmeWegenEntflechtung01.txt",
+        "sha256": "b31d2ac7a9153725afdee52b2d495a255e1955430bb1745985e484104bf071e0"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "06d5013b8cedbbe9310522921120860616b11a7bc802ed057bfa5d8bb674b2d0"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "9676d6557f2c6c1e101055745abef1b80d4e2f2c723f721c795aec30a2e1e34a"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "5a522fb69d806db7020b00eb753c70835580eb709d2ec615f7175d89cf785f7a"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "53b73ed755927816346aa62f5557be6e142c52f165b2488a6e92e5767b65600d"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "457706bd2778de1b1c4c9ea7058de9b86bbdc28136b96d93bbf18f4e6e6b32a6"
+      },
+      {
+        "file": "Kauf06.txt",
+        "sha256": "e29a03f1c02ba74a3541f1e2a1c31fb5cc9f8f45906344bf6798def1b7040d40"
+      },
+      {
+        "file": "Kauf07.txt",
+        "sha256": "efb436c6c64525b729b83e6cb58aa01bec002a6d42d1fffa1d1195922575234a"
+      },
+      {
+        "file": "Kauf08.txt",
+        "sha256": "b0160d1fc622a328ac3709cc66e4dc565529f09373a9b59b6bd3a4d02586e595"
+      },
+      {
+        "file": "Kauf09.txt",
+        "sha256": "2eecd9a24e6ce4905fda00b0b82238e4f29aebc8ded749a6cf8418fe8a69e853"
+      },
+      {
+        "file": "Kauf10.txt",
+        "sha256": "a651d083cddeedace0654dde05d47873664eb22a29df276b943bf29cf68c679c"
+      },
+      {
+        "file": "Kauf11.txt",
+        "sha256": "45e3604ad27cb93d1ec289785bf9c72d66916688176fa6f84dc5fe31023673c3"
+      },
+      {
+        "file": "Kauf12.txt",
+        "sha256": "0eb66b2729fb2cd61ed1bab1178989d5d5f2febcf59a6934f66a9db3ecf4da0f"
+      },
+      {
+        "file": "Kauf13.txt",
+        "sha256": "dbbd3d840fcf4501b3e5d346db4970472c823978c5678e82b8ea78f527398aea"
+      },
+      {
+        "file": "Kauf14.txt",
+        "sha256": "233ac5906d55a0d437fcd6e9cb7c8ad52056ffc74c9a5fd25fd503cd2d1a29d2"
+      },
+      {
+        "file": "Kauf15.txt",
+        "sha256": "071505c90083ac2294f36fe790d5a8675852b11c148053488b84d5c37618a359"
+      },
+      {
+        "file": "Kauf16.txt",
+        "sha256": "5ec55637ffd746352af6daf2de191a5c5d9cf7b46d5919da12b51eb5f5c52fa5"
+      },
+      {
+        "file": "Kauf17.txt",
+        "sha256": "4685d5295f11f432ea6b84a916a30cd73a0ac1ba6522bb21eef37072ded6d6c7"
+      },
+      {
+        "file": "Kauf18.txt",
+        "sha256": "aa585f9a2a3d7b19057a97ec533d47b8eb0afeb35c48931df06e45971458219d"
+      },
+      {
+        "file": "Kauf19.txt",
+        "sha256": "4a07b448a41862a9bb9352335503162be4a369439d99bb2aba8cc0b4b126ce30"
+      },
+      {
+        "file": "Kauf20.txt",
+        "sha256": "a5329b35edd15b57fb954e62c045fb5368e19b0d335982dbe78bc57659d43807"
+      },
+      {
+        "file": "Kauf21.txt",
+        "sha256": "9521245bc1de041a80352cd6b58c805fc7ccc96d7258f949874fc879402c9d3b"
+      },
+      {
+        "file": "Kauf22.txt",
+        "sha256": "deecfcda13842b682fc8b53d9419f8d424f488923d3f416a83f43fc7ccf94113"
+      },
+      {
+        "file": "Kauf23.txt",
+        "sha256": "ee24c7a6a900a5cd8fd127bc9ffe616c9c3fffdfc300dab428099276e2fc5b42"
+      },
+      {
+        "file": "Kauf24.txt",
+        "sha256": "46784a934476bd0039895b0a8e4908ddcb3f4871e458604448798008b3fe25d8"
+      },
+      {
+        "file": "Kauf25.txt",
+        "sha256": "45976d4c0f968144da0140051d3e6352e5b2f3e53afa24a6f795aa8f15926309"
+      },
+      {
+        "file": "Kauf26.txt",
+        "sha256": "2ba1d592852f58046ffe2f9bfd986b237c335f91bdfa580d780205b7a74ed433"
+      },
+      {
+        "file": "Kauf27.txt",
+        "sha256": "01f9cada8b2c5a66188b7f3ec5b369650c406d6873e5ab4b14746b25a94432dc"
+      },
+      {
+        "file": "Kauf28.txt",
+        "sha256": "29c89b1bbd09cee0ababa2a0c02e6c1d1103db046d896a75f3f63ba599a8da58"
+      },
+      {
+        "file": "Kauf29.txt",
+        "sha256": "a6d638119a419ba58daea62faba4ca0bc7a8cb7385a03eb4025b68686e3d72f5"
+      },
+      {
+        "file": "Kauf30.txt",
+        "sha256": "14780f16fb5590a738b932eac3e2ecd01a3afd3b1fd5835b9412f5df0ab79706"
+      },
+      {
+        "file": "Kauf31.txt",
+        "sha256": "1ee1024c903d4bd8420a0d14c9f549703c683249db4837dec43ef890e7b78120"
+      },
+      {
+        "file": "Kauf32.txt",
+        "sha256": "d1445ff82d67f5fd1816b95df2850f84c6938c5a04c87fbb2dbc968c4b1446c7"
+      },
+      {
+        "file": "Kauf33.txt",
+        "sha256": "abc3172e1367fa3c0931307376e3ee557adc3ff005d0c94b822a5fa4362337a1"
+      },
+      {
+        "file": "Kauf34.txt",
+        "sha256": "93ca753f729d99c238d6ff5362ecebf3749127031ad113260c3ea1749acf8ae7"
+      },
+      {
+        "file": "Kauf35.txt",
+        "sha256": "857cd83270fd859adae2dc5b42b7e17751183766eebd030a808e4bbca423d0f2"
+      },
+      {
+        "file": "Steuerkorrektur01.txt",
+        "sha256": "ad11bb447ce90c271dfb32e47969514aade11d0a573919cc605206545fdd5de2"
+      },
+      {
+        "file": "Steuerkorrektur02.txt",
+        "sha256": "34e27aaa5c8bc1f68da6ec43b17252d1d3be430beabe22cb97c0d92a4ace4b74"
+      },
+      {
+        "file": "Steuerkorrektur03.txt",
+        "sha256": "4cc61647e8fcb35ac5fac2b3f4292572f784e45da5cb1c4a9ed576da1e9dd061"
+      },
+      {
+        "file": "Umtausch01.txt",
+        "sha256": "23c3197e9ac0e070b1cbb0b08df1f43eab4b7216484c268458f56f8c919c90c7"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "fce18238adb8babfef31912b541f081a7e6e38f8a546d781150455e2ccf09d19"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "68164629deb110977f3c2054204f141f6d705aecf3d27e4b1127dbc400ff3771"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "46b598517d4ecb50b453234cf074e7f8d09afca219aebd7d25e691b629b6c815"
+      },
+      {
+        "file": "Verkauf04.txt",
+        "sha256": "003e1976c2c4a6f82579b2ae96705d79054b8bf677d5c0811d7b93019ef570cf"
+      },
+      {
+        "file": "Verkauf05.txt",
+        "sha256": "60359e36925e6ba9c85e1a35341b632192363bea5e43ada74fc6e617d6ec6f00"
+      },
+      {
+        "file": "Verkauf06.txt",
+        "sha256": "39d16ba8c82748483a074053535ca30125e7f8553c0668195e35a75cc435920f"
+      },
+      {
+        "file": "Verkauf07.txt",
+        "sha256": "27cc62b1eff2e208ee3d875bdf033cf41ce90e8517a4e80358f007472150ae73"
+      },
+      {
+        "file": "Verkauf08.txt",
+        "sha256": "12e2a6195a5aaaca493b9af8e9235600b6dd6ed9a7c2e882b47b0199654f028c"
+      }
+    ],
+    "executedAt": "2026-11-06T11:56:35.310141+00:00"
+  }
+}

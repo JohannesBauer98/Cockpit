@@ -1,7 +1,7 @@
 {
-  "checkedAt" : "2026-11-06T11:50:50Z",
+  "checkedAt" : "2026-11-06T12:03:30Z",
   "implementation" : "Native Swift PortfolioIO",
-  "matched" : 1134,
+  "matched" : 1405,
   "mismatches" : [
 
   ],
@@ -13816,10 +13816,2885 @@
       },
       "skipped" : 0,
       "total" : 4
+    },
+    {
+      "bank" : "vbankag",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 5,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:45:09.938880+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "18c92ab8a659edf4438843a7180ac97c125be5a810229b3de772d6e0127a324d"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "e68d2b3c282d606589ae4a530e1d9a3ab18add52a19a5372ec354bc08033a36d"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "f34ab623f9fc432e62d56f74520b7f4cbc6ebe04f0a8f1f976aa4cd518d277b5"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "7d423bd9efe3c5976691dade5209c36415b08d15c0a2a225524af2d85115e7d4"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "53ec11777768d27807d911868e02b284fc66fe8484a9d421e9ed0e95121bb77b"
+          }
+        ],
+        "harnessSha256" : "6458de2d08f8acef884a98451f90d9b49340d9069f320691e17ac50f91019e26",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 5
+    },
+    {
+      "bank" : "dekabank",
+      "cases" : [
+        {
+          "errors" : [
+            "DekaBank: Der Depotbericht enthält eine noch nicht belegte Buchungsvariante."
+          ],
+          "file" : "Quartalsbericht01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Vorzeichen, Betrag oder Stückzahl im Depotbericht sind widersprüchlich."
+          ],
+          "file" : "Quartalsbericht02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Quartalsbericht03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Quartalsbericht04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Quartalsbericht05.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DekaBank: Der Depotbericht enthält eine noch nicht belegte Buchungsvariante."
+          ],
+          "file" : "Quartalsbericht06.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Quartalsbericht07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Quartalsbericht08.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DekaBank: Die Depotpreiszeile ist nicht eindeutig belegt."
+          ],
+          "file" : "Quartalsbericht09.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Gebührenjahr ist nicht eindeutig."
+          ],
+          "file" : "Quartalsbericht10.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Der Depotbericht enthält eine noch nicht belegte Buchungsvariante."
+          ],
+          "file" : "Quartalsbericht11.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Die Depotpreiszeile ist nicht eindeutig belegt."
+          ],
+          "file" : "Quartalsbericht12.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Die Depotpreiszeile ist nicht eindeutig belegt."
+          ],
+          "file" : "Quartalsbericht13.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Der Depotbericht enthält eine noch nicht belegte Buchungsvariante."
+          ],
+          "file" : "Quartalsbericht14.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Die Depotpreiszeile ist nicht eindeutig belegt."
+          ],
+          "file" : "Quartalsbericht15.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Der Depotbericht enthält eine noch nicht belegte Buchungsvariante."
+          ],
+          "file" : "Quartalsbericht16.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Quartalsbericht17.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DekaBank: Die Depotpreiszeile ist nicht eindeutig belegt."
+          ],
+          "file" : "Quartalsbericht18.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Ausschüttungsbestand in Vorsorgeverträgen ist noch nicht belegt."
+          ],
+          "file" : "Quartalsbericht19.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Der Depotbericht erlaubt keine eindeutige Zuordnung zum ausgewiesenen Fonds."
+          ],
+          "file" : "Quartalsbericht20.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Der Depotbericht erlaubt keine eindeutige Zuordnung zum ausgewiesenen Fonds."
+          ],
+          "file" : "Quartalsbericht21.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Quartalsbericht22.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DekaBank: Ausschüttungsbestand in Vorsorgeverträgen ist noch nicht belegt."
+          ],
+          "file" : "Quartalsbericht23.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DekaBank: Die Depotpreiszeile ist nicht eindeutig belegt."
+          ],
+          "file" : "Quartalsbericht24.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Quartalsbericht25.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DekaBank: Vorzeichen, Betrag oder Stückzahl im Depotbericht sind widersprüchlich."
+          ],
+          "file" : "Quartalsbericht26.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Tagesauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug17.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug18.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug19.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug20.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug21.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug22.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug23.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug24.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Tagesauszug25.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DekaBank: Auslieferungen ohne belegten Einstand bleiben gesperrt, wie im Original."
+          ],
+          "file" : "Tagesauszug26.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Tagesauszug27.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 34,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:42:31.712756+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Quartalsbericht01.txt",
+            "sha256" : "5e6b4391a345c7629b59e3a6aebb890f44bad48cf5ba0339749653571219ac8d"
+          },
+          {
+            "file" : "Quartalsbericht02.txt",
+            "sha256" : "938b47f1f6f2aed50a4f19903b622df24522dfb39c2a76718f7d165c64d7f3f3"
+          },
+          {
+            "file" : "Quartalsbericht03.txt",
+            "sha256" : "2cabf9d09a357440490021e4921e42c1b98add8c0312ed62ac382b1dad2a78e9"
+          },
+          {
+            "file" : "Quartalsbericht04.txt",
+            "sha256" : "c2f357ff8116796a0ecf900bd94fa48c7c51a28a041fc1caea004f230ee8c71e"
+          },
+          {
+            "file" : "Quartalsbericht05.txt",
+            "sha256" : "8292fd9e0571f4c7c8916e4060a8e81120cbb34113d04b50c02a84cc66310f83"
+          },
+          {
+            "file" : "Quartalsbericht06.txt",
+            "sha256" : "199a77705b8ca8e374851d2ed88ae016fd4e55354673451262d0edcffc1f7a59"
+          },
+          {
+            "file" : "Quartalsbericht07.txt",
+            "sha256" : "1ed554027e328a862d63f5706b44cbc4e21692d54912aa2380fc368acb3a442d"
+          },
+          {
+            "file" : "Quartalsbericht08.txt",
+            "sha256" : "1ebaca5c4b8a97ebc7ceb56782b7b63ea0d251b867a0f089156de89fd8328f15"
+          },
+          {
+            "file" : "Quartalsbericht09.txt",
+            "sha256" : "097533853154a7df1a3c4b20dc16e877ca06048c26c741c5b610f8e7035d1795"
+          },
+          {
+            "file" : "Quartalsbericht10.txt",
+            "sha256" : "38a72fd6bf8cfd3f5549eaa58fa1ffd470bb3e1d48ff87e77907b00fcbfd1bf9"
+          },
+          {
+            "file" : "Quartalsbericht11.txt",
+            "sha256" : "072e04de8394611674692ef39133ce187a304c90994b714522566e10a163894a"
+          },
+          {
+            "file" : "Quartalsbericht12.txt",
+            "sha256" : "185f0920f3f361be7d493a2381131282afec2eaa2688533b188d1edef6257f34"
+          },
+          {
+            "file" : "Quartalsbericht13.txt",
+            "sha256" : "38699e4321746e2eef9f11ddcac79e74b578108202d293ca41424cef26ab9ed4"
+          },
+          {
+            "file" : "Quartalsbericht14.txt",
+            "sha256" : "1b1fa0c7c3c6953e042f924e071a85c65ac715d14f6125d0ecec5acc938730f2"
+          },
+          {
+            "file" : "Quartalsbericht15.txt",
+            "sha256" : "665fd9e2937a232db778d33665ab0cb09af94668ec30eac2b840a9604fa90281"
+          },
+          {
+            "file" : "Quartalsbericht16.txt",
+            "sha256" : "4a01131485ad62759fb0ea2c27ed07e385dc74af9647ecaa83eafb54d54b3350"
+          },
+          {
+            "file" : "Quartalsbericht17.txt",
+            "sha256" : "df26c76b5352ce54110264f54ef50100ce8be424557a5a5006cd380c1c2b63e9"
+          },
+          {
+            "file" : "Quartalsbericht18.txt",
+            "sha256" : "5af974f9a4028936ca60d7a6fe2fe7bd33ed77333e2fc2a365efb342c6c36100"
+          },
+          {
+            "file" : "Quartalsbericht19.txt",
+            "sha256" : "f85fdbea4010b080e6485a8c84bffd93990a4b21ca66c58c603191bf72db8b3b"
+          },
+          {
+            "file" : "Quartalsbericht20.txt",
+            "sha256" : "331336750dd4f64b488245820b2b81658284ac333da8ea2ff5be2009df3fe354"
+          },
+          {
+            "file" : "Quartalsbericht21.txt",
+            "sha256" : "0fde0ba12167b73e6196e75e9bf697872423bb3e99adfc35cb91b6cba2f05438"
+          },
+          {
+            "file" : "Quartalsbericht22.txt",
+            "sha256" : "2415ead44f04621c6d5dbd719d4b9259adbfd1bfdf33ea9922fd033ed5aa4f5a"
+          },
+          {
+            "file" : "Quartalsbericht23.txt",
+            "sha256" : "cc469b50bc557c45045aea4d7df9eae7c0b4bb59608dffb5ee565875a926423c"
+          },
+          {
+            "file" : "Quartalsbericht24.txt",
+            "sha256" : "945c70e6a3989face60558930347130f5fbf5a0118a1bcf4ac1e0d7030ad450d"
+          },
+          {
+            "file" : "Quartalsbericht25.txt",
+            "sha256" : "8b1cc590254c163450490180d73d780fe6740d9bfbab56a0dca7632a0cf382fb"
+          },
+          {
+            "file" : "Quartalsbericht26.txt",
+            "sha256" : "e63d21cda599a5bf5c5eb272b325545bed621f2d9d583d681b32b2a12498198e"
+          },
+          {
+            "file" : "Tagesauszug01.txt",
+            "sha256" : "4736e554ceaac678f0d24f5c42b0f9bf51306ea66a77ccb11779dee0e50f7083"
+          },
+          {
+            "file" : "Tagesauszug02.txt",
+            "sha256" : "83efec188987a0495cc89964b2fdf8b90037159ea8094fbbd03a88c16bb72c7e"
+          },
+          {
+            "file" : "Tagesauszug03.txt",
+            "sha256" : "f2dccb69b02383bca31fc8022a226959af95ca3b7dd86f0c8558d4cec65a66a5"
+          },
+          {
+            "file" : "Tagesauszug04.txt",
+            "sha256" : "9592d75125fb7309407219fdb80f2d60924bc77c4bd071f4c985c5e4376634e3"
+          },
+          {
+            "file" : "Tagesauszug05.txt",
+            "sha256" : "9a8bee3a6937ce1079027e63d6b2e1f358e1fd1acc6861b1c12bb45027e1ad78"
+          },
+          {
+            "file" : "Tagesauszug06.txt",
+            "sha256" : "6752f4464a8d4ece56334b03a7226146de6e3c7f2d54e65b2ed552e4a12ca5ed"
+          },
+          {
+            "file" : "Tagesauszug07.txt",
+            "sha256" : "62f67712f0da340943fb59f32faf71d609b4678e82a142bb8b86737f7af6375b"
+          },
+          {
+            "file" : "Tagesauszug08.txt",
+            "sha256" : "a205be73ca022fdfcc69cfaa2548804e4ad0b3b1eb80c1fd72a79f21fbd2a05d"
+          },
+          {
+            "file" : "Tagesauszug09.txt",
+            "sha256" : "ff5765d56fa61830a778c1a1f9b5f2356f7e3fb59972d3ca35541ee9d7afeac2"
+          },
+          {
+            "file" : "Tagesauszug10.txt",
+            "sha256" : "11ea7ff0830a3a7abde9ee7d717c6e8e365bffc568dd436d4cfa6477385f2694"
+          },
+          {
+            "file" : "Tagesauszug11.txt",
+            "sha256" : "8ff47afe99cfcc82c386a54c8726143730f3210d36297648f0f290032e8c2796"
+          },
+          {
+            "file" : "Tagesauszug12.txt",
+            "sha256" : "c102102ede8c0adff6b962edeeb9993b23f7f33c8a937bc5f7340cf3a06d821a"
+          },
+          {
+            "file" : "Tagesauszug13.txt",
+            "sha256" : "e9ef33438344d5877bc1b7286fe768769ef55e162b2a994e10a96da06973ee3c"
+          },
+          {
+            "file" : "Tagesauszug14.txt",
+            "sha256" : "acbad0ea486c88a5f9cdfe11fba8716ea0b152375ed5015cf198f9fb50f1973c"
+          },
+          {
+            "file" : "Tagesauszug15.txt",
+            "sha256" : "8216b99366a4c9c7a344a1470c88b26641a86e983157b4901bca2764273e7ec7"
+          },
+          {
+            "file" : "Tagesauszug16.txt",
+            "sha256" : "8339825739718a001e14559aa03de15e1656acad6ca097b439fe5f79ed16c2a4"
+          },
+          {
+            "file" : "Tagesauszug17.txt",
+            "sha256" : "558363bf254032d7caf8d5e84e404c8afa63fe4eb91dec296b35a5d485d758f2"
+          },
+          {
+            "file" : "Tagesauszug18.txt",
+            "sha256" : "18a1b0c39290d8707594fc134b38fd854154481ca32a240762c65f0bbd76b40d"
+          },
+          {
+            "file" : "Tagesauszug19.txt",
+            "sha256" : "88380c845705e4edd1914500ed18cf419dd2eff5dbfe992e54ff18e9d6de7c8a"
+          },
+          {
+            "file" : "Tagesauszug20.txt",
+            "sha256" : "6bf9189b79005d24c72af3aadfa3facdfc2439d1097b9d6e8b0c863b870ca7bb"
+          },
+          {
+            "file" : "Tagesauszug21.txt",
+            "sha256" : "926ab454a2e3293e541efe0f7fa78902041c53bd0cbf29daab524e679f8dffec"
+          },
+          {
+            "file" : "Tagesauszug22.txt",
+            "sha256" : "6147342b56532a74a1bc449d946e660ceb7300aad0892a5e42f4c5b281300b52"
+          },
+          {
+            "file" : "Tagesauszug23.txt",
+            "sha256" : "e0c79d46e3cdd2889a8cb3f587fe55dae95f2fed155181490259f7feb80bf074"
+          },
+          {
+            "file" : "Tagesauszug24.txt",
+            "sha256" : "02937f0fcca412ccc68b9e8a99fd35916f20c52f3c368bd3ec8501aafb03b7f8"
+          },
+          {
+            "file" : "Tagesauszug25.txt",
+            "sha256" : "8e2d910982375f736266610309370dda99e4ee6b7272e1627fc8fc6c0bc7def2"
+          },
+          {
+            "file" : "Tagesauszug26.txt",
+            "sha256" : "0d9573eb2806ba40d311c9a5a126dda72c36183190f3b46045bb9f0c8a8ffeb8"
+          },
+          {
+            "file" : "Tagesauszug27.txt",
+            "sha256" : "8501a27b2fcdc271e1cf79a9fbc0297c97f1e597387ee52d9dd1f8c153de5d33"
+          }
+        ],
+        "harnessSha256" : "9c6095ba064cf7764c93fe40146321fe1d4d919417e92cc1765f3d32769a80d6",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 53
+    },
+    {
+      "bank" : "sydbankas",
+      "cases" : [
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 6,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:45:11.136938+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "efdc5c90b84332cdbed28a4a0b64b976b9ce233649ba7be4e39dbfb8af8ea8d7"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "8e96ca5bd6717012eabed21cc9a1aff974763bda672bf2c8275db1c412e548ec"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "531c082137b02098e7c1fc08445ba04ecafeb640abaf0239222f8bbf904b8395"
+          },
+          {
+            "file" : "Sell01.txt",
+            "sha256" : "5002cfe9a431f99a90027c4b8b4d3814ec6d0cf2663d264683f12a14eaec05a7"
+          },
+          {
+            "file" : "Sell02.txt",
+            "sha256" : "4dbe69906aae79df425ce8b802b55ca75dc6f6d22857b069bfd860d38176dce6"
+          },
+          {
+            "file" : "Sell03.txt",
+            "sha256" : "370bc441f67410e9342156dd1cabc21a9e788d3961580cdb388f44ed20e099d4"
+          }
+        ],
+        "harnessSha256" : "6458de2d08f8acef884a98451f90d9b49340d9069f320691e17ac50f91019e26",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 6
+    },
+    {
+      "bank" : "dzbankgruppe",
+      "cases" : [
+        {
+          "errors" : [
+            "DZ Bank Gruppe: Der Aktiensplit benötigt eine Kapitalmaßnahme."
+          ],
+          "file" : "Aktiensplit01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DZ Bank Gruppe: Ausführungskurs, Kurswert, Kosten und Kontobetrag stimmen nicht überein."
+          ],
+          "file" : "Kauf05.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzuebersicht16.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DZ Bank Gruppe: Die Depotübersicht nach der Abrechnung fehlt."
+          ],
+          "file" : "Umsatzuebersicht17.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Umschichtung01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DZ Bank Gruppe: Verkauf und Steuererstattung nennen unterschiedliche Konten."
+          ],
+          "file" : "Verkauf01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DZ Bank Gruppe: Verkauf und Steuererstattung nennen unterschiedliche Konten."
+          ],
+          "file" : "Verkauf04.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 37,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:53:24.490012+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Aktiensplit01.txt",
+            "sha256" : "9f470d991139664d21c7c87e340fdd6d77da8aad9fe72a7c0e255d6057f6842c"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "a2e0123ef3186903ed2bf85e397c3d5a05d8fc5c3e17b2f53e5456e5d8d73089"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "a6e650c7f2fb71242b3afddffe0b5e4c97dfdd5bbd0cf6469805c6ad7063da73"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "f71768e8055f6a83108856ef3050b91abf40ebc22a07d7d937467b2494d79252"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "eb5a81555ec01407182193f3d8e58bb9e63d4bef5b7ff2f54fceb6e0e977c4fe"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "491bb0e6bfb80653ff5e1b10fe229ba01573578f600495f23c6c04166f3bbb9d"
+          },
+          {
+            "file" : "Dividende06.txt",
+            "sha256" : "0da7e61a04c3a2f466964a034e31716b0559929baee0b1cc24a6eb84595229f8"
+          },
+          {
+            "file" : "Dividende07.txt",
+            "sha256" : "c652dd10d887dfee7ac98e2fb90cde33b0df62e3d610cb131047f5452e1c64a9"
+          },
+          {
+            "file" : "Dividende08.txt",
+            "sha256" : "5bcd3248491bfa81751b0a6e1c3b6a8af57427fe472999deb463b2cd8199d691"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "4243e2366ba7f5aaa6581d6e04e39ee13d8917da07aa52b2033ab334884908bd"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "0d95efb9a12757206a6cc401a80c50a413b2aac6337cf1c2f059fad527913871"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "2d1a6509f75666054f3f59597818c83c9e1e5b7e2665ca4fe39e7d4048a7edc2"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "9d3d1e16bf55518632148bcd45480193a8097ccdcc207ba75e63c319b7a864b3"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "7687a975e14eab86311d1711ebac1302ab5cd3711d3672a2e95de9a11f944726"
+          },
+          {
+            "file" : "Kauf06.txt",
+            "sha256" : "cd40d7176161e787eab0b02487920a17dc059511d1251d3b649aad9bac06a568"
+          },
+          {
+            "file" : "Kauf07.txt",
+            "sha256" : "f73551fcf3fef4fa69465037d276ad382cbf187d1a2f40e7da4f302380921dc1"
+          },
+          {
+            "file" : "Kauf08.txt",
+            "sha256" : "c0c2cb82f92777f5984ab822f1e95b42dc532b9d5512f0784ef9448006150202"
+          },
+          {
+            "file" : "Umsatzuebersicht01.txt",
+            "sha256" : "df02f0a50094178ff4aa0165e868895286d76bd66f279e876133584b4b19fe5d"
+          },
+          {
+            "file" : "Umsatzuebersicht02.txt",
+            "sha256" : "4ee71152502e0045e42b8475b90ad21319270c9825ac9cad915a6aba3d4463af"
+          },
+          {
+            "file" : "Umsatzuebersicht03.txt",
+            "sha256" : "e63c67e218fc0c1154cc1bc306b3c167e5e9df1521ab77239a0bf161bb3f742e"
+          },
+          {
+            "file" : "Umsatzuebersicht04.txt",
+            "sha256" : "d739109ca3f273c6f555aa54d7b17a1a3615cf0f17793024e2ca0500d9d8037c"
+          },
+          {
+            "file" : "Umsatzuebersicht05.txt",
+            "sha256" : "e9e77f1b05e707e003a3687f935048e837e3f07d370b8a84183ab989c2ae3642"
+          },
+          {
+            "file" : "Umsatzuebersicht06.txt",
+            "sha256" : "bc28d7b01b229306e23e9c7e3ebef49660d8ea6a4114d353a969308d91a4edd7"
+          },
+          {
+            "file" : "Umsatzuebersicht07.txt",
+            "sha256" : "aa697f345aeaa14bcdabb74bd3905cdf91065acc5f6e208dff689e79ebc37a6c"
+          },
+          {
+            "file" : "Umsatzuebersicht08.txt",
+            "sha256" : "ebc7c73b963342a4e55e8e56404dce82af1c322e7e689ef4683709d32ed5b774"
+          },
+          {
+            "file" : "Umsatzuebersicht09.txt",
+            "sha256" : "8b8b67d40701ced2a06a94565b6a12e01fe94fff7d89d8bf8bd07ab53d9fd629"
+          },
+          {
+            "file" : "Umsatzuebersicht10.txt",
+            "sha256" : "69decfdeae1601b71b4810dbaff9042f6232ac5c34c124edfe74bcb3360006d5"
+          },
+          {
+            "file" : "Umsatzuebersicht11.txt",
+            "sha256" : "b06183bcdcc11d4bedd28651203a1363d84e0f0c08af8d09847318907a5d6ac5"
+          },
+          {
+            "file" : "Umsatzuebersicht12.txt",
+            "sha256" : "2e9cc995a3dde1611cbb94921258fa1a5b3f260da4c482a785eacc5ca0450d6d"
+          },
+          {
+            "file" : "Umsatzuebersicht13.txt",
+            "sha256" : "f65cf4a7b6a8789ee0a50f0e6d2ff7b943b2f110cf4b11ff9587f6c4f2c7aab2"
+          },
+          {
+            "file" : "Umsatzuebersicht14.txt",
+            "sha256" : "c0141f0a8f094f2705c079f22a1e772d8e7697cae40a063d49c8a3fd3936988a"
+          },
+          {
+            "file" : "Umsatzuebersicht15.txt",
+            "sha256" : "1476a660ac84fb3c9e16853524fb39aa91fd556487c81e2dc10d1b6765c121cf"
+          },
+          {
+            "file" : "Umsatzuebersicht16.txt",
+            "sha256" : "7b830be993c59edf9fbaa81388f64a5c82cb858df47ceae384399a90eb517ee2"
+          },
+          {
+            "file" : "Umsatzuebersicht17.txt",
+            "sha256" : "a2fa1a563542df942f92b05756d88bb6a0ab30f1eaf6015f5d37a645f5e962e7"
+          },
+          {
+            "file" : "Umschichtung01.txt",
+            "sha256" : "e289f26bc7654fbf30cb18a7ec7f102096e7e8a1925a1685a6890662cfcc1dbf"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "bac23db213e6d1b4ee4533d2f7d498610a29fddfa2d0d30c1d2cbd04c2088141"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "8b896c502526e2e1139d6477910f2442c057602df29caf53f81354092147c1ff"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "d1d88e6067198a06f6c44c13dd926e376c5d372c546aaf1d5538b318b9933dca"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "3cacd302d39092ecbb7d96030af49c7c68bae9d9d3f0bbc93d2e21ed4e572203"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "01f7664dc7e504252001cd430f816a853f93093e694d979acbed39b23567a87f"
+          },
+          {
+            "file" : "Vorabpauschale02.txt",
+            "sha256" : "b5f74b03713e1be3414a948c3f2fbea3b592e57a6a788aa1c7afbf4d41ede045"
+          },
+          {
+            "file" : "Vorabpauschale03.txt",
+            "sha256" : "8d86c1f5da53144a18094d17c3d99fbe87c6996bee4ef49c21799c2bbe1b7707"
+          }
+        ],
+        "harnessSha256" : "b347a1487a2df12ddba181eed6dece7faad1b945c1eb1661c98c70efc55debf1",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 42
+    },
+    {
+      "bank" : "ebase",
+      "cases" : [
+        {
+          "file" : "DepotStatement01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "DepotStatement02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "DepotStatement03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "DepotStatement04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung03.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung04.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung07.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung09.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung15.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung17.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung18.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung19.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung20.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung21.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung22.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung23.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung24.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung25.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung26.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung27.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung28.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung29.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "ebase \/ FNZ Bank: Wertpapierwährung weicht ab, aber ein belegter Devisenkurs der Ausführung fehlt."
+          ],
+          "file" : "Umsatzabrechnung30.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Umsatzabrechnung31.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "ebase \/ FNZ Bank: Ausgang mit Anteilverkauf und Entgelten benötigt eine eigene Regel."
+          ],
+          "file" : "Umsatzabrechnung32.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Umsatzabrechnung33.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung34.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "file" : "Umsatzabrechnung35.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 38,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:45:03.599412+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "DepotStatement01.txt",
+            "sha256" : "940002daf4de83be0568fd229459dd81e2435213cf1d2f212117b29152d08897"
+          },
+          {
+            "file" : "DepotStatement02.txt",
+            "sha256" : "8d9180253245bf84c65de95d4cf49136270f2c01918ec1516cd3e33abd0c6394"
+          },
+          {
+            "file" : "DepotStatement03.txt",
+            "sha256" : "424fb2a5012b1afeabaaea1cb0891995647c6661f41c317cc1864015fb5f3ce8"
+          },
+          {
+            "file" : "DepotStatement04.txt",
+            "sha256" : "b0f5793c616c9514f0b8a582d34046a915fe59e40c9e22c6797a3653490ef27a"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "a241267b48658ebb643794c5bf3aa1cb18dea5b44451078090398fdfbd82d1e7"
+          },
+          {
+            "file" : "Umsatzabrechnung01.txt",
+            "sha256" : "ea595f64bcd1debc9414743922ab147484d91e436445eee0d612233a560bd953"
+          },
+          {
+            "file" : "Umsatzabrechnung02.txt",
+            "sha256" : "682b4cbeb422ac8532e83b237607acbb1d84257d1e3a4fe1bb16ccdd38abda87"
+          },
+          {
+            "file" : "Umsatzabrechnung03.txt",
+            "sha256" : "e9fae1c311520d55166a0182d82936ae45ad28ec46ceb34710cea7839596f93c"
+          },
+          {
+            "file" : "Umsatzabrechnung04.txt",
+            "sha256" : "5c50c80afb4155913e3982d3a18594de1bb58c84abf037ccc65cb09cc86ad3de"
+          },
+          {
+            "file" : "Umsatzabrechnung05.txt",
+            "sha256" : "cfeb95da0a1306eb82572c061d6d37531bb5eecbdfce02f0ec636218474fb6ee"
+          },
+          {
+            "file" : "Umsatzabrechnung06.txt",
+            "sha256" : "ef7d91465932307885addeb641c009ba6207d6c98966780f2aef86e1c80f482f"
+          },
+          {
+            "file" : "Umsatzabrechnung07.txt",
+            "sha256" : "a19ec5bcbabad8d9c36a98cd3bdb78e2ed6cc3b49fde97408e00193a3ea68d54"
+          },
+          {
+            "file" : "Umsatzabrechnung08.txt",
+            "sha256" : "52b50dc50203a39308fe13ac588df4b5ee12f0b99c8ea8600cbdd74ad48e6d1e"
+          },
+          {
+            "file" : "Umsatzabrechnung09.txt",
+            "sha256" : "18bf1cae1120504ff9d9902a4d4946cf219160986a87394143a2bd696f089ee0"
+          },
+          {
+            "file" : "Umsatzabrechnung10.txt",
+            "sha256" : "de365163e14583cb536fa729898c7d5a9b26fb394b2624af1825b9af042f0ed1"
+          },
+          {
+            "file" : "Umsatzabrechnung11.txt",
+            "sha256" : "271966d08a689d9e89ff5d3ad0e5658db222e92aada2d3e616af724f29d767f6"
+          },
+          {
+            "file" : "Umsatzabrechnung12.txt",
+            "sha256" : "cbb2d819438864bd833b05f19c7024d494e5564105a5b354b88d5c2448573965"
+          },
+          {
+            "file" : "Umsatzabrechnung13.txt",
+            "sha256" : "91c2e3fd8cb828d8e4423f055f2014f7a031946a3ee50726628da63d9a720220"
+          },
+          {
+            "file" : "Umsatzabrechnung14.txt",
+            "sha256" : "7ead9ae4ac0a3608d60ec2e38a5323c28be3d83dd2049cff2add8a4b5414c6ea"
+          },
+          {
+            "file" : "Umsatzabrechnung15.txt",
+            "sha256" : "bd822b92f83ba2382eef7c8d09235ff68f9adba4bc6f1964c6fb21e1cc9d7d5b"
+          },
+          {
+            "file" : "Umsatzabrechnung16.txt",
+            "sha256" : "2050d993935a608f67c5d2500c8e14e36dbbda84b3b355d92aac5dbbfccc6742"
+          },
+          {
+            "file" : "Umsatzabrechnung17.txt",
+            "sha256" : "f7bbd94d4ad6638104ec3ec496e05410383681cbe3d129a4fe52401527991085"
+          },
+          {
+            "file" : "Umsatzabrechnung18.txt",
+            "sha256" : "233df4946186bbeef8677e15840999bd5dce80914f549daf515eba98a42438fe"
+          },
+          {
+            "file" : "Umsatzabrechnung19.txt",
+            "sha256" : "0f53afeb63b5152428ecb4b70f00e8d9c841fccae299191c2bf5a11c5e2f366f"
+          },
+          {
+            "file" : "Umsatzabrechnung20.txt",
+            "sha256" : "729da9a91c104c8fd4aaa4b1ec47df61cf7114f81bd57c2218bed747a7116c93"
+          },
+          {
+            "file" : "Umsatzabrechnung21.txt",
+            "sha256" : "d9ddf52a81ebae227dbe1232c81a27e5c0b1c03474454f45394e2206d69a0de2"
+          },
+          {
+            "file" : "Umsatzabrechnung22.txt",
+            "sha256" : "57727ca32e5aeb553de8a286282da3d982c65ea6f271c696da5943c3d44c5e8d"
+          },
+          {
+            "file" : "Umsatzabrechnung23.txt",
+            "sha256" : "568b267a2dad76c089d7eccd3f85121695ae805f116d5e0637a600b52f5ca67a"
+          },
+          {
+            "file" : "Umsatzabrechnung24.txt",
+            "sha256" : "c2ce3b79eed31fa46dcf86aa078464b214c6bcfc239b12a506a217c51f031ecd"
+          },
+          {
+            "file" : "Umsatzabrechnung25.txt",
+            "sha256" : "20caa3153868a73a88b117702e6335d0af5a824538db73cde587dabe6d579ae0"
+          },
+          {
+            "file" : "Umsatzabrechnung26.txt",
+            "sha256" : "77ec05963fee6249320b405a42d61949a933f6fdffdc0eb51f3ca4fa6908360d"
+          },
+          {
+            "file" : "Umsatzabrechnung27.txt",
+            "sha256" : "8a2573b4981988cfb8a97e3f72605eb2191759e21ceff9fa27e941e3ad94dffc"
+          },
+          {
+            "file" : "Umsatzabrechnung28.txt",
+            "sha256" : "a8e23d3afff6c77df805fba1322cb7282ff7f2880e7ad6293682aab9b7f25bf5"
+          },
+          {
+            "file" : "Umsatzabrechnung29.txt",
+            "sha256" : "00a1e1823fd7cc6718c915ff274ab4f35fa25cad1e7f8c70f140d173c6453651"
+          },
+          {
+            "file" : "Umsatzabrechnung30.txt",
+            "sha256" : "b4815c107efe7283832254f547f62ca6ae216c8da7cf973676f5b9cd2ccd39c2"
+          },
+          {
+            "file" : "Umsatzabrechnung31.txt",
+            "sha256" : "f508df010810ae52bbf0a604db678927989ad25473372c253e39ff139517cbc7"
+          },
+          {
+            "file" : "Umsatzabrechnung32.txt",
+            "sha256" : "80291289d2bed031b620cd64fb08b3c8d68cb78f2cbe5257b4654eaf107e13a1"
+          },
+          {
+            "file" : "Umsatzabrechnung33.txt",
+            "sha256" : "da7f3660e7352a996877080cda9d3776f5fc937742c9be1b5fb3b2e461ba455d"
+          },
+          {
+            "file" : "Umsatzabrechnung34.txt",
+            "sha256" : "55c1a7a9286e67dc7ff1342deed6d80189c4a8005b44a779e428e697b11c61cb"
+          },
+          {
+            "file" : "Umsatzabrechnung35.txt",
+            "sha256" : "440535488baba16266a43bacadc4b2866016ca344622f572a0caa012a527b4e8"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 40
+    },
+    {
+      "bank" : "raiffeisenbankgruppe",
+      "cases" : [
+        {
+          "file" : "Depotauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende17.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Kontoauszug, Kapitalmaßnahme oder Storno braucht eine eigene Zuordnung"
+          ],
+          "file" : "FreierErhalt01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Kontoauszug, Kapitalmaßnahme oder Storno braucht eine eigene Zuordnung"
+          ],
+          "file" : "FreierErhalt02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Gebuehrenbelastung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf12.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Kontoauszug enthält eine nicht zugeordnete Buchungsart"
+          ],
+          "file" : "Kontoauszug01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Buchungen stimmen nicht mit dem Kontostand überein"
+          ],
+          "file" : "Kontoauszug02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Buchungen stimmen nicht mit dem Kontostand überein"
+          ],
+          "file" : "Kontoauszug07.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Kontonummer, Auszugsnummer oder Seitenfolge ist nicht eindeutig"
+          ],
+          "file" : "Kontoauszug08.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Kontonummer, Auszugsnummer oder Seitenfolge ist nicht eindeutig"
+          ],
+          "file" : "Kontoauszug09.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug10.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Raiffeisen: Kontoauszug, Kapitalmaßnahme oder Storno braucht eine eigene Zuordnung"
+          ],
+          "file" : "Umtausch01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf04.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 41,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:15.928344+00:00",
+        "fixtures" : [
+          {
+            "file" : "Depotauszug01.txt",
+            "sha256" : "92db1b474a0dbab83c09eae1b35a1b68893d47952624a3cf9a958fbdcadd8141"
+          },
+          {
+            "file" : "Depotauszug02.txt",
+            "sha256" : "db556eca38bbd47ebc2da2290c0fd22b23da4c2d1c4d7702d0bd0549a6cebcba"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "1e1a26fef952758b07f734098f0cc4487b8b1c4d3b35ab9047b273de97de73d4"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "1efc0d4c93c39cf2911d40ee82cf6a9060944a283e19eae0024e136763601c4c"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "1542bc0e3019302f1e34db5435fc4e1f890347f9f1cf1c15c35fdc538bec620c"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "e518bb308882ebf9ccec3ffd91d720d647b00cc36f30c8dc70896cf894bfb441"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "41de190ec02807602509d2de954f108da092c60d1753e474a800391d30a7a870"
+          },
+          {
+            "file" : "Dividende06.txt",
+            "sha256" : "f0107404dc4633007eaa00f96841257c117bf12c199b670077b1c66e9c3c7eca"
+          },
+          {
+            "file" : "Dividende07.txt",
+            "sha256" : "66d1f76e91bbba0ede54bf229dcdf5346f83d54a6d9de4b8348ac705f43ed7ec"
+          },
+          {
+            "file" : "Dividende08.txt",
+            "sha256" : "e281928ee5497c8d39aa586227cf2c7529884d8b13a96b39a624d835390c039b"
+          },
+          {
+            "file" : "Dividende09.txt",
+            "sha256" : "ae17e7baa19881ddc438b6f142eb611d9a7d9b5dbc4b9bf4c4fbecaad5e2e6ef"
+          },
+          {
+            "file" : "Dividende10.txt",
+            "sha256" : "ca6e0b660a87b55337e4cdb01b08941b24c88151fe8b69c7aa3e47fbf4567f40"
+          },
+          {
+            "file" : "Dividende11.txt",
+            "sha256" : "d3d583fbccabdd971e719bfab78e97b30d67cd7d68650273bb137cf9abd17ea3"
+          },
+          {
+            "file" : "Dividende12.txt",
+            "sha256" : "d51addc8093264be49bda6979469086767ad30e336cff711a10022610d64d321"
+          },
+          {
+            "file" : "Dividende13.txt",
+            "sha256" : "e68db3d8677eb3c8b15b971e407acfae70ffe4f7e468df3ed034cc82e453ee0f"
+          },
+          {
+            "file" : "Dividende14.txt",
+            "sha256" : "2b1ea4694aff1d3c352d3064f6304c4001b779a5d8ebb5e6720065d8b78996eb"
+          },
+          {
+            "file" : "Dividende15.txt",
+            "sha256" : "0982203a3f1037945deb6091a6893a43436e27c22b724dd4b1c70a4d5605bc91"
+          },
+          {
+            "file" : "Dividende16.txt",
+            "sha256" : "e1f5c5e35ccd7a16a6be5047796287bb98d4a00e763a9631ade2d88128550206"
+          },
+          {
+            "file" : "Dividende17.txt",
+            "sha256" : "966aed908b69013e090c4be4cb0081587e983947f7872dd1753d066f07b6bf33"
+          },
+          {
+            "file" : "FreierErhalt01.txt",
+            "sha256" : "f729c4961c7746e131542f1726ffe23921ad1f00180124451f65219597290463"
+          },
+          {
+            "file" : "FreierErhalt02.txt",
+            "sha256" : "33b8379463c0f78d09b4bf96d67626fa0b785eeda6e099b47abcd5935ca8a1d5"
+          },
+          {
+            "file" : "Gebuehrenbelastung01.txt",
+            "sha256" : "e3f5fe8cd9a6f1704877b8c345a0137ebcfe3e9797b2161c6a8b07e165165a3e"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "c6dcd86ecd8c3169bb9354d69ef504216545c35dbb7356faf3e430ae63e847bf"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "296a1bb809e971e1e07c35639e853b779134f2b00fcd034d4961ed40141e57b1"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "37529d3c78a1a9f92843a1a7eef8299dc4459cbddc9b77ccbf37078b481c7523"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "35a76b8def109a35f366b3c33b6b43157eb09fe12a27734a7d0b16d9ba80165a"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "12e6e85973dc5e4727344485663ea8260477bed50f33bd2f37e1d4ddc8aa2fae"
+          },
+          {
+            "file" : "Kauf06.txt",
+            "sha256" : "4c78d810a853e1bef0080ec684d70b9e3b864b17b841306deb777af097557b71"
+          },
+          {
+            "file" : "Kauf07.txt",
+            "sha256" : "93d0c38f81973fb35d79ffedb994874e7a6adc8b5906f0a8f45d375e4a711d11"
+          },
+          {
+            "file" : "Kauf08.txt",
+            "sha256" : "51d10e6fdeddce6a37c4b4fb4213d9c22acd53ecc38f42dddafb84b55c1bac1b"
+          },
+          {
+            "file" : "Kauf09.txt",
+            "sha256" : "2e7be71b4a69340a31be79e3e867226449485a7a7e31bb3ee067a85532b06949"
+          },
+          {
+            "file" : "Kauf10.txt",
+            "sha256" : "bcb797d8a258d8ebfa8ed177e3310d014e0d61738057ca91eb39aae618b1c27e"
+          },
+          {
+            "file" : "Kauf11.txt",
+            "sha256" : "87fafcd7b65506e37accf07fb8a48d3ba823eceef38f638b0f9079662c9f2a57"
+          },
+          {
+            "file" : "Kauf12.txt",
+            "sha256" : "95368765438aef2bf25cc89d157516fc93a1b66c0792da11a626ebb9936d4651"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "3dccb98598c470df8b255d0b0e710b8d64da667358af2dca0f7172039b0af696"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "a9ddd16d989faa234223acb1c38c70fbfffcc7c92b9222f2737ac6fbeb52f2e9"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "6e80b1df230bbc0e867d47f077334114345a13b6655160e8215b5dc06a417844"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "5e10eea8a2fc4e45f8062046282569fc15866274dc19a80d865a6f30d12da770"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "1bd2fbf7652b26fb64d0446fedfd3f167bd6d6a999622a690fb3df04d029f922"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "9fb8c4910a180de1572122a71e9edecb781f51d3a0dbc13d3e6a71c0b3461796"
+          },
+          {
+            "file" : "Kontoauszug07.txt",
+            "sha256" : "02f5d557d8e7ae51eb414c6db48f0a651cb48b39623b88ebed9ffe71d75afb82"
+          },
+          {
+            "file" : "Kontoauszug08.txt",
+            "sha256" : "1e8b0c6c7b7cb022bab39c44a5e7ae8db3d909a63f91afbed071531dcf81455e"
+          },
+          {
+            "file" : "Kontoauszug09.txt",
+            "sha256" : "8826aaba357c95b2f541d95582041ce79934475dfdaab4c7179c4b3b6db00476"
+          },
+          {
+            "file" : "Kontoauszug10.txt",
+            "sha256" : "b075ff8bfd71375a276b29695128f7987524ffb9558e080861603dad4e33c1fe"
+          },
+          {
+            "file" : "Umtausch01.txt",
+            "sha256" : "d206ee0299043ef43095bbccdefe276d6d1c47777120e49b545bcf703f4d4ccb"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "6bb09fa2c3cab2f91bd32d98ea92ac23c22c0b5d6512c778e92d0e68ceb0a0ae"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "2374cc87e359e6b56d4d6823c13f55b1a406081f36e2eb96a5618474094c1be1"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "19e33eec38757bfe97b2836652a292e35684baf2e794587eb0a5364459593115"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "c771bd93041672f5637f676ed84a00c2ce354f8060afb4f1bac0b4ce91c8c6d1"
+          }
+        ],
+        "harnessSha256" : "c66f05f35a2b9b3b6be61876a518f0a05db692bfa32de3ce5db588a7dd7518c4",
+        "source" : "work\/pp-0.90.0\/name.abuchen.portfolio\/src\/name\/abuchen\/portfolio\/datatransfer\/pdf\/RaiffeisenBankgruppePDFExtractor.java",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "sourceSha256" : "414b34824679991eb117e2cb24501e457e2a001b7ca5978572af29649ee73c54",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 49
+    },
+    {
+      "bank" : "easybankag",
+      "cases" : [
+        {
+          "errors" : [
+            "easybank AG: Titelumtausch, Entflechtung und zugehöriger Barausgleich müssen als Kapitalmaßnahme manuell geprüft werden."
+          ],
+          "file" : "AusbuchungWegenTitelumtausch01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Depotauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende17.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende18.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende19.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende20.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende21.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende22.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende23.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende24.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende25.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "easybank AG: Dividendenstorno muss manuell geprüft und erfasst werden."
+          ],
+          "file" : "DividendeStorno01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "easybank AG: Titelumtausch, Entflechtung und zugehöriger Barausgleich müssen als Kapitalmaßnahme manuell geprüft werden."
+          ],
+          "file" : "KapitalmaßnahmeWegenEntflechtung01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf17.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf18.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf19.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf20.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf21.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf22.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf23.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf24.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf25.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf26.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf27.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf28.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf29.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf30.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf31.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf32.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf33.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf34.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf35.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerkorrektur01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerkorrektur02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerkorrektur03.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "easybank AG: Titelumtausch, Entflechtung und zugehöriger Barausgleich müssen als Kapitalmaßnahme manuell geprüft werden."
+          ],
+          "file" : "Umtausch01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf08.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 75,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:56:35.310141+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AusbuchungWegenTitelumtausch01.txt",
+            "sha256" : "53cdec774de69e7a71d2ec5f560a3584b80d01b5684e1efdf95abbad29675cc1"
+          },
+          {
+            "file" : "Depotauszug01.txt",
+            "sha256" : "b90c3b5450068843846f10526323a589b90fd92b3c8c64cee66982f010ff2c27"
+          },
+          {
+            "file" : "Depotauszug02.txt",
+            "sha256" : "2f4cd1c1182d55cf9db723f30d8093743456ded47d6c5400b8048860a7f6f6e2"
+          },
+          {
+            "file" : "Depotauszug03.txt",
+            "sha256" : "43e0135745771c49c12c2e67e4b32284d126e6698e0beabf1e0b4e15216f374a"
+          },
+          {
+            "file" : "Depotauszug04.txt",
+            "sha256" : "2639e960db827b52f72a8e8e2c3bec09df5e810c0bb3f73853caf124762b9e42"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "cc40e048bdbb6e1577fe463bf4585b447e6ba74f000ce1361a1481271fa4c39d"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "38656b68fd84b60bb1afa064ecd292a6d2b5fc094280a07423b263a03484891f"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "d640b45dd5a35fbe07b1bcd2c9624119b1132a83938781a2017f24747bdc425f"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "007c0845bbdbb9575cf77e2b72529994c22b1474eabe82db7a2bb230a6cf71a2"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "8041450680116499cd9ed590612585f82295ebe4bfc02b9f8beefe8a9f336164"
+          },
+          {
+            "file" : "Dividende06.txt",
+            "sha256" : "6ec3cba77111b74659afb5b4f78ed1567f5e0a19150c6b63b6c67d33029bcc0e"
+          },
+          {
+            "file" : "Dividende07.txt",
+            "sha256" : "c686ef7addafc7425ec3265d70d9166e7b6be37aee3d28232d06e9bde02f3f60"
+          },
+          {
+            "file" : "Dividende08.txt",
+            "sha256" : "af561cec03bfe9fd4133a057dac6c656c9b6eed00c0cda57992d3e5059ee16fd"
+          },
+          {
+            "file" : "Dividende09.txt",
+            "sha256" : "2ccc750092873fa7bd8f9c664e070806d022d30372f80aa781bd609531c13fa6"
+          },
+          {
+            "file" : "Dividende10.txt",
+            "sha256" : "3248f2bf94f88c374dcaa74552ba78c785e044d4345e4addce0437736d3c2f3d"
+          },
+          {
+            "file" : "Dividende11.txt",
+            "sha256" : "d60bf611075539215c479d721552319d484291ea952213c0879f747c3cbbb945"
+          },
+          {
+            "file" : "Dividende12.txt",
+            "sha256" : "788cdbaa04dd16598baf7f5a8e14d826ab07641240582ae51f3a925644457edc"
+          },
+          {
+            "file" : "Dividende13.txt",
+            "sha256" : "ce9c3e894e001abb348c6b02877f1717b3dfc0166b7b7a2e595abf54108092a2"
+          },
+          {
+            "file" : "Dividende14.txt",
+            "sha256" : "6d8db3fa50015ffcf77b87edcf9a993f94979b965baae72a55850e101ca5a7ad"
+          },
+          {
+            "file" : "Dividende15.txt",
+            "sha256" : "a2abaf82dbb2d177de60b8c8e38d8987305222d58b9fe8dc07f3bf4a795ea995"
+          },
+          {
+            "file" : "Dividende16.txt",
+            "sha256" : "9feda13c4589ece8f2e2636b52a72ed9bfe13f5c0cd8b97758184d7f0268e727"
+          },
+          {
+            "file" : "Dividende17.txt",
+            "sha256" : "71817eed35ea85ba395768c40f3679cf80c706a24287d48853da8a91546a0436"
+          },
+          {
+            "file" : "Dividende18.txt",
+            "sha256" : "0ba41cdf35ddce66d5e949ecc4c2b6be3bc6c3b4b8db836aaaf5b6d0fa601ef5"
+          },
+          {
+            "file" : "Dividende19.txt",
+            "sha256" : "ad43e32ffadbe901e125ca21f0889867ddc2caef3b4067eaaeb60710b3e1f22f"
+          },
+          {
+            "file" : "Dividende20.txt",
+            "sha256" : "d297e4b7884a289d77ff52406342bc457b9a3cd6c218bd7a16ca8dc9d2e49f29"
+          },
+          {
+            "file" : "Dividende21.txt",
+            "sha256" : "c7f7a09c44a48a0e33ec0da94b3b71ae02d5d547928a356188f306f979c0b83f"
+          },
+          {
+            "file" : "Dividende22.txt",
+            "sha256" : "5d16c99d3f5a1cd65a238ad2ba19ed101fe4f52f965ea56f97bf5fe1422ae0c3"
+          },
+          {
+            "file" : "Dividende23.txt",
+            "sha256" : "11c968d0dc266efdc61c911efde5f70717ca34d95dacc2cad5e423d756160a56"
+          },
+          {
+            "file" : "Dividende24.txt",
+            "sha256" : "d220db9eb1ec51a11b321c17994881abdd6dfe025a60ef3b936ebeb5a611376f"
+          },
+          {
+            "file" : "Dividende25.txt",
+            "sha256" : "ff99dc787a634b59c1b7711f957208bfcfbf0f7c41e6c01689a499b331d04df0"
+          },
+          {
+            "file" : "DividendeStorno01.txt",
+            "sha256" : "ca9df95d98c16e3a92c35075f8240443a40ee8ff5ca6cf0522a89abaf60ca87a"
+          },
+          {
+            "file" : "KapitalmaßnahmeWegenEntflechtung01.txt",
+            "sha256" : "b31d2ac7a9153725afdee52b2d495a255e1955430bb1745985e484104bf071e0"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "06d5013b8cedbbe9310522921120860616b11a7bc802ed057bfa5d8bb674b2d0"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "9676d6557f2c6c1e101055745abef1b80d4e2f2c723f721c795aec30a2e1e34a"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "5a522fb69d806db7020b00eb753c70835580eb709d2ec615f7175d89cf785f7a"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "53b73ed755927816346aa62f5557be6e142c52f165b2488a6e92e5767b65600d"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "457706bd2778de1b1c4c9ea7058de9b86bbdc28136b96d93bbf18f4e6e6b32a6"
+          },
+          {
+            "file" : "Kauf06.txt",
+            "sha256" : "e29a03f1c02ba74a3541f1e2a1c31fb5cc9f8f45906344bf6798def1b7040d40"
+          },
+          {
+            "file" : "Kauf07.txt",
+            "sha256" : "efb436c6c64525b729b83e6cb58aa01bec002a6d42d1fffa1d1195922575234a"
+          },
+          {
+            "file" : "Kauf08.txt",
+            "sha256" : "b0160d1fc622a328ac3709cc66e4dc565529f09373a9b59b6bd3a4d02586e595"
+          },
+          {
+            "file" : "Kauf09.txt",
+            "sha256" : "2eecd9a24e6ce4905fda00b0b82238e4f29aebc8ded749a6cf8418fe8a69e853"
+          },
+          {
+            "file" : "Kauf10.txt",
+            "sha256" : "a651d083cddeedace0654dde05d47873664eb22a29df276b943bf29cf68c679c"
+          },
+          {
+            "file" : "Kauf11.txt",
+            "sha256" : "45e3604ad27cb93d1ec289785bf9c72d66916688176fa6f84dc5fe31023673c3"
+          },
+          {
+            "file" : "Kauf12.txt",
+            "sha256" : "0eb66b2729fb2cd61ed1bab1178989d5d5f2febcf59a6934f66a9db3ecf4da0f"
+          },
+          {
+            "file" : "Kauf13.txt",
+            "sha256" : "dbbd3d840fcf4501b3e5d346db4970472c823978c5678e82b8ea78f527398aea"
+          },
+          {
+            "file" : "Kauf14.txt",
+            "sha256" : "233ac5906d55a0d437fcd6e9cb7c8ad52056ffc74c9a5fd25fd503cd2d1a29d2"
+          },
+          {
+            "file" : "Kauf15.txt",
+            "sha256" : "071505c90083ac2294f36fe790d5a8675852b11c148053488b84d5c37618a359"
+          },
+          {
+            "file" : "Kauf16.txt",
+            "sha256" : "5ec55637ffd746352af6daf2de191a5c5d9cf7b46d5919da12b51eb5f5c52fa5"
+          },
+          {
+            "file" : "Kauf17.txt",
+            "sha256" : "4685d5295f11f432ea6b84a916a30cd73a0ac1ba6522bb21eef37072ded6d6c7"
+          },
+          {
+            "file" : "Kauf18.txt",
+            "sha256" : "aa585f9a2a3d7b19057a97ec533d47b8eb0afeb35c48931df06e45971458219d"
+          },
+          {
+            "file" : "Kauf19.txt",
+            "sha256" : "4a07b448a41862a9bb9352335503162be4a369439d99bb2aba8cc0b4b126ce30"
+          },
+          {
+            "file" : "Kauf20.txt",
+            "sha256" : "a5329b35edd15b57fb954e62c045fb5368e19b0d335982dbe78bc57659d43807"
+          },
+          {
+            "file" : "Kauf21.txt",
+            "sha256" : "9521245bc1de041a80352cd6b58c805fc7ccc96d7258f949874fc879402c9d3b"
+          },
+          {
+            "file" : "Kauf22.txt",
+            "sha256" : "deecfcda13842b682fc8b53d9419f8d424f488923d3f416a83f43fc7ccf94113"
+          },
+          {
+            "file" : "Kauf23.txt",
+            "sha256" : "ee24c7a6a900a5cd8fd127bc9ffe616c9c3fffdfc300dab428099276e2fc5b42"
+          },
+          {
+            "file" : "Kauf24.txt",
+            "sha256" : "46784a934476bd0039895b0a8e4908ddcb3f4871e458604448798008b3fe25d8"
+          },
+          {
+            "file" : "Kauf25.txt",
+            "sha256" : "45976d4c0f968144da0140051d3e6352e5b2f3e53afa24a6f795aa8f15926309"
+          },
+          {
+            "file" : "Kauf26.txt",
+            "sha256" : "2ba1d592852f58046ffe2f9bfd986b237c335f91bdfa580d780205b7a74ed433"
+          },
+          {
+            "file" : "Kauf27.txt",
+            "sha256" : "01f9cada8b2c5a66188b7f3ec5b369650c406d6873e5ab4b14746b25a94432dc"
+          },
+          {
+            "file" : "Kauf28.txt",
+            "sha256" : "29c89b1bbd09cee0ababa2a0c02e6c1d1103db046d896a75f3f63ba599a8da58"
+          },
+          {
+            "file" : "Kauf29.txt",
+            "sha256" : "a6d638119a419ba58daea62faba4ca0bc7a8cb7385a03eb4025b68686e3d72f5"
+          },
+          {
+            "file" : "Kauf30.txt",
+            "sha256" : "14780f16fb5590a738b932eac3e2ecd01a3afd3b1fd5835b9412f5df0ab79706"
+          },
+          {
+            "file" : "Kauf31.txt",
+            "sha256" : "1ee1024c903d4bd8420a0d14c9f549703c683249db4837dec43ef890e7b78120"
+          },
+          {
+            "file" : "Kauf32.txt",
+            "sha256" : "d1445ff82d67f5fd1816b95df2850f84c6938c5a04c87fbb2dbc968c4b1446c7"
+          },
+          {
+            "file" : "Kauf33.txt",
+            "sha256" : "abc3172e1367fa3c0931307376e3ee557adc3ff005d0c94b822a5fa4362337a1"
+          },
+          {
+            "file" : "Kauf34.txt",
+            "sha256" : "93ca753f729d99c238d6ff5362ecebf3749127031ad113260c3ea1749acf8ae7"
+          },
+          {
+            "file" : "Kauf35.txt",
+            "sha256" : "857cd83270fd859adae2dc5b42b7e17751183766eebd030a808e4bbca423d0f2"
+          },
+          {
+            "file" : "Steuerkorrektur01.txt",
+            "sha256" : "ad11bb447ce90c271dfb32e47969514aade11d0a573919cc605206545fdd5de2"
+          },
+          {
+            "file" : "Steuerkorrektur02.txt",
+            "sha256" : "34e27aaa5c8bc1f68da6ec43b17252d1d3be430beabe22cb97c0d92a4ace4b74"
+          },
+          {
+            "file" : "Steuerkorrektur03.txt",
+            "sha256" : "4cc61647e8fcb35ac5fac2b3f4292572f784e45da5cb1c4a9ed576da1e9dd061"
+          },
+          {
+            "file" : "Umtausch01.txt",
+            "sha256" : "23c3197e9ac0e070b1cbb0b08df1f43eab4b7216484c268458f56f8c919c90c7"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "fce18238adb8babfef31912b541f081a7e6e38f8a546d781150455e2ccf09d19"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "68164629deb110977f3c2054204f141f6d705aecf3d27e4b1127dbc400ff3771"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "46b598517d4ecb50b453234cf074e7f8d09afca219aebd7d25e691b629b6c815"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "003e1976c2c4a6f82579b2ae96705d79054b8bf677d5c0811d7b93019ef570cf"
+          },
+          {
+            "file" : "Verkauf05.txt",
+            "sha256" : "60359e36925e6ba9c85e1a35341b632192363bea5e43ada74fc6e617d6ec6f00"
+          },
+          {
+            "file" : "Verkauf06.txt",
+            "sha256" : "39d16ba8c82748483a074053535ca30125e7f8553c0668195e35a75cc435920f"
+          },
+          {
+            "file" : "Verkauf07.txt",
+            "sha256" : "27cc62b1eff2e208ee3d875bdf033cf41ce90e8517a4e80358f007472150ae73"
+          },
+          {
+            "file" : "Verkauf08.txt",
+            "sha256" : "12e2a6195a5aaaca493b9af8e9235600b6dd6ed9a7c2e882b47b0199654f028c"
+          }
+        ],
+        "harnessSha256" : "7b0ee0f323fdbfbfb5ba5ae3a88fe04252ed417e85b3d1ab90cce4fd24510075",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 79
+    },
+    {
+      "bank" : "jtdirektbank",
+      "cases" : [
+        {
+          "file" : "AccountStatement_sk01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AccountStatement_sk02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "J&T Direktbank \/ J&T BANKA: Storno, separat belastete Steuer oder unbekannte Buchungsart."
+          ],
+          "file" : "Kontoauszug04.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "J&T Direktbank \/ J&T BANKA: Storno, separat belastete Steuer oder unbekannte Buchungsart."
+          ],
+          "file" : "Kontoauszug05.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 6,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:56:58.390254+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AccountStatement_sk01.txt",
+            "sha256" : "05625ea2a36d283ccd05b4ebf65dcb2df588622277e9d84ab52ca0a206e9beff"
+          },
+          {
+            "file" : "AccountStatement_sk02.txt",
+            "sha256" : "65b8463fc6ccabada9df507d30c06546026fc744899ebeaddb7756c586b13d61"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "ec224be7fdba2a2e16121d1a4a3d42e5cbf4dcca0ba6fb29766de0219e845404"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "a9f5b5180e86ab03927eb699ecf5d0bac2de99e4b2024d7ebad65beb260d0eef"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "3f261d8f0ecaf22d65700a1b39f23026cbe6df299988be69a373b1e487ce8a7f"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "360b505b52777db1ab86f85941adfa3c6cb038ae5d3fff144bc3e149ca5418a2"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "82f4df51ff629c854c6f7e5ed487b1e2915c6b194256ed8ab8801b12368c1c19"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "55ff21abbea0e0418c290d9a66dd652a3114f930c130071edbaa5b3c095aff47"
+          }
+        ],
+        "harnessSha256" : "04a350450eaa648b16e1b8aa66e1166002ed4753ff72b5ef29bb72446e79c0a2",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 8
+    },
+    {
+      "bank" : "sutorbankgmbh",
+      "cases" : [
+        {
+          "file" : "CryptoKauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "CryptoVerkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Sutor Bank: Depotübertrag oder Handelsstorno benötigt die ursprüngliche Buchung oder einen belegten Einstand."
+          ],
+          "file" : "Depotauszug04.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Sutor Bank: Depotübertrag oder Handelsstorno benötigt die ursprüngliche Buchung oder einen belegten Einstand."
+          ],
+          "file" : "Depotauszug05.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Depotauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Depotauszug11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Sutor Bank: Kapitalmaßnahmen und Korrekturbelege benötigen eine Zuordnung zum ursprünglichen Bestand."
+          ],
+          "file" : "Kapitalveraenderung01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sammelabrechnung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerausgleich01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Sutor Bank: Kapitalmaßnahmen und Korrekturbelege benötigen eine Zuordnung zum ursprünglichen Bestand."
+          ],
+          "file" : "Uebernahme01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 29,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:58:48.031680+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "CryptoKauf01.txt",
+            "sha256" : "f8128005fe054a6009b9d9d0a07e0a9bdd39e097c3d53c6308033cdbfaaa2498"
+          },
+          {
+            "file" : "CryptoVerkauf01.txt",
+            "sha256" : "6d685a392e63552a6c4b04912572c31a51410c5f4be71ad962154b76153c8105"
+          },
+          {
+            "file" : "Depotauszug01.txt",
+            "sha256" : "e90af21b1ce192fb3fb80b3f77f6652f1e168d0a8510bdea74f399812668298c"
+          },
+          {
+            "file" : "Depotauszug02.txt",
+            "sha256" : "c4806cc14c7f39fc8af1f38c183737e66b7bbafb24084f8f8523839b4e8b4915"
+          },
+          {
+            "file" : "Depotauszug03.txt",
+            "sha256" : "47b5a3915a928e7aaf8a68d5b51fb185cd736e3ecad90dc3220c56be1de994a1"
+          },
+          {
+            "file" : "Depotauszug04.txt",
+            "sha256" : "1f0d60cdd7e9ea9f69d24fa692a9dffabe1ca13996013439f6f26158037303d3"
+          },
+          {
+            "file" : "Depotauszug05.txt",
+            "sha256" : "e3d455a31cf98edeb43eb3a98dd6d8c1836e5a2481e93d24852ffca5007ebe87"
+          },
+          {
+            "file" : "Depotauszug06.txt",
+            "sha256" : "c71a61dc5179c148299150a181e63839c136f95ea42895dafc5b70672d1c43d9"
+          },
+          {
+            "file" : "Depotauszug07.txt",
+            "sha256" : "1219de59af2d760267cd5df053ca7609c7d1ce0ec239ff7cd376f8290c50b855"
+          },
+          {
+            "file" : "Depotauszug08.txt",
+            "sha256" : "8421bc87dffd8bc25e6538075daab414f0efad208f436afde9546591cf5737fa"
+          },
+          {
+            "file" : "Depotauszug09.txt",
+            "sha256" : "9244db873c86ecc961ff244323cc12bb9a56961c75168c787d51e92ea38c2d05"
+          },
+          {
+            "file" : "Depotauszug10.txt",
+            "sha256" : "2354d0be765a03e3f92f32514e115999da5c3f4114516ddb3f77c6a1d18aa3e0"
+          },
+          {
+            "file" : "Depotauszug11.txt",
+            "sha256" : "f5c338594fb136ef907327d1244b39cc5a760bf64d918cb5bba90d5e2c960a07"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "01c3ba154bffeadab42c68b03fa0e87bbb6d22913c92e71b138df3b0666dd7f9"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "bf7470f2d07828e7c21187df9cefba232b12ba039a0b5266b7d2ea9de3f8ebdd"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "b84702ab39429e7d72ea914a573d200363fffb153d83e6610c7572ae2b0acb19"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "acb02a9963172f6320ecd31756193f920147fef78cfea1273424ac5af319b242"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "19445fcfcc560d6624b9cb87d5b3f4d007d89fd16d6530fe4babe89156e99eb2"
+          },
+          {
+            "file" : "Kapitalveraenderung01.txt",
+            "sha256" : "3a74fa72f054925142cb86582d0be7c5d96e5455d0f34c51467da738d2a4be5c"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "2f9369745b6a5061ea3dfd2727062d3ea892b7291a4b9ab7c5bfef3777be7f11"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "7e461a45c9c4641e19cede7aefebedf71b2d7e2a924be1491111f477caaa14a4"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "1535b6e0d59ac9309f5a608b3551362c7b56d3d323474e7a6da2de4095573988"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "fc4cb02bd56c4f94a6eec8a2895b0d7b7d3b7ab1d794280ab092224da5f38a5b"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "b5ce140a3bd26867398e23fc758bf8809a58ca5635bff10caeb8fccecf2022b1"
+          },
+          {
+            "file" : "Sammelabrechnung01.txt",
+            "sha256" : "0e2fb205e3510bd35bc6b9f0e5f66bb4c400e26cbdb35a884002e50c8ee1dd3a"
+          },
+          {
+            "file" : "Steuerausgleich01.txt",
+            "sha256" : "7247c1a29ad194ea7800dd81a371f963a55e198e01466eeab96b9f8132c57d53"
+          },
+          {
+            "file" : "Uebernahme01.txt",
+            "sha256" : "9faf4a05efdb8a6f0438aa7a773a01efe3c4f265cfd439337ae54e69915ca82d"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "b75a7268b8c146183ebb8ced87cbab72e3964ee70d3806dda2b58d32c529c4df"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "bb6e86e75b503963d25ca15856823190634972eef0dc8b204263daed3ad761c4"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "add4ad8983170f6a588a02660b33da1e1370f5a992d06d4345003c7b80685f2e"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "15960b855fbe1c766637f39f24d26d4d7472e7fe6d0544adecdbfae2fff07779"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "86d7dae12c13ae2fd57f71aa3d48b072b3e0a17b4c1a771e46409ce8b067e862"
+          },
+          {
+            "file" : "Vorabpauschale02.txt",
+            "sha256" : "36051e5c3cd4008fbcfa667f247f3fcb6ec70ae7075fa613c3f2522206ab4d7c"
+          }
+        ],
+        "harnessSha256" : "94576b63fafaab8808965b523dff63040db7aeebce669e6b5b8c35ad3c8fc360",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 33
     }
   ],
   "skipped" : 15,
   "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total" : 1403,
-  "unsupported" : 254
+  "total" : 1718,
+  "unsupported" : 298
 }

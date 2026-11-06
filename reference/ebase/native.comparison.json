@@ -1,0 +1,411 @@
+{
+  "passed": true,
+  "scope": "ebase und FNZ Bank. Fondsabrechnungen, Kontoauszüge und Einzeldividenden.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "DepotStatement01.txt",
+        "sha256": "940002daf4de83be0568fd229459dd81e2435213cf1d2f212117b29152d08897"
+      },
+      {
+        "file": "DepotStatement02.txt",
+        "sha256": "8d9180253245bf84c65de95d4cf49136270f2c01918ec1516cd3e33abd0c6394"
+      },
+      {
+        "file": "DepotStatement03.txt",
+        "sha256": "424fb2a5012b1afeabaaea1cb0891995647c6661f41c317cc1864015fb5f3ce8"
+      },
+      {
+        "file": "DepotStatement04.txt",
+        "sha256": "b0f5793c616c9514f0b8a582d34046a915fe59e40c9e22c6797a3653490ef27a"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "a241267b48658ebb643794c5bf3aa1cb18dea5b44451078090398fdfbd82d1e7"
+      },
+      {
+        "file": "Umsatzabrechnung01.txt",
+        "sha256": "ea595f64bcd1debc9414743922ab147484d91e436445eee0d612233a560bd953"
+      },
+      {
+        "file": "Umsatzabrechnung02.txt",
+        "sha256": "682b4cbeb422ac8532e83b237607acbb1d84257d1e3a4fe1bb16ccdd38abda87"
+      },
+      {
+        "file": "Umsatzabrechnung03.txt",
+        "sha256": "e9fae1c311520d55166a0182d82936ae45ad28ec46ceb34710cea7839596f93c"
+      },
+      {
+        "file": "Umsatzabrechnung04.txt",
+        "sha256": "5c50c80afb4155913e3982d3a18594de1bb58c84abf037ccc65cb09cc86ad3de"
+      },
+      {
+        "file": "Umsatzabrechnung05.txt",
+        "sha256": "cfeb95da0a1306eb82572c061d6d37531bb5eecbdfce02f0ec636218474fb6ee"
+      },
+      {
+        "file": "Umsatzabrechnung06.txt",
+        "sha256": "ef7d91465932307885addeb641c009ba6207d6c98966780f2aef86e1c80f482f"
+      },
+      {
+        "file": "Umsatzabrechnung07.txt",
+        "sha256": "a19ec5bcbabad8d9c36a98cd3bdb78e2ed6cc3b49fde97408e00193a3ea68d54"
+      },
+      {
+        "file": "Umsatzabrechnung08.txt",
+        "sha256": "52b50dc50203a39308fe13ac588df4b5ee12f0b99c8ea8600cbdd74ad48e6d1e"
+      },
+      {
+        "file": "Umsatzabrechnung09.txt",
+        "sha256": "18bf1cae1120504ff9d9902a4d4946cf219160986a87394143a2bd696f089ee0"
+      },
+      {
+        "file": "Umsatzabrechnung10.txt",
+        "sha256": "de365163e14583cb536fa729898c7d5a9b26fb394b2624af1825b9af042f0ed1"
+      },
+      {
+        "file": "Umsatzabrechnung11.txt",
+        "sha256": "271966d08a689d9e89ff5d3ad0e5658db222e92aada2d3e616af724f29d767f6"
+      },
+      {
+        "file": "Umsatzabrechnung12.txt",
+        "sha256": "cbb2d819438864bd833b05f19c7024d494e5564105a5b354b88d5c2448573965"
+      },
+      {
+        "file": "Umsatzabrechnung13.txt",
+        "sha256": "91c2e3fd8cb828d8e4423f055f2014f7a031946a3ee50726628da63d9a720220"
+      },
+      {
+        "file": "Umsatzabrechnung14.txt",
+        "sha256": "7ead9ae4ac0a3608d60ec2e38a5323c28be3d83dd2049cff2add8a4b5414c6ea"
+      },
+      {
+        "file": "Umsatzabrechnung15.txt",
+        "sha256": "bd822b92f83ba2382eef7c8d09235ff68f9adba4bc6f1964c6fb21e1cc9d7d5b"
+      },
+      {
+        "file": "Umsatzabrechnung16.txt",
+        "sha256": "2050d993935a608f67c5d2500c8e14e36dbbda84b3b355d92aac5dbbfccc6742"
+      },
+      {
+        "file": "Umsatzabrechnung17.txt",
+        "sha256": "f7bbd94d4ad6638104ec3ec496e05410383681cbe3d129a4fe52401527991085"
+      },
+      {
+        "file": "Umsatzabrechnung18.txt",
+        "sha256": "233df4946186bbeef8677e15840999bd5dce80914f549daf515eba98a42438fe"
+      },
+      {
+        "file": "Umsatzabrechnung19.txt",
+        "sha256": "0f53afeb63b5152428ecb4b70f00e8d9c841fccae299191c2bf5a11c5e2f366f"
+      },
+      {
+        "file": "Umsatzabrechnung20.txt",
+        "sha256": "729da9a91c104c8fd4aaa4b1ec47df61cf7114f81bd57c2218bed747a7116c93"
+      },
+      {
+        "file": "Umsatzabrechnung21.txt",
+        "sha256": "d9ddf52a81ebae227dbe1232c81a27e5c0b1c03474454f45394e2206d69a0de2"
+      },
+      {
+        "file": "Umsatzabrechnung22.txt",
+        "sha256": "57727ca32e5aeb553de8a286282da3d982c65ea6f271c696da5943c3d44c5e8d"
+      },
+      {
+        "file": "Umsatzabrechnung23.txt",
+        "sha256": "568b267a2dad76c089d7eccd3f85121695ae805f116d5e0637a600b52f5ca67a"
+      },
+      {
+        "file": "Umsatzabrechnung24.txt",
+        "sha256": "c2ce3b79eed31fa46dcf86aa078464b214c6bcfc239b12a506a217c51f031ecd"
+      },
+      {
+        "file": "Umsatzabrechnung25.txt",
+        "sha256": "20caa3153868a73a88b117702e6335d0af5a824538db73cde587dabe6d579ae0"
+      },
+      {
+        "file": "Umsatzabrechnung26.txt",
+        "sha256": "77ec05963fee6249320b405a42d61949a933f6fdffdc0eb51f3ca4fa6908360d"
+      },
+      {
+        "file": "Umsatzabrechnung27.txt",
+        "sha256": "8a2573b4981988cfb8a97e3f72605eb2191759e21ceff9fa27e941e3ad94dffc"
+      },
+      {
+        "file": "Umsatzabrechnung28.txt",
+        "sha256": "a8e23d3afff6c77df805fba1322cb7282ff7f2880e7ad6293682aab9b7f25bf5"
+      },
+      {
+        "file": "Umsatzabrechnung29.txt",
+        "sha256": "00a1e1823fd7cc6718c915ff274ab4f35fa25cad1e7f8c70f140d173c6453651"
+      },
+      {
+        "file": "Umsatzabrechnung30.txt",
+        "sha256": "b4815c107efe7283832254f547f62ca6ae216c8da7cf973676f5b9cd2ccd39c2"
+      },
+      {
+        "file": "Umsatzabrechnung31.txt",
+        "sha256": "f508df010810ae52bbf0a604db678927989ad25473372c253e39ff139517cbc7"
+      },
+      {
+        "file": "Umsatzabrechnung32.txt",
+        "sha256": "80291289d2bed031b620cd64fb08b3c8d68cb78f2cbe5257b4654eaf107e13a1"
+      },
+      {
+        "file": "Umsatzabrechnung33.txt",
+        "sha256": "da7f3660e7352a996877080cda9d3776f5fc937742c9be1b5fb3b2e461ba455d"
+      },
+      {
+        "file": "Umsatzabrechnung34.txt",
+        "sha256": "55c1a7a9286e67dc7ff1342deed6d80189c4a8005b44a779e428e697b11c61cb"
+      },
+      {
+        "file": "Umsatzabrechnung35.txt",
+        "sha256": "440535488baba16266a43bacadc4b2866016ca344622f572a0caa012a527b4e8"
+      }
+    ],
+    "executedAt": "2026-11-06T11:45:03.599412+00:00"
+  },
+  "originalExtractorSha256": "ef8aea3b8ed1557ab99b9cac2a409ddc3d645a709eb15658759ca85b165af01b",
+  "corpusFiles": 40,
+  "nativeMatchedFiles": 38,
+  "exactOriginalBookings": 154,
+  "exactOriginalBookingsByType": {
+    "REMOVAL": 3,
+    "DEPOSIT": 2,
+    "FEES": 8,
+    "DIVIDENDS": 11,
+    "BUY": 99,
+    "DELIVERY_INBOUND": 1,
+    "TAXES": 7,
+    "SELL": 23
+  },
+  "exactOriginalUnitsByType": {
+    "GROSS_VALUE": 37,
+    "TAX": 61,
+    "FEE": 102
+  },
+  "originalSkippedItems": 10,
+  "protectedFiles": {
+    "Umsatzabrechnung30.txt": "EUR-Wiederanlage in ein USD-Wertpapier ohne belegten Ausführungswechselkurs.",
+    "Umsatzabrechnung32.txt": "Externer Depotabgang mit Teilverkauf und Entgelt. Die Auslieferung in EUR besitzt keinen eigenen belegten Wechselkurs für das USD-Wertpapier."
+  },
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im integrierten nativen Prüflauf.",
+    "debugLogSha256": "11492d2c09f1ec55be83286d64f5df4f8edfbfc2ded38d14b42261d1975e7f92",
+    "coverage": [
+      "Alle 40 öffentlichen Belege des Originalextraktors inventarisiert und im unveränderten PP-0.90.0-Core-JAR ausgeführt.",
+      "38 Originale mit identischen Beträgen, Stückzahlen, Buchungsdaten, Wertpapierdaten, Notizen, sortierten Steuer-, Entgelt- und FX-Einheiten sowie ausgewiesenen übergangenen Doppelbuchungen.",
+      "Kauf, Verkauf, Ansparplan, Entnahmeplan, Fondswechsel, Wiederanlage, Ausschüttung, Vorabpauschale, Einlieferung und Entgelt mit Fondsanteilverkauf.",
+      "Kontoauszüge mit Gutschriften, Lastschriften, Überweisungen und Entgelten. Wertpapierumsätze benötigen die separate Abrechnung.",
+      "EUR-, USD- und GBP-Verrechnungskonten sowie fehlende Depot- und Währungskonten. Unplausible Vorzeichen, Gebühren und unerkannte Buchungsblöcke werden atomar gesperrt.",
+      "Neun Belege mit bereits als Dividende erfassten Fondserträgen zeigen zusätzlich einen eindeutigen Hinweis."
+    ],
+    "targetedAssertions": 558
+  },
+  "limitations": [
+    "Bei Abweichungen zwischen dem Endsaldo und den importierten Kontobuchungen oder zwischen Kurswert, Abzügen und Zahlbetrag erscheint ein Hinweis.",
+    "Automatisierter Vergleich mit extrahiertem öffentlichem Belegtext. Eine interaktive Prüfung war nicht Teil des Auftrags."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/EbasePDFImport.swift",
+      "sha256": "8d98a8bd18ceea57122743bc07e2595b81ec91991c2cf2fe6ef54a5f2967b9a2"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/EbasePDFSecurities.swift",
+      "sha256": "4f51ad030940801200eb17a04b14e34ef3cb4bb78dd5f14b80ec8bc1c1d61a55"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/EbasePDFUnits.swift",
+      "sha256": "404733c2065b67d8b6c9f958636346066ce5c5cec56c7edda6ea08a768d8fe8b"
+    },
+    {
+      "path": "native/Checks/EbaseChecks.swift",
+      "sha256": "fd5597ddd5a19de4bc21e1b25ab6a38d93a80a5622324046d9a35967d2fac17f"
+    },
+    {
+      "path": "reference/ebase/original.pp-0.90.0.json",
+      "sha256": "c5111d5d187fabe040683e9bff1020a05fa63ae2e5c8a13b565e23baa48242f2"
+    },
+    {
+      "path": "reference/ebase/DepotStatement01.txt",
+      "sha256": "940002daf4de83be0568fd229459dd81e2435213cf1d2f212117b29152d08897"
+    },
+    {
+      "path": "reference/ebase/DepotStatement02.txt",
+      "sha256": "8d9180253245bf84c65de95d4cf49136270f2c01918ec1516cd3e33abd0c6394"
+    },
+    {
+      "path": "reference/ebase/DepotStatement03.txt",
+      "sha256": "424fb2a5012b1afeabaaea1cb0891995647c6661f41c317cc1864015fb5f3ce8"
+    },
+    {
+      "path": "reference/ebase/DepotStatement04.txt",
+      "sha256": "b0f5793c616c9514f0b8a582d34046a915fe59e40c9e22c6797a3653490ef27a"
+    },
+    {
+      "path": "reference/ebase/Dividende01.txt",
+      "sha256": "a241267b48658ebb643794c5bf3aa1cb18dea5b44451078090398fdfbd82d1e7"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung01.txt",
+      "sha256": "ea595f64bcd1debc9414743922ab147484d91e436445eee0d612233a560bd953"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung02.txt",
+      "sha256": "682b4cbeb422ac8532e83b237607acbb1d84257d1e3a4fe1bb16ccdd38abda87"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung03.txt",
+      "sha256": "e9fae1c311520d55166a0182d82936ae45ad28ec46ceb34710cea7839596f93c"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung04.txt",
+      "sha256": "5c50c80afb4155913e3982d3a18594de1bb58c84abf037ccc65cb09cc86ad3de"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung05.txt",
+      "sha256": "cfeb95da0a1306eb82572c061d6d37531bb5eecbdfce02f0ec636218474fb6ee"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung06.txt",
+      "sha256": "ef7d91465932307885addeb641c009ba6207d6c98966780f2aef86e1c80f482f"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung07.txt",
+      "sha256": "a19ec5bcbabad8d9c36a98cd3bdb78e2ed6cc3b49fde97408e00193a3ea68d54"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung08.txt",
+      "sha256": "52b50dc50203a39308fe13ac588df4b5ee12f0b99c8ea8600cbdd74ad48e6d1e"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung09.txt",
+      "sha256": "18bf1cae1120504ff9d9902a4d4946cf219160986a87394143a2bd696f089ee0"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung10.txt",
+      "sha256": "de365163e14583cb536fa729898c7d5a9b26fb394b2624af1825b9af042f0ed1"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung11.txt",
+      "sha256": "271966d08a689d9e89ff5d3ad0e5658db222e92aada2d3e616af724f29d767f6"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung12.txt",
+      "sha256": "cbb2d819438864bd833b05f19c7024d494e5564105a5b354b88d5c2448573965"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung13.txt",
+      "sha256": "91c2e3fd8cb828d8e4423f055f2014f7a031946a3ee50726628da63d9a720220"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung14.txt",
+      "sha256": "7ead9ae4ac0a3608d60ec2e38a5323c28be3d83dd2049cff2add8a4b5414c6ea"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung15.txt",
+      "sha256": "bd822b92f83ba2382eef7c8d09235ff68f9adba4bc6f1964c6fb21e1cc9d7d5b"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung16.txt",
+      "sha256": "2050d993935a608f67c5d2500c8e14e36dbbda84b3b355d92aac5dbbfccc6742"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung17.txt",
+      "sha256": "f7bbd94d4ad6638104ec3ec496e05410383681cbe3d129a4fe52401527991085"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung18.txt",
+      "sha256": "233df4946186bbeef8677e15840999bd5dce80914f549daf515eba98a42438fe"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung19.txt",
+      "sha256": "0f53afeb63b5152428ecb4b70f00e8d9c841fccae299191c2bf5a11c5e2f366f"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung20.txt",
+      "sha256": "729da9a91c104c8fd4aaa4b1ec47df61cf7114f81bd57c2218bed747a7116c93"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung21.txt",
+      "sha256": "d9ddf52a81ebae227dbe1232c81a27e5c0b1c03474454f45394e2206d69a0de2"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung22.txt",
+      "sha256": "57727ca32e5aeb553de8a286282da3d982c65ea6f271c696da5943c3d44c5e8d"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung23.txt",
+      "sha256": "568b267a2dad76c089d7eccd3f85121695ae805f116d5e0637a600b52f5ca67a"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung24.txt",
+      "sha256": "c2ce3b79eed31fa46dcf86aa078464b214c6bcfc239b12a506a217c51f031ecd"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung25.txt",
+      "sha256": "20caa3153868a73a88b117702e6335d0af5a824538db73cde587dabe6d579ae0"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung26.txt",
+      "sha256": "77ec05963fee6249320b405a42d61949a933f6fdffdc0eb51f3ca4fa6908360d"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung27.txt",
+      "sha256": "8a2573b4981988cfb8a97e3f72605eb2191759e21ceff9fa27e941e3ad94dffc"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung28.txt",
+      "sha256": "a8e23d3afff6c77df805fba1322cb7282ff7f2880e7ad6293682aab9b7f25bf5"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung29.txt",
+      "sha256": "00a1e1823fd7cc6718c915ff274ab4f35fa25cad1e7f8c70f140d173c6453651"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung30.txt",
+      "sha256": "b4815c107efe7283832254f547f62ca6ae216c8da7cf973676f5b9cd2ccd39c2"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung31.txt",
+      "sha256": "f508df010810ae52bbf0a604db678927989ad25473372c253e39ff139517cbc7"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung32.txt",
+      "sha256": "80291289d2bed031b620cd64fb08b3c8d68cb78f2cbe5257b4654eaf107e13a1"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung33.txt",
+      "sha256": "da7f3660e7352a996877080cda9d3776f5fc937742c9be1b5fb3b2e461ba455d"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung34.txt",
+      "sha256": "55c1a7a9286e67dc7ff1342deed6d80189c4a8005b44a779e428e697b11c61cb"
+    },
+    {
+      "path": "reference/ebase/Umsatzabrechnung35.txt",
+      "sha256": "440535488baba16266a43bacadc4b2866016ca344622f572a0caa012a527b4e8"
+    },
+    {
+      "path": "reference/ebase/NOTICE.md",
+      "sha256": "8d24537eb0abd28bb5131ee4d39e19a5dbcd487c733c99793c72e6eb3a48a8b7"
+    },
+    {
+      "path": "reference/ebase/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

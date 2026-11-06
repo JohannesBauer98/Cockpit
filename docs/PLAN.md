@@ -41,7 +41,7 @@ N26-Kontobewegungen, zusätzliche echte IB-Flex-Anlageklassen und die Mehrreihen
 
 Explizite Konto-/Depotüberträge sind jetzt mit 27 tatsächlichen Original-Extractor-/InsertAction-Fällen, 129 Importprüfungen und 18 AppModel-/SQLite-Prüfungen integriert. Zwei konkrete Ziele je Datei sind möglich; weitere Ziel-/FX-Modi bleiben geschützt. Deutsche Bank ergänzt 36 finanzielle Matches und fünf reine Skip-Belege aus 50 Varianten. Die Monats-Heatmap besitzt neun Original-Widgetfälle und 302 gezielte Ansichtsprüfungen. Zusätzliche Zahlungsgrenzen sichern übertragene FIFO-Lose und abgeschlossene Long-Phasen vor späteren Shorts.
 
-Aktuelle Priorität auf ausdrücklichen Wunsch sind Trade Republic, Bestandslisten-CSV, belegte Fachvarianten und die native Bedienoberfläche. Die jüngste Importetappe erweitert unter anderem Kontoauszüge, internationale Handelsbestätigungen und INR-Fondsabrechnungen. 67 von 142 Familien bleiben offen.
+Aktuelle Priorität auf ausdrücklichen Wunsch sind Trade Republic, Bestandslisten-CSV, belegte Fachvarianten und die native Bedienoberfläche. Die jüngste Importetappe ergänzt unter anderem die belegten Abrechnungen von DekaBank, DZ Bank, easybank, ebase, Raiffeisen und Sutor Bank. 58 von 142 Familien bleiben offen.
 
 Die erste Testversion umfasst Trade-Republic-Fehlerkorrekturen und die vollständige Beleginventur, Wertpapierstammdaten-CSV, eine lesbare PDF-Detailvorschau, abgesicherte Bearbeitungs-/Importdialoge und den gemeinsamen Sparplankalender. `ITERATION-1.md` hält diesen historischen Umfang fest.
 

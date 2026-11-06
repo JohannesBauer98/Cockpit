@@ -1244,5 +1244,524 @@
       ],
       "executedAt": "2026-11-06T11:45:10.551515+00:00"
     }
+  },
+  {
+    "bank": "vbankag",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2019-12-11T00:00",
+            "currency": "EUR",
+            "source": "Dividende01.txt",
+            "note": null,
+            "exDate": "2019-12-06T00:00",
+            "amount": "4854",
+            "shares": "1600000000",
+            "fees": "0",
+            "taxes": "1738",
+            "isin": "LU0834815366",
+            "wkn": "A1J4YZ",
+            "securityCurrency": "EUR",
+            "securityName": "OptoFlex Inhaber-Ant. P o.N.",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "EUR",
+                "amount": "1648",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "currency": "EUR",
+                "amount": "90",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende01.txt"
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2019-05-08T09:36:23",
+            "currency": "EUR",
+            "source": "Kauf01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1111697",
+            "shares": "30000000000",
+            "fees": "4517",
+            "taxes": "0",
+            "isin": "DE000A0S9GB0",
+            "wkn": "A0S9GB",
+            "securityCurrency": "EUR",
+            "securityName": "Deut. Börse Commodities GmbH Xetra-Gold IHS 2007(09/Und)",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "3000",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "200",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "1317",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Kauf01.txt"
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2020-03-10T14:21:25",
+            "currency": "EUR",
+            "source": "Kauf02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1448011",
+            "shares": "20000000000",
+            "fees": "3000",
+            "taxes": "0",
+            "isin": "LU0070176184",
+            "wkn": "986333",
+            "securityCurrency": "USD",
+            "securityName": "Alger-Alger Amer.Ass.Gwth Fd Bearer Shares A o.N.",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "currency": "EUR",
+                "amount": "1445011",
+                "forexCurrency": "USD",
+                "forexAmount": "1613600",
+                "exchangeRate": "0.8955197149"
+              },
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "3000",
+                "forexCurrency": "USD",
+                "forexAmount": "3350",
+                "exchangeRate": "0.8955197149"
+              }
+            ],
+            "grossValue": "1445011",
+            "forexGrossValue": "1613600",
+            "forexCurrency": "USD",
+            "exchangeRate": "0.8955197149",
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Kauf02.txt"
+      },
+      {
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2019-07-15T12:37:35",
+            "currency": "EUR",
+            "source": "Verkauf01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "2619903",
+            "shares": "18000000000",
+            "fees": "4266",
+            "taxes": "40731",
+            "isin": "DE0007472060",
+            "wkn": "747206",
+            "securityCurrency": "EUR",
+            "securityName": "Wirecard AG Inhaber-Aktien o.N.",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "EUR",
+                "amount": "38608",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "currency": "EUR",
+                "amount": "2123",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "3000",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "200",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "1066",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf01.txt"
+      },
+      {
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2022-08-11T08:02:38",
+            "currency": "EUR",
+            "source": "Verkauf02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "223170",
+            "shares": "11000000000",
+            "fees": "2000",
+            "taxes": "0",
+            "isin": "DE000A0KEXM6",
+            "wkn": "A0KEXM",
+            "securityCurrency": "EUR",
+            "securityName": "Siemens Balanced Inhaber-Anteile",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "2000",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf02.txt"
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "6458de2d08f8acef884a98451f90d9b49340d9069f320691e17ac50f91019e26",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Dividende01.txt",
+          "sha256": "18c92ab8a659edf4438843a7180ac97c125be5a810229b3de772d6e0127a324d"
+        },
+        {
+          "file": "Kauf01.txt",
+          "sha256": "e68d2b3c282d606589ae4a530e1d9a3ab18add52a19a5372ec354bc08033a36d"
+        },
+        {
+          "file": "Kauf02.txt",
+          "sha256": "f34ab623f9fc432e62d56f74520b7f4cbc6ebe04f0a8f1f976aa4cd518d277b5"
+        },
+        {
+          "file": "Verkauf01.txt",
+          "sha256": "7d423bd9efe3c5976691dade5209c36415b08d15c0a2a225524af2d85115e7d4"
+        },
+        {
+          "file": "Verkauf02.txt",
+          "sha256": "53ec11777768d27807d911868e02b284fc66fe8484a9d421e9ed0e95121bb77b"
+        }
+      ],
+      "executedAt": "2026-11-06T11:45:09.938880+00:00"
+    }
+  },
+  {
+    "bank": "sydbankas",
+    "cases": [
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Buy01.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2025-08-21T11:24:20",
+            "currency": "DKK",
+            "source": "Buy01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "351550",
+            "shares": "1000000000",
+            "fees": "2900",
+            "taxes": "0",
+            "isin": "DK0062498333",
+            "wkn": null,
+            "securityCurrency": "DKK",
+            "securityName": "Novo Nordisk A/S B",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "DKK",
+                "amount": "2900",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende01.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2025-02-07T00:00",
+            "currency": "DKK",
+            "source": "Dividende01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "10450",
+            "shares": "20900000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "DK0060105203",
+            "wkn": null,
+            "securityCurrency": "DKK",
+            "securityName": "Sparinvest Korte Obligationer KL A",
+            "units": [],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende02.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2025-08-19T00:00",
+            "currency": "DKK",
+            "source": "Dividende02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "626340",
+            "shares": "228800000000",
+            "fees": "0",
+            "taxes": "231660",
+            "isin": "DK0062498333",
+            "wkn": null,
+            "securityCurrency": "DKK",
+            "securityName": "Novo Nordisk A/S B",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "DKK",
+                "amount": "231660",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Sell01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2024-02-02T10:53:55",
+            "currency": "DKK",
+            "source": "Sell01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "2603689",
+            "shares": "12000000000",
+            "fees": "3911",
+            "taxes": "0",
+            "isin": "DK0010068006",
+            "wkn": null,
+            "securityCurrency": "DKK",
+            "securityName": "Sparinvest Danske Aktier KL A",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "DKK",
+                "amount": "3911",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Sell02.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2025-08-21T09:54:09",
+            "currency": "DKK",
+            "source": "Sell02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1874500",
+            "shares": "12000000000",
+            "fees": "2900",
+            "taxes": "0",
+            "isin": "DK0015168686",
+            "wkn": null,
+            "securityCurrency": "DKK",
+            "securityName": "Nordea Invest Mellemlange Obligationer KL1",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "DKK",
+                "amount": "2900",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Sell03.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2025-08-21T09:57:10",
+            "currency": "DKK",
+            "source": "Sell03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "2418365",
+            "shares": "20900000000",
+            "fees": "2900",
+            "taxes": "0",
+            "isin": "DK0060105203",
+            "wkn": null,
+            "securityCurrency": "DKK",
+            "securityName": "Sparinvest Korte Obligationer KL A",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "DKK",
+                "amount": "2900",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "6458de2d08f8acef884a98451f90d9b49340d9069f320691e17ac50f91019e26",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Buy01.txt",
+          "sha256": "efdc5c90b84332cdbed28a4a0b64b976b9ce233649ba7be4e39dbfb8af8ea8d7"
+        },
+        {
+          "file": "Dividende01.txt",
+          "sha256": "8e96ca5bd6717012eabed21cc9a1aff974763bda672bf2c8275db1c412e548ec"
+        },
+        {
+          "file": "Dividende02.txt",
+          "sha256": "531c082137b02098e7c1fc08445ba04ecafeb640abaf0239222f8bbf904b8395"
+        },
+        {
+          "file": "Sell01.txt",
+          "sha256": "5002cfe9a431f99a90027c4b8b4d3814ec6d0cf2663d264683f12a14eaec05a7"
+        },
+        {
+          "file": "Sell02.txt",
+          "sha256": "4dbe69906aae79df425ce8b802b55ca75dc6f6d22857b069bfd860d38176dce6"
+        },
+        {
+          "file": "Sell03.txt",
+          "sha256": "370bc441f67410e9342156dd1cabc21a9e788d3961580cdb388f44ed20e099d4"
+        }
+      ],
+      "executedAt": "2026-11-06T11:45:11.136938+00:00"
+    }
   }
 ]

@@ -13,8 +13,12 @@ func runPaymentStatementPDFChecks() throws -> Int {
     let errors: [String]
   }
   struct Row: Decodable {
-    let date, type, amount, currency, fees, taxes: String
+    let date, type, amount, currency: String
     let note, failure: String?
+    let units: [Unit]
+  }
+  struct Unit: Decodable {
+    let type, currency, amount: String
   }
 
   let root = URL(fileURLWithPath: "reference/payment-statements")
@@ -22,7 +26,7 @@ func runPaymentStatementPDFChecks() throws -> Int {
   let reports = try JSONDecoder().decode([Report].self, from: golden)
   try require(
     Dictionary(uniqueKeysWithValues: reports.map { ($0.bank, $0.cases.count) })
-      == ["swisscardaecs": 3, "estateguru": 7, "advanziabank": 5],
+      == ["swisscardaecs": 3, "estateguru": 7, "advanziabank": 5, "jtdirektbank": 8],
     "Karten- und Kreditplattform-Korpus vollständig")
   var checks = 1
   for report in reports {
@@ -34,6 +38,14 @@ func runPaymentStatementPDFChecks() throws -> Int {
       let input = String(
         decoding: try Data(contentsOf: root.appendingPathComponent(label)), as: UTF8.self)
       let preview = parsePDFText(input, context: context)
+      if ["jtdirektbank/Kontoauszug04.txt", "jtdirektbank/Kontoauszug05.txt"].contains(label) {
+        try require(
+          preview.errors.contains(where: { $0.contains("Storno, separat belastete Steuer") })
+            && preview.transactions.isEmpty && preview.securities.isEmpty,
+          "\(label) Storno und separate Steuer atomar geschützt")
+        checks += 1
+        continue
+      }
       try require(
         sample.errors.isEmpty && preview.errors.isEmpty
           && preview.transactions.count == sample.transactions.count
@@ -43,9 +55,15 @@ func runPaymentStatementPDFChecks() throws -> Int {
       for (entry, original) in zip(preview.transactions, sample.transactions) {
         let amount = Decimal(string: entry.amount, locale: Locale(identifier: "en_US_POSIX"))
         let date = original.date.count == 16 ? original.date + ":00" : original.date
+        let unitsMatch =
+          entry.units.count == original.units.count
+          && zip(entry.units, original.units).allSatisfy { unit, reference in
+            let value = Decimal(string: unit.amount, locale: Locale(identifier: "en_US_POSIX"))
+            return unit.type == reference.type && unit.currency == reference.currency
+              && value.map { NSDecimalNumber(decimal: $0 * 100).stringValue } == reference.amount
+          }
         try require(
-          original.failure == nil && original.fees == "0" && original.taxes == "0"
-            && entry.units.isEmpty && entry.date == date && entry.type == original.type
+          original.failure == nil && unitsMatch && entry.date == date && entry.type == original.type
             && entry.currency == original.currency && entry.note == original.note
             && amount.map { NSDecimalNumber(decimal: $0 * 100).stringValue } == original.amount
             && entry.ownerId == account.id && entry.securityId == nil,

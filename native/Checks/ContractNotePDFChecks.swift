@@ -18,6 +18,7 @@ func runContractNotePDFChecks() throws -> Int {
     }
     struct Unit: Decodable {
       let type, currency, amount: String
+      let forexCurrency, forexAmount, exchangeRate: String?
     }
   }
 
@@ -28,6 +29,8 @@ func runContractNotePDFChecks() throws -> Int {
     "basellandschaftlichekantonalbank": "CHF", "stakeshopptyltd": "AUD",
     "selfwealth": "AUD", "ajbellsecuritieslimited": "GBP", "computershare": "USD",
     "vzvermoegenszentrumag": "CHF",
+    "vbankag": "EUR",
+    "sydbankas": "DKK",
   ]
   try require(
     Set(banks.map(\.bank)) == Set(currencies.keys), "Korpus der Handelsbestätigungen vollständig")
@@ -77,6 +80,10 @@ func runContractNotePDFChecks() throws -> Int {
           && zip(trade.units, original.units).allSatisfy { unit, reference in
             unit.type == reference.type && unit.currency == reference.currency
               && scaled(unit.amount, factor: 100) == reference.amount
+              && unit.forexCurrency == reference.forexCurrency
+              && unit.forexAmount.flatMap { scaled($0, factor: 100) } == reference.forexAmount
+              && unit.exchangeRate.flatMap { scaled($0, factor: 1) }
+                == reference.exchangeRate.flatMap { scaled($0, factor: 1) }
           }
         try require(
           original.failure == nil && trade.type == original.type
@@ -131,5 +138,12 @@ func runContractNotePDFChecks() throws -> Int {
   try require(
     !rejected.errors.isEmpty && rejected.transactions.isEmpty && rejected.securities.isEmpty,
     "Falsche Kontowährung blockiert die Handelsbestätigung")
-  return checks + 2
+  let vBank = try String(
+    contentsOf: root.appendingPathComponent("vbankag/Kauf02.txt"), encoding: .utf8)
+  let badFX = vBank.replacingOccurrences(of: "Devisenkurs EUR/USD", with: "Devisenkurs USD/EUR")
+  let rejectedFX = parsePDFText(badFX, context: wrongAccount)
+  try require(
+    !rejectedFX.errors.isEmpty && rejectedFX.transactions.isEmpty && rejectedFX.securities.isEmpty,
+    "Umgedrehter V-Bank-Kurs blockiert die Abrechnung atomar")
+  return checks + 3
 }

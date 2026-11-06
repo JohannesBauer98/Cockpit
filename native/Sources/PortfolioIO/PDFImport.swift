@@ -16,6 +16,7 @@ func pdfISIN(_ text: String) throws -> String {
     guard ids.count == 1 else { throw PortfolioIOError.invalid("Genau eine ISIN erwartet, \(ids.count) erkannt") }; return ids.first!
 }
 public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview {
+    if isEasyBankDocument(raw) { return parseEasyBankPDF(raw, context: context) }
     if isVolkswagenBankDocument(raw) { return parseVolkswagenBankPDF(raw, context: context) }
     if isBawagDocument(raw) { return parseBawagPDF(raw, context: context) }
     if isOrangeBankDocument(raw) { return parseOrangeBankPDF(raw, context: context) }
@@ -47,6 +48,11 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isBarclaysBankIrelandDocument(raw) { return parseBarclaysBankIrelandPDF(raw, context: context) }
     if isCommSecDocument(raw) { return parseCommSecPDF(raw, context: context) }
     if isBondoraCapitalDocument(raw) { return parseBondoraCapitalPDF(raw, context: context) }
+    if isDekaBankDocument(raw) { return parseDekaBankPDF(raw, context: context) }
+    if isRaiffeisenDocument(raw) { return parseRaiffeisenPDF(raw, context: context) }
+    if isDZBankGroupDocument(raw) { return parseDZBankGroupPDF(raw, context: context) }
+    if isEbaseDocument(raw) { return parseEbasePDF(raw, context: context) }
+    if isSutorBankDocument(raw) { return parseSutorBankPDF(raw, context: context) }
     if let bank = ContractNoteBank.identify(raw) {
         return parseContractNotePDF(raw, bank: bank, context: context)
     }

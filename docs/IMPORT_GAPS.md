@@ -17,7 +17,17 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Auch der Original-Extractor verarbeitet diese Abschnitte nicht; kein fehlender Originalport wird daraus abgeleitet. |
 
-75 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 67 Familien bleiben offen. Der Originalkorpus vergleicht 1134 finanzielle Belege und 15 reine Hinweise aus 1403 Originaltexten. 254 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+84 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 58 Familien bleiben offen. Der Originalkorpus vergleicht 1405 finanzielle Belege und 15 reine Hinweise aus 1718 Originaltexten. 298 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+
+- **DekaBank.** Tagesauszüge und ausgewählte Quartalsberichte mit Handel, Erträgen, Gebühren, Steuern und Wiederanlage. 19 Varianten bleiben geschützt.
+- **DZ Bank Gruppe.** Wertpapierabrechnungen, Erträge und Union-Investment-Umsatzübersichten. Drei Abweichungen betreffen die Zuordnung von Nullsteuer-Units. Abgeschnittene Belege, unklare Konten und Aktiensplits bleiben geschützt.
+- **easybank.** Käufe, Verkäufe, Sparpläne, Erträge, Auszüge und Steuerkorrekturen. Ein Dividendenstorno und drei Kapitalmaßnahmen bleiben geschützt.
+- **ebase / FNZ Bank.** FNZ-Bank- und ebase-Auszüge, Käufe, Verkäufe, Erträge, Vorabpauschalen und Wiederanlage. Zwei FX-Varianten ohne eindeutigen Liefer- oder Ausführungskurs bleiben geschützt.
+- **J&T Direktbank.** Deutsche und slowakische EUR-Tages- und Festgeldauszüge mit Saldenprüfung, Valuta und Zinssteuer. Storno und unzugeordnete Steuerbelastungen bleiben gesperrt.
+- **Raiffeisen.** EUR- und CHF-Handel, Erträge, Gebühren, Depot- und Kontoauszüge. Acht unvollständige oder widersprüchliche Originale bleiben geschützt.
+- **Sutor Bank / justTRADE.** Sutor Bank und justTRADE mit Einzelhandel, Krypto, Erträgen, Gebühren, Steuern und Depotberichten. Vier Belege mit Originalfehlern bleiben gesperrt.
+- **Sydbank.** DKK-Kauf, Verkauf und Dividenden mit dänischer Abrechnung, Courtage und Quellensteuer.
+- **V-Bank.** EUR-Kauf, Verkauf und Ertrag sowie USD-Handel mit EUR-Netto, Devisenkurs und umgerechneter Provision.
 
 - **Advanzia.** Tagesgeld und Mastercard-Abrechnungen mit Buchungstag, Soll- und Habenzinsen und Abgleich des gedruckten Saldos.
 - **AJ Bell.** GBP-Kauf und -Verkauf mit SEDOL, Handelszeit und Sekundenformat, Referenz und Ordergebühr.
