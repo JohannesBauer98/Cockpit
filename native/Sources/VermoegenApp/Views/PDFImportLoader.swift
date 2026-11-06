@@ -12,7 +12,7 @@ enum PDFImportLoader {
 
   static func load(_ urls: [URL], context: ImportContext) throws -> ImportBatchPreview {
     guard (1...maxFiles).contains(urls.count) else {
-      throw ViewInputError("Wähle zwischen 1 und \(maxFiles) PDF-Dateien pro Import.")
+      throw ViewInputError(L10n.text("Wähle zwischen 1 und %@ PDF-Dateien pro Import.", String(maxFiles)))
     }
     var inputs: [PDFImportInput] = []
     var remainingBytes = maxBatchBytes
@@ -40,30 +40,30 @@ enum PDFImportLoader {
   ) throws -> String {
     let resource = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
     guard resource.isRegularFile == true, let size = resource.fileSize else {
-      throw ViewInputError("Die ausgewählte Datei lässt sich nicht lesen.")
+      throw ViewInputError(L10n.text("Die ausgewählte Datei lässt sich nicht lesen."))
     }
     guard size <= maxFileBytes else {
-      throw ViewInputError("Die PDF-Datei überschreitet 64 MB.")
+      throw ViewInputError(L10n.text("Die PDF-Datei überschreitet 64 MB."))
     }
     guard size <= remainingBytes else {
-      throw ViewInputError("Die ausgewählten PDF-Dateien überschreiten zusammen 256 MB.")
+      throw ViewInputError(L10n.text("Die ausgewählten PDF-Dateien überschreiten zusammen 256 MB."))
     }
     let handle = try FileHandle(forReadingFrom: url)
     defer { try? handle.close() }
     let limit = min(maxFileBytes, remainingBytes)
     guard let data = try handle.read(upToCount: limit + 1) else {
-      throw ViewInputError("Die PDF-Datei ist leer.")
+      throw ViewInputError(L10n.text("Die PDF-Datei ist leer."))
     }
     guard data.count <= limit else {
-      throw ViewInputError("Die PDF-Datei wurde vergrößert und überschreitet das Leselimit.")
+      throw ViewInputError(L10n.text("Die PDF-Datei wurde vergrößert und überschreitet das Leselimit."))
     }
     remainingBytes -= data.count
     try Task.checkCancellation()
     guard let pdf = PDFDocument(data: data), !pdf.isLocked else {
-      throw ViewInputError("Die PDF-Datei ist beschädigt oder passwortgeschützt.")
+      throw ViewInputError(L10n.text("Die PDF-Datei ist beschädigt oder passwortgeschützt."))
     }
     guard pdf.pageCount <= maxPages else {
-      throw ViewInputError("Die PDF-Datei enthält mehr als \(maxPages) Seiten.")
+      throw ViewInputError(L10n.text("Die PDF-Datei enthält mehr als %@ Seiten.", String(maxPages)))
     }
 
     let textLimit = min(maxFileTextBytes, remainingTextBytes)
@@ -76,14 +76,14 @@ enum PDFImportLoader {
         let separator = text.isEmpty ? "" : "\n"
         textBytes += page.utf8.count + separator.utf8.count
         guard textBytes <= textLimit else {
-          throw ViewInputError("Die ausgelesene Textmenge überschreitet das Importlimit.")
+          throw ViewInputError(L10n.text("Die ausgelesene Textmenge überschreitet das Importlimit."))
         }
         text += separator
         text += page
       }
     }
     guard !WorkbenchFormat.trimmed(text).isEmpty else {
-      throw ViewInputError("Die PDF-Datei enthält keinen lesbaren Text.")
+      throw ViewInputError(L10n.text("Die PDF-Datei enthält keinen lesbaren Text."))
     }
     return text
   }

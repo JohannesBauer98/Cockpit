@@ -50,13 +50,15 @@ struct PaymentsChart: View {
     VStack(alignment: .leading, spacing: 9) {
       if points.isEmpty {
         EmptyPanel(
-          cumulative ? "Keine kumulierten Beträge verfügbar" : "Zahlungen ohne bewertbaren Betrag",
-          "Die Zahlungsmatrix und die Hinweise zeigen die fehlenden Werte.",
+          cumulative
+            ? L10n.text("Keine kumulierten Beträge verfügbar")
+            : L10n.text("Zahlungen ohne bewertbaren Betrag"),
+          L10n.text("Die Zahlungsmatrix und die Hinweise zeigen die fehlenden Werte."),
           symbol: "chart.bar")
       } else if points.count > 900 {
         EmptyPanel(
-          "Zu viele Zeiträume für ein Diagramm",
-          "Wähle eine gröbere Gruppierung oder einen kürzeren Berichtszeitraum.",
+          L10n.text("Zu viele Zeiträume für ein Diagramm"),
+          L10n.text("Wähle eine gröbere Gruppierung oder einen kürzeren Berichtszeitraum."),
           symbol: "chart.bar")
       } else if cumulative {
         cumulativeChart(points)
@@ -64,7 +66,7 @@ struct PaymentsChart: View {
         bars(points)
       }
       if unknown > 0 {
-        Text("\(unknown) Zeiträume mit fehlenden Beträgen.")
+        Text(L10n.text("%@ Zeiträume mit fehlenden Beträgen.", String(unknown)))
           .font(.caption).foregroundStyle(.secondary)
       }
     }
@@ -95,8 +97,10 @@ struct PaymentsChart: View {
         ForEach(points) { point in
           let color = WorkbenchChartStyle.signedColor(isNegative: point.amount < 0)
           BarMark(
-            x: .value("Zeitraum", point.period.start, unit: grouping.component, calendar: calendar),
-            y: .value("Betrag", point.amount)
+            x: .value(
+              L10n.text("Zeitraum"), point.period.start, unit: grouping.component,
+              calendar: calendar),
+            y: .value(L10n.text("Betrag"), point.amount)
           )
           .foregroundStyle(WorkbenchChartStyle.barGradient(color, isNegative: point.amount < 0))
           .cornerRadius(3)
@@ -126,14 +130,15 @@ struct PaymentsChart: View {
       .workbenchValueAxis()
       .chartYAxisLabel(currency)
       .frame(height: 253)
-      .accessibilityLabel("Zahlungsverlauf")
+      .accessibilityLabel(L10n.text("Zahlungsverlauf"))
       ChartDetailStrip(
         title: selected?.label,
         values: selectedCell.map { cell in
           let color = cell.decimal.map { WorkbenchChartStyle.signedColor(isNegative: $0 < 0) }
           return [
             ChartDetailValue(
-              label: "Summe", value: cell.formatted(currency), color: color ?? .secondary)
+              label: L10n.text("Summe"), value: cell.formatted(currency), color: color ?? .secondary
+            )
           ]
         } ?? [])
     }
@@ -156,11 +161,11 @@ struct PaymentsChart: View {
     Chart {
       ForEach(points) { point in
         LineMark(
-          x: .value("Zeitraum", point.index),
-          y: .value("Kumuliert", point.amount),
-          series: .value("Jahr", String(point.year))
+          x: .value(L10n.text("Zeitraum"), point.index),
+          y: .value(L10n.text("Kumuliert"), point.amount),
+          series: .value(L10n.text("Jahr"), String(point.year))
         )
-        .foregroundStyle(by: .value("Jahr", String(point.year)))
+        .foregroundStyle(by: .value(L10n.text("Jahr"), String(point.year)))
         .lineStyle(WorkbenchChartStyle.lineStroke)
         .symbol(.circle)
         .symbolSize(18)
@@ -169,8 +174,8 @@ struct PaymentsChart: View {
 
         if point.index == selected {
           PointMark(
-            x: .value("Zeitraum", point.index),
-            y: .value("Kumuliert", point.amount)
+            x: .value(L10n.text("Zeitraum"), point.index),
+            y: .value(L10n.text("Kumuliert"), point.amount)
           )
           .foregroundStyle(colorsByYear[point.year] ?? WorkbenchChartStyle.primary)
           .symbolSize(44)
@@ -179,7 +184,7 @@ struct PaymentsChart: View {
         }
       }
       if let selected {
-        RuleMark(x: .value("Auswahl", selected))
+        RuleMark(x: .value(L10n.text("Auswahl"), selected))
           .foregroundStyle(.secondary.opacity(0.55))
           .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
           .accessibilityHidden(true)
@@ -203,7 +208,7 @@ struct PaymentsChart: View {
     .workbenchValueAxis()
     .chartYAxisLabel(currency)
     .frame(height: 263)
-    .accessibilityLabel("Zahlungen je Jahr kumuliert")
+    .accessibilityLabel(L10n.text("Zahlungen je Jahr kumuliert"))
     let selectedPoints = points.filter { $0.index == selected }
     ChartDetailStrip(
       title: selected.map(cumulativeLabel),
@@ -218,6 +223,6 @@ struct PaymentsChart: View {
     if grouping == .quarter { return "Q\(index)" }
     let month = WorkbenchFormat.calendar.date(
       from: DateComponents(year: 2000, month: index, day: 1))
-    return month?.formatted(.dateTime.month(.abbreviated).locale(WorkbenchFormat.locale)) ?? ""
+    return month?.formatted(.dateTime.month(.abbreviated).locale(AppLanguage.current.locale)) ?? ""
   }
 }

@@ -32,9 +32,9 @@ enum SecurityDiscoveryProvider: String, CaseIterable, Identifiable {
 
   var prompt: String {
     if isinOnly { return "ISIN" }
-    if self == .coinGecko { return "Name oder Coin-ID" }
-    if self == .finnhub { return "Ticker oder ISIN" }
-    return "Name, ISIN oder Ticker"
+    if self == .coinGecko { return L10n.text("Name oder Coin-ID") }
+    if self == .finnhub { return L10n.text("Ticker oder ISIN") }
+    return L10n.text("Name, ISIN oder Ticker")
   }
 
   func searchQuery(_ input: String) throws -> String {
@@ -42,14 +42,14 @@ enum SecurityDiscoveryProvider: String, CaseIterable, Identifiable {
     if self == .leeway {
       let isin = value.uppercased()
       guard isValidSearchISIN(isin) else {
-        throw ViewInputError("Gib für Leeway eine gültige ISIN ein.")
+        throw ViewInputError(L10n.text("Gib für Leeway eine gültige ISIN ein."))
       }
       return isin
     }
     if self == .divvyDiary {
       let isin = value.uppercased()
       guard isin.range(of: #"^[A-Z]{2}[A-Z0-9]{9}[0-9]$"#, options: .regularExpression) != nil
-      else { throw ViewInputError("Gib für \(title) eine ISIN ein.") }
+      else { throw ViewInputError(L10n.text("Gib für %@ eine ISIN ein.", title)) }
       return isin
     }
     return value
@@ -58,11 +58,11 @@ enum SecurityDiscoveryProvider: String, CaseIterable, Identifiable {
   func credential(read: (QuoteAPIProvider) throws -> String?) throws -> String? {
     if self == .portfolioPerformance || self == .yahoo { return nil }
     guard let provider = QuoteAPIProvider(rawValue: rawValue) else {
-      throw ViewInputError("Die Schlüsselbund-Zuordnung für \(title) fehlt.")
+      throw ViewInputError(L10n.text("Die Schlüsselbund-Zuordnung für %@ fehlt.", title))
     }
     let key = try read(provider).map(WorkbenchFormat.trimmed).flatMap { $0.isEmpty ? nil : $0 }
     if requiresKey && key == nil {
-      throw ViewInputError("Hinterlege den API-Schlüssel für \(title) in den Einstellungen.")
+      throw ViewInputError(L10n.text("Hinterlege den API-Schlüssel für %@ in den Einstellungen.", title))
     }
     return key
   }
@@ -96,7 +96,7 @@ struct SecurityDuplicate: Identifiable {
   var id: String { security.id }
   var matchingFields: String {
     [matchesISIN ? "ISIN" : nil, matchesTicker ? "Ticker" : nil].compactMap { $0 }
-      .joined(separator: " und ")
+      .joined(separator: L10n.text(" und "))
   }
 }
 

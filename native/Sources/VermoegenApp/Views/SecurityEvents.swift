@@ -20,19 +20,19 @@ struct SecurityEventsPanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
-          title: "Wertpapierereignisse",
-          subtitle: "Ausschüttungen, Notizen und Aktiensplits"
+          title: L10n.text("Wertpapierereignisse"),
+          subtitle: L10n.text("Ausschüttungen, Notizen und Aktiensplits")
         ) {
           dividendAction
           Button {
             note = NoteSelection()
           } label: {
-            Label("Notiz hinzufügen", systemImage: "note.text.badge.plus")
+            Label(L10n.text("Notiz hinzufügen"), systemImage: "note.text.badge.plus")
           }
           Button {
             splitting = true
           } label: {
-            Label("Aktiensplit erfassen", systemImage: "arrow.branch")
+            Label(L10n.text("Aktiensplit erfassen"), systemImage: "arrow.branch")
           }
         }
         DividendUpdateStatus(model: model)
@@ -45,7 +45,7 @@ struct SecurityEventsPanel: View {
         }
         if !dividends.isEmpty { dividendTable(dividends) }
         if events.isEmpty && dividends.isEmpty {
-          Text("Für dieses Wertpapier sind keine Ereignisse erfasst.").font(.subheadline)
+          Text(L10n.text("Für dieses Wertpapier sind keine Ereignisse erfasst.")).font(.subheadline)
             .foregroundStyle(.secondary)
         } else {
           ForEach(events, id: \.offset) { index, event in
@@ -65,7 +65,9 @@ struct SecurityEventsPanel: View {
                   .monospacedDigit()
               }
               if isEditableSecurityNote(event) {
-                EditButton(label: "Notiz vom \(WorkbenchFormat.dayLabel(event.date)) bearbeiten") {
+                EditButton(
+                  label: L10n.text("Notiz vom %@ bearbeiten", WorkbenchFormat.dayLabel(event.date))
+                ) {
                   note = NoteSelection(original: SecurityNoteReference(index: index, event: event))
                 }
               }
@@ -86,26 +88,29 @@ struct SecurityEventsPanel: View {
         Button {
           model.updateDividends(securityIds: [security.id])
         } label: {
-          Label("Dividenden abrufen", systemImage: "arrow.clockwise")
+          Label(L10n.text("Dividenden abrufen"), systemImage: "arrow.clockwise")
         }.disabled(model.dividendUpdating)
-          .help("Ruft Ausschüttungstermine und Beträge pro Anteil bei DivvyDiary ab.")
+          .help(L10n.text("Ruft Ausschüttungstermine und Beträge pro Anteil bei DivvyDiary ab."))
       } else {
-        Button("DivvyDiary-Schlüssel hinterlegen …") { model.selection = .settings }
+        Button(L10n.text("DivvyDiary-Schlüssel hinterlegen …")) { model.selection = .settings }
       }
     }
   }
 
   private func dividendTable(_ rows: [DividendEventRow]) -> some View {
     VStack(alignment: .leading, spacing: 6) {
-      Text("Ausschüttungen").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
+      Text(L10n.text("Ausschüttungen")).font(.subheadline.weight(.semibold)).accessibilityAddTraits(
+        .isHeader)
       Table(rows) {
-        TableColumn("Ex-Datum") { row in dateCell(row.exDate) }.width(min: 76, ideal: 102)
-        TableColumn("Zahlungstag") { row in dateCell(row.paymentDate) }.width(min: 78, ideal: 102)
-        TableColumn("Betrag pro Anteil") { row in
+        TableColumn(L10n.text("Ex-Datum")) { row in dateCell(row.exDate) }.width(
+          min: 76, ideal: 102)
+        TableColumn(L10n.text("Zahlungstag")) { row in dateCell(row.paymentDate) }.width(
+          min: 78, ideal: 102)
+        TableColumn(L10n.text("Betrag pro Anteil")) { row in
           FinancialValue(row.amountLabel).lineLimit(1).monospacedDigit()
             .help(hidesFinancialValues ? "" : row.amountLabel)
         }.width(min: 105, ideal: 135)
-        TableColumn("Quelle") { row in
+        TableColumn(L10n.text("Quelle")) { row in
           VStack(alignment: .leading, spacing: 2) {
             Text(row.sourceLabel).lineLimit(1).help(row.source ?? row.sourceLabel)
             if !hidesFinancialValues, let details = row.details {
@@ -119,13 +124,13 @@ struct SecurityEventsPanel: View {
   }
 
   private func dateCell(_ day: String?) -> some View {
-    Text(day.map(WorkbenchFormat.dayLabel) ?? "Offen").monospacedDigit()
+    Text(day.map(WorkbenchFormat.dayLabel) ?? L10n.text("Offen")).monospacedDigit()
   }
 
   private func eventTitle(_ type: String) -> String {
     switch type {
-    case "STOCK_SPLIT": "Aktiensplit"
-    case "NOTE": "Notiz"
+    case "STOCK_SPLIT": L10n.text("Aktiensplit")
+    case "NOTE": L10n.text("Notiz")
     default: type
     }
   }
@@ -160,21 +165,27 @@ private struct SecurityNoteSheet: View {
   var body: some View {
     let request = validation
     SheetLayout(
-      title: original == nil ? "Wertpapiernotiz hinzufügen" : "Wertpapiernotiz bearbeiten",
-      subtitle: security.name, error: error, actionTitle: "Speichern", cancel: { dismiss() },
+      title: original == nil
+        ? L10n.text("Wertpapiernotiz hinzufügen") : L10n.text("Wertpapiernotiz bearbeiten"),
+      subtitle: security.name, error: error, actionTitle: L10n.text("Speichern"),
+      cancel: { dismiss() },
       submit: {
         validate(
           .save(date: WorkbenchFormat.iso(date), message: message), "Wertpapiernotiz gespeichert")
       },
       submitting: request != nil
     ) {
-      DatePicker("Datum", selection: $date, displayedComponents: .date)
-      TextField("Notiz", text: $message, axis: .vertical).lineLimit(3...8)
-      if original != nil { Button("Notiz löschen …", role: .destructive) { deleting = true } }
+      DatePicker(L10n.text("Datum"), selection: $date, displayedComponents: .date)
+      TextField(L10n.text("Notiz"), text: $message, axis: .vertical).lineLimit(3...8)
+      if original != nil {
+        Button(L10n.text("Notiz löschen …"), role: .destructive) { deleting = true }
+      }
     }
-    .confirmationDialog("Wertpapiernotiz löschen?", isPresented: $deleting) {
-      Button("Löschen", role: .destructive) { validate(.remove, "Wertpapiernotiz gelöscht") }
-      Button("Abbrechen", role: .cancel) {}
+    .confirmationDialog(L10n.text("Wertpapiernotiz löschen?"), isPresented: $deleting) {
+      Button(L10n.text("Löschen"), role: .destructive) {
+        validate(.remove, "Wertpapiernotiz gelöscht")
+      }
+      Button(L10n.text("Abbrechen"), role: .cancel) {}
     }
     .task(id: request?.id) { if let request { await commit(request) } }
   }
@@ -195,7 +206,8 @@ private struct SecurityNoteSheet: View {
     do {
       try await calculateReport { try validatePortfolioXMLMutation(candidate) }
       guard request.stamp == DocumentStamp(model) else {
-        throw ViewInputError("Das Portfolio wurde inzwischen geändert. Prüfe die Notiz erneut.")
+        throw ViewInputError(
+          L10n.text("Das Portfolio wurde inzwischen geändert. Prüfe die Notiz erneut."))
       }
       if model.saveDocument(candidate, description: request.description) {
         dismiss()
@@ -230,20 +242,24 @@ private struct StockSplitSheet: View {
 
   var body: some View {
     SheetLayout(
-      title: "Aktiensplit erfassen", subtitle: security.name, error: error,
-      actionTitle: "Split übernehmen", cancel: { dismiss() }, submit: save
+      title: L10n.text("Aktiensplit erfassen"), subtitle: security.name, error: error,
+      actionTitle: L10n.text("Split übernehmen"), cancel: { dismiss() }, submit: save
     ) {
-      DatePicker("Stichtag", selection: $input.date, displayedComponents: .date)
-      TextField("Neue Stückzahl", text: $input.newShares)
-      TextField("Alte Stückzahl", text: $input.oldShares)
-      Toggle("Stückzahlen früherer Buchungen anpassen", isOn: $input.transactions)
-      Toggle("Historische Kurse anpassen", isOn: $input.quotes)
-      Text("Wähle nur Daten aus, die noch auf der alten Stückelung beruhen.").font(.caption)
-        .foregroundStyle(.secondary)
-      Button("Auswirkungen prüfen", action: check)
+      DatePicker(L10n.text("Stichtag"), selection: $input.date, displayedComponents: .date)
+      TextField(L10n.text("Neue Stückzahl"), text: $input.newShares)
+      TextField(L10n.text("Alte Stückzahl"), text: $input.oldShares)
+      Toggle(L10n.text("Stückzahlen früherer Buchungen anpassen"), isOn: $input.transactions)
+      Toggle(L10n.text("Historische Kurse anpassen"), isOn: $input.quotes)
+      Text(L10n.text("Wähle nur Daten aus, die noch auf der alten Stückelung beruhen.")).font(
+        .caption
+      )
+      .foregroundStyle(.secondary)
+      Button(L10n.text("Auswirkungen prüfen"), action: check)
       if let preview {
         Text(
-          "\(preview.changedTransactions) Buchungen · \(preview.changedPrices) historische Kurse werden angepasst."
+          L10n.text(
+            "%@ Buchungen · %@ historische Kurse werden angepasst.",
+            String(preview.changedTransactions), String(preview.changedPrices))
         )
         .font(.subheadline.monospacedDigit())
       }
@@ -257,8 +273,10 @@ private struct StockSplitSheet: View {
     preview = nil
     error = nil
     do {
-      let new = try WorkbenchFormat.localizedDecimal(input.newShares, label: "Neue Stückzahl")
-      let old = try WorkbenchFormat.localizedDecimal(input.oldShares, label: "Alte Stückzahl")
+      let new = try WorkbenchFormat.localizedDecimal(
+        input.newShares, label: L10n.text("Neue Stückzahl"))
+      let old = try WorkbenchFormat.localizedDecimal(
+        input.oldShares, label: L10n.text("Alte Stückzahl"))
       preview = try previewStockSplit(
         model.document, securityId: security.id, exDate: WorkbenchFormat.iso(input.date),
         newShares: new, oldShares: old, changeTransactions: input.transactions,
@@ -269,11 +287,11 @@ private struct StockSplitSheet: View {
 
   private func save() {
     guard let preview, let document else {
-      error = "Prüfe zuerst die Auswirkungen."
+      error = L10n.text("Prüfe zuerst die Auswirkungen.")
       return
     }
     guard document == DocumentStamp(model) else {
-      error = "Das Portfolio wurde geändert. Prüfe die Auswirkungen erneut."
+      error = L10n.text("Das Portfolio wurde geändert. Prüfe die Auswirkungen erneut.")
       return
     }
     if model.saveDocument(preview.document, description: "Aktiensplit erfasst") {

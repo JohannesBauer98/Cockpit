@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
   name: "Vermoegen",
+  defaultLocalization: "de",
   platforms: [.macOS(.v14)],
   products: [
     .executable(name: "Vermoegen", targets: ["VermoegenApp"]),
@@ -20,7 +21,8 @@ let package = Package(
     .target(name: "PortfolioMarketData", dependencies: ["PortfolioCore"]),
     .executableTarget(
       name: "VermoegenApp",
-      dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData"]),
+      dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData"],
+      resources: [.process("Resources")]),
     .executableTarget(
       name: "PortfolioChecks",
       dependencies: [

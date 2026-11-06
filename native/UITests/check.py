@@ -80,8 +80,12 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         str(snapshot / "VermoegenApp" / "PortfolioCatalog.swift"),
         str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
         str(snapshot / "VermoegenApp" / "AppModel.swift"),
+        str(snapshot / "VermoegenApp" / "AppLanguage.swift"),
     ] + [str(temp / test.name) for test in test_sources] + [
         "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-lPortfolioPersistence",
         "-o", str(executable),
     ])
-    subprocess.run([str(executable)], check=True, cwd=ROOT)
+    shutil.copytree(snapshot / "VermoegenApp" / "Resources" / "en.lproj", temp / "en.lproj")
+    subprocess.run([str(executable), "-interfaceLanguage", "de"], check=True, cwd=ROOT)
+    subprocess.run(
+        [str(executable), "-interfaceLanguage", "en", "--check-english"], check=True, cwd=ROOT)

@@ -9,15 +9,15 @@ struct PortfolioSelectionPage: View {
     ScrollView {
       VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
         PageTitle(
-          title: "Vermögen auswählen",
-          subtitle: "Jedes Vermögen wird in einer eigenen SQLite-Datei gespeichert."
+          title: L10n.text("Vermögen auswählen"),
+          subtitle: L10n.text("Jedes Vermögen wird in einer eigenen SQLite-Datei gespeichert.")
         ) {
           HStack(spacing: 8) {
             Button(action: model.chooseNewDatabase) {
-              Label("Neues Vermögen …", systemImage: "doc.badge.plus")
+              Label(L10n.text("Neues Vermögen …"), systemImage: "doc.badge.plus")
             }
             Button(action: model.chooseOpenDatabase) {
-              Label("Datei öffnen …", systemImage: "folder")
+              Label(L10n.text("Datei öffnen …"), systemImage: "folder")
             }
             .buttonStyle(.borderedProminent)
           }
@@ -25,20 +25,26 @@ struct PortfolioSelectionPage: View {
         if model.recentPortfolios.isEmpty {
           Panel {
             EmptyPanel(
-              "Noch kein Vermögen in der Liste",
-              "Öffne eine vorhandene Datei oder lege ein neues Vermögen an.",
+              L10n.text("Noch kein Vermögen in der Liste"),
+              L10n.text("Öffne eine vorhandene Datei oder lege ein neues Vermögen an."),
               symbol: "externaldrive")
           }
         } else {
           Panel {
             VStack(alignment: .leading, spacing: 0) {
-              PanelTitle("Bekannte Vermögen").padding(WorkbenchStyle.panelInset)
+              PanelTitle(L10n.text("Bekannte Vermögen")).padding(WorkbenchStyle.panelInset)
               ForEach(model.recentPortfolios) { entry in
                 Divider().padding(.horizontal, WorkbenchStyle.panelInset)
                 portfolioRow(entry)
               }
             }
           }
+        }
+        Panel {
+          VStack(alignment: .leading, spacing: 11) {
+            PanelTitle(L10n.text("Einstellungen"))
+            LanguageSettingRow()
+          }.padding(WorkbenchStyle.panelInset)
         }
       }
       .frame(maxWidth: 860)
@@ -78,33 +84,33 @@ struct PortfolioSelectionPage: View {
           .help(path)
           .textSelection(.enabled)
         if !available {
-          Text("Datei nicht erreichbar").font(.caption).foregroundStyle(.secondary)
+          Text(L10n.text("Datei nicht erreichbar")).font(.caption).foregroundStyle(.secondary)
         }
       }
       Spacer(minLength: 6)
       if available {
-        Button("Öffnen") {
+        Button(L10n.text("Öffnen")) {
           model.openDatabase(entry.url)
           refreshAvailability()
         }
-          .accessibilityLabel("Vermögen \(entry.name) öffnen")
+          .accessibilityLabel(L10n.text("Vermögen %@ öffnen", entry.name))
       } else {
-        Button("Datei neu auswählen …") { model.chooseOpenDatabase(replacing: entry) }
-          .accessibilityLabel("Datei für \(entry.name) neu auswählen")
+        Button(L10n.text("Datei neu auswählen …")) { model.chooseOpenDatabase(replacing: entry) }
+          .accessibilityLabel(L10n.text("Datei für %@ neu auswählen", entry.name))
       }
       Menu {
         if available {
-          Button("Datei neu auswählen …") { model.chooseOpenDatabase(replacing: entry) }
+          Button(L10n.text("Datei neu auswählen …")) { model.chooseOpenDatabase(replacing: entry) }
         }
-        Button("Aus Liste entfernen") { model.removeRecentPortfolio(entry) }
+        Button(L10n.text("Aus Liste entfernen")) { model.removeRecentPortfolio(entry) }
       } label: {
-        Label("Weitere Aktionen für \(entry.name)", systemImage: "ellipsis.circle")
+        Label(L10n.text("Weitere Aktionen für %@", entry.name), systemImage: "ellipsis.circle")
           .labelStyle(.iconOnly)
       }
       .menuStyle(.borderlessButton)
       .menuIndicator(.hidden)
       .fixedSize()
-      .help("Weitere Aktionen für \(entry.name)")
+      .help(L10n.text("Weitere Aktionen für %@", entry.name))
     }
     .padding(.horizontal, WorkbenchStyle.panelInset)
     .padding(.vertical, 12)

@@ -16,34 +16,38 @@ struct OverviewPage: View {
     let overview = model.overview
     let currency = overview?.baseCurrency ?? model.document.baseCurrency
     let firstAction = FirstBookingAction(model.document)
-    PageTitle(title: "Übersicht", subtitle: "Vermögen, Bestände und Entwicklung im gewählten Bereich.") {
+    PageTitle(
+      title: L10n.text("Übersicht"),
+      subtitle: L10n.text("Vermögen, Bestände und Entwicklung im gewählten Bereich.")
+    ) {
       ReportScopePicker(model: model)
     }
     if let firstAction {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
-          PanelTitle(title: "Vermögensentwicklung", subtitle: nil) {
+          PanelTitle(title: L10n.text("Vermögensentwicklung"), subtitle: nil) {
             PeriodPicker(model: model)
           }
           EmptyPanel(
-            title: "Deine erste Portfolioübersicht",
+            title: L10n.text("Deine erste Portfolioübersicht"),
             message: firstAction == .addAccount
-              ? "Importiere vorhandene Daten oder lege ein Konto für deine Buchungen an."
-              : "Importiere vorhandene Daten oder erfasse deine erste Einzahlung.",
+              ? L10n.text("Importiere vorhandene Daten oder lege ein Konto für deine Buchungen an.")
+              : L10n.text("Importiere vorhandene Daten oder erfasse deine erste Einzahlung."),
             symbol: "chart.line.uptrend.xyaxis"
           ) {
             HStack(spacing: 8) {
               Button(action: onImport) {
-                Label("Daten importieren", systemImage: "square.and.arrow.down")
+                Label(L10n.text("Daten importieren"), systemImage: "square.and.arrow.down")
               }
               .buttonStyle(.borderedProminent)
               Button(action: onFirstBooking) {
                 Label(
-                  firstAction == .addAccount ? "Konto anlegen" : "Einzahlung erfassen",
+                  firstAction == .addAccount
+                    ? L10n.text("Konto anlegen") : L10n.text("Einzahlung erfassen"),
                   systemImage: firstAction == .addAccount ? "building.columns" : "plus")
               }
               if model.document.portfolios.isEmpty {
-                Button("Depot anlegen", action: onAddPortfolio)
+                Button(L10n.text("Depot anlegen"), action: onAddPortfolio)
               }
             }
           }
@@ -54,22 +58,25 @@ struct OverviewPage: View {
       positions(overview?.holdings ?? [])
     } else {
       OverviewHistoryPanel(model: model, overview: overview, currency: currency)
-      DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(overview))
+      DataWarnings(title: L10n.text("Bewertungshinweise"), messages: valuationWarnings(overview))
       LazyVGrid(
         columns: Array(repeating: GridItem(.flexible(minimum: 132), spacing: 12), count: 3),
         spacing: 12
       ) {
         MetricCard(
-          title: "Wertpapiere", value: WorkbenchFormat.money(overview?.securitiesValue, currency),
-          detail: "Marktwert der Positionen", symbol: "chart.xyaxis.line")
+          title: L10n.text("Wertpapiere"),
+          value: WorkbenchFormat.money(overview?.securitiesValue, currency),
+          detail: L10n.text("Marktwert der Positionen"), symbol: "chart.xyaxis.line")
         MetricCard(
-          title: "Konten", value: WorkbenchFormat.money(overview?.cashValue, currency),
-          detail: "Saldo im Berichtsbereich", symbol: "wallet.bifold")
+          title: L10n.text("Konten"), value: WorkbenchFormat.money(overview?.cashValue, currency),
+          detail: L10n.text("Saldo im Berichtsbereich"), symbol: "wallet.bifold")
         MetricCard(
-          title: "Kursgewinn", value: WorkbenchFormat.money(overview?.gain, currency),
+          title: L10n.text("Kursgewinn"), value: WorkbenchFormat.money(overview?.gain, currency),
           detail: overview?.gainPercent == nil
-            ? "Marktwert abzüglich Einstandswert"
-            : "\(WorkbenchFormat.percent(overview?.gainPercent, signed: true)) zum Einstand",
+            ? L10n.text("Marktwert abzüglich Einstandswert")
+            : L10n.text(
+              "%@ zum Einstand",
+              String(describing: WorkbenchFormat.percent(overview?.gainPercent, signed: true))),
           symbol: "chart.line.uptrend.xyaxis",
           detailColor: WorkbenchFormat.percentColor(overview?.gainPercent))
       }
@@ -89,15 +96,18 @@ struct OverviewPage: View {
         positions([])
       }
     }
-    DataWarnings(title: "Importhinweise", messages: model.document.warnings)
+    DataWarnings(title: L10n.text("Importhinweise"), messages: model.document.warnings)
   }
 
   private func positions(_ holdings: [Holding]) -> some View {
     let visible = visibility.visibleHoldings(holdings, in: model.document)
     return Panel {
       VStack(alignment: .leading, spacing: 10) {
-        PanelTitle(title: "Positionen", subtitle: "\(visible.count) offene Bestände zum Stichtag") {
-          Button("Alle Wertpapiere", action: onAllPositions)
+        PanelTitle(
+          title: L10n.text("Positionen"),
+          subtitle: L10n.text("%@ offene Bestände zum Stichtag", String(visible.count))
+        ) {
+          Button(L10n.text("Alle Wertpapiere"), action: onAllPositions)
         }.padding([.horizontal, .top], WorkbenchStyle.panelInset)
         HoldingsTable(
           holdings: holdings, document: model.document, onSecurity: onSecurity)
@@ -128,12 +138,13 @@ private struct OverviewHistoryPanel: View {
         }
         Divider()
         if model.busy && overview == nil {
-          ProgressView("Vermögensentwicklung wird berechnet")
+          ProgressView(L10n.text("Vermögensentwicklung wird berechnet"))
             .frame(maxWidth: .infinity, minHeight: 260)
         } else {
           WealthChart(
             points: overview?.timeline ?? [], currency: currency, returnSeries: showsReturn,
-            valueLabel: "Gesamtvermögen", chartLabel: "Vermögensentwicklung", chartHeight: 260)
+            valueLabel: L10n.text("Gesamtvermögen"), chartLabel: L10n.text("Vermögensentwicklung"),
+            chartHeight: 260)
         }
       }
       .padding(WorkbenchStyle.panelInset)
@@ -142,7 +153,7 @@ private struct OverviewHistoryPanel: View {
 
   private var headline: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(showsReturn ? "Zeitgewichtete Rendite" : "Gesamtvermögen")
+      Text(showsReturn ? L10n.text("Zeitgewichtete Rendite") : L10n.text("Gesamtvermögen"))
         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
       FinancialValue(
@@ -154,8 +165,13 @@ private struct OverviewHistoryPanel: View {
       .monospacedDigit().tracking(-1.15).lineLimit(1).minimumScaleFactor(0.65)
       Text(
         showsReturn
-          ? "\(model.period.title) · zeitgewichtet (TTWROR)"
-          : "Stand \(WorkbenchFormat.dayLabel(overview?.date ?? WorkbenchFormat.iso(model.valuationDate))) · \(currency)"
+          ? L10n.text("%@ · zeitgewichtet (TTWROR)", model.period.title)
+          : L10n.text(
+            "Stand %@ · %@",
+            String(
+              describing: WorkbenchFormat.dayLabel(
+                overview?.date ?? WorkbenchFormat.iso(model.valuationDate))),
+            currency)
       )
       .font(.caption).foregroundStyle(.secondary)
     }
@@ -164,9 +180,9 @@ private struct OverviewHistoryPanel: View {
 
   private var chartControls: some View {
     VStack(alignment: .trailing, spacing: 7) {
-      Picker("Diagrammkennzahl", selection: $showsReturn) {
-        Text("Vermögen").tag(false)
-        Text("Rendite").tag(true)
+      Picker(L10n.text("Diagrammkennzahl"), selection: $showsReturn) {
+        Text(L10n.text("Vermögen")).tag(false)
+        Text(L10n.text("Rendite")).tag(true)
       }
       .pickerStyle(.segmented)
       .labelsHidden()
@@ -191,16 +207,20 @@ private struct OverviewAssetMix: View {
 
   var body: some View {
     let slices = [
-      Slice(label: "Wertpapiere", value: overview.securitiesValue, color: WorkbenchChartStyle.primary),
-      Slice(label: "Konten", value: overview.cashValue, color: WorkbenchChartStyle.muted),
+      Slice(
+        label: L10n.text("Wertpapiere"), value: overview.securitiesValue,
+        color: WorkbenchChartStyle.primary),
+      Slice(
+        label: L10n.text("Konten"), value: overview.cashValue, color: WorkbenchChartStyle.muted),
     ]
     let total = WorkbenchFormat.decimal(overview.totalValue)
     let amounts = slices.compactMap(\.amount)
-    let showChart = amounts.count == slices.count && amounts.allSatisfy { $0 >= 0 }
+    let showChart =
+      amounts.count == slices.count && amounts.allSatisfy { $0 >= 0 }
       && total.map { $0 > 0 } == true
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle("Vermögensmix", "Wertpapiere und Kontensalden")
+        PanelTitle(L10n.text("Vermögensmix"), L10n.text("Wertpapiere und Kontensalden"))
         if showChart || hidesFinancialValues {
           AllocationRingChart(
             slices: slices.compactMap { slice in
@@ -208,7 +228,7 @@ private struct OverviewAssetMix: View {
               return AllocationRingChart.Slice(
                 id: slice.id, title: slice.label, amount: amount, color: slice.color)
             },
-            currency: overview.baseCurrency, title: "Vermögensmix", height: 114)
+            currency: overview.baseCurrency, title: L10n.text("Vermögensmix"), height: 114)
         }
         VStack(spacing: 8) {
           ForEach(slices) { slice in
@@ -225,7 +245,7 @@ private struct OverviewAssetMix: View {
         }
         Divider()
         Button(action: onAllocation) {
-          Label("Allokation öffnen", systemImage: "arrow.right")
+          Label(L10n.text("Allokation öffnen"), systemImage: "arrow.right")
         }.buttonStyle(.link)
       }
       .padding(WorkbenchStyle.panelInset)
@@ -249,35 +269,41 @@ struct ReportScopePicker: View {
     }()
     if !document.accounts.isEmpty || !document.portfolios.isEmpty {
       Picker(
-        "Berichtsbereich",
+        L10n.text("Berichtsbereich"),
         selection: Binding(
           get: { hiddenSelection ? .client : model.reportScopeSelection },
           set: { model.reportScopeSelection = $0 })
       ) {
-        Text("Gesamtes Portfolio").tag(ReportScopeSelection.client)
+        Text(L10n.text("Gesamtes Portfolio")).tag(ReportScopeSelection.client)
         if let groups = document.portfolioGroups, !groups.isEmpty {
-          Section("Kontengruppen") {
+          Section(L10n.text("Kontengruppen")) {
             ForEach(groups) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
           }
         }
         if !portfolios.isEmpty {
-          Section("Depots mit Verrechnungskonto") {
+          Section(L10n.text("Depots mit Verrechnungskonto")) {
             ForEach(portfolios) {
-              Text("Depot · \(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))")
-                .tag(ReportScopeSelection.portfolio($0.id))
+              Text(
+                L10n.text(
+                  "Depot · %@",
+                  String(describing: assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))
+                )
+              )
+              .tag(ReportScopeSelection.portfolio($0.id))
             }
           }
         }
         if !document.accounts.isEmpty {
-          Section("Konten") {
+          Section(L10n.text("Konten")) {
             ForEach(document.accounts) {
-              Text("Konto · \(labels.account($0.id))").tag(ReportScopeSelection.account($0.id))
+              Text(L10n.text("Konto · %@", String(describing: labels.account($0.id)))).tag(
+                ReportScopeSelection.account($0.id))
             }
           }
         }
       }
       .frame(maxWidth: 280)
-      .help("Gemeinsamer Filter für Übersicht und Berichte")
+      .help(L10n.text("Gemeinsamer Filter für Übersicht und Berichte"))
       .onChange(of: hiddenSelection, initial: true) { _, hidden in
         if hidden { model.reportScopeSelection = .client }
       }
@@ -290,20 +316,20 @@ struct PeriodPicker: View {
 
   var body: some View {
     VStack(alignment: .trailing, spacing: 5) {
-      Picker("Zeitraum", selection: $model.period) {
-        Text("1 M").tag(ReportPeriod.month)
-        Text("3 M").tag(ReportPeriod.quarter)
-        Text("Lfd. Jahr").tag(ReportPeriod.yearToDate)
-        Text("1 J").tag(ReportPeriod.year)
-        Text("Gesamt").tag(ReportPeriod.all)
-        Text("Eigener").tag(ReportPeriod.custom)
+      Picker(L10n.text("Zeitraum"), selection: $model.period) {
+        Text(L10n.text("1 M")).tag(ReportPeriod.month)
+        Text(L10n.text("3 M")).tag(ReportPeriod.quarter)
+        Text(L10n.text("Lfd. Jahr")).tag(ReportPeriod.yearToDate)
+        Text(L10n.text("1 J")).tag(ReportPeriod.year)
+        Text(ReportPeriod.all.title).tag(ReportPeriod.all)
+        Text(L10n.text("Eigener")).tag(ReportPeriod.custom)
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 333)
       if model.period == .custom {
         DatePicker(
-          "Von", selection: $model.customStartDate, in: ...model.valuationDate,
+          L10n.text("Von"), selection: $model.customStartDate, in: ...model.valuationDate,
           displayedComponents: .date
         )
-        .help("Der erste Tag des eigenen Berichtszeitraums")
+        .help(L10n.text("Der erste Tag des eigenen Berichtszeitraums"))
       }
     }
   }
@@ -340,7 +366,8 @@ struct HoldingsTable: View {
       Item(
         id: "\(holding.securityId)/\(holding.portfolioId ?? "")", holding: holding,
         ticker: securities[holding.securityId]?.ticker,
-        shares: WorkbenchFormat.decimal(holding.shares), price: WorkbenchFormat.decimal(holding.price),
+        shares: WorkbenchFormat.decimal(holding.shares),
+        price: WorkbenchFormat.decimal(holding.price),
         value: WorkbenchFormat.decimal(holding.value))
     }
   }
@@ -350,23 +377,26 @@ struct HoldingsTable: View {
     if visible.isEmpty {
       if holdings.isEmpty {
         EmptyPanel(
-          "Keine offenen Positionen",
-          "Bestände erscheinen nach einem Import oder einer Wertpapierbuchung.")
+          L10n.text("Keine offenen Positionen"),
+          L10n.text("Bestände erscheinen nach einem Import oder einer Wertpapierbuchung."))
       } else {
         EmptyPanel(
-          "Keine sichtbaren Positionen",
-          "Inaktive Bestände kannst du unter Einstellungen → Allgemein einblenden.")
+          L10n.text("Keine sichtbaren Positionen"),
+          L10n.text("Inaktive Bestände kannst du unter Einstellungen → Allgemein einblenden."))
       }
     } else {
       let nameSort = KeyPathComparator(\Item.holding.name, comparator: .localizedStandard)
-      let defaultSort = Set(visible.map(\.currency)).count == 1
+      let defaultSort =
+        Set(visible.map(\.currency)).count == 1
         ? KeyPathComparator(\Item.value, order: .reverse)
         : nameSort
       let sorting = Binding(
         get: {
           guard hidesFinancialValues else { return sortOrder ?? [defaultSort] }
-          return [KeyPathComparator(
-            \Item.holding.name, comparator: .localizedStandard, order: privateNameOrder)]
+          return [
+            KeyPathComparator(
+              \Item.holding.name, comparator: .localizedStandard, order: privateNameOrder)
+          ]
         },
         set: { comparators in
           if hidesFinancialValues {
@@ -379,7 +409,7 @@ struct HoldingsTable: View {
         })
       let sortedRows = rows(visible).sorted(using: sorting.wrappedValue + [nameSort])
       Table(sortedRows, sortOrder: sorting) {
-        TableColumn("Wertpapier", sortUsing: nameSort) { row in
+        TableColumn(L10n.text("Wertpapier"), sortUsing: nameSort) { row in
           Button {
             onSecurity(row.holding.securityId)
           } label: {
@@ -389,28 +419,32 @@ struct HoldingsTable: View {
             }
           }.buttonStyle(.plain)
         }.width(min: 170)
-        TableColumn("Stück", sortUsing: KeyPathComparator(\Item.shares)) { row in
+        TableColumn(L10n.text("Stück"), sortUsing: KeyPathComparator(\Item.shares)) { row in
           FinancialValue(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
-        TableColumn("Kurs", sortUsing: KeyPathComparator(\Item.price)) { row in
+        TableColumn(L10n.text("Kurs"), sortUsing: KeyPathComparator(\Item.price)) { row in
           FinancialValue(
             WorkbenchFormat.money(row.holding.price, row.holding.currency)
           ).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
-        TableColumn("Marktwert", sortUsing: KeyPathComparator(\Item.value)) { row in
+        TableColumn(L10n.text("Marktwert"), sortUsing: KeyPathComparator(\Item.value)) { row in
           FinancialValue(
             WorkbenchFormat.money(row.holding.value, row.holding.currency)
           ).monospacedDigit()
             .fontWeight(.medium)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 90, ideal: 115)
-        TableColumn("Kursgewinn", sortUsing: KeyPathComparator(\Item.holding.gainPercent)) { row in
+        TableColumn(
+          L10n.text("Kursgewinn"), sortUsing: KeyPathComparator(\Item.holding.gainPercent)
+        ) { row in
           FinancialValue(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
             .foregroundStyle(
-              hidesFinancialValues ? Color.secondary
-                : WorkbenchFormat.percentColor(row.holding.gainPercent))
+              hidesFinancialValues
+                ? Color.secondary
+                : WorkbenchFormat.percentColor(row.holding.gainPercent)
+            )
             .monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 80, ideal: 92)
