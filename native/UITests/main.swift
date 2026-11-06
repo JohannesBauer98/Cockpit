@@ -23,6 +23,25 @@ func value(_ result: DashboardReportResult) -> Double? {
   return number.value
 }
 
+let firstChartDate = Date(timeIntervalSinceReferenceDate: 0)
+let lastChartDate = Date(timeIntervalSinceReferenceDate: 300)
+let sparseChartDates = [firstChartDate, lastChartDate]
+try require(
+  nearestChartValue(to: firstChartDate.addingTimeInterval(80), in: sparseChartDates) == firstChartDate
+    && nearestChartValue(to: firstChartDate.addingTimeInterval(220), in: sparseChartDates)
+      == lastChartDate,
+  "Die Auswahl rastet auch zwischen unregelmäßigen Kurstagen am nächsten Messpunkt ein")
+var chartSelection = ChartSelection<Date>()
+chartSelection.hover(firstChartDate)
+try require(chartSelection.value == firstChartDate, "Zeiger zeigt den gewählten Diagrammwert")
+chartSelection.togglePin(firstChartDate)
+chartSelection.hover(lastChartDate)
+chartSelection.hover(nil)
+try require(chartSelection.value == firstChartDate, "Fixierter Wert übersteht Zeigerbewegungen")
+chartSelection.togglePin(firstChartDate)
+chartSelection.hover(nil)
+try require(chartSelection.value == nil, "Erneuter Klick löst die fixierte Auswahl")
+
 try checkAssetVisibility()
 
 try require(DashboardWidgetKind.allCases.count == 63, "Vollständiger Widget-Katalog")

@@ -55,13 +55,16 @@ struct DashboardMonthlyHeatmapView: View {
       } ?? .secondary
     let label = cell == .outsidePeriod ? "" : WorkbenchFormat.percent(value, signed: true)
     let rowTitle = row.id == "geom" ? "Geometrisches Mittel" : row.title
-    return Text(label)
-      .font(.caption2.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.70)
-      .frame(width: 70, height: 25)
-      .foregroundStyle(foreground)
-      .background(background, in: RoundedRectangle(cornerRadius: 4))
-      .accessibilityLabel("\(rowTitle), \(column.help)")
-      .accessibilityValue(value == nil ? "Offen" : label)
-      .accessibilityHidden(cell == .outsidePeriod)
+    return Group {
+      if cell == .outsidePeriod {
+        Color.clear.accessibilityHidden(true)
+      } else {
+        ChartHeatmapCell(
+          title: "\(rowTitle) · \(column.help)",
+          value: value == nil ? "—" : label, tint: background, foreground: foreground,
+          detail: value == nil ? "Kein bewertbarer Wert" : nil)
+      }
+    }
+    .frame(width: 70, height: 25)
   }
 }
