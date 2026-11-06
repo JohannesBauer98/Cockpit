@@ -11,7 +11,9 @@ struct RootView: View {
   @State private var bookingType = ""
   @State private var searching = false
   @State private var searchDestination: WorkbenchSearchDestination?
-  @State private var assetVisibility = AssetVisibility.active
+  @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
+
+  private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
 
   var body: some View {
     NavigationSplitView {
@@ -68,7 +70,6 @@ struct RootView: View {
       bookingType = ""
       searchDestination = nil
       searching = false
-      assetVisibility = .active
     }
     .onChange(of: model.databaseReady) { _, ready in
       if !ready {
@@ -121,7 +122,6 @@ struct RootView: View {
     }
     .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
     .environment(\.assetVisibility, assetVisibility)
-    .environment(\.assetVisibilitySelection, $assetVisibility)
   }
 
   private var sidebarBrand: some View {
@@ -158,16 +158,6 @@ struct RootView: View {
         }
         .keyboardShortcut("k", modifiers: [.command])
         .help("Im Vermögen suchen (⌘K)")
-        Menu {
-          Toggle("Inaktive anzeigen", isOn: $assetVisibility.showsInactiveAssets)
-        } label: {
-          Label(
-            "Filter",
-            systemImage: assetVisibility == .all
-              ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
-        }
-        .help("Sichtbarkeit von Wertpapieren, Konten und Depots")
-        .accessibilityValue(assetVisibility == .all ? "Inaktive sichtbar" : "Nur aktive sichtbar")
         sectionToolbar
       }
     }
@@ -287,7 +277,7 @@ struct RootView: View {
         TransferPage(model: model)
       }
     case .settings:
-      SettingsPage(model: model)
+      SettingsPage(model: model, showsInactiveAssets: $showsInactiveAssets)
     }
   }
 

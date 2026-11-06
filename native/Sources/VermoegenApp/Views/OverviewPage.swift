@@ -352,7 +352,7 @@ struct HoldingsTable: View {
       } else {
         EmptyPanel(
           "Keine sichtbaren Positionen",
-          "Mit „Inaktive anzeigen“ kannst du die ausgeblendeten Bestände einblenden.")
+          "Inaktive Bestände kannst du unter Einstellungen → Allgemein einblenden.")
       }
     } else {
       let nameSort = KeyPathComparator(\Item.holding.name, comparator: .localizedStandard)

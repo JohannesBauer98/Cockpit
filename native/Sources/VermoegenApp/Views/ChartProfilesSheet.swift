@@ -174,7 +174,6 @@ private struct ChartProfilesSheet: View {
             && (set != .performance || visibility.includes(retired: $0.retired))
         }
         if set == .performance {
-          AssetVisibilityToggle()
           TextField("Benchmarks suchen", text: $search)
         }
         Picker("Reihe hinzufügen", selection: $addID) {

@@ -90,7 +90,6 @@ private struct WatchlistSheet: View {
     ) {
       TextField("Name", text: $name)
       Section("\(members.count) ausgewählt") {
-        AssetVisibilityToggle()
         SearchField(placeholder: "Wertpapier suchen", value: $search)
         ForEach(
           visibility.securities(in: model.document).filter {
@@ -281,7 +280,6 @@ struct PlanSheet: View {
         ForEach(planTypes, id: \.0) { Text($0.1).tag($0.0) }
       }
       if type == "PURCHASE_OR_DELIVERY" {
-        AssetVisibilityToggle()
         Picker("Wertpapier", selection: $security) {
           Text("Bitte wählen").tag("")
           ForEach(visibility.securities(in: model.document, retaining: [security])) {

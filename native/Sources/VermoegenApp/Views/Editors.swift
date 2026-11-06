@@ -848,7 +848,6 @@ private struct TransactionEditor: View {
         Text("Konto").tag("account")
         Text("Depot").tag("portfolio")
       }.disabled(row != nil || copyDraft != nil)
-      if (isPortfolio && row == nil) || includesSecurity { AssetVisibilityToggle() }
       Picker(isPortfolio ? "Depot" : "Konto", selection: $ownerId) {
         Text("Bitte wählen").tag("")
         if isPortfolio {

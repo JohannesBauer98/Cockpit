@@ -398,7 +398,6 @@ private struct TaxonomySheet: View {
         }
       }
       Section("Zuordnungen") {
-        AssetVisibilityToggle()
         ForEach(assignments, id: \.offset) { index, item in
           HStack {
             Text(names[item.vehicleId] ?? "Unbekannte Anlage")
