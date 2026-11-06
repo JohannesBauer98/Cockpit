@@ -1,4 +1,3 @@
-import Charts
 import Foundation
 import PortfolioCore
 import SwiftUI
@@ -10,6 +9,8 @@ struct EditableItem<Row>: Identifiable {
 
 struct AllocationPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let onSecurity: (String) -> Void
   @State private var mode = "market"
   @State private var currency = ""
@@ -37,7 +38,7 @@ struct AllocationPage: View {
   }
 
   private var marketPanel: some View {
-    let holdings = model.overview?.holdings ?? []
+    let holdings = visibility.visibleHoldings(model.overview?.holdings ?? [], in: model.document)
     let currencies = Set(holdings.map(\.currency)).sorted()
     let selected =
       currencies.contains(currency)
@@ -50,7 +51,13 @@ struct AllocationPage: View {
       values[
         holding.securityId, default: Share(id: holding.securityId, name: holding.name, value: 0)
       ].value += value
-    }.values.sorted { $0.value > $1.value }
+    }.values.sorted { $0.value == $1.value ? $0.id < $1.id : $0.value > $1.value }
+    let rows = hidesFinancialValues
+      ? grouped.sorted { left, right in
+        let order = left.name.localizedStandardCompare(right.name)
+        return order == .orderedSame ? left.id < right.id : order == .orderedAscending
+      }
+      : grouped
     let total = grouped.reduce(Decimal.zero) { $0 + $1.value }
     let other = grouped.dropFirst(7).reduce(Decimal.zero) { $0 + $1.value }
     let chart =
@@ -62,7 +69,7 @@ struct AllocationPage: View {
         VStack(alignment: .leading, spacing: 10) {
           PanelTitle(
             title: "Verteilung der Wertpapiere",
-            subtitle: "Positive bewertete Bestände in ihrer Kurswährung"
+            subtitle: "Sichtbare Bestände mit positivem Marktwert in ihrer Kurswährung"
           ) {
             if currencies.count > 1 {
               Picker("Kurswährung", selection: Binding(get: { selected }, set: { currency = $0 })) {
@@ -70,20 +77,22 @@ struct AllocationPage: View {
               }.frame(width: 145)
             }
           }
-          if chart.isEmpty {
-            EmptyPanel(
-              "Keine bewerteten Positionen",
-              "Für diese Verteilung werden Wertpapierbestände mit positivem Marktwert benötigt.",
-              symbol: "chart.pie")
-          } else {
-            ViewThatFits(in: .horizontal) {
-              HStack(alignment: .center, spacing: 20) {
-                donut(chart, total: total, currency: selected)
-                legend(chart, total: total)
-              }
-              VStack(alignment: .leading, spacing: 12) {
-                donut(chart, total: total, currency: selected)
-                legend(chart, total: total)
+          FinancialContent(minHeight: 210) {
+            if chart.isEmpty {
+              EmptyPanel(
+                "Keine bewerteten Positionen",
+                "Für diese Verteilung werden Wertpapierbestände mit positivem Marktwert benötigt.",
+                symbol: "chart.pie")
+            } else {
+              ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 20) {
+                  donut(chart, currency: selected)
+                  legend(chart, total: total)
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                  donut(chart, currency: selected)
+                  legend(chart, total: total)
+                }
               }
             }
           }
@@ -94,17 +103,17 @@ struct AllocationPage: View {
           VStack(alignment: .leading, spacing: 8) {
             PanelTitle("Marktwertanteile", "Bewertete Positionen in \(selected)").padding(
               [.top, .horizontal], 14)
-            Table(grouped) {
+            Table(rows) {
               TableColumn("Wertpapier") { row in
                 Button(row.name) { onSecurity(row.id) }.buttonStyle(.link)
               }.width(min: 145)
               TableColumn("Marktwert") { row in
-                Text(
+                FinancialValue(
                   WorkbenchFormat.money(NSDecimalNumber(decimal: row.value).stringValue, selected)
                 ).monospacedDigit()
               }.width(min: 86)
               TableColumn("Anteil") { row in
-                Text(
+                FinancialValue(
                   WorkbenchFormat.percent(
                     NSDecimalNumber(decimal: row.value / total * 100).doubleValue)
                 ).monospacedDigit()
@@ -117,31 +126,23 @@ struct AllocationPage: View {
     }
   }
 
-  private func donut(_ items: [Share], total: Decimal, currency: String) -> some View {
-    Chart(items) { row in
-      SectorMark(
-        angle: .value("Marktwert", NSDecimalNumber(decimal: row.value).doubleValue),
-        innerRadius: .ratio(0.73), angularInset: 1
-      )
-      .foregroundStyle(WorkbenchStyle.palette[items.firstIndex(where: { $0.id == row.id }) ?? 0])
-    }
-    .frame(width: 220, height: 210)
-    .overlay {
-      VStack {
-        Text("Marktwert").font(.caption2).foregroundStyle(.secondary)
-        Text(WorkbenchFormat.money(NSDecimalNumber(decimal: total).stringValue, currency)).font(
-          .headline
-        ).monospacedDigit()
-      }.allowsHitTesting(false)
-    }
-    .accessibilityLabel("Ringdiagramm der Marktwertanteile")
+  private func donut(_ items: [Share], currency: String) -> some View {
+    AllocationRingChart(
+      slices: items.enumerated().map { index, row in
+        AllocationRingChart.Slice(
+          id: row.id, title: row.name, amount: row.value, color: WorkbenchChartStyle.seriesColor(at: index))
+      },
+      currency: currency, title: "Ringdiagramm der Marktwertanteile", totalLabel: "Marktwert",
+      height: 210
+    )
+    .frame(width: 220)
   }
 
   private func legend(_ items: [Share], total: Decimal) -> some View {
     VStack(alignment: .leading, spacing: 6) {
       ForEach(Array(items.enumerated()), id: \.element.id) { index, row in
         HStack {
-          Circle().fill(WorkbenchStyle.palette[index]).frame(width: 7, height: 7)
+          Circle().fill(WorkbenchChartStyle.seriesColor(at: index)).frame(width: 7, height: 7)
             .accessibilityHidden(true)
           if row.id.isEmpty {
             Text(row.name)
@@ -160,6 +161,8 @@ struct AllocationPage: View {
   private var taxonomyPanel: some View {
     let taxonomies = model.document.taxonomies
     let selected = taxonomies.first(where: { $0.id == taxonomyId }) ?? taxonomies.first
+    let hiddenAssets = visibility.hiddenSecurityIDs(in: model.document)
+      .union(visibility.hiddenPortfolioIDs(in: model.document))
     return Group {
       Panel {
         VStack(alignment: .leading, spacing: 10) {
@@ -186,7 +189,9 @@ struct AllocationPage: View {
                 Label("Bearbeiten", systemImage: "pencil")
               }
             }
-            CategoryBranch(category: selected.root, names: ledgerNames(model.document), root: true)
+            CategoryBranch(
+              category: selected.root, names: ledgerNames(model.document),
+              hiddenAssets: hiddenAssets, root: true)
           } else {
             EmptyPanel(
               "Keine Klassifizierungen",
@@ -248,22 +253,30 @@ struct AllocationPage: View {
               Text(row.name).lineLimit(1).padding(.leading, CGFloat(min(row.depth, 7) * 9))
             }.width(min: 130)
             TableColumn("Istwert") { row in
-              Text(WorkbenchFormat.money(row.actualValue, allocation.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.actualValue, allocation.currency)
+              ).monospacedDigit()
             }.width(min: 74)
             TableColumn("Istanteil") { row in
-              Text(WorkbenchFormat.percent(row.actualPercent)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.percent(row.actualPercent)).monospacedDigit()
             }.width(min: 65)
             TableColumn("Zielwert") { row in
-              Text(WorkbenchFormat.money(row.targetValue, allocation.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.targetValue, allocation.currency)
+              ).monospacedDigit()
             }.width(min: 75)
             TableColumn("Zielanteil") { row in
-              Text(WorkbenchFormat.percent(row.targetPercent)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.percent(row.targetPercent)).monospacedDigit()
             }.width(min: 65)
             TableColumn("Abweichung") { row in
-              Text(WorkbenchFormat.money(row.difference, allocation.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.difference, allocation.currency)
+              ).monospacedDigit()
             }.width(min: 87)
             TableColumn("Ausgleich zum Ziel") { row in
-              if let difference = WorkbenchFormat.decimal(row.difference), difference != 0 {
+              if hidesFinancialValues {
+                FinancialValue("")
+              } else if let difference = WorkbenchFormat.decimal(row.difference), difference != 0 {
                 let amount = WorkbenchFormat.money(
                   NSDecimalNumber(decimal: abs(difference)).stringValue, allocation.currency)
                 Text(difference < 0 ? "Zuführen: \(amount)" : "Reduzieren: \(amount)")
@@ -289,23 +302,33 @@ struct AllocationPage: View {
 private struct CategoryBranch: View {
   let category: Classification
   let names: [String: String]
+  let hiddenAssets: Set<String>
   @State private var expanded: Bool
 
-  init(category: Classification, names: [String: String], root: Bool = false) {
+  init(
+    category: Classification, names: [String: String], hiddenAssets: Set<String>,
+    root: Bool = false
+  ) {
     self.category = category
     self.names = names
+    self.hiddenAssets = hiddenAssets
     _expanded = State(initialValue: root)
   }
 
   var body: some View {
     DisclosureGroup(isExpanded: $expanded) {
       VStack(alignment: .leading, spacing: 6) {
-        ForEach(category.children) { CategoryBranch(category: $0, names: names) }
-        ForEach(Array(category.assignments.enumerated()), id: \.offset) { _, item in
+        ForEach(category.children) {
+          CategoryBranch(category: $0, names: names, hiddenAssets: hiddenAssets)
+        }
+        let assignments = category.assignments.enumerated().filter {
+          !hiddenAssets.contains($0.element.vehicleId)
+        }
+        ForEach(assignments, id: \.offset) { _, item in
           HStack {
             Text(names[item.vehicleId] ?? "Unbekannte Anlage").foregroundStyle(.secondary)
             Spacer()
-            Text(weightLabel(item.weight)).monospacedDigit()
+            FinancialValue(weightLabel(item.weight)).monospacedDigit()
           }.font(.caption)
         }
       }.padding(.top, 5).padding(.leading, 6)
@@ -314,7 +337,8 @@ private struct CategoryBranch: View {
         Label(category.name, systemImage: "folder")
         Spacer()
         if let weight = category.weight {
-          Text(weightLabel(weight)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+          FinancialValue(weightLabel(weight))
+            .font(.caption).foregroundStyle(.secondary).monospacedDigit()
         }
       }.font(.subheadline)
     }
@@ -331,6 +355,7 @@ private struct TaxonomySheet: View {
   @ObservedObject var model: AppModel
   let onSave: (String) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var name: String
   @State private var root: Classification
   @State private var selection: String
@@ -354,6 +379,19 @@ private struct TaxonomySheet: View {
   private var selected: Classification { nodes(root).first { $0.0.id == selection }?.0 ?? root }
 
   var body: some View {
+    let document = model.document
+    let names = ledgerNames(document)
+    let visibleSecurities = visibility.securities(in: document)
+    let hiddenAssets = visibility.hiddenSecurityIDs(in: document)
+      .union(visibility.hiddenPortfolioIDs(in: document))
+    let options = (visibleSecurities.map {
+      (id: $0.id, name: assetStatusLabel(names[$0.id] ?? $0.name, retired: $0.retired))
+    } + document.accounts.map { (id: $0.id, name: names[$0.id] ?? $0.name) })
+      .filter { option in !selected.assignments.contains { $0.vehicleId == option.id } }
+      .sorted { $0.name < $1.name }
+    let assignments = selected.assignments.enumerated().filter {
+      !hiddenAssets.contains($0.element.vehicleId)
+    }
     SheetLayout(
       title: row == nil ? "Klassifizierung hinzufügen" : "Klassifizierung bearbeiten",
       subtitle: nil, error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
@@ -378,9 +416,9 @@ private struct TaxonomySheet: View {
         }
       }
       Section("Zuordnungen") {
-        ForEach(Array(selected.assignments.enumerated()), id: \.offset) { index, item in
+        ForEach(assignments, id: \.offset) { index, item in
           HStack {
-            Text(ledgerNames(model.document)[item.vehicleId] ?? "Unbekannte Anlage")
+            Text(names[item.vehicleId] ?? "Unbekannte Anlage")
             Spacer()
             TextField("Anteil in %", text: percentField(assignment: index)).frame(width: 60)
             Button(role: .destructive) {
@@ -391,16 +429,15 @@ private struct TaxonomySheet: View {
             }.buttonStyle(.borderless).accessibilityLabel("Zuordnung entfernen")
           }
         }
-        let options = ledgerNames(model.document).filter { id, _ in
-          !selected.assignments.contains { $0.vehicleId == id }
-            && (model.document.securities.contains { $0.id == id }
-              || model.document.accounts.contains { $0.id == id })
-        }.sorted { $0.value < $1.value }
-        Picker("Wertpapier oder Konto", selection: $vehicle) {
+        let canAssign = options.contains { $0.id == vehicle }
+        Picker(
+          "Wertpapier oder Konto",
+          selection: Binding(get: { canAssign ? vehicle : "" }, set: { vehicle = $0 })
+        ) {
           Text("Bitte wählen").tag("")
-          ForEach(options, id: \.key) { Text($0.value).tag($0.key) }
+          ForEach(options, id: \.id) { Text($0.name).tag($0.id) }
         }
-        Button("Zuordnen", action: addAssignment).disabled(vehicle.isEmpty)
+        Button("Zuordnen", action: addAssignment).disabled(!canAssign)
       }
       if row != nil { Button("Klassifizierung löschen …", role: .destructive) { deleting = true } }
     }

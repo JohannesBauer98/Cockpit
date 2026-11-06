@@ -618,6 +618,7 @@ private struct PriceEditor: View {
   let target: PriceEditTarget
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var date: Date
   @State private var amount: String
   @State private var error: String?
@@ -661,6 +662,12 @@ private struct PriceEditor: View {
       }
       if price != nil { Button("Kurs löschen …", role: .destructive) { ask(.delete) } }
     }
+    .onChange(of: hidesFinancialValues) { _, hidden in
+      if hidden {
+        confirming = false
+        confirmation = nil
+      }
+    }
     .confirmationDialog(
       confirmation?.title ?? "Kurs ändern", isPresented: $confirming, titleVisibility: .visible,
       presenting: confirmation
@@ -680,9 +687,13 @@ private struct PriceEditor: View {
             ? "Der separat gespeicherte letzte Kurs wird gelöscht."
             : "Der historische Kurs vom \(WorkbenchFormat.dayLabel(price?.date)) wird gelöscht.")
       case .replace(let replacement, let previous):
-        Text(
-          "Am \(WorkbenchFormat.dayLabel(previous.date)) wird \(WorkbenchFormat.quote(previous.value, security.currency)) durch \(WorkbenchFormat.quote(replacement.value, security.currency)) ersetzt."
-        )
+        if hidesFinancialValues {
+          Text(FinancialVisibility.hiddenLabel)
+        } else {
+          Text(
+            "Am \(WorkbenchFormat.dayLabel(previous.date)) wird \(WorkbenchFormat.quote(previous.value, security.currency)) durch \(WorkbenchFormat.quote(replacement.value, security.currency)) ersetzt."
+          )
+        }
       }
     }
   }
@@ -741,6 +752,7 @@ private struct TransactionEditor: View {
   @ObservedObject var model: AppModel
   let session: EditorSession
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var ownerType: String
   @State private var ownerId: String
   @State private var type: String
@@ -850,7 +862,9 @@ private struct TransactionEditor: View {
       Picker(isPortfolio ? "Depot" : "Konto", selection: $ownerId) {
         Text("Bitte wählen").tag("")
         if isPortfolio {
-          ForEach(document.portfolios) { value in Text(labels.portfolio(value.id)).tag(value.id) }
+          ForEach(visibility.portfolios(in: document, retaining: [ownerId])) { value in
+            Text(assetStatusLabel(labels.portfolio(value.id), retired: value.retired)).tag(value.id)
+          }
         } else {
           let accounts =
             copyDraft.map { draft in
@@ -892,7 +906,9 @@ private struct TransactionEditor: View {
       if includesSecurity {
         Picker("Wertpapier", selection: $securityId) {
           Text("Bitte wählen").tag("")
-          ForEach(document.securities) { value in Text(value.name).tag(value.id) }
+          ForEach(visibility.securities(in: document, retaining: [securityId])) { value in
+            Text(assetStatusLabel(value.name, retired: value.retired)).tag(value.id)
+          }
         }
       }
       if !isPortfolio && type == "DIVIDENDS" {
@@ -923,7 +939,8 @@ private struct TransactionEditor: View {
     .onChange(of: ownerType) { _, value in
       type = value == "portfolio" ? "BUY" : "DEPOSIT"
       let selected =
-        (value == "portfolio" ? document.portfolios.first?.id : document.accounts.first?.id) ?? ""
+        (value == "portfolio"
+          ? document.portfolios.first { $0.retired != true }?.id : document.accounts.first?.id) ?? ""
       if ownerId == selected { updateOwnerDefaults(selected) }
       ownerId = selected
     }
@@ -966,8 +983,9 @@ private struct TransactionEditor: View {
       Picker(isPortfolio ? "Zieldepot" : "Zielkonto", selection: $target) {
         Text("Bitte wählen").tag("")
         if isPortfolio {
-          ForEach(document.portfolios.filter { $0.id != ownerId }) { value in
-            Text(labels.portfolio(value.id)).tag(value.id)
+          let portfolios = visibility.portfolios(in: document, retaining: [target])
+          ForEach(portfolios.filter { $0.id != ownerId }) { value in
+            Text(assetStatusLabel(labels.portfolio(value.id), retired: value.retired)).tag(value.id)
           }
         } else {
           ForEach(document.accounts.filter { $0.id != ownerId }) { value in

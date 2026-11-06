@@ -5,12 +5,33 @@ import SwiftUI
 
 struct SettingsPage: View {
   @ObservedObject var model: AppModel
-  @State private var currency = ""
+  @Binding var showsInactiveAssets: Bool
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @State private var currency: String
   @State private var undo = false
   @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
 
+  init(model: AppModel, showsInactiveAssets: Binding<Bool>) {
+    self.model = model
+    _showsInactiveAssets = showsInactiveAssets
+    _currency = State(initialValue: model.document.baseCurrency)
+  }
+
   var body: some View {
-    PageTitle("Einstellungen", "Basiswährung, Wechselkurse und Änderungsverlauf.")
+    PageTitle("Einstellungen", "Anzeige, Basiswährung, Wechselkurse und Änderungsverlauf.")
+    Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle("Allgemein", "Einstellungen für alle Portfolios")
+        ActionLine(
+          symbol: "eye", title: "Inaktive Einträge anzeigen",
+          detail: "Blendet inaktive Wertpapiere, Konten und Depots in den gefilterten Ansichten ein."
+        ) {
+          Toggle("Inaktive Einträge anzeigen", isOn: $showsInactiveAssets)
+            .toggleStyle(.switch)
+            .labelsHidden()
+        }
+      }.padding(14)
+    }
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle("Portfolio", "Basiswährung und lokaler Datenbestand")
@@ -32,13 +53,12 @@ struct SettingsPage: View {
             Text("Gleitender Durchschnitt").tag("movingAverage")
           }.labelsHidden().frame(maxWidth: 210)
         }
-        Divider()
-        ActionLine(
-          symbol: "externaldrive", title: model.projectName,
-          detail: "Änderungen werden in der lokalen SQLite-Datenbank gespeichert."
-        ) {
-          Button("Im Finder zeigen") {
-            NSWorkspace.shared.activateFileViewerSelecting([model.activeDatabaseURL])
+        if let url = model.activeDatabaseURL {
+          Divider()
+          ActionLine(symbol: "externaldrive", title: model.projectName, detail: url.path) {
+            Button("Im Finder zeigen") {
+              NSWorkspace.shared.activateFileViewerSelecting([url])
+            }
           }
         }
       }.padding(14)
@@ -102,7 +122,9 @@ struct SettingsPage: View {
             symbol: "clock.arrow.circlepath")
         } else {
           Table(model.history) {
-            TableColumn("Änderung", value: \.description).width(min: 140)
+            TableColumn("Änderung") { row in
+              FinancialValue(row.description)
+            }.width(min: 140)
             TableColumn("Zeitpunkt") { row in
               let date = ISO8601DateFormatter().date(from: row.createdAt)
               Text(
@@ -118,8 +140,11 @@ struct SettingsPage: View {
       }
     }
     Color.clear.frame(height: 0)
-      .onAppear { currency = model.document.baseCurrency }
       .onChange(of: model.document.baseCurrency) { _, value in currency = value }
+      .trackPortfolioDraft(
+        currency.uppercased() != model.document.baseCurrency
+          || quoteKeys.values.contains { !WorkbenchFormat.trimmed($0).isEmpty },
+        in: model)
       .confirmationDialog(
         "Letzte Änderung rückgängig machen?", isPresented: $undo, titleVisibility: .visible
       ) {
@@ -127,7 +152,7 @@ struct SettingsPage: View {
         Button("Abbrechen", role: .cancel) {}
       } message: {
         Text(
-          model.history.first?.description
+          (hidesFinancialValues ? nil : model.history.first?.description)
             ?? "Das Portfolio wird auf den vorherigen Stand zurückgesetzt.")
       }
   }

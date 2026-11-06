@@ -23,6 +23,27 @@ func value(_ result: DashboardReportResult) -> Double? {
   return number.value
 }
 
+let firstChartDate = Date(timeIntervalSinceReferenceDate: 0)
+let lastChartDate = Date(timeIntervalSinceReferenceDate: 300)
+let sparseChartDates = [firstChartDate, lastChartDate]
+try require(
+  nearestChartValue(to: firstChartDate.addingTimeInterval(80), in: sparseChartDates) == firstChartDate
+    && nearestChartValue(to: firstChartDate.addingTimeInterval(220), in: sparseChartDates)
+      == lastChartDate,
+  "Die Auswahl rastet auch zwischen unregelmäßigen Kurstagen am nächsten Messpunkt ein")
+var chartSelection = ChartSelection<Date>()
+chartSelection.hover(firstChartDate)
+try require(chartSelection.value == firstChartDate, "Zeiger zeigt den gewählten Diagrammwert")
+chartSelection.togglePin(firstChartDate)
+chartSelection.hover(lastChartDate)
+chartSelection.hover(nil)
+try require(chartSelection.value == firstChartDate, "Fixierter Wert übersteht Zeigerbewegungen")
+chartSelection.togglePin(firstChartDate)
+chartSelection.hover(nil)
+try require(chartSelection.value == nil, "Erneuter Klick löst die fixierte Auswahl")
+
+try checkAssetVisibility()
+
 try require(DashboardWidgetKind.allCases.count == 63, "Vollständiger Widget-Katalog")
 
 try require(DashboardDataSeriesKind.allCases.count == 14, "Vollständiger Datenreihen-Katalog")
@@ -97,6 +118,20 @@ try require(
   Set(transactionMatches.map(\.id)) == [.transaction("cashBuy"), .transaction("portfolioBuy")]
     && searchIndex.results(matching: "unbekannter Name").isEmpty,
   "Globale Suche findet Buchungen über mehrere Felder")
+let privateSearchIndex = WorkbenchSearchIndex(
+  document: lookupDocument, sections: [], hidesFinancialValues: true)
+let privateTransactions = privateSearchIndex.results(matching: "kauf appl")
+try require(
+  Set(privateTransactions.map(\.id)) == [.transaction("cashBuy"), .transaction("portfolioBuy")]
+    && privateTransactions.allSatisfy {
+      !$0.subtitle.contains("100") && !$0.subtitle.contains("Teilposition")
+    },
+  "Ausgeblendete Buchungswerte und Notizen fehlen in den Suchergebnissen; die Navigation bleibt möglich")
+try require(
+  !searchIndex.results(matching: "100").isEmpty
+    && privateSearchIndex.results(matching: "100").isEmpty
+    && privateSearchIndex.results(matching: "Teilposition").isEmpty,
+  "Die Suche verrät ausgeblendete Beträge und Notizen auch nicht über die Trefferliste")
 try require(
   discoveryCurrency("USD") == "USD" && discoveryCurrency(nil) == nil
     && discoveryCurrency("GBp") == nil && discoveryCurrency("EUR ") == nil,
@@ -2364,6 +2399,33 @@ try checkDepotDetailsAgainstOriginal()
       && preview.transactions.first?.crossEntryId == preview.transactions.last?.crossEntryId
       && document.transactions.isEmpty && document.securities.isEmpty,
     "Die Postbank-Vorschau verbindet das gewählte Depot und Verrechnungskonto ohne Übernahme")
+
+  let foreignAccount = Account(id: "import-usd", name: account.name, currency: "USD")
+  var multiCurrency = document
+  multiCurrency.accounts.append(foreignAccount)
+  let pdfContext = try depotTargets.context(
+    in: multiCurrency,
+    currencyAccounts: ["USD": foreignAccount.id, "CHF": otherAccount.id, "EUR": account.id],
+    pdfTransferAccountId: otherAccount.id)
+  try require(
+    pdfContext.accountId == account.id && pdfContext.pdfTransferAccount?.id == otherAccount.id
+      && pdfContext.currencyAccountIds == ["USD": foreignAccount.id],
+    "PDF-Verrechnung nach Währung und gleichwähriges Gegenkonto bleiben getrennt")
+  try require(
+    (try? depotTargets.context(in: multiCurrency, pdfTransferAccountId: foreignAccount.id)) == nil
+      && (try? depotTargets.context(in: multiCurrency, pdfTransferAccountId: account.id)) == nil,
+    "Ein falschwähriges oder identisches PDF-Gegenkonto wird abgewiesen")
+
+  let foreignInput = PDFImportInput(
+    id: "ebase-foreign", filename: "Umsatzabrechnung04.pdf",
+    text: try String(contentsOfFile: "reference/ebase/Umsatzabrechnung04.txt", encoding: .utf8))
+  let foreignBatch = parsePDFBatch([foreignInput], context: pdfContext)
+  let foreignPreview = assembleImportBatch(foreignBatch, including: [foreignInput.id]).preview
+  let foreignPayments = foreignPreview.transactions.filter { $0.ownerType == "account" }
+  try require(
+    foreignPreview.errors.isEmpty && !foreignPayments.isEmpty
+      && foreignPayments.allSatisfy { $0.currency == "USD" && $0.ownerId == foreignAccount.id },
+    "Die ebase-PDF-Vorschau verwendet das ausdrücklich zugeordnete USD-Konto")
 }
 
 try checkContextualBookingImport()
@@ -2663,6 +2725,14 @@ try require(
   try require(
     journal.rows(scope: .all, search: "10,0").isEmpty,
     "Dezimale Präfixsuche verlangt denselben Vorkommaanteil")
+  for search in ["100,9", "1,235", "Verbleibt"] {
+    try require(
+      journal.rows(scope: .all, search: search, includeFinancialDetails: false).isEmpty,
+      "Journal-Suche mit ausgeblendeten Werten berücksichtigt Betrag, Stück und Notiz nicht")
+  }
+  try require(
+    journal.rows(scope: .all, search: "AB1234", includeFinancialDetails: false) == [purchase],
+    "Journal-Suche mit ausgeblendeten Werten findet weiterhin Wertpapierkennungen")
   try require(
     journal.rows(scope: .all, kind: BookingKindGroup.taxes.rawValue) == [purchase]
       && journal.rows(scope: .all, kind: BookingKindGroup.fees.rawValue) == [purchase]
@@ -2952,6 +3022,7 @@ try checkDividendPresentation()
 
 try checkDashboardLayoutEditing()
 count += try runAppModelChecks()
+count += try runAppModelPortfolioLifecycleChecks()
 count += try runDocumentReplacementChecks()
 count += try runEditorSessionChecks()
 count += try runPlanPreviewChecks()

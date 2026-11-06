@@ -18,7 +18,7 @@ enum WorkbenchStyle {
   static let panelInset: CGFloat = 18
   static let pageSpacing: CGFloat = 18
 
-  private static func adaptive(
+  static func adaptive(
     light: (CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat)
   ) -> Color {
     Color(nsColor: NSColor(name: nil) { appearance in
@@ -307,13 +307,18 @@ struct DataWarnings: View {
   let title: String
   let messages: [String]
   @State private var expanded = false
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   var body: some View {
     let distinct = Array(NSOrderedSet(array: messages)).compactMap { $0 as? String }
     if !distinct.isEmpty {
       DisclosureGroup(isExpanded: $expanded) {
         VStack(alignment: .leading, spacing: 4) {
-          ForEach(distinct, id: \.self) { message in Text(message).textSelection(.enabled) }
+          if hidesFinancialValues {
+            FinancialValue("")
+          } else {
+            ForEach(distinct, id: \.self) { message in Text(message).textSelection(.enabled) }
+          }
         }.font(.caption).padding(.top, 4).frame(maxWidth: .infinity, alignment: .leading)
       } label: {
         Label("\(title) (\(distinct.count))", systemImage: "exclamationmark.triangle.fill")
@@ -333,6 +338,7 @@ struct MetricCard: View {
   let symbol: String
   var featured = false
   var detailColor: Color = .secondary
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   var body: some View {
     VStack(alignment: .leading, spacing: 7) {
@@ -346,9 +352,13 @@ struct MetricCard: View {
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
           .accessibilityHidden(true)
       }
-      Text(value).font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
+      FinancialValue(value).font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
         .minimumScaleFactor(0.60)
-      Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
+      if hidesFinancialValues {
+        FinancialValue("").font(.caption)
+      } else {
+        Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
+      }
     }
     .padding(14)
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -401,18 +411,24 @@ struct SheetLayout<Content: View>: View {
   var submitting = false
   @ViewBuilder var content: () -> Content
 
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 4) {
         Text(title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-        if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+        if !hidesFinancialValues, let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
       }.padding(WorkbenchStyle.panelInset)
       Divider()
-      Form { content() }
-        .formStyle(.grouped)
-        .frame(minHeight: 160, idealHeight: 345, maxHeight: 520)
-        .disabled(submitting)
-      if let error {
+      if hidesFinancialValues {
+        FinancialPrivacyNotice(minHeight: 160)
+      } else {
+        Form { content() }
+          .formStyle(.grouped)
+          .frame(minHeight: 160, idealHeight: 345, maxHeight: 520)
+          .disabled(submitting)
+      }
+      if !hidesFinancialValues, let error {
         Label(error, systemImage: "exclamationmark.circle").foregroundStyle(WorkbenchStyle.negative)
           .font(.subheadline).padding([.horizontal, .bottom], 15)
       }
@@ -423,7 +439,7 @@ struct SheetLayout<Content: View>: View {
         Button("Abbrechen", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction).buttonStyle(
           .borderedProminent
-        ).disabled(submitting)
+        ).disabled(submitting || hidesFinancialValues)
       }.padding(14)
     }
     .frame(width: 470)
@@ -438,17 +454,18 @@ struct WealthChart: View {
   var valueLabel = "Vermögen"
   var chartLabel = "Vermögensentwicklung"
   var chartHeight: CGFloat = 225
-  @State private var selectedDate: Date?
-
-  private func selectedPoint(in points: [TimelinePoint]) -> TimelinePoint? {
-    guard let selectedDate else { return nil }
-    let key = WorkbenchFormat.iso(selectedDate)
-    return points.first(where: { $0.date >= key }) ?? points.last
-  }
+  @State private var selection = ChartSelection<Date>()
 
   var body: some View {
+    FinancialContent(minHeight: chartHeight) { chart }
+  }
+
+  @ViewBuilder private var chart: some View {
     let plottedPoints = returnSeries ? points.filter { $0.returnPercent?.isFinite == true } : points
-    let selection = selectedPoint(in: plottedPoints)
+    let dates = plottedPoints.compactMap { WorkbenchFormat.day($0.date) }
+    let selectedPoint = selection.value.map(WorkbenchFormat.iso).flatMap { day in
+      plottedPoints.first { $0.date == day }
+    }
     let spansYears = plottedPoints.first?.date.prefix(4) != plottedPoints.last?.date.prefix(4)
     if plottedPoints.isEmpty {
       EmptyPanel(
@@ -462,104 +479,82 @@ struct WealthChart: View {
             if let day = WorkbenchFormat.day(point.date) {
               if returnSeries, let change = point.returnPercent {
                 LineMark(x: .value("Datum", day), y: .value("Rendite", change))
-                  .foregroundStyle(WorkbenchStyle.teal)
-                  .lineStyle(StrokeStyle(lineWidth: 2.25))
-                if plottedPoints.count == 1 {
+                  .foregroundStyle(WorkbenchChartStyle.primary)
+                  .lineStyle(WorkbenchChartStyle.lineStroke)
+                if plottedPoints.count == 1 || point.date == selectedPoint?.date {
                   PointMark(x: .value("Datum", day), y: .value("Rendite", change))
-                    .foregroundStyle(WorkbenchStyle.teal)
+                    .foregroundStyle(WorkbenchChartStyle.primary)
                 }
               } else if !returnSeries {
                 AreaMark(
                   x: .value("Datum", day), y: .value(valueLabel, point.value),
                   series: .value("Reihe", valueLabel)
                 )
-                .foregroundStyle(
-                  .linearGradient(
-                    colors: [
-                      WorkbenchStyle.teal.opacity(0.25), WorkbenchStyle.teal.opacity(0.015),
-                    ], startPoint: .top, endPoint: .bottom))
+                .foregroundStyle(WorkbenchChartStyle.areaGradient())
                 LineMark(
                   x: .value("Datum", day), y: .value(valueLabel, point.value),
                   series: .value("Reihe", valueLabel)
                 )
-                .foregroundStyle(WorkbenchStyle.teal)
-                .lineStyle(StrokeStyle(lineWidth: 2.25))
-                if plottedPoints.count == 1 {
+                .foregroundStyle(WorkbenchChartStyle.primary)
+                .lineStyle(WorkbenchChartStyle.lineStroke)
+                if plottedPoints.count == 1 || point.date == selectedPoint?.date {
                   PointMark(x: .value("Datum", day), y: .value(valueLabel, point.value))
-                    .foregroundStyle(WorkbenchStyle.teal)
+                    .foregroundStyle(WorkbenchChartStyle.primary)
                 }
                 if showCapital {
                   LineMark(
                     x: .value("Datum", day), y: .value("Kapital", point.invested),
                     series: .value("Reihe", "Kapital")
                   )
-                  .foregroundStyle(WorkbenchStyle.gold)
-                  .lineStyle(StrokeStyle(lineWidth: 1.4, dash: [4, 3]))
+                  .foregroundStyle(WorkbenchChartStyle.muted)
+                  .lineStyle(WorkbenchChartStyle.comparisonStroke)
                 }
               }
             }
           }
-          if let point = selection, let date = WorkbenchFormat.day(point.date) {
-            RuleMark(x: .value("Auswahl", date))
-              .foregroundStyle(.secondary.opacity(0.55))
-              .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
-              .accessibilityHidden(true)
+          if let point = selectedPoint, let date = WorkbenchFormat.day(point.date) {
+            ChartSelectionRule(date: date)
           }
         }
-        .chartXSelection(value: $selectedDate)
-        .chartXAxis {
-          AxisMarks(values: .automatic(desiredCount: 6)) { value in
-            AxisValueLabel {
-              if let date = value.as(Date.self) {
-                if spansYears {
-                  Text(date, format: .dateTime.month(.abbreviated).year().locale(WorkbenchFormat.locale))
-                } else {
-                  Text(date, format: .dateTime.day().month(.abbreviated).locale(WorkbenchFormat.locale))
-                }
-              }
-            }
-          }
+        .chartPointerSelection($selection) { proxy, location, _ in
+          nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
         }
-        .chartYAxis {
-          AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { value in
-            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
-            AxisValueLabel {
-              if let number = value.as(Double.self) {
-                Text(
-                  returnSeries
-                    ? WorkbenchFormat.percent(number)
-                    : number.formatted(
-                      .number.notation(.compactName).locale(WorkbenchFormat.locale)))
-              }
-            }
-          }
+        .workbenchDateAxis(spansYears: spansYears)
+        .workbenchValueAxis { value in
+          returnSeries ? WorkbenchFormat.percent(value) :
+            value.formatted(.number.notation(.compactName).locale(WorkbenchFormat.locale))
         }
         .frame(height: chartHeight)
         .accessibilityLabel(returnSeries ? "Zeitgewichtete Rendite" : chartLabel)
-        if let point = selection {
-          HStack(spacing: 12) {
-            Text(WorkbenchFormat.dayLabel(point.date)).fontWeight(.semibold)
-            Text(
-              returnSeries
-                ? "Rendite \(WorkbenchFormat.percent(point.returnPercent, signed: true))"
-                : "\(valueLabel) \(WorkbenchFormat.money(point.value, currency))")
-            if !returnSeries && showCapital {
-              Text("Anfangswert + Nettozuflüsse \(WorkbenchFormat.money(point.invested, currency))")
-                .foregroundStyle(WorkbenchStyle.gold)
-            }
-          }.font(.caption).monospacedDigit()
-            .accessibilityElement(children: .combine)
-        } else if !returnSeries && showCapital {
+        ChartDetailStrip(
+          title: selectedPoint.map { WorkbenchFormat.dayLabel($0.date) },
+          values: selectedPoint.map(detailValues) ?? [])
+        if !returnSeries && showCapital {
           HStack(spacing: 14) {
-            Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchStyle.teal)
+            Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
             Label("Anfangswert + Nettozuflüsse", systemImage: "ellipsis").foregroundStyle(
-              WorkbenchStyle.gold)
+              WorkbenchChartStyle.muted)
           }.font(.caption)
         }
       }
-      .onChange(of: plottedPoints.first?.date) { _, _ in selectedDate = nil }
-      .onChange(of: plottedPoints.last?.date) { _, _ in selectedDate = nil }
+      .onChange(of: dates.first) { _, _ in selection.reset() }
+      .onChange(of: dates.last) { _, _ in selection.reset() }
+      .onChange(of: returnSeries) { _, _ in selection.reset() }
+      .onChange(of: currency) { _, _ in selection.reset() }
     }
+  }
+
+  private func detailValues(_ point: TimelinePoint) -> [ChartDetailValue] {
+    if returnSeries {
+      return [.init(label: "Rendite", value: WorkbenchFormat.percent(point.returnPercent, signed: true),
+                    color: WorkbenchChartStyle.primary)]
+    }
+    let value = ChartDetailValue(
+      label: valueLabel, value: WorkbenchFormat.money(point.value, currency), color: WorkbenchChartStyle.primary)
+    guard showCapital else { return [value] }
+    return [value, .init(
+      label: "Anfangswert + Nettozuflüsse", value: WorkbenchFormat.money(point.invested, currency),
+      color: WorkbenchChartStyle.muted)]
   }
 }
 

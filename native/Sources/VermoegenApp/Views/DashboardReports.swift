@@ -56,6 +56,7 @@ struct DashboardEarningsMonth: Identifiable, Sendable {
   let month: String
   let total: Double?
   let rows: [DashboardReportRow]
+  let hasHiddenRows: Bool
 }
 
 struct DashboardReportResult: Sendable {
@@ -129,13 +130,18 @@ struct DashboardReportCache {
   private let visiblePortfolios: Set<String>
   private let referenceAccounts: [String: String]
   let sourceDocument: PortfolioDocument
+  let hiddenSecurities: Set<String>
+  let hiddenPortfolios: Set<String>
 
   init(
     document: PortfolioDocument, costMethod: String, original: PortfolioDocument? = nil,
-    reportScope: PortfolioReportScope = .client
+    reportScope: PortfolioReportScope = .client, hiddenSecurities: Set<String> = [],
+    hiddenPortfolios: Set<String> = []
   ) {
     self.document = document
     self.costMethod = costMethod
+    self.hiddenSecurities = hiddenSecurities
+    self.hiddenPortfolios = hiddenPortfolios
     let original = original ?? document
     sourceDocument = original
     chartCatalog = DashboardChartCatalog(original.chartProfiles)
@@ -693,6 +699,7 @@ struct DashboardReportCache {
     var rowsByMonth: [String: [DashboardReportRow]] = [:]
     var sums: [String: Decimal] = [:]
     var unknown: Set<String> = []
+    var monthsWithHiddenRows: Set<String> = []
     for row in rows {
       let day = String(row.date.prefix(10))
       let month = String(day.prefix(7))
@@ -719,6 +726,10 @@ struct DashboardReportCache {
         unknown.insert(month)
         warnings.append("Buchungswert in \(row.currency) am \(day) ist nicht bewertbar.")
       }
+      if row.securityId.map(hiddenSecurities.contains) == true {
+        monthsWithHiddenRows.insert(month)
+        continue
+      }
       rowsByMonth[month, default: []].append(
         DashboardReportRow(
           title: "\(WorkbenchFormat.dayLabel(row.date)) · \(subject)",
@@ -726,12 +737,12 @@ struct DashboardReportCache {
             value: converted.map { NSDecimalNumber(decimal: $0).doubleValue },
             style: .currency(document.baseCurrency))))
     }
-    let months = rowsByMonth.keys.sorted(by: >).map { month in
+    let months = Set(sums.keys).union(unknown).sorted(by: >).map { month in
       DashboardEarningsMonth(
         month: month,
         total: unknown.contains(month)
           ? nil : NSDecimalNumber(decimal: sums[month] ?? 0).doubleValue,
-        rows: rowsByMonth[month] ?? [])
+        rows: rowsByMonth[month] ?? [], hasHiddenRows: monthsWithHiddenRows.contains(month))
     }
     let total =
       unknown.isEmpty ? NSDecimalNumber(decimal: sums.values.reduce(0, +)).doubleValue : nil
@@ -810,7 +821,9 @@ struct DashboardReportCache {
         warnings.append("\(row.name): Der Wechselkurs fehlt.")
       }
     }
-    for holding in overview.holdings {
+    for holding in overview.holdings
+    where !hiddenSecurities.contains(holding.securityId)
+      && holding.portfolioId.map(hiddenPortfolios.contains) != true {
       guard let balance = WorkbenchFormat.decimal(holding.value), balance > 0 else { continue }
       if let value = convertedMoney(balance, currency: holding.currency, day: interval.end) {
         values[holding.securityId] = (holding.name, (values[holding.securityId]?.1 ?? 0) + value)
@@ -835,14 +848,15 @@ struct DashboardReportCache {
     }
     let records = try calculateSecurityPerformance(document, options: options)
     let count = dashboardContributorCount(widget)
-    let rows = records.filter { $0.twr != nil }.sorted { ($0.twr ?? 0) > ($1.twr ?? 0) }.prefix(
-      count)
+    let visible = records.filter { !hiddenSecurities.contains($0.securityId) }
+    let rows = visible.filter { $0.twr != nil }
+      .sorted { ($0.twr ?? 0) > ($1.twr ?? 0) }.prefix(count)
     return DashboardReportResult(
       report: .rows(
         rows.map { item in
           DashboardReportRow(
             title: item.name, value: DashboardNumber(value: item.twr, style: .percentage))
-        }), warnings: records.flatMap { $0.warnings })
+        }), warnings: visible.flatMap { $0.warnings })
   }
 
   private func fireReport(
@@ -997,7 +1011,9 @@ struct DashboardReportCache {
         warnings: warnings)
     }
     return DashboardReportResult(
-      report: .chart(DashboardChartOutput(series: chartSeries, warnings: warnings), isReturn: false)
+      report: .chart(
+        DashboardChartOutput(series: chartSeries, warnings: warnings, usesCountValues: !asSum),
+        isReturn: false)
     )
   }
 
@@ -1008,7 +1024,7 @@ struct DashboardReportCache {
       (widget.configuration["EVENT_TYPE"] ?? "").split(separator: ",").map(String.init))
     let descending = widget.configuration["SORT_DIRECTION"] == "DESCENDING"
     var events: [(security: Security, event: SecurityEvent)] = []
-    for security in document.securities {
+    for security in document.securities where !hiddenSecurities.contains(security.id) {
       for event in security.events ?? []
       where event.date > interval.start && event.date <= interval.end {
         if kind == .dividendEvents && event.type != "DIVIDEND_PAYMENT" { continue }

@@ -87,7 +87,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @Published var selection: AppSection = .overview
   @Published var error: String?
   @Published var busy = false
-  @Published var status = "Bereit"
+  @Published var status = "Kein Vermögen geöffnet"
   @Published var valuationDate = Date() {
     didSet {
       if customStartDate > valuationDate { customStartDate = valuationDate }
@@ -118,10 +118,11 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       refresh()
     }
   }
-  @Published var projectName = "Mein Vermögen"
+  @Published private(set) var projectName = ""
   @Published private(set) var documentIdentity = UUID()
-  @Published private(set) var activeDatabaseURL: URL
+  @Published private(set) var activeDatabaseURL: URL?
   @Published private(set) var databaseReady = false
+  @Published private(set) var recentPortfolios: [RecentPortfolio] = []
   @Published var history: [HistoryEntry] = []
   @Published var redoAvailable = false
   @Published var quoteWarnings: [String] = []
@@ -145,50 +146,47 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   private var revision: Int64 = 0
   private var calculation: Task<Void, Never>?
   private var planClock: Task<Void, Never>?
-  let dataDirectory: URL
-  private let rememberDatabase: Bool
+  private let dataDirectory: URL
+  private let catalog: PortfolioCatalog?
+  private let runBackgroundWork: Bool
+  private var pendingImportDrafts: Set<UUID> = []
+  private var confirmingDatabaseExit = false
+  weak var portfolioWindow: NSWindow?
 
   /// An explicitly supplied workspace keeps integration checks away from credentials,
   /// remembered user paths and scheduled background work.
   init(store: PortfolioStore) {
     dataDirectory = store.url.deletingLastPathComponent()
     activeDatabaseURL = store.url
-    rememberDatabase = false
+    catalog = nil
+    runBackgroundWork = false
     self.store = store
     _ = reload()
   }
 
-  init() {
-    ppSignedIn = ppAuthentication.hasSession
-    configuredQuoteProviders = Set(
-      QuoteAPIProvider.allCases.filter(QuoteAPIKeyStore.contains).map(\.rawValue))
+  convenience init() {
     if let path = ProcessInfo.processInfo.environment["VERMOEGEN_DATA_DIR"] ?? Bundle.main.object(
       forInfoDictionaryKey: "VermoegenDataDirectory") as? String
     {
-      dataDirectory = URL(fileURLWithPath: path, isDirectory: true)
-      rememberDatabase = false
+      self.init(dataDirectory: URL(fileURLWithPath: path, isDirectory: true), catalogDefaults: nil)
     } else {
-      dataDirectory = FileManager.default.urls(
+      let directory = FileManager.default.urls(
         for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(
           "Vermoegen", isDirectory: true)
-      rememberDatabase = true
+      self.init(dataDirectory: directory, catalogDefaults: .standard, runBackgroundWork: true)
     }
-    let lastPath = rememberDatabase ? UserDefaults.standard.string(forKey: "lastDatabasePath") : nil
-    activeDatabaseURL =
-      lastPath.map { URL(fileURLWithPath: $0) }
-      ?? dataDirectory.appendingPathComponent("portfolio.sqlite")
-    do {
-      store =
-        lastPath == nil
-        ? try PortfolioStore(url: activeDatabaseURL)
-        : try PortfolioStore.openExisting(activeDatabaseURL)
-      if reload() {
-        runDuePlans()
-        startPlanClock()
-      }
-    } catch {
-      self.error = error.localizedDescription
-      status = "Datenbank konnte nicht geöffnet werden"
+  }
+
+  init(dataDirectory: URL, catalogDefaults: UserDefaults?, runBackgroundWork: Bool = false) {
+    self.dataDirectory = dataDirectory
+    let catalog = PortfolioCatalog(directory: dataDirectory, defaults: catalogDefaults)
+    self.catalog = catalog
+    self.runBackgroundWork = runBackgroundWork
+    recentPortfolios = catalog.load()
+    if runBackgroundWork {
+      ppSignedIn = ppAuthentication.hasSession
+      configuredQuoteProviders = Set(
+        QuoteAPIProvider.allCases.filter(QuoteAPIKeyStore.contains).map(\.rawValue))
     }
   }
   static func day(_ value: Date) -> String {
@@ -210,37 +208,71 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   var documentRevision: Int64 { revision }
   private func cancelDocumentWork() {
     documentIdentity = UUID()
+    pendingImportDrafts.removeAll()
     quoteTask?.cancel()
     quoteTask = nil
     quoteUpdating = false
     quoteWarnings = []
+    quoteProgress = 0
+    quoteTotal = 0
     dividendTask?.cancel()
     dividendTask = nil
     dividendUpdating = false
     dividendWarnings = []
+    dividendProgress = 0
+    dividendTotal = 0
     exchangeRateTask?.cancel()
     exchangeRateTask = nil
     exchangeRatesUpdating = false
     calculation?.cancel()
+    calculation = nil
     busy = false
   }
-  private func activate(_ candidate: PortfolioStore) throws {
-    // Validate and hydrate before replacing the active project.
-    _ = try hydrateLegacyMetadata(candidate.snapshot().document)
+
+  private struct LoadedPortfolio {
+    let document: PortfolioDocument
+    let info: StoreInfo
+    let history: [HistoryEntry]
+    let canRedo: Bool
+
+    init(store: PortfolioStore) throws {
+      let snapshot = try store.snapshot()
+      document = try hydrateLegacyMetadata(snapshot.document)
+      info = snapshot.info
+      history = try store.history()
+      canRedo = try store.canRedo()
+    }
+  }
+
+  private func apply(_ loaded: LoadedPortfolio) {
+    document = loaded.document
+    if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
+    revision = loaded.info.revision
+    projectName = loaded.info.name
+    history = loaded.history
+    redoAvailable = loaded.canRedo
+    databaseReady = true
+    refresh()
+  }
+
+  private func activate(_ candidate: PortfolioStore, replacing entry: RecentPortfolio?) throws {
+    let loaded = try LoadedPortfolio(store: candidate)
+    databaseReady = false
     cancelDocumentWork()
+    stopPlanClock()
     store = candidate
     activeDatabaseURL = candidate.url
     selectedPortfolioId = nil
     selection = .overview
     overview = nil
     error = nil
-    guard reload() else { return }
-    if rememberDatabase {
-      UserDefaults.standard.set(candidate.url.path, forKey: "lastDatabasePath")
-    }
+    apply(loaded)
+    rememberOpened(candidate.url, replacing: entry)
     status = "\(projectName) geöffnet"
-    runDuePlans()
-    if planClock == nil { startPlanClock() }
+    if runBackgroundWork {
+      runDuePlans()
+      startPlanClock()
+    }
   }
   private func startPlanClock() {
     planClock = Task { [weak self] in
@@ -255,60 +287,153 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       }
     }
   }
-  func openDatabase(_ url: URL) {
-    do { try activate(PortfolioStore.openExisting(url)) } catch {
+
+  private func stopPlanClock() {
+    planClock?.cancel()
+    planClock = nil
+  }
+
+  func setPendingImportDraft(_ pending: Bool, source: UUID, for identity: UUID) {
+    guard databaseReady, identity == documentIdentity else { return }
+    if pending { pendingImportDrafts.insert(source) } else { pendingImportDrafts.remove(source) }
+  }
+
+  func confirmLeavingDatabase() -> Bool {
+    guard !confirmingDatabaseExit else { return false }
+    guard databaseReady,
+      !pendingImportDrafts.isEmpty || portfolioWindow?.attachedSheet != nil
+    else { return true }
+    confirmingDatabaseExit = true
+    defer { confirmingDatabaseExit = false }
+    let alert = NSAlert()
+    alert.messageText = "Offene Entwürfe verwerfen?"
+    alert.informativeText = "Gespeicherte Änderungen bleiben erhalten. Offene Entwürfe und Importvorschauen werden geschlossen."
+    alert.addButton(withTitle: "Abbrechen").keyEquivalent = "\u{1b}"
+    let discard = alert.addButton(withTitle: "Entwürfe verwerfen")
+    discard.hasDestructiveAction = true
+    return alert.runModal() == .alertSecondButtonReturn
+  }
+
+  func closeDatabase() {
+    guard confirmLeavingDatabase() else { return }
+    endDatabaseSession()
+  }
+
+  func endDatabaseSession() {
+    databaseReady = false
+    cancelDocumentWork()
+    stopPlanClock()
+    store = nil
+    activeDatabaseURL = nil
+    document = PortfolioDocument()
+    revision = 0
+    projectName = ""
+    history = []
+    redoAvailable = false
+    selectedPortfolioId = nil
+    selection = .overview
+    overview = nil
+    error = nil
+    status = "Kein Vermögen geöffnet"
+  }
+
+  private func saveRecentPortfolios() {
+    do { try catalog?.save(recentPortfolios) } catch {
+      self.error = "Die Auswahl der Vermögen konnte nicht gespeichert werden: \(error.localizedDescription)"
+    }
+  }
+
+  private func rememberOpened(_ url: URL, replacing entry: RecentPortfolio?) {
+    guard catalog != nil else { return }
+    let duplicate = recentPortfolios.first { PortfolioStore.refersToSameFile($0.url, url) }
+    var opened = RecentPortfolio(url: url, name: projectName, lastOpenedAt: Date())
+    opened.id = entry?.id ?? duplicate?.id ?? opened.id
+    recentPortfolios.removeAll {
+      $0.id == entry?.id || PortfolioStore.refersToSameFile($0.url, url)
+    }
+    recentPortfolios.insert(opened, at: 0)
+    saveRecentPortfolios()
+  }
+
+  func removeRecentPortfolio(_ entry: RecentPortfolio) {
+    recentPortfolios.removeAll { $0.id == entry.id }
+    saveRecentPortfolios()
+  }
+
+  func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) {
+    if databaseReady, let activeDatabaseURL,
+      PortfolioStore.refersToSameFile(activeDatabaseURL, url)
+    {
+      error = nil
+      rememberOpened(activeDatabaseURL, replacing: entry)
+      return
+    }
+    guard confirmLeavingDatabase() else { return }
+    do { try activate(PortfolioStore.openExisting(url), replacing: entry) } catch {
       self.error = error.localizedDescription
     }
   }
+
   func chooseOpenDatabase() {
+    chooseOpenDatabase(replacing: nil)
+  }
+
+  func chooseOpenDatabase(replacing entry: RecentPortfolio?) {
+    let identity = documentIdentity
     let panel = NSOpenPanel()
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
     panel.message = "Eine Vermögen-Datenbank öffnen"
-    if panel.runModal() == .OK, let url = panel.url { openDatabase(url) }
+    if let entry { panel.directoryURL = entry.url.deletingLastPathComponent() }
+    if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
+      openDatabase(url, replacing: entry)
+    }
   }
+
   func chooseNewDatabase() {
+    let identity = documentIdentity
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
     panel.nameFieldStringValue = "Mein Vermögen.sqlite"
     panel.message = "Speicherort für ein neues Vermögen auswählen"
-    if panel.runModal() == .OK, let url = panel.url {
-      do {
-        let candidate = try PortfolioStore.createNew(url)
-        try candidate.save(
-          PortfolioDocument(), name: url.deletingPathExtension().lastPathComponent,
-          description: "Neues Vermögen", recordHistory: false)
-        try activate(candidate)
-      } catch { self.error = error.localizedDescription }
+    let directory = dataDirectory.appendingPathComponent("Portfolios", isDirectory: true)
+    do {
+      try FileManager.default.createDirectory(
+        at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+      panel.directoryURL = directory
+    } catch {
+      panel.message = "Der Standardordner ist nicht verfügbar. Bitte wähle einen anderen Speicherort."
+    }
+    if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
+      createDatabase(url)
     }
   }
-  @discardableResult func reload() -> Bool {
-    guard let store else {
-      databaseReady = false
-      cancelDocumentWork()
-      overview = nil
-      return false
-    }
+
+  func createDatabase(_ url: URL) {
+    guard confirmLeavingDatabase() else { return }
     do {
-      let snapshot = try store.snapshot()
-      let loaded = try hydrateLegacyMetadata(snapshot.document)
-      let loadedHistory = try store.history()
-      let canRedo = try store.canRedo()
-      document = loaded
-      if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
-      let info = snapshot.info
-      revision = info.revision
-      projectName = info.name
-      history = loadedHistory
-      redoAvailable = canRedo
-      databaseReady = true
-      refresh()
+      let candidate = try PortfolioStore.createNew(url)
+      try candidate.save(
+        PortfolioDocument(), name: url.deletingPathExtension().lastPathComponent,
+        description: "Neues Vermögen", recordHistory: false)
+      try activate(candidate, replacing: nil)
+    } catch { self.error = error.localizedDescription }
+  }
+
+  @discardableResult func reload() -> Bool {
+    guard let store else { return false }
+    do {
+      apply(try LoadedPortfolio(store: store))
+      if let index = recentPortfolios.firstIndex(where: { $0.url == store.url.standardizedFileURL }),
+        recentPortfolios[index].name != projectName
+      {
+        recentPortfolios[index].name = projectName
+        saveRecentPortfolios()
+      }
       return true
     } catch {
-      databaseReady = false
-      cancelDocumentWork()
-      overview = nil
+      endDatabaseSession()
       self.error = error.localizedDescription
       return false
     }

@@ -2,6 +2,8 @@ name: Native macOS quality gate
 
 on:
   push:
+    branches: ['**']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
 
@@ -10,7 +12,7 @@ permissions:
 
 jobs:
   native:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -26,6 +28,67 @@ jobs:
           VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
         run: python3 tools/check-native.py
       - name: Check native report and import view models
+        env:
+          VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
         run: python3 native/UITests/check.py
-      - name: Build and verify the native app
-        run: python3 tools/build-native.py
+      - name: Build and verify the Apple Silicon disk image
+        shell: bash
+        run: |
+          test "$(uname -m)" = arm64
+          version_args=()
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
+            version_args=(--version "${GITHUB_REF_NAME#v}")
+          fi
+          python3 tools/build-dmg.py dist/Vermoegen-macOS-arm64.dmg "${version_args[@]}"
+      - name: Archive the matching application sources
+        if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+        run: |
+          git archive --format=zip --prefix=Vermoegen-Quellcode/ \
+            --output=dist/Vermoegen-Quellcode.zip HEAD \
+            native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/icon.swift
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+        with:
+          name: vermoegen-release
+          path: |
+            dist/Vermoegen-macOS-arm64.dmg
+            dist/Vermoegen-Quellcode.zip
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    needs: native
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: vermoegen-release
+          path: dist
+      - name: Publish the GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          files=(dist/Vermoegen-macOS-arm64.dmg dist/Vermoegen-Quellcode.zip)
+          if release=$(gh release view "$tag" --json assets,isDraft); then
+            for file in "${files[@]}"; do
+              if ! jq -e --arg name "${file##*/}" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
+                gh release upload "$tag" "$file"
+              fi
+            done
+            if jq -e '.isDraft' <<< "$release" >/dev/null; then
+              gh release edit "$tag" --draft=false
+            fi
+          else
+            gh release create "$tag" "${files[@]}" --verify-tag --generate-notes \
+              --title "Vermögen ${tag#v}" \
+              --notes 'Testversion für Apple Silicon ab macOS 14. Die App ist lokal signiert. macOS kann den ersten Start nach dem Download blockieren.'
+          fi

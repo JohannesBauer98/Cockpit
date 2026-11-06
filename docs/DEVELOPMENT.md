@@ -13,7 +13,7 @@ testdaten="$(mktemp -d "$PWD/.local/bedienprobe.XXXXXX")"
 open -n --env VERMOEGEN_DATA_DIR="$testdaten" "$PWD/dist/Vermoegen.app"
 ```
 
-`prepare-example.py` kopiert `Vermoegen_Example.xml` aus Downloads nach `.local/fixtures/Vermoegen_Example.xml`. Bei einer Bedienprobe importierst du diese Datei über **Ablage → PP-XML importieren …** in die eigene Testdatenbank. Prüfe unter **Einstellungen → Im Finder zeigen**, dass die geöffnete Datenbank im neuen Testordner liegt. Danach prüfst du den geänderten Ablauf mit den Beispieldaten. Änderungen speichert die App in SQLite. Für Exporte verwendest du eine neue Datei im Testordner.
+`prepare-example.py` kopiert `Vermoegen_Example.xml` aus Downloads nach `.local/fixtures/Vermoegen_Example.xml`. Wähle in der Startmaske **Neues Vermögen …** und lege eine SQLite-Datei im vorgeschlagenen Testordner an. Importiere das Beispiel über **Ablage → PP-XML importieren …**. Prüfe unter **Einstellungen → Im Finder zeigen** den Speicherort. Mit **Ablage → Vermögen schließen** kehrst du zur Startmaske zurück. Für die Wechselprüfung legst du eine zweite Testdatei an. Für Sicherungen und Exporte verwendest du getrennte Pfade im Testordner.
 
 ## Wo eine Änderung hingehört
 
@@ -28,6 +28,8 @@ open -n --env VERMOEGEN_DATA_DIR="$testdaten" "$PWD/dist/Vermoegen.app"
 | SQLite, Sicherung, atomare Änderungen, Undo | `native/Sources/PortfolioPersistence` |
 
 SwiftUI beschreibt die Oberfläche aus ihrem Zustand. Die Views erzeugen zunächst Entwürfe; die bestehende Speicherlogik prüft und übernimmt Änderungen. Finanzberechnungen bleiben außerhalb der Views. Geld, Anteile und Kurse bleiben Dezimalstrings beziehungsweise skalierte Ganzzahlen. Verwende für eine neue Geldberechnung die vorhandenen Decimal-Hilfen statt `Double`.
+
+Der Augen-Button neben dem Filter schaltet den Datenschutzmodus für alle Fenster um. Die Einstellung bleibt beim nächsten Start erhalten. Maskiere Finanzwerte in neuen Ansichten mit `FinancialValue` und verwende `FinancialContent` für Diagramme und andere Darstellungen, deren Form, Farbe oder Reihenfolge die Werte verrät. Vorschauen mit Finanzwerten lassen sich im Datenschutzmodus weiterhin schließen; der gemeinsame Editor unterbindet das Speichern aus einem ausgeblendeten Formular. Namen, Datumsangaben, Währungen und Filter bleiben sichtbar. Exporte enthalten weiterhin die Originalwerte.
 
 ## Eine fachliche Funktion erweitern
 
@@ -62,5 +64,34 @@ python3 tools/release-native.py
 Der Release prüft das Vermögen-Beispiel und die öffentlichen Referenzen in Debug und Release, die Ansichtslogik, die Factory, den App-Build und dessen Signatur. Für einen Release-Prüflauf mit dem öffentlichen Beispiel setze `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml`. Weitere private Prüfdateien werden bei Bedarf über die dokumentierten `PP_*`-Variablen mit `--with-optional-checks` eingebunden. Die tatsächlichen Ergebnisse einschließlich der Prüfsumme der Beispiel-XML stehen anschließend in `reference/native-checkpoint.json`.
 
 Committe den geprüften Stand lokal. `python3 tools/package-native.py <neuer-Ausgabeordner>` erzeugt App und Quellarchive aus genau diesem Stand und überprüft die Hashes. Das Paket enthält keine private Datenbank. Es wird dabei nichts hochgeladen oder veröffentlicht.
+
+## Ein GitHub Release erstellen
+
+Setze den nächsten Versions-Tag auf einen geprüften Commit, der den Release-Workflow bereits enthält, und pushe ihn einzeln. Beispiel:
+
+```sh
+git tag -a v0.2.2 -m 'Vermögen 0.2.2'
+git push origin v0.2.2
+```
+
+GitHub Actions führt die Prüfungen aus, übernimmt die Version aus dem Tag und veröffentlicht danach `Vermoegen-macOS-arm64.dmg` und `Vermoegen-Quellcode.zip` im Release. Die README verlinkt die DMG des neuesten Releases. Solange das Repository privat ist, können Personen mit Repository-Zugriff die Dateien herunterladen. Für einen Download ohne GitHub-Zugang braucht es ein öffentliches Release-Repository.
+
+## Eine DMG lokal erstellen
+
+```sh
+python3 tools/build-dmg.py dist/Vermoegen-Testversion.dmg
+```
+
+Das Skript baut die App frisch und packt sie mit einem Link zu **Programme** und einer kurzen Startanleitung in eine DMG. Der Build enthält keine Testdatenbank oder Beispiel-XML. Die DMG enthält die Prozessorarchitektur des Build-Macs. Für die Weitergabe legst du `Vermoegen-Quellcode.zip` aus demselben geprüften Quellstand bei. Die lokale Signatur eignet sich für Tests; nach einem Download kann macOS den ersten Start blockieren.
+
+Wenn die Anwendungsquellen bereits in `HEAD` stehen, kannst du ein reines Build-Quellarchiv ohne lokale Prüfdaten erzeugen:
+
+```sh
+git archive --format=zip --prefix=Vermoegen-Quellcode/ \
+  --output=dist/Vermoegen-Quellcode.zip HEAD \
+  native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/icon.swift
+```
+
+Für einen öffentlichen Direktdownload bleiben die App und der Quellcode kostenlos. Signiere die App mit **Developer ID Application**, Hardened Runtime und Zeitstempel, bevor du die öffentliche DMG erzeugst. Signiere auch die DMG, reiche sie mit `xcrun notarytool` bei Apple ein und hefte das Ticket mit `xcrun stapler` an. Prüfe den Start nach einem Download auf einem separaten Mac. Stelle die DMG zusammen mit dem passenden Quellcode und den Lizenzhinweisen bereit. Apples [Anleitung zur Direktverteilung](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution) beschreibt die Schritte.
 
 Weitere Details stehen in `ARCHITECTURE.md`, `VERIFICATION.md` und `IMPORT_GAPS.md`.

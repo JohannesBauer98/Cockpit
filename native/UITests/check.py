@@ -57,8 +57,8 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         ] + files)
 
     files = (
-        "Design.swift", "EditorDrafts.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
-        "GroupWeightDraft.swift", "PlanPreviewSnapshot.swift",
+        "Design.swift", "ChartInteraction.swift", "FinancialVisibility.swift", "AssetVisibility.swift", "EditorDrafts.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
+        "GroupWeightDraft.swift", "PlanPreviewSnapshot.swift", "PortfolioDraftTracking.swift",
         "BookingImportLaunch.swift", "BookingImportLabels.swift", "SecurityCSVImportPanel.swift", "PDFImportLoader.swift", "PDFImportReview.swift",
         "ReportAnalysisRequest.swift", "BookingJournal.swift", "RebalancingDraft.swift",
         "SecuritySelectionOperations.swift",
@@ -77,6 +77,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     )
     executable = temp / "view-checks"
     compile_swift([str(snapshot_views / name) for name in files] + [
+        str(snapshot / "VermoegenApp" / "PortfolioCatalog.swift"),
         str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
         str(snapshot / "VermoegenApp" / "AppModel.swift"),
     ] + [str(temp / test.name) for test in test_sources] + [

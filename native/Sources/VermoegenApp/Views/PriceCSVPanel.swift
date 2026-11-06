@@ -18,7 +18,9 @@ struct PriceCSVControls: View {
     } label: {
       Label("Kursdatei", systemImage: "doc.text")
     }.fixedSize()
-      .sheet(isPresented: $importing) { PriceCSVSheet(securityId: security.id, model: model) }
+      .sheet(isPresented: $importing) {
+        FinancialPreview { PriceCSVSheet(securityId: security.id, model: model) }
+      }
   }
 
   private func export() {

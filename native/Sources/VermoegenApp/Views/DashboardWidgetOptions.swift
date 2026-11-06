@@ -5,6 +5,7 @@ struct DashboardWidgetOptions: View {
   let kind: DashboardWidgetKind
   @Binding var widget: DashboardWidget
   let document: PortfolioDocument
+  @Environment(\.assetVisibility) private var visibility
 
   var body: some View {
     if selectsFilter {
@@ -193,10 +194,11 @@ struct DashboardWidgetOptions: View {
   }
 
   private var portfolioFilters: [(String, String)] {
-    document.portfolios.flatMap { row -> [(String, String)] in
-      var result = [(row.id, row.name)]
+    visibility.portfolios(in: document).flatMap { row -> [(String, String)] in
+      let name = assetStatusLabel(row.name, retired: row.retired)
+      var result = [(row.id, name)]
       if let account = row.referenceAccountId {
-        result.append((row.id + "," + account, row.name + " + Verrechnungskonto"))
+        result.append((row.id + "," + account, name + " + Verrechnungskonto"))
       }
       return result
     }
@@ -205,7 +207,8 @@ struct DashboardWidgetOptions: View {
   private var monthlyHeatmapOptions: some View {
     typealias Config = DashboardMonthlyHeatmapConfiguration
     typealias Shared = DashboardYearlyHeatmapConfiguration
-    let rows = Shared.options(document).map { ($0.id, $0.title) }
+    let rows = visibleDashboardHeatmapOptions(document, visibility: visibility)
+      .map { ($0.id, $0.title) }
     let layout = Shared.ornaments(widget.configuration[Shared.layoutKey])
     let calculation = Config.calculation(widget.configuration[Config.operatorKey])
     return Group {
@@ -235,31 +238,37 @@ struct DashboardWidgetOptions: View {
         }
       }
       optionPicker(
-        "Farbschema", key: Shared.schemaKey,
+        "Farbschema für Portfolio Performance", key: Shared.schemaKey,
         options: Shared.ColorSchema.allCases.map { ($0.rawValue, $0.title) }
       ).disabled(
         widget.configuration[Shared.schemaKey].map {
           !$0.isEmpty && Shared.ColorSchema(rawValue: $0) == nil
-        } ?? false)
+        } ?? false
+      ).help("Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne.")
     }
   }
 
   private var seriesOptions: [(String, String)] {
     var options = document.accounts.map { ("Account" + $0.id, "Konto · " + $0.name) }
-    options += document.portfolios.flatMap { row -> [(String, String)] in
-      var result = [("Portfolio" + row.id, "Depot · " + row.name)]
+    options += visibility.portfolios(in: document).flatMap { row -> [(String, String)] in
+      let name = assetStatusLabel(row.name, retired: row.retired)
+      var result = [("Portfolio" + row.id, "Depot · " + name)]
       if row.referenceAccountId != nil {
-        result.append(("[+]Portfolio" + row.id, "Depot + Verrechnungskonto · " + row.name))
+        result.append(("[+]Portfolio" + row.id, "Depot + Verrechnungskonto · " + name))
       }
       return result
     }
     if ![
       .calculation, .topContributors, .topContributorsReturn, .taxRate, .feeRate, .tradeTurnover,
     ].contains(kind) {
-      options += document.securities.map { ("Security" + $0.id, "Wertpapier · " + $0.name) }
+      options += visibility.securities(in: document).map {
+        ("Security" + $0.id, "Wertpapier · " + assetStatusLabel($0.name, retired: $0.retired))
+      }
     }
     if kind == .ttwr || kind == .ttwrAnnualized {
-      options += document.securities.map { ("[b]Security" + $0.id, "Benchmark · " + $0.name) }
+      options += visibility.securities(in: document).map {
+        ("[b]Security" + $0.id, "Benchmark · " + assetStatusLabel($0.name, retired: $0.retired))
+      }
     }
     return options
   }
@@ -281,9 +290,24 @@ struct DashboardWidgetOptions: View {
             ? "Gesamtes Portfolio" : "Standard")
       ).tag("")
       if !current.isEmpty && !options.contains(where: { $0.0 == current }) {
-        Text("Importierte Auswahl").tag(current)
+        Text("Gespeicherte Auswahl").tag(current)
       }
       ForEach(options, id: \.0) { Text($0.1).tag($0.0) }
+    }
+  }
+}
+
+func visibleDashboardHeatmapOptions(_ document: PortfolioDocument, visibility: AssetVisibility)
+  -> [DashboardYearlyHeatmap.Column]
+{
+  let securities = visibility.hiddenSecurityIDs(in: document)
+  let portfolios = visibility.hiddenPortfolioIDs(in: document)
+  return DashboardYearlyHeatmapConfiguration.options(document).filter { row in
+    guard let series = DashboardDataSeriesKind.parse(row.id) else { return true }
+    switch series.kind {
+    case .security, .securityBenchmark: return !securities.contains(series.value)
+    case .portfolio, .portfolioWithAccount: return !portfolios.contains(series.value)
+    default: return true
     }
   }
 }
