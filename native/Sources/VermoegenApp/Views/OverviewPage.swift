@@ -6,6 +6,8 @@ struct OverviewPage: View {
   @ObservedObject var model: AppModel
   let onSecurity: (String) -> Void
   let onImport: () -> Void
+  let onFirstBooking: () -> Void
+  let onAddPortfolio: () -> Void
   let onAllPositions: () -> Void
 
   var body: some View {
@@ -40,14 +42,28 @@ struct OverviewPage: View {
         ) {
           PeriodPicker(model: model)
         }
-        if model.document.transactions.isEmpty {
+        if let firstAction = FirstBookingAction(model.document) {
           EmptyPanel(
             title: "Deine erste Portfolioübersicht",
-            message: "Importiere eine Portfolio-Performance-Datei oder erfasse eigene Buchungen.",
+            message: firstAction == .addAccount
+              ? "Importiere vorhandene Daten oder lege ein Konto für deine Buchungen an."
+              : "Importiere vorhandene Daten oder erfasse deine erste Einzahlung.",
             symbol: "chart.line.uptrend.xyaxis"
           ) {
-            Button(action: onImport) { Label("Zum Import", systemImage: "arrow.right") }
+            HStack {
+              Button(action: onImport) {
+                Label("Daten importieren", systemImage: "square.and.arrow.down")
+              }
               .buttonStyle(.borderedProminent)
+              Button(action: onFirstBooking) {
+                Label(
+                  firstAction == .addAccount ? "Konto anlegen" : "Einzahlung erfassen",
+                  systemImage: firstAction == .addAccount ? "building.columns" : "plus")
+              }
+              if model.document.portfolios.isEmpty {
+                Button("Depot anlegen", action: onAddPortfolio)
+              }
+            }
           }
         } else {
           WealthChart(points: overview?.timeline ?? [], currency: currency)

@@ -189,3 +189,7 @@ Release `20261106T045953Z-713aab62`: 4597 native Prüfungen in Debug und Release
 ## Historischer Stand da073ed
 
 Release `20261106T053920Z-bdc27e20`: 4998 native Prüfungen in Debug und Release (1286 Core, 1820 IO, 77 SQLite, 1737 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 847 Headless-Ansichts-/Anwendungsprüfungen und 19 Factorytests. PDF: 596 finanzielle Matches plus ein reiner Skip bei 749 Fällen. Enthalten waren erweiterte CSV-FX-Modi, N26, zusätzliche IB-Flex-Anlageklassen, Jahres-Heatmap und echte AppModel-Importprüfungen.
+
+## Historischer Stand 7e5cfd0
+
+Release `20261106T062237Z-77675ce7`: 5276 native Prüfungen in Debug und Release (1321 Core, 2063 IO, 77 SQLite, 1737 Marktdaten, sieben Anmeldung, 71 private Originalvergleiche), 1167 Headless-Prüfungen und 19 Factorytests. PDF: 632 finanzielle Matches und sechs reine Skip-Belege aus 799 Varianten. CSV-Konto-/Depotüberträge, Monats-Heatmap, Zahlungsgrenzen und Deutsche Bank im dokumentierten Umfang integriert. Der nachfolgende sichtbare Smoke-Test bezog sich auf genau dieses App-Paket.

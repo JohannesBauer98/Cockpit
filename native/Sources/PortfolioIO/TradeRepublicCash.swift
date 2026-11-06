@@ -25,11 +25,7 @@ func appendTradeRepublicInterest(_ raw: String, context: ImportContext, result: 
         guard nets.count <= 1 || headings.isEmpty else { throw PortfolioIOError.invalid("Mehrere Summen in einem Zinsabschnitt") }
         let net = headings.isEmpty ? settlement : decimalValue(try pdfAmount(required(nets.first?[1], "Abschnittssumme")))
         if let row = nets.first { guard row[2] == code else { throw PortfolioIOError.invalid("Zinsabschnitt in anderer Währung") } }
-        var units: [TransactionUnit] = []
-        for row in regexMatches(block, "^(Kapitalertrags?steuer|Solidarit.tszuschlag|Kirchensteuer|Zinsabschlagsteuer|Retención IRPF|Prélèvements sociaux|Impôt sur le revenu des personnes physiques) (\(pdfNumber)) ([A-Z]{3})$", options: .anchorsMatchLines) {
-            guard row[3] == code else { throw PortfolioIOError.invalid("Zinssteuer in anderer Währung") }
-            let tax = try pdfAmount(row[2]); if tax != "0" { units.append(TransactionUnit(type: "TAX", amount: tax, currency: code)) }
-        }
+        let units = try tradeRepublicUnits(block, currency: code, fees: false)
         let taxes = units.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
         let basis = regexFirst(block, "^(?:Besteuerungsgrundlage|Zwischensumme) (\(pdfNumber)) \(code)$", options: .anchorsMatchLines)
         if let basis { guard decimalValue(try pdfAmount(basis[1])) - taxes == net else { throw PortfolioIOError.invalid("Zins-/Steuerabgleich fehlgeschlagen") } }

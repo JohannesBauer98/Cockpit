@@ -6,6 +6,35 @@ struct DocumentStamp: Equatable, Sendable {
   let revision: Int64
 }
 
+extension DocumentStamp {
+  @MainActor init(_ model: AppModel) {
+    self.init(identity: model.documentIdentity, revision: model.documentRevision)
+  }
+}
+
+struct EditorSession {
+  let document: DocumentStamp
+
+  @MainActor func commit(in model: AppModel, _ action: () -> Bool) -> Bool {
+    guard model.databaseReady, document == DocumentStamp(model) else {
+      model.error =
+        "Das Portfolio wurde seit dem Öffnen geändert. Schließe diesen Entwurf und öffne die Bearbeitung erneut."
+      return false
+    }
+    return action()
+  }
+}
+
+enum FirstBookingAction: Equatable {
+  case addAccount
+  case recordDeposit
+
+  init?(_ document: PortfolioDocument) {
+    guard document.transactions.isEmpty else { return nil }
+    self = document.accounts.contains { $0.retired != true } ? .recordDeposit : .addAccount
+  }
+}
+
 struct SecurityPlanLaunch: Identifiable {
   let id = UUID()
   let securityId: String

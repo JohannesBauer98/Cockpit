@@ -194,9 +194,10 @@
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/InvestmentPlan.java",
-      "scope": "Native Terminplanung und Buchungserzeugung;13 Handelskalender über384.605 Tage im Zeitraum1950–2030 gegen Original geprüft. Weitere Kalender und vollständige Planvarianten offen.",
+      "scope": "Native Terminplanung und Buchungserzeugung;13 Handelskalender über384.605 Tage im Zeitraum1950–2030 gegen Original geprüft. Weitere Kalender und vollständige Planvarianten offen. Vorschau und Ausführung verwenden denselben Wertpapierkalender. 280 Originalterminfälle plus NYSE-Feiertag und veraltete Plan-/Kurs-/Kalenderstände sind in 291 gezielten Prüfungen abgesichert.",
       "evidence": [
-        "reference/calendars.native.comparison.json"
+        "reference/calendars.native.comparison.json",
+        "reference/native-plan-preview.comparison.json"
       ]
     },
     {
@@ -293,10 +294,12 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei.",
+      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen.",
       "evidence": [
         "reference/native-csv-explicit.comparison.json",
-        "reference/native-csv-transfers.comparison.json"
+        "reference/native-csv-transfers.comparison.json",
+        "reference/native-security-csv.comparison.json",
+        "reference/native-testable-workflows.comparison.json"
       ]
     },
     {
@@ -395,12 +398,13 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten.",
+      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten. Prüfbarer Testumfang: PDF-Buchungsdetails mit einzelnen Gebühren/Steuern/FX und Gegenbuchungen; direkte Konto-/Einzahlungsaktionen für neue Dateien; Projekt-/Revisionsbindung für Bearbeitungsdialoge, CSV und Dateiersatz. Sichtbare neue Dialogabnahme bleibt separat.",
       "evidence": [
         "native/UITests/main.swift",
         "reference/native-checkpoint.json",
         "reference/dashboard-series-selection.pp-0.90.0.json",
-        "reference/native-app-import.comparison.json"
+        "reference/native-app-import.comparison.json",
+        "reference/native-testable-workflows.comparison.json"
       ]
     },
     {
@@ -1577,11 +1581,9 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
-      "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft. Dividende12/19/25 bleiben geschützt: Originalausgabe widerspricht dem gedruckten Banknetto (−0,01 EUR bzw. +14,06 EUR); drei gesonderte Ablehnungsprüfungen, keine zusätzliche Importabdeckung.",
+      "scope": "248 tatsächliche Originalbelege inventarisiert: 119 finanzielle Matches mit 128 Originalbuchungen und 119 XML-Rundläufen; 129 Varianten geschützt oder noch nicht unterstützt. Sieben angenommene englische Dividenden mit fehlender Quellensteuer korrigiert, vier belastete Vorabpauschalen ergänzt. Geordnete Null-/FX-Units, Metadaten und atomare Fehler durch 270 gezielte Prüfszenarien belegt. Keine vollständige TR-Adapterparität.",
       "evidence": [
-        "reference/native-pdf-corpus.comparison.json",
-        "reference/traderepublic.pp-0.90.0.json",
-        "reference/native-traderepublic-dividend-conflicts.comparison.json"
+        "reference/native-traderepublic-complete.comparison.json"
       ]
     },
     {

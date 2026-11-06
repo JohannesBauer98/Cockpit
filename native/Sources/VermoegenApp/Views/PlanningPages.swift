@@ -374,7 +374,15 @@ private struct ScheduleSheet: View {
   @State private var until = Date()
   @State private var dates: [String] = []
   @State private var checked = false
+  @State private var snapshot: PlanPreviewSnapshot?
+  @State private var openedIdentity: UUID
   @State private var error: String?
+
+  init(row: InvestmentPlan, model: AppModel) {
+    self.row = row
+    self.model = model
+    _openedIdentity = State(initialValue: model.documentIdentity)
+  }
 
   var body: some View {
     SheetLayout(
@@ -394,6 +402,7 @@ private struct ScheduleSheet: View {
       }
     }.onChange(of: until) { _, _ in
       checked = false
+      snapshot = nil
       dates = []
       error = nil
     }
@@ -401,21 +410,38 @@ private struct ScheduleSheet: View {
 
   private func preview() {
     do {
-      dates = try schedulePlan(
-        row, transactions: model.document.transactions, until: WorkbenchFormat.iso(until))
+      guard model.databaseReady else { throw ViewInputError("Die Datenbank ist nicht verfügbar.") }
+      guard openedIdentity == model.documentIdentity,
+        model.document.plans.first(where: { $0.id == row.id }) == row else {
+        throw ViewInputError("Das Portfolio oder der Sparplan wurde geändert. Bitte das Fenster erneut öffnen.")
+      }
+      let captured = try PlanPreviewSnapshot.create(document: model.document,
+        identity: model.documentIdentity, revision: model.documentRevision,
+        planId: row.id, until: WorkbenchFormat.iso(until))
+      snapshot = captured
+      dates = captured.dates
       checked = true
       error = nil
-    } catch let failure { error = failure.localizedDescription }
+    } catch let failure { snapshot = nil; checked = false; dates = []; error = failure.localizedDescription }
   }
 
   private func save() {
-    guard checked, !dates.isEmpty else {
+    guard checked, let snapshot, !dates.isEmpty else {
       error = "Prüfe zuerst die fälligen Termine."
+      return
+    }
+    guard snapshot.until == WorkbenchFormat.iso(until), snapshot.isCurrent(document: model.document,
+      identity: model.documentIdentity, revision: model.documentRevision, databaseReady: model.databaseReady) else {
+      error = "Das Portfolio oder der Sparplan wurde seit der Vorschau geändert. Bitte erneut prüfen."
       return
     }
     if model.updateDocument(
       "Sparplanbuchungen erzeugt",
       { document in
+        guard snapshot.isCurrent(document: document, identity: model.documentIdentity,
+          revision: model.documentRevision, databaseReady: model.databaseReady) else {
+          throw ViewInputError("Das Portfolio oder der Sparplan wurde seit der Vorschau geändert. Bitte erneut prüfen.")
+        }
         guard let index = document.plans.firstIndex(where: { $0.id == row.id }) else {
           throw ViewInputError("Der Sparplan fehlt.")
         }

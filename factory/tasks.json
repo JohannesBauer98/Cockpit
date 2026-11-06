@@ -215,11 +215,12 @@
       "Ausführung erzeugt nachvollziehbare Buchungen.",
       "Kalenderregeln und Aktiensplits gegen PP prüfen."
     ],
-    "scope": "Native Ausführung, Split/NOTE und 13 Kalender geprüft; vollständige Plan-/Kalender-/Ereignismatrix offen.",
+    "scope": "Native Ausführung, Split/NOTE und 13 Kalender geprüft; vollständige Plan-/Kalender-/Ereignismatrix offen. Vorschau und Ausführung verwenden denselben Wertpapierkalender. 280 Originalterminfälle plus NYSE-Feiertag und veraltete Plan-/Kurs-/Kalenderstände sind in 291 gezielten Prüfungen abgesichert.",
     "evidence": [
       "reference/calendars.native.comparison.json",
       "reference/native-security-events.comparison.json",
-      "reference/native-checkpoint.json"
+      "reference/native-checkpoint.json",
+      "reference/native-plan-preview.comparison.json"
     ]
   },
   {
@@ -331,10 +332,12 @@
       "Dateiauswahl, Ausschluss/Wiederwahl und Quellenzuordnung bleiben stabil.",
       "Belegte bankgetrennte Steuernachbearbeitung behält exakte Originalwerte und Gegenbuchungen."
     ],
-    "scope": "Geprüfte Textparser und Auswahl-/Provenienzpipeline; OCR und universelle PDF-Textgewinnung nicht umfasst.",
+    "scope": "Native PDF-Vorschau, einzelne Dateiauswahl, Fehler-/Dublettenprüfung und atomare Übernahme. Aktueller großer Korpus: 672 finanzielle Matches plus sechs reine Skip-Belege aus 960 Varianten; vollständige 248erTR-Inventur enthält119 finanzielle Matches. 13 teilweise implementierte Bankfamilien; 129 weitere Adapter bleiben zurückgestellt. Individuelle Units, Gebühren, Steuer, FX und Gegenbuchung sind vor Übernahme sichtbar.",
     "evidence": [
       "reference/native-comdirect-trades.comparison.json",
-      "reference/native-commerzbank-batch.comparison.json"
+      "reference/native-commerzbank-batch.comparison.json",
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/native-testable-workflows.comparison.json"
     ]
   },
   {
@@ -2771,11 +2774,9 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft. Dividende12/19/25 bleiben geschützt: Originalausgabe widerspricht dem gedruckten Banknetto (−0,01 EUR bzw. +14,06 EUR); drei gesonderte Ablehnungsprüfungen, keine zusätzliche Importabdeckung.",
+    "scope": "248 tatsächliche Originalbelege inventarisiert: 119 finanzielle Matches mit 128 Originalbuchungen und 119 XML-Rundläufen; 129 Varianten geschützt oder noch nicht unterstützt. Sieben angenommene englische Dividenden mit fehlender Quellensteuer korrigiert, vier belastete Vorabpauschalen ergänzt. Geordnete Null-/FX-Units, Metadaten und atomare Fehler durch 270 gezielte Prüfszenarien belegt. Keine vollständige TR-Adapterparität.",
     "evidence": [
-      "reference/native-pdf-corpus.comparison.json",
-      "reference/traderepublic.pp-0.90.0.json",
-      "reference/native-traderepublic-dividend-conflicts.comparison.json"
+      "reference/native-traderepublic-complete.comparison.json"
     ]
   },
   {
@@ -3353,7 +3354,7 @@
     "id": "ui-visible-workflow",
     "title": "Grafische native Bedienabnahme am entsperrten Mac",
     "owner": "ui",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "local-baseline",
       "cashflow-transactions"
@@ -3361,13 +3362,15 @@
     "features": [
       "ui.workbench"
     ],
-    "scope": "Der gesperrte Mac verhinderte bisher den sichtbaren Durchlauf.",
+    "scope": "Begrenzter sichtbarer Smoke-Test von Release7e5cfd0: Start, bestehende Übersicht und isolierte leere Datei. Vollständige Bedienabnahme und interaktiver PP-ID/Keychain-Login bleiben offen; neue Funktionen des nachfolgendenTeststands sind bislang headless geprüft.",
     "acceptance": [
       "Neu/Öffnen, Importvorschau, Gruppen/Widgets, Buchungsedit und Undo/Redo sichtbar bedienen.",
       "Dialoge, Tastaturfokus und Fehlermeldungen bei echten Fenstergrößen prüfen.",
       "Headless-Testzahl nicht als Ersatz einer Bildschirmabnahme verwenden."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-gui-smoke-7e5cfd0.comparison.json"
+    ]
   },
   {
     "id": "oauth-real-login",
@@ -3563,6 +3566,47 @@
     "evidence": [
       "reference/native-dashboard-series.comparison.json",
       "reference/native-dashboard-opening-series.comparison.json"
+    ]
+  },
+  {
+    "id": "security-csv-base",
+    "title": "Wertpapierstammdaten-CSV als geprüfte Teilmenge",
+    "owner": "root",
+    "status": "done",
+    "dependsOn": [
+      "csv"
+    ],
+    "features": [
+      "import.csv"
+    ],
+    "scope": "Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen.",
+    "acceptance": [
+      "Neue Funktionen arbeiten im beschriebenen begrenzten Umfang mit SQLite-Persistenz und Fehlerprüfung.",
+      "Passende ausgeführte native Vergleichs- oder Anwendungsprüfungen sind aufgezeichnet."
+    ],
+    "evidence": [
+      "reference/native-security-csv.comparison.json",
+      "reference/native-testable-workflows.comparison.json"
+    ]
+  },
+  {
+    "id": "testable-native-workflows",
+    "title": "Bearbeitungs- und Importdialoge für Testversion absichern",
+    "owner": "root",
+    "status": "done",
+    "dependsOn": [
+      "cashflow-transactions"
+    ],
+    "features": [
+      "ui.workbench"
+    ],
+    "scope": "Prüfbarer Testumfang: PDF-Buchungsdetails mit einzelnen Gebühren/Steuern/FX und Gegenbuchungen; direkte Konto-/Einzahlungsaktionen für neue Dateien; Projekt-/Revisionsbindung für Bearbeitungsdialoge, CSV und Dateiersatz. Sichtbare neue Dialogabnahme bleibt separat.",
+    "acceptance": [
+      "Neue Funktionen arbeiten im beschriebenen begrenzten Umfang mit SQLite-Persistenz und Fehlerprüfung.",
+      "Passende ausgeführte native Vergleichs- oder Anwendungsprüfungen sind aufgezeichnet."
+    ],
+    "evidence": [
+      "reference/native-testable-workflows.comparison.json"
     ]
   }
 ]

@@ -1,0 +1,421 @@
+[
+  {
+    "id": "new-full",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "ticker": "AAPL",
+        "currency": "USD",
+        "note": "new",
+        "date": "2025-01-02",
+        "quote": "123.45"
+      }
+    ]
+  },
+  {
+    "id": "new-no-ticker",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "currency": "EUR"
+      }
+    ]
+  },
+  {
+    "id": "existing-update",
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    },
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Changed",
+        "ticker": "NEW",
+        "currency": "EUR",
+        "note": "new",
+        "date": "2025-01-02",
+        "quote": "123.45"
+      }
+    ]
+  },
+  {
+    "id": "existing-blank",
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    },
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "conflicting-notes",
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    },
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "note": "A"
+      },
+      {
+        "isin": "US0378331005",
+        "note": "B"
+      }
+    ]
+  },
+  {
+    "id": "quote-without-date",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "currency": "EUR",
+        "quote": "123.45"
+      }
+    ]
+  },
+  {
+    "id": "date-without-quote",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "currency": "EUR",
+        "date": "2025-01-02"
+      }
+    ]
+  },
+  {
+    "id": "invalid-security",
+    "rows": [
+      {
+        "name": "Apple",
+        "currency": "EUR"
+      }
+    ]
+  },
+  {
+    "id": "duplicate-new",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "currency": "USD",
+        "ticker": "AAPL",
+        "note": "First"
+      },
+      {
+        "isin": "US0378331005",
+        "name": "Other",
+        "currency": "EUR",
+        "ticker": "OTHER",
+        "note": "Second",
+        "date": "2025-03-01",
+        "quote": "110.00"
+      }
+    ]
+  },
+  {
+    "id": "existing-restated-note",
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    },
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "note": "new"
+      },
+      {
+        "isin": "US0378331005",
+        "note": "old"
+      }
+    ]
+  },
+  {
+    "id": "quote-replace",
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    },
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "date": "2025-01-02",
+        "quote": "123.45"
+      },
+      {
+        "isin": "US0378331005",
+        "date": "2025-01-02",
+        "quote": "125.00"
+      }
+    ]
+  },
+  {
+    "id": "attributes-new",
+    "attributes": [
+      {
+        "id": "mydate",
+        "name": "Fälligkeit",
+        "kind": "date"
+      },
+      {
+        "id": "mylimit",
+        "name": "Limit",
+        "kind": "limit"
+      }
+    ],
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "currency": "EUR",
+        "attribute:mydate": "2025-06-30",
+        "attribute:mylimit": ">= 123,45"
+      }
+    ]
+  },
+  {
+    "id": "attributes-existing",
+    "attributes": [
+      {
+        "id": "mydate",
+        "name": "Fälligkeit",
+        "kind": "date"
+      },
+      {
+        "id": "mylimit",
+        "name": "Limit",
+        "kind": "limit"
+      }
+    ],
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "attribute:mydate": "2025-06-30",
+        "attribute:mylimit": "< 99,5"
+      }
+    ],
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    }
+  },
+  {
+    "id": "attributes-invalid",
+    "attributes": [
+      {
+        "id": "mydate",
+        "name": "Fälligkeit",
+        "kind": "date"
+      },
+      {
+        "id": "mylimit",
+        "name": "Limit",
+        "kind": "limit"
+      }
+    ],
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "attribute:mydate": "2025-02-30"
+      }
+    ],
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    }
+  },
+  {
+    "id": "attributes-conflict",
+    "attributes": [
+      {
+        "id": "mydate",
+        "name": "Fälligkeit",
+        "kind": "date"
+      },
+      {
+        "id": "mylimit",
+        "name": "Limit",
+        "kind": "limit"
+      }
+    ],
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "attribute:mydate": "2025-01-01"
+      },
+      {
+        "isin": "US0378331005",
+        "attribute:mydate": "2025-02-01"
+      }
+    ],
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    }
+  },
+  {
+    "id": "isin-ticker-collision",
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    },
+    "additional": [
+      {
+        "name": "Other",
+        "isin": "US5949181045",
+        "currency": "USD",
+        "ticker": "OTHER",
+        "feed": "MANUAL",
+        "note": "other"
+      }
+    ],
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "ticker": "OTHER",
+        "note": "new"
+      }
+    ]
+  },
+  {
+    "id": "duplicate-isin",
+    "existing": {
+      "name": "Existing",
+      "isin": "US0378331005",
+      "currency": "USD",
+      "ticker": "OLD",
+      "feed": "MANUAL",
+      "note": "old"
+    },
+    "additional": [
+      {
+        "name": "Other",
+        "isin": "US0378331005",
+        "currency": "USD",
+        "ticker": "OTHER",
+        "feed": "MANUAL",
+        "note": "other"
+      }
+    ],
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "note": "new"
+      }
+    ]
+  },
+  {
+    "id": "base-usd",
+    "baseCurrency": "USD",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple"
+      }
+    ]
+  },
+  {
+    "id": "empty-row",
+    "rows": [
+      {
+        "note": "hello"
+      }
+    ]
+  },
+  {
+    "id": "invalid-date",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "quote": "123.45",
+        "date": "2025-02-30"
+      }
+    ]
+  },
+  {
+    "id": "invalid-quote",
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "quote": "nonsense"
+      }
+    ]
+  },
+  {
+    "id": "attributes-new-repeated",
+    "attributes": [
+      {
+        "id": "mydate",
+        "name": "Fälligkeit",
+        "kind": "date"
+      },
+      {
+        "id": "mylimit",
+        "name": "Limit",
+        "kind": "limit"
+      }
+    ],
+    "rows": [
+      {
+        "isin": "US0378331005",
+        "name": "Apple",
+        "currency": "EUR",
+        "attribute:mydate": "2025-06-30",
+        "attribute:mylimit": ">= 123,45"
+      },
+      {
+        "isin": "US0378331005",
+        "attribute:mydate": "2026-01-01",
+        "attribute:mylimit": "< 10,00"
+      }
+    ]
+  }
+]

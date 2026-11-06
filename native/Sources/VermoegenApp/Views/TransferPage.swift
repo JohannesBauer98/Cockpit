@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 struct TransferPage: View {
   @ObservedObject var model: AppModel
   @State private var restore = false
+  @State private var restoreStamp: DocumentStamp?
 
   var body: some View {
     PageTitle("Import & Export", "Portfoliodaten übernehmen, exportieren und sichern.")
@@ -24,7 +25,8 @@ struct TransferPage: View {
         DataWarnings(title: "Importhinweise", messages: model.document.warnings)
       }.padding(14)
     }
-    BookingImportPanel(model: model)
+    BookingImportPanel(model: model, kind: .pdf)
+    Panel { SecurityCSVImportPanel(model: model).padding(14) }.id(model.documentIdentity)
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
@@ -48,14 +50,19 @@ struct TransferPage: View {
           detail: "SQLite-Sicherung des lokalen Portfolios erstellen."
         ) {
           Button("Sicherung speichern …", action: model.chooseBackup)
-          Button("Wiederherstellen …") { restore = true }
+          Button("Wiederherstellen …") {
+            restoreStamp = DocumentStamp(model)
+            restore = true
+          }
         }
       }.padding(14)
     }
     Color.clear.frame(height: 0).confirmationDialog(
       "Datenbanksicherung wiederherstellen?", isPresented: $restore, titleVisibility: .visible
     ) {
-      Button("Sicherung auswählen", role: .destructive, action: model.chooseRestore)
+      Button("Sicherung auswählen", role: .destructive) {
+        if let restoreStamp { model.chooseRestore(expected: restoreStamp) }
+      }
       Button("Abbrechen", role: .cancel) {}
     } message: {
       Text(
@@ -155,13 +162,11 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
     case .flex: "Export aus einer Flex Query mit Trades und Cash Transactions."
     case .pdf:
       """
-      Textbasierte Belege von Baader Bank, Scalable Capital, Trade Republic, ING, DKB, comdirect, \
-      Consorsbank, S Broker/Sparkasse, Commerzbank (belegte Abrechnungs- und Steuerpaare), Postbank \
-      (ausgewählte Käufe, Verkäufe und Dividenden, darunter moderne Stückkäufe, Käufe mit \
-      Prozentnominalen und Belege mit mehreren erkennbaren Handelsabrechnungen) sowie Flatex / \
-      FinTech Group Bank (ausgewählte EUR-Belege sowie USD-Erträge und ein USD-Verkauf über EUR-Konten) \
-      und N26 (EUR-Kontobewegungen und belegte Zinsgutschriften). Die unterstützten Belege \
-      unterscheiden sich je Anbieter.
+      Trade Republic: geprüfte Käufe, Verkäufe, Sparpläne, Dividenden, Zinsen und belastete \
+      Vorabpauschalen. Weitere vorhandene Adapter: Baader Bank, Scalable Capital, ING, DKB, \
+      comdirect, Consorsbank, S Broker/Sparkasse, Commerzbank, Postbank, Flatex / FinTech Group Bank, \
+      N26 und Deutsche Bank. Die Unterstützung ist auf geprüfte Belegvarianten begrenzt. \
+      Prüfe Stücke, Gebühren, Steuern und Fremdwährungen in den Buchungsdetails vor der Übernahme.
       """
     }
   }

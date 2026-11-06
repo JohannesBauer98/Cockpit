@@ -2938,7 +2938,12 @@ try checkDividendPresentation()
 
 try checkDashboardLayoutEditing()
 count += try runAppModelChecks()
+count += try runDocumentReplacementChecks()
+count += try runEditorSessionChecks()
+count += try runPlanPreviewChecks()
+count += try runPDFImportDetailChecks()
 count += try runAppModelTransferChecks()
+count += try runAppModelSecurityCSVChecks()
 try checkDashboardYearlyHeatmap()
 try checkDashboardMonthlyHeatmap()
 

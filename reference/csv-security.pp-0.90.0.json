@@ -1,0 +1,1854 @@
+{
+  "cases": [
+    {
+      "id": "new-full",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        },
+        {
+          "item": "SecurityPriceItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "AAPL",
+          "currency": "USD",
+          "feed": "YAHOO",
+          "note": "new",
+          "attributes": {},
+          "prices": [
+            {
+              "value": "12345000000",
+              "date": "2025-01-02"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "new-no-ticker",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "existing-update",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityUpdateItem",
+          "failure": null,
+          "status": "OK"
+        },
+        {
+          "item": "SecurityPriceItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "new",
+          "attributes": {},
+          "prices": [
+            {
+              "value": "12345000000",
+              "date": "2025-01-02"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "existing-blank",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "old",
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "conflicting-notes",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityUpdateItem",
+          "failure": "Widersprüchliche Werte für Eigenschaft 'Notiz' von Wertpapier 'Existing'"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "old",
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "quote-without-date",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        },
+        {
+          "item": "SecurityPriceItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {},
+          "prices": [
+            {
+              "value": "12345000000",
+              "date": "2026-11-06"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-without-quote",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "invalid-security",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "duplicate-new",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        },
+        {
+          "item": "SecurityPriceItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "AAPL",
+          "currency": "USD",
+          "feed": "YAHOO",
+          "note": "First",
+          "attributes": {},
+          "prices": [
+            {
+              "value": "11000000000",
+              "date": "2025-03-01"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "existing-restated-note",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityUpdateItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "new",
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "quote-replace",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityPriceItem",
+          "failure": null,
+          "status": "OK"
+        },
+        {
+          "item": "SecurityPriceItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "old",
+          "attributes": {},
+          "prices": [
+            {
+              "value": "12500000000",
+              "date": "2025-01-02"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "attributes-new",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:mydate",
+          "name": "Fälligkeit"
+        },
+        {
+          "code": "attribute:mylimit",
+          "name": "Limit"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {
+            "mydate": {
+              "kind": "date",
+              "date": "2025-06-30"
+            },
+            "mylimit": {
+              "operator": "GREATER_OR_EQUAL",
+              "value": "12345000000",
+              "kind": "limit"
+            }
+          },
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "attributes-existing",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:mydate",
+          "name": "Fälligkeit"
+        },
+        {
+          "code": "attribute:mylimit",
+          "name": "Limit"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityUpdateItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "old",
+          "attributes": {
+            "mydate": {
+              "kind": "date",
+              "date": "2025-06-30"
+            },
+            "mylimit": {
+              "operator": "SMALLER",
+              "value": "9950000000",
+              "kind": "limit"
+            }
+          },
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "attributes-invalid",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:mydate",
+          "name": "Fälligkeit"
+        },
+        {
+          "code": "attribute:mylimit",
+          "name": "Limit"
+        }
+      ],
+      "items": [],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "old",
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": [
+        "java.io.IOException: Zeile 1: Spalte 'Fälligkeit': Wert '2025-02-30' kann nicht verarbeitet werden (Daten: [US0378331005, , , , , , , , , , , , , 2025-02-30, ])"
+      ]
+    },
+    {
+      "id": "attributes-conflict",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:mydate",
+          "name": "Fälligkeit"
+        },
+        {
+          "code": "attribute:mylimit",
+          "name": "Limit"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityUpdateItem",
+          "failure": "Widersprüchliche Werte für Eigenschaft 'Fälligkeit' von Wertpapier 'Existing'"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "old",
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "isin-ticker-collision",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityUpdateItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "new",
+          "attributes": {},
+          "prices": []
+        },
+        {
+          "name": "Other",
+          "isin": "US5949181045",
+          "wkn": null,
+          "ticker": "OTHER",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "other",
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "duplicate-isin",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [],
+      "securities": [
+        {
+          "name": "Existing",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OLD",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "old",
+          "attributes": {},
+          "prices": []
+        },
+        {
+          "name": "Other",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": "OTHER",
+          "currency": "USD",
+          "feed": "MANUAL",
+          "note": "other",
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": [
+        "java.io.IOException: Zeile 1: ISIN US0378331005 existiert mehrfach in der Wertpapierliste. (Daten: [US0378331005, , , , , new, , , , , , , ])"
+      ]
+    },
+    {
+      "id": "base-usd",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "USD",
+          "feed": null,
+          "note": null,
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "empty-row",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [],
+      "securities": [],
+      "errors": [
+        "java.io.IOException: Zeile 1: Kein Wertpapier gefunden. Mindestens eines der folgenden Felder muss existieren: ISIN, Ticker-Symbol, WKN (Daten: [, , , , , hello, , , , , , , ])"
+      ]
+    },
+    {
+      "id": "invalid-date",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        },
+        {
+          "item": "SecurityPriceItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {},
+          "prices": [
+            {
+              "value": "12345000000",
+              "date": "2025-03-02"
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "invalid-quote",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {},
+          "prices": []
+        }
+      ],
+      "errors": [
+        "java.io.IOException: Zeile 1: Fehler bei Umwandlung von 'nonsense' mit dem Muster 'null' (Daten: [US0378331005, , , Apple, , , , nonsense, , , , , ])"
+      ]
+    },
+    {
+      "id": "attributes-new-repeated",
+      "fields": [
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "currency",
+          "name": "Währung"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "date",
+          "name": "Kursdatum"
+        },
+        {
+          "code": "quote",
+          "name": "Kurs"
+        },
+        {
+          "code": "attribute:ter",
+          "name": "Gesamtkostenquote (TER)"
+        },
+        {
+          "code": "attribute:aum",
+          "name": "Fondsgröße"
+        },
+        {
+          "code": "attribute:vendor",
+          "name": "Anbieter"
+        },
+        {
+          "code": "attribute:acquisitionFee",
+          "name": "Kaufgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:managementFee",
+          "name": "Verwaltungsgebühr (prozentual)"
+        },
+        {
+          "code": "attribute:mydate",
+          "name": "Fälligkeit"
+        },
+        {
+          "code": "attribute:mylimit",
+          "name": "Limit"
+        }
+      ],
+      "items": [
+        {
+          "item": "SecurityItem",
+          "failure": null,
+          "status": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "name": "Apple",
+          "isin": "US0378331005",
+          "wkn": null,
+          "ticker": null,
+          "currency": "EUR",
+          "feed": null,
+          "note": null,
+          "attributes": {
+            "mydate": {
+              "kind": "date",
+              "date": "2025-06-30"
+            },
+            "mylimit": {
+              "operator": "GREATER_OR_EQUAL",
+              "value": "12345000000",
+              "kind": "limit"
+            }
+          },
+          "prices": []
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "engine": "PP 0.90.0 CSV extractor and actual InsertAction.apply",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "9ee6f127b7252df0e6cdc042d3d15635c12aa31fd083315f936d4b23c4c190a1",
+    "runnerSha256": "8f855a413af007ef8aa9a7849b3059950fb76bf9147a16bdf6e596ecff78f2d0",
+    "fixtureSha256": "cd1413139c0d69fbafc2fcad4ee36fbb6de391b3b533d27d481b379839bfef2d",
+    "executedAt": "2026-11-06T06:51:32.486968+00:00",
+    "locale": "de-DE",
+    "limits": "Synthetic row arrays with explicit column formats; CSV UI and text tokenizer not executed. Missing quote date uses original LocalDate.now and actual execution day."
+  }
+}

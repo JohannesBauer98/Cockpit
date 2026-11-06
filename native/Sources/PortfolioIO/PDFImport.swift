@@ -30,15 +30,19 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     var result = ImportPreview(source: bank)
     do {
         guard bank != "PDF (unbekannt)" else { throw PortfolioIOError.invalid("Kein unterstützter PDF-Anbieter erkannt") }
+        if bank == "Trade Republic" {
+            guard regexFirst(text, "^TRADE REPUBLIC BANK GMBH(?:, BRANCH [A-Z]+|, SUCURSAL EN ESPAÑA)?(?: |$)", options: .anchorsMatchLines) != nil else { throw PortfolioIOError.invalid("Trade-Republic-Absenderkopf fehlt") }
+        }
         guard regexFirst(text, "Storno|Stornierung|Reklassifizierung", options: .caseInsensitive) == nil else { throw PortfolioIOError.invalid("Storno/Reklassifizierung benötigt die ursprüngliche Buchung") }
-        if bank == "Trade Republic", regexFirst(text, "^(?:ABRECHNUNG ZINSEN|ZINSZAHLUNG|INTEREST INVOICE|RESOCONTO INTERESSI MATURATI|RAPPORT D.INTÉRÊTS|INFORME DE INTERESES)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicInterest(text, context: context, result: &result); return result }
-        if bank == "Trade Republic", regexFirst(text, "^(?:STEUERABRECHNUNG|STEUERLICHE OPTIMIERUNG|AUSSCHÜTTUNG / AUSSCHÜTTUNGSGLEICHER ERTRAG)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxStatement(text, context: context, result: &result); return result }
-        if bank == "Trade Republic", regexFirst(text, "^STEUERKORREKTUR$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxCorrection(text, context: context, result: &result); return result }
+        if bank == "Trade Republic", regexFirst(text, "^VORABPAUSCHALE$", options: .anchorsMatchLines) != nil { try appendTradeRepublicAdvanceTax(text, context: context, result: &result); return result }
+        if bank == "Trade Republic", regexFirst(text, "^(?:ABRECHNUNG ZINSEN|ZINSZAHLUNG|INTEREST INVOICE|RESOCONTO INTERESSI MATURATI|RAPPORT D.INTÉRÊTS|INFORME DE INTERESES)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicInterest(text, context: context, result: &result); try finalizeTradeRepublicMetadata(&result, raw: raw); return result }
+        if bank == "Trade Republic", regexFirst(text, "^(?:STEUERABRECHNUNG|STEUERLICHE OPTIMIERUNG|AUSSCHÜTTUNG / AUSSCHÜTTUNGSGLEICHER ERTRAG)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxStatement(text, context: context, result: &result); try finalizeTradeRepublicMetadata(&result, raw: raw); return result }
+        if bank == "Trade Republic", regexFirst(text, "^STEUERKORREKTUR$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxCorrection(text, context: context, result: &result); try finalizeTradeRepublicMetadata(&result, raw: raw); return result }
         if bank == "Trade Republic", text.contains("STEUERKORREKTUREN") { throw PortfolioIOError.invalid("Reine Steuerkorrektur: Original-PP markiert diesen Beleg als nicht unterstützt; keine Verkaufsbuchung erzeugt") }
         if bank == "Baader Bank", regexFirst(text, "^Zeichnung$", options: .anchorsMatchLines) != nil { try appendBaaderSubscription(text, context: context, result: &result); return result }
         if bank == "Baader Bank", regexFirst(text, "^\\s*(?:Spitzenregulierung|Ablauf der Optionsfrist|Obligatorische Barabfindung|Gesamtr.ckzahlung)(?: KOPIE)?\\s*$", options: .anchorsMatchLines) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context, redemption: true); return result }
         if bank == "Scalable Capital", regexFirst(text, "^\\s*(?:Laufzeitende|Knock Out)\\s*$", options: .anchorsMatchLines) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context, redemption: true); return result }
-        if regexFirst(text, "^\\s*(?:Aussch.ttung|Fondsaussch.ttung|Dividende|Dividendenabrechnung|Zinszahlung|Zinsabrechnung|Ertragsthesaurierung|Kapitalr.ckzahlung|Wahldividende Cash-Anteil|Ertragsgutschrift|Dividendengutschrift)\\b", options: [.anchorsMatchLines, .caseInsensitive]) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context); return result }
+        if regexFirst(text, "^\\s*(?:Aussch.ttung|Fondsaussch.ttung|Dividende|Dividendenabrechnung|Zinszahlung|Zinsabrechnung|Ertragsthesaurierung|Kapitalr.ckzahlung|Wahldividende Cash-Anteil|Ertragsgutschrift|Dividendengutschrift)\\b", options: [.anchorsMatchLines, .caseInsensitive]) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context); if bank == "Trade Republic" { try finalizeTradeRepublicMetadata(&result, raw: raw) }; return result }
         guard regexFirst(text, "Wertpapierabrechnung", options: .caseInsensitive) != nil else { throw PortfolioIOError.invalid("Dieser Dokumenttyp wird noch nicht unterstützt") }
         let isin = try pdfISIN(text), type: String, name: String, shares: String, code: String, date: String
         var gross: String, total: String, refund = "0", securityCurrency: String?, coupon = Decimal.zero, separateFees = Decimal.zero, negativeSettlement = false, bond = false
@@ -61,6 +65,7 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
                     guard unit[3] == code else { throw PortfolioIOError.invalid("Kosten in anderer Währung") }; units.append(TransactionUnit(type: unit[1].hasPrefix("Fremd") || unit[1] == "Abwicklungspauschale" ? "FEE" : "TAX", amount: try pdfAmount(unit[2]), currency: code))
                 }
             }
+            units = try tradeRepublicUnits(text.components(separatedBy: "BUCHUNG").first ?? text, currency: code)
         } else if bank == "Scalable Capital" {
             let execution = try pdfMatch(text, "Ausf.hrung\\s+([0-9]{2}\\.[0-9]{2}\\.[0-9]{4})\\s+([0-9]{2}:[0-9]{2}:[0-9]{2})", "Ausführung"); date = try importDate(execution[1] + " " + execution[2])
             let line = try pdfMatch(text, "^(Kauf|Verkauf)\\s+(.+?)\\s+(\(pdfNumber))\\s+Stk\\.?\\s+\(pdfNumber)\\s+([A-Z]{3})\\s+(\(pdfNumber))\\s+\\4\\s*$", "Wertpapierposition")
@@ -108,7 +113,11 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
         try appendImportTransaction(&result, context, type: type, date: date, amount: total, currency: code, shares: shares, securityID: security.id, units: units, note: bank + " · Wertpapierabrechnung")
         if refund != "0" { try appendImportTransaction(&result, context, type: "TAX_REFUND", date: bank == "Trade Republic" ? date : String(date.prefix(10)) + "T00:00:00", amount: refund, currency: code, shares: shares, securityID: security.id, note: bank + " · Steuererstattung") }
         if separateFees > 0 { try appendImportTransaction(&result, context, type: "FEES", date: date, amount: decimalString(separateFees), currency: code, shares: shares, securityID: security.id, note: bank + " · Separates Entgelt") }
-    } catch { result.errors.append(error.localizedDescription) }
+        if bank == "Trade Republic" { try finalizeTradeRepublicMetadata(&result, raw: raw) }
+    } catch {
+        if bank == "Trade Republic" { result.transactions = []; result.securities = []; result.skippedItems = nil }
+        result.errors.append(error.localizedDescription)
+    }
     return result
 }
 
@@ -134,6 +143,7 @@ private func appendPDFDividend(_ text: String, bank: String, result: inout Impor
             if unit[3] == code { units.append(TransactionUnit(type: unit[1].hasPrefix("Fremd") || unit[1] == "Abwicklungspauschale" ? "FEE" : "TAX", amount: amount, currency: code)) }
             else { guard let fx = units.first(where: { $0.type == "GROSS_VALUE" && $0.forexCurrency == unit[3] }), let rate = fx.exchangeRate else { throw PortfolioIOError.invalid("Steuerumrechnung nicht belegt") }; units.append(TransactionUnit(type: unit[1].hasPrefix("Fremd") || unit[1] == "Abwicklungspauschale" ? "FEE" : "TAX", amount: decimalString(rounded(decimalValue(amount) * decimalValue(rate))), currency: code, forexAmount: amount, forexCurrency: unit[3], exchangeRate: rate)) }
         }
+        units = units.filter { $0.type == "GROSS_VALUE" } + (try tradeRepublicUnits(text.components(separatedBy: "BUCHUNG").first ?? text, currency: code, gross: units.first { $0.type == "GROSS_VALUE" }))
     } else if bank == "Scalable Capital" {
         name = try pdfMatch(text, "^Berechtigtes\\s*Wertpapier\\s+(.+)$", "Wertpapiername")[1].trimmingCharacters(in: .whitespaces)
         shares = try importNumber(pdfMatch(text, "^Berechtigte Anzahl\\s+(\(pdfNumber))\\s*$", "Stückzahl")[1], locale: "de")
@@ -157,7 +167,10 @@ private func appendPDFDividend(_ text: String, bank: String, result: inout Impor
     let charges = units.filter { ["TAX", "FEE"].contains($0.type) }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
     if bank == "Trade Republic", let index = units.firstIndex(where: { $0.type == "GROSS_VALUE" }) {
         gross = decimalString(decimalValue(net) + charges)
-        units[index] = adjustedPDFGrossUnit(units[index], gross: gross)
+        if decimalValue(units[index].amount) != decimalValue(gross) {
+            let adjusted = adjustedPDFGrossUnit(units.remove(at: index), gross: gross)
+            units.append(adjusted)
+        }
     }
     guard decimalValue(gross) - charges == decimalValue(net) else { throw PortfolioIOError.invalid("Dividendenabrechnung nicht vollständig aufgelöst") }
     let security = try importSecurity(&result, context, name: name, isin: isin, currency: securityCurrency)
