@@ -31,6 +31,10 @@ do {
       + runDeutscheBankChecks() + runTradeRepublicChecks() + runPositionCSVChecks()
       + runPositionCSVDuplicateChecks() + runTypedGroupWeightChecks()
       + runDeliveryReversalChecks() + runInvestmentHeatmapChecks()
+      + runDABChecks() + runOnvistaChecks() + runDegiroChecks() + runC24Checks()
+      + runAlpacCapitalChecks() + runBank11Checks() + runBundesschatzChecks()
+      + runRaisinBankChecks() + runFordMoneyChecks() + runOpenBankChecks() + runTradegateChecks()
+      + runXTBCSVChecks() + runTradeRepublicCSVChecks() + runTradeRepublicCorrectionChecks()
       + (example?.checkXMLRoundtrip() ?? 0) : 0
   let persistence =
     modules.contains("persistence")

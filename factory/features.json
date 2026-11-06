@@ -295,13 +295,16 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen. Bestandslisten-CSV erzeugt Depotkäufe mit Kontobelastung und optionalen historischen Kursen. Zehn erfolgreiche Originalvergleiche und vier Schutzfälle. Projekt-/Revisionsbindung, XML-Vorprüfung und ein SQLite-/Undo-Schritt. Die Bestandslistenvorschau markiert mögliche Doppelkäufe und lässt sie zunächst abgewählt. Käufe, Kontobuchungen und zugehörige Kurse folgen derselben Auswahl. Gemischte Ziele und abweichende Wertpapierwährungen bleiben offen.",
+      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Weitere implizite Kursmodi, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen. Bestandslisten-CSV erzeugt Depotkäufe mit Kontobelastung und optionalen historischen Kursen. Zehn erfolgreiche Originalvergleiche und vier Schutzfälle. Projekt-/Revisionsbindung, XML-Vorprüfung und ein SQLite-/Undo-Schritt. Die Bestandslistenvorschau markiert mögliche Doppelkäufe und lässt sie zunächst abgewählt. Käufe, Kontobuchungen und zugehörige Kurse folgen derselben Auswahl. Gemischte Ziele und abweichende Wertpapierwährungen bleiben offen. Ein allein angegebener Kurs für Dividenden, Steuern und Gebühren mit bekannter Fremdwährungswertpapierwährung ist in sieben Originalfällen belegt. Generische Spaltenzuordnungen lassen sich lokal wiederverwenden. XTB und Trade Republic haben eigene CSV-Importe.",
       "evidence": [
         "reference/native-csv-explicit.comparison.json",
         "reference/native-csv-transfers.comparison.json",
         "reference/native-security-csv.comparison.json",
         "reference/native-testable-workflows.comparison.json",
-        "reference/native-iteration-2-domain.comparison.json"
+        "reference/native-iteration-2-domain.comparison.json",
+        "reference/csv-rate-only.pp-0.90.0.json",
+        "reference/xtb-csv/xtb.pp-0.90.0.json",
+        "reference/traderepublic-csv/native.comparison.json"
       ]
     },
     {
@@ -319,7 +322,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Vorschau und Textparser für 13 Bankfamilien. 741 finanzielle Matches, elf reine Skip-Belege und 208 gesperrte Varianten bei 960 Banktexten. Einzelregression gegen alle zuvor akzeptierten Dateien ohne Abweichung. Dokumente mit Buchungen und zusätzlichen Skips werden in beiden Listen verglichen und einmal als finanzieller Match gezählt. Fehler sperren die ganze Datei. 129 registrierte Adapter bleiben offen.",
+      "scope": "24 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 118 Familien bleiben offen. Der Originalkorpus vergleicht 972 finanzielle Belege und 15 reine Hinweise aus 1236 Originaltexten. 249 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-fintechgroupbank.comparison.json",
@@ -477,10 +480,12 @@
       "id": "pdf.AlpacCapitalPDFExtractor",
       "title": "AlpacCapital",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:40",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Zwei Originalbelege mit fünf USD-Handelsbuchungen und einem Provisionsbetrag. Der native Wertpapiername verwendet das Symbol bei leerem Originalnamen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-alpaccapital.comparison.json"
+      ]
     },
     {
       "id": "pdf.AlpianPDFExtractor",
@@ -533,10 +538,12 @@
       "id": "pdf.Bank11PDFExtractor",
       "title": "Bank11",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:46",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Zwei Originalauszüge mit 34 Buchungen sowie nativer Kontrolle des Anfangs- und Endsaldos. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bank11/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.Bank99PDFExtractor",
@@ -650,19 +657,23 @@
       "id": "pdf.BundesschatzPDFExtractor",
       "title": "Bundesschatz",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:59",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Drei einseitige Original-EUR-Belege mit fünf Buchungen und zwei Steuer-Units. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bundesschatz/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.C24BankGmbHPDFExtractor",
       "title": "C24BankGmbH",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:60",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Acht EUR-Auszüge mit 67 Originalbuchungen. Nicht eindeutige Steuerzeilen und andere Währungen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/c24/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.CetesDirectoPDFExtractor",
@@ -774,10 +785,12 @@
       "id": "pdf.DABPDFExtractor",
       "title": "DAB",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:71",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "55 von 65 öffentlichen Belegen, 95 Originalbuchungen und 86 geordnete Units. Zehn Layouts bleiben geschützt, darunter alle fünf vom Original als Fehler markierten Fälle. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-dab.comparison.json"
+      ]
     },
     {
       "id": "pdf.DADATBankenhausPDFExtractor",
@@ -801,10 +814,12 @@
       "id": "pdf.DegiroPDFExtractor",
       "title": "Degiro",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:74",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "64 von 79 öffentlichen Belegen mit 1.557 finanziell verglichenen Buchungszeilen. Vier ADR-Namen weichen dokumentiert ab. 15 geschützte Belege. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/degiro/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.DekaBankPDFExtractor",
@@ -981,10 +996,12 @@
       "id": "pdf.FordMoneyPDFExtractor",
       "title": "FordMoney",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:93",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Öffentlicher EUR-Kontoauszug mit drei Originalbuchungen und zwei Steuer-Units. Separater Originalvergleich für Kirchensteuer. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-fordmoney.comparison.json"
+      ]
     },
     {
       "id": "pdf.FreiburgerKantonalbankPDFExtractor",
@@ -1237,19 +1254,23 @@
       "id": "pdf.OnvistaPDFExtractor",
       "title": "Onvista",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:121",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "67 finanzielle Vergleiche und drei reine Hinweise aus 86 öffentlichen Belegen. 16 geschützte Varianten, 70 XML-Rundläufe. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-onvista.comparison.json"
+      ]
     },
     {
       "id": "pdf.OpenBankSAPDFExtractor",
       "title": "OpenBankSA",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:122",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Vier Originalabrechnungen mit zwei Käufen und zwei Verkäufen. Belegte EUR-Fonds ohne Gebühren und FX. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/openbanksa/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.OrangeBankPDFExtractor",
@@ -1324,10 +1345,12 @@
       "id": "pdf.RaisinBankAGPDFExtractor",
       "title": "RaisinBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:130",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Sieben öffentliche Originalbelege mit Käufen, Verkauf, Ausschüttungen und Vorabpauschale. Dazu ein separat originalverglichener Hinweis bei null Steuer. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/raisinbankag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.RelaiPDFExtractor",
@@ -1573,10 +1596,12 @@
       "id": "pdf.TradegateAGPDFExtractor",
       "title": "TradegateAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:157",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Vollständiges öffentliches Inventar aus 19 Originalbelegen mit Handel, Dividenden, Steuern, Vorabpauschalen und Kontobewegungen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/tradegateag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.TradeRepublicPDFExtractor",
@@ -1584,10 +1609,11 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
-      "scope": "248 Originalbelege inventarisiert. 188 finanzielle Matches mit 244 Originalbuchungen, fünf Skip-Dokumente und 55 gesperrte Belege. 69 zusätzliche finanzielle Matches für Kontoauszüge, Krypto, internationale Handelsbelege, Zahlungsbelege und einzelne Tilgungs- und Ausbuchungsvarianten. Alle 119 früheren Treffer einzeln erhalten. 47 Originalfehler, vier Widersprüche und vier Zuordnungsfälle bleiben getrennt. Für 38 geschützte Belege wurden die Hinweise präzisiert. Storno und Korrektur verweisen auf die ursprüngliche Buchung. Belegwidersprüche nennen die betroffene Währung, Steuer oder Saldoänderung. Die Annahmegrenzen bleiben unverändert.",
+      "scope": "248 Originalbelege, 188 finanzielle Matches und fünf Hinweise ohne Buchung. 55 Belege bleiben im additiven Import geschützt. Eine separate Korrekturvorschau deckt zwei Storno-Layouts und eine Reklassifizierung ab.",
       "evidence": [
         "reference/native-traderepublic-complete.comparison.json",
-        "reference/native-pdf-corpus.comparison.json"
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/native-traderepublic-corrections.comparison.json"
       ]
     },
     {

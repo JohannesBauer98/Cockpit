@@ -1,0 +1,135 @@
+{
+  "passed": true,
+  "scope": "Sechs öffentliche Trade-Republic-CSV-Transaktionsexporte und gezielte Grenzfälle.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "0f1f250cb4a604e8d0269e2e402dc6dc07ca78f576bf930e5872c80dc2a338c3",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "TransactionExport01.csv",
+        "sha256": "4a5a73c5e90cbb8964eeb91a759d80ce533d0bb2b97c7db39aee58fb5a0aa8d9"
+      },
+      {
+        "file": "TransactionExport02.csv",
+        "sha256": "7c0088a0bc32b9ceffc260a7ef43851dce371ac53a612872697cbae4d1595289"
+      },
+      {
+        "file": "TransactionExport03.csv",
+        "sha256": "178bdaa3045d516ab8175b14b2b7b7f885a7e92ec2ec820cfa2157876ccd0998"
+      },
+      {
+        "file": "TransactionExport04.csv",
+        "sha256": "37951aefc23cb508366c46506cbc10b653c6de4b4bf42655160ea5c38795d7a7"
+      },
+      {
+        "file": "TransactionExport05.csv",
+        "sha256": "8e4740a6c91e72788352b901ba750402fabc51316f5fe9ff5ba91801bd418aac"
+      },
+      {
+        "file": "TransactionExport06.csv",
+        "sha256": "b380b9ab4bb37ddee0fda62bbd136bb81dff2114ce23ec3f43b854a4de859456"
+      }
+    ],
+    "executedAt": "2026-11-06T10:37:28.896186+00:00"
+  },
+  "originalCases": [
+    {
+      "file": "TransactionExport01.csv",
+      "financialMatches": 345,
+      "originalFailureRows": 1,
+      "informationalRows": 4
+    },
+    {
+      "file": "TransactionExport02.csv",
+      "financialMatches": 13,
+      "originalFailureRows": 0,
+      "informationalRows": 0
+    },
+    {
+      "file": "TransactionExport03.csv",
+      "financialMatches": 3,
+      "originalFailureRows": 0,
+      "informationalRows": 0
+    },
+    {
+      "file": "TransactionExport04.csv",
+      "financialMatches": 4,
+      "originalFailureRows": 4,
+      "informationalRows": 0
+    },
+    {
+      "file": "TransactionExport05.csv",
+      "financialMatches": 1,
+      "originalFailureRows": 0,
+      "informationalRows": 0
+    },
+    {
+      "file": "TransactionExport06.csv",
+      "financialMatches": 1,
+      "originalFailureRows": 0,
+      "informationalRows": 0
+    }
+  ],
+  "nativeVerification": {
+    "configuration": "Debug",
+    "assertions": 1318,
+    "route": "Öffentlicher parseTradeRepublicCSV-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "logPath": ".local/tr-csv-verification/debug.log",
+    "logSha256": "43a52942dfa965975aa4d6462855ccc145e182897e95c1b6f16336855f1809d4",
+    "compared": [
+      "Buchungsart, Währung, Betrag, Stückzahl, Zeitstempel und Notiz",
+      "Wertpapiername, ISIN beziehungsweise Krypto-Ticker und Wertpapierwährung",
+      "Geordnete Gebühren-, Steuer- und Fremdwährungseinheiten",
+      "Konto-/Depotgegenbuchung und Sekundenbruchteile im XML-Rundlauf",
+      "Vier sichtbare Informationszeilen und fünf blockierende Originalfehler"
+    ],
+    "release": {
+      "configuration": "Release (-O)",
+      "assertions": 1318,
+      "logPath": ".local/tr-csv-release-verification/release.log",
+      "logSha256": "43a52942dfa965975aa4d6462855ccc145e182897e95c1b6f16336855f1809d4"
+    }
+  },
+  "limits": [
+    "Eine UTF-8-Datei mit einer Kontowährung und einem Kontotyp pro Vorschau.",
+    "PP speichert den belegten Kontobetrag ohne FX-Einheit, wenn ein zuvor zugeordnetes Wertpapier bereits in Kontowährung geführt wird. Die native Vorschau zeigt dazu einen Hinweis.",
+    "Dividendenkorrekturpaare werden innerhalb einer Datei zugeordnet. Nicht zuordenbare Korrekturen blockieren den Import.",
+    "Aktiensplits und unbekannte Buchungstypen werden als Zeilenfehler angezeigt.",
+    "Keine automatische Konto- oder Depotanlage. Keine manuelle Anwendungsprüfung."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/TradeRepublicCSVImport.swift",
+      "sha256": "3f4d2161797956e50328bfd00567ed28d941e60a848def03fa498bd80274db86"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/TradeRepublicCSVImportRows.swift",
+      "sha256": "b92d465f0b04bcf8e4a093be2567af0236936de3036315aafc6a966534a28dbe"
+    },
+    {
+      "path": "native/Checks/TradeRepublicCSVChecks.swift",
+      "sha256": "eb6432f5889ce5ffe0ffaae032a36f0bd2c68ad9ff451c623ee7ce9f139656b1"
+    },
+    {
+      "path": "reference/traderepublic-csv/original.pp-0.90.0.json",
+      "sha256": "d31b91a795485e1a82d4a7073cc37839b7b1d517a0c65dddc3d35d7d8420406f"
+    },
+    {
+      "path": "reference/traderepublic-csv/NOTICE.md",
+      "sha256": "3647cfafe67ac86ecb5d17eb105352c410ea68daf2f5c2b31cb8321be94f7c09"
+    },
+    {
+      "path": "reference/traderepublic-csv/.gitattributes",
+      "sha256": "4ab74e6ad1733d145a13cb6718612e7b19b7fcc516de462b68c69ea26886c9f4"
+    }
+  ]
+}

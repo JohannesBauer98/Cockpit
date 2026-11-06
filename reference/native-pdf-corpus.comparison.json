@@ -1,7 +1,7 @@
 {
-  "checkedAt" : "2026-11-06T08:29:21Z",
+  "checkedAt" : "2026-11-06T10:48:40Z",
   "implementation" : "Native Swift PortfolioIO",
-  "matched" : 741,
+  "matched" : 972,
   "mismatches" : [
 
   ],
@@ -15,14 +15,14 @@
       "cases" : [
         {
           "errors" : [
-            "Trade Republic: Rückerstattungsrichtung widerspricht dem Original-Kontoumsatz"
+            "Trade Republic: Der Saldo steigt bei einer als Abgang erkannten Prämienrückerstattung. Prüfe die Buchungsrichtung in der Umsatzansicht von Trade Republic."
           ],
           "file" : "AccountStatementSummary01.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "AccountStatementSummary02.txt",
           "status" : "unsupported"
@@ -216,7 +216,7 @@
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Die Reinvestierung rechnet den Barausgleich in EUR ab, die Kontobuchung nennt GBP. Prüfe die Abrechnung und den tatsächlichen Zahlungseingang, bevor du den Beleg erfasst."
           ],
           "file" : "Dividende12.txt",
           "status" : "unsupported"
@@ -247,7 +247,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Steuer-\/Gebührenzeile ist mehrdeutig"
+            "Trade Republic: Dieselbe Steuer ist als Belastung und Erstattung ausgewiesen. Vergleiche die Nettogutschrift mit dem Kontoauszug und prüfe, ob eine gesonderte Steuerabrechnung vorliegt."
           ],
           "file" : "Dividende19.txt",
           "status" : "unsupported"
@@ -274,7 +274,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Steuer-\/Gebührenzeile ist mehrdeutig"
+            "Trade Republic: Dieselbe Steuer ist als Belastung und Erstattung ausgewiesen. Vergleiche die Nettogutschrift mit dem Kontoauszug und prüfe, ob eine gesonderte Steuerabrechnung vorliegt."
           ],
           "file" : "Dividende25.txt",
           "status" : "unsupported"
@@ -305,28 +305,28 @@
         },
         {
           "errors" : [
-            "Storno\/Reklassifizierung benötigt die ursprüngliche Buchung"
+            "Trade Republic: Reklassifizierung erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
           ],
           "file" : "Dividende32.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Storno\/Reklassifizierung benötigt die ursprüngliche Buchung"
+            "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
           ],
           "file" : "DividendeStorno01.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Storno\/Reklassifizierung benötigt die ursprüngliche Buchung"
+            "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
           ],
           "file" : "DividendeStorno02.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Storno\/Reklassifizierung benötigt die ursprüngliche Buchung"
+            "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
           ],
           "file" : "DividendeStorno03.txt",
           "status" : "unsupported"
@@ -349,7 +349,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "EstrattoContoRiassuntivo01.txt",
           "status" : "unsupported"
@@ -523,56 +523,56 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug05.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug06.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug07.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug08.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug09.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug10.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug11.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug12.txt",
           "status" : "unsupported"
@@ -587,7 +587,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug15.txt",
           "status" : "unsupported"
@@ -606,7 +606,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug19.txt",
           "status" : "unsupported"
@@ -617,7 +617,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug21.txt",
           "status" : "unsupported"
@@ -628,7 +628,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug23.txt",
           "status" : "unsupported"
@@ -643,14 +643,14 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug26.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug27.txt",
           "status" : "unsupported"
@@ -665,14 +665,14 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug30.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug31.txt",
           "status" : "unsupported"
@@ -691,7 +691,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug35.txt",
           "status" : "unsupported"
@@ -706,7 +706,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug38.txt",
           "status" : "unsupported"
@@ -717,7 +717,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "Kontoauszug40.txt",
           "status" : "unsupported"
@@ -901,7 +901,7 @@
         },
         {
           "errors" : [
-            "Storno\/Reklassifizierung benötigt die ursprüngliche Buchung"
+            "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
           ],
           "file" : "StornoSteuerkorrektur01.txt",
           "status" : "unsupported"
@@ -952,35 +952,35 @@
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "TransaccionesDeCuenta04.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "TransaccionesDeCuenta05.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "TransaccionesDeCuenta06.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "TransaccionesDeCuenta07.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+            "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
           ],
           "file" : "TransaccionesDeCuenta08.txt",
           "status" : "unsupported"
@@ -1072,7 +1072,7 @@
         },
         {
           "errors" : [
-            "Reine Steuerkorrektur: Original-PP markiert diesen Beleg als nicht unterstützt; keine Verkaufsbuchung erzeugt"
+            "Trade Republic: Belegkorrektur erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
           ],
           "file" : "Verkauf11.txt",
           "status" : "unsupported"
@@ -1103,7 +1103,7 @@
         },
         {
           "errors" : [
-            "Trade Republic: Vorabpauschale ohne eindeutige Belastung; Original markiert steuerfreie Varianten als nicht benötigte Buchung"
+            "Trade Republic: Die Vorabpauschale weist keine eindeutige Kontobelastung aus. Prüfe im Kontoauszug, ob und in welcher Höhe Steuer abgebucht wurde."
           ],
           "file" : "Vorabpauschale02.txt",
           "status" : "unsupported"
@@ -1162,7 +1162,7 @@
         },
         {
           "errors" : [
-            "Überarbeitete Zinsabrechnung benötigt Zuordnung zur ursprünglichen Buchung"
+            "Trade Republic: Korrigierte Zinsabrechnung erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
           ],
           "file" : "Zinsabrechnung11.txt",
           "status" : "unsupported"
@@ -1181,7 +1181,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:49.250941+00:00",
+        "executedAt" : "2026-11-06T10:43:43.947010+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -2180,7 +2180,7 @@
             "sha256" : "65b767a0fc37b513e245ff984b05e870e7ad570a4defc8ebdb91cbd869fe9334"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -2361,7 +2361,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:50.594784+00:00",
+        "executedAt" : "2026-11-06T10:43:31.486052+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -2532,7 +2532,7 @@
             "sha256" : "23894f2726e29f8b0502c9a30533ef0afe2bc7b5de81957c90d69be84ce57921"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -2940,7 +2940,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:52.096870+00:00",
+        "executedAt" : "2026-11-06T10:43:32.950327+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -3323,7 +3323,7 @@
             "sha256" : "cd777012ea65d7d314028aaf28d638e6b400323ea8697d0aa7cf7f85e95217cc"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -3571,7 +3571,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:53.470016+00:00",
+        "executedAt" : "2026-11-06T10:43:34.341860+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -3806,7 +3806,7 @@
             "sha256" : "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -4004,7 +4004,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:54.765298+00:00",
+        "executedAt" : "2026-11-06T10:43:35.710101+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -4183,7 +4183,7 @@
             "sha256" : "ee14218556651321559ff2354439befd89ed6c8fdae5a413d2538e0f1bc58392"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -4605,7 +4605,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:56.443539+00:00",
+        "executedAt" : "2026-11-06T10:43:37.510609+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -4996,7 +4996,7 @@
             "sha256" : "153ae9295b82e7f680155fbf062cd12c3f60ba77e5fad4cd78be56991d5c571b"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -5341,7 +5341,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:57.874688+00:00",
+        "executedAt" : "2026-11-06T10:43:39.038312+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -5664,7 +5664,7 @@
             "sha256" : "6342455d2810998ff8b19322d7b77960b0a4fb5530320e96739f58dc0c663ab1"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -5876,7 +5876,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:25:59.204541+00:00",
+        "executedAt" : "2026-11-06T10:43:40.413517+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6051,7 +6051,7 @@
             "sha256" : "43b77a34b32ca9d55dbaea88edc3a90de5f943b92ca42258bc7ed079aec5f6c1"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -6169,7 +6169,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:26:00.592513+00:00",
+        "executedAt" : "2026-11-06T10:43:41.721011+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6268,7 +6268,7 @@
             "sha256" : "f7d3ec6b1b4b713882025e561162d1949693c86a41edb3771341f6f9372f43dc"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -6426,7 +6426,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:26:01.875772+00:00",
+        "executedAt" : "2026-11-06T10:43:45.220226+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6561,7 +6561,7 @@
             "sha256" : "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -7490,7 +7490,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:26:03.789279+00:00",
+        "executedAt" : "2026-11-06T10:43:47.041857+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8085,7 +8085,7 @@
             "sha256" : "80847895837a73a0f6c1c556b7e2acbb02ee9233384fbcc32c9f265a54149792"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -8134,7 +8134,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:26:05.033255+00:00",
+        "executedAt" : "2026-11-06T10:43:48.233716+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8173,7 +8173,7 @@
             "sha256" : "b2b95f286905d55737b69e9d760a07006ccb39ff3d2836d33973601d5e8c50dd"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -8425,7 +8425,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T08:26:06.384147+00:00",
+        "executedAt" : "2026-11-06T10:43:49.531078+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8632,17 +8632,2617 @@
             "sha256" : "c69d5461c67a5bf91c4ef8a93123a17cb3b938c80febb17080b42a7b976955af"
           }
         ],
-        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
       },
       "skipped" : 5,
       "total" : 50
+    },
+    {
+      "bank" : "dab",
+      "cases" : [
+        {
+          "file" : "AnleiheKauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AnleiheVerkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AnleiheZinsen01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Freie Lieferung wird mit diesem Beleg nicht verarbeitet."
+          ],
+          "file" : "Ausbuchung01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Ertrag pro Stück, Steuern und Nettobuchung widersprechen sich."
+          ],
+          "file" : "Dividende02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Ertrag pro Stück, Steuern und Nettobuchung widersprechen sich."
+          ],
+          "file" : "Dividende05.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Dividende06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende09.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Ertrag pro Stück, Steuern und Nettobuchung widersprechen sich."
+          ],
+          "file" : "Dividende10.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Dividende11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Einbuchung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Kurswert, Kosten und Nettobuchung widersprechen sich."
+          ],
+          "file" : "Kauf02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf10.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Kurswert, Kosten und Nettobuchung widersprechen sich."
+          ],
+          "file" : "Kauf11.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoumsaetze08.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Verwalterpreis benötigt die separate Ginmon-Gebührenrechnung."
+          ],
+          "file" : "Kontoumsaetze09.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoumsaetze10.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Kontoauszugs-Wertpapiergeschäft ohne vollständige Wertpapierabrechnung."
+          ],
+          "file" : "Kontoumsaetze11.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DAB: Kontoauszugs-Wertpapiergeschäft ohne vollständige Wertpapierabrechnung."
+          ],
+          "file" : "Kontoumsaetze12.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "MultipleKaufVerkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DAB: Aktiensplit bitte separat mit dem Split-Assistenten erfassen."
+          ],
+          "file" : "Split01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Steuerausgleich01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf_Steuerkorrektur01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 55,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:43:50.989102+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AnleiheKauf01.txt",
+            "sha256" : "27894d7acd2d334570d944c571081012cc7f793316651936f6e153d7b749fb62"
+          },
+          {
+            "file" : "AnleiheVerkauf01.txt",
+            "sha256" : "66794da6389e5bc1e5937064e247e22ce8d6eb523ac0798dae297412b453631f"
+          },
+          {
+            "file" : "AnleiheZinsen01.txt",
+            "sha256" : "953ee2a39d8c8ba874be63186d423ebc2e89d00331f2236396b562e02695906a"
+          },
+          {
+            "file" : "Ausbuchung01.txt",
+            "sha256" : "e97099cfe76b843045d5e7aa966911332416f0a16c9430d0dc4d09ec4304b692"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "5111038430ce69baa4dfbb80ef7d0a7a66988c7996796a5b47f8fc165a8d0ef0"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "e3475b6d5e54b5d00535f8348fa4bad721195f964feb24ca5b457f01d1a51848"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "56a531075ffc9a929f0ea2c86ad7b027f88bf09d1fd759c314edf8ed862c4c40"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "5726a0b71322850a9fe9a0ad565692cf939d1d1aa66f44ab989cb8bf96a98a43"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "16fa25190235d92db5640d1a86dc8b5d68d17fecef506577388c211c1a411809"
+          },
+          {
+            "file" : "Dividende06.txt",
+            "sha256" : "1574c8ad9d06bc74d0cbf26b8587423528b4e7661ee34144f134be2db4dc0bbb"
+          },
+          {
+            "file" : "Dividende07.txt",
+            "sha256" : "6e1196e64b7106fbf651944da5dccdaa7fce6767d57ef8bb876259abdcbe7db6"
+          },
+          {
+            "file" : "Dividende08.txt",
+            "sha256" : "89d856d53091c350f69f536e1a3c55b16a29be710eedc332fa1d98bb45c5965d"
+          },
+          {
+            "file" : "Dividende09.txt",
+            "sha256" : "05f1b2009f41d661b681282bf206c7ca1da44fadef1322f19e2137df4a835db3"
+          },
+          {
+            "file" : "Dividende10.txt",
+            "sha256" : "5e385474492ca2d06e39c036e3812de6ad3e811d205c1017fe59bda4fd6a7fa6"
+          },
+          {
+            "file" : "Dividende11.txt",
+            "sha256" : "ec529f1e64ea9808dbc5471114ff35a6fdab24cc83ffff84b2e90e30cb520677"
+          },
+          {
+            "file" : "Dividende12.txt",
+            "sha256" : "453c4cbc8036182f3c6c9be2ddc47042e4e891fad6f04a1bd70eebc55a5ee951"
+          },
+          {
+            "file" : "Dividende13.txt",
+            "sha256" : "d3d69550e7667f8b4d2ecf869afd5d58c64a230e2f70d5bc4a2b3643bf61c248"
+          },
+          {
+            "file" : "Dividende14.txt",
+            "sha256" : "37176f94303b82c242cf44423323c10d3fdeadd6ac4bd3ac5b34e1a0355bd7ba"
+          },
+          {
+            "file" : "Dividende15.txt",
+            "sha256" : "1b6fc89aeb0dc5e9550378023fc76065ce41608e791fdc7260b0ed74b8c23d68"
+          },
+          {
+            "file" : "Einbuchung01.txt",
+            "sha256" : "68a2d5d75a65ac2594aa9b9b787577079a2ed884d7f52767c63fd0ebf11640c3"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "2bb819c2144e7f131ec28e380a5dbe6dcf4db13e51f390fc5fafca10e14473e5"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "2d333e5af6c181af5423c388b537c9393746c017efa8eaafd99efd81a762eda1"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "5e82a34ffb679acd071eb0828910af653805bffc7cc64333cf6764a194c435fe"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "126454f9d0382af56633af00dde6cd0b7187b61110a7268c1b8cc4e407a3301c"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "48c3d08d427dab50d4fd25fd277c8ba785dbdc8c35a59c80a6c0bdef1853f7e6"
+          },
+          {
+            "file" : "Kauf06.txt",
+            "sha256" : "eb8e1fc34d7443b7f0dc31aa6a3e158f09d49cef9492704406bedbd372a0608a"
+          },
+          {
+            "file" : "Kauf07.txt",
+            "sha256" : "c6dab7a93eff08b9608a20086e1091ea0b2dc169d9920f07680d610e18ca713e"
+          },
+          {
+            "file" : "Kauf08.txt",
+            "sha256" : "09abfb96f0b9516d8da2d0496b401779a193d9f51710b80a68b7c86e9788f8e3"
+          },
+          {
+            "file" : "Kauf09.txt",
+            "sha256" : "124986df88e0d235a40155f0895de8ac0ff65102e7af0ab4fd8572a8543d7b9f"
+          },
+          {
+            "file" : "Kauf10.txt",
+            "sha256" : "d307ec10950040d9df8f34b00d92fa29c7ce8b47e0a319d8e0c955156c2cc918"
+          },
+          {
+            "file" : "Kauf11.txt",
+            "sha256" : "322f92e8d5fcc0440f7cde975b00873ccc46d83a402ed1a25c41bfce20336e42"
+          },
+          {
+            "file" : "Kauf12.txt",
+            "sha256" : "314e5962ff789afcf18f1b44c5ff78f3b292904318d815b2bff97b8d394abbc1"
+          },
+          {
+            "file" : "Kauf13.txt",
+            "sha256" : "dc8fb0b56fd4eb5efa4f0d256caea21185140ab6b01a3b47d928d96184e69384"
+          },
+          {
+            "file" : "Kauf14.txt",
+            "sha256" : "7ab65616387f97f2f32c0a1f249f435602cb7267b0cfc4c74256e12b075333ed"
+          },
+          {
+            "file" : "Kontoumsaetze01.txt",
+            "sha256" : "3eea3755475f3f229dbae0bea8572147f1497bcef56d53ce45fcad692e77ea22"
+          },
+          {
+            "file" : "Kontoumsaetze02.txt",
+            "sha256" : "a215bff864ae55987f9b85bc52368ca19378be71e257d7bcd5c12180cacda5c4"
+          },
+          {
+            "file" : "Kontoumsaetze03.txt",
+            "sha256" : "d95aeeeb8ca8c8216823c361305b85c70e85cc9d0269a14001d4ac6d11a23a42"
+          },
+          {
+            "file" : "Kontoumsaetze04.txt",
+            "sha256" : "2251b33ac51dbec57985458582e70a862cf34619f2b27cae0e95a52907052384"
+          },
+          {
+            "file" : "Kontoumsaetze05.txt",
+            "sha256" : "037d95d194f16376d76ce94547e46531169ddb8603d49c5670e232468293c354"
+          },
+          {
+            "file" : "Kontoumsaetze06.txt",
+            "sha256" : "0bb2e053851271a47c2afb8b106f3fe8de2c17219b61d6521d717caab0e64fc7"
+          },
+          {
+            "file" : "Kontoumsaetze07.txt",
+            "sha256" : "70523b98142ae40394092f18335c275062e4ac6dfa84d786b3fb90adca08028e"
+          },
+          {
+            "file" : "Kontoumsaetze08.txt",
+            "sha256" : "231f4ae58ab7959464b45530961f05c4e786f551f4df9556528161927b4afeac"
+          },
+          {
+            "file" : "Kontoumsaetze09.txt",
+            "sha256" : "9ddd4274e0dd3da49db45798d45379e7fd506ae7ed290dac79553bb9e1b97d88"
+          },
+          {
+            "file" : "Kontoumsaetze10.txt",
+            "sha256" : "7b00941ec4190413d927159ae26e766215ba6a97aa88e09ed499c8d51d548252"
+          },
+          {
+            "file" : "Kontoumsaetze11.txt",
+            "sha256" : "e571cdedb7f8ea91585b02b531796476e95d5acc38ce0ca94bc41cfd81123742"
+          },
+          {
+            "file" : "Kontoumsaetze12.txt",
+            "sha256" : "40b56344782b668234e81b0ddb10d7d9c472a58450a7f10d29a2a75d7f51c6fc"
+          },
+          {
+            "file" : "MultipleKaufVerkauf01.txt",
+            "sha256" : "f3f2fe885ce18fc51c3527a979ba9d703ba25356948420a3374e55222528361a"
+          },
+          {
+            "file" : "Split01.txt",
+            "sha256" : "64a000bb72df5b190e3b1a487e8907421e6a04feee7902a0e8397d6e60e341a7"
+          },
+          {
+            "file" : "Steuerausgleich01.txt",
+            "sha256" : "208c50a2e085e1ce3bb5ea5acd14d38db8e184cff3da8fd18acc4343182c6faf"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "0abea88bedd24a5824fcd066856503c0b1b5d10c42ad46a7ea4d4b4a0b254a55"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "5e2e9af65081db8c635bd028c2ad0c8238d98e6f37500cf0c297a771a3d179a6"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "3bf96f86f4afc48cc6b95f32046de8000a5597f3c8e9e529001030e908cc59a7"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "9ebaddf826b47f8947b354f72efbd8c9a40534a1d2663f191c6cb24886706f3e"
+          },
+          {
+            "file" : "Verkauf05.txt",
+            "sha256" : "58f90661659e07a8e0be0742bdef1baa9be80777f45be6ebac6bacdfa1220dee"
+          },
+          {
+            "file" : "Verkauf06.txt",
+            "sha256" : "931e949c5a8c7c626cff524a708e18d378a9a82c9fecc9bcab7553235d654ab8"
+          },
+          {
+            "file" : "Verkauf07.txt",
+            "sha256" : "22d854e2676eb5b6a69e4b39942c95d3c1667395d0ce54e7d4316f0a8ec26072"
+          },
+          {
+            "file" : "Verkauf08.txt",
+            "sha256" : "ba84fd200ae3d6e2d28aec53017c02f6f12026e3c86c654e0aeccd5d06e84b08"
+          },
+          {
+            "file" : "Verkauf09.txt",
+            "sha256" : "4c91c0c269001e68a6e3ecb2b3c75a32e10624bfbfc317ee2294a8e4d1ab8102"
+          },
+          {
+            "file" : "Verkauf10.txt",
+            "sha256" : "cf2583c34a030453059c72eacfa7268ce8acaa2a284a1614c5517ac42f587364"
+          },
+          {
+            "file" : "Verkauf11.txt",
+            "sha256" : "86e65a2ff92c07fd349fec830ceb41b35128ebba7bbac0c686f8d066ce2c74c4"
+          },
+          {
+            "file" : "Verkauf12.txt",
+            "sha256" : "41e44677c990c1c05c3ad1319ca937b1ab97f9b7fc1b31d2dc1699aec30bcfdc"
+          },
+          {
+            "file" : "Verkauf13.txt",
+            "sha256" : "811d3f2390a91f7f0c26223378cdb9b123e349ff7c161c3bb17435e69fc97b15"
+          },
+          {
+            "file" : "Verkauf14.txt",
+            "sha256" : "36f98bea57c6acefbe184dcd8f4a6530da9efd81fdbba83b8a7d5a1743f30f1b"
+          },
+          {
+            "file" : "Verkauf_Steuerkorrektur01.txt",
+            "sha256" : "45fb5a625315e4b6f3236af1ba210e0286206909613fdffd99eb925951bc7044"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "575e12ba8f574f3f3d3af276c6addd08d0e693fbba3cb2933421e76afcc32b6e"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 65
+    },
+    {
+      "bank" : "onvista",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende17.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende18.txt",
+          "skippedItems" : 1,
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Onvista: Original markiert Dividendenstorno als nicht importierbar"
+          ],
+          "file" : "DividendeStorno01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "DividendeWithCashCompensation01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Onvista: Original markiert zusätzliche Rechteausbuchung als nicht importierbar"
+          ],
+          "file" : "DividendeWithOutbondDelivery01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "DividendeWithReinvest01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "DividendeWithReinvest02.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "EinbuchungVonRechten01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "FreieLieferung01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "FreierErhalt01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Fusion01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Kapitalerhoehung01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Kapitalherabsetzung01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Kapitalherabsetzung02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug13.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Onvista: nicht zugeordnete Kontoauszugsbuchung: "
+          ],
+          "file" : "Kontoauszug14.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug15.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Onvista: nicht zugeordnete Kontoauszugsbuchung: "
+          ],
+          "file" : "Kontoauszug16.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug17.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Registrierungsgebuehr01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Split01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Umtausch01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Umtausch02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Umtausch03.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "Onvista: Originalgeschützte Kapitalmaßnahme benötigt eigene Zuordnung"
+          ],
+          "file" : "Umtausch04.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale02.txt",
+          "reason" : "Original-PP überspringt steuerfreie Vorabpauschale; keine Nullbuchung.",
+          "status" : "skipped"
+        },
+        {
+          "file" : "Vorabpauschale03.txt",
+          "reason" : "Original-PP überspringt steuerfreie Vorabpauschale; keine Nullbuchung.",
+          "status" : "skipped"
+        },
+        {
+          "file" : "Vorabpauschale04.txt",
+          "reason" : "Original-PP überspringt steuerfreie Vorabpauschale; keine Nullbuchung.",
+          "status" : "skipped"
+        },
+        {
+          "file" : "WertloseAusbuchung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Zwangsabfindung01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 67,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:43:52.478904+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "60c84892a331ac33a8f15c59be0c93de4225ee6c2df3ff6d515cf6144e61c847"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "3eff4643a11121bc172dfbb5cdaa72f6b52660586bc3a5591fdfa4fc7b2876f4"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "396cf33ae61ca8db5f85aebcefd1d09fe4ee2ff3bdb620f31f68ac78e0512b12"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "b2667490ac1c4e048db6c3d4c87be9190654a7a3ca71b1bab337fc30d3271152"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "49144811f3df3dc887deecf31c57d138e3c76a27777fb2c85a4bf087704b91ff"
+          },
+          {
+            "file" : "Dividende06.txt",
+            "sha256" : "b52e20accce3e038750bca2263af0cd54552e0677db62b13c247829966b1cdd6"
+          },
+          {
+            "file" : "Dividende07.txt",
+            "sha256" : "f86d145d966b3fe5e62799d97c4140ab53912cd325e9c5dc228bb789464ab9b3"
+          },
+          {
+            "file" : "Dividende08.txt",
+            "sha256" : "cf536b4cf4d70e564e19ed9a2dad4de75428fc9e7d5ca7df9d7b31a24d9d4ab2"
+          },
+          {
+            "file" : "Dividende09.txt",
+            "sha256" : "72de8d86e19b9bdafee31e02bf6bf24c636e4a8f68a2ab751cac19153046b01e"
+          },
+          {
+            "file" : "Dividende10.txt",
+            "sha256" : "cc521ce532c8185d6af9a4b7da9bf5f1fc82899c0e0416fb037c32240f9303d1"
+          },
+          {
+            "file" : "Dividende11.txt",
+            "sha256" : "494e2cc95ba0470ca706b5f30d3877de0ea04fc3ea96c93f93e1dae8824d0c38"
+          },
+          {
+            "file" : "Dividende12.txt",
+            "sha256" : "fbde9894c71fed116540e57cb78257a29ed226353db70c1d53e8a36111b31353"
+          },
+          {
+            "file" : "Dividende13.txt",
+            "sha256" : "862b65b99b7e7d674eb0033b4e727e053a662aac39a49daaef119c5cc916f6ea"
+          },
+          {
+            "file" : "Dividende14.txt",
+            "sha256" : "f683d6e46ba48364ec1f9b8a6963a07163d5955d47feeba75ee869c1eafaecae"
+          },
+          {
+            "file" : "Dividende15.txt",
+            "sha256" : "223ab050d47f7365f76eddd4e3a8d9b56d44842492d52a40de5a2ea1cf21fb9e"
+          },
+          {
+            "file" : "Dividende16.txt",
+            "sha256" : "9441dab9de8c3b246d5c8d3453276f02c8d645a1c81f4b1668286ee8731cfa2b"
+          },
+          {
+            "file" : "Dividende17.txt",
+            "sha256" : "390600b8e39dce22c8de1ac4c07463d12efc5bdbd593a71be065f0dac56a5a3e"
+          },
+          {
+            "file" : "Dividende18.txt",
+            "sha256" : "28b8c436f13850f69e12a268b1048190a697389c1c40913768011ba15b71f99a"
+          },
+          {
+            "file" : "DividendeStorno01.txt",
+            "sha256" : "d007484cd307e801fe2c2383660b50c5d1c36bac3435eb398982b9099f9adf39"
+          },
+          {
+            "file" : "DividendeWithCashCompensation01.txt",
+            "sha256" : "61e727db40dbd4253e5ea0d579d3be715678fd25053bce55ccef5daefb614658"
+          },
+          {
+            "file" : "DividendeWithOutbondDelivery01.txt",
+            "sha256" : "1179aa53df680b610e0d30ee818fdbfbcb61a23b5285700c9cd8e0ea89d450ba"
+          },
+          {
+            "file" : "DividendeWithReinvest01.txt",
+            "sha256" : "61c2e89613bc7121002f6daf66d4c415def5bccb03952c4633b504eb730a21b1"
+          },
+          {
+            "file" : "DividendeWithReinvest02.txt",
+            "sha256" : "14dd677ed2bacfcb13549937bf313e1e7d144b5faf48bc1856a323f17b5830c3"
+          },
+          {
+            "file" : "EinbuchungVonRechten01.txt",
+            "sha256" : "44875f5ae370141243069cc694e67426c59b495181bd5c1dc59e1d7bdc115d71"
+          },
+          {
+            "file" : "FreieLieferung01.txt",
+            "sha256" : "cfe12a47c72c012343b6df79ce4902941f707a00c32f68b41554340b4658e582"
+          },
+          {
+            "file" : "FreierErhalt01.txt",
+            "sha256" : "501e10ef52c1c1bfdb6544b1e7a3233b50a4822b44c112e758f6a03b7cc27ed6"
+          },
+          {
+            "file" : "Fusion01.txt",
+            "sha256" : "1530e911c974bf90f4082c7bbb2f04941e6364ec0be880cac4e2bad30af79ea1"
+          },
+          {
+            "file" : "Kapitalerhoehung01.txt",
+            "sha256" : "787a5236ba58bd699cd929e88fbf04eef5f93efe683c7622908d3d4eff11f7d2"
+          },
+          {
+            "file" : "Kapitalherabsetzung01.txt",
+            "sha256" : "c591019c33b7ff19c0a1bd790fe14559e7e4838cca20301c3793eb1d5abad6e9"
+          },
+          {
+            "file" : "Kapitalherabsetzung02.txt",
+            "sha256" : "1d6e882ac235b8bb4ec96c4dee5ecc3d0ed340bfab80f7846d4fb1a4e33b8e71"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "bd84c59beb9452b98ce841f84fb2c8d6a7b627b3f7bbec11086658af261b74cb"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "6274b072672ea2a19636b11eaa78c94c219c3e4ac36be54e598f874437f3d2de"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "600327f734dfe9a32dae5ecb5c9ae420e5eeb8fea662b8f6d8bfba0c521bd40e"
+          },
+          {
+            "file" : "Kauf04.txt",
+            "sha256" : "2a2e68226ee782ef3f508a4bca792ff8d924f460ba39b6f8ce56373adf1bab40"
+          },
+          {
+            "file" : "Kauf05.txt",
+            "sha256" : "d19a48d74111a2a7ed11aacf3466570618827b8ecd9ad46333a1eb97fe1d3992"
+          },
+          {
+            "file" : "Kauf06.txt",
+            "sha256" : "a3e1511335db8c4750ceb94fcff06c2c15cd3d2c7cb23d1ae8b412df9a987c72"
+          },
+          {
+            "file" : "Kauf07.txt",
+            "sha256" : "657f9b7490d02c879bd439e604dfe7fb5ccdebf1e890744128468908a3507797"
+          },
+          {
+            "file" : "Kauf08.txt",
+            "sha256" : "22e53746b6dc511c2403ee9f16597b55c63e9982f0dbd6231a5df20fe364f216"
+          },
+          {
+            "file" : "Kauf09.txt",
+            "sha256" : "fa218f7515b66c403d87b3c400b733fd49ca8d9a1934046ea9f61052393e70c3"
+          },
+          {
+            "file" : "Kauf10.txt",
+            "sha256" : "f83e907700511be7e181587ce9467a28ec7ebc7363f74d975eecb16685a9f374"
+          },
+          {
+            "file" : "Kauf11.txt",
+            "sha256" : "98d8b34b3d19a319c9f6e96afa831beec6655eddf4ecb53f309a5c7cc20b782c"
+          },
+          {
+            "file" : "Kauf12.txt",
+            "sha256" : "38215f6df1ed3ce9256d5aad66296f2cd6d28e4ca037d5f15e6c19872c824185"
+          },
+          {
+            "file" : "Kauf13.txt",
+            "sha256" : "31f70d8bb70f65ea9afc8db89df4a52c56b05655c0721dc8071482e770260904"
+          },
+          {
+            "file" : "Kauf14.txt",
+            "sha256" : "5b263b84b03ca14b4f0172de04e5a1090b9763320b3a68c20b2e0109315a84d1"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "3d017c1644c3e75844d59183c38ef9ec72937fef508318e7c4a4d431be93bf5f"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "b87b6e65377a4266456f0a303c7a4a4039be061d21a8270760681e3dbf7a19b1"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "26ef31048f80159bca006eae942d268dd59cb0cfff9fe8a5d2d8c4134bdb325f"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "9c96c32c99655fa76952c56716cef98723615280aa4860dbcfc974ceddd85bd2"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "302706a2d22c843aa67d0bfca47b7db1d3b194251bf91a7c18c10cb7230d12d3"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "25a23c0459baf40ad9a08f9f67dac40c910fb7263d4c48bc979ad2d104e18ed9"
+          },
+          {
+            "file" : "Kontoauszug07.txt",
+            "sha256" : "15ee59412f8eb234daa760b434a2bd2fc08439e25bd65524f2114bbeb23c947e"
+          },
+          {
+            "file" : "Kontoauszug08.txt",
+            "sha256" : "f530409c93e1d231514215849a3b35972b2de8acc1ef9008c37f3f099109ab1b"
+          },
+          {
+            "file" : "Kontoauszug09.txt",
+            "sha256" : "8c97806b3f56c4aaa69a1fa3f18b0362d1f22e290c1fad8c4dd627671d4d6445"
+          },
+          {
+            "file" : "Kontoauszug10.txt",
+            "sha256" : "1c8d3184cbd3329abe72988e0c44d586f5416113e573a67ed922911a79c61318"
+          },
+          {
+            "file" : "Kontoauszug11.txt",
+            "sha256" : "ad6e1008832620e1d479119efc212867e3f8851d5806873f9afa8cc4fb41cc9e"
+          },
+          {
+            "file" : "Kontoauszug12.txt",
+            "sha256" : "c536c16c87819617d2b85694a50caff940dc59702bc912edcb4f79cdd2ffbd19"
+          },
+          {
+            "file" : "Kontoauszug13.txt",
+            "sha256" : "4665874dc22e6bf06d458c59f53bf966a3586103eebf354b8e0859cca2496854"
+          },
+          {
+            "file" : "Kontoauszug14.txt",
+            "sha256" : "cee94b911f476244656a773ea9dd0ecd832a87f36445f28fe0aa01a854238622"
+          },
+          {
+            "file" : "Kontoauszug15.txt",
+            "sha256" : "e279bcf5f11fba6821a075abbb42843f8c33f56c1647dbb493da3ba8bb1613ae"
+          },
+          {
+            "file" : "Kontoauszug16.txt",
+            "sha256" : "f981a2e473a736ca89c93e5abfa35365c7aaf6e010db5ab3d083b763b79ca38f"
+          },
+          {
+            "file" : "Kontoauszug17.txt",
+            "sha256" : "e75201fdce1c23e374e46ad39a19da6f4f46ea24eb0065c56b559be84195f3c2"
+          },
+          {
+            "file" : "Registrierungsgebuehr01.txt",
+            "sha256" : "3ce89ee8756f03248d27cc26bc2b0b2719069bb6985be92c58339d79bc3fcbd5"
+          },
+          {
+            "file" : "Split01.txt",
+            "sha256" : "2f593e066f80b39498e96abfe00ef76d6eacb45d08a46f0228a51ef1892de09c"
+          },
+          {
+            "file" : "Umtausch01.txt",
+            "sha256" : "49ea8fd10196a362aa9242eec73162d0611e8e4bb5746e50f385c9f8279edd6f"
+          },
+          {
+            "file" : "Umtausch02.txt",
+            "sha256" : "cbb5fd8809b873447dbe79fdc60f254d6e8664be2aa37633c85d95962d82fe59"
+          },
+          {
+            "file" : "Umtausch03.txt",
+            "sha256" : "1279a0a2dbca0a104377bbfae9750ef659ffa57140bd47e789b256aa7f31fb8a"
+          },
+          {
+            "file" : "Umtausch04.txt",
+            "sha256" : "7f707771a6929e9da622c36c9763f669c06817195851d8fbbc6178069fdc3170"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "93210d45e69a5b13592bd5ebe640a3eb6b5f93fe5ade4530ea43d7f40faeca1c"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "a371191c88e6cb448d2d81bb5782988ff4b77aaaf32863ef0e631eca03bd7e87"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "c2ccf89bf52cc25987ac2ce477aa8213314e5ca4950d583d1c5e10c9deb48bed"
+          },
+          {
+            "file" : "Verkauf04.txt",
+            "sha256" : "dd889ba46c37b6e8f2790d614ab8f0b193a7f26ce4a08be64ed03f02488fcfd9"
+          },
+          {
+            "file" : "Verkauf05.txt",
+            "sha256" : "bd0edf6441af84af3e6c0e2146e7a2d730f1b14a513462c26a9c37924d1e2c3b"
+          },
+          {
+            "file" : "Verkauf06.txt",
+            "sha256" : "3fee34f15f1042f2587e6f2360b38ce423e5410808dec5b25f3b63d8cc24b538"
+          },
+          {
+            "file" : "Verkauf07.txt",
+            "sha256" : "78944a3fdab44e95c2a3d3513a20f5cf704fd9de25270ae08fca65481a477d24"
+          },
+          {
+            "file" : "Verkauf08.txt",
+            "sha256" : "14c4765526c688ad099a0fed1df6b5bb1dfb36dc4c5878cd01bf9600a2e8c0e7"
+          },
+          {
+            "file" : "Verkauf09.txt",
+            "sha256" : "02909771437f66455fd1d9d9de5ed28b8c38f15a912b990d55a18e249e05fd7e"
+          },
+          {
+            "file" : "Verkauf10.txt",
+            "sha256" : "c85551b863f4802101d147090e9a024daafa3084cbdef205912f36aaf98087c3"
+          },
+          {
+            "file" : "Verkauf11.txt",
+            "sha256" : "57038a04c76e413de3780a94498b52bc23e1d43a104a4c8be7bbfa4d533cea1a"
+          },
+          {
+            "file" : "Verkauf12.txt",
+            "sha256" : "1295ab9114c26af93913d76538d11be0c60aeb770d9c2c358029c9b378025c4c"
+          },
+          {
+            "file" : "Verkauf13.txt",
+            "sha256" : "be30bd5ea3f93f357ba5bd9686ad43264e5bd7edbd83a9ef5a79c2e04425f770"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "f765e385cebc0367335446f9ef43cb450c804a1a2823834d120464857d07a5d2"
+          },
+          {
+            "file" : "Vorabpauschale02.txt",
+            "sha256" : "da7814616d9bcf01c7b7c01761d2b987888c89aa974d2b31edaedd619f35f7be"
+          },
+          {
+            "file" : "Vorabpauschale03.txt",
+            "sha256" : "467c5ab99dc9dc7b7d3697814f4d046a148d41064ecbe49676c79dd47aa2ca55"
+          },
+          {
+            "file" : "Vorabpauschale04.txt",
+            "sha256" : "7c7fffc784febce657173e288f4356e444e5b45d3e21baf849d534aa0f5aa34b"
+          },
+          {
+            "file" : "WertloseAusbuchung01.txt",
+            "sha256" : "03c6f4bbb8fa875b78c8173a7a6400882e7ad09eb5a4fdc000e2eeed3b1cb280"
+          },
+          {
+            "file" : "Zwangsabfindung01.txt",
+            "sha256" : "cdd707ad710518acafb1b8276104992ed47eccf1fe3f24d6a1ea2fc1541b5136"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 3,
+      "total" : 86
+    },
+    {
+      "bank" : "degiro",
+      "cases" : [
+        {
+          "file" : "AccountStatement01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Kein belegter Wechselkurs für Dividende in Zeile 552."
+          ],
+          "file" : "AccountStatement02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "AccountStatement03_synthetic.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AccountStatement_french01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "AccountStatement_french02_synthetic.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Dividendenstorno in Zeile 12 benötigt die ursprüngliche Buchung."
+          ],
+          "file" : "EstadoDeCuenta01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "EstrattoConto01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "EstrattoConto02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "EstrattoConto03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Kein belegter Wechselkurs für Dividende in Zeile 124."
+          ],
+          "file" : "Kontoauszug07.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Dividendenstorno in Zeile 357 benötigt die ursprüngliche Buchung."
+          ],
+          "file" : "Kontoauszug08.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug08_extract_two_currencies.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug10.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Dividendenstorno in Zeile 146 benötigt die ursprüngliche Buchung."
+          ],
+          "file" : "Kontoauszug11.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug15.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Dividendenstorno in Zeile 102 benötigt die ursprüngliche Buchung."
+          ],
+          "file" : "Kontoauszug16.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Dividendenstorno in Zeile 113 benötigt die ursprüngliche Buchung."
+          ],
+          "file" : "Kontoauszug17.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Operazioni01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Kontoauszug enthält Buchungen für mehrere Verrechnungskontowährungen."
+          ],
+          "file" : "Prehleductu01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Rekeningoverzicht01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Rekeningoverzicht02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Rekeningoverzicht03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Rekeningoverzicht04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Rekeningoverzicht05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Rekeningoverzicht06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Rekeningoverzicht07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transacciones01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transacciones02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transacciones03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transacciones04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transacoes01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transacties01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transactions_english01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Einlieferung ohne Anschaffungswert in Zeile 114."
+          ],
+          "file" : "Transactions_english02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Transactions_english03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transactions_french01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transactions_french02.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Einlieferung ohne Anschaffungswert in Zeile 349."
+          ],
+          "file" : "Transactions_french03.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Einlieferung ohne Anschaffungswert in Zeile 46."
+          ],
+          "file" : "Transakce01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Transakcje01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Einlieferung ohne Anschaffungswert in Zeile 109."
+          ],
+          "file" : "Transakcje02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Wertpapierwährung widerspricht der Abrechnung."
+          ],
+          "file" : "Transakcje03.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Transaktionsuebersicht01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht07.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Einlieferung ohne Anschaffungswert in Zeile 17."
+          ],
+          "file" : "Transaktionsuebersicht08.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Transaktionsuebersicht09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht17.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht18.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht19.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht20.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht21.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht22.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "DEGIRO: Einlieferung ohne Anschaffungswert in Zeile 23."
+          ],
+          "file" : "Transaktionsuebersicht23.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Transaktionsuebersicht24.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht25.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Transaktionsuebersicht26_synthetic.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 64,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:43:54.761229+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "AccountStatement01.txt",
+            "sha256" : "bc351c115eb3796aeb5bdfa197480e757b5aa34df07dcc232e4290c5704829dd"
+          },
+          {
+            "file" : "AccountStatement02.txt",
+            "sha256" : "1d257878e0b84d652ef940ea972c2611ac686c9b5bb58e1d77dfa32a064f3574"
+          },
+          {
+            "file" : "AccountStatement03_synthetic.txt",
+            "sha256" : "9ac7db502b8a5ae52d8fe2772a24649155e4d96d173a8c4688c97f1caa6a3d8a"
+          },
+          {
+            "file" : "AccountStatement_french01.txt",
+            "sha256" : "b5a99c00747c72da958c73c0029cb52b3afbcbce1bfc142d121602194c22fc23"
+          },
+          {
+            "file" : "AccountStatement_french02_synthetic.txt",
+            "sha256" : "235ee7320b2194b673019e455363eb155f1843c482a24dec432b70f55b1fc925"
+          },
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "0f6b6d1b7b6b0918cacf0b46a89b1221fc88babe899e237d2d7161f27b58bb1d"
+          },
+          {
+            "file" : "EstadoDeCuenta01.txt",
+            "sha256" : "7d3f610d94ae40124c26b9915959ae8c1a57fd6f45d3f3aa0a532771ad47c3f3"
+          },
+          {
+            "file" : "EstrattoConto01.txt",
+            "sha256" : "dd3516a7f144a3c1bedea51e54fc274014806630d89f821f3d2bdf36cfcf630a"
+          },
+          {
+            "file" : "EstrattoConto02.txt",
+            "sha256" : "f2878e819dc6fe9f1785e7a6e0f51ff31491659490eda19ec8fafc393526329d"
+          },
+          {
+            "file" : "EstrattoConto03.txt",
+            "sha256" : "cce4e6333acd0a9657bdbed8ec15e53f6841ff3690e475bbe50750e1a4338cd5"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "2cdd6f3f7bb7d96d813959a8f9cb6c0c37d298859ff0cf7265693cb051a5b298"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "1ca9fc8356c2f596c8b72fe38163440a04425cf3303d6e4ec7458f57acbea73f"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "3105a20a1b81603d458208a04fed54dc8b9e2a9af4e88c020561bd41481756cc"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "042d48498f23371ffca55a3197a75f4188e937b5a785a6eeb55442722605573d"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "f6703befc5867aafea8b32951c06ce62e2305ab839d42da89591035e4bc3333c"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "096b8b8c20a99814f2690ef32dc72b127d8e35782641a7226b463423fce17014"
+          },
+          {
+            "file" : "Kontoauszug07.txt",
+            "sha256" : "b8951052cbface1072b4d589b905a3cc063af32b2d908143fd0222c0c1ca431e"
+          },
+          {
+            "file" : "Kontoauszug08.txt",
+            "sha256" : "6bf8aace0f56a028c0e9dcc4f6f7f85d5444e9d81cbdd5245e34a58d8bb1eb83"
+          },
+          {
+            "file" : "Kontoauszug08_extract_two_currencies.txt",
+            "sha256" : "428774a349d039c08706b12a2113b8de3dcf633cd34b846da1064c4dfba45825"
+          },
+          {
+            "file" : "Kontoauszug09.txt",
+            "sha256" : "6353d3569194bb3e0007523934fdb667ed525f7e364eb7c212619a8c3d8d8a89"
+          },
+          {
+            "file" : "Kontoauszug10.txt",
+            "sha256" : "378c8bfcf96e4bd9d451e4d239b97bc3f267dd407461599d4d561e1be124f7a1"
+          },
+          {
+            "file" : "Kontoauszug11.txt",
+            "sha256" : "b6e1f1e855c8349c50a51c611f62d7d9965bf47b98ae3e77f1068dbfe3a36981"
+          },
+          {
+            "file" : "Kontoauszug12.txt",
+            "sha256" : "c9d9ed0957762b2732a8317382c215f6a84e2e74d957b30043b73ff16076b25f"
+          },
+          {
+            "file" : "Kontoauszug13.txt",
+            "sha256" : "956dcafbe695c1447ce88489097b61c5c2df0544cc36d0028c223aaf7502c058"
+          },
+          {
+            "file" : "Kontoauszug14.txt",
+            "sha256" : "453c28fb16426926f9f31c931291d9e53308e4f7f895eecace6443d8d6a8b1eb"
+          },
+          {
+            "file" : "Kontoauszug15.txt",
+            "sha256" : "b1e33b54f61d6e83406ab55f6145f01b474735da2252c5f10fc04507f20ce759"
+          },
+          {
+            "file" : "Kontoauszug16.txt",
+            "sha256" : "7dd109c2f730813f859e813b5a8ff9a2caf9ff6503339d324f7e04c13191b100"
+          },
+          {
+            "file" : "Kontoauszug17.txt",
+            "sha256" : "7921aea5dd3cc60f4f4763544543b2a1a08410e3e9dc7732755c7abdbba47c34"
+          },
+          {
+            "file" : "Operazioni01.txt",
+            "sha256" : "c10e074e46b700d1da28b62143ba5c1c16ed74aa9b036fcf9d6f94bc42f6b6ec"
+          },
+          {
+            "file" : "Prehleductu01.txt",
+            "sha256" : "49530494641cbd3fcf61e6d1b887ede6b8d3ae78898470fb5e2cd32194e400a8"
+          },
+          {
+            "file" : "Rekeningoverzicht01.txt",
+            "sha256" : "32b507e66896fcc3d12b642288f3dd8b70a14d878e34cd84e4226cf059561ae1"
+          },
+          {
+            "file" : "Rekeningoverzicht02.txt",
+            "sha256" : "e81210f14aab06995b9855376fa4971e24d51aa50506a1a17a230c25c09723bc"
+          },
+          {
+            "file" : "Rekeningoverzicht03.txt",
+            "sha256" : "53033a1bd6d77e0a6e9f2c76fa96c9d615aa3e0d91e0257bb39b087987566d34"
+          },
+          {
+            "file" : "Rekeningoverzicht04.txt",
+            "sha256" : "6441868ccb39799e370e6d348878122bb30cd4e8fd34a3084d11265392eb43aa"
+          },
+          {
+            "file" : "Rekeningoverzicht05.txt",
+            "sha256" : "cbd4987d55ccc909ccbbaec238029f4b127793b0d414f824e0cf0bb7fa451316"
+          },
+          {
+            "file" : "Rekeningoverzicht06.txt",
+            "sha256" : "16853edd49a687d48ab7985eae5048f2857c2c3a8540fa9f9f3d59d51d476aa5"
+          },
+          {
+            "file" : "Rekeningoverzicht07.txt",
+            "sha256" : "9e70da6bdd03c71fc1fbe748251240d1895d8514c49ebaeae14de435239781b5"
+          },
+          {
+            "file" : "Transacciones01.txt",
+            "sha256" : "d8715bd2bee626fcf1c9573956088ac2a52524917e66784c164bd7fecc5bcb5f"
+          },
+          {
+            "file" : "Transacciones02.txt",
+            "sha256" : "aa404f407ff797cbcd573ef488e3618033d84f305609c28822f416cd18f6b928"
+          },
+          {
+            "file" : "Transacciones03.txt",
+            "sha256" : "9bc32761591b017305db6391b5d9a1eefcdc77c894fe63bcc9bbe29fa77839b3"
+          },
+          {
+            "file" : "Transacciones04.txt",
+            "sha256" : "6f234aa5bc5ac0e80e28b5100692be8c44d867757541359b608697e29b2e02b8"
+          },
+          {
+            "file" : "Transacoes01.txt",
+            "sha256" : "939b9be433f7f16e3a91935873ac410abe25ab6d49bba37cdd03194de7e6c92e"
+          },
+          {
+            "file" : "Transacties01.txt",
+            "sha256" : "6e533e734d5e8ca5ad775ea06256aa2c1d3f3ea4b0ca3e71cdeb3cd5c6426f62"
+          },
+          {
+            "file" : "Transactions_english01.txt",
+            "sha256" : "5108e01b9d3da08535dc23d2cc9bfaa8d68783cd602458f88a9a099cfdeeb579"
+          },
+          {
+            "file" : "Transactions_english02.txt",
+            "sha256" : "2515be7260db830ce53ce9ac697aede800f161c48141b367b9bbd58549a47f85"
+          },
+          {
+            "file" : "Transactions_english03.txt",
+            "sha256" : "6686215b69cb8ec70b0d2883a9e51d67aad5a757b5f3947e0d0d825795a06f1f"
+          },
+          {
+            "file" : "Transactions_french01.txt",
+            "sha256" : "bdba5c32ed5386fbe7bc80c045af2c9ab7a6c1cb7de38ee5d36be283c33e21af"
+          },
+          {
+            "file" : "Transactions_french02.txt",
+            "sha256" : "1d2e68af3f759d17ac07ac9cac27771ad8c1d4279a6cf2dbe972b926058fd5c5"
+          },
+          {
+            "file" : "Transactions_french03.txt",
+            "sha256" : "2eaf0537f4d7db9e6d8a2aeebcddfe853d26824e2a6a33b408069b792ee25695"
+          },
+          {
+            "file" : "Transakce01.txt",
+            "sha256" : "e286823bdbca49413c5cbc4bcfab2aee9efe692239882a74138a0d8e7ed63feb"
+          },
+          {
+            "file" : "Transakcje01.txt",
+            "sha256" : "d78ba1b4059822daed5c7ea304e827ce212504234255104ae885de63bf9e91bf"
+          },
+          {
+            "file" : "Transakcje02.txt",
+            "sha256" : "f14ed0b97e6f1f078153aae897abde62f5a630fb40aed37638e9eb4e09b2587c"
+          },
+          {
+            "file" : "Transakcje03.txt",
+            "sha256" : "b964eadf6a4c190d86d45d1b1b5a27c08b33d1d0720e8795db331dac132dad6b"
+          },
+          {
+            "file" : "Transaktionsuebersicht01.txt",
+            "sha256" : "012878f64e4a322bf57efec3c1a61732356a176f1e3528e334569fc65d52e492"
+          },
+          {
+            "file" : "Transaktionsuebersicht02.txt",
+            "sha256" : "7f74d526a29c19829bddc2c319abc39c494631af4d2244975f67c236da07ee67"
+          },
+          {
+            "file" : "Transaktionsuebersicht03.txt",
+            "sha256" : "11ce7e42bb64236e7b855c2c89bfd09fde87a54a392ece34b9d0b44cff59a1c4"
+          },
+          {
+            "file" : "Transaktionsuebersicht04.txt",
+            "sha256" : "f1dcd4a655e0065214766e14181e7de4738ac33ed6507dfd140728b432bbffab"
+          },
+          {
+            "file" : "Transaktionsuebersicht05.txt",
+            "sha256" : "c29d64f0008f4bff7f4494e4f2a651f25e04d80dd791f3c237a7c0b08fa5d4de"
+          },
+          {
+            "file" : "Transaktionsuebersicht06.txt",
+            "sha256" : "aa30e871cc71a22979336e580d6a7ad06b2f82a3fa1cffdad21d737a409bef46"
+          },
+          {
+            "file" : "Transaktionsuebersicht07.txt",
+            "sha256" : "a0f46d88fea746399bc3903a34fe96bd0c092310f5fe3069f43dc539b6296de5"
+          },
+          {
+            "file" : "Transaktionsuebersicht08.txt",
+            "sha256" : "243f591f81379dca8b39fb94ee7b0393da3c505684161f70587784a1a68178f9"
+          },
+          {
+            "file" : "Transaktionsuebersicht09.txt",
+            "sha256" : "0d24cebe9ec17d141a9053790a47f91eebb54d1c48731f02720ec337ef4133b5"
+          },
+          {
+            "file" : "Transaktionsuebersicht10.txt",
+            "sha256" : "291fae1fbe84a2201130697d2e6fe9e5380f7611e89dba30bb4445d5a8d170b2"
+          },
+          {
+            "file" : "Transaktionsuebersicht11.txt",
+            "sha256" : "9028956c9540b228b4bd10fd7dd98959a8cc49a6edb846bcb49a6f2305e598a7"
+          },
+          {
+            "file" : "Transaktionsuebersicht12.txt",
+            "sha256" : "c03f3c22335a40b7d38597bc4d548e1053082d30a8b9680ec52c88b8e2a8913c"
+          },
+          {
+            "file" : "Transaktionsuebersicht13.txt",
+            "sha256" : "5705bceb00430926a9f8cfe03a96a9ba18b90ca5d9d9b7b4cd3a3fe14af51a7a"
+          },
+          {
+            "file" : "Transaktionsuebersicht14.txt",
+            "sha256" : "3690550dfaa78824f0c8914e3e3ceee8525ec9218331d624adebe1c734e47800"
+          },
+          {
+            "file" : "Transaktionsuebersicht15.txt",
+            "sha256" : "70fbfaca2870f9c8e99b469ab6abe2a924a996e206cfc39db24c4b46b3c6d925"
+          },
+          {
+            "file" : "Transaktionsuebersicht16.txt",
+            "sha256" : "471c9c2f16f29e5fff89341d790e1c6e600557e41fe4c0f34315744062d39685"
+          },
+          {
+            "file" : "Transaktionsuebersicht17.txt",
+            "sha256" : "22029a07fdbac2296b673ceafa7683bd360941b642322d78cf3fa9f70042bd6a"
+          },
+          {
+            "file" : "Transaktionsuebersicht18.txt",
+            "sha256" : "70fbfaca2870f9c8e99b469ab6abe2a924a996e206cfc39db24c4b46b3c6d925"
+          },
+          {
+            "file" : "Transaktionsuebersicht19.txt",
+            "sha256" : "99785006041e5022c17a6554b4f00895a773baa184ec4a939c234b74ce028679"
+          },
+          {
+            "file" : "Transaktionsuebersicht20.txt",
+            "sha256" : "25139e3189ffef2cd31d3bfea90fadca4d8d174330e15bbb47265c2176d1d597"
+          },
+          {
+            "file" : "Transaktionsuebersicht21.txt",
+            "sha256" : "c9b83a4eaa07be3c42622b05d17e9101ccb0d2d9bdc660b74983a1708613b206"
+          },
+          {
+            "file" : "Transaktionsuebersicht22.txt",
+            "sha256" : "741f06859ce0b36abf1c6bdd028bcb6a11ffe326c2e27c36e85ec5426533adbe"
+          },
+          {
+            "file" : "Transaktionsuebersicht23.txt",
+            "sha256" : "aa8082ce9b7523ad8fba90f164dd2e44d5c33a9e49e7994bdf3260bac8a83bd0"
+          },
+          {
+            "file" : "Transaktionsuebersicht24.txt",
+            "sha256" : "6711e700820af75fa8a3d7c4c80a8a779cd696df3966265012a11acd4e667998"
+          },
+          {
+            "file" : "Transaktionsuebersicht25.txt",
+            "sha256" : "2ba5e57d68d7e144aae401adde8bbdc668fba6d5fc2eb3b03b4fb11681a4ecb1"
+          },
+          {
+            "file" : "Transaktionsuebersicht26_synthetic.txt",
+            "sha256" : "4a4b146fecab8afb9ee94f11403be82864a4dec47a61afccbcb248ae75cdb7a9"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 79
+    },
+    {
+      "bank" : "c24bankgmbh",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug08.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 8,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:43:56.030178+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "f4e52eb24b18e2bc8f6bdd35294198f37f049d6613b4a94622696a9672225d55"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "32df7b7dcd6eedf1afe6c4bcb1497affb3c75c8de841c6328aef37bb310000a6"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "6e7a0c1da89e446ce2d34caf6c98fd010bf21315c67ed9c13c7cfaa101fe3ee7"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "d9850fb687f0282615ae0241b027e0979226e2c98c34ad58c0a44a4e8ab03a89"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "0835cbb718e01e6366f30ed55125bc7b97b8a4d63dadd8fbd50c887f2c59b1c7"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "71dd2806950cea234e102d81930b95b0a148f62511d909577c2ab91d46787d5c"
+          },
+          {
+            "file" : "Kontoauszug07.txt",
+            "sha256" : "2c8e476c0acd80d3b725e7db53299d6d735122941e7848bd94668b89361c0d85"
+          },
+          {
+            "file" : "Kontoauszug08.txt",
+            "sha256" : "33b1738498980a9afc13e3a2ffebfcd098eb24e1398e3161318b90774b75197f"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 8
+    },
+    {
+      "bank" : "alpaccapital",
+      "cases" : [
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 2,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:43:57.136742+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "ea27240b55ec83d807562208627266247e5ad5566e860e36df7ca350be4c7f20"
+          },
+          {
+            "file" : "Buy02.txt",
+            "sha256" : "a3f7809ac7375eebb17bb2a9dd8401f2fb1f77d665760fb31e656766a1f8d252"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 2
+    },
+    {
+      "bank" : "bank11",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 2,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:43:58.251158+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "5af907fb5444e29d4532c49bfd936576490fb8446e7a97e31f55e1310ac9352c"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "0d4fb9ca5006a1aaa028006380c54c05f13cf9fb04122a11284c8d27da39b262"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 2
+    },
+    {
+      "bank" : "bundesschatz",
+      "cases" : [
+        {
+          "file" : "EinUndAuszahlungen01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "EinUndAuszahlungen02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 3,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:43:59.362126+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "EinUndAuszahlungen01.txt",
+            "sha256" : "3e389237cf8adc99e0d6fd9bd5df7a9afc3bbf9c8bc0e29b646a589bbda1b813"
+          },
+          {
+            "file" : "EinUndAuszahlungen02.txt",
+            "sha256" : "7d183649668b5d5d40e0a1296569cf5c64bdabc5e082689e99866692e9467af2"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "bc297f8516dbab23fe25bb05c1fe1a033623db0ebe9488db356e17d84384052b"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "raisinbankag",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 7,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:44:00.472834+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "7af4a8919f1e022f83a6e23aab352bbb1bc2493afe73e057299625205436543a"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "76405358a983d774694fd346bfa39ae6a036acc68afc9255903dd58b67573809"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "886113e302dc86365481b12330e6506a80bf67d13fc87edb76472029e32edc78"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "1a4e3d425ee36f737e2782c060d86a9bee88bb979111f43fe4f1dcd0d5a6b2db"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "670f42abe78ad9a7ee45656d02138d23bfe78b579696ece39730d1aa7eb6ebac"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "9b6d0c33b98a7c200464b3d93892d38ddfb6eed9311c8f48c2d6ada984e52528"
+          },
+          {
+            "file" : "Vorabpauschale02.txt",
+            "sha256" : "64e0217828d0ca4aee7fdc35d878eed37e371c586513535d63a902bb49c01a97"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 7
+    },
+    {
+      "bank" : "tradegateag",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerausgleichsrechnung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerausgleichsrechnung02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Steuerausgleichsrechnung03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale01.txt",
+          "reason" : "Vorabpauschale ohne Kontobelastung",
+          "status" : "skipped"
+        },
+        {
+          "file" : "Vorabpauschale02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Vorabpauschale03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 18,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:44:01.614486+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "1e381876a1f4352fd374e8ab52aed2be6c2ef27246699331dd3e711547aa9ab7"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "5099084f4827bab2684e23d1beda2aeb7a0facdb7013cf215a517df6c853a4ad"
+          },
+          {
+            "file" : "Dividende03.txt",
+            "sha256" : "ecf70cd85a5ba9317394bc8f19023e9a8141441ead2b73dc69c88e24dc8e48cc"
+          },
+          {
+            "file" : "Dividende04.txt",
+            "sha256" : "f39626bf08ed756aa63940e643aa20e1b7477a7302c32c87ca9254c0887dc534"
+          },
+          {
+            "file" : "Dividende05.txt",
+            "sha256" : "1b728e2cc46dcc2b36e6f8d2b6d3e5e2911cee8eac1bc02ebc6f3cb12db320e5"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "5548c4068220545ab04cde42e1f3b9e065f56444c435580f2444384689cea3e9"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "d63ff79abcf927196e9122fdad42160078ea9a7c2bcb21831877c19496561f62"
+          },
+          {
+            "file" : "Kauf03.txt",
+            "sha256" : "2b45cfa5b8473505ec8ab2fd2206635098cf70bcec5dd89aa6cb739dae2bb9ed"
+          },
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "4f05b94881ff823c2ebfd86654ed99699c9820bcd91cef4991d6cd1e7a957cb3"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "1ebedb1c64f89619b6fe09a487789a68ce79b237528712823a21fb06d850bc12"
+          },
+          {
+            "file" : "Steuerausgleichsrechnung01.txt",
+            "sha256" : "e0eb45a470c8cdff5bff2e7b536d0660f1eac8ed1a57ce8b16d079c27ad88777"
+          },
+          {
+            "file" : "Steuerausgleichsrechnung02.txt",
+            "sha256" : "983756453af2ec9a3e1b28761058e088ee6f5da24dbec82f2e04e3e9cb192bf5"
+          },
+          {
+            "file" : "Steuerausgleichsrechnung03.txt",
+            "sha256" : "993b5dcec16b164200260e26d50a291a6b846676c750eafc41feb3d8fb86c073"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "bb5aa80ae3e599e0dc6f9f5f81ca9111f5f88a6abba78c9bcd7b31e18fdafa1b"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "fd9d28a30a85ff283f40420eb80d30838569c678b8edad557ab8744409007691"
+          },
+          {
+            "file" : "Verkauf03.txt",
+            "sha256" : "fd7470b6d330117cb632ce55cf4dfe50ed86fd5826273950d29c83cccc5bd01b"
+          },
+          {
+            "file" : "Vorabpauschale01.txt",
+            "sha256" : "b8452a9e8c87981dcf2f6911df869754d3e4e7c54d1730cafb48a2f5bd05fafb"
+          },
+          {
+            "file" : "Vorabpauschale02.txt",
+            "sha256" : "fdf534593b861976b7d350289352bb0ea36febd0c51c9ce361f9b265f7f86d50"
+          },
+          {
+            "file" : "Vorabpauschale03.txt",
+            "sha256" : "98a71578fa259ca9030fbff59d2c1b4c549e8b457cdb811810eb979e8e872be1"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 1,
+      "total" : 19
+    },
+    {
+      "bank" : "fordmoney",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 1,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:44:02.698366+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "2dc7cd9d5bc97fb2e9e51c1886e4ee202586248badc53e94bbf5af1f0fa361fe"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 1
+    },
+    {
+      "bank" : "openbanksa",
+      "cases" : [
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 4,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T10:44:03.824875+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "309cd88195e2e0b53034747c63c8ddd454dbf86a2398a90affaa9e44427d1e98"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "618418fdbeca386b9ca04da761ec20b51c6b7fbf4261a1495b5cece2a4eaa29f"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "ae0fab4c424a010bb735599488a4c05a5a56a50a08b52702cabd46d59f1ede65"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "d8b4c095ab8e01691afa81a64240f2154286d55465cd66773c69f95acff0bf2f"
+          }
+        ],
+        "harnessSha256" : "52d6c582c24372ac9c0fada2190bfa4b053c5b675f8a59bc2aec8c55275b34a9",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 4
     }
   ],
-  "skipped" : 11,
+  "skipped" : 15,
   "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total" : 960,
-  "unsupported" : 208
+  "total" : 1236,
+  "unsupported" : 249
 }

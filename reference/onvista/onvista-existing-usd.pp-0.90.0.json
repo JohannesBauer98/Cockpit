@@ -1,0 +1,87 @@
+{
+  "bank": "onvista",
+  "cases": [
+    {
+      "file": "Dividende03.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-07-15T00:00",
+          "currency": "EUR",
+          "source": "Dividende03.txt",
+          "note": null,
+          "exDate": "2019-06-27T00:00",
+          "amount": "1347",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "463",
+          "isin": "US56035L1044",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1810",
+              "forexCurrency": "USD",
+              "forexAmount": "2050",
+              "exchangeRate": "0.8828462965"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "272",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "181",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1810",
+          "forexGrossValue": "2050",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8828462965",
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": "US56035L1044",
+      "currency": "USD"
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "27e97ee97d84f0552bbe00d69a297d0558e4c5c53e65707bb8c2dbe6a1beec18",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende03.txt",
+        "sha256": "396cf33ae61ca8db5f85aebcefd1d09fe4ee2ff3bdb620f31f68ac78e0512b12"
+      }
+    ],
+    "executedAt": "2026-11-06T06:50:06.235918+00:00"
+  }
+}

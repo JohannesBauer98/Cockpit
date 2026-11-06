@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-11-06T10:42:10.591471+00:00",
+  "checks": {
+    "matchedBookings": 5,
+    "matchedDocuments": 3,
+    "matchedTaxUnits": 2,
+    "nativeAssertions": 31,
+    "nativeXMLRoundTrips": 3,
+    "originalDocuments": 3
+  },
+  "implementation": "Nativer Swift-Import für Bundesschatz",
+  "limits": [
+    "Öffentliche Text-Fixtures über den normalen PDF-Text-Dispatcher im isolierten Swift-Paket."
+  ],
+  "nativeDebugLogSha256": "11faf5d15916014d8f8a5ce3d67d2e3b688247afe468506a8424ce50bc0ddefa",
+  "nativeSources": {
+    "native/Checks/BundesschatzChecks.swift": "3e6b444f59b4a2b728a30d9c0bc22b414ad909aded4b692794a8af6ce30cf09f",
+    "native/Sources/PortfolioIO/BundesschatzPDFImport.swift": "21d96c4ae1f0a764055e3520f1889ade23007957237e2f3e65d2effd9c5f0632"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "fixtureHashes": {
+      "EinUndAuszahlungen01.txt": "3e389237cf8adc99e0d6fd9bd5df7a9afc3bbf9c8bc0e29b646a589bbda1b813",
+      "EinUndAuszahlungen02.txt": "7d183649668b5d5d40e0a1296569cf5c64bdabc5e082689e99866692e9467af2",
+      "Kontoauszug01.txt": "bc297f8516dbab23fe25bb05c1fe1a033623db0ebe9488db356e17d84384052b"
+    },
+    "report": "reference/bundesschatz/original.pp-0.90.0.json",
+    "reportSha256": "d6c2595a91500341b4be25691f3e27b7a37690707d002b08795cc6d59b969cec",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Einseitige EUR-Ein- und Auszahlungsübersichten mit IBAN vor oder nach dem Betrag.",
+    "Abgerechnete EUR-Zinsen mit Steuerkomponente und Originalnotiz. Nicht abgerechnete Zinsen werden nicht gebucht.",
+    "Schutzprüfungen für widersprüchliche Vorzeichen, Datumsgrenzen, Beträge, Steuern und unvollständige Dokumente."
+  ]
+}

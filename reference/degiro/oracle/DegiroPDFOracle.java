@@ -1,0 +1,76 @@
+import java.nio.file.*;
+import java.util.*;
+import com.google.gson.GsonBuilder;
+import name.abuchen.portfolio.model.*;
+import name.abuchen.portfolio.datatransfer.*;
+import name.abuchen.portfolio.datatransfer.pdf.*;
+
+/** Originalparser aus dem installierten PP-JAR, keine Workbench-Regeln. */
+public class DegiroPDFOracle {
+    public static void main(String[] args) throws Exception {
+        var outputs = new ArrayList<Object>();
+        for (String filename : args) {
+            var client = new Client();
+            var extractor = new DegiroPDFExtractor(client);
+            var errors = new ArrayList<Exception>();
+            var path = Path.of(filename);
+            var input = PDFInputFile.createTestCase(path.getFileName().toString(),
+                new String(Files.readAllBytes(path), java.nio.charset.StandardCharsets.UTF_8));
+            var items = extractor.extract(input, errors);
+            var transactions = new ArrayList<Object>();
+            var skippedItems = new ArrayList<Object>();
+            for (var item : items) {
+                if (item.isSkipped()) {
+                    var row = new LinkedHashMap<String,Object>();
+                    var originalMethod = item.getClass().getDeclaredMethod("getOriginalItem"); originalMethod.setAccessible(true);
+                    var original = (Extractor.Item) originalMethod.invoke(item);
+                    var reasonMethod = item.getClass().getDeclaredMethod("getSkipReason"); reasonMethod.setAccessible(true);
+                    row.put("reason", reasonMethod.invoke(item)); row.put("date", item.getDate() == null ? null : item.getDate().toString());
+                    row.put("amount", item.getAmount() == null ? null : Long.toString(item.getAmount().getAmount())); row.put("currency", item.getAmount() == null ? null : item.getAmount().getCurrencyCode());
+                    row.put("shares", Long.toString(item.getShares())); row.put("source", item.getSource());
+                    row.put("isin", item.getSecurity() == null ? null : item.getSecurity().getIsin());
+                    row.put("wkn", item.getSecurity() == null ? null : item.getSecurity().getWkn());
+                    row.put("securityCurrency", item.getSecurity() == null ? null : item.getSecurity().getCurrencyCode());
+                    row.put("type", original.getSubject() instanceof AccountTransaction tx ? tx.getType().name() : original.getTypeInformation());
+                    skippedItems.add(row); continue;
+                }
+                List<Transaction> subjects;
+                if (item.getSubject() instanceof BuySellEntry entry) subjects = List.of(entry.getPortfolioTransaction());
+                else if (item.getSubject() instanceof AccountTransferEntry entry) subjects = List.of(entry.getSourceTransaction(), entry.getTargetTransaction());
+                else if (item.getSubject() instanceof Transaction entry) subjects = List.of(entry);
+                else continue;
+                for (Transaction tx : subjects) {
+                String type = tx instanceof AccountTransaction account ? account.getType().name() : ((PortfolioTransaction) tx).getType().name();
+                var row = new LinkedHashMap<String,Object>();
+                row.put("type", type); row.put("date", tx.getDateTime().toString()); row.put("currency", tx.getCurrencyCode());
+                row.put("source", tx.getSource()); row.put("note", tx.getNote());
+                row.put("exDate", tx instanceof AccountTransaction account && account.getExDate() != null ? account.getExDate().toString() : null);
+                row.put("amount", Long.toString(tx.getAmount())); row.put("shares", Long.toString(tx.getShares()));
+                row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
+                row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
+                row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
+                row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
+                row.put("securityName", tx.getSecurity() == null ? null : tx.getSecurity().getName());
+                row.put("units", tx.getUnits().map(unit -> {
+                    var values = new LinkedHashMap<String,Object>();
+                    values.put("type", unit.getType().name()); values.put("currency", unit.getAmount().getCurrencyCode()); values.put("amount", Long.toString(unit.getAmount().getAmount()));
+                    values.put("forexCurrency", unit.getForex() == null ? null : unit.getForex().getCurrencyCode()); values.put("forexAmount", unit.getForex() == null ? null : Long.toString(unit.getForex().getAmount()));
+                    values.put("exchangeRate", unit.getExchangeRate() == null ? null : unit.getExchangeRate().toPlainString());
+                    return values;
+                }).toList());
+                var gross = tx.getUnit(Transaction.Unit.Type.GROSS_VALUE);
+                if (gross.isPresent()) {
+                    var unit = gross.get();
+                    row.put("grossValue", Long.toString(unit.getAmount().getAmount()));
+                    row.put("forexGrossValue", unit.getForex() == null ? null : Long.toString(unit.getForex().getAmount()));
+                    row.put("forexCurrency", unit.getForex() == null ? null : unit.getForex().getCurrencyCode());
+                    row.put("exchangeRate", unit.getExchangeRate() == null ? null : unit.getExchangeRate().toPlainString());
+                }
+                row.put("failure", item.getFailureMessage()); transactions.add(row);
+                }
+            }
+            outputs.add(Map.of("file", path.getFileName().toString(), "transactions", transactions, "skippedItems", skippedItems, "errors", errors.stream().map(Exception::toString).toList()));
+        }
+        System.out.println(new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(outputs));
+    }
+}

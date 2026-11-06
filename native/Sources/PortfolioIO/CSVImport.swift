@@ -135,15 +135,23 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     if !ignored.isEmpty { candidate.warnings.append("Zeile \(index + 2): PP übernimmt bei \(type) die gefüllten Kostenfelder \(ignored.map(\.type).joined(separator: ", ")) nicht; sie sind nicht als Einheiten enthalten.") }
                     units = units.filter { retained.contains($0.type) }.sorted { $0.type == "TAX" && $1.type != "TAX" }
                 }
-                let fx = try csvExplicitFXUnit(type: type, currency: code, amount: amount, units: units,
-                    gross: get(row, "gross"), grossCurrency: get(row, "currencyGross"), exchangeRate: get(row, "exchangeRate"), locale: locale)
-                if let fx { if isPortfolio { units.insert(fx, at: 0) } else { units.append(fx) } }
+                let gross = get(row, "gross"), grossCurrency = get(row, "currencyGross"), exchangeRate = get(row, "exchangeRate")
+                let rateOnly = !isPortfolio && gross.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && grossCurrency.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && !exchangeRate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                var fx = rateOnly ? nil : try csvExplicitFXUnit(type: type, currency: code, amount: amount, units: units,
+                    gross: gross, grossCurrency: grossCurrency, exchangeRate: exchangeRate, locale: locale)
                 let name = get(row, "security"), isin = get(row, "isin"), ticker = get(row, "ticker")
                 let retainsSecurity = isPortfolio || ["DIVIDENDS", "TAXES", "TAX_REFUND", "FEES", "FEES_REFUND"].contains(type)
                 let hasSecurity = !name.isEmpty || !isin.isEmpty || !ticker.isEmpty
                 if !retainsSecurity && hasSecurity { candidate.warnings.append("Zeile \(index + 2): PP verknüpft bei \(type) kein Wertpapier; Kennungen werden nicht übernommen.") }
                 let security = !retainsSecurity || !hasSecurity ? nil : try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: isPortfolio ? (fx?.forexCurrency ?? code) : code)
+                if rateOnly {
+                    fx = try csvAccountRateOnlyUnit(type: type, currency: code, amount: amount, units: units,
+                        securityCurrency: security?.currency, exchangeRate: exchangeRate, locale: locale)
+                }
                 if let fx {
+                    if isPortfolio { units.insert(fx, at: 0) } else { units.append(fx) }
                     guard security?.currency == fx.forexCurrency else { throw PortfolioIOError.invalid("CSV-FX: Wertpapierwährung muss zur Bruttowährung passen; bei Kontobuchungen muss das Fremdwährungswertpapier bereits vorhanden sein") }
                 } else if hasFXFields, security?.currency != code {
                     throw PortfolioIOError.invalid("CSV: vorhandenes Wertpapier widerspricht der angegebenen Bruttowährung")

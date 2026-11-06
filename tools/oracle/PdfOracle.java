@@ -5,6 +5,8 @@ import name.abuchen.portfolio.model.*;
 import name.abuchen.portfolio.datatransfer.*;
 import name.abuchen.portfolio.datatransfer.pdf.*;
 import name.abuchen.portfolio.datatransfer.ibflex.IBFlexStatementExtractor;
+import name.abuchen.portfolio.datatransfer.xtb.XTBCSVExtractor;
+import name.abuchen.portfolio.datatransfer.traderepublic.TradeRepublicCSVExtractor;
 
 /** Originalparser aus dem installierten PP-JAR, keine Workbench-Regeln. */
 public class PdfOracle {
@@ -34,6 +36,19 @@ public class PdfOracle {
                 case "ibflex" -> new IBFlexStatementExtractor(client);
                 case "n26" -> new N26BankAGPDFExtractor(client);
                 case "deutschebank" -> new DeutscheBankPDFExtractor(client);
+                case "dab" -> new DABPDFExtractor(client);
+                case "onvista" -> new OnvistaPDFExtractor(client);
+                case "degiro" -> new DegiroPDFExtractor(client);
+                case "c24" -> new C24BankGmbHPDFExtractor(client);
+                case "alpaccapital" -> new AlpacCapitalPDFExtractor(client);
+                case "bank11" -> new Bank11PDFExtractor(client);
+                case "bundesschatz" -> new BundesschatzPDFExtractor(client);
+                case "raisinbankag" -> new RaisinBankAGPDFExtractor(client);
+                case "tradegateag" -> new TradegateAGPDFExtractor(client);
+                case "fordmoney" -> new FordMoneyPDFExtractor(client);
+                case "openbanksa" -> new OpenBankSAPDFExtractor(client);
+                case "xtb-csv" -> new XTBCSVExtractor(client);
+                case "traderepublic-csv" -> new TradeRepublicCSVExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
             };
             var errors = new ArrayList<Exception>();
@@ -41,9 +56,17 @@ public class PdfOracle {
             var input = new ArrayList<Extractor.InputFile>();
             for (int f = n; f < (combined ? args.length : n + 1); f++) {
                 var source = Path.of(args[f]);
-                input.addAll(args[0].equals("ibflex") ? List.of(new Extractor.InputFile(source.toFile())) : PDFInputFile.createTestCase(source.getFileName().toString(), new String(Files.readAllBytes(source), java.nio.charset.StandardCharsets.UTF_8)));
+                input.addAll((args[0].equals("ibflex") || args[0].endsWith("-csv")) ? List.of(new Extractor.InputFile(source.toFile())) : PDFInputFile.createTestCase(source.getFileName().toString(), new String(Files.readAllBytes(source), java.nio.charset.StandardCharsets.UTF_8)));
             }
-            var items = extractor.extract(input, errors);
+            List<Extractor.Item> items;
+            if (args[0].endsWith("-csv")) {
+                items = new ArrayList<>();
+                var cache = new SecurityCache(client);
+                for (var file : input) items.addAll(extractor.extract(cache, file, errors));
+                extractor.postProcessing(items);
+            } else {
+                items = extractor.extract(input, errors);
+            }
             var transactions = new ArrayList<Object>();
             var skippedItems = new ArrayList<Object>();
             for (var item : items) {
@@ -76,6 +99,7 @@ public class PdfOracle {
                 row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
+                if (args[0].endsWith("-csv")) row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
                 row.put("securityName", tx.getSecurity() == null ? null : tx.getSecurity().getName());
                 row.put("units", tx.getUnits().map(unit -> {

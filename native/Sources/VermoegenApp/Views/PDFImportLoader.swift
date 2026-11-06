@@ -35,6 +35,11 @@ enum PDFImportLoader {
     return parsePDFBatch(inputs, context: context)
   }
 
+  static func loadText(_ url: URL) throws -> String {
+    var remainingBytes = maxBatchBytes
+    return try extract(url, remainingBytes: &remainingBytes, remainingTextBytes: maxBatchTextBytes)
+  }
+
   private static func extract(
     _ url: URL, remainingBytes: inout Int, remainingTextBytes: Int
   ) throws -> String {

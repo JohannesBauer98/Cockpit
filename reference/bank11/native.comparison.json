@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Bank11-Kontoauszüge",
+  "checks": {
+    "nativeChecks": 49,
+    "financialMatchedDocuments": 2,
+    "originalFinancialRows": 34,
+    "xmlRoundTrips": 2,
+    "protectedMutations": 10,
+    "batchSelections": 1
+  },
+  "scope": [
+    "EUR-Kontoauszüge mit einheitlicher Konto- und Auszugsnummer.",
+    "Überweisungsgutschriften, Überweisungsaufträge, Umbuchungen und Habenzinsen in Originalreihenfolge.",
+    "Kontrolle der gebuchten Beträge gegen die gedruckten Anfangs- und Endsalden."
+  ],
+  "limits": [
+    "Öffentliche extrahierte Testtexte; keine App-Bedienung oder Aussage über unbekannte PDF-Layouts.",
+    "Andere Kontowährungen, unbekannte Buchungsarten, widersprüchliche Soll-/Habenkennzeichen und uneindeutige Salden werden abgewiesen.",
+    "Weitere Buchungstypen wie Sollzins, Steuerbuchungen und Kontoentgelte sind in diesen Originalauszügen nicht belegt."
+  ],
+  "provenance": {
+    "original": "reference/bank11/original.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/Bank11PDFExtractor.java",
+    "sourceSha256": "69bed3c2168cdc5dcd9bda63f4fe34e8902d78522fa7958130e80e0bf893913a",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/bank11/original.pp-0.90.0.json": "ab0b10e0cffa868a44e730041551cb4967e8f720c28f2f1c1d0fd6f2bc685b32",
+      "native/Sources/PortfolioIO/Bank11PDFImport.swift": "41ee2a4d572d6afa00f1158bb3e4235b49a58cf28381d911917ee5f5b7c929b5",
+      "native/Checks/Bank11Checks.swift": "91c7cb8fc8c43fe7bc790d95baf798b0b0fe5eb2ff63d37b9815c03f7f724d1c"
+    },
+    "nativeLogSha256": "63cef9593b6d64cd3bf2f06b0df8c8ac959b0e651053273c9b2825e9aac9f1bb"
+  }
+}

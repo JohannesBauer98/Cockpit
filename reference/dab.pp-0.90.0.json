@@ -1,0 +1,3504 @@
+{
+  "bank": "dab",
+  "cases": [
+    {
+      "errors": [],
+      "file": "AnleiheKauf01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "155380",
+          "currency": "EUR",
+          "date": "2011-06-28T08:09",
+          "exDate": null,
+          "failure": null,
+          "fees": "1303",
+          "isin": "GR0114020457",
+          "note": "Abrechnungs-Nr. 67009861",
+          "securityCurrency": "EUR",
+          "securityName": "4,1% Griechenland EO-Bonds 2007(12)",
+          "shares": "2000000000",
+          "source": "AnleiheKauf01.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "863",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            },
+            {
+              "amount": "290",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            },
+            {
+              "amount": "150",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "1868",
+          "currency": "EUR",
+          "date": "2011-06-28T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "GR0114020457",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "4,1% Griechenland EO-Bonds 2007(12)",
+          "shares": "2000000000",
+          "source": "AnleiheKauf01.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "AnleiheVerkauf01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "30",
+          "currency": "EUR",
+          "date": "2012-03-27T16:15",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "GRR000000010",
+          "note": "Abrechnungs-Nr. 69859650",
+          "securityCurrency": "EUR",
+          "securityName": "Griechenland EO-FLR Secs 12(23-42) 1 IO GDP",
+          "shares": "50000000",
+          "source": "AnleiheVerkauf01.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "AnleiheZinsen01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "12074",
+          "currency": "EUR",
+          "date": "2011-08-22T00:00",
+          "exDate": "2011-08-20T00:00",
+          "failure": null,
+          "fees": "0",
+          "isin": "GR0114020457",
+          "note": "Abrechnungs-Nr. 85374419",
+          "securityCurrency": "EUR",
+          "securityName": "4,1% Griechenland EO-Bonds 2007(12)",
+          "shares": "4000000000",
+          "source": "AnleiheZinsen01.txt",
+          "taxes": "4326",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "4100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "226",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Ausbuchung01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "0",
+          "currency": "EUR",
+          "date": "2022-02-04T00:00",
+          "exDate": null,
+          "failure": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "fees": "0",
+          "isin": "AU000000CFU6",
+          "note": "Ausführungs-Nr. 62772656",
+          "securityCurrency": "EUR",
+          "securityName": "Ceramic Fuel Cells Ltd. Registered Shares o.N.",
+          "shares": "100000000000",
+          "source": "Ausbuchung01.txt",
+          "taxes": "0",
+          "type": "DELIVERY_OUTBOUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "32600",
+          "currency": "EUR",
+          "date": "2014-07-02T00:00",
+          "exDate": "2014-07-02T00:00",
+          "failure": null,
+          "fees": "0",
+          "isin": "DE0005660104",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "EUWAX AG Inhaber-Aktien o.N.",
+          "shares": "10000000000",
+          "source": "Dividende01.txt",
+          "taxes": "0",
+          "type": "DIVIDENDS",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende02.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "5691",
+          "currency": "USD",
+          "date": "2015-05-16T00:00",
+          "exDate": "2015-04-14T00:00",
+          "failure": null,
+          "fees": "0",
+          "isin": "US7427181091",
+          "note": "Abrechnungs-Nr. 989898989",
+          "securityCurrency": "USD",
+          "securityName": "Procter & Gamble Co., The Registered Shares o.N.",
+          "shares": "10000000000",
+          "source": "Dividende02.txt",
+          "taxes": "0",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "0",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende03.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "58680",
+          "currency": "EUR",
+          "date": "2015-03-30T00:00",
+          "exDate": "2015-03-23T00:00",
+          "exchangeRate": "0.0757862827",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "ZAR",
+          "forexGrossValue": "1040004",
+          "grossValue": "78818",
+          "isin": "ZAE000042164",
+          "note": null,
+          "securityCurrency": "ZAR",
+          "securityName": "MTN Group Ltd. Registered Shares RC -,0001",
+          "shares": "130000000000",
+          "source": "Dividende03.txt",
+          "taxes": "20138",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "78818",
+              "currency": "EUR",
+              "exchangeRate": "0.0757862827",
+              "forexAmount": "1040004",
+              "forexCurrency": "ZAR",
+              "type": "GROSS_VALUE"
+            },
+            {
+              "amount": "11823",
+              "currency": "EUR",
+              "exchangeRate": "0.0757862827",
+              "forexAmount": "156000",
+              "forexCurrency": "ZAR",
+              "type": "TAX"
+            },
+            {
+              "amount": "7881",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "434",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende04.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "19879",
+          "currency": "EUR",
+          "date": "2013-05-31T00:00",
+          "exDate": "2013-05-30T00:00",
+          "failure": null,
+          "fees": "0",
+          "isin": "DE0006483001",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "Linde AG Inhaber-Aktien o.N.",
+          "shares": "10000000000",
+          "source": "Dividende04.txt",
+          "taxes": "7121",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "6750",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "371",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende05.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "464",
+          "currency": "USD",
+          "date": "2020-08-27T00:00",
+          "exDate": "2020-07-31T00:00",
+          "failure": null,
+          "fees": "0",
+          "isin": "US7043261079",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "Paychex Inc. Registered Shares DL -,01",
+          "shares": "1000000000",
+          "source": "Dividende05.txt",
+          "taxes": "113",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "67",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "44",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "2",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende06.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "76",
+          "currency": "EUR",
+          "date": "2020-09-01T00:00",
+          "exDate": "2020-08-13T00:00",
+          "exchangeRate": "0.8392430028",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "120",
+          "grossValue": "101",
+          "isin": "US92826C8394",
+          "note": "Abrechnungs-Nr. 123456789",
+          "securityCurrency": "USD",
+          "securityName": "VISA Inc. Reg. Shares Class A DL -,0001",
+          "shares": "400000000",
+          "source": "Dividende06.txt",
+          "taxes": "25",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "101",
+              "currency": "EUR",
+              "exchangeRate": "0.8392430028",
+              "forexAmount": "120",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            },
+            {
+              "amount": "15",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "10",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende07.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "20938",
+          "currency": "USD",
+          "date": "2018-02-15T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "US4404521001",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "HORMEL FOODS CORP. Registered Shares DL 0,01465",
+          "shares": "150000000000",
+          "source": "Dividende07.txt",
+          "taxes": "7187",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "4219",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "2814",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "154",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": "850875"
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende08.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2049",
+          "currency": "USD",
+          "date": "2021-06-30T00:00",
+          "exDate": "2021-06-17T00:00",
+          "failure": null,
+          "fees": "0",
+          "isin": "IE00BJ5JP329",
+          "note": "Abrechnungs-Nr. 81234456789",
+          "securityCurrency": "USD",
+          "securityName": "iShs V-MSCI W.C.St.Sec.U.ETF Reg. Shs USD Dis. oN",
+          "shares": "31500000000",
+          "source": "Dividende08.txt",
+          "taxes": "462",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "438",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "24",
+              "currency": "USD",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende09.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "347",
+          "currency": "EUR",
+          "date": "2017-01-27T00:00",
+          "exDate": "2017-01-12T00:00",
+          "failure": null,
+          "fees": "0",
+          "isin": "IE00B3F81R35",
+          "note": "Abrechnungs-Nr. <AbrNr>",
+          "securityCurrency": "EUR",
+          "securityName": "iShsIII-Core EO Corp.Bd U.ETF Registered Shares o.N.",
+          "shares": "342560000",
+          "source": "Dividende09.txt",
+          "taxes": "0",
+          "type": "DIVIDENDS",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende10.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "1106",
+          "currency": "EUR",
+          "date": "2017-02-07T00:00",
+          "exDate": "2017-02-02T00:00",
+          "exchangeRate": "0.9261831990",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "1599",
+          "grossValue": "1481",
+          "isin": "LU0480132876",
+          "note": "Abrechnungs-Nr. <AbrNr>",
+          "securityCurrency": "USD",
+          "securityName": "UBS-ETF - UBS-ETF MSCI Em.Mkts Inhaber-Anteile A o.N.",
+          "shares": "1437550000",
+          "source": "Dividende10.txt",
+          "taxes": "375",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "162",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "188",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "10",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "15",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1481",
+              "currency": "EUR",
+              "exchangeRate": "0.9261831990",
+              "forexAmount": "1599",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende11.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "359",
+          "currency": "EUR",
+          "date": "2021-12-01T00:00",
+          "exDate": "2021-09-29T00:00",
+          "exchangeRate": "0.0078131104",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "JPY",
+          "forexGrossValue": "61947",
+          "grossValue": "484",
+          "isin": "JP3756600007",
+          "note": "Abrechnungs-Nr. 93130690",
+          "securityCurrency": "JPY",
+          "securityName": "Nintendo Co. Ltd. Registered Shares o.N.",
+          "shares": "100000000",
+          "source": "Dividende11.txt",
+          "taxes": "125",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "484",
+              "currency": "EUR",
+              "exchangeRate": "0.0078131104",
+              "forexAmount": "61947",
+              "forexCurrency": "JPY",
+              "type": "GROSS_VALUE"
+            },
+            {
+              "amount": "74",
+              "currency": "EUR",
+              "exchangeRate": "0.0078131104",
+              "forexAmount": "9500",
+              "forexCurrency": "JPY",
+              "type": "TAX"
+            },
+            {
+              "amount": "48",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "3",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende12.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "995",
+          "currency": "EUR",
+          "date": "2013-12-16T00:00",
+          "exDate": "2013-11-27T00:00",
+          "exchangeRate": "0.7224911495",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "1619",
+          "grossValue": "1171",
+          "isin": "US5801351017",
+          "note": "Abrechnungs-Nr. 12345678",
+          "securityCurrency": "USD",
+          "securityName": "McDonald's Corp. Registered Shares DL-,01",
+          "shares": "2000000000",
+          "source": "Dividende12.txt",
+          "taxes": "176",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "176",
+              "currency": "EUR",
+              "exchangeRate": "0.7224911495",
+              "forexAmount": "243",
+              "forexCurrency": "USD",
+              "type": "TAX"
+            },
+            {
+              "amount": "1171",
+              "currency": "EUR",
+              "exchangeRate": "0.7224911495",
+              "forexAmount": "1619",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende13.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "45084",
+          "currency": "EUR",
+          "date": "2022-09-21T00:00",
+          "exDate": null,
+          "exchangeRate": "1.0092854259",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "60000",
+          "grossValue": "60557",
+          "isin": "US74348T1025",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "Prospect Capital Corp. Registered Shares DL -,001",
+          "shares": "1000000000000",
+          "source": "Dividende13.txt",
+          "taxes": "15473",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "9083",
+              "currency": "EUR",
+              "exchangeRate": "1.0092854259",
+              "forexAmount": "8999",
+              "forexCurrency": "USD",
+              "type": "TAX"
+            },
+            {
+              "amount": "6057",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "333",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "60557",
+              "currency": "EUR",
+              "exchangeRate": "1.0092854259",
+              "forexAmount": "60000",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": "A0B746"
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende14.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "111909",
+          "currency": "EUR",
+          "date": "2022-09-30T00:00",
+          "exDate": null,
+          "exchangeRate": "1.0193679918",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "148750",
+          "grossValue": "151631",
+          "isin": "US8288061091",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "SIMON PROPERTY GROUP INC. Reg. Paired Shares DL-,0001",
+          "shares": "85000000000",
+          "source": "Dividende14.txt",
+          "taxes": "39722",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "151631",
+              "currency": "EUR",
+              "exchangeRate": "1.0193679918",
+              "forexAmount": "148750",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            },
+            {
+              "amount": "22745",
+              "currency": "EUR",
+              "exchangeRate": "1.0193679918",
+              "forexAmount": "22313",
+              "forexCurrency": "USD",
+              "type": "TAX"
+            },
+            {
+              "amount": "14829",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "814",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1334",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": "916647"
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Dividende15.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2138",
+          "currency": "EUR",
+          "date": "2023-09-29T00:00",
+          "exDate": "2023-09-14T00:00",
+          "exchangeRate": "0.9424182452",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "3050",
+          "grossValue": "2873",
+          "isin": "US2538681030",
+          "note": "Abrechnungs-Nr. 12345678",
+          "securityCurrency": "USD",
+          "securityName": "Digital Realty Trust Inc. Registered Shares DL -,01",
+          "shares": "2500000000",
+          "source": "Dividende15.txt",
+          "taxes": "735",
+          "type": "DIVIDENDS",
+          "units": [
+            {
+              "amount": "431",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "288",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "16",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "2873",
+              "currency": "EUR",
+              "exchangeRate": "0.9424182452",
+              "forexAmount": "3050",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Einbuchung01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2750",
+          "currency": "EUR",
+          "date": "2021-03-11T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "2750",
+          "isin": "DE0006926504",
+          "note": "Abrechnungs-Nr. 84747170",
+          "securityCurrency": "EUR",
+          "securityName": "Solutiance AG Inhaber-Aktien o.N.",
+          "shares": "2000000000",
+          "source": "Einbuchung01.txt",
+          "taxes": "0",
+          "type": "DELIVERY_INBOUND",
+          "units": [
+            {
+              "amount": "50",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            },
+            {
+              "amount": "2700",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "15000",
+          "currency": "EUR",
+          "date": "2015-01-06T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "LU0360863863",
+          "note": "Abrechnungs-Nr. 9090909090",
+          "securityCurrency": "EUR",
+          "securityName": "ARERO - Der Weltfonds Inhaber-Anteile o.N.",
+          "shares": "91920000",
+          "source": "Kauf01.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf02.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "6000",
+          "currency": "EUR",
+          "date": "2015-05-04T09:15",
+          "exDate": null,
+          "failure": null,
+          "fees": "495",
+          "isin": "LU0274208692",
+          "note": "Abrechnungs-Nr. 81119025",
+          "securityCurrency": "EUR",
+          "securityName": "db x-tr.MSCI World Index ETF Inhaber-Anteile 1C o.N.",
+          "shares": "142270000",
+          "source": "Kauf02.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "495",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf03.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "32500",
+          "currency": "EUR",
+          "date": "2016-01-04T09:15",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "LU0635178014",
+          "note": "Abrechnungs-Nr. hintereinander)",
+          "securityCurrency": "EUR",
+          "securityName": "ComSta.-MSCI Em.Mkts.TRN U.ETF Inhaber-Anteile I o.N.",
+          "shares": "1094680000",
+          "source": "Kauf03.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf04.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "479886",
+          "currency": "EUR",
+          "date": "2015-07-29T16:30",
+          "exDate": null,
+          "exchangeRate": "0.9088455208",
+          "failure": null,
+          "fees": "1197",
+          "forexCurrency": "USD",
+          "forexGrossValue": "526700",
+          "grossValue": "478689",
+          "isin": "US8270481091",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "Silgan Holdings Inc. Registered Shares DL -,01",
+          "shares": "10000000000",
+          "source": "Kauf04.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "478689",
+              "currency": "EUR",
+              "exchangeRate": "0.9088455208",
+              "forexAmount": "526700",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            },
+            {
+              "amount": "1197",
+              "currency": "EUR",
+              "exchangeRate": "0.9088455208",
+              "forexAmount": "1317",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf05.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "646",
+          "currency": "EUR",
+          "date": "2017-03-01T13:31",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "IE00B3F81R35",
+          "note": "Abrechnungs-Nr. 26880356",
+          "securityCurrency": "EUR",
+          "securityName": "iShsIII-Core EO Corp.Bd U.ETF Registered Shares o.N.",
+          "shares": "4990000",
+          "source": "Kauf05.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf06.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "138158",
+          "currency": "EUR",
+          "date": "2020-11-18T14:15",
+          "exDate": null,
+          "failure": null,
+          "fees": "58",
+          "isin": "DE0005810055",
+          "note": "Abrechnungs-Nr. 987654321",
+          "securityCurrency": "EUR",
+          "securityName": "Deutsche Börse AG Namens-Aktien o.N.",
+          "shares": "1000000000",
+          "source": "Kauf06.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "58",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf07.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "612398",
+          "currency": "CHF",
+          "date": "2020-11-23T12:13",
+          "exDate": null,
+          "exchangeRate": "1.08389",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "EUR",
+          "forexGrossValue": "565000",
+          "grossValue": "612398",
+          "isin": "LU0635178014",
+          "note": "Abrechnungs-Nr. 93514089",
+          "securityCurrency": "EUR",
+          "securityName": "ComSta.-MSCI Em.Mkts.TRN U.ETF Inhaber-Anteile I o.N.",
+          "shares": "12500000000",
+          "source": "Kauf07.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "612398",
+              "currency": "CHF",
+              "exchangeRate": "1.08389",
+              "forexAmount": "565000",
+              "forexCurrency": "EUR",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf08.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "114644",
+          "currency": "EUR",
+          "date": "2021-01-05T16:52",
+          "exDate": null,
+          "exchangeRate": "0.8165398308",
+          "failure": null,
+          "fees": "2941",
+          "forexCurrency": "USD",
+          "forexGrossValue": "136800",
+          "grossValue": "111703",
+          "isin": "US72352L1061",
+          "note": "Abrechnungs-Nr. 1234567",
+          "securityCurrency": "USD",
+          "securityName": "Pinterest Inc. Registered Shares DL-,00001",
+          "shares": "2000000000",
+          "source": "Kauf08.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "111703",
+              "currency": "EUR",
+              "exchangeRate": "0.8165398308",
+              "forexAmount": "136800",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            },
+            {
+              "amount": "900",
+              "currency": "EUR",
+              "exchangeRate": "0.8165398308",
+              "forexAmount": "1102",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            },
+            {
+              "amount": "2041",
+              "currency": "EUR",
+              "exchangeRate": "0.8165398308",
+              "forexAmount": "2500",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf09.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "102955",
+          "currency": "EUR",
+          "date": "2021-06-18T08:56",
+          "exDate": null,
+          "failure": null,
+          "fees": "699",
+          "isin": "DE000A2LQLH9",
+          "note": "Abrechnungs-Nr. 123456",
+          "securityCurrency": "EUR",
+          "securityName": "4,75% Ranft Invest GmbH Inh.-Schv. v.2018(2030)",
+          "shares": "1000000000",
+          "source": "Kauf09.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "400",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            },
+            {
+              "amount": "224",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            },
+            {
+              "amount": "75",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "595",
+          "currency": "EUR",
+          "date": "2021-06-18T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "DE000A2LQLH9",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "4,75% Ranft Invest GmbH Inh.-Schv. v.2018(2030)",
+          "shares": "1000000000",
+          "source": "Kauf09.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf10.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "200355",
+          "currency": "EUR",
+          "date": "2021-07-23T12:58",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "DE000TT649A1",
+          "note": "Abrechnungs-Nr. 99999999",
+          "securityCurrency": "EUR",
+          "securityName": "HSBC Trinkaus & Burkhardt AG DIZ Siemens 140",
+          "shares": "1500000000",
+          "source": "Kauf10.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf11.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "11111",
+          "currency": "EUR",
+          "date": "2021-11-02T09:26",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "IE00BLRPRL42",
+          "note": "Abrechnungs-Nr. xxxxxxxx",
+          "securityCurrency": "EUR",
+          "securityName": "WisdomTree Multi Ass.Iss.PLC Gas 3x Sh. ETP Secs 12(12/62)",
+          "shares": "100000000",
+          "source": "Kauf11.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf12.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "69370",
+          "currency": "EUR",
+          "date": "2021-07-26T12:59",
+          "exDate": null,
+          "failure": null,
+          "fees": "400",
+          "isin": "DE000A28M8D0",
+          "note": "Abrechnungs-Nr. 123456789",
+          "securityCurrency": "EUR",
+          "securityName": "VanEck ETP AG ETN 31.12.29 MVCBIC",
+          "shares": "3800000000",
+          "source": "Kauf12.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "400",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf13.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "247912",
+          "currency": "EUR",
+          "date": "2011-04-07T12:34",
+          "exDate": null,
+          "failure": null,
+          "fees": "1000",
+          "isin": "DE0008032004",
+          "note": "Abrechnungs-Nr. [Belegnummer]",
+          "securityCurrency": "EUR",
+          "securityName": "Commerzbank AG Inhaber-Aktien o.N.",
+          "shares": "44974900000",
+          "source": "Kauf13.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "1000",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kauf14.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "413",
+          "currency": "EUR",
+          "date": "2024-08-29T12:59",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "IE00BCBJG560",
+          "note": "Abrechnungs-Nr. 92328727",
+          "securityCurrency": "EUR",
+          "securityName": "SPDR MSCI Wrld Small Cap U.ETF Registered Shares o.N.",
+          "shares": "4250000",
+          "source": "Kauf14.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "1500000",
+          "currency": "EUR",
+          "date": "2019-07-05T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Gutschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze01.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "30000",
+          "currency": "EUR",
+          "date": "2019-07-15T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Lastschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze01.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "500000",
+          "currency": "EUR",
+          "date": "2019-07-17T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Gutschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze01.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "190000",
+          "currency": "EUR",
+          "date": "2019-07-17T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Gutschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze01.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "30000",
+          "currency": "EUR",
+          "date": "2019-08-13T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Lastschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze01.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "30000",
+          "currency": "EUR",
+          "date": "2019-09-13T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Lastschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze01.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze02.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "40000",
+          "currency": "EUR",
+          "date": "2021-01-13T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Lastschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze02.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "40000",
+          "currency": "EUR",
+          "date": "2021-02-18T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Lastschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze02.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "50000",
+          "currency": "EUR",
+          "date": "2021-03-15T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Lastschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze02.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5302",
+          "currency": "EUR",
+          "date": "2020-06-29T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "Managementgebühr",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze02.txt",
+          "taxes": "0",
+          "type": "FEES",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "2305",
+          "currency": "EUR",
+          "date": "2020-06-29T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "Managementgebühr",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze02.txt",
+          "taxes": "0",
+          "type": "FEES",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze03.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "200000",
+          "currency": "EUR",
+          "date": "2022-09-23T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze03.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze04.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "4400",
+          "currency": "EUR",
+          "date": "2022-11-02T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze04.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "799",
+          "currency": "EUR",
+          "date": "2022-11-15T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze04.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "21200",
+          "currency": "EUR",
+          "date": "2022-11-18T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze04.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "3600",
+          "currency": "EUR",
+          "date": "2022-11-22T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze04.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "16600",
+          "currency": "EUR",
+          "date": "2022-11-25T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze04.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze05.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "1000",
+          "currency": "EUR",
+          "date": "2022-09-27T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze05.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "10000",
+          "currency": "EUR",
+          "date": "2022-09-28T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze05.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "100000",
+          "currency": "EUR",
+          "date": "2022-09-22T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze05.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "10000",
+          "currency": "EUR",
+          "date": "2022-09-27T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze05.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "2500",
+          "currency": "EUR",
+          "date": "2022-09-30T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "Sollzinsen",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze05.txt",
+          "taxes": "0",
+          "type": "INTEREST_CHARGE",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze06.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2015-04-02T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Gutschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze06.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2015-05-05T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Gutschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze06.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2015-06-02T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Gutschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze06.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2015-04-07T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze06.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2015-04-10T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Dauerauftrag",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze06.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2015-05-11T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Dauerauftrag",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze06.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2015-06-10T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Dauerauftrag",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze06.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze07.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2016-04-04T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Gutschrift",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze07.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2016-04-11T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Dauerauftrag",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze07.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "70",
+          "currency": "EUR",
+          "date": "2016-04-05T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "Porto",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze07.txt",
+          "taxes": "0",
+          "type": "FEES",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze08.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2659",
+          "currency": "EUR",
+          "date": "2024-08-28T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "vermögenswirksame Leistung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze08.txt",
+          "taxes": "0",
+          "type": "DEPOSIT",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze09.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2",
+          "currency": "EUR",
+          "date": "2024-10-09T00:00",
+          "exDate": null,
+          "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "fees": "0",
+          "isin": null,
+          "note": "Ginmon Gebuehrenrechnung September 2024",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze09.txt",
+          "taxes": "0",
+          "type": "FEES",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze10.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "5000",
+          "currency": "EUR",
+          "date": "2024-11-11T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "SEPA-Überweisung",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Kontoumsaetze10.txt",
+          "taxes": "0",
+          "type": "REMOVAL",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze11.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "49",
+          "currency": "EUR",
+          "date": "2024-11-11T00:00",
+          "exDate": null,
+          "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "fees": "0",
+          "isin": "IE00B52MJY50",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": null,
+          "shares": "300000",
+          "source": "Kontoumsaetze11.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Kontoumsaetze12.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "626",
+          "currency": "EUR",
+          "date": "2024-10-01T00:00",
+          "exDate": null,
+          "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "fees": "0",
+          "isin": "IE00BL25JM42",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": null,
+          "shares": "15000000",
+          "source": "Kontoumsaetze12.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "MultipleKaufVerkauf01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "67950",
+          "currency": "EUR",
+          "date": "2020-11-30T09:59",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "US01609W1027",
+          "note": "Abrechnungs-Nr. ",
+          "securityCurrency": "EUR",
+          "securityName": "Alibaba Group Holding Ltd. Reg.Shs (sp.ADRs)/8 DL-,000025",
+          "shares": "300000000",
+          "source": "MultipleKaufVerkauf01.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "61992",
+          "currency": "EUR",
+          "date": "2020-11-27T16:08",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "US34959E1091",
+          "note": "Abrechnungs-Nr. 15242954",
+          "securityCurrency": "EUR",
+          "securityName": "Fortinet Inc. Registered Shares DL -,001",
+          "shares": "600000000",
+          "source": "MultipleKaufVerkauf01.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "58570",
+          "currency": "EUR",
+          "date": "2020-11-24T19:25",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "US09247X1019",
+          "note": "Abrechnungs-Nr. 13143056",
+          "securityCurrency": "EUR",
+          "securityName": "Blackrock Inc. Reg. Shares Class A DL -,01",
+          "shares": "100000000",
+          "source": "MultipleKaufVerkauf01.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "57302",
+          "currency": "EUR",
+          "date": "2020-11-24T14:21",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "US8447411088",
+          "note": "Abrechnungs-Nr. 95588332",
+          "securityCurrency": "EUR",
+          "securityName": "Southwest Airlines Co. Registered Shares DL 1",
+          "shares": "1400000000",
+          "source": "MultipleKaufVerkauf01.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "68550",
+          "currency": "EUR",
+          "date": "2020-11-20T20:41",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "US01609W1027",
+          "note": "Abrechnungs-Nr. 74216527",
+          "securityCurrency": "EUR",
+          "securityName": "Alibaba Group Holding Ltd. Reg.Shs (sp.ADRs)/8 DL-,000025",
+          "shares": "300000000",
+          "source": "MultipleKaufVerkauf01.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "56510",
+          "currency": "EUR",
+          "date": "2020-11-20T15:32",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "US8036071004",
+          "note": "Abrechnungs-Nr. 70044098",
+          "securityCurrency": "EUR",
+          "securityName": "Sarepta Therapeutics Inc. Registered Shares DL -,0001",
+          "shares": "500000000",
+          "source": "MultipleKaufVerkauf01.txt",
+          "taxes": "0",
+          "type": "BUY",
+          "units": [
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Split01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "0",
+          "currency": "EUR",
+          "date": "2018-12-04T00:00",
+          "exDate": null,
+          "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben.",
+          "fees": "0",
+          "isin": "LU1291106356",
+          "note": "Ausführungs-Nr. 12345678",
+          "securityCurrency": "EUR",
+          "securityName": "BNP P.Easy-MSCI Pac.x.Jap.x.CW Nam.-Ant.UCITS ETF CAP o.N",
+          "shares": "158840000",
+          "source": "Split01.txt",
+          "taxes": "0",
+          "type": "DELIVERY_INBOUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Steuerausgleich01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "14390",
+          "currency": "EUR",
+          "date": "2023-05-05T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": null,
+          "note": "Abrechnungs-Nr. 12345678 | Steuerausgleich 2023",
+          "securityCurrency": null,
+          "securityName": null,
+          "shares": "0",
+          "source": "Steuerausgleich01.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "199412",
+          "currency": "EUR",
+          "date": "2015-12-23T10:25",
+          "exDate": null,
+          "failure": null,
+          "fees": "1009",
+          "isin": "LU0392495700",
+          "note": "Abrechnungs-Nr. 12345678",
+          "securityCurrency": "EUR",
+          "securityName": "ComStage-MSCI USA TRN UCIT.ETF Inhaber-Anteile I o.N.",
+          "shares": "4300000000",
+          "source": "Verkauf01.txt",
+          "taxes": "5252",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "4588",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "252",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "412",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1009",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf02.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "446512",
+          "currency": "EUR",
+          "date": "2015-08-24T16:38",
+          "exDate": null,
+          "exchangeRate": "0.8600190064",
+          "failure": null,
+          "fees": "1128",
+          "forexCurrency": "USD",
+          "forexGrossValue": "520500",
+          "grossValue": "447640",
+          "isin": "US8270481091",
+          "note": "Abrechnungs-Nr. 00000000",
+          "securityCurrency": "USD",
+          "securityName": "Silgan Holdings Inc. Registered Shares DL -,01",
+          "shares": "10000000000",
+          "source": "Verkauf02.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "447640",
+              "currency": "EUR",
+              "exchangeRate": "0.8600190064",
+              "forexAmount": "520500",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            },
+            {
+              "amount": "1119",
+              "currency": "EUR",
+              "exchangeRate": "0.8600190064",
+              "forexAmount": "1301",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            },
+            {
+              "amount": "9",
+              "currency": "EUR",
+              "exchangeRate": "0.8600190064",
+              "forexAmount": "10",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "9009",
+          "currency": "EUR",
+          "date": "2015-08-24T00:00",
+          "exDate": null,
+          "exchangeRate": "0.8600190064",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "10475",
+          "grossValue": "9009",
+          "isin": "US8270481091",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "Silgan Holdings Inc. Registered Shares DL -,01",
+          "shares": "10000000000",
+          "source": "Verkauf02.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [
+            {
+              "amount": "9009",
+              "currency": "EUR",
+              "exchangeRate": "0.8600190064",
+              "forexAmount": "10475",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf03.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "444721",
+          "currency": "EUR",
+          "date": "2015-08-24T16:38",
+          "exDate": null,
+          "exchangeRate": "0.8599154703",
+          "failure": null,
+          "fees": "3124",
+          "forexCurrency": "USD",
+          "forexGrossValue": "520800",
+          "grossValue": "447845",
+          "isin": "US8270481091",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "Silgan Holdings Inc. Registered Shares DL -,01",
+          "shares": "10000000000",
+          "source": "Verkauf03.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "1615",
+              "currency": "EUR",
+              "exchangeRate": "0.8599154703",
+              "forexAmount": "1878",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            },
+            {
+              "amount": "1500",
+              "currency": "EUR",
+              "exchangeRate": "0.8599154703",
+              "forexAmount": "1744",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            },
+            {
+              "amount": "9",
+              "currency": "EUR",
+              "exchangeRate": "0.8599154703",
+              "forexAmount": "10",
+              "forexCurrency": "USD",
+              "type": "FEE"
+            },
+            {
+              "amount": "447845",
+              "currency": "EUR",
+              "exchangeRate": "0.8599154703",
+              "forexAmount": "520800",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "9808",
+          "currency": "EUR",
+          "date": "2015-08-24T00:00",
+          "exDate": null,
+          "exchangeRate": "0.8599154703",
+          "failure": null,
+          "fees": "0",
+          "forexCurrency": "USD",
+          "forexGrossValue": "11406",
+          "grossValue": "9808",
+          "isin": "US8270481091",
+          "note": null,
+          "securityCurrency": "USD",
+          "securityName": "Silgan Holdings Inc. Registered Shares DL -,01",
+          "shares": "10000000000",
+          "source": "Verkauf03.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [
+            {
+              "amount": "9808",
+              "currency": "EUR",
+              "exchangeRate": "0.8599154703",
+              "forexAmount": "11406",
+              "forexCurrency": "USD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf04.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "541400",
+          "currency": "EUR",
+          "date": "2020-07-07T10:36",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "DE000A0B65S3",
+          "note": "Abrechnungs-Nr. 4527275",
+          "securityCurrency": "EUR",
+          "securityName": "PAION AG Inhaber-Aktien o.N.",
+          "shares": "190000000000",
+          "source": "Verkauf04.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "1646",
+          "currency": "EUR",
+          "date": "2020-07-07T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "DE000A0B65S3",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "PAION AG Inhaber-Aktien o.N.",
+          "shares": "190000000000",
+          "source": "Verkauf04.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf05.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "257752",
+          "currency": "EUR",
+          "date": "2020-12-09T13:04",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "SE0014855029",
+          "note": "Abrechnungs-Nr. 123456",
+          "securityCurrency": "EUR",
+          "securityName": "Implantica AG Reg.Sw.Dep.Rcpts (SDRs)/1 o.N.",
+          "shares": "22000000000",
+          "source": "Verkauf05.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf06.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "1750900",
+          "currency": "EUR",
+          "date": "2021-06-16T10:12",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "US09075V1026",
+          "note": "Abrechnungs-Nr. 98765432",
+          "securityCurrency": "EUR",
+          "securityName": "BioNTech SE Nam.-Akt.(sp.ADRs)1/o.N.",
+          "shares": "10000000000",
+          "source": "Verkauf06.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "17859",
+          "currency": "EUR",
+          "date": "2021-06-16T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "US09075V1026",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "BioNTech SE Nam.-Akt.(sp.ADRs)1/o.N.",
+          "shares": "10000000000",
+          "source": "Verkauf06.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf07.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2625200",
+          "currency": "EUR",
+          "date": "2021-05-31T08:50",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "NL0015436031",
+          "note": "Abrechnungs-Nr. 12106108",
+          "securityCurrency": "EUR",
+          "securityName": "CureVac N.V. Namensaktien   o.N.",
+          "shares": "30000000000",
+          "source": "Verkauf07.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "55108",
+          "currency": "EUR",
+          "date": "2021-05-31T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "NL0015436031",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "CureVac N.V. Namensaktien   o.N.",
+          "shares": "30000000000",
+          "source": "Verkauf07.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf08.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2791145",
+          "currency": "EUR",
+          "date": "2021-05-26T09:01",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "NL0015436031",
+          "note": "Abrechnungs-Nr. 43214321",
+          "securityCurrency": "EUR",
+          "securityName": "CureVac N.V. Namensaktien   o.N.",
+          "shares": "30000000000",
+          "source": "Verkauf08.txt",
+          "taxes": "38055",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "33529",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1844",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "2682",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf09.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "2625200",
+          "currency": "EUR",
+          "date": "2021-05-31T08:50",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "NL0015436031",
+          "note": "Abrechnungs-Nr. 12106108",
+          "securityCurrency": "EUR",
+          "securityName": "CureVac N.V. Namensaktien   o.N.",
+          "shares": "30000000000",
+          "source": "Verkauf09.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "2791145",
+          "currency": "EUR",
+          "date": "2021-05-26T09:01",
+          "exDate": null,
+          "failure": null,
+          "fees": "100",
+          "isin": "NL0015436031",
+          "note": "Abrechnungs-Nr. 43214321",
+          "securityCurrency": "EUR",
+          "securityName": "CureVac N.V. Namensaktien   o.N.",
+          "shares": "30000000000",
+          "source": "Verkauf09.txt",
+          "taxes": "38055",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "33529",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1844",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "2682",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "100",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "FEE"
+            }
+          ],
+          "wkn": null
+        },
+        {
+          "amount": "55108",
+          "currency": "EUR",
+          "date": "2021-05-31T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "NL0015436031",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "CureVac N.V. Namensaktien   o.N.",
+          "shares": "30000000000",
+          "source": "Verkauf09.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf10.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "5",
+          "currency": "EUR",
+          "date": "2021-12-07T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "DE000HB0NKY1",
+          "note": "Abrechnungs-Nr. 00000000",
+          "securityCurrency": "EUR",
+          "securityName": "UniCredit Bank AG HVB TuBull O.EndDJIA34745,0898",
+          "shares": "5400000000",
+          "source": "Verkauf10.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf11.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "78",
+          "currency": "EUR",
+          "date": "2021-12-03T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "DE000GX3ZTT5",
+          "note": "Abrechnungs-Nr. 00000000",
+          "securityCurrency": "EUR",
+          "securityName": "Goldman Sachs Bank Europe SE TuBull O.End Nasd100 16416,89",
+          "shares": "78300000000",
+          "source": "Verkauf11.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [],
+          "wkn": null
+        },
+        {
+          "amount": "14293",
+          "currency": "EUR",
+          "date": "2021-12-03T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "DE000GX3ZTT5",
+          "note": null,
+          "securityCurrency": "EUR",
+          "securityName": "Goldman Sachs Bank Europe SE TuBull O.End Nasd100 16416,89",
+          "shares": "78300000000",
+          "source": "Verkauf11.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf12.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "101354",
+          "currency": "EUR",
+          "date": "2022-02-18T16:56",
+          "exDate": null,
+          "exchangeRate": "0.6890407382",
+          "failure": null,
+          "fees": "1934",
+          "forexCurrency": "CAD",
+          "forexGrossValue": "149900",
+          "grossValue": "103288",
+          "isin": "CA32076V1031",
+          "note": "Abrechnungs-Nr. 99887755",
+          "securityCurrency": "CAD",
+          "securityName": "First Majestic Silver Corp. Registered Shares o.N.",
+          "shares": "10000000000",
+          "source": "Verkauf12.txt",
+          "taxes": "0",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "900",
+              "currency": "EUR",
+              "exchangeRate": "0.6890407382",
+              "forexAmount": "1306",
+              "forexCurrency": "CAD",
+              "type": "FEE"
+            },
+            {
+              "amount": "1034",
+              "currency": "EUR",
+              "exchangeRate": "0.6890407382",
+              "forexAmount": "1500",
+              "forexCurrency": "CAD",
+              "type": "FEE"
+            },
+            {
+              "amount": "103288",
+              "currency": "EUR",
+              "exchangeRate": "0.6890407382",
+              "forexAmount": "149900",
+              "forexCurrency": "CAD",
+              "type": "GROSS_VALUE"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf13.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "988000",
+          "currency": "EUR",
+          "date": "2024-03-15T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "DE0001104875",
+          "note": "Abrechnungs-Nr. 12345678",
+          "securityCurrency": "EUR",
+          "securityName": "Bundesrep.Deutschland Bundesschatzanw. v.22(24)",
+          "shares": "10000000000",
+          "source": "Verkauf13.txt",
+          "taxes": "12000",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "10000",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1000",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1000",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf14.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "1160",
+          "currency": "EUR",
+          "date": "2024-11-07T16:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "IE00BL25JM42",
+          "note": "Abrechnungs-Nr. 64518224",
+          "securityCurrency": "EUR",
+          "securityName": "Xtr.(IE) - MSCI World Value Registered Shares 1C USD o.N.",
+          "shares": "27410000",
+          "source": "Verkauf14.txt",
+          "taxes": "7",
+          "type": "SELL",
+          "units": [
+            {
+              "amount": "6",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            },
+            {
+              "amount": "1",
+              "currency": "EUR",
+              "exchangeRate": null,
+              "forexAmount": null,
+              "forexCurrency": null,
+              "type": "TAX"
+            }
+          ],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Verkauf_Steuerkorrektur01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "4756",
+          "currency": "EUR",
+          "date": "2025-01-17T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "LU1602145119",
+          "note": "Abrechnungs-Nr. 50345944 | Steuerliche Korrektur Abrechnung Nr. 55935348 vom 09.01.2025",
+          "securityCurrency": "EUR",
+          "securityName": "AIS-Am.I.Eq.Gl.M.Sm.Allo.Sc.B. Act.Nom.Uc.ETF DR EUR o.N.",
+          "shares": "2900000000",
+          "source": "Verkauf_Steuerkorrektur01.txt",
+          "taxes": "0",
+          "type": "TAX_REFUND",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "Vorabpauschale01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "amount": "1143",
+          "currency": "EUR",
+          "date": "2024-01-15T00:00",
+          "exDate": null,
+          "failure": null,
+          "fees": "0",
+          "isin": "IE00B4L5Y983",
+          "note": "Abrechnungs-Nr. 92956682",
+          "securityCurrency": "EUR",
+          "securityName": "iShsIII-Core MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "shares": "5000000000",
+          "source": "Vorabpauschale01.txt",
+          "taxes": "0",
+          "type": "TAXES",
+          "units": [],
+          "wkn": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "engine": "Portfolio Performance",
+    "fixtureLicense": "EPL-1.0",
+    "fixtures": [
+      {
+        "file": "AnleiheKauf01.txt",
+        "sha256": "27894d7acd2d334570d944c571081012cc7f793316651936f6e153d7b749fb62"
+      },
+      {
+        "file": "AnleiheVerkauf01.txt",
+        "sha256": "66794da6389e5bc1e5937064e247e22ce8d6eb523ac0798dae297412b453631f"
+      },
+      {
+        "file": "AnleiheZinsen01.txt",
+        "sha256": "953ee2a39d8c8ba874be63186d423ebc2e89d00331f2236396b562e02695906a"
+      },
+      {
+        "file": "Ausbuchung01.txt",
+        "sha256": "e97099cfe76b843045d5e7aa966911332416f0a16c9430d0dc4d09ec4304b692"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "5111038430ce69baa4dfbb80ef7d0a7a66988c7996796a5b47f8fc165a8d0ef0"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "e3475b6d5e54b5d00535f8348fa4bad721195f964feb24ca5b457f01d1a51848"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "56a531075ffc9a929f0ea2c86ad7b027f88bf09d1fd759c314edf8ed862c4c40"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "5726a0b71322850a9fe9a0ad565692cf939d1d1aa66f44ab989cb8bf96a98a43"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "16fa25190235d92db5640d1a86dc8b5d68d17fecef506577388c211c1a411809"
+      },
+      {
+        "file": "Dividende06.txt",
+        "sha256": "1574c8ad9d06bc74d0cbf26b8587423528b4e7661ee34144f134be2db4dc0bbb"
+      },
+      {
+        "file": "Dividende07.txt",
+        "sha256": "6e1196e64b7106fbf651944da5dccdaa7fce6767d57ef8bb876259abdcbe7db6"
+      },
+      {
+        "file": "Dividende08.txt",
+        "sha256": "89d856d53091c350f69f536e1a3c55b16a29be710eedc332fa1d98bb45c5965d"
+      },
+      {
+        "file": "Dividende09.txt",
+        "sha256": "05f1b2009f41d661b681282bf206c7ca1da44fadef1322f19e2137df4a835db3"
+      },
+      {
+        "file": "Dividende10.txt",
+        "sha256": "5e385474492ca2d06e39c036e3812de6ad3e811d205c1017fe59bda4fd6a7fa6"
+      },
+      {
+        "file": "Dividende11.txt",
+        "sha256": "ec529f1e64ea9808dbc5471114ff35a6fdab24cc83ffff84b2e90e30cb520677"
+      },
+      {
+        "file": "Dividende12.txt",
+        "sha256": "453c4cbc8036182f3c6c9be2ddc47042e4e891fad6f04a1bd70eebc55a5ee951"
+      },
+      {
+        "file": "Dividende13.txt",
+        "sha256": "d3d69550e7667f8b4d2ecf869afd5d58c64a230e2f70d5bc4a2b3643bf61c248"
+      },
+      {
+        "file": "Dividende14.txt",
+        "sha256": "37176f94303b82c242cf44423323c10d3fdeadd6ac4bd3ac5b34e1a0355bd7ba"
+      },
+      {
+        "file": "Dividende15.txt",
+        "sha256": "1b6fc89aeb0dc5e9550378023fc76065ce41608e791fdc7260b0ed74b8c23d68"
+      },
+      {
+        "file": "Einbuchung01.txt",
+        "sha256": "68a2d5d75a65ac2594aa9b9b787577079a2ed884d7f52767c63fd0ebf11640c3"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "2bb819c2144e7f131ec28e380a5dbe6dcf4db13e51f390fc5fafca10e14473e5"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "2d333e5af6c181af5423c388b537c9393746c017efa8eaafd99efd81a762eda1"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "5e82a34ffb679acd071eb0828910af653805bffc7cc64333cf6764a194c435fe"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "126454f9d0382af56633af00dde6cd0b7187b61110a7268c1b8cc4e407a3301c"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "48c3d08d427dab50d4fd25fd277c8ba785dbdc8c35a59c80a6c0bdef1853f7e6"
+      },
+      {
+        "file": "Kauf06.txt",
+        "sha256": "eb8e1fc34d7443b7f0dc31aa6a3e158f09d49cef9492704406bedbd372a0608a"
+      },
+      {
+        "file": "Kauf07.txt",
+        "sha256": "c6dab7a93eff08b9608a20086e1091ea0b2dc169d9920f07680d610e18ca713e"
+      },
+      {
+        "file": "Kauf08.txt",
+        "sha256": "09abfb96f0b9516d8da2d0496b401779a193d9f51710b80a68b7c86e9788f8e3"
+      },
+      {
+        "file": "Kauf09.txt",
+        "sha256": "124986df88e0d235a40155f0895de8ac0ff65102e7af0ab4fd8572a8543d7b9f"
+      },
+      {
+        "file": "Kauf10.txt",
+        "sha256": "d307ec10950040d9df8f34b00d92fa29c7ce8b47e0a319d8e0c955156c2cc918"
+      },
+      {
+        "file": "Kauf11.txt",
+        "sha256": "322f92e8d5fcc0440f7cde975b00873ccc46d83a402ed1a25c41bfce20336e42"
+      },
+      {
+        "file": "Kauf12.txt",
+        "sha256": "314e5962ff789afcf18f1b44c5ff78f3b292904318d815b2bff97b8d394abbc1"
+      },
+      {
+        "file": "Kauf13.txt",
+        "sha256": "dc8fb0b56fd4eb5efa4f0d256caea21185140ab6b01a3b47d928d96184e69384"
+      },
+      {
+        "file": "Kauf14.txt",
+        "sha256": "7ab65616387f97f2f32c0a1f249f435602cb7267b0cfc4c74256e12b075333ed"
+      },
+      {
+        "file": "Kontoumsaetze01.txt",
+        "sha256": "3eea3755475f3f229dbae0bea8572147f1497bcef56d53ce45fcad692e77ea22"
+      },
+      {
+        "file": "Kontoumsaetze02.txt",
+        "sha256": "a215bff864ae55987f9b85bc52368ca19378be71e257d7bcd5c12180cacda5c4"
+      },
+      {
+        "file": "Kontoumsaetze03.txt",
+        "sha256": "d95aeeeb8ca8c8216823c361305b85c70e85cc9d0269a14001d4ac6d11a23a42"
+      },
+      {
+        "file": "Kontoumsaetze04.txt",
+        "sha256": "2251b33ac51dbec57985458582e70a862cf34619f2b27cae0e95a52907052384"
+      },
+      {
+        "file": "Kontoumsaetze05.txt",
+        "sha256": "037d95d194f16376d76ce94547e46531169ddb8603d49c5670e232468293c354"
+      },
+      {
+        "file": "Kontoumsaetze06.txt",
+        "sha256": "0bb2e053851271a47c2afb8b106f3fe8de2c17219b61d6521d717caab0e64fc7"
+      },
+      {
+        "file": "Kontoumsaetze07.txt",
+        "sha256": "70523b98142ae40394092f18335c275062e4ac6dfa84d786b3fb90adca08028e"
+      },
+      {
+        "file": "Kontoumsaetze08.txt",
+        "sha256": "231f4ae58ab7959464b45530961f05c4e786f551f4df9556528161927b4afeac"
+      },
+      {
+        "file": "Kontoumsaetze09.txt",
+        "sha256": "9ddd4274e0dd3da49db45798d45379e7fd506ae7ed290dac79553bb9e1b97d88"
+      },
+      {
+        "file": "Kontoumsaetze10.txt",
+        "sha256": "7b00941ec4190413d927159ae26e766215ba6a97aa88e09ed499c8d51d548252"
+      },
+      {
+        "file": "Kontoumsaetze11.txt",
+        "sha256": "e571cdedb7f8ea91585b02b531796476e95d5acc38ce0ca94bc41cfd81123742"
+      },
+      {
+        "file": "Kontoumsaetze12.txt",
+        "sha256": "40b56344782b668234e81b0ddb10d7d9c472a58450a7f10d29a2a75d7f51c6fc"
+      },
+      {
+        "file": "MultipleKaufVerkauf01.txt",
+        "sha256": "f3f2fe885ce18fc51c3527a979ba9d703ba25356948420a3374e55222528361a"
+      },
+      {
+        "file": "Split01.txt",
+        "sha256": "64a000bb72df5b190e3b1a487e8907421e6a04feee7902a0e8397d6e60e341a7"
+      },
+      {
+        "file": "Steuerausgleich01.txt",
+        "sha256": "208c50a2e085e1ce3bb5ea5acd14d38db8e184cff3da8fd18acc4343182c6faf"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "0abea88bedd24a5824fcd066856503c0b1b5d10c42ad46a7ea4d4b4a0b254a55"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "5e2e9af65081db8c635bd028c2ad0c8238d98e6f37500cf0c297a771a3d179a6"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "3bf96f86f4afc48cc6b95f32046de8000a5597f3c8e9e529001030e908cc59a7"
+      },
+      {
+        "file": "Verkauf04.txt",
+        "sha256": "9ebaddf826b47f8947b354f72efbd8c9a40534a1d2663f191c6cb24886706f3e"
+      },
+      {
+        "file": "Verkauf05.txt",
+        "sha256": "58f90661659e07a8e0be0742bdef1baa9be80777f45be6ebac6bacdfa1220dee"
+      },
+      {
+        "file": "Verkauf06.txt",
+        "sha256": "931e949c5a8c7c626cff524a708e18d378a9a82c9fecc9bcab7553235d654ab8"
+      },
+      {
+        "file": "Verkauf07.txt",
+        "sha256": "22d854e2676eb5b6a69e4b39942c95d3c1667395d0ce54e7d4316f0a8ec26072"
+      },
+      {
+        "file": "Verkauf08.txt",
+        "sha256": "ba84fd200ae3d6e2d28aec53017c02f6f12026e3c86c654e0aeccd5d06e84b08"
+      },
+      {
+        "file": "Verkauf09.txt",
+        "sha256": "4c91c0c269001e68a6e3ecb2b3c75a32e10624bfbfc317ee2294a8e4d1ab8102"
+      },
+      {
+        "file": "Verkauf10.txt",
+        "sha256": "cf2583c34a030453059c72eacfa7268ce8acaa2a284a1614c5517ac42f587364"
+      },
+      {
+        "file": "Verkauf11.txt",
+        "sha256": "86e65a2ff92c07fd349fec830ceb41b35128ebba7bbac0c686f8d066ce2c74c4"
+      },
+      {
+        "file": "Verkauf12.txt",
+        "sha256": "41e44677c990c1c05c3ad1319ca937b1ab97f9b7fc1b31d2dc1699aec30bcfdc"
+      },
+      {
+        "file": "Verkauf13.txt",
+        "sha256": "811d3f2390a91f7f0c26223378cdb9b123e349ff7c161c3bb17435e69fc97b15"
+      },
+      {
+        "file": "Verkauf14.txt",
+        "sha256": "36f98bea57c6acefbe184dcd8f4a6530da9efd81fdbba83b8a7d5a1743f30f1b"
+      },
+      {
+        "file": "Verkauf_Steuerkorrektur01.txt",
+        "sha256": "45fb5a625315e4b6f3236af1ba210e0286206909613fdffd99eb925951bc7044"
+      },
+      {
+        "file": "Vorabpauschale01.txt",
+        "sha256": "575e12ba8f574f3f3d3af276c6addd08d0e693fbba3cb2933421e76afcc32b6e"
+      }
+    ],
+    "harnessSha256": "11eb2ba7ed635400e1d8c025948dc390d97eec3dffcbbf3f36cd97b40094adb2",
+    "originalClass": "name.abuchen.portfolio.datatransfer.pdf.DABPDFExtractor",
+    "runnerSha256": "e87d1553f78252d1771784f23ae30919a8506844e2dad6d5c1d7916d4dcbf1e6",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "textDecoding": "UTF-8 mit Ersetzungszeichen wie PP-Testparser; SHA-256 über Originalbytes",
+    "version": "0.90.0"
+  }
+}

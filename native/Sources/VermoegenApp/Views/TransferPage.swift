@@ -158,12 +158,14 @@ struct ActionLine<Action: View>: View {
 
 private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
   case csv = "CSV-Buchungen"
+  case xtb = "XTB Cash Operations (CSV)"
+  case tradeRepublic = "Trade Republic (CSV)"
   case pdf = "Wertpapierabrechnungen (PDF)"
   case flex = "Interactive Brokers Flex XML"
   var id: Self { self }
   var formats: [UTType] {
     switch self {
-    case .csv: [.commaSeparatedText, .tabSeparatedText]
+    case .csv, .xtb, .tradeRepublic: [.commaSeparatedText, .tabSeparatedText]
     case .pdf: [.pdf]
     case .flex: [.xml]
     }
@@ -172,13 +174,16 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
     switch self {
     case .csv:
       "CSV mit Spaltenüberschriften für Datum, Typ und Betrag. Abweichende Spalten lassen sich zuordnen."
+    case .tradeRepublic: "Transaktionsexport von Trade Republic mit Datum, Kategorie, Typ, Betrag und Währung."
+    case .xtb: "XTB-Export aus Cash Operations. Der Dateiname beginnt mit der Kontowährung, zum Beispiel EUR_Konto.csv."
     case .flex: "Export aus einer Flex Query mit Trades und Cash Transactions."
     case .pdf:
       """
       Trade Republic: geprüfte Käufe, Verkäufe, Sparpläne, Dividenden, Zinsen und belastete \
       Vorabpauschalen. Weitere vorhandene Adapter: Baader Bank, Scalable Capital, ING, DKB, \
       comdirect, Consorsbank, S Broker/Sparkasse, Commerzbank, Postbank, Flatex / FinTech Group Bank, \
-      N26 und Deutsche Bank. Die Unterstützung ist auf geprüfte Belegvarianten begrenzt. \
+      N26, Deutsche Bank, DAB, Onvista, DEGIRO, C24, Alpac Capital, Bank11, Bundesschatz, \
+      Raisin Bank, Ford Money, Openbank und Tradegate. Die Unterstützung ist auf geprüfte Belegvarianten begrenzt. \
       Prüfe Stücke, Gebühren, Steuern und Fremdwährungen in den Buchungsdetails vor der Übernahme.
       """
     }
@@ -215,6 +220,8 @@ private struct BookingImportPanel: View {
   @State private var columns: [String: String] = [:]
   @State private var delimiter = ""
   @State private var decimal = ""
+  @AppStorage("bookingCSVPresetsV1") private var storedCSVPresets = Data()
+  @State private var presetName = ""
   @State private var urls: [URL] = []
   @State private var loading = false
   @State private var error: String?
@@ -299,6 +306,8 @@ private struct BookingImportPanel: View {
         DisclosureGroup("Unterstützte Belege") {
           Text(kind.detail).font(.caption).foregroundStyle(.secondary).padding(.top, 5)
         }
+        TradeRepublicCorrectionAction(model: model, accountId: account)
+          .disabled(loading || pdfRequest != nil)
       } else {
         Text(kind.detail).font(.caption).foregroundStyle(.secondary)
       }
@@ -329,7 +338,7 @@ private struct BookingImportPanel: View {
             }
           }.padding(.vertical, 5)
           Text(
-            "Fremdwährungsbuchungen: Bruttobetrag, Bruttowährung und Wechselkurs gemeinsam zuordnen. Bruttobetrag × Wechselkurs ergibt den Bruttowert in Buchungswährung. Betrag enthält bei Kauf/Einlieferung die Kosten und ist bei Verkauf/Auslieferung um die Kosten vermindert. Ohne Zielkonto sind Ein-/Auslieferungen und Depotüberträge möglich."
+            "Mit Bruttobetrag und Bruttowährung rechnet der Kurs in die Buchungswährung um. Bei Dividenden, Steuern und Gebühren mit bekanntem Fremdwährungswertpapier kann nur der Wechselkurs angegeben werden. Dann rechnet er von der Buchungs- in die Wertpapierwährung. Ohne Zielkonto sind Ein-/Auslieferungen und Depotüberträge möglich."
           ).font(.caption).foregroundStyle(.secondary)
           HStack {
             Picker("Spaltentrenner", selection: $delimiter) {
@@ -344,6 +353,7 @@ private struct BookingImportPanel: View {
               Text("Punkt").tag(".")
             }
           }
+          csvPresetControls
         }.disabled(loading)
       }
       Divider()
@@ -487,12 +497,13 @@ private struct BookingImportPanel: View {
         accountTarget: model.document.accounts.first { $0.id == account },
         portfolioTarget: model.document.portfolios.first { $0.id == portfolio })
       : nil
+    let format = kind
     loading = true
     error = nil
     Task {
       do {
         let source = try await Task.detached {
-          try loadBookingImport(url: url, context: context, mapping: mapping)
+          try loadBookingImport(url: url, context: context, format: format, mapping: mapping)
         }.value
         guard model.databaseReady, DocumentStamp(model) == stamp else {
           throw ViewInputError(
@@ -502,6 +513,57 @@ private struct BookingImportPanel: View {
           source: source, document: stamp, duplicates: model.duplicateImportIds(source))
       } catch let failure { error = failure.localizedDescription }
       loading = false
+    }
+  }
+
+  private var csvPresets: [String: BookingCSVColumnPreset] {
+    (try? JSONDecoder().decode([String: BookingCSVColumnPreset].self, from: storedCSVPresets)) ?? [:]
+  }
+
+  private var csvPresetControls: some View {
+    let presets = csvPresets
+    let name = WorkbenchFormat.trimmed(presetName)
+    return ViewThatFits(in: .horizontal) {
+      HStack { csvPresetActions(presets, name: name) }
+      VStack(alignment: .leading) { csvPresetActions(presets, name: name) }
+    }
+  }
+
+  @ViewBuilder private func csvPresetActions(_ presets: [String: BookingCSVColumnPreset], name: String)
+    -> some View
+  {
+    Menu("CSV-Zuordnung laden") {
+      ForEach(presets.keys.sorted(), id: \.self) { key in
+        Button(key) {
+          guard let preset = presets[key] else { return }
+          columns = preset.columns
+          delimiter = preset.delimiter
+          decimal = preset.decimal
+          presetName = key
+        }
+      }
+    }.disabled(presets.isEmpty)
+    TextField("Name der CSV-Zuordnung", text: $presetName).frame(maxWidth: 210)
+    Button(presets[name] == nil ? "Zuordnung speichern" : "Zuordnung aktualisieren") {
+      var updated = presets
+      updated[name] = BookingCSVColumnPreset(
+        columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
+        delimiter: delimiter, decimal: decimal)
+      saveCSVPresets(updated)
+    }.disabled(name.isEmpty || name.count > 80 || (presets.count >= 50 && presets[name] == nil))
+    Button("Zuordnung löschen", role: .destructive) {
+      var updated = presets
+      updated.removeValue(forKey: name)
+      saveCSVPresets(updated)
+      presetName = ""
+    }.disabled(presets[name] == nil)
+  }
+
+  private func saveCSVPresets(_ presets: [String: BookingCSVColumnPreset]) {
+    do {
+      storedCSVPresets = try JSONEncoder().encode(presets)
+    } catch {
+      self.error = "Die CSV-Zuordnung konnte nicht gespeichert werden."
     }
   }
 
@@ -540,11 +602,24 @@ private struct PDFImportRequest: Identifiable, Sendable {
   let document: DocumentStamp
 }
 
+private struct BookingCSVColumnPreset: Codable {
+  let columns: [String: String]
+  let delimiter: String
+  let decimal: String
+}
+
 private func loadBookingImport(
-  url: URL, context: ImportContext, mapping: CSVMapping?
+  url: URL, context: ImportContext, format: ImportKind, mapping: CSVMapping?
 ) throws -> ImportPreview {
   let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
   guard size <= 64 * 1024 * 1024 else { throw ViewInputError("Die Datei ist zu groß.") }
+  if format == .xtb {
+    return parseXTBCSV(try Data(contentsOf: url), filename: url.lastPathComponent, context: context)
+  }
+  if format == .tradeRepublic {
+    return parseTradeRepublicCSV(
+      try Data(contentsOf: url), filename: url.lastPathComponent, context: context)
+  }
   let text = try String(contentsOf: url, encoding: .utf8)
   if let mapping { return parseCSV(text, context: context, mapping: mapping) }
   return parseIBFlexXML(text, context: context)
