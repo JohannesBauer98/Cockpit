@@ -490,16 +490,16 @@ private struct BenchmarkChart: View {
                   x: .value("Datum", point.date), yStart: .value("Untergrenze", baseline),
                   yEnd: .value("Rendite", value)
                 )
-                .foregroundStyle(chartAreaGradient(WorkbenchStyle.teal))
+                .foregroundStyle(WorkbenchChartStyle.areaGradient())
                 .accessibilityHidden(true)
                 LineMark(
                   x: .value("Datum", point.date), y: .value("Rendite", value),
                   series: .value("Reihe", "Portfolio")
                 )
-                .foregroundStyle(WorkbenchStyle.teal)
-                .lineStyle(StrokeStyle(lineWidth: 2.25))
+                .foregroundStyle(WorkbenchChartStyle.primary)
+                .lineStyle(WorkbenchChartStyle.lineStroke)
               } else {
-                returnPoint(date: point.date, value: value, color: WorkbenchStyle.teal)
+                returnPoint(date: point.date, value: value, color: WorkbenchChartStyle.primary)
               }
             }
             if let value = point.benchmark {
@@ -508,21 +508,21 @@ private struct BenchmarkChart: View {
                   x: .value("Datum", point.date), y: .value("Rendite", value),
                   series: .value("Reihe", "Benchmark")
                 )
-                .foregroundStyle(WorkbenchStyle.gold)
-                .lineStyle(StrokeStyle(lineWidth: 1.75, dash: [4, 3]))
+                .foregroundStyle(WorkbenchChartStyle.muted)
+                .lineStyle(WorkbenchChartStyle.comparisonStroke)
               } else {
-                returnPoint(date: point.date, value: value, color: WorkbenchStyle.gold)
+                returnPoint(date: point.date, value: value, color: WorkbenchChartStyle.muted)
               }
             }
           }
           if let selected {
             ChartSelectionRule(date: selected.date)
             if let value = selected.portfolio, portfolioCount > 1 {
-              returnPoint(date: selected.date, value: value, color: WorkbenchStyle.teal)
+              returnPoint(date: selected.date, value: value, color: WorkbenchChartStyle.primary)
                 .accessibilityHidden(true)
             }
             if let value = selected.benchmark, benchmarkCount > 1 {
-              returnPoint(date: selected.date, value: value, color: WorkbenchStyle.gold)
+              returnPoint(date: selected.date, value: value, color: WorkbenchChartStyle.muted)
                 .accessibilityHidden(true)
             }
           }
@@ -536,8 +536,8 @@ private struct BenchmarkChart: View {
         .accessibilityLabel("Vergleich von Benchmark und Portfolio")
 
         HStack(spacing: 14) {
-          Label("Portfolio", systemImage: "minus").foregroundStyle(WorkbenchStyle.teal)
-          Label("Benchmark", systemImage: "ellipsis").foregroundStyle(WorkbenchStyle.gold)
+          Label("Portfolio", systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
+          Label("Benchmark", systemImage: "ellipsis").foregroundStyle(WorkbenchChartStyle.muted)
         }.font(.caption)
 
         ChartDetailStrip(
@@ -545,10 +545,10 @@ private struct BenchmarkChart: View {
           values: [
             .init(
               label: "Portfolio", value: WorkbenchFormat.percent(selected?.portfolio, signed: true),
-              color: WorkbenchStyle.teal),
+              color: WorkbenchChartStyle.primary),
             .init(
               label: "Benchmark", value: WorkbenchFormat.percent(selected?.benchmark, signed: true),
-              color: WorkbenchStyle.gold),
+              color: WorkbenchChartStyle.muted),
           ])
       }
       .onChange(of: first) { _, _ in selection.reset() }

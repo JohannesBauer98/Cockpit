@@ -238,12 +238,13 @@ struct DashboardWidgetOptions: View {
         }
       }
       optionPicker(
-        "Farbschema", key: Shared.schemaKey,
+        "Farbschema für Portfolio Performance", key: Shared.schemaKey,
         options: Shared.ColorSchema.allCases.map { ($0.rawValue, $0.title) }
       ).disabled(
         widget.configuration[Shared.schemaKey].map {
           !$0.isEmpty && Shared.ColorSchema(rawValue: $0) == nil
-        } ?? false)
+        } ?? false
+      ).help("Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne.")
     }
   }
 

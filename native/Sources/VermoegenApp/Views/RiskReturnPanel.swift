@@ -147,7 +147,7 @@ struct RiskReturnPanel: View {
           x: .value("Risiko", point.volatility),
           y: .value("Rendite", point.performance)
         )
-        .symbol(point.series.kind == .benchmark ? .diamond : .circle)
+        .symbol(symbol(point.series.kind))
         .symbolSize(highlighted ? 124 : (point.series.kind == .portfolio ? 88 : 52))
         .foregroundStyle(color(point.series.kind))
         .opacity(selected == nil || highlighted ? 1 : 0.34)
@@ -237,11 +237,19 @@ struct RiskReturnPanel: View {
       .frame(height: tableHeight(points.count, rowHeight: 26, maxHeight: 245))
   }
 
+  private func symbol(_ kind: RiskReturnSeries.Kind) -> BasicChartSymbolShape {
+    switch kind {
+    case .portfolio: .square
+    case .security: .circle
+    case .benchmark: .diamond
+    }
+  }
+
   private func color(_ kind: RiskReturnSeries.Kind) -> Color {
     switch kind {
-    case .portfolio: WorkbenchStyle.teal
-    case .security: WorkbenchStyle.blue
-    case .benchmark: WorkbenchStyle.gold
+    case .portfolio: WorkbenchChartStyle.primary
+    case .security: WorkbenchChartStyle.seriesColor(at: 2)
+    case .benchmark: WorkbenchChartStyle.muted
     }
   }
 }

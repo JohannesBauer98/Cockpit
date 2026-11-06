@@ -18,7 +18,7 @@ enum WorkbenchStyle {
   static let panelInset: CGFloat = 18
   static let pageSpacing: CGFloat = 18
 
-  private static func adaptive(
+  static func adaptive(
     light: (CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat)
   ) -> Color {
     Color(nsColor: NSColor(name: nil) { appearance in
@@ -479,36 +479,35 @@ struct WealthChart: View {
             if let day = WorkbenchFormat.day(point.date) {
               if returnSeries, let change = point.returnPercent {
                 LineMark(x: .value("Datum", day), y: .value("Rendite", change))
-                  .foregroundStyle(WorkbenchStyle.teal)
-                  .lineStyle(StrokeStyle(lineWidth: 2.25))
+                  .foregroundStyle(WorkbenchChartStyle.primary)
+                  .lineStyle(WorkbenchChartStyle.lineStroke)
                 if plottedPoints.count == 1 || point.date == selectedPoint?.date {
                   PointMark(x: .value("Datum", day), y: .value("Rendite", change))
-                    .foregroundStyle(WorkbenchStyle.teal)
+                    .foregroundStyle(WorkbenchChartStyle.primary)
                 }
               } else if !returnSeries {
                 AreaMark(
                   x: .value("Datum", day), y: .value(valueLabel, point.value),
                   series: .value("Reihe", valueLabel)
                 )
-                .foregroundStyle(
-                  chartAreaGradient(WorkbenchStyle.teal))
+                .foregroundStyle(WorkbenchChartStyle.areaGradient())
                 LineMark(
                   x: .value("Datum", day), y: .value(valueLabel, point.value),
                   series: .value("Reihe", valueLabel)
                 )
-                .foregroundStyle(WorkbenchStyle.teal)
-                .lineStyle(StrokeStyle(lineWidth: 2.25))
+                .foregroundStyle(WorkbenchChartStyle.primary)
+                .lineStyle(WorkbenchChartStyle.lineStroke)
                 if plottedPoints.count == 1 || point.date == selectedPoint?.date {
                   PointMark(x: .value("Datum", day), y: .value(valueLabel, point.value))
-                    .foregroundStyle(WorkbenchStyle.teal)
+                    .foregroundStyle(WorkbenchChartStyle.primary)
                 }
                 if showCapital {
                   LineMark(
                     x: .value("Datum", day), y: .value("Kapital", point.invested),
                     series: .value("Reihe", "Kapital")
                   )
-                  .foregroundStyle(WorkbenchStyle.gold)
-                  .lineStyle(StrokeStyle(lineWidth: 1.4, dash: [4, 3]))
+                  .foregroundStyle(WorkbenchChartStyle.muted)
+                  .lineStyle(WorkbenchChartStyle.comparisonStroke)
                 }
               }
             }
@@ -532,9 +531,9 @@ struct WealthChart: View {
           values: selectedPoint.map(detailValues) ?? [])
         if !returnSeries && showCapital {
           HStack(spacing: 14) {
-            Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchStyle.teal)
+            Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
             Label("Anfangswert + Nettozuflüsse", systemImage: "ellipsis").foregroundStyle(
-              WorkbenchStyle.gold)
+              WorkbenchChartStyle.muted)
           }.font(.caption)
         }
       }
@@ -548,14 +547,14 @@ struct WealthChart: View {
   private func detailValues(_ point: TimelinePoint) -> [ChartDetailValue] {
     if returnSeries {
       return [.init(label: "Rendite", value: WorkbenchFormat.percent(point.returnPercent, signed: true),
-                    color: WorkbenchStyle.teal)]
+                    color: WorkbenchChartStyle.primary)]
     }
     let value = ChartDetailValue(
-      label: valueLabel, value: WorkbenchFormat.money(point.value, currency), color: WorkbenchStyle.teal)
+      label: valueLabel, value: WorkbenchFormat.money(point.value, currency), color: WorkbenchChartStyle.primary)
     guard showCapital else { return [value] }
     return [value, .init(
       label: "Anfangswert + Nettozuflüsse", value: WorkbenchFormat.money(point.invested, currency),
-      color: WorkbenchStyle.gold)]
+      color: WorkbenchChartStyle.muted)]
   }
 }
 

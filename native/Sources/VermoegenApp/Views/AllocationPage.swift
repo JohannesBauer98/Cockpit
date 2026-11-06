@@ -130,7 +130,7 @@ struct AllocationPage: View {
     AllocationRingChart(
       slices: items.enumerated().map { index, row in
         AllocationRingChart.Slice(
-          id: row.id, title: row.name, amount: row.value, color: WorkbenchStyle.palette[index])
+          id: row.id, title: row.name, amount: row.value, color: WorkbenchChartStyle.seriesColor(at: index))
       },
       currency: currency, title: "Ringdiagramm der Marktwertanteile", totalLabel: "Marktwert",
       height: 210
@@ -142,7 +142,7 @@ struct AllocationPage: View {
     VStack(alignment: .leading, spacing: 6) {
       ForEach(Array(items.enumerated()), id: \.element.id) { index, row in
         HStack {
-          Circle().fill(WorkbenchStyle.palette[index]).frame(width: 7, height: 7)
+          Circle().fill(WorkbenchChartStyle.seriesColor(at: index)).frame(width: 7, height: 7)
             .accessibilityHidden(true)
           if row.id.isEmpty {
             Text(row.name)
