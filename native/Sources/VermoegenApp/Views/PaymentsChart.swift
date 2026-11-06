@@ -87,17 +87,12 @@ struct PaymentsChart: View {
     {
       Chart {
         ForEach(points) { point in
-          let color = point.amount < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal
+          let color = WorkbenchChartStyle.signedColor(isNegative: point.amount < 0)
           BarMark(
             x: .value("Zeitraum", point.period.start, unit: grouping.component, calendar: calendar),
             y: .value("Betrag", point.amount)
           )
-          .foregroundStyle(
-            .linearGradient(
-              colors: [color, color.opacity(0.58)],
-              startPoint: point.amount < 0 ? .bottom : .top,
-              endPoint: point.amount < 0 ? .top : .bottom)
-          )
+          .foregroundStyle(WorkbenchChartStyle.barGradient(color, isNegative: point.amount < 0))
           .cornerRadius(3)
           .opacity(selected == nil || selected?.id == point.id ? 1 : 0.40)
           .accessibilityLabel(point.period.label)
@@ -129,7 +124,7 @@ struct PaymentsChart: View {
       ChartDetailStrip(
         title: selected?.label,
         values: selectedCell.map { cell in
-          let color = cell.decimal.map { $0 < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal }
+          let color = cell.decimal.map { WorkbenchChartStyle.signedColor(isNegative: $0 < 0) }
           return [
             ChartDetailValue(
               label: "Summe", value: cell.formatted(currency), color: color ?? .secondary)
@@ -149,7 +144,7 @@ struct PaymentsChart: View {
     let indices = Array(1...lastIndex)
     let years = Array(Set(points.map(\.year))).sorted()
     let yearLabels = years.map(String.init)
-    let colors = years.indices.map { WorkbenchStyle.palette[$0 % WorkbenchStyle.palette.count] }
+    let colors = years.indices.map(WorkbenchChartStyle.seriesColor(at:))
     let colorsByYear = Dictionary(uniqueKeysWithValues: zip(years, colors))
     let selected = cumulativeSelection.value
     Chart {
@@ -160,7 +155,7 @@ struct PaymentsChart: View {
           series: .value("Jahr", String(point.year))
         )
         .foregroundStyle(by: .value("Jahr", String(point.year)))
-        .lineStyle(StrokeStyle(lineWidth: 2.15))
+        .lineStyle(WorkbenchChartStyle.lineStroke)
         .symbol(.circle)
         .symbolSize(18)
         .accessibilityLabel(point.period.label)
@@ -171,7 +166,7 @@ struct PaymentsChart: View {
             x: .value("Zeitraum", point.index),
             y: .value("Kumuliert", point.amount)
           )
-          .foregroundStyle(colorsByYear[point.year] ?? WorkbenchStyle.teal)
+          .foregroundStyle(colorsByYear[point.year] ?? WorkbenchChartStyle.primary)
           .symbolSize(44)
           .zIndex(2)
           .accessibilityHidden(true)
@@ -209,7 +204,7 @@ struct PaymentsChart: View {
       values: selectedPoints.map {
         ChartDetailValue(
           label: String($0.year), value: $0.cell.formatted(currency),
-          color: colorsByYear[$0.year] ?? WorkbenchStyle.teal)
+          color: colorsByYear[$0.year] ?? WorkbenchChartStyle.primary)
       })
   }
 

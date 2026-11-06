@@ -190,8 +190,8 @@ private struct OverviewAssetMix: View {
 
   var body: some View {
     let slices = [
-      Slice(label: "Wertpapiere", value: overview.securitiesValue, color: WorkbenchStyle.teal),
-      Slice(label: "Konten", value: overview.cashValue, color: WorkbenchStyle.blue),
+      Slice(label: "Wertpapiere", value: overview.securitiesValue, color: WorkbenchChartStyle.primary),
+      Slice(label: "Konten", value: overview.cashValue, color: WorkbenchChartStyle.muted),
     ]
     let total = WorkbenchFormat.decimal(overview.totalValue)
     let amounts = slices.compactMap(\.amount)

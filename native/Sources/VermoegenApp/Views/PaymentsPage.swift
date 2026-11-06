@@ -298,10 +298,9 @@ struct PaymentsPage: View {
   }
 
   private func calendarTint(_ amount: Decimal?, maximum: Decimal) -> Color {
-    guard let amount, amount != 0, maximum > 0 else { return .secondary.opacity(0.08) }
-    let intensity = NSDecimalNumber(decimal: abs(amount) / maximum).doubleValue
-    return (amount < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal)
-      .opacity(0.12 + 0.24 * intensity)
+    WorkbenchChartStyle.heatmapTint(
+      amount.map { NSDecimalNumber(decimal: $0).doubleValue },
+      scale: NSDecimalNumber(decimal: maximum).doubleValue)
   }
 
   private func calendarDetail(
