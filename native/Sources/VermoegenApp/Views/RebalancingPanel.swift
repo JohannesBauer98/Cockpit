@@ -5,6 +5,7 @@ import SwiftUI
 struct RebalancingPanel: View {
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let taxonomy: Taxonomy
   let onSecurity: (String) -> Void
   @State private var draft = RebalancingDraft()
@@ -52,8 +53,14 @@ struct RebalancingPanel: View {
             ForEach(RebalancingDraft.Direction.allCases) { Text($0.rawValue).tag($0) }
           }.frame(maxWidth: 250)
           if draft.direction != .none {
-            TextField("Betrag in \(model.document.baseCurrency)", text: $draft.amount)
-              .frame(maxWidth: 240)
+            if hidesFinancialValues {
+              LabeledContent("Betrag in \(model.document.baseCurrency)") {
+                FinancialValue(draft.amount)
+              }.frame(maxWidth: 240)
+            } else {
+              TextField("Betrag in \(model.document.baseCurrency)", text: $draft.amount)
+                .frame(maxWidth: 240)
+            }
           }
           Spacer()
         }
@@ -71,12 +78,13 @@ struct RebalancingPanel: View {
             calculate(included)
           } label: {
             Label("Umschichtung berechnen", systemImage: "arrow.left.arrow.right")
-          }.buttonStyle(.borderedProminent).disabled(activeRequest != nil || included.isEmpty)
+          }.buttonStyle(.borderedProminent)
+            .disabled(activeRequest != nil || included.isEmpty || hidesFinancialValues)
           if activeRequest != nil {
             ProgressView().controlSize(.small).accessibilityLabel("Umschichtung wird berechnet")
           }
         }
-        if let error {
+        if !hidesFinancialValues, let error {
           Label(error, systemImage: "exclamationmark.circle")
             .font(.subheadline).foregroundStyle(.secondary)
         }
@@ -176,37 +184,44 @@ struct RebalancingPanel: View {
         }
       }.width(min: 140, ideal: 210)
       TableColumn("Istwert") { row in
-        Text(WorkbenchFormat.money(row.currentValue, result.currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(row.currentValue, result.currency)).monospacedDigit()
       }.width(min: 80, ideal: 110)
       TableColumn("Ziel nach Kapitalfluss") { row in
-        Text(WorkbenchFormat.money(row.targetValue, result.currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(row.targetValue, result.currency)).monospacedDigit()
       }.width(min: 135, ideal: 145)
       TableColumn("Änderung") { row in
         let sign = WorkbenchFormat.decimal(row.change).map {
           NSDecimalNumber(decimal: $0).doubleValue
         }
-        Text((sign ?? 0 > 0 ? "+" : "") + WorkbenchFormat.money(row.change, result.currency))
-          .monospacedDigit().foregroundStyle(WorkbenchFormat.percentColor(sign))
+        FinancialValue(
+          (sign ?? 0 > 0 ? "+" : "") + WorkbenchFormat.money(row.change, result.currency)
+        ).monospacedDigit()
+          .foregroundStyle(hidesFinancialValues ? Color.secondary : WorkbenchFormat.percentColor(sign))
       }.width(min: 84, ideal: 115)
-      TableColumn("Lösung") { row in Text(rebalancingSolutionLabel(row)) }
+      TableColumn("Lösung") { row in FinancialValue(rebalancingSolutionLabel(row)) }
         .width(min: 135, ideal: 183)
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
     .frame(height: tableHeight(rows.count, rowHeight: 28, maxHeight: 330))
     let sum = rows.compactMap { WorkbenchFormat.decimal($0.change) }.reduce(Decimal.zero, +)
-    Text(
-      "Summe der Vorschläge \(WorkbenchFormat.money(NSDecimalNumber(decimal: sum).stringValue, result.currency))"
-    )
-    .font(.caption).monospacedDigit()
-    if rows.contains(where: { (WorkbenchFormat.decimal($0.targetValue) ?? 0) < 0 }) {
+    HStack(spacing: 4) {
+      Text("Summe der Vorschläge")
+      FinancialValue(WorkbenchFormat.money(NSDecimalNumber(decimal: sum).stringValue, result.currency))
+    }.font(.caption).monospacedDigit()
+      .accessibilityElement(children: .combine)
+    if !hidesFinancialValues,
+      rows.contains(where: { (WorkbenchFormat.decimal($0.targetValue) ?? 0) < 0 })
+    {
       Label(
         "Der Vorschlag enthält negative Zielwerte.", systemImage: "exclamationmark.triangle"
       )
       .font(.caption).foregroundStyle(.secondary)
     }
-    ForEach(result.warnings, id: \.self) { warning in
-      Label(warning, systemImage: "exclamationmark.triangle")
-        .font(.caption).foregroundStyle(.secondary)
+    if !hidesFinancialValues {
+      ForEach(result.warnings, id: \.self) { warning in
+        Label(warning, systemImage: "exclamationmark.triangle")
+          .font(.caption).foregroundStyle(.secondary)
+      }
     }
   }
 }

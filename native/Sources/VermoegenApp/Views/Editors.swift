@@ -618,6 +618,7 @@ private struct PriceEditor: View {
   let target: PriceEditTarget
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var date: Date
   @State private var amount: String
   @State private var error: String?
@@ -661,6 +662,12 @@ private struct PriceEditor: View {
       }
       if price != nil { Button("Kurs löschen …", role: .destructive) { ask(.delete) } }
     }
+    .onChange(of: hidesFinancialValues) { _, hidden in
+      if hidden {
+        confirming = false
+        confirmation = nil
+      }
+    }
     .confirmationDialog(
       confirmation?.title ?? "Kurs ändern", isPresented: $confirming, titleVisibility: .visible,
       presenting: confirmation
@@ -680,9 +687,13 @@ private struct PriceEditor: View {
             ? "Der separat gespeicherte letzte Kurs wird gelöscht."
             : "Der historische Kurs vom \(WorkbenchFormat.dayLabel(price?.date)) wird gelöscht.")
       case .replace(let replacement, let previous):
-        Text(
-          "Am \(WorkbenchFormat.dayLabel(previous.date)) wird \(WorkbenchFormat.quote(previous.value, security.currency)) durch \(WorkbenchFormat.quote(replacement.value, security.currency)) ersetzt."
-        )
+        if hidesFinancialValues {
+          Text(FinancialVisibility.hiddenLabel)
+        } else {
+          Text(
+            "Am \(WorkbenchFormat.dayLabel(previous.date)) wird \(WorkbenchFormat.quote(previous.value, security.currency)) durch \(WorkbenchFormat.quote(replacement.value, security.currency)) ersetzt."
+          )
+        }
       }
     }
   }

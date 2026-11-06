@@ -3,6 +3,8 @@ import Foundation
 import SwiftUI
 
 struct AllocationRingChart: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+
   struct Slice: Identifiable {
     let id: String
     let title: String
@@ -27,9 +29,16 @@ struct AllocationRingChart: View {
   private let outerRadius: CGFloat = 0.96
 
   var body: some View {
+    FinancialContent(minHeight: height) { chart }
+      .onChange(of: slices.map(\.id)) { _, _ in selection.reset() }
+      .onChange(of: currency) { _, _ in selection.reset() }
+      .onChange(of: hidesFinancialValues) { _, _ in selection.reset() }
+  }
+
+  private var chart: some View {
     let total = slices.reduce(Decimal.zero) { $0 + $1.amount }
     let selected = slices.first { $0.id == selection.value }
-    Chart(slices) { slice in
+    return Chart(slices) { slice in
       SectorMark(
         angle: .value("Wert", slice.plottedAmount),
         innerRadius: .ratio(innerRadius),
@@ -87,8 +96,6 @@ struct AllocationRingChart: View {
     }
     .frame(height: height)
     .accessibilityLabel(title)
-    .onChange(of: slices.map(\.id)) { _, _ in selection.reset() }
-    .onChange(of: currency) { _, _ in selection.reset() }
   }
 
   private func share(_ slice: Slice, total: Decimal) -> String {

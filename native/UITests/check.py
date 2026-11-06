@@ -57,7 +57,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         ] + files)
 
     files = (
-        "Design.swift", "ChartInteraction.swift", "AssetVisibility.swift", "EditorDrafts.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
+        "Design.swift", "ChartInteraction.swift", "FinancialVisibility.swift", "AssetVisibility.swift", "EditorDrafts.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
         "GroupWeightDraft.swift", "PlanPreviewSnapshot.swift",
         "BookingImportLaunch.swift", "BookingImportLabels.swift", "SecurityCSVImportPanel.swift", "PDFImportLoader.swift", "PDFImportReview.swift",
         "ReportAnalysisRequest.swift", "BookingJournal.swift", "RebalancingDraft.swift",
