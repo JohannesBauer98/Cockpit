@@ -14,6 +14,7 @@ struct BookingPage: View {
   let duplicate: (String, DocumentStamp) -> Void
   let onFirstBooking: () -> Void
   let onImport: () -> Void
+  @Environment(\.assetVisibility) private var visibility
   @State private var search = ""
   @State private var filterDates = false
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
@@ -141,6 +142,8 @@ struct BookingPage: View {
 
   @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
     let labels = BookingImportLabels(document)
+    let retainedPortfolios: Set<String> = if case .portfolio(let id) = scope.target { [id] } else { [] }
+    let portfolios = visibility.portfolios(in: document, retaining: retainedPortfolios)
     SearchField(placeholder: "Name, ISIN, Notiz oder Betrag", value: $search)
     Picker("Buchungsbereich", selection: $scope) {
       Text("Alle Buchungen").tag(BookingJournalScope.all)
@@ -157,10 +160,10 @@ struct BookingPage: View {
           }
         }
       }
-      if !document.portfolios.isEmpty {
+      if !portfolios.isEmpty {
         Section("Depots") {
-          ForEach(document.portfolios) {
-            Text("Depot · \(labels.portfolio($0.id))")
+          ForEach(portfolios) {
+            Text("Depot · \(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))")
               .tag(BookingJournalScope.owner(.portfolio($0.id)))
           }
         }

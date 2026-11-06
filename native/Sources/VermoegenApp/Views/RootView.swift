@@ -11,6 +11,7 @@ struct RootView: View {
   @State private var bookingType = ""
   @State private var searching = false
   @State private var searchDestination: WorkbenchSearchDestination?
+  @State private var assetVisibility = AssetVisibility.active
 
   var body: some View {
     NavigationSplitView {
@@ -67,6 +68,7 @@ struct RootView: View {
       bookingType = ""
       searchDestination = nil
       searching = false
+      assetVisibility = .active
     }
     .onChange(of: model.databaseReady) { _, ready in
       if !ready {
@@ -82,6 +84,19 @@ struct RootView: View {
     }
     .onChange(of: model.selection) { _, section in
       if section != .transfer { contextualImport = nil }
+    }
+    .onChange(of: assetVisibility) { _, current in
+      if let focusedSecurity,
+        let security = model.document.securities.first(where: { $0.id == focusedSecurity }),
+        !current.includes(retired: security.retired)
+      {
+        self.focusedSecurity = nil
+      }
+      if case .portfolio(let portfolio) = ledgerDetail?.resolve(in: model.document),
+        !current.includes(retired: portfolio.retired)
+      {
+        ledgerDetail = nil
+      }
     }
     .sheet(item: $editor) { value in
       NativeEditorSheet(presentation: value, model: model)
@@ -103,6 +118,8 @@ struct RootView: View {
       Text(model.error ?? "")
     }
     .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
+    .environment(\.assetVisibility, assetVisibility)
+    .environment(\.assetVisibilitySelection, $assetVisibility)
   }
 
   private var sidebarBrand: some View {
@@ -139,6 +156,16 @@ struct RootView: View {
         }
         .keyboardShortcut("k", modifiers: [.command])
         .help("Im Vermögen suchen (⌘K)")
+        Menu {
+          Toggle("Inaktive anzeigen", isOn: $assetVisibility.showsInactiveAssets)
+        } label: {
+          Label(
+            "Filter",
+            systemImage: assetVisibility == .all
+              ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+        }
+        .help("Sichtbarkeit von Wertpapieren und Depots")
+        .accessibilityValue(assetVisibility == .all ? "Inaktive sichtbar" : "Nur aktive sichtbar")
         sectionToolbar
       }
     }

@@ -7,6 +7,7 @@ struct WorkbenchSearchSheet: View {
   let sections: [WorkbenchSearchSection]
   let open: (WorkbenchSearchDestination) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @FocusState private var searchFocused: Bool
   @State private var query = ""
   @State private var index: WorkbenchSearchIndex?
@@ -61,6 +62,7 @@ struct WorkbenchSearchSheet: View {
         Text(query.isEmpty ? "Ansichten" : "\(matches.count) angezeigte Treffer")
           .font(.caption).foregroundStyle(.secondary)
         Spacer()
+        AssetVisibilityToggle()
         Button("Schließen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button("Öffnen", action: openSelection).buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction).disabled(selected == nil)
@@ -69,6 +71,7 @@ struct WorkbenchSearchSheet: View {
     .frame(width: 625, height: 450)
     .onAppear { searchFocused = true }
     .onChange(of: query) { _, _ in updateMatches() }
+    .onChange(of: visibility) { _, _ in updateMatches() }
     .task(id: stamp) {
       let document = document
       let sections = sections
@@ -97,7 +100,7 @@ struct WorkbenchSearchSheet: View {
   }
 
   private func updateMatches() {
-    matches = index?.results(matching: query) ?? []
+    matches = index?.results(matching: query, visibility: visibility) ?? []
     selected = matches.first?.id
   }
 

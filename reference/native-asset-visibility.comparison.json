@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:30:23+01:00",
+  "scope": "Nativer Sichtbarkeitsfilter für Wertpapiere und Depots. PP 0.90.0 bestätigt anhand synthetischer Stammdaten die Unterscheidung zwischen aktiven und vollständigen Modelllisten.",
+  "original": "reference/asset-visibility.pp-0.90.0.json",
+  "checks": {
+    "native": {
+      "command": "python3 tools/check-native.py",
+      "assertions": 4679
+    },
+    "views": {
+      "command": "python3 native/UITests/check.py",
+      "assertions": 1577,
+      "filterRegressions": "Bestandszeilen, Stammdatensuche, Buchungskontext, Zahlungsmatrix und Dashboard-Erträge"
+    },
+    "app": {
+      "configuration": "Debug",
+      "input": "Vermoegen_Example.xml in separater SQLite-Testdatenbank unter .local",
+      "observed": [
+        "Beim Öffnen zeigen Wertpapierverzeichnis und Depotliste nur aktive Einträge.",
+        "Der Toolbarfilter zeigt alle Wertpapiere an; die lokale Auswahl zeigt auf Wunsch nur inaktive Wertpapiere.",
+        "Beim Wechsel auf Konten & Depots bleibt der Filter aktiv und die inaktiven Depotzeilen erscheinen.",
+        "Die Suche blendet inaktive Stammdaten ein und aktualisiert denselben Filter. Beim Ausschalten verschwinden die inaktiven Depotzeilen wieder."
+      ]
+    }
+  },
+  "limits": "Bedienprobe für Wertpapierverzeichnis, Depotliste und Suche. Keine vollständige GUI-Abnahme aller Berichte und keine Paritätsaussage zur PP-Oberfläche."
+}

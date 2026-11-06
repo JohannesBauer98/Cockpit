@@ -17,6 +17,7 @@ struct ChartProfileOption: Identifiable {
   let id: String
   let title: String
   var searchTerms = ""
+  var retired: Bool? = nil
 
   func matches(_ query: String) -> Bool {
     let input = WorkbenchFormat.trimmed(query)
@@ -43,9 +44,10 @@ enum ChartProfileDraft {
           ? "\(security.name) · \(security.ticker ?? security.isin ?? security.currency) · \(security.id)"
           : security.name
         return ChartProfileOption(
-          id: "[b]Security" + security.id, title: "Benchmark · " + title,
+          id: "[b]Security" + security.id,
+          title: "Benchmark · " + assetStatusLabel(title, retired: security.retired),
           searchTerms: [security.ticker, security.isin, security.wkn].compactMap { $0 }
-            .joined(separator: " "))
+            .joined(separator: " "), retired: security.retired)
       }
   }
 

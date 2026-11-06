@@ -56,6 +56,12 @@ Füge unter **Dashboards** das Widget für die Investitions-Heatmap hinzu. In de
 
 Öffne **Sparpläne → Sparplan hinzufügen**. Gib als Namen „Testeinlage“ ein, wähle **Einlage**, das Testkonto und den Betrag 25 in Kontowährung. Setze **Beginn** auf heute und wähle einen Monat Abstand. Lass die automatische Buchungserzeugung ausgeschaltet. Speichere den Plan und öffne über das Kalendersymbol die Terminansicht. Setze **Termine bis** auf zwei Monate nach Beginn und klicke auf **Fällige Termine prüfen**. Die fälligen Tage erscheinen als Liste. Mit **Abbrechen** schließt du die Vorschau, ohne Buchungen zu erzeugen.
 
+## 7. Inaktive Wertpapiere und Depots einblenden
+
+Beim Öffnen eines Portfolios blendet Vermögen inaktive Wertpapiere und Depots in Listen, Auswahlen und der Suche aus. Wähle oben im Fenster **Filter → Inaktive anzeigen**, um sie seitenübergreifend einzublenden. Die Suche und Bearbeitungsdialoge mit einer Wertpapier- oder Depotauswahl bieten denselben Schalter. Unter **Wertpapiere → Stammdaten** kannst du bei Bedarf nur inaktive Wertpapiere anzeigen.
+
+Buchungshistorien und berechnete Gesamtsummen bleiben vollständig. Wenn du einen bestehenden Eintrag bearbeitest, bleibt seine bisherige Auswahl erhalten, auch wenn sie inaktiv ist.
+
 ## Was diese Testversion abdeckt
 
 Der Prüfstand und die Restliste im Versionsordner nennen die mit Portfolio Performance 0.90.0 verglichenen Dokumente und die Grenzen der Testversion.

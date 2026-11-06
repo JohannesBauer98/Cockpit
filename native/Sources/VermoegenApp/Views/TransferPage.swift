@@ -203,6 +203,7 @@ private struct BookingPreview: Identifiable {
 
 private struct BookingImportPanel: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   private let initialTargets: BookingImportTargets?
   private let project: UUID
   @State private var kind: ImportKind
@@ -376,7 +377,9 @@ private struct BookingImportPanel: View {
     }
     Picker("Zieldepot", selection: $portfolio) {
       Text(BookingImportLabels.noPortfolio).tag("")
-      ForEach(model.document.portfolios) { Text(labels.portfolio($0.id)).tag($0.id) }
+      ForEach(visibility.portfolios(in: model.document, retaining: [portfolio])) {
+        Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
+      }
     }
   }
 
@@ -399,7 +402,9 @@ private struct BookingImportPanel: View {
       case .portfolio:
         Picker("Empfangendes Depot", selection: $secondaryPortfolio) {
           Text(BookingImportLabels.noPortfolio).tag("")
-          ForEach(model.document.portfolios) { Text(labels.portfolio($0.id)).tag($0.id) }
+          ForEach(visibility.portfolios(in: model.document, retaining: [secondaryPortfolio])) {
+            Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
+          }
         }
         Text("Das oben gewählte Depot gibt die Stücke ab. Das zweite Depot empfängt sie. Wie beim PP-CSV-Import gilt diese Richtung für TRANSFER_IN und TRANSFER_OUT. Ein Konto wird nicht benötigt. Prüfe beide Seiten in der Vorschau.")
           .font(.caption).foregroundStyle(.secondary)

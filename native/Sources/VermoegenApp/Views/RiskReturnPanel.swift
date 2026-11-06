@@ -4,6 +4,7 @@ import SwiftUI
 
 struct RiskReturnPanel: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let portfolioRisk: RiskMetrics
   let onSecurity: (String) -> Void
   @State private var returns: RiskReturnMetric = .twr
@@ -14,8 +15,16 @@ struct RiskReturnPanel: View {
   @State private var comparisons = RiskReturnComparisons()
   @State private var completed: AnalysisKey?
 
+  private var benchmarks: [Security] {
+    visibility.securities(in: model.document).filter { !$0.prices.isEmpty }
+  }
+  private var selectedBenchmark: String {
+    benchmarks.contains { $0.id == benchmarkId } ? benchmarkId : ""
+  }
   private var key: AnalysisKey {
-    AnalysisKey(model, selection: "\(includeSecurities)/\(benchmarkId)")
+    AnalysisKey(
+      model,
+      selection: "\(includeSecurities)/\(selectedBenchmark)/\(visibility.includes(retired: true))")
   }
   private var pending: Bool { completed != key }
 
@@ -70,10 +79,12 @@ struct RiskReturnPanel: View {
 
   @ViewBuilder private var comparisonControls: some View {
     Toggle("Wertpapiere vergleichen", isOn: $includeSecurities)
-    Picker("Benchmark", selection: $benchmarkId) {
+    Picker(
+      "Benchmark", selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
+    ) {
       Text("Keiner").tag("")
-      ForEach(model.document.securities.filter { !$0.prices.isEmpty }) { security in
-        Text(security.name).tag(security.id)
+      ForEach(benchmarks) { security in
+        Text(assetStatusLabel(security.name, retired: security.retired)).tag(security.id)
       }
     }.frame(maxWidth: 260)
     Toggle("Einheitsrisikolinie", isOn: $showUnitLine)
@@ -83,13 +94,15 @@ struct RiskReturnPanel: View {
     let key = key
     let request = ReportAnalysisRequest(model)
     let includeSecurities = includeSecurities
-    let benchmarkId = optional(benchmarkId)
+    let benchmarkId = optional(selectedBenchmark)
+    let securityIDs = visibility.visibleSecurityIDs(in: model.document)
     do {
       comparisons = try await calculateReport {
         let context = try request.prepare()
         return loadRiskReturnComparisons(
           context.document, options: reportOptionsWithStart(context),
-          includeSecurities: includeSecurities, benchmarkId: benchmarkId)
+          includeSecurities: includeSecurities, benchmarkId: benchmarkId,
+          securityIDs: securityIDs)
       }
     } catch {
       guard !Task.isCancelled else { return }

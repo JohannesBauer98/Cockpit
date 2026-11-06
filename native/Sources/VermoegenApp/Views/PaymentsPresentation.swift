@@ -88,12 +88,14 @@ struct PaymentMatrix {
   let rows: [Row]
   let totals: [String: PaymentCell]
   let transactionIds: Set<String>
+  let hasHiddenRows: Bool
 
   var total: PaymentCell { totals.values.reduce(.zero) { $0.adding($1) } }
 
   init(
     _ entries: [PaymentSample], from exclusive: String, to inclusive: String,
-    grouping: PaymentGrouping, names: [String: String], retired: Set<String> = []
+    grouping: PaymentGrouping, names: [String: String], retired: Set<String> = [],
+    hidden: Set<String> = []
   ) {
     let calendar = WorkbenchFormat.calendar
     var periods: [PaymentPeriod] = []
@@ -115,6 +117,7 @@ struct PaymentMatrix {
     var totals: [String: PaymentCell] = [:]
     var transactionIds: Set<String> = []
     var periodKeys: [String: String] = [:]
+    var hasHiddenRows = false
     for entry in entries where entry.date > exclusive && entry.date <= inclusive {
       let key: String
       if let cached = periodKeys[entry.date] {
@@ -126,11 +129,15 @@ struct PaymentMatrix {
         key = WorkbenchFormat.iso(interval.start)
         periodKeys[entry.date] = key
       }
-      let vehicle: Vehicle = retired.contains(entry.vehicleId) ? .retired : .asset(entry.vehicleId)
       let cell = PaymentCell(entry.amount)
-      byVehicle[vehicle, default: [:]][key] = (byVehicle[vehicle]?[key] ?? .zero).adding(cell)
       totals[key] = (totals[key] ?? .zero).adding(cell)
       if let id = entry.transactionId { transactionIds.insert(id) }
+      if hidden.contains(entry.vehicleId) {
+        hasHiddenRows = true
+        continue
+      }
+      let vehicle: Vehicle = retired.contains(entry.vehicleId) ? .retired : .asset(entry.vehicleId)
+      byVehicle[vehicle, default: [:]][key] = (byVehicle[vehicle]?[key] ?? .zero).adding(cell)
     }
     rows = byVehicle.map { vehicle, cells in
       let name: String
@@ -143,6 +150,7 @@ struct PaymentMatrix {
     self.periods = periods
     self.totals = totals
     self.transactionIds = transactionIds
+    self.hasHiddenRows = hasHiddenRows
   }
 
   func csv(_ currency: String) -> String {
