@@ -24,6 +24,29 @@ func checkAssetVisibility() throws {
   let document = PortfolioDocument(
     securities: [active, inactive], accounts: [cash], portfolios: [depot, archive],
     transactions: transactions)
+
+  let unlisted = Security(id: "unlisted", name: "Unlisted security", currency: "EUR")
+  let watchlists = [
+    Watchlist(id: "first", name: "First", securityIds: [active.id, inactive.id, "missing", active.id]),
+    Watchlist(id: "second", name: "Second", securityIds: [inactive.id, active.id]),
+    Watchlist(id: "empty", name: "Empty"),
+  ]
+  var watchlistDocument = document
+  watchlistDocument.securities.append(unlisted)
+  let activeMembership = WatchlistMembership(
+    lists: watchlists, securities: AssetVisibility.active.securities(in: watchlistDocument))
+  let allMembership = WatchlistMembership(
+    lists: watchlists, securities: AssetVisibility.all.securities(in: watchlistDocument))
+  try require(
+    activeMembership.all.map(\.id) == [active.id]
+      && activeMembership.byList["first"]?.map(\.id) == [active.id]
+      && activeMembership.byList["empty"]?.isEmpty == true,
+    "Watchlist counts and rows exclude hidden, missing, and duplicate members")
+  try require(
+    allMembership.all.map(\.id) == [active.id, inactive.id]
+      && allMembership.byList["second"]?.map(\.id) == [inactive.id, active.id],
+    "All watchlists use the first occurrence of each listed member and preserve individual list order")
+
   let overview = try calculateOverview(document, options: OverviewOptions(date: date))
   let holdings = AssetVisibility.active.visibleHoldings(overview.holdings, in: document)
   try require(

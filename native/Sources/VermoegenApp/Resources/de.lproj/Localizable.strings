@@ -660,6 +660,7 @@
 "IRR %@" = "IZF %@";
 "IRR" = "Int. Zinsfuß";
 "Identical" = "Identisch";
+"Identifier" = "Kennung";
 "If the selection is empty, the chart loads the three default series." = "Bei leerer Auswahl lädt das Diagramm die drei Standardreihen.";
 "Import & Export" = "Import & Export";
 "Import CSV transactions …" = "CSV-Buchungen importieren …";
@@ -805,6 +806,7 @@
 "Move series up" = "Reihe nach oben verschieben";
 "Moving Average" = "Gleitender Durchschnitt";
 "My Portfolio.sqlite" = "Mein Vermögen.sqlite";
+"My Watchlists" = "Meine Watchlists";
 "Name or Coin ID" = "Name oder Coin-ID";
 "Name or ISIN" = "Name oder ISIN";
 "Name, ISIN or ticker" = "Name, ISIN oder Ticker";
