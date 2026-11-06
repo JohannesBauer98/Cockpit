@@ -4,6 +4,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
   case german = "de"
   case english = "en"
 
+  static let defaultLanguage: Self = .english
   static let preferenceKey = "interfaceLanguage"
   static let current = preferred()
 
@@ -21,7 +22,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
   }
 
   static func preferred(in defaults: UserDefaults = .standard) -> Self {
-    defaults.string(forKey: preferenceKey).flatMap(Self.init(rawValue:)) ?? .english
+    defaults.string(forKey: preferenceKey).flatMap(Self.init(rawValue:)) ?? defaultLanguage
   }
 
   func translationBundle(in resources: Bundle) -> Bundle? {

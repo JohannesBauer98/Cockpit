@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LanguageSettingRow: View {
-  @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.german
+  @AppStorage(AppLanguage.preferenceKey) private var language = AppLanguage.defaultLanguage
 
   var body: some View {
     ActionLine(
