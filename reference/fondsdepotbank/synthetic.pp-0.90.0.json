@@ -1,0 +1,157 @@
+{
+  "bank": "fondsdepotbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "synthetic-dividend-refund.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-11-12T00:00",
+          "currency": "EUR",
+          "source": "synthetic-dividend-refund.txt",
+          "note": null,
+          "exDate": "2025-11-03T00:00",
+          "amount": "977",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "23",
+          "isin": "LU0731782404",
+          "wkn": "A1JSY0",
+          "securityCurrency": "EUR",
+          "securityName": "Synthetischer Testfonds",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "23",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-11-12T00:00",
+          "currency": "EUR",
+          "source": "synthetic-dividend-refund.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "15",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0731782404",
+          "wkn": "A1JSY0",
+          "securityCurrency": "EUR",
+          "securityName": "Synthetischer Testfonds",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "synthetic-sale-refund.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-09-02T00:00",
+          "currency": "EUR",
+          "source": "synthetic-sale-refund.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "9477",
+          "shares": "1000000000",
+          "fees": "500",
+          "taxes": "23",
+          "isin": "LU0187079347",
+          "wkn": "A0CA0W",
+          "securityCurrency": "EUR",
+          "securityName": "Synthetischer Testfonds",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "23",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-09-02T00:00",
+          "currency": "EUR",
+          "source": "synthetic-sale-refund.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "15",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0187079347",
+          "wkn": "A0CA0W",
+          "securityCurrency": "EUR",
+          "securityName": "Synthetischer Testfonds",
+          "units": [],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "3ca26f646caf0fcd998ce9c0054b541047a576821f05832c31b5fd0e2b09eb89",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-dividend-refund.txt",
+        "sha256": "9ce5a335aef336516de2923015f343142ff127ef1190092d4a8463d2bdc91b4c"
+      },
+      {
+        "file": "synthetic-sale-refund.txt",
+        "sha256": "e301e9856bde05856e1dd46358058569ad7b1c6f0d32f22dc7d2445f9bdfc7b1"
+      }
+    ],
+    "executedAt": "2026-11-06T12:22:27.441917+00:00"
+  }
+}

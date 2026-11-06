@@ -47,3 +47,39 @@ func csvExplicitFXUnit(type: String, currency: String, amount: String, units: [T
     return TransactionUnit(type: "GROSS_VALUE", amount: decimalString(converted), currency: currency,
                            forexAmount: foreign, forexCurrency: fields[1], exchangeRate: rate)
 }
+
+// Bei ausschließlicher Kursangabe erwartet PP Buchungswährung → Wertpapierwährung.
+func csvAccountRateOnlyUnit(type: String, currency: String, amount: String, units: [TransactionUnit],
+                            securityCurrency: String?, exchangeRate: String, locale: String) throws -> TransactionUnit? {
+    guard ["DIVIDENDS", "TAXES", "TAX_REFUND", "FEES", "FEES_REFUND"].contains(type),
+          let securityCurrency, csvFXCurrencies.contains(securityCurrency) else {
+        throw PortfolioIOError.invalid("CSV: Ein einzelner Wechselkurs erfordert eine Dividende, Steuer- oder Gebührenbuchung mit bekannter Wertpapierwährung")
+    }
+    let rate = decimalValue(try importNumber(exchangeRate, locale: locale, precision: 12))
+    guard rate >= Decimal(string: "0.000001")!, rate <= 1_000_000 else {
+        throw PortfolioIOError.invalid("CSV-FX: Wechselkurs außerhalb des geprüften Zahlenbereichs")
+    }
+    if securityCurrency == currency {
+        guard rate == 1 else {
+            throw PortfolioIOError.invalid("CSV-FX: Ohne Fremdwährung muss der Wechselkurs 1 sein")
+        }
+        return nil
+    }
+    let gross = decimalValue(amount) + units.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
+    let product = gross * 100 * rate
+    guard gross > 0, gross <= 10_000_000_000, product <= 1_000_000_000_000,
+          let originalDouble = Double(decimalString(product)), originalDouble.isFinite else {
+        throw PortfolioIOError.invalid("CSV-FX: Umgerechneter Bruttobetrag außerhalb des geprüften Zahlenbereichs")
+    }
+    let foreign = Decimal(Int64(originalDouble.rounded(.toNearestOrAwayFromZero))) / 100
+    guard foreign > 0 else {
+        throw PortfolioIOError.invalid("CSV-FX: Umgerechneter Bruttobetrag unterschreitet einen Cent")
+    }
+    let inverse = 1 / rate
+    let lower = rounded(inverse, scale: 10, mode: .down)
+    let storedRate = inverse - lower <= Decimal(string: "0.00000000005")!
+        ? lower : lower + Decimal(string: "0.0000000001")!
+    return TransactionUnit(type: "GROSS_VALUE", amount: decimalString(gross), currency: currency,
+                           forexAmount: decimalString(foreign), forexCurrency: securityCurrency,
+                           exchangeRate: decimalString(storedRate))
+}

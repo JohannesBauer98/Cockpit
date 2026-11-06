@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:55:36.038670+00:00",
+  "implementation": "Nativer Swift-Adapter für die Raiffeisenbank Bankgruppe",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 49,
+    "financialMatchedDocuments": 41,
+    "originalFinancialRows": 58,
+    "protectedPublicDocuments": 8,
+    "syntheticVariantsCompared": 2,
+    "nativeDebugChecks": 423,
+    "xmlRoundTrips": 43
+  },
+  "comparison": [
+    "16 Handelsbelege, 17 Ertragsabrechnungen, eine CHF-Depotgebühr, zwei Depotauszüge und fünf EUR-Kontoauszüge stimmen mit dem Original-JAR überein.",
+    "Die native Prüfung vergleicht Buchungstypen, Datumsangaben, Beträge, Stückzahlen, Wertpapierdaten, Notizen und geordnete Units. Sie prüft auch Handelsgegenbuchungen und den XML-Rundlauf.",
+    "Zwei synthetische Varianten mit vereinheitlichten Kopfzeilen vergleichen Kartenumsätze, Sollzinsen und Steuererstattungen."
+  ],
+  "protectedDocuments": {
+    "FreierErhalt01.txt": "Stornierung",
+    "FreierErhalt02.txt": "Vom Original abgelehnte Depotbewegung",
+    "Umtausch01.txt": "Kapitalmaßnahme mit Split",
+    "Kontoauszug01.txt": "Dividendenbewegung ohne Wertpapierzuordnung und gemischter Überziehungsabschluss",
+    "Kontoauszug02.txt": "Saldodifferenz von 0,01 EUR",
+    "Kontoauszug07.txt": "Saldodifferenz von 4057,40 EUR",
+    "Kontoauszug08.txt": "Seiten 2 und 3 fehlen",
+    "Kontoauszug09.txt": "Wechselnde Kontonummer"
+  },
+  "limits": [
+    "Die Schweizer Depotgebühr und die deutschen Konto- und Depotauszüge sind für die jeweils geprüften Währungen belegt. Weitere Varianten und zusammengeführte Dokumente brauchen eigene Belege.",
+    "Wertpapier- und Steuerabrechnungen, die nur im Depotauszug zusammengefasst sind, benötigen ihre Einzelabrechnung.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/raiffeisenbankgruppe/raiffeisenbankgruppe.pp-0.90.0.json",
+    "originalReportSha256": "e5c2fd930383ed7fd5579f4cade5b65aa6c84054a44e2c16d97091e0386fc820",
+    "nativeSources": {
+      "native/Checks/RaiffeisenChecks.swift": "89465463d514dc9406491cae3769f1dcfed5aaa4475f8d8b6836af5d05b19be1",
+      "native/Sources/PortfolioIO/RaiffeisenPDFAccount.swift": "f00d315c7adb29ce528e84c42c03ed80b0bcb4d27ac09a32efae7d0d97ed60f5",
+      "native/Sources/PortfolioIO/RaiffeisenPDFAmounts.swift": "31a444ed7bce4865cfe35868b360f03a650e85273d74be56e1f2dfb72bb1693e",
+      "native/Sources/PortfolioIO/RaiffeisenPDFImport.swift": "fa46729ecbf965436d20129fa20b48bbe3b204e5b96150c25d39bee931cba7eb",
+      "native/Sources/PortfolioIO/RaiffeisenPDFStatements.swift": "8220d21a47bcdfec9e425dc97526117197107a72d2929c91231709ad2fcd0b3f"
+    },
+    "nativeExecutableSha256": "2f5877f7eb8d3ea7fe312777bff10839076f8dfc81198a3f6b95cee946732650",
+    "nativeDebugLogSha256": "a0885efa7a34304f533db6050199a2049001da93efa0a411ac7d3780b599176c"
+  }
+}

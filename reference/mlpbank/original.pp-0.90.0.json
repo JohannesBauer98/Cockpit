@@ -1,0 +1,720 @@
+{
+  "bank": "mlpbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-01-03T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug01.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2022-02-01T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug01.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2022-03-01T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug01.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2022-01-05T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug01.txt",
+          "note": "Depotpreis Q4/2021",
+          "exDate": null,
+          "amount": "1190",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2022-01-05T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug01.txt",
+          "note": "Verwaltungsentgeld Q4/2021",
+          "exDate": null,
+          "amount": "7378",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Depotauszug01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2016-07-15T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug02.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2016-08-15T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug02.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2016-09-15T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug02.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2016-07-04T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug02.txt",
+          "note": "Vermögensdepot Q2/2016",
+          "exDate": null,
+          "amount": "227",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2016-07-04T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug02.txt",
+          "note": "Vermögensdepot Q2/2016",
+          "exDate": null,
+          "amount": "357",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Depotauszug02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2012-01-16T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug03.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2012-02-15T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug03.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2012-03-15T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug03.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Depotauszug03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-07-01T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug04.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "30000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2022-08-01T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug04.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "30000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2022-09-01T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug04.txt",
+          "note": "Lastschrifteinr.",
+          "exDate": null,
+          "amount": "30000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES_REFUND",
+          "date": "2022-07-04T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug04.txt",
+          "note": "Erstattung Vertriebsfolgeprovision Q2/2022",
+          "exDate": null,
+          "amount": "1311",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2022-07-04T00:00",
+          "currency": "EUR",
+          "source": "Depotauszug04.txt",
+          "note": "Depotentgelt Q2/2022",
+          "exDate": null,
+          "amount": "3725",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Depotauszug04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-11-22T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": null,
+          "exDate": "2019-11-12T00:00",
+          "amount": "755",
+          "shares": "3494200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0244125554",
+          "wkn": "A0JJUS",
+          "securityCurrency": "USD",
+          "securityName": "MULTICOOP.-GAM COMMODITY ACTIONS AU PORTEUR A O.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "755",
+              "forexCurrency": "USD",
+              "forexAmount": "839",
+              "exchangeRate": "0.9003331233"
+            }
+          ],
+          "grossValue": "755",
+          "forexGrossValue": "839",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9003331233",
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2017-04-18T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": null,
+          "exDate": "2017-04-03T00:00",
+          "amount": "1361",
+          "shares": "8004300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0MUWS7",
+          "wkn": "A0MUWS",
+          "securityCurrency": "EUR",
+          "securityName": "ZINSPLUS OP INHABER-ANTEILE",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-01-14T00:00",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "10001",
+          "shares": "492900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0106280836",
+          "wkn": "930920",
+          "securityCurrency": "EUR",
+          "securityName": "SAUREN GLOBAL BALANCED INHABER-ANTEILE A O.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2013-10-15T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4512",
+          "shares": "82600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0MUWS7",
+          "wkn": "A0MUWS",
+          "securityCurrency": "EUR",
+          "securityName": "ZINSPLUS OP INHABER-ANTEILE",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-04-04T00:00",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "63900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0NEKK1",
+          "wkn": "A0NEKK",
+          "securityCurrency": "USD",
+          "securityName": "HANSAGOLD INHABER-ANTEILE USD-KLASSE A",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5000",
+              "forexCurrency": "USD",
+              "forexAmount": "5459",
+              "exchangeRate": "0.9159186664"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5000",
+          "forexGrossValue": "5459",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9159186664",
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2018-03-20T00:00",
+          "currency": "EUR",
+          "source": "Kauf04.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "65838",
+          "shares": "556300000",
+          "fees": "3137",
+          "taxes": "0",
+          "isin": "DE0009848119",
+          "wkn": "984811",
+          "securityCurrency": "EUR",
+          "securityName": "DWS TOP DIVIDENDE INHABER-ANTEILE LD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3137",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-03-01T00:00",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Veräußerungsverlust 3,00- EUR",
+          "exDate": null,
+          "amount": "110004",
+          "shares": "810400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0087412390",
+          "wkn": "974515",
+          "securityCurrency": "EUR",
+          "securityName": "DWS CON.DJE ALPHA RENT.GLOBAL INHABER-ANTEILE LC O.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2022-03-03T00:00",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "79",
+          "shares": "810400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0087412390",
+          "wkn": "974515",
+          "securityCurrency": "EUR",
+          "securityName": "DWS CON.DJE ALPHA RENT.GLOBAL INHABER-ANTEILE LC O.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-02-16T00:00",
+          "currency": "EUR",
+          "source": "Verkauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2327281",
+          "shares": "16326900000",
+          "fees": "0",
+          "taxes": "74104",
+          "isin": "LU0079474960",
+          "wkn": "986838",
+          "securityCurrency": "USD",
+          "securityName": "AB SICAV I-AMERICAN GROWTH PTF ACTIONS NOM. A O.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2401385",
+              "forexCurrency": "USD",
+              "forexAmount": "2739980",
+              "exchangeRate": "0.8764241893"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "70241",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3863",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2401385",
+          "forexGrossValue": "2739980",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8764241893",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "bb01cf83320e24662e99684d8ae06f4260297e06778026ac07e6ba1306745bef",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Depotauszug01.txt",
+        "sha256": "9589201619e048740aabcce4b61db7ca444b1ab5dd0816e7b50393dfc5d1b235"
+      },
+      {
+        "file": "Depotauszug02.txt",
+        "sha256": "f56d956c135a38606f7d89b25bf566623b196ed786400149d9be2edb2acba65c"
+      },
+      {
+        "file": "Depotauszug03.txt",
+        "sha256": "8a83845b20948991d9c65b4ab833283ae3acd24639c9916a800f6590bfd50097"
+      },
+      {
+        "file": "Depotauszug04.txt",
+        "sha256": "7571fe63b83080e75e9f0c19fbc157c55f36e72eceaf742a3c722bc073e04342"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "1f29bfd24d57e155e1e4d19c440c8554c49858e32867c04ee1f16677ec2bf6ca"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "221d2725237990949bfc4ccd89dc385cef8dc0d586b543aceb8e6a76a0351653"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "4e183e7b5f7e49289e5183cb19389ae85bd1e415d50c1c469e514f9d4d64da5b"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "7256ebc0438f241af8cf5d2cf712d9f608ad6312c646e3348caef03b427c4d13"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "a31e3e8babb21ff1b0b53d02bb84f08d68eb3852980a387610b26d1900deec0d"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "9197c4c22f200d6232f93ac5698cefe3bc6062c3f59a933b97327b8ce13d1179"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "65a14dd7cfcf3c3f5ec87b8af40d9c107c59bb9d1f3f5959e52f624c73506334"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "2cee82452a39768a232f3a7f753aa8db431b0d8b613ad6e64dbbee690864620b"
+      }
+    ],
+    "executedAt": "2026-11-06T12:27:26.612297+00:00"
+  }
+}

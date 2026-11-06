@@ -1,0 +1,11 @@
+help@robinhood.com 01/01/2026 to 01/31/2026
+Individual Account #:100000001
+Robinhood Financial LLC
+Account Activity
+Description Symbol Acct Type Transaction Date Qty Price Debit Credit
+Cash Div: R/D 2025-12-18 P/D 2026-01-02 - 10 shares at 1.0 TEST Cash CDIV 01/02/2026 $10.00
+Foreign Tax Withholding at $1.00 TEST Cash DTAX 01/02/2026 $1.00
+Foreign Tax Withholding at $0.50 TEST Cash DTAX 01/02/2026 $0.50
+Foreign Tax Withholding at $0.25 OTHER Cash DTAX 01/02/2026 $0.25
+Transfer from Traditional IRA to Brokerage Cash ITRF 01/02/2026 $30.00
+Total Funds Paid and Received $1.75 $40.00

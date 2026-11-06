@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für easybank AG",
+  "checks": {
+    "nativeChecks": 496,
+    "originalDocuments": 79,
+    "financialMatchedDocuments": 75,
+    "originalFinancialRows": 81,
+    "protectedOriginalDocuments": 4,
+    "xmlRoundTrips": 75,
+    "protectedMutations": 10,
+    "additionalAssertions": 4
+  },
+  "rowsByType": {
+    "BUY": 35,
+    "DEPOSIT": 3,
+    "DIVIDENDS": 25,
+    "FEES": 1,
+    "SELL": 8,
+    "TAXES": 3,
+    "TAX_REFUND": 6
+  },
+  "protectedOriginals": {
+    "AusbuchungWegenTitelumtausch01.txt": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben.",
+    "DividendeStorno01.txt": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen.",
+    "KapitalmaßnahmeWegenEntflechtung01.txt": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben.",
+    "Umtausch01.txt": "Buchung wird nicht unterstützt bzw. benötigt."
+  },
+  "scope": [
+    "Kauf, Sparplan, Teilausführung, Verkauf, Tilgung, Spitzenverkauf, Dividende, Zinsertrag, Steuerkorrektur und Steuergutschrift.",
+    "Verrechnungskontoauszüge mit Einzahlung und Kontoführungsgebühr. Wertpapierzeilen benötigen ihre jeweilige Abrechnung.",
+    "Kapitalmaßnahmen und Dividendenstorno sperren die Übernahme wie die als fehlerhaft markierten Buchungen im Original."
+  ],
+  "limits": [
+    "79 öffentliche extrahierte Belegtexte. Weitere Layouts und die visuelle PDF-Aufbereitung sind durch diesen Vergleich nicht belegt.",
+    "Eine USD-Abrechnung ergibt nach der Kostenumrechnung des Originals eine Differenz. Die Vorschau meldet diese und verwendet den belegten Nettobetrag."
+  ],
+  "provenance": {
+    "original": "reference/easybankag/original.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/EasyBankAGPDFExtractor.java",
+    "sourceSha256": "20e56a1c169aecabda3deec53f51a3cec518d1f88906a8137738424e5299d714",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/easybankag/original.pp-0.90.0.json": "805818c1f6ea7048b9a0291e561432fb338dfdbfb838d8369a295391d741319d",
+      "native/Sources/PortfolioIO/EasyBankPDFCash.swift": "52b47617c07f01c0acdc9f17ac006c214722ead2d17c5279a4d91b3c200d8893",
+      "native/Sources/PortfolioIO/EasyBankPDFImport.swift": "6d674eb495e65a850d18c731b08b9ba703976bae990d06c77b785a942637753f",
+      "native/Sources/PortfolioIO/EasyBankPDFSecurities.swift": "3bc6146d444e6125e500c11370eb1dc1d0f265858ec24f43e11860f714e7c5c6",
+      "native/Checks/EasyBankChecks.swift": "4c4ef88f71e8935a7db528edfdb6c21267513e835ac0b9f3632c45acb02c1191"
+    },
+    "nativeLogSha256": "0a57243f6835ba650dc094b38126bd373d17fff33dbcc2d00f52233ee39c473b"
+  }
+}

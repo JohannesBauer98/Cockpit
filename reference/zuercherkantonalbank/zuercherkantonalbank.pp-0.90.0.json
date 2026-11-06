@@ -1,0 +1,591 @@
+{
+  "bank": "zuercherkantonalbank",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-01-19T00:00",
+          "currency": "CHF",
+          "source": "Dividende01.txt",
+          "note": "Abwicklungs-Nr. 744484581",
+          "exDate": "2023-11-23T00:00",
+          "amount": "3725",
+          "shares": "200000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "GB0009697037",
+          "wkn": "1142141",
+          "securityCurrency": "GBP",
+          "securityName": "Registered Shs Babcock International Group PLC",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "3725",
+              "forexCurrency": "GBP",
+              "forexAmount": "3400",
+              "exchangeRate": "1.09551"
+            }
+          ],
+          "grossValue": "3725",
+          "forexGrossValue": "3400",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.09551",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-01-04T00:00",
+          "currency": "CHF",
+          "source": "Dividende02.txt",
+          "note": "Abwicklungs-Nr. 680426625",
+          "exDate": "2022-12-29T00:00",
+          "amount": "7401",
+          "shares": "20000000000",
+          "fees": "0",
+          "taxes": "3172",
+          "isin": "US46641Q3323",
+          "wkn": "52708803",
+          "securityCurrency": "USD",
+          "securityName": "Shs J.P. Morgan Exchange-Traded Fund Trust JPMorgan Equity Premium",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "10573",
+              "forexCurrency": "USD",
+              "forexAmount": "11458",
+              "exchangeRate": "0.922785"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1586",
+              "forexCurrency": "USD",
+              "forexAmount": "1719",
+              "exchangeRate": "0.922785"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1586",
+              "forexCurrency": "USD",
+              "forexAmount": "1719",
+              "exchangeRate": "0.922785"
+            }
+          ],
+          "grossValue": "10573",
+          "forexGrossValue": "11458",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.922785",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-02-06T00:00",
+          "currency": "USD",
+          "source": "Dividende03.txt",
+          "note": "Abwicklungs-Nr. 759703889",
+          "exDate": "2024-02-01T00:00",
+          "amount": "4208",
+          "shares": "20000000000",
+          "fees": "0",
+          "taxes": "1804",
+          "isin": "US46641Q3323",
+          "wkn": "52708803",
+          "securityCurrency": "USD",
+          "securityName": "Shs J.P. Morgan Exchange-Traded Fund Trust JPMorgan Equity Premium",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "902",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "902",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende04.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-01-24T00:00",
+          "currency": "USD",
+          "source": "Dividende04.txt",
+          "note": "Abwicklungs-Nr. 754899061",
+          "exDate": "2024-01-11T00:00",
+          "amount": "9914",
+          "shares": "93000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B02KXH56",
+          "wkn": "1965564",
+          "securityCurrency": "USD",
+          "securityName": "Shs USD iShares PLC - iShares MSCI Japan UCITS ETF USD (Dist)",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-10-04T00:00",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": "Abwicklungs-Nr. 592473551 | Auftrags-Nr. ONBA-0005128022772021",
+          "exDate": null,
+          "amount": "446994",
+          "shares": "100000000000",
+          "fees": "89",
+          "taxes": "668",
+          "isin": "JE00B4T3BW64",
+          "wkn": "12964057",
+          "securityCurrency": "GBP",
+          "securityName": "Registered Shs Glencore PLC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "668",
+              "forexCurrency": "GBP",
+              "forexAmount": "531",
+              "exchangeRate": "1.258775"
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "89",
+              "forexCurrency": "GBP",
+              "forexAmount": "71",
+              "exchangeRate": "1.258775"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "446237",
+              "forexCurrency": "GBP",
+              "forexAmount": "354500",
+              "exchangeRate": "1.258775"
+            }
+          ],
+          "grossValue": "446237",
+          "forexGrossValue": "354500",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.258775",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-06-29T00:00",
+          "currency": "USD",
+          "source": "Kauf02.txt",
+          "note": "Abwicklungs-Nr. 715281248 | Auftrags-Nr. ONBA-0005066961792023",
+          "exDate": null,
+          "amount": "751504",
+          "shares": "200000000000",
+          "fees": "531",
+          "taxes": "4850",
+          "isin": "GB0009697037",
+          "wkn": "1142141",
+          "securityCurrency": "GBP",
+          "securityName": "Registered Shs Babcock International Group PLC",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "USD",
+              "amount": "746123",
+              "forexCurrency": "GBP",
+              "forexAmount": "590000",
+              "exchangeRate": "1.264615"
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1119",
+              "forexCurrency": "GBP",
+              "forexAmount": "885",
+              "exchangeRate": "1.264615"
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "3731",
+              "forexCurrency": "GBP",
+              "forexAmount": "2950",
+              "exchangeRate": "1.264615"
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "531",
+              "forexCurrency": "GBP",
+              "forexAmount": "420",
+              "exchangeRate": "1.264615"
+            }
+          ],
+          "grossValue": "746123",
+          "forexGrossValue": "590000",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.264615",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-08T00:00",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Abwicklungs-Nr. 640981320 | Auftrags-Nr. ONBA-0005082331592022",
+          "exDate": null,
+          "amount": "729430",
+          "shares": "15000000000",
+          "fees": "150",
+          "taxes": "547",
+          "isin": "CH0012214059",
+          "wkn": "1221405",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Akt Holcim AG",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "547",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "150",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf04.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-03-28T00:00",
+          "currency": "CHF",
+          "source": "Kauf04.txt",
+          "note": "Abwicklungs-Nr. 626674106 | Auftrags-Nr. ONBA-0005089660872022",
+          "exDate": null,
+          "amount": "607835",
+          "shares": "1000000000",
+          "fees": "462",
+          "taxes": "2721",
+          "isin": "FR0000121485",
+          "wkn": "21591",
+          "securityCurrency": "EUR",
+          "securityName": "Act Kering SA",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "604652",
+              "forexCurrency": "EUR",
+              "forexAmount": "589100",
+              "exchangeRate": "1.0264"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "907",
+              "forexCurrency": "EUR",
+              "forexAmount": "884",
+              "exchangeRate": "1.0264"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1814",
+              "forexCurrency": "EUR",
+              "forexAmount": "1767",
+              "exchangeRate": "1.0264"
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "462",
+              "forexCurrency": "EUR",
+              "forexAmount": "450",
+              "exchangeRate": "1.0264"
+            }
+          ],
+          "grossValue": "604652",
+          "forexGrossValue": "589100",
+          "forexCurrency": "EUR",
+          "exchangeRate": "1.0264",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf05.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-12-28T00:00",
+          "currency": "CHF",
+          "source": "Kauf05.txt",
+          "note": "Abwicklungs-Nr. 123 | Auftrags-Nr. 123",
+          "exDate": null,
+          "amount": "9996",
+          "shares": "64500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0512157782",
+          "wkn": "51215778",
+          "securityCurrency": "CHF",
+          "securityName": "Swisscanto (CH) IPF III (IPF III)",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf06.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-05-28T00:00",
+          "currency": "CHF",
+          "source": "Kauf06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "9998",
+          "shares": "63300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "51215778",
+          "securityCurrency": "CHF",
+          "securityName": "SWC (CH) IPF III VF 95 Passiv NT",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-02-24T00:00",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": "Abwicklungs-Nr. 691980481 | Auftrags-Nr. ONBA-0005093310552023",
+          "exDate": null,
+          "amount": "851211",
+          "shares": "15000000000",
+          "fees": "150",
+          "taxes": "639",
+          "isin": "CH0012214059",
+          "wkn": "1221405",
+          "securityCurrency": "CHF",
+          "securityName": "Namen-Akt Holcim AG",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "639",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "150",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Verkauf02.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-02-17T00:00",
+          "currency": "CHF",
+          "source": "Verkauf02.txt",
+          "note": "Abwicklungs-Nr. 690706592 | Auftrags-Nr. ONBA-0005146670482023",
+          "exDate": null,
+          "amount": "583190",
+          "shares": "1000000000",
+          "fees": "446",
+          "taxes": "877",
+          "isin": "FR0000121485",
+          "wkn": "21591",
+          "securityCurrency": "EUR",
+          "securityName": "Act Kering SA",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "584513",
+              "forexCurrency": "EUR",
+              "forexAmount": "590000",
+              "exchangeRate": "0.9907"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "877",
+              "forexCurrency": "EUR",
+              "forexAmount": "885",
+              "exchangeRate": "0.9907"
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "446",
+              "forexCurrency": "EUR",
+              "forexAmount": "450",
+              "exchangeRate": "0.9907"
+            }
+          ],
+          "grossValue": "584513",
+          "forexGrossValue": "590000",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.9907",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "67dda859702611987699eb112c962911e692c7e3faf31868000dca5b15f98d35",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/ZuercherKantonalbankPDFExtractor.java",
+    "sourceSha256": "f4f7a8295cc6f922f7696f08d6a3d4e4c8822f4ee39302b48fae267a7e58c595",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "327bca827b8ab4720f2a453d0f5c458c2e07eb638a0a3f59cf5741ffec368c0a"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "c3bf5991b3a1b86c56d538d22ac2e0d78cf85ade8b7c1d8a9fb3ec5c268f9b91"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "4cade6c4cc6b3cdbc9ceef625f9e11a22321ed30f2959423b9b9d1048cdd27bb"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "10e8a6202ea667224d36db6d9307dc1a27688c399045ca19161829145fcca3b8"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "5fee84763ddeed1ed984d53f8ecb467d4594539be2e07b2eb004f8f2c4cca968"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "5d3b232c98a54b4f5329a5e3f0d31eddd67907af4d9df1fc25308571523a1117"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "063a131b39a06e31a2d5dd56a104f5ee9fd48884ac0b24afe0452cf4d5dae975"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "316a6930e2ba1f10e6e4aea811afe981ea984ebb14472132e6c7b7f08c7a9141"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "f519e0bd789b7c3d495e9a7cc87b84a0fe81e87946a9887a00d5403387181067"
+      },
+      {
+        "file": "Kauf06.txt",
+        "sha256": "1c22d70d28e935ebfaeeca8067d047f76653cf746559e6d340a1abb39d1c8107"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "1eee9a8f24878fb2e2dbefbb61ad007f58f89b526c3394044304f8bb5f295fa4"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "e85f6b703cab41d5e0fb0f7b3269c18430864096044e5377144f3ff76f694f03"
+      }
+    ],
+    "executedAt": "2026-11-06T12:19:25.223848+00:00"
+  }
+}

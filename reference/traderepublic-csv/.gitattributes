@@ -1,0 +1,2 @@
+# Öffentliche PP-Originalexporte bleiben bytegetreu.
+*.csv -text -whitespace

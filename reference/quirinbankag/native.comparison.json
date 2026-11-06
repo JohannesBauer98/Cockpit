@@ -1,0 +1,69 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Quirin Privatbank AG",
+  "checks": {
+    "nativeChecks": 554,
+    "originalDocuments": 30,
+    "financialMatchedDocuments": 30,
+    "originalFinancialRows": 120,
+    "xmlRoundTrips": 30,
+    "protectedMutations": 10,
+    "additionalAssertions": 4
+  },
+  "rowsByType": {
+    "BUY": 23,
+    "DEPOSIT": 8,
+    "DIVIDENDS": 5,
+    "FEES": 13,
+    "FEES_REFUND": 25,
+    "INTEREST": 1,
+    "REMOVAL": 3,
+    "SELL": 6,
+    "TAXES": 25,
+    "TAX_REFUND": 11
+  },
+  "syntheticQuarterlyCosts": {
+    "source": "Quartalsbericht01.txt",
+    "mutation": "Erster Kauf mit 0,01 EUR zusammengefassten Kosten, angepasstem Nettobetrag und angepasster Kaufsumme.",
+    "fixtureSha256": "5fd3a36d7fe13bf947557a41e678707fc49c5d150f739fed2ab4389be852e9de",
+    "originalFinancialRows": 18,
+    "originalSkippedRow": {
+      "reason": "Diese Transaktion enthält nicht genügend Informationen zu Gebühren, Steuern oder ähnlichen Details. Bitte importieren Sie das entsprechende Dokument, das diese Informationen enthält.",
+      "date": "2024-11-14T00:00",
+      "amount": "647",
+      "currency": "EUR",
+      "shares": "17890000",
+      "source": null,
+      "isin": "LU1931974692",
+      "wkn": null,
+      "securityCurrency": "EUR",
+      "type": "Kauf"
+    }
+  },
+  "scope": [
+    "Ältere getrennte und historische kombinierte Handels- und Ertragsabrechnungen einschließlich Fremdwährung, Steuergutschrift und Vorabpauschale.",
+    "Verrechnungskontoauszüge einschließlich ausgewiesener Zinsen, Steuern und Rückvergütungen.",
+    "Quartalsbericht mit Kostenprüfung und Abgleich der ausgewiesenen Anzahlen und Beträge."
+  ],
+  "limits": [
+    "30 öffentliche extrahierte Belegtexte. Weitere PDF-Layouts sind durch diesen Vergleich nicht belegt.",
+    "Unbekannte Kontozeilen und Depotbuchungen aus Kontoauszügen benötigen Einzelabrechnungen oder manuelle Prüfung.",
+    "Die Vorschau meldet abweichende Salden und die beiden historischen Besonderheiten der Kaufkosten."
+  ],
+  "provenance": {
+    "original": "reference/quirinbankag/original.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/QuirinBankAGPDFExtractor.java",
+    "sourceSha256": "cadff8f202dae9e1f43f2865ff0aa719b53d65d8e8264d608a8f3eeb7d688130",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/quirinbankag/original.pp-0.90.0.json": "878bb42cc4726514c6ff4b08bdab304fd40d38f26f26ff0288e68aa155aed5e4",
+      "native/Sources/PortfolioIO/QuirinBankPDFImport.swift": "f118b23dedc2da86c519c68b9a44b0e8f46e313328f30fd3b3599dec3a9d85d5",
+      "native/Sources/PortfolioIO/QuirinBankPDFSecurities.swift": "faf49b88f50ecbf2e3398ac9d5a5356f3e91eba0a15d92c09b3b259e2b484669",
+      "native/Sources/PortfolioIO/QuirinBankPDFStatements.swift": "207f64ca9e4c59f39adc207bf6124180b362a188346e02b8f29b5d341cc2eb7c",
+      "native/Checks/QuirinBankChecks.swift": "17cd0d5f2b32a9a69afc408010f1f6cba71380d585c830aeffafe08cb0fe0232"
+    },
+    "nativeLogSha256": "728f89f7cd0f979b55f209f6769c2b7f661c111819bdbc1fe91e918bdcc5afce"
+  }
+}

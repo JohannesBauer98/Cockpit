@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-11-06T13:03:46.230578+00:00",
+  "checks": {
+    "exactOriginalBookings": 5,
+    "guardedOriginalDocuments": 0,
+    "matchedExistingSecurityBookings": 1,
+    "matchedOriginalBookings": 5,
+    "matchedOriginalDocuments": 5,
+    "matchedTradeCounterparts": 5,
+    "nativeAssertions": 59,
+    "nativeXMLRoundTrips": 5,
+    "originalDocuments": 5
+  },
+  "implementation": "Nativer Swift-PDF-Import für Directa SIM",
+  "limits": [
+    "Ein ausgewähltes EUR-Konto und ein Depot.",
+    "Geprüft sind die italienischen Handelsabrechnungen im Originalkorpus mit einer Ausführungszeile. Mehrere Ausführungen, andere Fremdwährungen und Fremdwährungsverkäufe sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "787f5424bf703bbe99773b044924ff7b662516bed8bd52e9ad46fa2ed2bc14e2",
+  "nativeSources": {
+    "native/Checks/DirectaSimChecks.swift": "d2a054f67f3fcefd3788403c814fc4be3beaad711cba1abd2a6ae4e380da639c",
+    "native/Sources/PortfolioIO/DirectaSimPDFImport.swift": "708c80a3058150159a6a0ce99f1b2349ee241c2f9331a43d0ac00c826b7ff3a9"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "existing-eur.pp-0.90.0.json": {
+        "existingSecurity": {
+          "currency": "EUR",
+          "isin": "US2270461096"
+        },
+        "fixtureHashes": {
+          "Buy04.txt": "0f02588cb62adc0782796505e49a151aca63eae791c8c2ab5158b3ad4f8a1c1d"
+        },
+        "matchedBookings": 1,
+        "matchedBookingsByCurrency": {
+          "EUR": 1
+        },
+        "matchedBookingsByType": {
+          "BUY": 1
+        },
+        "matchedDocuments": [
+          "Buy04.txt"
+        ],
+        "report": "reference/directasim/existing-eur.pp-0.90.0.json",
+        "reportSha256": "1fcad9e2f9b6114862f56626a5294a09edb3c87e1dbaf5d5ad754e2e4ec8365b"
+      },
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Buy01.txt": "e449861dff6b40f242f91dd27dca1795f71d2ca94abdb8ca322624ae992c55b2",
+          "Buy02.txt": "ee4c6f511130d0b07696a614814ef06d1e6020f4f654a0114375df985679a57f",
+          "Buy03.txt": "857691ab7c50f2b06290f273bd51e63329172ab1a412fcdd1e08c490ee3b5774",
+          "Buy04.txt": "0f02588cb62adc0782796505e49a151aca63eae791c8c2ab5158b3ad4f8a1c1d",
+          "Sell01.txt": "c3c550d6cef4e6a3d48b8f121cae2d90f61791e48122b4c6c25b1aa94472613b"
+        },
+        "matchedBookings": 5,
+        "matchedBookingsByCurrency": {
+          "EUR": 5
+        },
+        "matchedBookingsByType": {
+          "BUY": 4,
+          "SELL": 1
+        },
+        "matchedDocuments": [
+          "Buy01.txt",
+          "Buy02.txt",
+          "Buy03.txt",
+          "Buy04.txt",
+          "Sell01.txt"
+        ],
+        "report": "reference/directasim/original.pp-0.90.0.json",
+        "reportSha256": "c1d82f9579cb3abd80f66a238f198d91415ef15cef7edb400f703388b4565203"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR-Käufe und -Verkäufe sowie ein USD-Kauf mit Abrechnung auf einem EUR-Konto.",
+    "Geprüft sind Handelszeit, Kurswert, Kontobetrag, Stückzahl, Wertpapier, Orderreferenz, Provision, italienische Kapitalertragsteuer und Fremdwährungsbruttowert.",
+    "Der Originalbeleg für den USD-Kauf stimmt auch mit vorhandener EUR-Wertpapierkennung mit dem PP-JAR überein. Alle fünf Originale bestehen den XML-Rundlauf und enthalten ihre Kontogegenbuchung."
+  ]
+}

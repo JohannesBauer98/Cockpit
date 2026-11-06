@@ -1,0 +1,700 @@
+{
+  "bank": "akfbank",
+  "cases": [
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2011-04-08T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "Gutschrift",
+          "exDate": null,
+          "amount": "2900012",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2011-04-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "Gutschrift",
+          "exDate": null,
+          "amount": "250000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2011-04-29T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "Gutschrift",
+          "exDate": null,
+          "amount": "250000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2011-04-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "28.03.2011 - 30.04.2011 (2,400 %)",
+          "exDate": null,
+          "amount": "4420",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2012-12-03T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "Gutschrift",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2012-12-05T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "DTA Überweisung",
+          "exDate": null,
+          "amount": "166089",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2012-12-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "30.11.2012 - 01.12.2012 (2,150 %)",
+          "exDate": null,
+          "amount": "9",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2012-12-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "01.12.2012 - 31.12.2012 (1,900 %)",
+          "exDate": null,
+          "amount": "33",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug02.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2015-04-13T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "SEPA Überweisung online",
+          "exDate": null,
+          "amount": "124",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug03.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-07-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": "03.07.2023 - 31.07.2023 (2,000 %)",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug04.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-12-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": "30.11.2023 - 31.12.2023 (2,000 %)",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug05.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-08-16T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": "SEPA Gutschrift Bank",
+          "exDate": null,
+          "amount": "75500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug06.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2012-11-14T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": "Einzelüberweisung",
+          "exDate": null,
+          "amount": "500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2012-11-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": "31.10.2012 - 30.11.2012 (2,150 %)",
+          "exDate": null,
+          "amount": "271",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug07.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2021-09-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug08.txt",
+          "note": "Festgeld Anlage",
+          "exDate": null,
+          "amount": "444666",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2021-09-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug08.txt",
+          "note": "12.03.2021 - 12.09.2021 (0,300 %)",
+          "exDate": null,
+          "amount": "666",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug08.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2022-11-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug09.txt",
+          "note": "Sparkonto Kündigung",
+          "exDate": null,
+          "amount": "574227",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2022-11-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug09.txt",
+          "note": "31.10.2022 - 11.11.2022 (0,300 %)",
+          "exDate": null,
+          "amount": "5",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug09.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2013-12-03T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug10.txt",
+          "note": "SEPA Gutschrift Bank",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2013-12-19T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug10.txt",
+          "note": "Einzelüberweisung",
+          "exDate": null,
+          "amount": "182471",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2013-12-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug10.txt",
+          "note": "30.11.2013 - 31.12.2013 (1,300 %)",
+          "exDate": null,
+          "amount": "124",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug10.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-02-29T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug12.txt",
+          "note": "SEPA Gutschrift",
+          "exDate": null,
+          "amount": "229",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-02-29T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug12.txt",
+          "note": "31.01.2024 - 29.02.2024 (2,500 %)",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug12.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-09-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug13.txt",
+          "note": "31.08.2023 - 30.09.2023 (2,000 %)",
+          "exDate": null,
+          "amount": "75",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "28",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "25",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug13.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2024-08-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug14.txt",
+          "note": "Festgeld Anlage",
+          "exDate": null,
+          "amount": "10154",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-08-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug14.txt",
+          "note": "30.12.2023 - 21.08.2024 (3,550 %)",
+          "exDate": null,
+          "amount": "226",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-08-21T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug14.txt",
+          "note": "21.08.2023 - 30.12.2023 (3,550 %)",
+          "exDate": null,
+          "amount": "28",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "98",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "86",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug14.txt"
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "db9cddef411ecf149f3ea0bbcac96ec746161879e5c9a7385aa19df288bd6814",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "117f54c0979c3863cb9976e13c05ed29c0f1157fb4f685f553524e23898c8b6b"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "3dd36c5c3a9b351325c6f1eda87999bf4ad57c09ff9b0a51b71ef627d64fa333"
+      },
+      {
+        "file": "Kontoauszug03.txt",
+        "sha256": "31f54f51aec93c245b02da595de054781284edc50a968739e51aa08d6771e139"
+      },
+      {
+        "file": "Kontoauszug04.txt",
+        "sha256": "39edc6d000aed28fe9b158df16722dcac98205c80906fe9c3234d4a9222d2440"
+      },
+      {
+        "file": "Kontoauszug05.txt",
+        "sha256": "8aef45e34814b5024a82682cb97fea7ad61f43072d4c34dc789d836118298a50"
+      },
+      {
+        "file": "Kontoauszug06.txt",
+        "sha256": "424420e9035c084fffa8731cce2d1b0e8d474950eb20c6e59b8661792edc4b52"
+      },
+      {
+        "file": "Kontoauszug07.txt",
+        "sha256": "68d77251bc005d1f641c98f3a2ec146c5f36e832f725f6f99cce129ad7787213"
+      },
+      {
+        "file": "Kontoauszug08.txt",
+        "sha256": "2975b78336e0678c01b25c67aa51a095b6e5cc044535f9daa583bd0b2c6aa68f"
+      },
+      {
+        "file": "Kontoauszug09.txt",
+        "sha256": "c75f99e89e60b092534f26b0d9c6cff33cfdf4f1ca25c12176344406e5b0f75d"
+      },
+      {
+        "file": "Kontoauszug10.txt",
+        "sha256": "1ee2086e0077953abbf8900c486004b1975a40fbe07a3e106d205f39b0840bd4"
+      },
+      {
+        "file": "Kontoauszug12.txt",
+        "sha256": "d365b514037ad577ecfde2fd6e7fdd7ebe990dc3bea080fbfa1d7cbcb7221835"
+      },
+      {
+        "file": "Kontoauszug13.txt",
+        "sha256": "1a54b228b30a680128323ab33be231b64a6f5775657b0d66e95cda8e1fdeba44"
+      },
+      {
+        "file": "Kontoauszug14.txt",
+        "sha256": "e20e4871f7ec37809ad30639039d5f4c1ef3d987ee0ed058039cb3ddb1c3564e"
+      }
+    ],
+    "executedAt": "2026-11-06T11:38:14.751445+00:00"
+  }
+}

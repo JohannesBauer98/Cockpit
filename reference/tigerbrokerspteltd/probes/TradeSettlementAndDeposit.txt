@@ -1,0 +1,40 @@
+PDFBox Version: 1.8.16
+-----------------------------------------
+Tiger Brokers (Singapore) PTE.LTD.
+Activity Statement : 2022.03.02 - 2022.03.31
+John Doe
+Account : 123456789 Base Currency : USD
+Securities&Futures Asset : 36,427.19USD Account Capabilities : Cash
+Address : bla bla
+Securities&Futures
+Time Weighted Rate Of Return : 7.14%
+Total Asset : 36,427.19USD
+Trades
+Stock Currency: USD
+Symbol Date/Time Quantity T.Price C.Price Proceeds Comm/Fee GST Realized P/L MTM P/L Code
+Settlement Fee: -0.00
+QQQ 2022-03-10, 01:52:40, GMT+8 48 334.80000 334.99000 16,070.40 Commission: -0.99 -0.15 0.00 9.12
+Platform Fee: -1.00
+Deposits & Withdrawals
+Currency: USD
+Date Description Bank Bank Account Amount
+2022-03-02 Deposit DR-3649942 30,000.00
+2022-03-09 Deposit DR-3791377 4,000.00
+Total 34,000.00
+
+Open Positions
+Stock Currency: USD
+Symbol Quantity Mult Cost Price Cost Basis Close Price Settle Price Value Unrealized P/L
+QQQ 52 1 334.1696154 17,376.82 362.54000 18,852.08 1,475.26
+VOO 25 1 391.4812000 9,787.03 415.17000 10,379.25 592.22
+VT 69 1 96.8340580 6,681.55 101.29000 6,989.01 307.46
+Total 33,845.40 36,220.34 2,374.94
+
+Financial Instrument Information
+
+Stock
+Symbol Issuer Description Multiplier Expiry Strike Right
+QQQ Invesco QQQ Trust 1
+VOO Vanguard S&P 500 ETF 1
+VT Vanguard Total World Stock ETF 1
+

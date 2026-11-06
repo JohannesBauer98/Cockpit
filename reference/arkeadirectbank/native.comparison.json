@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Arkéa Direct Bank",
+  "checks": {
+    "nativeChecks": 197,
+    "originalDocuments": 17,
+    "financialMatchedDocuments": 17,
+    "originalFinancialRows": 32,
+    "xmlRoundTrips": 17,
+    "combinedOriginalBatches": 4,
+    "combinedOriginalRows": 5,
+    "protectedDocumentMutations": 8
+  },
+  "rowsByType": {
+    "BUY": 15,
+    "DEPOSIT": 9,
+    "DIVIDENDS": 3,
+    "SELL": 1,
+    "TAXES": 4
+  },
+  "scope": [
+    "Wertpapierkäufe, Verkäufe, Teilausführungen, Bezugsergebnisse, Fondszeichnung, Erträge und eigenständige TTF-Steuerabrechnungen.",
+    "PEA-Liquiditätsauszüge mit Einzahlungen und Regularisierungen. Wertpapier- und Steuerzeilen benötigen Einzelbelege.",
+    "Dateiübergreifende TTF-Zuordnung bei eindeutiger Übereinstimmung von Tag, Titel, Konto, Stückzahl, Währung und Bemessungsgrundlage. Der Vergleich umfasst auch die Auswahlreihenfolge mit Steuerdatei zuerst."
+  ],
+  "limits": [
+    "17 öffentliche extrahierte Belegtexte in EUR. Weitere PDF-Layouts und Fremdwährungen sind durch diesen Vergleich nicht belegt.",
+    "Bei mehrdeutiger TTF-Zuordnung bleiben die Buchungen getrennt. Steuer und Handel mit voneinander abweichenden Belegdaten werden getrennt geprüft."
+  ],
+  "provenance": {
+    "original": "reference/arkeadirectbank/original.pp-0.90.0.json",
+    "batchOriginal": "reference/arkeadirectbank/batch.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/ArkeaDirectBankPDFExtractor.java",
+    "sourceSha256": "1048beba57db60b2af39cd18a0b6470f763da7a372574eafefeba467d1b03254",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher, die Stapelauswahl und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/arkeadirectbank/original.pp-0.90.0.json": "0625b239d61fba1cbd6d3eafca5134339a984591e16207e2989258645e8d2d57",
+      "reference/arkeadirectbank/batch.pp-0.90.0.json": "e955b535830d2193bae90cfff070d8601bf5a99762f8453774e0c69659bc14cf",
+      "native/Sources/PortfolioIO/ArkeaDirectBankPDFCash.swift": "aa902904cd5efa5c20a721def3e7036e05b076950ad8ae52fed257656fcde7a5",
+      "native/Sources/PortfolioIO/ArkeaDirectBankPDFImport.swift": "c68a10441c23ea19bfb26dc7f5cfcca5c9d4f4ece1d03b7280174b590f5b4f6b",
+      "native/Sources/PortfolioIO/ArkeaDirectBankPDFReconciliation.swift": "2bd604061429b682bc16361ffde4c0d66c29ad7dd7a026d077e286fcdf34fdc4",
+      "native/Checks/ArkeaDirectBankChecks.swift": "34a7f1fa429d1d127471a5b2947e4ac1ea8476b87728225429f29d62fb11eb25"
+    },
+    "nativeLogSha256": "e76c0e828dcd445925f7cecf23b6b8f2b4a64ddb972e3413994a72c46bb03b33"
+  }
+}

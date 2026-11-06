@@ -1,0 +1,187 @@
+{
+  "bank": "direkt1822bank",
+  "cases": [
+    {
+      "errors": [],
+      "file": "synthetic-kontoauszug-abgestimmt.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-03-17T00:00",
+          "currency": "EUR",
+          "source": "synthetic-kontoauszug-abgestimmt.txt",
+          "note": "Gutschrift (Überweisung)",
+          "exDate": null,
+          "amount": "5210",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-03-28T00:00",
+          "currency": "EUR",
+          "source": "synthetic-kontoauszug-abgestimmt.txt",
+          "note": "Gutschrift (Überweisung)",
+          "exDate": null,
+          "amount": "92161",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-03-11T00:00",
+          "currency": "EUR",
+          "source": "synthetic-kontoauszug-abgestimmt.txt",
+          "note": "Echtzeitüberweisung",
+          "exDate": null,
+          "amount": "12903",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-03-24T00:00",
+          "currency": "EUR",
+          "source": "synthetic-kontoauszug-abgestimmt.txt",
+          "note": "Debitkartenzahlung",
+          "exDate": null,
+          "amount": "1247",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2025-02-28T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "FEES"
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "synthetic-verkauf-abgestimmt.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-01-01T11:11:11",
+          "currency": "EUR",
+          "source": "synthetic-verkauf-abgestimmt.txt",
+          "note": "Auftragsnummer 111111111/11.00 | Limit 11,00 EUR",
+          "exDate": null,
+          "amount": "10768",
+          "shares": "100000000",
+          "fees": "343",
+          "taxes": "0",
+          "isin": "US10111G1011",
+          "wkn": "111111",
+          "securityCurrency": "EUR",
+          "securityName": "EXXON MOBIL CORP. REGISTERED SHARES O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "110",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "111",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e18393832a744c106b2a5c63d7c195ad55e2c489d3f916948e07a5c1eeb31ba9",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-kontoauszug-abgestimmt.txt",
+        "sha256": "42c7d7fb2ca2f81f796e9b54d8a0658ca3137b2d1c43d091d287f6d40335dfc6"
+      },
+      {
+        "file": "synthetic-verkauf-abgestimmt.txt",
+        "sha256": "8a658e4862a8973a75ba5150256094e8dd30d3157595d26d94fecfff2f3f9ba7"
+      }
+    ],
+    "executedAt": "2026-11-06T12:12:38.348491+00:00"
+  }
+}

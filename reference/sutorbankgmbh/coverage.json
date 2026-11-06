@@ -1,0 +1,39 @@
+{
+  "oracleMatched": [
+    "CryptoKauf01.txt",
+    "CryptoVerkauf01.txt",
+    "Depotauszug01.txt",
+    "Depotauszug02.txt",
+    "Depotauszug03.txt",
+    "Depotauszug06.txt",
+    "Depotauszug07.txt",
+    "Depotauszug08.txt",
+    "Depotauszug09.txt",
+    "Depotauszug10.txt",
+    "Depotauszug11.txt",
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Dividende03.txt",
+    "Dividende04.txt",
+    "Dividende05.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Kauf03.txt",
+    "Kauf04.txt",
+    "Kauf05.txt",
+    "Sammelabrechnung01.txt",
+    "Steuerausgleich01.txt",
+    "Verkauf01.txt",
+    "Verkauf02.txt",
+    "Verkauf03.txt",
+    "Verkauf04.txt",
+    "Vorabpauschale01.txt",
+    "Vorabpauschale02.txt"
+  ],
+  "protected": [
+    "Depotauszug04.txt",
+    "Depotauszug05.txt",
+    "Kapitalveraenderung01.txt",
+    "Uebernahme01.txt"
+  ]
+}

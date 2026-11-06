@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:41:31.228280+00:00",
+  "implementation": "Nativer INR-Import der KFintech-Sammelauszüge",
+  "original": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "originalReference": "reference/kfintech/original.pp-0.90.0.json"
+  },
+  "checks": {
+    "isolatedSwiftChecks": 3813,
+    "originalFixtures": 3,
+    "financialMatchedDocuments": 3,
+    "matchedOriginalFinancialRows": 1896,
+    "matchedOriginalTradePairs": 1802,
+    "matchedOriginalBuyPairs": 1758,
+    "matchedOriginalSellPairs": 44,
+    "matchedOriginalPayoutRows": 94,
+    "documentSecurityCounts": [
+      30,
+      11,
+      10
+    ],
+    "matchedOriginalFinancialUnits": 793,
+    "xmlRoundTrips": 3,
+    "nativeProtectionCases": 10
+  },
+  "scope": [
+    "Die drei öffentlichen Sammelauszüge stimmen in Reihenfolge, Beträgen, Daten, Stückzahlen, Notizen, ISIN, Fondsname und allen Einheiten mit dem Original überein.",
+    "Geprüft sind Käufe und Sparpläne, Rückgaben, Fondswechsel, Ausschüttungen und der XML-Rundlauf aller drei Auszüge. Taggleiche Stamp Duty, TDS und STT werden im belegten Fondsblock zugeordnet. Drei umgebrochene ISINs sind enthalten.",
+    "Zwei Bestandseröffnungen werden mit dem symbolischen PP-Wert von 1 INR sichtbar übernommen. Warnungen kennzeichnen die belegten Auslassungen."
+  ],
+  "limits": [
+    "PP lässt drei Buchungen ohne Folio-ISIN, zwei SIP-Kaufstornos und ihre Steuerkorrekturen, sechs als fehlgeschlagen gekennzeichnete Käufe, eine Bestandskonsolidierung sowie zwei nicht einem Fondswechsel zugeordnete STT-Zeilen aus. Die Vorschau meldet diese Grenzen.",
+    "Neue unbekannte Geld- oder Bestandsbewegungen, falsche Kontowährung und widersprüchliche Zuordnungen werden abgewiesen. Ein Depot ist für Handelspaare erforderlich.",
+    "Der Vergleich verwendet öffentliche Textreferenzen und automatisierte Prüfungen."
+  ],
+  "sourceSha256": {
+    "reference/kfintech/original.pp-0.90.0.json": "053df88c9e1fef280157f7dc149b9efb1f6b00de8027d55812de84c2d79225d8",
+    "native/Sources/PortfolioIO/KFintechPDFImport.swift": "0b8ca980383695f680e562e0ee07dbe1f760a9da4714245e611af581dafbf84a",
+    "native/Checks/KFintechChecks.swift": "ca7d191ee151ece0a8edb013e984c71dd0c93f99f106092a91fdd455ecc9e854"
+  }
+}

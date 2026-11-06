@@ -1,0 +1,7 @@
+PDFBox Version: 1.8.17
+-----------------------------------------
+BAWAG AG Niederlassung Deutschland
+Kontoauszug
+Gebucht am Wertstellung am Verwendungszweck Betrag (CHF)
+01.04.2025 02.04.2025 Einkäufe mit    längerer Beschreibung und Zusatz 1.234,56-
+03.04.2025 04.04.2025 Gutschrift 1.000,00+

@@ -1,0 +1,14 @@
+bank99 AG, Sitz Wien - Fil. 1082 KONTOAUSZUG
+Handelsgericht Wien FN 76198g vom 02.01.2026
+Alter Saldo per 30.12.2025 1,00
+Summe der Gutschriften 12,25
+Summe der Lastschriften 0,00
+Neuer Saldo zu Ihren Gunsten
+Beispiel Konto EUR 13,25
+Datum Buchungstext Wert Betrag
+31.12 Einzahlung 31.12 10,00
+IBAN: AT00 0000 0000 0000 0000
+02.01 Realisat 02.01 2,25
+Habenzinsen 2,00
+Bonus 0,25
+Neuer Saldo zu Ihren Gunsten 13,25

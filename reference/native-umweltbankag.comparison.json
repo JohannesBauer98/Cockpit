@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T13:00:31.754615+00:00",
+  "implementation": "Nativer Swift-Adapter für UmweltBank AG",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 3,
+    "financialMatchedDocuments": 2,
+    "originalFinancialRows": 4,
+    "matchedPublicFinancialRows": 3,
+    "syntheticVariantsCompared": 2,
+    "matchedVariantFinancialRows": 3,
+    "protectedPublicDocuments": 1,
+    "nativeDebugChecks": 50,
+    "xmlRoundTrips": 4
+  },
+  "comparison": [
+    "Kaufabrechnung mit Provision und Kontoauszug mit Dauerauftragsgutschrift und Wertpapierkauf stimmen mit dem Original-JAR überein.",
+    "Zwei zusätzliche Varianten prüfen den Dauerauftrag im Soll und die vollständige Bonifikation ohne Entgelt.",
+    "Die Prüfung vergleicht Finanzwerte, Wertpapierdaten, Gegenbuchungen und XML-Rundläufe."
+  ],
+  "limits": [
+    "Kauf02.txt wird vollständig gesperrt. Der Originalimport von 12.659,45 EUR weicht um das ausgewiesene Entgelt vom gedruckten Zahlbetrag von 12.907,21 EUR ab.",
+    "Für Kontoauszüge sind einseitige Belege mit Daueraufträgen und belasteten Wertpapierkäufen nachgewiesen.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/umweltbankag/umweltbankag.pp-0.90.0.json",
+    "originalReportSha256": "10a33a7f0c7cdef4a4573057983335f9abe13869ebf4ddbe8017ffdeac7f5649",
+    "nativeSources": {
+      "native/Checks/UmweltBankChecks.swift": "4bc0038fe73dc91ab9ccf6866c8fcb351b253a6b7defc9ba1876b97337e906af",
+      "native/Sources/PortfolioIO/UmweltBankPDFImport.swift": "74594271c0f2878dc428de0b1211128b1878470a11643f8071b1ba3afa5fe9de",
+      "native/Sources/PortfolioIO/UmweltBankPDFStatement.swift": "014280fa3e487eac3af32afeaada11453b2c8c660586c130b850dd6f12b4a9cc"
+    },
+    "nativeExecutableSha256": "ac7d77fa626bae20cb94fa8480a77b3310dfb9fdb5461e5b3e323757aaf9c301",
+    "nativeDebugLogSha256": "25170d4c8a0e9a4fc7cf9419c57f5ad845018d33e0abc1f54e85ec5c425040c4"
+  }
+}

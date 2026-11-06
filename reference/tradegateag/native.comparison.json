@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Tradegate AG",
+  "checks": {
+    "nativeChecks": 129,
+    "financialMatchedDocuments": 18,
+    "matchedOriginalSkips": 1,
+    "originalFinancialRows": 18,
+    "originalOrderedUnits": 17,
+    "xmlRoundTrips": 19,
+    "protectedMutations": 17,
+    "batchSelections": 1
+  },
+  "scope": [
+    "Käufe, Verkäufe, Teilausführungen zum Mischkurs und Sparplan mit EUR-Verrechnung.",
+    "EUR- und USD-Dividenden mit Steuerabzügen, Originalrundung und geordneten Deviseneinheiten.",
+    "Steuerausgleich, belastete und steuerfreie Vorabpauschale sowie EUR-Kontoauszüge mit gedruckten Salden."
+  ],
+  "limits": [
+    "Öffentliche extrahierte Testtexte; keine App-Bedienung oder Aussage über unbekannte PDF-Layouts.",
+    "Nicht belegte FX-Handelsabrechnungen, nichtnullige Handelsgebühren und nichtnullige Rechnungsabschlüsse werden abgewiesen.",
+    "Das gedruckte Dividenden-Ex-Datum wird wie beim PP-Original in diesen Belegen nicht als Buchungsmetadatum gespeichert."
+  ],
+  "provenance": {
+    "original": "reference/tradegateag/original.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/TradegateAGPDFExtractor.java",
+    "sourceSha256": "9ad4224213904dcafdd998e505fe959a0ac1d12ffb48d297077ec331a36ff42f",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/tradegateag/original.pp-0.90.0.json": "bbc8b50ed95b8533c4e9eecc155996e6a433508b8d4902259f5561f2511ed38c",
+      "native/Checks/TradegateChecks.swift": "2c89c09933029225870ef8ae7d1e2a2745fda82f3041531571878b9504217859",
+      "native/Sources/PortfolioIO/TradegatePDFCash.swift": "2483a7ab374dc150eba3714f89ed849eb41c5149cce91ee76f854beb3bc5ddd9",
+      "native/Sources/PortfolioIO/TradegatePDFImport.swift": "38bd53be8d0f118340f0d0d1a943148293638bb36361757007150649399cb89f",
+      "native/Sources/PortfolioIO/TradegatePDFIncome.swift": "771b2926c8c18008dea773de787ce37e3789de4546e652b2a94af409202dc27f"
+    },
+    "nativeLogSha256": "b544fd228d97c9fc16990651b66ba5e67be964ce68cdec3f9781773bad67b719"
+  }
+}

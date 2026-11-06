@@ -295,13 +295,16 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen. Bestandslisten-CSV erzeugt Depotkäufe mit Kontobelastung und optionalen historischen Kursen. Zehn erfolgreiche Originalvergleiche und vier Schutzfälle. Projekt-/Revisionsbindung, XML-Vorprüfung und ein SQLite-/Undo-Schritt. Die Bestandslistenvorschau markiert mögliche Doppelkäufe und lässt sie zunächst abgewählt. Käufe, Kontobuchungen und zugehörige Kurse folgen derselben Auswahl. Gemischte Ziele und abweichende Wertpapierwährungen bleiben offen.",
+      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Weitere implizite Kursmodi, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen. Bestandslisten-CSV erzeugt Depotkäufe mit Kontobelastung und optionalen historischen Kursen. Zehn erfolgreiche Originalvergleiche und vier Schutzfälle. Projekt-/Revisionsbindung, XML-Vorprüfung und ein SQLite-/Undo-Schritt. Die Bestandslistenvorschau markiert mögliche Doppelkäufe und lässt sie zunächst abgewählt. Käufe, Kontobuchungen und zugehörige Kurse folgen derselben Auswahl. Gemischte Ziele und abweichende Wertpapierwährungen bleiben offen. Ein allein angegebener Kurs für Dividenden, Steuern und Gebühren mit bekannter Fremdwährungswertpapierwährung ist in sieben Originalfällen belegt. Generische Spaltenzuordnungen lassen sich lokal wiederverwenden. XTB und Trade Republic haben eigene CSV-Importe.",
       "evidence": [
         "reference/native-csv-explicit.comparison.json",
         "reference/native-csv-transfers.comparison.json",
         "reference/native-security-csv.comparison.json",
         "reference/native-testable-workflows.comparison.json",
-        "reference/native-iteration-2-domain.comparison.json"
+        "reference/native-iteration-2-domain.comparison.json",
+        "reference/csv-rate-only.pp-0.90.0.json",
+        "reference/xtb-csv/xtb.pp-0.90.0.json",
+        "reference/traderepublic-csv/native.comparison.json"
       ]
     },
     {
@@ -319,7 +322,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Vorschau und Textparser für 13 Bankfamilien. 741 finanzielle Matches, elf reine Skip-Belege und 208 gesperrte Varianten bei 960 Banktexten. Einzelregression gegen alle zuvor akzeptierten Dateien ohne Abweichung. Dokumente mit Buchungen und zusätzlichen Skips werden in beiden Listen verglichen und einmal als finanzieller Match gezählt. Fehler sperren die ganze Datei. 129 registrierte Adapter bleiben offen.",
+      "scope": "142 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. Der Originalkorpus vergleicht 2137 finanzielle Belege und 18 reine Hinweise aus 2535 Originaltexten. Ein weiterer Beleg stimmt mit einer separat geprüften Upstream-Korrektur überein. 379 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-fintechgroupbank.comparison.json",
@@ -429,109 +432,133 @@
       "id": "pdf.ABNAMROGroupPDFExtractor",
       "title": "ABNAMROGroup",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:33",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Tagesgeld und Zinsen mit Saldenprüfung. Ein Original mit widersprüchlicher Steuerverbuchung bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/abnamrogroup/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.AdvanziaBankPDFExtractor",
       "title": "AdvanziaBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:34",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. Tagesgeld und Mastercard-Abrechnungen mit Buchungstag, Soll- und Habenzinsen und Abgleich des gedruckten Saldos. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.AJBellSecuritiesLimitedPDFExtractor",
       "title": "AJBellSecuritiesLimited",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:35",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. GBP-Kauf und -Verkauf mit SEDOL, Handelszeit und Sekundenformat, Referenz und Ordergebühr. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.AkfBankPDFExtractor",
       "title": "AkfBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:36",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "13 von 13 öffentlichen Originalbelegen finanziell verglichen. EUR-Kontoauszüge mit Valuta, Überweisungen, Festgeld, Gebühren und geordneten Steuerabzügen je Zinsblock. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/akfbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.ArkeaDirectBankPDFExtractor",
       "title": "ArkeaDirectBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:37",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "17 von 17 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge, PEA-Liquidität und Finanztransaktionssteuern mit dateiübergreifendem Abgleich. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/arkeadirectbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.AudiBankPDFExtractor",
       "title": "AudiBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:38",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 öffentliche Originalbelege geprüft. EUR-Auszüge mit Wertstellung, Saldoabgleich und geordneten Steuern einschließlich Original-Nullwerten. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/audibank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.AustrianAnadiBankPDFExtractor",
       "title": "AustrianAnadiBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:39",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Tages- und Festgeld, Ein- und Auszahlungen, Zinsertrag und KESt. Widersprüchlicher Originalsaldo geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/austriananadibank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.AlpacCapitalPDFExtractor",
       "title": "AlpacCapital",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:40",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Zwei Originalbelege mit fünf USD-Handelsbuchungen und einem Provisionsbetrag. Der native Wertpapiername verwendet das Symbol bei leerem Originalnamen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-alpaccapital.comparison.json"
+      ]
     },
     {
       "id": "pdf.AlpianPDFExtractor",
       "title": "Alpian",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:41",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "7 von 9 öffentlichen Originalbelegen finanziell verglichen. CHF-Einzelbelege für Handel, Dividenden, Gebühren und Zahlungen, einschließlich belegter EUR-Devisenabrechnungen. Zwei verwaltete Portfolioauszüge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.ApoBankPDFExtractor",
       "title": "ApoBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:42",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, Verkauf mit Fremdwährung und Dividende. Bestandswertpapier und belegte FX-Rundung separat geprüft. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.AvivaPLCPDFExtractor",
       "title": "AvivaPLC",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:43",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 öffentliche Originalbelege geprüft. GBP-Fondsabrechnungen für Kauf und Verkauf mit Orderreferenz und belegten Kennungen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-avivaplc.comparison.json"
+      ]
     },
     {
       "id": "pdf.AyvensBankPDFExtractor",
       "title": "AyvensBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:44",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. EUR-Auszüge mit Zinsen und Überweisungen. Der Parser gleicht die Zu- und Abgangssummen ab. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.BaaderBankPDFExtractor",
@@ -548,154 +575,188 @@
       "id": "pdf.Bank11PDFExtractor",
       "title": "Bank11",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:46",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Zwei Originalauszüge mit 34 Buchungen sowie nativer Kontrolle des Anfangs- und Endsaldos. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bank11/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.Bank99PDFExtractor",
       "title": "Bank99",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:47",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. EUR-Kontoauszüge mit getrenntem Buchungstag und Valuta, Zinsen, Bonus und Steuer. Anfangs- und Endsaldo werden abgeglichen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bank99/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.BancoBilbaoVizcayaArgentariaPDFExtractor",
       "title": "BancoBilbaoVizcayaArgentaria",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:48",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 7 öffentlichen Originalbelegen finanziell verglichen. Fonds, Dividenden mit Fremdwährungsabrechnung und Depotgebühren. Zwei widersprüchliche Aktienabrechnungen bleiben gesperrt, die abgestimmten Varianten sind separat geprüft. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.BankSLMPDFExtractor",
       "title": "BankSLM",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:49",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. CHF- und EUR-Wertpapierhandel und Dividenden mit Valor, ISIN, Quellensteuer und Bestandswertpapieren. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bankslm/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.BarclaysBankIrelandPLCPDFExtractor",
       "title": "BarclaysBankIrelandPLC",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:50",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. EUR-Kreditkartenauszüge mit Wertstellung, Soll- und Habenzinsen, Abgeltungsteuer und Soli. Saldenlücken werden angezeigt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/barclaysbankirelandplc/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.BasellandschaftlicheKantonalbankPDFExtractor",
       "title": "BasellandschaftlicheKantonalbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:51",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. CHF-Einzelabrechnungen von Radicant für Kauf, Zeichnung, Verkauf und Rücknahme mit ISIN und Valor ohne FX. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.BawagAGPDFExtractor",
       "title": "BawagAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:52",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. Kreditkartenumsätze mit Valuta und Notiz, öffentliche EUR- und synthetische CHF-Fälle. Steuerzeilen sperren den Auszug. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bawagag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.BigbankPDFExtractor",
       "title": "Bigbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:53",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 öffentliche Originalbelege geprüft. EUR-Ein- und Auszahlungen, interne Belastungen und Zinsen. Zu- und Abflusssummen werden geprüft. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.BisonPDFExtractor",
       "title": "Bison",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:54",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. EUR-Kryptohandel, Gutscheine, Staking-Einlieferungen und Fiatbewegungen aus Info-Reports sowie Vorabpauschalen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.BondoraCapitalPDFExtractor",
       "title": "BondoraCapital",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:55",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "18 von 18 öffentlichen Originalbelegen finanziell verglichen. EUR-Go-&-Grow-Auszüge mit deutschen und englischen Betrags- und Datumsformaten, Zinsen und Saldenwarnung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bondoracapital/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.BourseDirectPDFExtractor",
       "title": "BourseDirect",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:56",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 7 öffentlichen Originalbelegen finanziell verglichen. Französische Auszüge mit Dividenden, Einzahlung, Fremdwährungsverkauf und Depotgebühr. Zwei Originale mit weiteren Bargeldbewegungen oder widersprüchlicher Transaktionssteuer bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.BoursoBankPDFExtractor",
       "title": "BoursoBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:57",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "15 von 15 öffentlichen Originalbelegen finanziell verglichen. Börsenhandel, Fondszeichnungen und -rücknahmen, Fremdwährungsorders sowie Couponübersichten mit Steuer und Sammelsaldo. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.BSDEXPDFExtractor",
       "title": "BSDEX",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:58",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, Verkauf sowie Ein- und Auszahlungen aus der Transaktionshistorie mit Gebühren, Ausführungszeit und stabiler Dokumentkennung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.BundesschatzPDFExtractor",
       "title": "Bundesschatz",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:59",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Drei einseitige Original-EUR-Belege mit fünf Buchungen und zwei Steuer-Units. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/bundesschatz/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.C24BankGmbHPDFExtractor",
       "title": "C24BankGmbH",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:60",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Acht EUR-Auszüge mit 67 Originalbuchungen. Nicht eindeutige Steuerzeilen und andere Währungen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/c24/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.CetesDirectoPDFExtractor",
       "title": "CetesDirecto",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:61",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentlicher Originalbeleg gegen dokumentierte Upstream-Korrektur geprüft. MXN-Auszug mit Käufen, Rückzahlungen, zugehöriger Quellensteuer und BONDDIA-Käufen. Der Saldenabgleich stimmt mit der separat ausgeführten Upstream-Korrektur #6175 überein. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.ChasePDFExtractor",
       "title": "Chase",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:62",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. Deutsche EUR-Tagesgeldauszüge mit laufendem Saldenabgleich und geordneten Zinssteuern. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/chase/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.ComdirectPDFExtractor",
@@ -732,19 +793,23 @@
       "id": "pdf.CommSecPDFExtractor",
       "title": "CommSec",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:65",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. AUD-Aktienabrechnungen mit Ticker, Brokerage und GST. Die Vorschau erklärt die PP-Bruttowertabweichung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-commsec.comparison.json"
+      ]
     },
     {
       "id": "pdf.ComputersharePDFExtractor",
       "title": "Computershare",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:66",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 von 1 öffentlichen Originalbelegen finanziell verglichen. USD-Mitarbeiterkaufplan mit CUSIP, Ticker und Kaufgebühren. Gedruckte Dividendenübersicht wird angezeigt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.ConsorsbankPDFExtractor",
@@ -762,73 +827,89 @@
       "id": "pdf.CreditMutuelAllianceFederalePDFExtractor",
       "title": "CreditMutuelAllianceFederale",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:68",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. Einzelner Fonds-Kauf in EUR ohne Gebühr. Nettobetrag und Gegenbuchung sind belegt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.CreditSuisseAGPDFExtractor",
       "title": "CreditSuisseAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:69",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 6 öffentlichen Originalbelegen finanziell verglichen. Kauf, Verkauf und Erträge mit separat ausgewiesenen Gebührenrückvergütungen. Ein Originalverkauf mit widersprüchlichem Rabatt bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/creditsuisseag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.CrowdestorPDFExtractor",
       "title": "Crowdestor",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:70",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. EUR-Flex-Auszug mit Einlage und Profit. Automatische Auszahlungen bleiben mit Hinweis ausgelassen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.DABPDFExtractor",
       "title": "DAB",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:71",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "55 von 65 öffentlichen Belegen, 95 Originalbuchungen und 86 geordnete Units. Zehn Layouts bleiben geschützt, darunter alle fünf vom Original als Fehler markierten Fälle. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-dab.comparison.json"
+      ]
     },
     {
       "id": "pdf.DADATBankenhausPDFExtractor",
       "title": "DADATBankenhaus",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:72",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "29 von 37 öffentlichen Originalbelegen finanziell verglichen. EUR-Auszüge, Dividenden, Käufe und Umbuchungen mit ausdrücklich gewähltem EUR-Gegenkonto. Acht Originale mit Storno, Abweichungen oder unklarer Zuordnung bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.DebitumInvestmentsPDFExtractor",
       "title": "DebitumInvestments",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:73",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. EUR-Erträge und Nullbetrags-Hinweise. Aggregierte Anlage- und Tilgungsbeträge werden wie im Original ausgelassen und in der Vorschau erklärt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/debituminvestments/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.DegiroPDFExtractor",
       "title": "Degiro",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:74",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "64 von 79 öffentlichen Belegen mit 1.557 finanziell verglichenen Buchungszeilen. Vier ADR-Namen weichen dokumentiert ab. 15 geschützte Belege. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/degiro/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.DekaBankPDFExtractor",
       "title": "DekaBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:75",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "34 von 53 öffentlichen Originalbelegen finanziell verglichen. Tagesauszüge und ausgewählte Quartalsberichte mit Handel, Erträgen, Gebühren, Steuern und Wiederanlage. 19 Varianten bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.DeutscheBankPDFExtractor",
@@ -845,19 +926,23 @@
       "id": "pdf.DirectaSimPDFExtractor",
       "title": "DirectaSim",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:77",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. Italienische Handelsabrechnungen mit Einzelausführung in EUR und USD-Kauf mit EUR-Abrechnung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.Direkt1822BankPDFExtractor",
       "title": "Direkt1822Bank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:78",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "14 von 17 öffentlichen Originalbelegen finanziell verglichen. 1822direkt-Wertpapierhandel, Erträge, Vorabpauschalen und Kontoauszüge. Widersprüchliche Salden und unklare Depotüberträge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/direkt1822bank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.DkbPDFExtractor",
@@ -875,91 +960,111 @@
       "id": "pdf.DreiBankenEDVPDFExtractor",
       "title": "DreiBankenEDV",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:80",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 7 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, -Verkauf und Ausschüttungen mit Fremdwährungsangaben. Ein Original mit widersprüchlichem FX-Brutto bleibt geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.DZBankGruppePDFExtractor",
       "title": "DZBankGruppe",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:81",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "37 von 42 öffentlichen Originalbelegen finanziell verglichen. Wertpapierabrechnungen, Erträge und Union-Investment-Umsatzübersichten. Drei Abweichungen betreffen die Zuordnung von Nullsteuer-Units. Abgeschnittene Belege, unklare Konten und Aktiensplits bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/dzbankgruppe/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.EasyBankAGPDFExtractor",
       "title": "EasyBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:82",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "75 von 79 öffentlichen Originalbelegen finanziell verglichen. Käufe, Verkäufe, Sparpläne, Erträge, Auszüge und Steuerkorrekturen. Ein Dividendenstorno und drei Kapitalmaßnahmen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/easybankag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.EbasePDFExtractor",
       "title": "Ebase",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:83",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "38 von 40 öffentlichen Originalbelegen finanziell verglichen. FNZ-Bank- und ebase-Auszüge, Käufe, Verkäufe, Erträge, Vorabpauschalen und Wiederanlage. Zwei FX-Varianten ohne eindeutigen Liefer- oder Ausführungskurs bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/ebase/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.ErsteBankPDFExtractor",
       "title": "ErsteBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:84",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "54 von 61 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel, Erträge, Sammelabrechnung und Steuern. Sieben Originale mit widersprüchlichen Beträgen, Steuerarten oder Devisenpositionen bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/erstebank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.EstateGuruPDFExtractor",
       "title": "EstateGuru",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:85",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. Deutsche und englische EUR-Transaktionsberichte mit Kapitalbewegungen, Zinsen, Gebühren und Saldenwarnung bei unvollständigem Saldoabgleich. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.ETradePDFExtractor",
       "title": "ETrade",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:86",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. USD-Kauf, Verkauf und Mitarbeiteraktien-Freigabe mit Einlieferung, Verkauf und Steuerentnahme. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/etrade/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.FidelityInternationalPDFExtractor",
       "title": "FidelityInternational",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:87",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 öffentliche Originalbelege geprüft. USD-Käufe und -Verkäufe aus Einzel- und mehrseitigen Belegen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-fidelityinternational.comparison.json"
+      ]
     },
     {
       "id": "pdf.FILFondbankPDFExtractor",
       "title": "FILFondbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:88",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "19 von 20 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen mit Kauf, Verkauf, Erträgen und Depotentgelt. Ein widersprüchlicher Entgeltverkauf bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/filfondbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.FindependentAGPDFExtractor",
       "title": "FindependentAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:89",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "23 von 23 öffentlichen Originalbelegen finanziell verglichen. CHF-Handel, Ausschüttungen, Gebühren und Einzahlungen. Neun Bestandskontexte und ein zusammengefügtes Kaufpaket sind separat verglichen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.FinTechGroupBankPDFExtractor",
@@ -978,91 +1083,111 @@
       "id": "pdf.FirstradeSecuritiesIncPDFExtractor",
       "title": "FirstradeSecuritiesInc",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:91",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. USD-ETF-Kauf, Aktien-Leerverkauf und Optionsverkauf mit Kontraktkennung, Valuta und Gebühren. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-firstradesecuritiesinc.comparison.json"
+      ]
     },
     {
       "id": "pdf.FondsdepotBankPDFExtractor",
       "title": "FondsdepotBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:92",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "10 von 10 öffentlichen Originalbelegen finanziell verglichen. Fonds-Käufe und -Verkäufe, Erträge, Wiederanlage, Gebühren und separate Steuererstattungen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/fondsdepotbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.FordMoneyPDFExtractor",
       "title": "FordMoney",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:93",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Öffentlicher EUR-Kontoauszug mit drei Originalbuchungen und zwei Steuer-Units. Separater Originalvergleich für Kirchensteuer. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-fordmoney.comparison.json"
+      ]
     },
     {
       "id": "pdf.FreiburgerKantonalbankPDFExtractor",
       "title": "FreiburgerKantonalbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:94",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. CHF-Emissionszeichnung mit neunstelliger Valorennummer und Gegenbuchung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/freiburgerkantonalbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.GenoBrokerPDFExtractor",
       "title": "GenoBroker",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:95",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "11 von 15 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel und Ausschüttungen mit ausgewiesenen Gebühren und Steuern. Vier widersprüchliche Originale bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.GinmonPDFExtractor",
       "title": "Ginmon",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:96",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. EUR-Gebührenabrechnung mit Rechnungsnummer und Zeitraum. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.GladbacherBankAGPDFExtractor",
       "title": "GladbacherBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:97",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 4 öffentlichen Originalbelegen finanziell verglichen. Kauf, Verkauf und Dividende. Ein Verkauf mit widersprüchlicher Behandlung anrechenbarer Quellensteuer bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.HargreavesLansdownPlcExtractor",
       "title": "HargreavesLansdownPlc",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:98",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. GBP-Einzelkäufe und -verkäufe mit Pence-Kurs, Handelstag, Ticker oder ISIN und Provision. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/hargreaveslansdownplc/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.HelloBankPDFExtractor",
       "title": "HelloBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:99",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "12 von 13 öffentlichen Originalbelegen finanziell verglichen. Österreichischer Wertpapierhandel, Erträge und freie Einlieferungen mit EUR-Abrechnung und Fremdwährungen. Eine Ausschüttung mit widersprüchlicher Valuta und FX-Referenz bleibt geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.HypothekarbankLenzburgAGPDFExtractor",
       "title": "HypothekarbankLenzburgAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:100",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "24 von 24 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge und Titelrückzahlung mit FX und Quellensteuern. Zusätzlich elf Originalfälle mit bereits vorhandenem CHF-Wertpapier. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-hypothekarbanklenzburgag.comparison.json"
+      ]
     },
     {
       "id": "pdf.INGDiBaPDFExtractor",
@@ -1079,82 +1204,100 @@
       "id": "pdf.JTDirektbankPDFExtractor",
       "title": "JTDirektbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:102",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 8 öffentlichen Originalbelegen finanziell verglichen. Deutsche und slowakische EUR-Tages- und Festgeldauszüge mit Saldenprüfung, Valuta und Zinssteuer. Storno und unzugeordnete Steuerbelastungen bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.KBCGroupNVPDFExtractor",
       "title": "KBCGroupNV",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:103",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "14 von 15 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge und Kontoauszüge mit expliziter EUR- und USD-Kontozuordnung. Ein widersprüchlicher Fremdwährungsbeleg bleibt geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/kbcgroupnv/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.KeytradeBankPDFExtractor",
       "title": "KeytradeBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:104",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "21 von 21 öffentlichen Originalbelegen finanziell verglichen. Deutsch-, französisch- und niederländischsprachiger Handel und Erträge, EUR und USD mit belgischen Steuern und Provision. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/keytradebank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.KFintechPDFExtractor",
       "title": "KFintech",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:105",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. INR-Fonds-Sammelauszüge mit Handel, Dividenden, Steuern und Gebühren. Symbolische Bestandseröffnungen und bekannte ausgelassene Stornos werden angezeigt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/kfintech/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.MerkurPrivatBankPDFExtractor",
       "title": "MerkurPrivatBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:106",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel, Ausschüttungen, Vorabpauschale und Kontoauszüge mit Saldenprüfung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.MeDirectBankPlcPDFExtractor",
       "title": "MeDirectBankPlc",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:107",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. EUR-Kauf und -Verkauf mit Abrechnungsreferenz, Stückzahl und geordneten Kostenpositionen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.MLPBankingAGPDFExtractor",
       "title": "MLPBankingAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:108",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. EUR-Käufe und -Verkäufe, Erträge und Depotauszüge. Separat einzulesende Wertpapierumsätze und nicht eindeutig belegte Altentgelte werden angezeigt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.ModenaEstoniaPDFExtractor",
       "title": "ModenaEstonia",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:109",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 öffentliche Originalbelege geprüft. EUR-Vault-Auszüge mit Zinsen, Boni, Forderungsrückkauf und Originalhinweis bei einem Nullbetrag. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.MorganStanleyPDFExtractor",
       "title": "MorganStanley",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:110",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "7 von 8 öffentlichen Originalbelegen finanziell verglichen. USD-Dividendenwiederanlage, Quartalsauszüge und Mitarbeiteraktienfreigaben. Die Kontoübersicht verweist auf die benötigten Einzelbelege. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.N26BankAGPDFExtractor",
@@ -1171,118 +1314,144 @@
       "id": "pdf.NeonSwitzerlandAGPDFExtractor",
       "title": "NeonSwitzerlandAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:112",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "9 von 9 öffentlichen Originalbelegen finanziell verglichen. CHF-Simply3a-Tagesauszüge mit Fondskäufen und -verkäufen, Einzahlungen, Verwaltungsgebühren und vollständigem Saldenabgleich. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.NIBCBankPDFExtractor",
       "title": "NIBCBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:113",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. EUR-Kauf und Ausschüttung mit USD-Brutto, Steuer, Ex-Tag und bestehendem EUR-Wertpapier. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/nibcbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.NordaxBankABPDFExtractor",
       "title": "NordaxBankAB",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:114",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 öffentliche Originalbelege geprüft. EUR-Zinsen, Kontobewegungen und Festgeldüberträge mit ausdrücklich gewähltem Gegenkonto. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/nordaxbankab/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.NorddeutscheLandesbankPDFExtractor",
       "title": "NorddeutscheLandesbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:115",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. EUR- und CHF-Dividenden mit Wertstellung, Ex-Tag, EUR-Netto, Brutto und belegter Quellensteuer. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.OldenburgischeLandesbankAGPDFExtractor",
       "title": "OldenburgischeLandesbankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:116",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "13 von 21 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel, Dividenden, Vorabpauschalen und Kontoauszüge. Fusion, Stornierungen und widersprüchliche Beträge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.LGTBankPDFExtractor",
       "title": "LGTBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:117",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "13 von 13 öffentlichen Originalbelegen finanziell verglichen. Kauf, Verkauf und Ausschüttungen in CHF, DKK, EUR und USD mit Valor und Fremdwährungsangaben. Zwei Stapelvarianten prüfen die Wiederverwendung vorhandener Wertpapiere. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.LibertyVorsorgeAGPDFExtractor",
       "title": "LibertyVorsorgeAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:118",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "10 von 10 öffentlichen Originalbelegen finanziell verglichen. CHF-Käufe und -Verkäufe, Ausschüttungen und Kapitalgewinn mit Valor, fragmentierten Textfeldern und Fremdwährungsangaben. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.LiechtensteinischeLBPDFExtractor",
       "title": "LiechtensteinischeLB",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:119",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "17 von 21 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Ausschüttungen, Kontoauszüge und Originalhinweis für Festgeld. Storno, unbewerteter Depoteingang und unsaldierter Depotauszug bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.LimeTradingCorpPDFExtractor",
       "title": "LimeTradingCorp",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:120",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 von 2 öffentlichen Originalbelegen finanziell verglichen. USD-Auszüge mit Wertpapierhandel, Kontobewegungen und Quellensteuern. Ein separater Original-JAR-Abgleich bestätigt Einlieferung, Spin-off-Gebühr und Barzuteilung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.OnvistaPDFExtractor",
       "title": "Onvista",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:121",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "67 finanzielle Vergleiche und drei reine Hinweise aus 86 öffentlichen Belegen. 16 geschützte Varianten, 70 XML-Rundläufe. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-onvista.comparison.json"
+      ]
     },
     {
       "id": "pdf.OpenBankSAPDFExtractor",
       "title": "OpenBankSA",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:122",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Vier Originalabrechnungen mit zwei Käufen und zwei Verkäufen. Belegte EUR-Fonds ohne Gebühren und FX. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/openbanksa/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.OrangeBankPDFExtractor",
       "title": "OrangeBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:123",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. EUR-Zins und zwei Übertragspaare. Das Gegenkonto muss ausdrücklich gewählt werden. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/orangebank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.PictetCieGruppeSAPDFExtractor",
       "title": "PictetCieGruppeSA",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:124",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. Wertpapierkäufe, -verkäufe und Erträge mit Wertpapierkennung, Gebühren und Fremdwährungsangaben. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.PostbankPDFExtractor",
@@ -1303,109 +1472,133 @@
       "id": "pdf.PostfinancePDFExtractor",
       "title": "Postfinance",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:126",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "26 von 32 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, BTC-Kauf, Erträge, Gebühren, Zahlungsverkehr und CHF-Abschlüsse. Sechs unvollständige oder widersprüchliche Auszüge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-postfinance.comparison.json"
+      ]
     },
     {
       "id": "pdf.QuestradeGroupPDFExtractor",
       "title": "QuestradeGroup",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:127",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "10 von 13 öffentlichen Originalbelegen finanziell verglichen. CAD- und USD-Belege für Handel, Einzahlungen und Ausschüttungen. Drei Käufe mit widersprüchlichen oder unbelegten Beträgen oder Währungen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.QuirinBankAGPDFExtractor",
       "title": "QuirinBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:128",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "30 von 30 öffentlichen Originalbelegen finanziell verglichen. Einzelbelege, Vorabpauschalen, Kontoauszüge und Quartalsumsätze mit Hinweisen auf separat zu importierende Geschäfte und Saldenabweichungen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/quirinbankag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.RaiffeisenBankgruppePDFExtractor",
       "title": "RaiffeisenBankgruppe",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:129",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "41 von 49 öffentlichen Originalbelegen finanziell verglichen. EUR- und CHF-Handel, Erträge, Gebühren, Depot- und Kontoauszüge. Acht unvollständige oder widersprüchliche Originale bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-raiffeisenbankgruppe.comparison.json"
+      ]
     },
     {
       "id": "pdf.RaisinBankAGPDFExtractor",
       "title": "RaisinBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:130",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Sieben öffentliche Originalbelege mit Käufen, Verkauf, Ausschüttungen und Vorabpauschale. Dazu ein separat originalverglichener Hinweis bei null Steuer. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/raisinbankag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.RelaiPDFExtractor",
       "title": "Relai",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:131",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. BTC-Käufe mit Fiatbetrag, Gebühr, Gegenbuchung und CoinGecko-Kennung. Verkäufe und Mischwährungen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-relai.comparison.json"
+      ]
     },
     {
       "id": "pdf.RenaultBankDirektPDFExtractor",
       "title": "RenaultBankDirekt",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:132",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "10 von 13 öffentlichen Originalbelegen finanziell verglichen. EUR-Tages- und Festgeldauszüge mit Einzahlungen, Entnahmen und Zinsen. Drei Originale mit widersprüchlichen Salden, Storno oder doppelter Steuer bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.RevolutLtdPDFExtractor",
       "title": "RevolutLtd",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:133",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 von 5 öffentlichen Originalbelegen finanziell verglichen. Älterer USD-Auszug, moderne Kontoauszüge und Kaufbestätigung. Die ältere Verkaufsbestätigung ohne Abrechnungsbetrag bleibt geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.RobinhoodPDFExtractor",
       "title": "Robinhood",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:134",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. USD-Kontoauszug mit Handel, Dividenden, Zinsen und Kontobewegungen. Ausstehende Trades und interne Sweep-Bewegungen werden mit Hinweis ausgelassen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/robinhood/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.SantanderConsumerBankPDFExtractor",
       "title": "SantanderConsumerBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:135",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen, Ausschüttungen und deutsche und österreichische Kontoauszüge mit Salden, Valuta und Zinssteuern. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/santanderconsumerbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.SaxoBankPDFExtractor",
       "title": "SaxoBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:136",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "26 von 27 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Ausschüttungen, Zinsen, Geldtransfers und Kontoberichte. Ein Beleg mit im Original ignorierter Provisionsgutschrift bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-saxobank.comparison.json"
+      ]
     },
     {
       "id": "pdf.SberbankEuropeAGPDFExtractor",
       "title": "SberbankEuropeAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:137",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. EUR-Tagesgeld mit Wertstellung. Gedruckte Salden werden wie im Original nicht als Buchung übernommen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.SBrokerPDFExtractor",
@@ -1435,163 +1628,199 @@
       "id": "pdf.SchelhammerCapitalBankAG",
       "title": "SchelhammerCapitalBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:140",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. EUR-Handel und Dividenden einschließlich Nullauszahlung mit zwei Steuerabzügen. Der Absender unterscheidet diese Belege von DADAT. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SchwabPDFExtractor",
       "title": "Schwab",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:141",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. USD-Wertpapierkäufe und Dividenden aus dem öffentlichen Kontoauszug. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/schwab/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.ScorePriorityIncPDFExtractor",
       "title": "ScorePriorityInc",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:142",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 4 öffentlichen Originalbelegen finanziell verglichen. USD-Auszüge mit Wertpapierhandel, Quellensteuer, Fortsetzungsseiten und Kontobewegungen. Ein Original mit ungültiger Wertpapierkennung bleibt geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SelfWealthPDFExtractor",
       "title": "SelfWealth",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:143",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 6 öffentlichen Originalbelegen finanziell verglichen. AUD-Einzelgeschäfte mit Ticker und Gebühren. Ein Originalverkauf mit widersprüchlichem Netto bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SimpelPDFExtractor",
       "title": "Simpel",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:144",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 öffentliche Originalbelege geprüft. Kauf, Verkauf und Ausschüttungen. Achtstellige Stückzahl aus Betrag und Anteilswert. Nichtnullige Provisionen sind geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/simpel/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.SolarisbankAGPDFExtractor",
       "title": "SolarisbankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:145",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 öffentliche Originalbelege geprüft. EUR-Rechnungsabschlüsse und Referenzkontoauszug. Buchungsdatum und Valuta folgen dem jeweiligen Originalformat. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.StakeshopPtyLtdPDFExtractor",
       "title": "StakeshopPtyLtd",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:146",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. Australische AUD-Handelsbestätigungen mit ASX-Ticker, Bestätigungsnummer und Brokerage. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.StGallerKantonalbankPDFExtractor",
       "title": "StGallerKantonalbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:147",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "8 von 8 öffentlichen Originalbelegen finanziell verglichen. Schweizer Wertpapierhandel und Erträge mit Valoren, Gebühren und Fremdwährungsbelegen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SunrisePDFExtractor",
       "title": "Sunrise",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:148",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen und Ausschüttung mit vollständiger Steuerbelastung. Eine abgeleitete Variante prüft die positive Auszahlung mit zugeordnetem Steuerblock. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SuresseDirektBankPDFExtractor",
       "title": "SuresseDirektBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:149",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. Fortlaufende EUR-Auszugsteile, Überweisungen und Zinsen ohne Steuerabzug. Ein Originalfall mit Doppelabzug bleibt geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/suressedirektbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.SutorBankGmbHPDFExtractor",
       "title": "SutorBankGmbH",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:150",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "29 von 33 öffentlichen Originalbelegen finanziell verglichen. Sutor Bank und justTRADE mit Einzelhandel, Krypto, Erträgen, Gebühren, Steuern und Depotberichten. Vier Belege mit Originalfehlern bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SwisscardAECSPDFExtractor",
       "title": "SwisscardAECS",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:151",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. Kartenabrechnungen mit Zahlungen, Rückerstattungen, Gebühren und Wechselkursangaben in der Notiz. Die Summe der neuen Umsätze wird abgeglichen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SwissquotePDFExtractor",
       "title": "Swissquote",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:152",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "38 von 44 öffentlichen Originalbelegen finanziell verglichen. Swissquote und Yuh mit Handel, Krypto, Erträgen und Kontoauszügen. Sechs Originale bleiben geschützt. Wechselkurse werden im nativen Modell mit zwölf Nachkommastellen verglichen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SydbankASPDFExtractor",
       "title": "SydbankAS",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:153",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. DKK-Kauf, Verkauf und Dividenden mit dänischer Abrechnung, Courtage und Quellensteuer. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.TargobankPDFExtractor",
       "title": "Targobank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:154",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "22 von 28 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge, Finanzstatus und separat ausgewiesene Steuerbeilagen. Mehrdateiabgleich sichert Betrag, Kontozuordnung, Herkunft und Wertpapierstammdaten. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/targobank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.ThurgauerKantonalbankPDFExtractor",
       "title": "ThurgauerKantonalbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:155",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. Nominalkauf in CHF mit AUD-Wertpapierwährung, Kurs- und Kostenangaben. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/thurgauerkantonalbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.TigerBrokersPteLtdPDFExtractor",
       "title": "TigerBrokersPteLtd",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:156",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 von 11 öffentlichen Originalbelegen finanziell verglichen. USD-Kontoauszüge mit Handel, Erträgen und Einzahlungen. Sieben Originale mit abweichenden Dividendeneinheiten oder ausgelassenen Zeilen bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.TradegateAGPDFExtractor",
       "title": "TradegateAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:157",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Vollständiges öffentliches Inventar aus 19 Originalbelegen mit Handel, Dividenden, Steuern, Vorabpauschalen und Kontobewegungen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/tradegateag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.TradeRepublicPDFExtractor",
@@ -1599,155 +1828,188 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
-      "scope": "248 Originalbelege inventarisiert. 188 finanzielle Matches mit 244 Originalbuchungen, fünf Skip-Dokumente und 55 gesperrte Belege. 69 zusätzliche finanzielle Matches für Kontoauszüge, Krypto, internationale Handelsbelege, Zahlungsbelege und einzelne Tilgungs- und Ausbuchungsvarianten. Alle 119 früheren Treffer einzeln erhalten. 47 Originalfehler, vier Widersprüche und vier Zuordnungsfälle bleiben getrennt. Für 38 geschützte Belege wurden die Hinweise präzisiert. Storno und Korrektur verweisen auf die ursprüngliche Buchung. Belegwidersprüche nennen die betroffene Währung, Steuer oder Saldoänderung. Die Annahmegrenzen bleiben unverändert.",
+      "scope": "248 Originalbelege, 188 finanzielle Matches und fünf Hinweise ohne Buchung. 55 Belege bleiben im additiven Import geschützt. Eine separate Korrekturvorschau deckt zwei Storno-Layouts und eine Reklassifizierung ab.",
       "evidence": [
         "reference/native-traderepublic-complete.comparison.json",
-        "reference/native-pdf-corpus.comparison.json"
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/native-traderepublic-corrections.comparison.json"
       ]
     },
     {
       "id": "pdf.Trading212PDFExtractor",
       "title": "Trading212",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:159",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. Aktivitätsauszüge mit EUR-Handel, Steuern, Zinsen, Einzahlungen und Kartenkäufen. Die Vorschau meldet separat abzugleichende Umtauschzeilen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.UBSAGBankingAGPDFExtractor",
       "title": "UBSAGBankingAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:160",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. Schweizer und internationale Wertpapierabrechnungen mit Gebühren, Erträgen, Währungsumrechnung und Bestandswertpapieren. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/ubsag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.UmweltbankAGPDFExtractor",
       "title": "UmweltbankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:161",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Käufe und einseitige Kontoauszüge. Ein Festpreiskauf mit vom Beleg abweichendem Original-JAR-Zahlbetrag bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.UnicreditPDFExtractor",
       "title": "Unicredit",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:162",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "9 von 9 öffentlichen Originalbelegen finanziell verglichen. Käufe und Verkäufe, Dividenden und Vorabpauschalen mit expliziter EUR- oder USD-Kontozuordnung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.UpvestPDFExtractor",
       "title": "Upvest",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:163",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 öffentliche Originalbelege geprüft. EUR-Kauf und Verkäufe mit Steuerpositionen. Ein zweisprachiger Beleg erzeugt ein Buchungspaar. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-upvest.comparison.json"
+      ]
     },
     {
       "id": "pdf.VanguardGroupEuropePDFExtractor",
       "title": "VanguardGroupEurope",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:164",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. Fondskäufe, Rücknahme und Barausschüttungen mit Abgleich der Steuerbeilage und Dublettenschutz für Dividendenseiten. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.VBankAGPDFExtractor",
       "title": "VBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:165",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, Verkauf und Ertrag sowie USD-Handel mit EUR-Netto, Devisenkurs und umgerechneter Provision. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.VDKBankNVPDFExtractor",
       "title": "VDKBankNV",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:166",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. EUR-Handel mit Anleihestückzinsen und Dividenden. Ein abgeleiteter Originalfall prüft eine USD-Dividende mit EUR-Abrechnung. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.VolksbankWienPDFExtractor",
       "title": "VolksbankWien",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:167",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. EUR-Dauerauftragskauf mit Spesen und Ertragsbeleg mit getrenntem Steuerabzug. Ein zusätzlicher Originalvergleich deckt eine Gutschrift ab. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/volksbankwien/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.VolkswagenBankPDFExtractor",
       "title": "VolkswagenBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:168",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "1 öffentliche Originalbelege geprüft. EUR-Auszüge mit Überweisungen und Zinssteuer. Der Saldo wird abgeglichen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/volkswagenbank/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.VZVermoegenszentrumAGPDFExtractor",
       "title": "VZVermoegenszentrumAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:169",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. CHF-Käufe, Emissionszeichnungen und Ausschüttungen mit Valor, Ausführungszeit, Ex-Tag, Steuern und Gebühren. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.WealthsimpleInvestmentsIncPDFExtractor",
       "title": "WealthsimpleInvestmentsInc",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:170",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "2 öffentliche Originalbelege geprüft. Zwei öffentliche Auszüge bleiben wegen vier Originalfehlern ohne Ticker gesperrt. Zwei separat originalverglichene Ableitungen mit ausdrücklich gesetzten Tickern belegen 93 CAD-/USD-Buchungen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/wealthsimpleInvestmentsInc/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.WirBankPDFExtractor",
       "title": "WirBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:171",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "48 von 50 öffentlichen Originalbelegen finanziell verglichen. DE-, EN- und FR-Belege für Handel, Ausschüttungen, Gebühren und VIAC. Eine Stornierung bleibt gesperrt, eine Nullgebühr wird als Hinweis geführt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.WitheBoxGmbHPDFExtractor",
       "title": "WitheBoxGmbH",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:172",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "3 öffentliche Originalbelege geprüft. EUR-Gebührenabrechnungen mit einer oder mehreren Zeilen und deutschem Rechnungsdatum. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-additional-statements.comparison.json"
+      ]
     },
     {
       "id": "pdf.WeberbankPDFExtractor",
       "title": "Weberbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:173",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "8 von 8 öffentlichen Originalbelegen finanziell verglichen. EUR-Handel, Dividende und Zins, Fremdwährungsanleihe mit Stückzinsen sowie separate Steuererstattungen. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.ZuercherKantonalbankPDFExtractor",
       "title": "ZuercherKantonalbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:174",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. CHF- und Fremdwährungsabrechnungen, Kauf, Verkauf, Erträge und frankly-Fondszeichnung mit Valor. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-zuercherkantonalbank.comparison.json"
+      ]
     },
     {
       "id": "dividends.providers",

@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T12:11:21.119672+00:00",
+  "implementation": "Nativer Swift-Adapter für Saxo Bank",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 27,
+    "financialMatchedDocuments": 26,
+    "originalFinancialRows": 26,
+    "protectedPublicDocuments": 1,
+    "syntheticVariantsCompared": 1,
+    "nativeDebugChecks": 185,
+    "xmlRoundTrips": 27
+  },
+  "comparison": [
+    "16 Wertpapierkäufe einschließlich eines Anleihekaufs, drei Dividenden, eine Zinsgutschrift, fünf Transfers und ein Kontoauszug stimmen in den Finanzwerten mit dem Original-JAR überein.",
+    "Geprüft sind Buchungstypen, Daten, Beträge, Stückzahlen, Kennungen, Notizen, Fremdwährungs-, Steuer- und Gebühren-Units, Gegenbuchungen und XML-Rundläufe.",
+    "Drei durch den Instrumentenkopf umgebrochene Wertpapiernamen werden aus belegten Textzeilen wiederhergestellt. Das Original gibt dort leere Namen aus.",
+    "Ein abgeleiteter, saldierter Verkaufsbeleg ohne Provisionsgutschrift stimmt mit dem Original-JAR überein."
+  ],
+  "protectedDocuments": {
+    "Verkauf01.txt": "Der Bankbeleg enthält die Provisionsgutschrift über 3,00 CHF. Das Original erfasst nur die Provision."
+  },
+  "limits": [
+    "Der Kontoauszugsbericht verarbeitet vollständig abgestimmte Einzahlungen auf einem eindeutig zugeordneten Konto.",
+    "Dividenden und Zinsen sind für gleiche Wertpapier- beziehungsweise Ereigniswährung und Kontowährung belegt.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/saxobank/saxobank.pp-0.90.0.json",
+    "originalReportSha256": "1c891b90c3c2729ed61b1a047da025d9701b541941d7fa4dd10fa2659d8a87d3",
+    "nativeSources": {
+      "native/Checks/SaxoBankChecks.swift": "e1e2d2d6565ea8a14b59e4d699e7e4d29327119deb8342344005450f1f55deae",
+      "native/Sources/PortfolioIO/SaxoBankPDFAmounts.swift": "de1d9f0b8440adb53699e486705e2b09dff40fc2a26f022d9d6ca506939b29c2",
+      "native/Sources/PortfolioIO/SaxoBankPDFImport.swift": "e8a821c6defe66c7f880dda8dcf3da12d9a1115a3605a4f6a0937ef74a8a293c"
+    },
+    "nativeExecutableSha256": "07b445c696209db6d1e6f781c60c764c95be3ee63008fa393dae20cc0669ac9c",
+    "nativeDebugLogSha256": "93f93a6eb194c8e9ea06b5b94af7a4d2c7335f959769ad7701b85161b9b47a87"
+  }
+}

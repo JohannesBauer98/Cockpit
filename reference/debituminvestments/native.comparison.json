@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:13:31.440765+00:00",
+  "implementation": "Nativer EUR-PDF-Textimport für Debitum Investments",
+  "original": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "originalReference": "reference/debituminvestments/original.pp-0.90.0.json",
+    "syntheticOriginalReference": "reference/debituminvestments/probes/original.pp-0.90.0.json"
+  },
+  "checks": {
+    "isolatedSwiftChecks": 35,
+    "originalFixtures": 2,
+    "financialMatchedDocuments": 2,
+    "matchedOriginalFinancialRows": 4,
+    "matchedOriginalSkippedItems": 2,
+    "syntheticOriginalFinancialRows": 3,
+    "syntheticOriginalSkippedItems": 3,
+    "xmlRoundTrips": 4,
+    "nativeProtectionCases": 9
+  },
+  "scope": [
+    "Geprüft sind Ein- und Auszahlungen, gezahlte Zinsen und Bonus nach Quellensteuer, das Enddatum des Berichtzeitraums, sämtliche Steuereinheiten sowie übersprungene Summenzeilen mit null Euro.",
+    "Die beiden öffentlichen und zwei synthetischen Auszüge durchlaufen den PP-XML-Export und erneuten Import.",
+    "Eine öffentlich belegte Saldenabweichung von zwei Cent wird angezeigt. Anlagebeträge und Tilgungen bleiben wie im Original außerhalb der einzelnen importierten Buchungen."
+  ],
+  "limits": [
+    "Belegt sind die EUR-Periodenauszüge. Nichtnullige gezahlte Strafzinsen, sonstige Abgänge, Steuergutschriften und größere Saldenabweichungen werden abgewiesen.",
+    "Der Nachweis vergleicht extrahierten Text mit dem installierten Original-JAR. Eine App-Bedienprobe war nicht Bestandteil der Prüfung."
+  ],
+  "sourceSha256": {
+    "reference/debituminvestments/original.pp-0.90.0.json": "60f9dd30f5084888407c0c6d08b2335e2c6ba33e03f04a36c8bd1ae54d900139",
+    "reference/debituminvestments/probes/original.pp-0.90.0.json": "2769c23cf823818f1311b640253f1e7b8addfb12afa60e186c5f2dcc40f21e2c",
+    "native/Sources/PortfolioIO/DebitumInvestmentsPDFImport.swift": "7259de8c3810f1bd94bf0ece5cb5c1d99b67e4586208a1ffe74f8615aa8587ca",
+    "native/Checks/DebitumInvestmentsChecks.swift": "6abb00f9ea691c96dc0474590dfebaed3f013f5c0db7085a6fa4d4f84183104c"
+  }
+}

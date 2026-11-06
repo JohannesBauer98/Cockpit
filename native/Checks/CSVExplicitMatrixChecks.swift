@@ -5,9 +5,13 @@ import PortfolioIO
 func runCSVExplicitMatrixChecks() throws -> Int {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     func json(_ path: String) throws -> Any { try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(path))) }
-    let scenarios = try json("reference/importers/synthetic-csv-explicit-matrix.json") as! [[String: Any]]
+    let explicitScenarios = try json("reference/importers/synthetic-csv-explicit-matrix.json") as! [[String: Any]]
+    let rateOnlyScenarios = try json("reference/importers/synthetic-csv-rate-only.json") as! [[String: Any]]
+    let scenarios = explicitScenarios + rateOnlyScenarios
     let oracle = try json("reference/csv-explicit-matrix.pp-0.90.0.json") as! [String: Any]
-    let references = Dictionary(uniqueKeysWithValues: (oracle["cases"] as! [[String: Any]]).map { ($0["id"] as! String, $0) })
+    let rateOnlyOracle = try json("reference/csv-rate-only.pp-0.90.0.json") as! [String: Any]
+    let originalCases = (oracle["cases"] as! [[String: Any]]) + (rateOnlyOracle["cases"] as! [[String: Any]])
+    let references = Dictionary(uniqueKeysWithValues: originalCases.map { ($0["id"] as! String, $0) })
     let columns = [("date", "Datum"), ("type", "Typ"), ("isin", "ISIN"), ("name", "Wertpapier"), ("value", "Betrag"), ("currency", "Währung"), ("shares", "Stück"), ("fees", "Gebühren"), ("taxes", "Steuern"), ("gross", "Bruttobetrag"), ("currencyGross", "Währung Bruttobetrag"), ("exchangeRate", "Wechselkurs"), ("note", "Notiz")]
     func csv(_ rows: [[String: String]]) -> String {
         func quote(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }

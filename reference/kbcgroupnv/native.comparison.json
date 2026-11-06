@@ -1,0 +1,103 @@
+{
+  "checkedAt": "2026-11-06T12:25:45.609470+00:00",
+  "checks": {
+    "exactOriginalBookings": 24,
+    "guardedOriginalDocuments": 1,
+    "matchedOriginalBookings": 24,
+    "matchedOriginalDocuments": 14,
+    "matchedSyntheticBookings": 2,
+    "matchedSyntheticDocuments": 1,
+    "matchedTradeCounterparts": 13,
+    "nativeAssertions": 160,
+    "nativeXMLRoundTrips": 15,
+    "originalDocuments": 15
+  },
+  "guardedOriginals": {
+    "Rekeninguittreksel03.txt": "Der USD-Handelsbeleg weist 65.046,30 EUR Kurswert aus. PP meldet 64.918,22 EUR als Fremdwährungsbrutto. Die Umrechnung des gedruckten EUR-Nettos von 64.918,24 mit 0,932651 ergibt 69.606,14 USD statt gedruckter 69.606,12 USD. Der gesamte Mischbeleg bleibt gesperrt."
+  },
+  "implementation": "Nativer Swift-PDF-Import für KBC Bank und Bolero",
+  "limits": [
+    "Handelsbuchungen benötigen ein Depot. Für jede im Dokument ausgewiesene Abrechnungswährung muss eine eindeutige Zuordnung zu einem eigenen EUR- oder USD-Konto vorliegen.",
+    "Handelsabrechnungen mit unterschiedlichen Wertpapier- und Kontowährungen sowie weitere Belegarten und Währungen sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "c904434e7b38761ba8eebaf0d8ab1d3ad43fddf217b59af4052310f4d26d30ec",
+  "nativeSources": {
+    "native/Checks/KBCGroupChecks.swift": "f6e5b48da4723a93b4778aa28b33c9e724050f430d85d90d6b0672e55e2b65c3",
+    "native/Sources/PortfolioIO/KBCGroupPDFCash.swift": "c587257e33978dffc956b045e9963af941f940036db6549fd6a5c338b0e33b4b",
+    "native/Sources/PortfolioIO/KBCGroupPDFImport.swift": "6ca6585e96d44dd2dd1135d8bacf0851123d4bed3bd079e8abab08399ce40f4c"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Aankoop01.txt": "114559510346d27e924058697751521a132408fe9673ff57bb2868f3ec4f85a6",
+          "Aankoop02.txt": "56f06174498189bb54283dd82243b981274b344c06e46afc091e24050f7c6a9b",
+          "Dividende01.txt": "9ab5e2c9d0459ccf03af248d0b4d3cd84064410109f1c2584103ec51b47a9e6f",
+          "Dividende02.txt": "c61df6490eda1fa9515895de8ca000b4dcedefd45fdf1efd3e6253b7f8220a65",
+          "Dividende03.txt": "80178d7dcf4c1b988b25db6454cf6c52d0b8d0373a28f83bc0fb22491363a9c9",
+          "Dividende04.txt": "978f1bc15e3678be17064a309097371c9182ac7da526070bd2df1c352ece7579",
+          "Dividende05.txt": "8730570198767f9211b624d28a43aee5707e4da6fef3059e0f529b1e65781c33",
+          "MultiblerAankoopVerkoop01.txt": "be341b86c05e660adfce6c75b72d30d8d47345698ad8b3895c775ac7e17c4541",
+          "MultiblerAankoopVerkoop02.txt": "8356ab04945865ca08fb2556be1b86461219dde048c418ec1b5485227ac00583",
+          "Rekeninguittreksel01.txt": "76975ef2a5178d48e59e91cc29c14952c0371b0ed5412bb9fa5ed0983340160f",
+          "Rekeninguittreksel02.txt": "0007a9a300188287ef02e8423536c905a6bfc04b50a56c635278c6bbf84ee6e0",
+          "Rekeninguittreksel03.txt": "a77b2ebd96f6b93b700d8f1d95a9d840e5f2d62ab3e2039f03778df2a4480dfb",
+          "Rekeninguittreksel04.txt": "4764fc2e0ce5fac7c89bd35dfec0ddf71dae1274d6acf7da52a6b41777e9ca0e",
+          "Rekeninguittreksel05.txt": "efe6ea063cb6abb786a52165618e3e79e50605fcb0177fecf167d0d9b017d00d",
+          "Rekeninguittreksel06.txt": "40f4b2170c8876f502fcf2840964a6b0825cbd25d8cea6c3fdbe936468c95869"
+        },
+        "matchedBookings": 24,
+        "matchedBookingsByType": {
+          "BUY": 7,
+          "DEPOSIT": 2,
+          "DIVIDENDS": 6,
+          "FEES": 1,
+          "REMOVAL": 2,
+          "SELL": 6
+        },
+        "matchedDocuments": [
+          "Aankoop01.txt",
+          "Aankoop02.txt",
+          "Dividende01.txt",
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Dividende04.txt",
+          "Dividende05.txt",
+          "MultiblerAankoopVerkoop01.txt",
+          "MultiblerAankoopVerkoop02.txt",
+          "Rekeninguittreksel01.txt",
+          "Rekeninguittreksel02.txt",
+          "Rekeninguittreksel04.txt",
+          "Rekeninguittreksel05.txt",
+          "Rekeninguittreksel06.txt"
+        ],
+        "report": "reference/kbcgroupnv/original.pp-0.90.0.json",
+        "reportSha256": "198ef56247aa6b4951d62c51dcad5438bf068f11ac4343ddefbca90cdbc365eb"
+      },
+      "synthetic.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "synthetic-eur-auszug.txt": "f66540308418e3acaa2bf9ebf748f55ae12a9737c9a99e54b2202eec6ed8bb4f"
+        },
+        "matchedBookings": 2,
+        "matchedBookingsByType": {
+          "DEPOSIT": 2
+        },
+        "matchedDocuments": [
+          "synthetic-eur-auszug.txt"
+        ],
+        "report": "reference/kbcgroupnv/synthetic.pp-0.90.0.json",
+        "reportSha256": "9f54b929b5e25754a7975a9f3f71e0de3180c5cd06d675f24b57d1d445bf7f58"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Einzel- und Sammelabrechnungen für Käufe und Verkäufe, einschließlich Anleihen mit Nominalkursen. Dividenden in EUR und USD, einschließlich belegter USD-Dividende auf einem EUR-Konto.",
+    "EUR-Kontoauszüge mit Einzahlungen, Auszahlungen und Verwahrgebühren. Wertpapierzeilen im Kontoauszug werden beim Saldenabgleich berücksichtigt und über eigene Wertpapierabrechnungen gebucht.",
+    "Geprüft sind Buchungsart, Reihenfolge, Datum, Beträge, Stückzahl, Wertpapier, Währung, Referenz, Ex-Datum, geordnete Betragskomponenten, Kontozuordnung, Depot-/Kontogegenbuchung und XML-Rundlauf."
+  ]
+}

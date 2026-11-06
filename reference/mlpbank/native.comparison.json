@@ -1,0 +1,177 @@
+{
+  "passed": true,
+  "scope": "MLP Banking. Vermögensdepot-Kontoauszüge, Wertpapierabrechnungen und Ertragsgutschriften.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "bb01cf83320e24662e99684d8ae06f4260297e06778026ac07e6ba1306745bef",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Depotauszug01.txt",
+        "sha256": "9589201619e048740aabcce4b61db7ca444b1ab5dd0816e7b50393dfc5d1b235"
+      },
+      {
+        "file": "Depotauszug02.txt",
+        "sha256": "f56d956c135a38606f7d89b25bf566623b196ed786400149d9be2edb2acba65c"
+      },
+      {
+        "file": "Depotauszug03.txt",
+        "sha256": "8a83845b20948991d9c65b4ab833283ae3acd24639c9916a800f6590bfd50097"
+      },
+      {
+        "file": "Depotauszug04.txt",
+        "sha256": "7571fe63b83080e75e9f0c19fbc157c55f36e72eceaf742a3c722bc073e04342"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "1f29bfd24d57e155e1e4d19c440c8554c49858e32867c04ee1f16677ec2bf6ca"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "221d2725237990949bfc4ccd89dc385cef8dc0d586b543aceb8e6a76a0351653"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "4e183e7b5f7e49289e5183cb19389ae85bd1e415d50c1c469e514f9d4d64da5b"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "7256ebc0438f241af8cf5d2cf712d9f608ad6312c646e3348caef03b427c4d13"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "a31e3e8babb21ff1b0b53d02bb84f08d68eb3852980a387610b26d1900deec0d"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "9197c4c22f200d6232f93ac5698cefe3bc6062c3f59a933b97327b8ce13d1179"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "65a14dd7cfcf3c3f5ec87b8af40d9c107c59bb9d1f3f5959e52f624c73506334"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "2cee82452a39768a232f3a7f753aa8db431b0d8b613ad6e64dbbee690864620b"
+      }
+    ],
+    "executedAt": "2026-11-06T12:27:26.612297+00:00"
+  },
+  "originalExtractorSha256": "c6a6ff8e30dba3a3e16df061b981a3b0e415b3fe3c68cbe265c4bd2bc4ff4a79",
+  "corpusFiles": 12,
+  "nativeMatchedFiles": 12,
+  "exactOriginalBookingsByType": {
+    "DEPOSIT": 12,
+    "FEES": 5,
+    "FEES_REFUND": 1,
+    "DIVIDENDS": 1,
+    "TAX_REFUND": 2,
+    "BUY": 4,
+    "SELL": 2
+  },
+  "exactOriginalUnitsByType": {
+    "GROSS_VALUE": 3,
+    "FEE": 3,
+    "TAX": 2
+  },
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "assertionsPerConfiguration": 86,
+    "debugLogSha256": "4f0d4b3d70575bcc3efcfded5f56769a5e5c87d41d433d601daea3767544de0b",
+    "releaseLogSha256": null,
+    "coverage": [
+      "Alle zwölf öffentlichen Belege wurden mit dem unveränderten PP-0.90.0-Core-JAR ausgeführt.",
+      "Identische Beträge, Stückzahlen, Buchungstage, Ex-Tage, Notizen, Wertpapierdaten und geordnete Buchungseinheiten.",
+      "Kauf, Verkauf, Verlustausgleich, Ausschüttung, Thesaurierung mit Steuererstattung, Lastschrift, Depotentgelt und Erstattung einer Vertriebsfolgeprovision.",
+      "Mehrseitige Kontoauszüge einschließlich MLP FDL AG, Zeilenumbruch CRLF und sichtbarer Hinweise für gesonderte Wertpapierabrechnungen.",
+      "Fehlerhafte Währungen, unplausible Kurse, unpassende Vorzeichen, falsche Netto- oder Steuererstattungsbeträge und unbekannte Kontozeilen sperren den gesamten Beleg."
+    ]
+  },
+  "limitations": [
+    "Die öffentlichen Kontoauszüge belegen EUR. Die öffentliche Abrechnung umfasst Wertpapierpreise und Erträge in EUR und USD.",
+    "Ein Altentgelt in Depotauszug03 ist im Original ohne Abrechnungszeitraum nicht zugeordnet. Die native Vorschau nennt den benötigten separaten Gebührenbeleg.",
+    "Die automatisierten Prüfungen nutzen extrahierten öffentlichen Belegtext."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/MLPBankingCashImport.swift",
+      "sha256": "099696c7f6c5afc050c7760d6b99448a5a4878209bb580c7709322a51b92f43b"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/MLPBankingPDFImport.swift",
+      "sha256": "229457b44ea12fb7310c6891c1a362869fcc4b1283216760d9f98c944734b399"
+    },
+    {
+      "path": "native/Checks/MLPBankingChecks.swift",
+      "sha256": "178da57e3aabef3fec4c4688b740683ea28d23bd29a723882ee7ba2b0f27f1f5"
+    },
+    {
+      "path": "reference/mlpbank/original.pp-0.90.0.json",
+      "sha256": "b8b37ee581b90ae370b86ab833596c24799d7be827bbd8f1f40b03b3d182acb5"
+    },
+    {
+      "path": "reference/mlpbank/Depotauszug01.txt",
+      "sha256": "9589201619e048740aabcce4b61db7ca444b1ab5dd0816e7b50393dfc5d1b235"
+    },
+    {
+      "path": "reference/mlpbank/Depotauszug02.txt",
+      "sha256": "f56d956c135a38606f7d89b25bf566623b196ed786400149d9be2edb2acba65c"
+    },
+    {
+      "path": "reference/mlpbank/Depotauszug03.txt",
+      "sha256": "8a83845b20948991d9c65b4ab833283ae3acd24639c9916a800f6590bfd50097"
+    },
+    {
+      "path": "reference/mlpbank/Depotauszug04.txt",
+      "sha256": "7571fe63b83080e75e9f0c19fbc157c55f36e72eceaf742a3c722bc073e04342"
+    },
+    {
+      "path": "reference/mlpbank/Dividende01.txt",
+      "sha256": "1f29bfd24d57e155e1e4d19c440c8554c49858e32867c04ee1f16677ec2bf6ca"
+    },
+    {
+      "path": "reference/mlpbank/Dividende02.txt",
+      "sha256": "221d2725237990949bfc4ccd89dc385cef8dc0d586b543aceb8e6a76a0351653"
+    },
+    {
+      "path": "reference/mlpbank/Kauf01.txt",
+      "sha256": "4e183e7b5f7e49289e5183cb19389ae85bd1e415d50c1c469e514f9d4d64da5b"
+    },
+    {
+      "path": "reference/mlpbank/Kauf02.txt",
+      "sha256": "7256ebc0438f241af8cf5d2cf712d9f608ad6312c646e3348caef03b427c4d13"
+    },
+    {
+      "path": "reference/mlpbank/Kauf03.txt",
+      "sha256": "a31e3e8babb21ff1b0b53d02bb84f08d68eb3852980a387610b26d1900deec0d"
+    },
+    {
+      "path": "reference/mlpbank/Kauf04.txt",
+      "sha256": "9197c4c22f200d6232f93ac5698cefe3bc6062c3f59a933b97327b8ce13d1179"
+    },
+    {
+      "path": "reference/mlpbank/Verkauf01.txt",
+      "sha256": "65a14dd7cfcf3c3f5ec87b8af40d9c107c59bb9d1f3f5959e52f624c73506334"
+    },
+    {
+      "path": "reference/mlpbank/Verkauf02.txt",
+      "sha256": "2cee82452a39768a232f3a7f753aa8db431b0d8b613ad6e64dbbee690864620b"
+    },
+    {
+      "path": "reference/mlpbank/NOTICE.md",
+      "sha256": "1084307e87f3b7abb77722f7544255e6a100871ac10afccd55edea0e50fc2950"
+    },
+    {
+      "path": "reference/mlpbank/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

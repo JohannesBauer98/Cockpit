@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:09:08.701551+00:00",
+  "implementation": "Nativer PDF-Textimport für Robinhood Financial LLC in PortfolioIO",
+  "original": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "originalReference": "reference/robinhood/original.pp-0.90.0.json",
+    "syntheticOriginalReference": "reference/robinhood/probes/original.pp-0.90.0.json"
+  },
+  "checks": {
+    "isolatedSwiftChecks": 169,
+    "originalFixtures": 1,
+    "financialMatchedDocuments": 1,
+    "matchedOriginalFinancialRows": 71,
+    "matchedOriginalTradePairs": 56,
+    "matchedOriginalStandaloneAccountRows": 15,
+    "matchedOriginalSecurities": 25,
+    "syntheticOriginalFinancialRows": 5,
+    "xmlRoundTrips": 2,
+    "nativeProtectionCases": 8,
+    "nativeBatchChecks": 1
+  },
+  "scope": [
+    "Geprüft sind Betrag, Datum, Stückzahl, Währung, Steuer-Units, Notiz, CUSIP/WKN, Ticker und Name in der Originalreihenfolge.",
+    "Geprüft sind 56 Depot-/Konto-Gegenbuchungen, 15 ungekoppelte Buchungen und zwei XML-Rundläufe. Die gedruckten Soll-/Habensummen passen zu allen Bewegungen vor der Steuerzuordnung.",
+    "Eindeutige gleichdatierte Quellensteuer in demselben Auszug reduziert die Dividende und bleibt als Steuereinheit erhalten. Mehrdeutige oder nicht zugeordnete Steuerbewegungen bleiben separat. Ein künstlicher Zahlungseingang aus IRA ist originalverglichen.",
+    "Ausstehende Trades und interne Sweep-Bewegungen werden ausgelassen. Ein Vergleich mit dem Originalauszug bestätigt, dass sie im Ergebnis nicht enthalten sind."
+  ],
+  "limits": [
+    "Belegt ist das Layout eines einzelnen privaten Brokerage-Kontos in USD. Abweichende Zeilen, Summen und Wertpapierzuordnungen werden abgewiesen.",
+    "Robinhood nennt den Record Date und keinen Ex-Tag. Das native Ex-Datum bleibt leer.",
+    "Die öffentlichen Referenzen enthalten extrahierten Text. Eine App-Bedienprobe ist nicht Teil des Nachweises."
+  ],
+  "sourceSha256": {
+    "reference/robinhood/original.pp-0.90.0.json": "ebe272b9662928479d210ca849cb13071db33d841ea880b74219b120bee0b99f",
+    "reference/robinhood/probes/original.pp-0.90.0.json": "7e4ddbc529dc9e883cea9abb33cc69091836caadbf65c1fac3f17d69cb934393",
+    "native/Sources/PortfolioIO/RobinhoodPDFImport.swift": "a482597074069f943682f82703e9328d5d6969a62885a788c7e7c777d6564e13",
+    "native/Checks/RobinhoodChecks.swift": "fdff7008e677a84f92f35ef12993053aba1912f9ba6dd3c1d2899b8c0476e5b2"
+  }
+}

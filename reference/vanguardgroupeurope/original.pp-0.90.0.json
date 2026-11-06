@@ -1,0 +1,282 @@
+{
+  "bank": "vanguardgroupeurope",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-06-28T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Ordentliche Dividende",
+          "exDate": "2023-06-15T00:00",
+          "amount": "2691",
+          "shares": "10218515400",
+          "fees": "0",
+          "taxes": "609",
+          "isin": "IE00BMVB5Q68",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "FDBL Vanguard LifeStrategy 60% Equity UCITS ETF (EUR) Distributing",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "578",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "31",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-27T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "Ordentliche Dividende",
+          "exDate": "2023-09-14T00:00",
+          "amount": "53",
+          "shares": "253561200",
+          "fees": "0",
+          "taxes": "11",
+          "isin": "IE00B3XXRP09",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "FDIX Vanguard S&P 500 UCITS ETF (USD) Distributing",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "64",
+              "forexCurrency": "USD",
+              "forexAmount": "68",
+              "exchangeRate": "0.9379112154"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "64",
+          "forexGrossValue": "68",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9379112154",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-02-03T11:11:17",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Ord.-Nr.: 9876543 | Ref.-Nr.: 12345678",
+          "exDate": null,
+          "amount": "30000",
+          "shares": "1195695400",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BMVB5Q68",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "FDBL Vanguard LifeStrategy 60% Equity UCITS ETF (EUR) Distributing",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-03-07T01:32:43",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Ord.-Nr.: 2586411 | Ref.-Nr.: 11001804",
+          "exDate": null,
+          "amount": "30000",
+          "shares": "222879900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BDCXSH02",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "FDIX Vanguard Global Small-Cap Index Fund EUR Distributing",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-03-06T01:33:23",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": "Ord.-Nr.: 2586325 | Ref.-Nr.: 11001804",
+          "exDate": null,
+          "amount": "20000",
+          "shares": "544674700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B03HD191",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "FDIX Vanguard Global Stock Index Fund EUR Accumulating",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-01-18T10:30:30",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Ord.-Nr.: 3403175 | Ref.-Nr.: 11001912",
+          "exDate": null,
+          "amount": "1231",
+          "shares": "44460100",
+          "fees": "0",
+          "taxes": "29",
+          "isin": "IE00BFMXYX26",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "FDIX Vanguard FTSE Japan UCITS ETF EUR Hedged Accumulating",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "28",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "f69eab88b86af78a0cae2cdd34be9d6a8dd9e1badddeeb74fc2de74a0eb50ccc",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "c46e57f1ac1d0121d4409517838af8e92d46768d5a662fee7eb7b356ac97c616"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "6cb8a94d5036b5af217959ba68de94f664a2a086f3bc6db147ca98e84cfc7b1a"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "5b15ad68e6b30afeeb089de9534054c9ee436eaafe28367290d4051a20c429b9"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "64fc72c66150073eee433fc0413be0601d96c9d45528e44d59260ec44cb6810c"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "3a72522145cad76f0eac5787a21eae332f36df8bbb6bc1e2ef1e0f3a44765a0c"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "863184012d0895e8f7d7a6ed8abee6619640ecd8e1d0948c4a7774131e179322"
+      }
+    ],
+    "executedAt": "2026-11-06T12:52:15.408518+00:00"
+  }
+}

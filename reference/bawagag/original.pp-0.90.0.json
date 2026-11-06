@@ -1,0 +1,115 @@
+{
+  "bank": "bawagag",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2025-01-22T00:00",
+          "currency": "EUR",
+          "source": "KreditKontoauszug01.txt",
+          "note": "PAYPAL *DOCMORRIS 59BA 00000000000",
+          "exDate": null,
+          "amount": "5299",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-02-07T00:00",
+          "currency": "EUR",
+          "source": "KreditKontoauszug01.txt",
+          "note": "Per Lastschrift dankend erhalten",
+          "exDate": null,
+          "amount": "3832",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "KreditKontoauszug01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2025-04-02T00:00",
+          "currency": "CHF",
+          "source": "Synthetisch-Wertstellung.txt",
+          "note": "Einkäufe mit längerer Beschreibun",
+          "exDate": null,
+          "amount": "123456",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-04-04T00:00",
+          "currency": "CHF",
+          "source": "Synthetisch-Wertstellung.txt",
+          "note": "Gutschrift",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Synthetisch-Wertstellung.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "78d5928523cfb070830d6285af37dc8e6e455655edae7615199f368772f02e6a",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "KreditKontoauszug01.txt",
+        "sha256": "08f60d4f42763eb3b1d848021cb46bc9889724166df23f880247cefd8b925f35"
+      },
+      {
+        "file": "Synthetisch-Wertstellung.txt",
+        "sha256": "093a2a2879b229db5c91974c9268237cb6329b9dc506f4b7f07567d61a943590"
+      }
+    ],
+    "executedAt": "2026-11-06T11:05:34.212037+00:00"
+  }
+}

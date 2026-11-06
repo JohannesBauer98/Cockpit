@@ -1,0 +1,82 @@
+{
+  "checkedAt": "2026-11-06T12:49:52.700508+00:00",
+  "checks": {
+    "exactOriginalBookings": 14,
+    "guardedOriginalDocuments": 0,
+    "matchedOriginalBookings": 14,
+    "matchedOriginalDocuments": 12,
+    "matchedTradeCounterparts": 5,
+    "nativeAssertions": 110,
+    "nativeXMLRoundTrips": 12,
+    "originalDocuments": 12
+  },
+  "implementation": "Nativer Swift-PDF-Import für Merkur Privatbank",
+  "limits": [
+    "Ein ausgewähltes EUR-Konto. Handelsbuchungen benötigen zusätzlich ein Depot.",
+    "Der Originalparser bucht Dividenden am Zahlbarkeitstag. Die gedruckte Wertstellung wird gesondert gelesen.",
+    "Geprüft sind die beiden Hammelburger Briefköpfe für Wertpapierbelege und einseitige Kontoauszüge. Weitere Belegarten sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "252a4536a3695b7a27d4783bf7331c531d707c59c1ba4775b448bda0d43dd045",
+  "nativeSources": {
+    "native/Checks/MerkurPrivatBankChecks.swift": "107ac6c4c3d855ea7d14c4861c0ae86ba73b9f4c2ae63e7f62d15e4e8fa1e3cd",
+    "native/Sources/PortfolioIO/MerkurPrivatBankPDFImport.swift": "1bae87c3ab42bb1638f1702799c7c036f0773e787e574a582e80b507f92607e2"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Dividende01.txt": "6ffbce9940147ea2b6e965e7662685ee3db514e4301937d7c44bf8caa1427017",
+          "Dividende02.txt": "5031c752d3410a42d4e57ee8b2a0db725b0430f8b9bcb29de4f2403124415c2e",
+          "Dividende03.txt": "d1ed717e12817f3d30a219a0f90eeb8d65571eb81b0877526c2418e8d9a4cc0c",
+          "Dividende04.txt": "506c7ff11cfd71ed063f1dd256644b04682bbee9a39f00884bc3ebc9bda3c947",
+          "Kauf01.txt": "98a171cf0fab6d0e185db98db4b0b9279ebf7244f023bd24ef8ddad46aa784ea",
+          "Kauf02.txt": "fa09b24a45edf299a8049afdba37ed12c1f5fa2e717a39afb00c4cce1aa9c2b6",
+          "Kauf03.txt": "b19c8b26bb852cc42ef8954e4d018de4cd6c684d837f2afe0c4191ad4715b77e",
+          "Kontoauszug01.txt": "4f11ece0da24602d043b41d8b1b73dab5b5175bee4b105cd9d1679354d6b8efb",
+          "Kontoauszug02.txt": "7cd946485dfe539da771f97359b4886bc9932832f3bae2fc1e2dfb6bd119ebbd",
+          "Verkauf01.txt": "8d7c5e3c739ce139453ee32904c32cd6d6dbf7583a99d8896dfd39458eb62b58",
+          "Verkauf02.txt": "abcacbb61f81b718d1d283914ac8ebf0e60b6a90e3c74d27d6c108cf534d02a7",
+          "Vorabpauschale01.txt": "d191985dc7d9e8ddfc198142744232df8c15a4ed03f82d7ecd56295ddcd43487"
+        },
+        "matchedBookings": 14,
+        "matchedBookingsByCurrency": {
+          "EUR": 14
+        },
+        "matchedBookingsByType": {
+          "BUY": 3,
+          "DEPOSIT": 3,
+          "DIVIDENDS": 4,
+          "REMOVAL": 1,
+          "SELL": 2,
+          "TAXES": 1
+        },
+        "matchedDocuments": [
+          "Dividende01.txt",
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Dividende04.txt",
+          "Kauf01.txt",
+          "Kauf02.txt",
+          "Kauf03.txt",
+          "Kontoauszug01.txt",
+          "Kontoauszug02.txt",
+          "Verkauf01.txt",
+          "Verkauf02.txt",
+          "Vorabpauschale01.txt"
+        ],
+        "report": "reference/merkurprivatbank/original.pp-0.90.0.json",
+        "reportSha256": "af9d3b7f6490ae1d7b4d4e03c33e5eadc1fd3d6a3df026d4aa473e1f511b9d26"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR-Wertpapierkäufe und -verkäufe, steuerfreie Ertragsgutschrift und Ausschüttungen in EUR, USD und CAD auf einem EUR-Konto. Provision, Übertragungsgebühr und belegte Steuerabzüge werden aus den Abrechnungen übernommen.",
+    "Vorabpauschale und saldengeprüfte EUR-Kontokorrent- und Termineinlagen-Auszüge mit Dauerauftrag, Gutschrift, Festgeldanlage und Neuanlage.",
+    "Geprüft sind Buchungsart, Datum und Ausführungszeit, Beträge, Stückzahl, Wertpapier, Währung, Referenz, geordnete Betragskomponenten, Depot-/Kontogegenbuchung und XML-Rundlauf."
+  ]
+}

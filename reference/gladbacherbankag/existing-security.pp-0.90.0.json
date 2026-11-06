@@ -1,0 +1,75 @@
+{
+  "bank": "gladbacherbankag",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-12-28T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Abrechnungsnr.: 86148344230 | Quartalsdividende",
+          "exDate": "2023-12-07T00:00",
+          "amount": "871",
+          "shares": "5200000000",
+          "fees": "0",
+          "taxes": "299",
+          "isin": "US0311001004",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "117",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "176",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": "US0311001004",
+      "currency": "EUR"
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "a7ebcf5d3a19ea044464537853025e4d80ad49d7197169284545dbd8e72ff27a",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "3469031b24f5da218491fdba9da0b18ce6c00bacc2f7b30fd8b1dd31f983706e"
+      }
+    ],
+    "executedAt": "2026-11-06T13:02:03.706178+00:00"
+  }
+}

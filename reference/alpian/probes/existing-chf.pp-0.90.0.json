@@ -1,0 +1,97 @@
+{
+  "bank": "alpian",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-12-12T10:19:19",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": "Ref.-Nr.: SCTRSC23346K8NG6",
+          "exDate": null,
+          "amount": "6782",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "10",
+          "isin": "IE00B4K48X80",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-10-19T08:12:34",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": "Ref.-Nr.: SCTRSC2329278Z05",
+          "exDate": null,
+          "amount": "125318",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "188",
+          "isin": "IE00B4K48X80",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "188",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": "IE00B4K48X80",
+      "currency": "CHF"
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e1401acd3f95705c7059e7ce59198f1cabef1c6a8274a3ce72555f933c542efa",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kauf01.txt",
+        "sha256": "84acc07e2d3bceb50591ad590955928f2815b6a24cd1839f416da06e0f827a77"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "370f15a7d09bc6be5a93b3daabb7b6f1840bc6f74ac42c5746e89af6d6e126ff"
+      }
+    ],
+    "executedAt": "2026-11-06T12:10:46.016361+00:00"
+  }
+}

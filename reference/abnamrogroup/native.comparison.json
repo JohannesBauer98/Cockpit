@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-11-06T11:42:21.978750+00:00",
+  "checks": {
+    "matchedDocuments": 2,
+    "matchedOriginalBookings": 8,
+    "matchedSyntheticBookings": 22,
+    "nativeAssertions": 51,
+    "nativeXMLRoundTrips": 3,
+    "originalDocuments": 3,
+    "protectedOriginalDocuments": 1
+  },
+  "implementation": "Nativer Swift-Import für ABN AMRO Group / MoneYou",
+  "limits": [
+    "Kontoauszug02 bleibt vollständig geschützt. Der gedruckte Saldo steigt auf der letzten Seite von 5.599,34 EUR auf 5.745,84 EUR. PP importiert 198,97 EUR Zins und hängt 52,47 EUR separat belastete Steuer als TAX-Units an. Dies würde den Saldo ohne eigene Steuerbelastung um 52,47 EUR erhöhen.",
+    "Weitere Varianten der Zinssteuer und andere Währungen sind offen.",
+    "Öffentlicher PDF-Text-Dispatcher im isolierten Swift-Paket."
+  ],
+  "nativeDebugLogSha256": "9fb206744cca3f4de77495fb42032bbeb24573c633f3baadda8255913c69400a",
+  "nativeSources": {
+    "native/Checks/ABNAMROChecks.swift": "9bd51948a6390721c91d49130bed97ddf04c8048044c73af38ad84d025e8b08a",
+    "native/Sources/PortfolioIO/ABNAMROPDFImport.swift": "0ea5841f43c05bc7424f1a0d8168ed2eb5b061456116da8b92d841958089be4c"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Kontoauszug01.txt": "a21065f82ab2ba00c1aba69a963e3a9ad769d2ba436ea6e6669d7cc21de88644",
+          "Kontoauszug02.txt": "5cbc1d76b1ba2fa17d913ecdccd7e7adac958cb7e49bd1d950de045543127dca",
+          "Kontoauszug03.txt": "5a7367a124ed18e0899248e1e9cdeef6d17e14913fdee97cf702d4e639d933d5"
+        },
+        "originalBookings": 31,
+        "report": "reference/abnamrogroup/original.pp-0.90.0.json",
+        "reportSha256": "004f7e2086bd6fd8033746efa526299e4fd1ae68eb41f886d1af35060d344c13"
+      },
+      "synthetic-before-tax-page.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "synthetic-before-tax-page.txt": "765f566f7d5cccdad92459fad743251d3ea036abfd6c2c1fd58375f86465c9e9"
+        },
+        "originalBookings": 22,
+        "report": "reference/abnamrogroup/synthetic-before-tax-page.pp-0.90.0.json",
+        "reportSha256": "55f8b4b2bd111613f57ecde75920bf1e88e7c1b602eae412fda4038dcdbae5ef"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Ein- und mehrseitige EUR-Tagesgeldauszüge von MoneYou mit Valutadatum, Ein- und Auszahlungen, Zinsen sowie Festgeldabschluss und Rückzahlung.",
+    "Seitenfolge, wiederholte Kontokennung, Anfangs-/Endsaldo, Buchungsanzahl und Gesamtsummen pro Seite.",
+    "Zwei unveränderte positive Originalbelege und 22 zusätzliche Buchungen im synthetischen Auszug vor der Steuerseite."
+  ]
+}

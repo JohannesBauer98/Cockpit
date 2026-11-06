@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-11-06T11:38:06.781927+00:00",
+  "checks": {
+    "matchedDocuments": 3,
+    "matchedOriginalBookings": 5,
+    "matchedSyntheticSalesWithFees": 1,
+    "matchedTradeCounterparts": 4,
+    "nativeAssertions": 39,
+    "nativeXMLRoundTrips": 4,
+    "originalDocuments": 3
+  },
+  "implementation": "Nativer Swift-Import für E*TRADE Securities LLC",
+  "limits": [
+    "USD-Belege mit genau einer Abrechnung. Andere Freigabevarianten ohne Verkauf zur Steuerdeckung, andere Währungen und nicht belegte Gebührenformen sind offen.",
+    "Drei öffentliche Originaltexte und ein getrennt markierter synthetischer Gebührenvergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket."
+  ],
+  "nativeDebugLogSha256": "eeca3da1602c6d88334f177677bbb9abb8b884afe7b361536741c94a2174d285",
+  "nativeSources": {
+    "native/Checks/ETradeChecks.swift": "dacd0898789c4569a0ea075c03997e0f130d7fe660fb8d513b167bc5e00b5fb2",
+    "native/Sources/PortfolioIO/ETradePDFImport.swift": "27de4204eab0c2c4a9e5303eb44794ff19bb495e99809759c1abc875e169310f"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Buy01.txt": "09634a32e43384e9e95a8b14c61f25ee25b4708bdee5b8709e1fffa121b440f7",
+          "Release01.txt": "1308426a1f5f2c8cd6327b654baa74645c1be4ff77df3499a38fef36e4cadd4b",
+          "Sell01.txt": "7a912fab452048373372d49b09264d1a518b2f013450baf5f8035c46fa908703"
+        },
+        "matchedBookings": 5,
+        "report": "reference/etrade/original.pp-0.90.0.json",
+        "reportSha256": "36d0a48d833c77822f57933ce336a941d29796bbdb3479a969a1975e0670146a"
+      },
+      "synthetic-sell-fee.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "synthetic-sell-fee.txt": "4a2d2a0d622d184cca275e87108de1c5108bc65c571e48d6169ba0f88f793ee0"
+        },
+        "matchedBookings": 1,
+        "report": "reference/etrade/synthetic-sell-fee.pp-0.90.0.json",
+        "reportSha256": "4c48e2e2e733f73a50c87cfbfdcec7043bb01fc11c80f266289dd18cdd89a7e4"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "USD-Mitarbeiteraktienkauf, Verkaufsbestätigung und Freigabe von Mitarbeiteraktien mit Verkauf zur Steuerdeckung und separater Entnahme.",
+    "US-Datum, Wertpapierkennung, Dezimalbeträge, Stückzahlen und Notizen. Positive Differenz aus Principal und Nettoerlös ergibt eine Gebühr.",
+    "Wiederholter Kopf auf dem lokalen Steuerblatt führt zu keiner weiteren Buchung. Beide Freigabe-Seiten werden gemeinsam abgegrenzt."
+  ]
+}

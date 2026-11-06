@@ -1,0 +1,289 @@
+{
+  "passed": true,
+  "scope": "FIL Fondsbank. Fondsabrechnungen, steuerliche Einzeltransaktionen und Ausschüttungen.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "0eb940a55f39c17fc4672960019cb095d93806bee60ccf96107da1b258680876",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "aad44a92ac418687b96044724746c64f912f8f8242f2553553f9c648afcc7539"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "7cf55015611d397797efa4c13c1549859d067909c1ca640e36f8e7595bec8bc2"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "4452ac52635ab241df11c6d4a9d230fc6cdc1208b190c0f82876b1d032bacb56"
+      },
+      {
+        "file": "Fondabrechnung01.txt",
+        "sha256": "b91b7b1ceeeb00f79a7a0071fefa86839c36645493fd574b23d9b1ef62bdae8e"
+      },
+      {
+        "file": "Fondabrechnung02.txt",
+        "sha256": "58a4bef1c4156a3e68c4ca1c436e14421def873a4480c34bdb55ef4bd0bafbb9"
+      },
+      {
+        "file": "Fondabrechnung03.txt",
+        "sha256": "90e2f7ffa515ddfad90c256b871207fe52acc724e09105e7d36629c9551d63c6"
+      },
+      {
+        "file": "Fondabrechnung04.txt",
+        "sha256": "40f3ef9df76cfe49f60b442d97430dd7a8c4bf677156da86d72b1b44e773315e"
+      },
+      {
+        "file": "Fondabrechnung05.txt",
+        "sha256": "bf4627fae528be6407f63d0b39651ecb9d99347408dba2e3512022541eca2fac"
+      },
+      {
+        "file": "Fondabrechnung06.txt",
+        "sha256": "b4680f9daf594d2da7995dec4a3f947ecb43b9dd4f75edb73670e493bba0465e"
+      },
+      {
+        "file": "Fondabrechnung07.txt",
+        "sha256": "9a4408bf54dc21e88e3bd46f9f2ce758dc99c3503a2e6efd38a40129cece75fc"
+      },
+      {
+        "file": "Fondabrechnung08.txt",
+        "sha256": "72a73e009265374644aebcc198295d26cb377cfc3cf0b87251443c554ccf683c"
+      },
+      {
+        "file": "Fondabrechnung09.txt",
+        "sha256": "6dce1d52193c3420f657165b737403782ff66effb3a9238a45d3fe0ade819907"
+      },
+      {
+        "file": "Fondabrechnung10.txt",
+        "sha256": "d53176fb4b54edd485f61fcbe285f77ee6dfaa406ae6cfd6fb51c6f8240aabd7"
+      },
+      {
+        "file": "Fondabrechnung11.txt",
+        "sha256": "741b62bc6e27caee92a5135e24700f1ae63619861b95777f13ac49f5c12c1706"
+      },
+      {
+        "file": "Fondabrechnung12.txt",
+        "sha256": "300fc1ac19a29d8476b1a3c1135e53fbfca7a578ca91bab581d48dcff477fe69"
+      },
+      {
+        "file": "Fondabrechnung13.txt",
+        "sha256": "4f0762c6d2761abf0b58739805d1067f5de80f5d83597992300d83ce1156efc8"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "1c473b58d59339171a86016ac7e19b7b2d1c209404d9db8470dd2225ce5c944b"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "aa85bf9c2fc9c6cfc05e4564aa3f61c1f04ac2db2164bbd6986a8ac685931a49"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "95fbed2d5c828c6b73815f61aba9ec7ec9ab878e532ae0fd5e59b114c8fb56b4"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "cf4805a5d70ee2715ad83ab45539155c26921af61ffba887f3d49bc44de1d7d1"
+      }
+    ],
+    "executedAt": "2026-11-06T12:10:54.124417+00:00"
+  },
+  "syntheticProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "0eb940a55f39c17fc4672960019cb095d93806bee60ccf96107da1b258680876",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-fee-balanced.txt",
+        "sha256": "f2ede07db6170e61a304526ab4b5007f41ad97037fd03afa5680bdbf798895e6"
+      }
+    ],
+    "executedAt": "2026-11-06T12:14:17.138055+00:00"
+  },
+  "originalExtractorSha256": "a0364f7ab66dbe11a159295611520aed36644e5ad2bae504a823a4c531337b30",
+  "corpusFiles": 20,
+  "nativeMatchedFiles": 19,
+  "exactOriginalBookingsByType": {
+    "DIVIDENDS": 3,
+    "BUY": 30,
+    "SELL": 21,
+    "FEES": 12
+  },
+  "exactOriginalUnitsByType": {
+    "TAX": 32,
+    "GROSS_VALUE": 15,
+    "FEE": 29
+  },
+  "syntheticExactBookingsByType": {
+    "SELL": 1,
+    "FEES": 1
+  },
+  "syntheticExactUnitsByType": {
+    "GROSS_VALUE": 2,
+    "TAX": 2
+  },
+  "protectedFiles": {
+    "Fondabrechnung02.txt": {
+      "reason": "Die im Original erzeugte Gebührenbuchung widerspricht dem ausgewiesenen Auszahlungssaldo.",
+      "originalValues": {
+        "currency": "EUR",
+        "printedSaleGross": "1.01",
+        "printedTax": "0.01",
+        "printedFee": "1.00",
+        "printedPayout": "0.00",
+        "ppSaleNet": "1.00",
+        "ppFee": "1.01"
+      },
+      "nativeResult": "Der gesamte Beleg bleibt gesperrt."
+    }
+  },
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "assertionsPerConfiguration": 218,
+    "debugLogSha256": "ded045d460b11dd03fdab5ec59221c140fabb2d251e87bbc123fc6daaf470807",
+    "releaseLogSha256": "ded045d460b11dd03fdab5ec59221c140fabb2d251e87bbc123fc6daaf470807",
+    "coverage": [
+      "Alle 20 öffentlichen Originalbelege wurden mit dem installierten PP-0.90.0-Core-JAR ausgeführt.",
+      "19 Originale mit identischen Beträgen, Stückzahlen, Daten, Notizen und Wertpapierdaten sowie geordneten Steuer-, Gebühren- und Deviseneinheiten.",
+      "Kauf, Splitkauf, Verkauf, Wiederanlage, Ausschüttung, Depotgebühr und steuerliche Einzeltransaktion.",
+      "Eine künstliche saldierte Fremdwährungsabrechnung bestätigt beide Buchungen des Entgeltverkaufs.",
+      "EUR- und USD-Verrechnungskonten, abgesicherte Betragssummen und blockbezogene Handelsuhrzeiten.",
+      "Falsche Vorzeichen, widersprüchliche Kurse, fehlerhafte Beträge und unbekannte Buchungszeilen sperren den gesamten Beleg."
+    ]
+  },
+  "limitations": [
+    "Ein widersprüchlicher öffentlicher Originalbeleg bleibt als Ganzes gesperrt.",
+    "Die Prüfungen nutzen extrahierten öffentlichen beziehungsweise synthetischen Belegtext."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/FILFondbankPDFFinance.swift",
+      "sha256": "d20a161bfbe9c04c2613e8349cdc07dcec47ccdc376fda61d59821d978572add"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/FILFondbankPDFImport.swift",
+      "sha256": "a3a316a9cbe36f83486104fa71e7e0b1b4fc07b1d655ee9593f2a19d57fe1b69"
+    },
+    {
+      "path": "native/Checks/FILFondbankChecks.swift",
+      "sha256": "58043a5a7b68fe91ccc331c2d6f578068d998588d3f7724ba5a7fb0d591df1ab"
+    },
+    {
+      "path": "reference/filfondbank/original.pp-0.90.0.json",
+      "sha256": "d9349dad23494e6928db8676e47b66170a6b441079f8829983461f254ceb744f"
+    },
+    {
+      "path": "reference/filfondbank/synthetic.pp-0.90.0.json",
+      "sha256": "de0db1ff74832a28234a607c8ce37d21f0c76a921ddfebb6d2179c98aa8b6f3e"
+    },
+    {
+      "path": "reference/filfondbank/Dividende01.txt",
+      "sha256": "aad44a92ac418687b96044724746c64f912f8f8242f2553553f9c648afcc7539"
+    },
+    {
+      "path": "reference/filfondbank/Dividende02.txt",
+      "sha256": "7cf55015611d397797efa4c13c1549859d067909c1ca640e36f8e7595bec8bc2"
+    },
+    {
+      "path": "reference/filfondbank/Dividende03.txt",
+      "sha256": "4452ac52635ab241df11c6d4a9d230fc6cdc1208b190c0f82876b1d032bacb56"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung01.txt",
+      "sha256": "b91b7b1ceeeb00f79a7a0071fefa86839c36645493fd574b23d9b1ef62bdae8e"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung02.txt",
+      "sha256": "58a4bef1c4156a3e68c4ca1c436e14421def873a4480c34bdb55ef4bd0bafbb9"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung03.txt",
+      "sha256": "90e2f7ffa515ddfad90c256b871207fe52acc724e09105e7d36629c9551d63c6"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung04.txt",
+      "sha256": "40f3ef9df76cfe49f60b442d97430dd7a8c4bf677156da86d72b1b44e773315e"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung05.txt",
+      "sha256": "bf4627fae528be6407f63d0b39651ecb9d99347408dba2e3512022541eca2fac"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung06.txt",
+      "sha256": "b4680f9daf594d2da7995dec4a3f947ecb43b9dd4f75edb73670e493bba0465e"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung07.txt",
+      "sha256": "9a4408bf54dc21e88e3bd46f9f2ce758dc99c3503a2e6efd38a40129cece75fc"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung08.txt",
+      "sha256": "72a73e009265374644aebcc198295d26cb377cfc3cf0b87251443c554ccf683c"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung09.txt",
+      "sha256": "6dce1d52193c3420f657165b737403782ff66effb3a9238a45d3fe0ade819907"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung10.txt",
+      "sha256": "d53176fb4b54edd485f61fcbe285f77ee6dfaa406ae6cfd6fb51c6f8240aabd7"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung11.txt",
+      "sha256": "741b62bc6e27caee92a5135e24700f1ae63619861b95777f13ac49f5c12c1706"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung12.txt",
+      "sha256": "300fc1ac19a29d8476b1a3c1135e53fbfca7a578ca91bab581d48dcff477fe69"
+    },
+    {
+      "path": "reference/filfondbank/Fondabrechnung13.txt",
+      "sha256": "4f0762c6d2761abf0b58739805d1067f5de80f5d83597992300d83ce1156efc8"
+    },
+    {
+      "path": "reference/filfondbank/Kauf01.txt",
+      "sha256": "1c473b58d59339171a86016ac7e19b7b2d1c209404d9db8470dd2225ce5c944b"
+    },
+    {
+      "path": "reference/filfondbank/Kauf02.txt",
+      "sha256": "aa85bf9c2fc9c6cfc05e4564aa3f61c1f04ac2db2164bbd6986a8ac685931a49"
+    },
+    {
+      "path": "reference/filfondbank/Kauf03.txt",
+      "sha256": "95fbed2d5c828c6b73815f61aba9ec7ec9ab878e532ae0fd5e59b114c8fb56b4"
+    },
+    {
+      "path": "reference/filfondbank/Verkauf01.txt",
+      "sha256": "cf4805a5d70ee2715ad83ab45539155c26921af61ffba887f3d49bc44de1d7d1"
+    },
+    {
+      "path": "reference/filfondbank/synthetic-fee-balanced.txt",
+      "sha256": "f2ede07db6170e61a304526ab4b5007f41ad97037fd03afa5680bdbf798895e6"
+    },
+    {
+      "path": "reference/filfondbank/NOTICE.md",
+      "sha256": "e367a5335f1985355ca57832c85fc4747fc599270b240ba2d5cb3ec1567c626a"
+    },
+    {
+      "path": "reference/filfondbank/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

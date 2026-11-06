@@ -1,0 +1,1909 @@
+{
+  "bank": "findependentag",
+  "cases": [
+    {
+      "file": "Depotgebuehren01.txt",
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2023-09-29T00:00",
+          "currency": "CHF",
+          "source": "Depotgebuehren01.txt",
+          "note": "Depotgebühren 01.07.2023 - 30.09.2023",
+          "exDate": null,
+          "amount": "195",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-13T00:00",
+          "currency": "CHF",
+          "source": "Dividende01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "452",
+          "shares": "5800000000",
+          "fees": "0",
+          "taxes": "244",
+          "isin": "CH0105994401",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "UBS SXI Real Estate Funds ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "244",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-13T00:00",
+          "currency": "CHF",
+          "source": "Dividende02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "522",
+          "shares": "5800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0105994401",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "UBS SXI Real Estate Funds ETF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Einzahlung01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2023-11-06T00:00",
+          "currency": "CHF",
+          "source": "Einzahlung01.txt",
+          "note": "SE-2",
+          "exDate": null,
+          "amount": "510000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Einzahlung02.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2023-08-08T00:00",
+          "currency": "CHF",
+          "source": "Einzahlung02.txt",
+          "note": "Überweisung auf findependent Konto",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Einzahlung03.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2023-08-10T00:00",
+          "currency": "CHF",
+          "source": "Einzahlung03.txt",
+          "note": "Willkommensbonus",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Gebuehrenerstattung01.txt",
+      "transactions": [
+        {
+          "type": "FEES_REFUND",
+          "date": "2023-10-10T00:00",
+          "currency": "CHF",
+          "source": "Gebuehrenerstattung01.txt",
+          "note": "findependent Gutschrift Q3",
+          "exDate": null,
+          "amount": "220",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-12-01T00:00",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "20043",
+          "shares": "200000000",
+          "fees": "5",
+          "taxes": "30",
+          "isin": "IE00B3RBWM25",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "Vanguard FTSE All World ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "30",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-12-12T00:00",
+          "currency": "CHF",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "80019",
+          "shares": "100000000",
+          "fees": "5",
+          "taxes": "120",
+          "isin": "IE00B53SZB19",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares NASDAQ 100 ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "79894",
+              "forexCurrency": "USD",
+              "forexAmount": "91250",
+              "exchangeRate": "0.87555"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "120",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "79894",
+          "forexGrossValue": "91250",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.87555",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "91274",
+          "shares": "11700000000",
+          "fees": "5",
+          "taxes": "137",
+          "isin": "IE00BFNM3G45",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares MSCI USA ESG Screened ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "91132",
+              "forexCurrency": "USD",
+              "forexAmount": "103919",
+              "exchangeRate": "0.87695"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "137",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "91132",
+          "forexGrossValue": "103919",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.87695",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf04.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf04.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "49116",
+          "shares": "5800000000",
+          "fees": "5",
+          "taxes": "37",
+          "isin": "CH0105994401",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "UBS SXI Real Estate Funds ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "37",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf05.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "37855",
+          "shares": "5400000000",
+          "fees": "5",
+          "taxes": "57",
+          "isin": "IE00BFNM3D14",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares MSCI Europe ESG Screened ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "37793",
+              "forexCurrency": "EUR",
+              "forexAmount": "39269",
+              "exchangeRate": "0.9624"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "57",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "37793",
+          "forexGrossValue": "39269",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.9624",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf06.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "13400",
+          "shares": "2600000000",
+          "fees": "5",
+          "taxes": "20",
+          "isin": "IE00BFNM3L97",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares MSCI Japan ESG Screened ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "13375",
+              "forexCurrency": "USD",
+              "forexAmount": "15252",
+              "exchangeRate": "0.87695"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "13375",
+          "forexGrossValue": "15252",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.87695",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf07.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "31742",
+          "shares": "6100000000",
+          "fees": "5",
+          "taxes": "48",
+          "isin": "IE00BFNM3P36",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares MSCI Emerging Markets ESG Screened ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "31689",
+              "forexCurrency": "USD",
+              "forexAmount": "36136",
+              "exchangeRate": "0.87695"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "48",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "31689",
+          "forexGrossValue": "36136",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.87695",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf08.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf08.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "95304",
+          "shares": "700000000",
+          "fees": "5",
+          "taxes": "71",
+          "isin": "CH0237935652",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "iShares Core SPI ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "71",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf09.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf09.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "110571",
+          "shares": "1200000000",
+          "fees": "30",
+          "taxes": "83",
+          "isin": "CH0226976816",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "iShares Core CHF Corp Bond ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "83",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "30",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf10.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf10.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "26527",
+          "shares": "6000000000",
+          "fees": "5",
+          "taxes": "40",
+          "isin": "IE00BF553838",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares J.P. Morgan ESG USD EM Bond ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "26482",
+              "forexCurrency": "USD",
+              "forexAmount": "30198",
+              "exchangeRate": "0.87695"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "40",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "26482",
+          "forexGrossValue": "30198",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.87695",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf11.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-11T00:00",
+          "currency": "CHF",
+          "source": "Kauf11.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "34495",
+          "shares": "300000000",
+          "fees": "5",
+          "taxes": "26",
+          "isin": "CH0130595124",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "UBS SPI Mid ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "26",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf12.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-03-19T00:00",
+          "currency": "CHF",
+          "source": "Kauf12.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "153676",
+          "shares": "14200000000",
+          "fees": "666",
+          "taxes": "229",
+          "isin": "IE00BFNM3G45",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares MSCI USA Screened ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "152781",
+              "forexCurrency": "USD",
+              "forexAmount": "192069",
+              "exchangeRate": "0.79545"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "229",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "642",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "24",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "152781",
+          "forexGrossValue": "192069",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.79545",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-12-12T00:00",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "70002",
+          "shares": "700000000",
+          "fees": "5",
+          "taxes": "105",
+          "isin": "IE00B3RBWM25",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "Vanguard FTSE All World ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "105",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf02.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2026-04-02T00:00",
+          "currency": "CHF",
+          "source": "Verkauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "101683",
+          "shares": "9600000000",
+          "fees": "445",
+          "taxes": "153",
+          "isin": "IE00BFNM3G45",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShares MSCI USA Screened ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "102281",
+              "forexCurrency": "USD",
+              "forexAmount": "127891",
+              "exchangeRate": "0.79975"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "153",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "430",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "15",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "102281",
+          "forexGrossValue": "127891",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.79975",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf03.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2026-04-02T00:00",
+          "currency": "CHF",
+          "source": "Verkauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1808",
+          "shares": "200000000",
+          "fees": "8",
+          "taxes": "3",
+          "isin": "IE00BFNM3D14",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares MSCI Europe Screened ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "1819",
+              "forexCurrency": "EUR",
+              "forexAmount": "1973",
+              "exchangeRate": "0.92218"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1819",
+          "forexGrossValue": "1973",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.92218",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verwaltungsgebuehren01.txt",
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2023-10-10T00:00",
+          "currency": "CHF",
+          "source": "Verwaltungsgebuehren01.txt",
+          "note": "Verwaltungsgebühren 01.10.2023 - 31.12.2023",
+          "exDate": null,
+          "amount": "245",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    }
+  ],
+  "existingSecurityCases": [
+    {
+      "existingISIN": "IE00B53SZB19",
+      "existingCurrency": "CHF",
+      "result": {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-12-12T00:00",
+            "currency": "CHF",
+            "source": "Kauf02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "80019",
+            "shares": "100000000",
+            "fees": "5",
+            "taxes": "120",
+            "isin": "IE00B53SZB19",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "120",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Kauf02.txt"
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3G45",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-08-11T00:00",
+            "currency": "CHF",
+            "source": "Kauf03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "91274",
+            "shares": "11700000000",
+            "fees": "5",
+            "taxes": "137",
+            "isin": "IE00BFNM3G45",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "137",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Kauf03.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3D14",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-08-11T00:00",
+            "currency": "CHF",
+            "source": "Kauf05.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "37855",
+            "shares": "5400000000",
+            "fees": "5",
+            "taxes": "57",
+            "isin": "IE00BFNM3D14",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "57",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Kauf05.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3L97",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Kauf06.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-08-11T00:00",
+            "currency": "CHF",
+            "source": "Kauf06.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "13400",
+            "shares": "2600000000",
+            "fees": "5",
+            "taxes": "20",
+            "isin": "IE00BFNM3L97",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "20",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3P36",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-08-11T00:00",
+            "currency": "CHF",
+            "source": "Kauf07.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "31742",
+            "shares": "6100000000",
+            "fees": "5",
+            "taxes": "48",
+            "isin": "IE00BFNM3P36",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "48",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Kauf07.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "IE00BF553838",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-08-11T00:00",
+            "currency": "CHF",
+            "source": "Kauf10.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "26527",
+            "shares": "6000000000",
+            "fees": "5",
+            "taxes": "40",
+            "isin": "IE00BF553838",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "40",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "5",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Kauf10.txt",
+        "errors": []
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3G45",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Kauf12.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2026-03-19T00:00",
+            "currency": "CHF",
+            "source": "Kauf12.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "153676",
+            "shares": "14200000000",
+            "fees": "666",
+            "taxes": "229",
+            "isin": "IE00BFNM3G45",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "229",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "642",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "24",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3G45",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf02.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2026-04-02T00:00",
+            "currency": "CHF",
+            "source": "Verkauf02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "101683",
+            "shares": "9600000000",
+            "fees": "445",
+            "taxes": "153",
+            "isin": "IE00BFNM3G45",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "153",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "430",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "15",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    },
+    {
+      "existingISIN": "IE00BFNM3D14",
+      "existingCurrency": "CHF",
+      "result": {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf03.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2026-04-02T00:00",
+            "currency": "CHF",
+            "source": "Verkauf03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1808",
+            "shares": "200000000",
+            "fees": "8",
+            "taxes": "3",
+            "isin": "IE00BFNM3D14",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "3",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "8",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "0",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    }
+  ],
+  "bundleCase": {
+    "errors": [],
+    "skippedItems": [],
+    "transactions": [
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "91274",
+        "shares": "11700000000",
+        "fees": "5",
+        "taxes": "137",
+        "isin": "IE00BFNM3G45",
+        "wkn": null,
+        "securityCurrency": "USD",
+        "securityName": "iShares MSCI USA ESG Screened ETF",
+        "units": [
+          {
+            "type": "GROSS_VALUE",
+            "currency": "CHF",
+            "amount": "91132",
+            "forexCurrency": "USD",
+            "forexAmount": "103919",
+            "exchangeRate": "0.87695"
+          },
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "137",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "grossValue": "91132",
+        "forexGrossValue": "103919",
+        "forexCurrency": "USD",
+        "exchangeRate": "0.87695",
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "49116",
+        "shares": "5800000000",
+        "fees": "5",
+        "taxes": "37",
+        "isin": "CH0105994401",
+        "wkn": null,
+        "securityCurrency": "CHF",
+        "securityName": "UBS SXI Real Estate Funds ETF",
+        "units": [
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "37",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "37855",
+        "shares": "5400000000",
+        "fees": "5",
+        "taxes": "57",
+        "isin": "IE00BFNM3D14",
+        "wkn": null,
+        "securityCurrency": "EUR",
+        "securityName": "iShares MSCI Europe ESG Screened ETF",
+        "units": [
+          {
+            "type": "GROSS_VALUE",
+            "currency": "CHF",
+            "amount": "37793",
+            "forexCurrency": "EUR",
+            "forexAmount": "39269",
+            "exchangeRate": "0.9624"
+          },
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "57",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "grossValue": "37793",
+        "forexGrossValue": "39269",
+        "forexCurrency": "EUR",
+        "exchangeRate": "0.9624",
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "13400",
+        "shares": "2600000000",
+        "fees": "5",
+        "taxes": "20",
+        "isin": "IE00BFNM3L97",
+        "wkn": null,
+        "securityCurrency": "USD",
+        "securityName": "iShares MSCI Japan ESG Screened ETF",
+        "units": [
+          {
+            "type": "GROSS_VALUE",
+            "currency": "CHF",
+            "amount": "13375",
+            "forexCurrency": "USD",
+            "forexAmount": "15252",
+            "exchangeRate": "0.87695"
+          },
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "20",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "grossValue": "13375",
+        "forexGrossValue": "15252",
+        "forexCurrency": "USD",
+        "exchangeRate": "0.87695",
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "31742",
+        "shares": "6100000000",
+        "fees": "5",
+        "taxes": "48",
+        "isin": "IE00BFNM3P36",
+        "wkn": null,
+        "securityCurrency": "USD",
+        "securityName": "iShares MSCI Emerging Markets ESG Screened ETF",
+        "units": [
+          {
+            "type": "GROSS_VALUE",
+            "currency": "CHF",
+            "amount": "31689",
+            "forexCurrency": "USD",
+            "forexAmount": "36136",
+            "exchangeRate": "0.87695"
+          },
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "48",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "grossValue": "31689",
+        "forexGrossValue": "36136",
+        "forexCurrency": "USD",
+        "exchangeRate": "0.87695",
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "95304",
+        "shares": "700000000",
+        "fees": "5",
+        "taxes": "71",
+        "isin": "CH0237935652",
+        "wkn": null,
+        "securityCurrency": "CHF",
+        "securityName": "iShares Core SPI ETF",
+        "units": [
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "71",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "110571",
+        "shares": "1200000000",
+        "fees": "30",
+        "taxes": "83",
+        "isin": "CH0226976816",
+        "wkn": null,
+        "securityCurrency": "CHF",
+        "securityName": "iShares Core CHF Corp Bond ETF",
+        "units": [
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "83",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "30",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "26527",
+        "shares": "6000000000",
+        "fees": "5",
+        "taxes": "40",
+        "isin": "IE00BF553838",
+        "wkn": null,
+        "securityCurrency": "USD",
+        "securityName": "iShares J.P. Morgan ESG USD EM Bond ETF",
+        "units": [
+          {
+            "type": "GROSS_VALUE",
+            "currency": "CHF",
+            "amount": "26482",
+            "forexCurrency": "USD",
+            "forexAmount": "30198",
+            "exchangeRate": "0.87695"
+          },
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "40",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "grossValue": "26482",
+        "forexGrossValue": "30198",
+        "forexCurrency": "USD",
+        "exchangeRate": "0.87695",
+        "failure": null
+      },
+      {
+        "type": "BUY",
+        "date": "2023-08-11T00:00",
+        "currency": "CHF",
+        "source": "Kaufpaket01.txt",
+        "note": null,
+        "exDate": null,
+        "amount": "34495",
+        "shares": "300000000",
+        "fees": "5",
+        "taxes": "26",
+        "isin": "CH0130595124",
+        "wkn": null,
+        "securityCurrency": "CHF",
+        "securityName": "UBS SPI Mid ETF",
+        "units": [
+          {
+            "type": "TAX",
+            "currency": "CHF",
+            "amount": "26",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          },
+          {
+            "type": "FEE",
+            "currency": "CHF",
+            "amount": "5",
+            "forexCurrency": null,
+            "forexAmount": null,
+            "exchangeRate": null
+          }
+        ],
+        "failure": null
+      }
+    ],
+    "file": "Kaufpaket01.txt"
+  },
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "140eb806ccb504a6cfb7e13e7087a6426b2a1533400111abee30756b141c8a87",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/FindependentAGPDFExtractor.java",
+    "sourceSha256": "5d5a4bfa4ed284d68ccada879a09791bedb7e6ada9257cfe235a049db2b6421c",
+    "fixtures": [
+      {
+        "file": "Depotgebuehren01.txt",
+        "sha256": "fab074a601b1dbd1634179920e229edd1654c562fca73baaa272e0a07bb77e77"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "448ac8755dfa36bbc5a2437133f9da7547a2170176c15426d119982139a901ce"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "997477b929a80be5e6fc71b0375b8817ffc2d2d169774e2e08bc9380c6909f8c"
+      },
+      {
+        "file": "Einzahlung01.txt",
+        "sha256": "f63f16fd86214b0431d8918b3b8c92b8ed98012833ee2b93742aded4ca0c73f9"
+      },
+      {
+        "file": "Einzahlung02.txt",
+        "sha256": "fad2862b595321ae6cc0ee8c9081f28f777b0f7d81ee0be30cc8f5ea0292262c"
+      },
+      {
+        "file": "Einzahlung03.txt",
+        "sha256": "e9145a9502ed7823dfb183630a111dfea9ca1a11a5f218afdf09edce63e3d4a7"
+      },
+      {
+        "file": "Gebuehrenerstattung01.txt",
+        "sha256": "5fd6b039e16b7c1fe58a099ef6d83b9332c4ecc3b80e2f0617b55c0ff539c617"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "937c0bba7fed39cba33de94f3caf6766f282845ed54d00e657587fc2fb03aa8b"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "2ca4031dbb6a75ad864217c44e2b25e8e0697238e89364b04a0a950d12692612"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "c74eb3195f98f6700a96004078bda3576011a0a4f26855722e9a2d3b73f73aaf"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "eeb94098b544f9586174dee2a4b2c5f2ef8090372300b0cff95579d6e889b2db"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "ab7c49ab6d33e5c59ed0fd314c072377fee1ee904bdff56d1d2346cc1bab088b"
+      },
+      {
+        "file": "Kauf06.txt",
+        "sha256": "f98ac5c9c22032c274f8aedbff014e0945062126b29d8b50cc3ff820b80f5279"
+      },
+      {
+        "file": "Kauf07.txt",
+        "sha256": "fe0d6e7fdbbaeebd94510de3c9124fbc625971b710de95159ebb00fb1036aa26"
+      },
+      {
+        "file": "Kauf08.txt",
+        "sha256": "598dd288c119c955021739ce56c376279f582bfa185e8056250606816468fd69"
+      },
+      {
+        "file": "Kauf09.txt",
+        "sha256": "a90a8675ce855c1879b16c2575a4cb3b163cc91e1c99d86e799c19942037b4b2"
+      },
+      {
+        "file": "Kauf10.txt",
+        "sha256": "e2369cef34c6aee95c89d01530b99af76b149761cbdcfdf1f94c945a77cd4631"
+      },
+      {
+        "file": "Kauf11.txt",
+        "sha256": "14e7fd43c7ed940533baecbb709f44197049ddcef8c506bd754b93016941596c"
+      },
+      {
+        "file": "Kauf12.txt",
+        "sha256": "14430ed12fcec8ffb526e098c138147036e41e557c0ae541f7aae2b7037983af"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "bf2de8211e48438b32400113a7809af6c001971b84d82cbf7a1454b677c89154"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "035278be034794ee2ad13f2a5dcc4ef391bda7208d0b8fde902fc265cb8eaa5d"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "db11b13c822ab55613cc8d811325d4867513b35dd52a2f79593012a54bc3e104"
+      },
+      {
+        "file": "Verwaltungsgebuehren01.txt",
+        "sha256": "9ac9f734b5503acd4c62a5a4f3cd5e0eed6361fe64f9850b5db2fd4a6600283d"
+      }
+    ],
+    "variants": [
+      {
+        "file": "variants/Kaufpaket01.txt",
+        "sha256": "263dc3d5451a40d1a4881789f1a60e63d46ed3b0394120abe7e8c16b2b0c186e"
+      }
+    ],
+    "executedAt": "2026-11-06T12:37:54.520656+00:00"
+  }
+}

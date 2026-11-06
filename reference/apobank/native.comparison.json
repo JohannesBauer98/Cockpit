@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für apoBank",
+  "checks": {
+    "nativeChecks": 33,
+    "originalDocuments": 3,
+    "financialMatchedDocuments": 3,
+    "originalFinancialRows": 3,
+    "xmlRoundTrips": 3,
+    "existingSecurityOriginalCases": 1,
+    "syntheticOracleCases": 1,
+    "protectedMutations": 11
+  },
+  "rowsByType": {
+    "BUY": 1,
+    "DIVIDENDS": 1,
+    "SELL": 1
+  },
+  "syntheticForexRounding": {
+    "source": "Verkauf01.txt",
+    "mutation": "Kurs auf 28,20 USD, Kurswert und Abrechnungsbetrag auf 6,66 USD geändert.",
+    "fixtureSha256": "edbaf33ca3013952a527318d6352ef7e5d311a339109ea1a1e916c809c97912b",
+    "originalAmount": "563",
+    "originalGrossUnit": {
+      "type": "GROSS_VALUE",
+      "currency": "EUR",
+      "amount": "563",
+      "forexCurrency": "USD",
+      "forexAmount": "665",
+      "exchangeRate": "0.8459879024"
+    }
+  },
+  "scope": [
+    "Kauf, USD-Verkauf mit EUR-Gutschrift und Bardividende.",
+    "Schlusstag, Ex-Tag, Teilstücke, Steuerabzug, Original-FX und Referenz der ersten Seite.",
+    "Wiederverwendung eines bestehenden EUR-Wertpapiers beim USD-Verkauf."
+  ],
+  "limits": [
+    "Drei öffentliche extrahierte Belegtexte. Weitere PDF-Layouts, Fremdwährungskäufe und Ertragsumrechnungen sind durch den Vergleich nicht belegt."
+  ],
+  "provenance": {
+    "original": "reference/apobank/original.pp-0.90.0.json",
+    "existingSecurityOriginal": "reference/apobank/existing-security.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/ApoBankPDFExtractor.java",
+    "sourceSha256": "845d9d4ff511dce8321f20718cd5af1e5e464ecaced2775bbecc459c809ffc9f",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/apobank/original.pp-0.90.0.json": "3cd4bb2acdd8066a0e722c30ae527147fa38f21549b6184ed46c7ba733702d9b",
+      "reference/apobank/existing-security.pp-0.90.0.json": "7a176c972a54ee905c9149f7a5a172ab763325c7108a76002bb6666ffa62ccb3",
+      "native/Sources/PortfolioIO/ApoBankPDFImport.swift": "4494400fc358715d2b1f3df014802bea88d29890700940cc276bef8cbf27552e",
+      "native/Checks/ApoBankChecks.swift": "bef4b1b39ac46aea1954ccbb793b1a20009d60009939cf69688c92cdfe2ac4ae"
+    },
+    "nativeLogSha256": "c732c549f1297cacc46a0c7695b2caa53caf82f33a15d77ef3df866ab343f7f5"
+  }
+}

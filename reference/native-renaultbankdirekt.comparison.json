@@ -1,0 +1,39 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T13:05:09.684075+00:00",
+  "implementation": "Nativer Swift-Adapter für Renault Bank direkt",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 13,
+    "financialMatchedDocuments": 10,
+    "originalFinancialRows": 61,
+    "matchedPublicFinancialRows": 44,
+    "syntheticVariantsCompared": 1,
+    "matchedVariantFinancialRows": 4,
+    "protectedPublicDocuments": 3,
+    "nativeDebugChecks": 240,
+    "xmlRoundTrips": 11
+  },
+  "comparison": [
+    "Drei Kontoauszugslayouts mit Ein- und Auszahlungen, Zinsen und Steuer-Units stimmen mit dem Original-JAR überein.",
+    "Eine korrigierte Variante prüft Bonuszins und regulären Zins mit Steuer anhand konsistenter fortlaufender Salden.",
+    "Die Prüfung vergleicht Finanzwerte, Buchungstag, Notizen, Units und XML-Rundläufe."
+  ],
+  "limits": [
+    "Kontoauszug06.txt wird vollständig gesperrt, weil fortlaufende Salden den Buchungen widersprechen.",
+    "Kontoauszug10.txt wird wegen eines Stornos gesperrt, das im Original zugleich als Entnahme und fehlgeschlagene Zinskorrektur erscheint.",
+    "Kontoauszug13.txt wird gesperrt, weil das Original dieselben Steuern doppelt belastet.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/renaultbankdirekt/renaultbankdirekt.pp-0.90.0.json",
+    "originalReportSha256": "75a7356245294388f2cb2858eb3924c503447db30692988b0b30e06781aeceef",
+    "nativeSources": {
+      "native/Checks/RenaultBankDirektChecks.swift": "2fd5c49b83bc479c7993adfbdff57da5714f77af1aea1be0e174cf44aa989368",
+      "native/Sources/PortfolioIO/RenaultBankDirektPDFFullDate.swift": "631a782e0da0d6db540eb7db730fb338ca920e384024262a6bf175f682b75208",
+      "native/Sources/PortfolioIO/RenaultBankDirektPDFImport.swift": "87940e306ed65e8f1c2a4ef99230981eb571724d37d2961468473d346be6ae93"
+    },
+    "nativeExecutableSha256": "7cf6edf30842e504286fba188c71c14b95de07817bcd450bb7e91f725f17ff29",
+    "nativeDebugLogSha256": "944c3b22514c0291ed29738ca2cf6afbada7f8c534810f6a5ee30584821b4278"
+  }
+}

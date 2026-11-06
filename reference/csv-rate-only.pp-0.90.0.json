@@ -1,0 +1,981 @@
+{
+  "currencyCodes": [
+    "AED",
+    "AFN",
+    "ALL",
+    "AMD",
+    "ANG",
+    "AOA",
+    "ARS",
+    "ATS",
+    "AUD",
+    "AWG",
+    "AZN",
+    "BAM",
+    "BBD",
+    "BDT",
+    "BEF",
+    "BGN",
+    "BHD",
+    "BIF",
+    "BMD",
+    "BND",
+    "BOB",
+    "BRL",
+    "BSD",
+    "BTN",
+    "BUK",
+    "BWP",
+    "BYN",
+    "BYR",
+    "BZD",
+    "CAD",
+    "CDF",
+    "CHF",
+    "CLP",
+    "CNY",
+    "COP",
+    "CRC",
+    "CUC",
+    "CUP",
+    "CVE",
+    "CZK",
+    "DEM",
+    "DJF",
+    "DKK",
+    "DOP",
+    "DZD",
+    "EEK",
+    "EGP",
+    "ERN",
+    "ESP",
+    "ETB",
+    "EUR",
+    "FIM",
+    "FJD",
+    "FKP",
+    "FRF",
+    "GBP",
+    "GBX",
+    "GEL",
+    "GHS",
+    "GIP",
+    "GMD",
+    "GNF",
+    "GRD",
+    "GTQ",
+    "GYD",
+    "HKD",
+    "HNL",
+    "HRK",
+    "HTG",
+    "HUF",
+    "IDR",
+    "IEP",
+    "ILA",
+    "ILS",
+    "INR",
+    "IQD",
+    "IRR",
+    "ISK",
+    "ITL",
+    "JMD",
+    "JOD",
+    "JPY",
+    "KES",
+    "KGS",
+    "KHR",
+    "KMF",
+    "KPW",
+    "KRW",
+    "KWD",
+    "KYD",
+    "KZT",
+    "LAK",
+    "LBP",
+    "LKR",
+    "LRD",
+    "LSL",
+    "LTL",
+    "LUF",
+    "LVL",
+    "LYD",
+    "MAD",
+    "MDL",
+    "MGA",
+    "MKD",
+    "MMK",
+    "MNT",
+    "MOP",
+    "MRU",
+    "MUR",
+    "MVR",
+    "MWK",
+    "MXN",
+    "MYR",
+    "MZN",
+    "NAD",
+    "NGN",
+    "NIO",
+    "NLG",
+    "NOK",
+    "NPR",
+    "NZD",
+    "OMR",
+    "PAB",
+    "PEN",
+    "PGK",
+    "PHP",
+    "PKR",
+    "PLN",
+    "PTE",
+    "PYG",
+    "QAR",
+    "RON",
+    "RSD",
+    "RUB",
+    "RWF",
+    "SAR",
+    "SBD",
+    "SCR",
+    "SDG",
+    "SEK",
+    "SGD",
+    "SHP",
+    "SLE",
+    "SLL",
+    "SOS",
+    "SRD",
+    "SSP",
+    "STD",
+    "STN",
+    "SVC",
+    "SYP",
+    "SZL",
+    "THB",
+    "TJS",
+    "TMT",
+    "TND",
+    "TOP",
+    "TRY",
+    "TTD",
+    "TWD",
+    "TZS",
+    "UAH",
+    "UGX",
+    "USD",
+    "UYU",
+    "UZS",
+    "VED",
+    "VEF",
+    "VES",
+    "VND",
+    "VUV",
+    "WST",
+    "XAF",
+    "XCD",
+    "XCG",
+    "XOF",
+    "XPF",
+    "YER",
+    "ZAC",
+    "ZAR",
+    "ZMK",
+    "ZMW",
+    "ZWG",
+    "ZWL"
+  ],
+  "cases": [
+    {
+      "id": "account-rate-only-DIVIDENDS",
+      "fields": [
+        {
+          "name": "Datum",
+          "code": "date"
+        },
+        {
+          "name": "Uhrzeit",
+          "code": "time"
+        },
+        {
+          "name": "ISIN",
+          "code": "isin"
+        },
+        {
+          "name": "Ticker-Symbol",
+          "code": "ticker"
+        },
+        {
+          "name": "WKN",
+          "code": "wkn"
+        },
+        {
+          "name": "Wert",
+          "code": "value"
+        },
+        {
+          "name": "Buchungswährung",
+          "code": "currency"
+        },
+        {
+          "name": "Typ",
+          "code": "type"
+        },
+        {
+          "name": "Wertpapiername",
+          "code": "name"
+        },
+        {
+          "name": "Stück",
+          "code": "shares"
+        },
+        {
+          "name": "Notiz",
+          "code": "note"
+        },
+        {
+          "name": "Steuern",
+          "code": "taxes"
+        },
+        {
+          "name": "Gebühren",
+          "code": "fees"
+        },
+        {
+          "name": "Konto",
+          "code": "account"
+        },
+        {
+          "name": "Gegenkonto",
+          "code": "account2nd"
+        },
+        {
+          "name": "Depot",
+          "code": "portfolio"
+        },
+        {
+          "name": "Bruttobetrag",
+          "code": "gross"
+        },
+        {
+          "name": "Währung Bruttobetrag",
+          "code": "currencyGross"
+        },
+        {
+          "name": "Wechselkurs",
+          "code": "exchangeRate"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "account": {
+            "type": "DIVIDENDS",
+            "date": "2025-02-03T09:17",
+            "amount": "9600",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "CSV mit Wechselkurs",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "grossAmount": "9900",
+            "units": [
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "12375",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8000000000"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "account-rate-only-TAXES",
+      "fields": [
+        {
+          "name": "Datum",
+          "code": "date"
+        },
+        {
+          "name": "Uhrzeit",
+          "code": "time"
+        },
+        {
+          "name": "ISIN",
+          "code": "isin"
+        },
+        {
+          "name": "Ticker-Symbol",
+          "code": "ticker"
+        },
+        {
+          "name": "WKN",
+          "code": "wkn"
+        },
+        {
+          "name": "Wert",
+          "code": "value"
+        },
+        {
+          "name": "Buchungswährung",
+          "code": "currency"
+        },
+        {
+          "name": "Typ",
+          "code": "type"
+        },
+        {
+          "name": "Wertpapiername",
+          "code": "name"
+        },
+        {
+          "name": "Stück",
+          "code": "shares"
+        },
+        {
+          "name": "Notiz",
+          "code": "note"
+        },
+        {
+          "name": "Steuern",
+          "code": "taxes"
+        },
+        {
+          "name": "Gebühren",
+          "code": "fees"
+        },
+        {
+          "name": "Konto",
+          "code": "account"
+        },
+        {
+          "name": "Gegenkonto",
+          "code": "account2nd"
+        },
+        {
+          "name": "Depot",
+          "code": "portfolio"
+        },
+        {
+          "name": "Bruttobetrag",
+          "code": "gross"
+        },
+        {
+          "name": "Währung Bruttobetrag",
+          "code": "currencyGross"
+        },
+        {
+          "name": "Wechselkurs",
+          "code": "exchangeRate"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "account": {
+            "type": "TAXES",
+            "date": "2025-02-03T09:17",
+            "amount": "9600",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "CSV mit Wechselkurs",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "grossAmount": "9600",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9600",
+                "currency": "EUR",
+                "forexAmount": "12000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8000000000"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "account-rate-only-TAX_REFUND",
+      "fields": [
+        {
+          "name": "Datum",
+          "code": "date"
+        },
+        {
+          "name": "Uhrzeit",
+          "code": "time"
+        },
+        {
+          "name": "ISIN",
+          "code": "isin"
+        },
+        {
+          "name": "Ticker-Symbol",
+          "code": "ticker"
+        },
+        {
+          "name": "WKN",
+          "code": "wkn"
+        },
+        {
+          "name": "Wert",
+          "code": "value"
+        },
+        {
+          "name": "Buchungswährung",
+          "code": "currency"
+        },
+        {
+          "name": "Typ",
+          "code": "type"
+        },
+        {
+          "name": "Wertpapiername",
+          "code": "name"
+        },
+        {
+          "name": "Stück",
+          "code": "shares"
+        },
+        {
+          "name": "Notiz",
+          "code": "note"
+        },
+        {
+          "name": "Steuern",
+          "code": "taxes"
+        },
+        {
+          "name": "Gebühren",
+          "code": "fees"
+        },
+        {
+          "name": "Konto",
+          "code": "account"
+        },
+        {
+          "name": "Gegenkonto",
+          "code": "account2nd"
+        },
+        {
+          "name": "Depot",
+          "code": "portfolio"
+        },
+        {
+          "name": "Bruttobetrag",
+          "code": "gross"
+        },
+        {
+          "name": "Währung Bruttobetrag",
+          "code": "currencyGross"
+        },
+        {
+          "name": "Wechselkurs",
+          "code": "exchangeRate"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "account": {
+            "type": "TAX_REFUND",
+            "date": "2025-02-03T09:17",
+            "amount": "9600",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "CSV mit Wechselkurs",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "grossAmount": "9600",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9600",
+                "currency": "EUR",
+                "forexAmount": "12000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8000000000"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "account-rate-only-FEES",
+      "fields": [
+        {
+          "name": "Datum",
+          "code": "date"
+        },
+        {
+          "name": "Uhrzeit",
+          "code": "time"
+        },
+        {
+          "name": "ISIN",
+          "code": "isin"
+        },
+        {
+          "name": "Ticker-Symbol",
+          "code": "ticker"
+        },
+        {
+          "name": "WKN",
+          "code": "wkn"
+        },
+        {
+          "name": "Wert",
+          "code": "value"
+        },
+        {
+          "name": "Buchungswährung",
+          "code": "currency"
+        },
+        {
+          "name": "Typ",
+          "code": "type"
+        },
+        {
+          "name": "Wertpapiername",
+          "code": "name"
+        },
+        {
+          "name": "Stück",
+          "code": "shares"
+        },
+        {
+          "name": "Notiz",
+          "code": "note"
+        },
+        {
+          "name": "Steuern",
+          "code": "taxes"
+        },
+        {
+          "name": "Gebühren",
+          "code": "fees"
+        },
+        {
+          "name": "Konto",
+          "code": "account"
+        },
+        {
+          "name": "Gegenkonto",
+          "code": "account2nd"
+        },
+        {
+          "name": "Depot",
+          "code": "portfolio"
+        },
+        {
+          "name": "Bruttobetrag",
+          "code": "gross"
+        },
+        {
+          "name": "Währung Bruttobetrag",
+          "code": "currencyGross"
+        },
+        {
+          "name": "Wechselkurs",
+          "code": "exchangeRate"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "account": {
+            "type": "FEES",
+            "date": "2025-02-03T09:17",
+            "amount": "9600",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "CSV mit Wechselkurs",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "grossAmount": "9600",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9600",
+                "currency": "EUR",
+                "forexAmount": "12000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8000000000"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "account-rate-only-FEES_REFUND",
+      "fields": [
+        {
+          "name": "Datum",
+          "code": "date"
+        },
+        {
+          "name": "Uhrzeit",
+          "code": "time"
+        },
+        {
+          "name": "ISIN",
+          "code": "isin"
+        },
+        {
+          "name": "Ticker-Symbol",
+          "code": "ticker"
+        },
+        {
+          "name": "WKN",
+          "code": "wkn"
+        },
+        {
+          "name": "Wert",
+          "code": "value"
+        },
+        {
+          "name": "Buchungswährung",
+          "code": "currency"
+        },
+        {
+          "name": "Typ",
+          "code": "type"
+        },
+        {
+          "name": "Wertpapiername",
+          "code": "name"
+        },
+        {
+          "name": "Stück",
+          "code": "shares"
+        },
+        {
+          "name": "Notiz",
+          "code": "note"
+        },
+        {
+          "name": "Steuern",
+          "code": "taxes"
+        },
+        {
+          "name": "Gebühren",
+          "code": "fees"
+        },
+        {
+          "name": "Konto",
+          "code": "account"
+        },
+        {
+          "name": "Gegenkonto",
+          "code": "account2nd"
+        },
+        {
+          "name": "Depot",
+          "code": "portfolio"
+        },
+        {
+          "name": "Bruttobetrag",
+          "code": "gross"
+        },
+        {
+          "name": "Währung Bruttobetrag",
+          "code": "currencyGross"
+        },
+        {
+          "name": "Wechselkurs",
+          "code": "exchangeRate"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "account": {
+            "type": "FEES_REFUND",
+            "date": "2025-02-03T09:17",
+            "amount": "9600",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "CSV mit Wechselkurs",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "grossAmount": "9600",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9600",
+                "currency": "EUR",
+                "forexAmount": "12000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.8000000000"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "reciprocal-half-down",
+      "fields": [
+        {
+          "name": "Datum",
+          "code": "date"
+        },
+        {
+          "name": "Uhrzeit",
+          "code": "time"
+        },
+        {
+          "name": "ISIN",
+          "code": "isin"
+        },
+        {
+          "name": "Ticker-Symbol",
+          "code": "ticker"
+        },
+        {
+          "name": "WKN",
+          "code": "wkn"
+        },
+        {
+          "name": "Wert",
+          "code": "value"
+        },
+        {
+          "name": "Buchungswährung",
+          "code": "currency"
+        },
+        {
+          "name": "Typ",
+          "code": "type"
+        },
+        {
+          "name": "Wertpapiername",
+          "code": "name"
+        },
+        {
+          "name": "Stück",
+          "code": "shares"
+        },
+        {
+          "name": "Notiz",
+          "code": "note"
+        },
+        {
+          "name": "Steuern",
+          "code": "taxes"
+        },
+        {
+          "name": "Gebühren",
+          "code": "fees"
+        },
+        {
+          "name": "Konto",
+          "code": "account"
+        },
+        {
+          "name": "Gegenkonto",
+          "code": "account2nd"
+        },
+        {
+          "name": "Depot",
+          "code": "portfolio"
+        },
+        {
+          "name": "Bruttobetrag",
+          "code": "gross"
+        },
+        {
+          "name": "Währung Bruttobetrag",
+          "code": "currencyGross"
+        },
+        {
+          "name": "Wechselkurs",
+          "code": "exchangeRate"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "account": {
+            "type": "DIVIDENDS",
+            "date": "2025-02-03T09:17",
+            "amount": "100",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "CSV mit Wechselkurs",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "grossAmount": "100",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": "204800",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.0004882812"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "foreign-half-up",
+      "fields": [
+        {
+          "name": "Datum",
+          "code": "date"
+        },
+        {
+          "name": "Uhrzeit",
+          "code": "time"
+        },
+        {
+          "name": "ISIN",
+          "code": "isin"
+        },
+        {
+          "name": "Ticker-Symbol",
+          "code": "ticker"
+        },
+        {
+          "name": "WKN",
+          "code": "wkn"
+        },
+        {
+          "name": "Wert",
+          "code": "value"
+        },
+        {
+          "name": "Buchungswährung",
+          "code": "currency"
+        },
+        {
+          "name": "Typ",
+          "code": "type"
+        },
+        {
+          "name": "Wertpapiername",
+          "code": "name"
+        },
+        {
+          "name": "Stück",
+          "code": "shares"
+        },
+        {
+          "name": "Notiz",
+          "code": "note"
+        },
+        {
+          "name": "Steuern",
+          "code": "taxes"
+        },
+        {
+          "name": "Gebühren",
+          "code": "fees"
+        },
+        {
+          "name": "Konto",
+          "code": "account"
+        },
+        {
+          "name": "Gegenkonto",
+          "code": "account2nd"
+        },
+        {
+          "name": "Depot",
+          "code": "portfolio"
+        },
+        {
+          "name": "Bruttobetrag",
+          "code": "gross"
+        },
+        {
+          "name": "Währung Bruttobetrag",
+          "code": "currencyGross"
+        },
+        {
+          "name": "Wechselkurs",
+          "code": "exchangeRate"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "account": {
+            "type": "DIVIDENDS",
+            "date": "2025-02-03T09:17",
+            "amount": "100",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "CSV mit Wechselkurs",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "grossAmount": "100",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": "101",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9950248756"
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "engine": "PP0.90.0 CSVPortfolioTransactionExtractor.extract / CSVAccountTransactionExtractor.extract",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "executedAt": "2026-11-06T10:38:01.209495+00:00",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "a9f669d3cf38e49d56a39216f781e187eb0d71113e3fbd985221068bf573e3f9",
+    "runnerSha256": "6e3f55d11fbeaa91813f569f9cc7896bbc17fc58807e8aea7a0189d9e6ba91a1",
+    "fixture": "synthetic-csv-rate-only.json",
+    "fixtureSha256": "73a0a5f4f82cca4dfbc08355e597c11130aa42495c1737f71235892146a6d5ca",
+    "sourceHashes": {
+      "CSVPortfolioTransactionExtractor.java": "7001b1ef24d87fa3be9efe4f60811546404b8a942791c8d2fd56b1e52fc30185",
+      "CSVAccountTransactionExtractor.java": "2408125ea8b44b5185ada05d3100b74868095f61f07edb7a1c785d5e839eb290",
+      "BaseCSVExtractor.java": "0ed53dbba83fe6f6c1d65b0382ef66ef5ea87cb2cba82f9c97309165f2594911",
+      "CSVExtractor.java": "26b7c03c8710caa910fd19404faa308e5904f5cdd10bb30291dbd8027337f203",
+      "CSVImporter.java": "bc2b657c4684fb83b0099d27af43896341712a56c833b71005e9bf563071c6b6"
+    },
+    "limits": "Actual original extractor/number/date/enum formats and paired results. Explicit row arrays as upstream unit tests; CSV text tokenization, GUI mapping and import actions/commit are not run."
+  }
+}

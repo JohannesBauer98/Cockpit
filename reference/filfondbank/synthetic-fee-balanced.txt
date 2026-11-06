@@ -1,0 +1,10 @@
+FIL Fondsbank GmbH
+Fondsabrechnung
+Entgeltbelastung Beispiel USD Fonds 1,00 EUR 98,1753 USD -0,011
+1234567890 A1JA1R / LU0629459743 1,113832 USD 15.10.2019 17,187
+Beispielgesellschaft 1,11 USD 0,0000 EUR 17,176
+Girosammelverwahrung, Luxemburg 98,1753 USD
+Auszahlungsbetrag 0,00 EUR
+abgeführte Kapitalertragsteuer 0,00 EUR
+abgeführter Solidaritätszuschlag 0,00 EUR
+Verwahrentgelt Fonds ohne Abschlussfolgeprovision 2019 1,00 EUR

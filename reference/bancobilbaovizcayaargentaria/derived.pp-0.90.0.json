@@ -1,0 +1,145 @@
+{
+  "bank": "bancobilbaovizcayaargentaria",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Compra01-abgestimmt.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-06-20T16:50:47",
+          "currency": "EUR",
+          "source": "Compra01-abgestimmt.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "186251",
+          "shares": "10000000000",
+          "fees": "2813",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.INTEL CORPORATION -USD-",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "183438",
+              "forexCurrency": "USD",
+              "forexAmount": "210000",
+              "exchangeRate": "0.8735150245"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "813",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "183438",
+          "forexGrossValue": "210000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8735150245",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Venta01-abgestimmt.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-06-17T20:18:37",
+          "currency": "EUR",
+          "source": "Venta01-abgestimmt.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "108136",
+          "shares": "1000000000",
+          "fees": "1935",
+          "taxes": "0",
+          "isin": "US0079031078",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.ADVANCED MICRO DEV.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "110071",
+              "forexCurrency": "USD",
+              "forexAmount": "127000",
+              "exchangeRate": "0.8667013347"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "110071",
+          "forexGrossValue": "127000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8667013347",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "8374c6f2ce01061f9693e7eff6166586a7894ed5c605ef86904104ab3a2a8e4b",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Compra01-abgestimmt.txt",
+        "sha256": "67755532be9b875ceb8ce388f867063b4d55f12107a4257220414c01fc036681"
+      },
+      {
+        "file": "Venta01-abgestimmt.txt",
+        "sha256": "3288c01afb43a0630985bb1e1172616313ee1d1ef277f5bcd271208d7a1a09b7"
+      }
+    ],
+    "executedAt": "2026-11-06T13:04:53.464736+00:00"
+  }
+}

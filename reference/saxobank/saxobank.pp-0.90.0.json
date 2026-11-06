@@ -1,0 +1,1257 @@
+{
+  "bank": "saxobank",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Buy01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-04-09T19:47:57",
+          "currency": "USD",
+          "source": "Buy01.txt",
+          "note": "Order ID 5276831204 | Trade ID 6236413100",
+          "exDate": null,
+          "amount": "98198",
+          "shares": "4900000000",
+          "fees": "100",
+          "taxes": "0",
+          "isin": "US26923G8226",
+          "wkn": null,
+          "ticker": "PFFA",
+          "securityCurrency": "USD",
+          "securityName": "Virtus Infracap US Preferred Stock ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-04-09T19:47:57",
+          "currency": "USD",
+          "source": "Buy02.txt",
+          "note": "Order ID 5276831204 | Trade ID 6236413100",
+          "exDate": null,
+          "amount": "98198",
+          "shares": "4900000000",
+          "fees": "100",
+          "taxes": "0",
+          "isin": "US26923G8226",
+          "wkn": null,
+          "ticker": "PFFA",
+          "securityCurrency": "USD",
+          "securityName": "Virtus Infracap US Preferred Stock ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-06-20T08:45:38",
+          "currency": "EUR",
+          "source": "Buy03.txt",
+          "note": "Order ID 5298178479 | Trade ID 6310729230 | Bond Accrued 30,82 EUR",
+          "exDate": null,
+          "amount": "958492",
+          "shares": "10000000000",
+          "fees": "5082",
+          "taxes": "0",
+          "isin": "FR001400XJJ3",
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": "EUR",
+          "securityName": "Republic of France 3.75% 25 May 2056",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3082",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy04.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-08-05T12:46:23",
+          "currency": "CHF",
+          "source": "Buy04.txt",
+          "note": "Order ID 5311227095 | Trade ID 6358696418",
+          "exDate": null,
+          "amount": "112822",
+          "shares": "1400000000",
+          "fees": "169",
+          "taxes": "0",
+          "isin": "IE00B6R52259",
+          "wkn": null,
+          "ticker": "SSAC_CHF",
+          "securityCurrency": "CHF",
+          "securityName": "iShares MSCI ACWI USD Acc UCITS ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "169",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy05.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-08-05T13:02:36",
+          "currency": "CHF",
+          "source": "Buy05.txt",
+          "note": "Order ID 5311259140 | Trade ID 6358773884",
+          "exDate": null,
+          "amount": "37627",
+          "shares": "500000000",
+          "fees": "28",
+          "taxes": "0",
+          "isin": "CH0016999846",
+          "wkn": null,
+          "ticker": "CSBGC7",
+          "securityCurrency": "CHF",
+          "securityName": null,
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "28",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy06.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-09-05T13:16:09",
+          "currency": "EUR",
+          "source": "Buy06.txt",
+          "note": "Order ID 6510309204 | Trade ID 4021824604",
+          "exDate": null,
+          "amount": "8740",
+          "shares": "100000000",
+          "fees": "10",
+          "taxes": "0",
+          "isin": "IE00B4K48X80",
+          "wkn": null,
+          "ticker": "IMAE",
+          "securityCurrency": "EUR",
+          "securityName": null,
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy07.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-12-05T12:33:36",
+          "currency": "CHF",
+          "source": "Buy07.txt",
+          "note": "Order-ID 5349985997 | Trade-ID 6504011106",
+          "exDate": null,
+          "amount": "97877",
+          "shares": "1300000000",
+          "fees": "0",
+          "taxes": "73",
+          "isin": "CH0016999846",
+          "wkn": null,
+          "ticker": "CSBGC7",
+          "securityCurrency": "CHF",
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "73",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy08.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-12-05T12:52:33",
+          "currency": "EUR",
+          "source": "Buy08.txt",
+          "note": "Order ID 5073052313 | Trade ID 9047570613",
+          "exDate": null,
+          "amount": "3817",
+          "shares": "200000000",
+          "fees": "5",
+          "taxes": "0",
+          "isin": "LU1781541252",
+          "wkn": null,
+          "ticker": "LCUJ",
+          "securityCurrency": "EUR",
+          "securityName": "Amundi Core MSCI Japan (Acc) UCITS ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "CashTransfer01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-11-28T00:00",
+          "currency": "CHF",
+          "source": "CashTransfer01.txt",
+          "note": "39482097030",
+          "exDate": null,
+          "amount": "460000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "CashTransfer02.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-06-20T00:00",
+          "currency": "EUR",
+          "source": "CashTransfer02.txt",
+          "note": "45108148786",
+          "exDate": null,
+          "amount": "1000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "CashTransfer03.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-06-16T00:00",
+          "currency": "PLN",
+          "source": "CashTransfer03.txt",
+          "note": "44951434298",
+          "exDate": null,
+          "amount": "8520765",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "CashTransfer04.txt",
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2025-08-18T00:00",
+          "currency": "EUR",
+          "source": "CashTransfer04.txt",
+          "note": "46769031349",
+          "exDate": null,
+          "amount": "300000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "CashTransfer05.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-12-31T00:00",
+          "currency": "CHF",
+          "source": "CashTransfer05.txt",
+          "note": "50893905564",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-04-30T00:00",
+          "currency": "USD",
+          "source": "Dividende01.txt",
+          "note": "Event Id 9369584",
+          "exDate": null,
+          "amount": "4769",
+          "shares": "60400000000",
+          "fees": "0",
+          "taxes": "842",
+          "isin": "US09248X1000",
+          "wkn": null,
+          "ticker": "BBN",
+          "securityCurrency": "USD",
+          "securityName": "BlackRock Taxable Municipal Bond Trust",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "842",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-05-01T00:00",
+          "currency": "USD",
+          "source": "Dividende02.txt",
+          "note": "Event Id 9369517",
+          "exDate": null,
+          "amount": "697",
+          "shares": "6900000000",
+          "fees": "0",
+          "taxes": "123",
+          "isin": "US72201B1017",
+          "wkn": null,
+          "ticker": "PTY",
+          "securityCurrency": "USD",
+          "securityName": "PIMCO Corporate & Income Opportunity Fund",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "123",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-07-17T00:00",
+          "currency": "CHF",
+          "source": "Dividende03.txt",
+          "note": "Event Id 9413396",
+          "exDate": null,
+          "amount": "1267",
+          "shares": "7500000000",
+          "fees": "0",
+          "taxes": "683",
+          "isin": "CH0237935637",
+          "wkn": null,
+          "ticker": "CHDVD",
+          "securityCurrency": "CHF",
+          "securityName": "iShares (CH) Swiss Dividend ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "683",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Interest01.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-05-01T00:00",
+          "currency": "USD",
+          "source": "Interest01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "332",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-12-05T11:21:27",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": "Order-ID 5236807355 | Trade-ID 6093088529",
+          "exDate": null,
+          "amount": "486943",
+          "shares": "4900000000",
+          "fees": "1214",
+          "taxes": "727",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "ticker": "SWDA",
+          "securityCurrency": "USD",
+          "securityName": "iShares Core MSCI World UCITS ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "727",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "1212",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "485002",
+              "forexCurrency": "USD",
+              "forexAmount": "546677",
+              "exchangeRate": "0.887182"
+            }
+          ],
+          "grossValue": "485002",
+          "forexGrossValue": "546677",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.887182",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-12-05T11:21:27",
+          "currency": "CHF",
+          "source": "Kauf02.txt",
+          "note": "Order-ID 5236807355 | Trade-ID 6093088529",
+          "exDate": null,
+          "amount": "486943",
+          "shares": "4900000000",
+          "fees": "1214",
+          "taxes": "727",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "ticker": "SWDA",
+          "securityCurrency": "USD",
+          "securityName": "iShares Core MSCI World UCITS ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "727",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "1212",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "485002",
+              "forexCurrency": "USD",
+              "forexAmount": "546677",
+              "exchangeRate": "0.887182"
+            }
+          ],
+          "grossValue": "485002",
+          "forexGrossValue": "546677",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.887182",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-02-05T10:35",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Order-ID 5253341230 | Trade-ID 6154473459",
+          "exDate": null,
+          "amount": "2148086",
+          "shares": "21400000000",
+          "fees": "5356",
+          "taxes": "3209",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "ticker": "SWDA",
+          "securityCurrency": "USD",
+          "securityName": "iShares Core MSCI World UCITS ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "3209",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "5348",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "2139521",
+              "forexCurrency": "USD",
+              "forexAmount": "2365507",
+              "exchangeRate": "0.904466"
+            }
+          ],
+          "grossValue": "2139521",
+          "forexGrossValue": "2365507",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.904466",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf04.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-04-07T19:00:21",
+          "currency": "CHF",
+          "source": "Kauf04.txt",
+          "note": "Order-ID 5555555555 | Trade-ID 6666666666",
+          "exDate": null,
+          "amount": "190360",
+          "shares": "1500000000",
+          "fees": "627",
+          "taxes": "284",
+          "isin": "US02079K3059",
+          "wkn": null,
+          "ticker": "GOOGL",
+          "securityCurrency": "USD",
+          "securityName": "Alphabet Inc. - A Share",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "284",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "153",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "473",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "189449",
+              "forexCurrency": "USD",
+              "forexAmount": "220069",
+              "exchangeRate": "0.860862"
+            }
+          ],
+          "grossValue": "189449",
+          "forexGrossValue": "220069",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.860862",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf05.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-12-20T09:27:39",
+          "currency": "CHF",
+          "source": "Kauf05.txt",
+          "note": "Order-ID 5240614298 | Trade-ID 6107719451",
+          "exDate": null,
+          "amount": "305758",
+          "shares": "2500000000",
+          "fees": "300",
+          "taxes": "458",
+          "isin": "IE00B3RBWM25",
+          "wkn": null,
+          "ticker": "VWRL",
+          "securityCurrency": "CHF",
+          "securityName": "Vanguard FTSE All-World UCITS ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "458",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf06.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-06-05T12:56",
+          "currency": "CHF",
+          "source": "Kauf06.txt",
+          "note": "Order-ID 8482757546 | Trade-ID 3805096641",
+          "exDate": null,
+          "amount": "1597249",
+          "shares": "30600000000",
+          "fees": "3983",
+          "taxes": "2387",
+          "isin": "DE0005933956",
+          "wkn": null,
+          "ticker": "DJSXE",
+          "securityCurrency": "EUR",
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "2387",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "6",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "3977",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "1590879",
+              "forexCurrency": "EUR",
+              "forexAmount": "1695545",
+              "exchangeRate": "0.93827"
+            }
+          ],
+          "grossValue": "1590879",
+          "forexGrossValue": "1695545",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.93827",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf07.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-08-05T12:47:54",
+          "currency": "CHF",
+          "source": "Kauf07.txt",
+          "note": "Order-ID 5311230162 | Trade-ID 6358706941",
+          "exDate": null,
+          "amount": "194788",
+          "shares": "2000000000",
+          "fees": "486",
+          "taxes": "291",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "ticker": "SWDA",
+          "securityCurrency": "USD",
+          "securityName": "iShares Core MSCI World UCITS ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "291",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "485",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "194011",
+              "forexCurrency": "USD",
+              "forexAmount": "238822",
+              "exchangeRate": "0.812366"
+            }
+          ],
+          "grossValue": "194011",
+          "forexGrossValue": "238822",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.812366",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf08.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-10-06T13:31:10",
+          "currency": "CHF",
+          "source": "Kauf08.txt",
+          "note": "Order-ID 5330170993 | Trade-ID 6428724964",
+          "exDate": null,
+          "amount": "37670",
+          "shares": "500000000",
+          "fees": "0",
+          "taxes": "28",
+          "isin": "CH0016999846",
+          "wkn": null,
+          "ticker": "CSBGC7",
+          "securityCurrency": "CHF",
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "28",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kontoauszug01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-11-26T00:00",
+          "currency": "CHF",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "70000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-11-03T09:28:44",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": "Order-ID 5339573521 | Trade-ID 6463593307",
+          "exDate": null,
+          "amount": "113017",
+          "shares": "1500000000",
+          "fees": "300",
+          "taxes": "85",
+          "isin": "CH0016999846",
+          "wkn": null,
+          "ticker": "CSBGC7",
+          "securityCurrency": "CHF",
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "85",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "derivedCases": [
+    {
+      "errors": [],
+      "file": "VerkaufOhneErstattung.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-11-03T09:28:44",
+          "currency": "CHF",
+          "source": "VerkaufOhneErstattung.txt",
+          "note": "Order-ID 5339573521 | Trade-ID 6463593307",
+          "exDate": null,
+          "amount": "112717",
+          "shares": "1500000000",
+          "fees": "300",
+          "taxes": "85",
+          "isin": "CH0016999846",
+          "wkn": null,
+          "ticker": "CSBGC7",
+          "securityCurrency": "CHF",
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "85",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "300",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "ac75c48b1f1e9d3ef1da9e69be3a50370fd8fbffec2cf846858aee3751f6a5b2",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/SaxoBankPDFExtractor.java",
+    "sourceSha256": "5c0d1bd5984d105da4978aa35a16ea1e1f344b265e0f23aeb65449394bb73767",
+    "fixtures": [
+      {
+        "file": "fixtures/Buy01.txt",
+        "sha256": "4eca344c322413110810e45346ac065231b18b98838a01684d2e9d80a25dd359"
+      },
+      {
+        "file": "fixtures/Buy02.txt",
+        "sha256": "0256f1a3f139c4dc9dd8301ce7fc49634bccf4c92cf8f23e9f760abd6f9fe747"
+      },
+      {
+        "file": "fixtures/Buy03.txt",
+        "sha256": "43f62abe44051a2deba41f892702535eb26207d205211be81f481102627eee0f"
+      },
+      {
+        "file": "fixtures/Buy04.txt",
+        "sha256": "2b6f33e14a574e083e7ab7f5092d21f63dfb69f5cfb187af4d9b0feab72a61a8"
+      },
+      {
+        "file": "fixtures/Buy05.txt",
+        "sha256": "989b76de62966cc8c46b8c235bffe9a6e22096f51165148a7d081933fdbb1db2"
+      },
+      {
+        "file": "fixtures/Buy06.txt",
+        "sha256": "ed905d4d7020bb977088173ba2d66c7c5ac1c252d070e8f4a6ae39d5e9e146f0"
+      },
+      {
+        "file": "fixtures/Buy07.txt",
+        "sha256": "65ce99fdd4fc4e4c5f9972134ede3a733fa6b33e6324bc9dc72a15c224bec984"
+      },
+      {
+        "file": "fixtures/Buy08.txt",
+        "sha256": "31e457e2afd751606bb171e87df6a33b7b561a7440207ee38a88c57702d1c4b0"
+      },
+      {
+        "file": "fixtures/CashTransfer01.txt",
+        "sha256": "deff50628dc73ea3755b0b6c5a9661f1d1c2866f9165626e3b87df02d9521ae1"
+      },
+      {
+        "file": "fixtures/CashTransfer02.txt",
+        "sha256": "e6b1bfbd16cf3c691233616ed5edf065da34451a5d0098591e10cf8fe863d470"
+      },
+      {
+        "file": "fixtures/CashTransfer03.txt",
+        "sha256": "e5ca58f95aecc89b6921eac4dbfd468c805678fcc4d0b7b6c5ebb3de1dfc0cde"
+      },
+      {
+        "file": "fixtures/CashTransfer04.txt",
+        "sha256": "f825d3a297fae0d9e3205bc961622a9f1b882cf44900bed65163a181117e47f2"
+      },
+      {
+        "file": "fixtures/CashTransfer05.txt",
+        "sha256": "1a3c7292a91355d8076c0ad8ca4c939aeca8dbce0a35ba1a5fa9928ca6975da9"
+      },
+      {
+        "file": "fixtures/Dividende01.txt",
+        "sha256": "510b718afca1a47f9e6008a3a0ba54ac76deac06786a288e5c3e46872c451c29"
+      },
+      {
+        "file": "fixtures/Dividende02.txt",
+        "sha256": "f902ca8af39088e018d5a0f9c63e94d17a54cc2e9abf63ac6b2f6d41783b3aa8"
+      },
+      {
+        "file": "fixtures/Dividende03.txt",
+        "sha256": "658c134813e0fcc3a5ae2655bd705760f7e61e9df618514eeefabebd2c34a4d8"
+      },
+      {
+        "file": "fixtures/Interest01.txt",
+        "sha256": "bd4e3e4bba97dde5809a2b2a3122e0c7b78d81756b954f8c97833072fbc7fbf8"
+      },
+      {
+        "file": "fixtures/Kauf01.txt",
+        "sha256": "7f887fab520a7340922a1a663244d32470574af634a4dbadfc5d9a7a3b520088"
+      },
+      {
+        "file": "fixtures/Kauf02.txt",
+        "sha256": "6e153edf9f559e947df8e943a5afc4b2cd9a454c4e159c042395ff6a37908551"
+      },
+      {
+        "file": "fixtures/Kauf03.txt",
+        "sha256": "f84cb28b286c17b24d346f669113cd7c1c9d3d61f4bc2b0cf56d85046df805e9"
+      },
+      {
+        "file": "fixtures/Kauf04.txt",
+        "sha256": "ea965216ad9e3d0a28e5a13eb8f5e7dd8794474df594df8afcbafba3e9c98f57"
+      },
+      {
+        "file": "fixtures/Kauf05.txt",
+        "sha256": "0c16e2d47ab35ab6c65ab2d0b05c5054f2d78680ac2fa0a792af71b471c17346"
+      },
+      {
+        "file": "fixtures/Kauf06.txt",
+        "sha256": "e9e6280175828bb949991bf354e9265e81a574a8d281e9b8a179340d36c9008b"
+      },
+      {
+        "file": "fixtures/Kauf07.txt",
+        "sha256": "fc572b1479dee99e6d53d82aa9be5cd7d3a72361234eadb9c0b26847720ab8b8"
+      },
+      {
+        "file": "fixtures/Kauf08.txt",
+        "sha256": "3ed179df42c3b66c90365ca9813e702ddad68ada6a172c4d666075661497b2f3"
+      },
+      {
+        "file": "fixtures/Kontoauszug01.txt",
+        "sha256": "94659965386c8b050d0054d88e0693c95896cfdeda99cfc2712cd5296b6050ad"
+      },
+      {
+        "file": "fixtures/Verkauf01.txt",
+        "sha256": "81116da9c2de0b35c0396944ee3a683c8e1869291563b6a7de54b43ebf977647"
+      },
+      {
+        "file": "variants/VerkaufOhneErstattung.txt",
+        "sha256": "b3dc3d2afeb40f4fce808f0724b6b11f1ca3378404726874e255372d7a422888"
+      }
+    ],
+    "executedAt": "2026-11-06T12:06:20.983710+00:00"
+  }
+}

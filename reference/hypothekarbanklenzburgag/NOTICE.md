@@ -1,0 +1,7 @@
+# Hypothekarbank Lenzburg AG
+
+Die 24 Textbelege in `fixtures/` sind bytegetreue Kopien der öffentlichen Tests von Portfolio Performance 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Sie stammen aus `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/hypothekarbanklenzburgag/` und stehen unter der beiliegenden EPL-1.0. Die Sollwerte stammen aus dem installierten Original-JAR.
+
+Geprüft sind elf Käufe, fünf Verkäufe einschließlich Rücknahme und Titelrückzahlung sowie acht Dividenden- und Ertragsabrechnungen. Die Prüfung vergleicht auch Valoren, Ex-Daten, Forex-Bruttowerte, geordnete Steuern und Gebühren, Handelsgegenbuchungen sowie XML-Rundläufe. Elf zusätzliche Originalvergleiche übernehmen die CHF-Bestandskontexte aus den öffentlichen Java-Tests. Das vorhandene Wertpapier wird dabei über seine ISIN wiederverwendet. Seine Buchungseinheiten erscheinen wie im Original in Kontowährung.
+
+Bei `Kauf11.txt` ist die Finanztransaktionssteuer Teil des umgerechneten Zwischensaldos und fließt wie im Original in den Forex-Bruttobetrag ein. Bei `Dividende08.txt` stimmt der native Parser das Netto mit beiden gedruckten Steuerabzügen ab. Wie das Original führt er bei vorhandener primärer Quellensteuer nur diese als eigene Steuereinheit. Die Vorschau erläutert beide Fälle. Die Konto- und Zwischensalden werden exakt abgestimmt. Bei der Prüfung des gedruckten Wechselkurses sind Abweichungen bis 0,02 in der Kontowährung zulässig.

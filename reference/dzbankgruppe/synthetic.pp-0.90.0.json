@@ -1,0 +1,259 @@
+{
+  "bank": "dzbankgruppe",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-07-01T18:27:57",
+          "currency": "EUR",
+          "source": "synthetic-kauf-ausgeglichen.txt",
+          "note": "Limit 39,60 EUR",
+          "exDate": null,
+          "amount": "396305",
+          "shares": "10000000000",
+          "fees": "1005",
+          "taxes": "0",
+          "isin": "US90353T1007",
+          "wkn": "A2PHHG",
+          "securityCurrency": "EUR",
+          "securityName": "Aktienname TECHNOLOGIES INC. REGISTERED SHARES DL-,00001",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "synthetic-kauf-ausgeglichen.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-10-09T00:00",
+          "currency": "EUR",
+          "source": "synthetic-union-ein-konto.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000000",
+          "shares": "34191900000",
+          "fees": "0",
+          "taxes": "217682",
+          "isin": "DE0008491044",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UniRak",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "217682",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-10-09T00:00",
+          "currency": "EUR",
+          "source": "synthetic-union-ein-konto.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3021759",
+          "shares": "60230400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A2QFXS3",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UniZukunft Klima -net- A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-10-09T00:00",
+          "currency": "EUR",
+          "source": "synthetic-union-ein-konto.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2000000",
+          "shares": "10403400000",
+          "fees": "0",
+          "taxes": "52493",
+          "isin": "LU0101442050",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UniSector: BasicIndustries A",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "52493",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-10-09T00:00",
+          "currency": "EUR",
+          "source": "synthetic-union-ein-konto.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2000000",
+          "shares": "20099900000",
+          "fees": "0",
+          "taxes": "7581",
+          "isin": "LU0262776809",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UniOpti4",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7581",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-10-10T00:00",
+          "currency": "EUR",
+          "source": "synthetic-union-ein-konto.txt",
+          "note": "Abrechnung Nr. 447",
+          "exDate": null,
+          "amount": "12614",
+          "shares": "60230400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A2QFXS3",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UniZukunft Klima -net- A",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "synthetic-union-ein-konto.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2019-08-13T15:16:51",
+          "currency": "EUR",
+          "source": "synthetic-verkauf-ein-konto.txt",
+          "note": "Stoplimit 291,00 EUR Limit 290,00 EUR",
+          "exDate": null,
+          "amount": "57795",
+          "shares": "200000000",
+          "fees": "1005",
+          "taxes": "0",
+          "isin": "DE000NWRK013",
+          "wkn": "NWRK01",
+          "securityCurrency": "EUR",
+          "securityName": "NEW WORK SE NAMENS-AKTIEN O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2019-08-13T00:00",
+          "currency": "EUR",
+          "source": "synthetic-verkauf-ein-konto.txt",
+          "note": "Verrechnete Aktienverluste 112,10- EUR",
+          "exDate": null,
+          "amount": "2957",
+          "shares": "200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000NWRK013",
+          "wkn": "NWRK01",
+          "securityCurrency": "EUR",
+          "securityName": "NEW WORK SE NAMENS-AKTIEN O.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "synthetic-verkauf-ein-konto.txt",
+      "errors": [],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "b347a1487a2df12ddba181eed6dece7faad1b945c1eb1661c98c70efc55debf1",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-kauf-ausgeglichen.txt",
+        "sha256": "52003f4882dff9bed9a3ba77a493bfa93aea19a60f6a04a888e4027e5530f7df"
+      },
+      {
+        "file": "synthetic-union-ein-konto.txt",
+        "sha256": "8d9204c2299f6ceaa0d24fe2f5520cdba16c420ec478632196ccc157f279eef2"
+      },
+      {
+        "file": "synthetic-verkauf-ein-konto.txt",
+        "sha256": "742a1d7b755834b2ab4192cedbbc770459e963895d84ec5c71915e90a21262a4"
+      }
+    ],
+    "executedAt": "2026-11-06T11:53:25.310709+00:00"
+  }
+}

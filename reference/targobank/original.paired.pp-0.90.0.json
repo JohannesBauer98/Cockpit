@@ -1,0 +1,709 @@
+{
+  "bank": "targobank",
+  "cases": [
+    {
+      "files": [
+        "Dividende01.txt",
+        "SteuerbehandlungVonDividende01.txt"
+      ],
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-06-24T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt; SteuerbehandlungVonDividende01.txt",
+          "note": "R.-Nr.: CPS-2020-0123456789-0001234 | Tr.-Nr.: INDTBK1234567890",
+          "exDate": "2020-06-11T00:00",
+          "amount": "1559",
+          "shares": "8100000000",
+          "fees": "0",
+          "taxes": "559",
+          "isin": "IE00BKX55T58",
+          "wkn": "A12CX1",
+          "securityCurrency": "USD",
+          "securityName": "Vang.FTSE Develop.World U.ETF - Registered Shares USD Dis.oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2118",
+              "forexCurrency": "USD",
+              "forexAmount": "2377",
+              "exchangeRate": "0.8910273545"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "559",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2118",
+          "forexGrossValue": "2377",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8910273545",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "files": [
+        "Dividende02.txt",
+        "SteuerbehandlungVonDividende02.txt"
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-06-24T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "R.-Nr.: CPS-2020-0123456789-0001234",
+          "exDate": "2020-06-11T00:00",
+          "amount": "1529",
+          "shares": "6100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BKX55S42",
+          "wkn": "A12CXZ",
+          "securityCurrency": "EUR",
+          "securityName": "Vang.FTSE Dev.Eur.ex UK U.ETF - Registered Shares EUR Dis. o",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2020-06-11T00:00",
+          "currency": "EUR",
+          "source": "SteuerbehandlungVonDividende02.txt",
+          "note": "Tr.-Nr.: INDTBK1234567890",
+          "exDate": null,
+          "amount": "0",
+          "shares": "6100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BKX55S42",
+          "wkn": "A12CXZ",
+          "securityCurrency": "EUR",
+          "securityName": "Vang.FTSE Dev.Eur.ex UK U.ETF - Registered Shares EUR Dis. o",
+          "units": [],
+          "failure": "Buchung wird nicht unterstützt bzw. benötigt."
+        }
+      ]
+    },
+    {
+      "files": [
+        "Dividende03.txt",
+        "SteuerbehandlungVonDividende03.txt"
+      ],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-04-27T00:00",
+          "currency": "EUR",
+          "source": "Dividende03.txt; SteuerbehandlungVonDividende03.txt",
+          "note": "R.-Nr.: CPS-2020-0223620168-0001148 | Tr.-Nr.: INDTBK12120CG000130O00",
+          "exDate": "2020-04-22T00:00",
+          "amount": "22801",
+          "shares": "170000000000",
+          "fees": "0",
+          "taxes": "5163",
+          "isin": "LU0875160326",
+          "wkn": "DBX0NK",
+          "securityCurrency": "USD",
+          "securityName": "Xtrackers Harvest CSI300 - Inhaber-Anteile 1D o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "27964",
+              "forexCurrency": "USD",
+              "forexAmount": "30481",
+              "exchangeRate": "0.9174311927"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5163",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "27964",
+          "forexGrossValue": "30481",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9174311927",
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "files": [
+        "Dividende04.txt",
+        "SteuerbehandlungVonDividende04.txt"
+      ],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-07-10T00:00",
+          "currency": "EUR",
+          "source": "Dividende04.txt",
+          "note": "R.-Nr.: NUMMER",
+          "exDate": "2020-07-08T00:00",
+          "amount": "1790",
+          "shares": "179000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0123456789",
+          "wkn": "ABC0DE",
+          "securityCurrency": "EUR",
+          "securityName": "Aktiengesellschaft AG",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2020-07-08T00:00",
+          "currency": "EUR",
+          "source": "SteuerbehandlungVonDividende04.txt",
+          "note": "Tr.-Nr.: NUMMER",
+          "exDate": null,
+          "amount": "0",
+          "shares": "179000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0123456789",
+          "wkn": "ABC0DE",
+          "securityCurrency": "EUR",
+          "securityName": "Aktiengesellschaft AG",
+          "units": [],
+          "failure": "Buchung wird nicht unterstützt bzw. benötigt."
+        }
+      ],
+      "file": "Dividende04.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "files": [
+        "Dividende05.txt",
+        "SteuerbehandlungVonDividende05.txt"
+      ],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-08-31T00:00",
+          "currency": "EUR",
+          "source": "Dividende05.txt",
+          "note": "R.-Nr.: NUMMER",
+          "exDate": "2020-08-21T00:00",
+          "amount": "2082",
+          "shares": "23500000000",
+          "fees": "0",
+          "taxes": "367",
+          "isin": "DE0123456789",
+          "wkn": "ABC0DE",
+          "securityCurrency": "USD",
+          "securityName": "Aktiengesellschaft AG",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2449",
+              "forexCurrency": "USD",
+              "forexAmount": "2941",
+              "exchangeRate": "0.8326394671"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "367",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2449",
+          "forexGrossValue": "2941",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8326394671",
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2020-08-21T00:00",
+          "currency": "EUR",
+          "source": "SteuerbehandlungVonDividende05.txt",
+          "note": "Tr.-Nr.: NUMMER",
+          "exDate": null,
+          "amount": "0",
+          "shares": "23500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0123456789",
+          "wkn": "ABC0DE",
+          "securityCurrency": "USD",
+          "securityName": "Aktiengesellschaft AG",
+          "units": [],
+          "failure": "Buchung wird nicht unterstützt bzw. benötigt."
+        }
+      ],
+      "file": "Dividende05.txt",
+      "errors": []
+    },
+    {
+      "files": [
+        "Dividende06.txt",
+        "SteuerbehandlungVonDividende06.txt"
+      ],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-12-15T00:00",
+          "currency": "EUR",
+          "source": "Dividende06.txt; SteuerbehandlungVonDividende06.txt",
+          "note": "R.-Nr.: CPS-2022-0223620024-0002215 | Tr.-Nr.: INDTBK34822CG020886O00",
+          "exDate": "2022-12-15T00:00",
+          "amount": "17504",
+          "shares": "122700000000",
+          "fees": "0",
+          "taxes": "4265",
+          "isin": "DE0002635307",
+          "wkn": "263530",
+          "securityCurrency": "EUR",
+          "securityName": "iSh.STOXX Europe 600 U.ETF DE - Inhaber-Anteile",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4265",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende06.txt",
+      "errors": []
+    },
+    {
+      "files": [
+        "Dividende07.txt",
+        "SteuerbehandlungVonDividende07.txt"
+      ],
+      "errors": [],
+      "file": "Dividende07.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-12-18T00:00",
+          "currency": "EUR",
+          "source": "Dividende07.txt; SteuerbehandlungVonDividende07.txt",
+          "note": "R.-Nr.: CPS-2024-0223620171-0003969 | Tr.-Nr.: INDTBK35424CG007898O00",
+          "exDate": "2024-12-02T00:00",
+          "amount": "588",
+          "shares": "400000000",
+          "fees": "0",
+          "taxes": "201",
+          "isin": "US6668071029",
+          "wkn": "851915",
+          "securityCurrency": "USD",
+          "securityName": "Northrop Grumman Corp. - Registered Shares DL 1",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "789",
+              "forexCurrency": "USD",
+              "forexAmount": "824",
+              "exchangeRate": "0.9579847067"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "118",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "83",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "789",
+          "forexGrossValue": "824",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9579847067",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "files": [
+        "Dividende08.txt",
+        "SteuerbehandlungVonDividende08.txt"
+      ],
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende08.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-10-01T00:00",
+          "currency": "EUR",
+          "source": "Dividende08.txt; SteuerbehandlungVonDividende08.txt",
+          "note": "R.-Nr.: CPS-2020-0223111111-0001111 | Tr.-Nr.: INDTBK27620CG00000",
+          "exDate": "2020-09-14T00:00",
+          "amount": "3302",
+          "shares": "12700000000",
+          "fees": "0",
+          "taxes": "1133",
+          "isin": "US1912161007",
+          "wkn": "850663",
+          "securityCurrency": "USD",
+          "securityName": "Coca-Cola Co., The - Registered Shares DL -,25",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4435",
+              "forexCurrency": "USD",
+              "forexAmount": "5207",
+              "exchangeRate": "0.8517162082"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "665",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "468",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "4435",
+          "forexGrossValue": "5207",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8517162082",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "files": [
+        "Dividende09.txt",
+        "SteuerbehandlungVonDividende09.txt"
+      ],
+      "errors": [],
+      "file": "Dividende09.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2013-02-14T00:00",
+          "currency": "EUR",
+          "source": "Dividende09.txt",
+          "note": "R.-Nr.: EE2-505-DC00-88560860962",
+          "exDate": "2013-02-07T00:00",
+          "amount": "2536",
+          "shares": "1500000000",
+          "fees": "0",
+          "taxes": "447",
+          "isin": "US0378331005",
+          "wkn": "865985",
+          "securityCurrency": "USD",
+          "securityName": "APPLE INC. REGISTERED SHARES O.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2983",
+              "forexCurrency": "USD",
+              "forexAmount": "3975",
+              "exchangeRate": "0.7505253678"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "447",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2983",
+          "forexGrossValue": "3975",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.7505253678",
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2013-02-15T00:00",
+          "currency": "EUR",
+          "source": "SteuerbehandlungVonDividende09.txt",
+          "note": "Tr.-Nr.: IND00009801615D00094890632",
+          "exDate": null,
+          "amount": "0",
+          "shares": "1500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0378331005",
+          "wkn": "865985",
+          "securityCurrency": "USD",
+          "securityName": "APPLE INC. REGISTERED SHARES O.N.",
+          "units": [],
+          "failure": "Buchung wird nicht unterstützt bzw. benötigt."
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "files": [
+        "Verkauf02.txt",
+        "SteuerbehandlungVonVerkauf02.txt"
+      ],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-05-26T20:32",
+          "currency": "EUR",
+          "source": "Verkauf02.txt; SteuerbehandlungVonVerkauf02.txt",
+          "note": "R.-Nr.: BOE-2020-0223620168-0003824 | Ref.-Nr.: 2005262032215246 | Tr.-Nr.: TBK14720B024746O001",
+          "exDate": null,
+          "amount": "661559",
+          "shares": "30000000000",
+          "fees": "1865",
+          "taxes": "82376",
+          "isin": "SE0006425815",
+          "wkn": "A14TK6",
+          "securityCurrency": "EUR",
+          "securityName": "PowerCell Sweden AB (publ) - Namn-Aktier SK-,022",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1865",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "82376",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "files": [
+        "Verkauf03.txt",
+        "SteuerbehandlungVonVerkauf03.txt"
+      ],
+      "errors": [],
+      "file": "Verkauf03.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-01-03T12:04:02",
+          "currency": "EUR",
+          "source": "Verkauf03.txt; SteuerbehandlungVonVerkauf03.txt",
+          "note": "R.-Nr.: BOE-2023-0223620153-0000031 | Ref.-Nr.: 9301031204028497 | Tr.-Nr.: TBK00323B007292O001",
+          "exDate": null,
+          "amount": "1",
+          "shares": "400000000000",
+          "fees": "399",
+          "taxes": "0",
+          "isin": "DE000UH3GTU5",
+          "wkn": "UH3GTU",
+          "securityCurrency": "EUR",
+          "securityName": "UBS AG (London Branch) - FaktS O.End DJIA 34446,1281",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "399",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "04a350450eaa648b16e1b8aa66e1166002ed4753ff72b5ef29bb72446e79c0a2",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Ausbuchung01.txt",
+        "sha256": "f6dea5390d685e98bca675b8b5e511d1244b1e8b41d087a4a5bb96750713c048"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "9d8d5915187d6a4f58ea67278b4c46d094d4f95ddd198b8bcc0056f70085e1be"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "fcb89097f6b08b60885ff23c2cb1164698e41af2639521ef0a1f67971765756b"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "b502f641afbf62f94a8b8933cc8358ab5163cea308df870c71bd580087f14b41"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "b1bba964dcf22a4526dbdaa0b37ba8e62a5091b742a855a55c373d64dad11b04"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "1706a205ee7672f8e4a383dc1a00e60f395beaf2d617b65e0706d83ff8cff2aa"
+      },
+      {
+        "file": "Dividende06.txt",
+        "sha256": "aa87175643f1c83ea09a0b142346ea50457596d9b2d702dd70cf92ad75dfbda2"
+      },
+      {
+        "file": "Dividende07.txt",
+        "sha256": "642efe192e7f5a3703ca751fd60da72cd635051a51c77a2dad894938b604c0d9"
+      },
+      {
+        "file": "Dividende08.txt",
+        "sha256": "983b7ff1b1eb49948cfc161201926695df291f38ff8cfa85ae20f427be56ef67"
+      },
+      {
+        "file": "Dividende09.txt",
+        "sha256": "961f0fde735e595e0b9d7d566cae2e7e48aa5cc3aa4b9971725a8fde05921da2"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "d01bd34657858b827a5ddc5800d677c1d7f1d54e03e2846b1dfbb349cb1f156c"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "b930020a5caae2f405cf8cd8da0d5121e07f1e15e6b9540dc2ceceba4fc6093f"
+      },
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "b4b9ad804558b223ec4fdb7f0afbdf002087b4115e68a2adbf686d6284c92f14"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "a2587a42aafbff14d34cb40d958ceaefb1aab655067f09adfc01794c3f7a2b89"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende01.txt",
+        "sha256": "3a026082ed1dccc13de7c9e2702487ad25cf058111b269af6e8f9b1e214ef478"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende02.txt",
+        "sha256": "47c7fe04980b3d382473a119605894fb6e2250d7a836685cade5be4446e2bbf9"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende03.txt",
+        "sha256": "2c74434d980a4abaef313a2e344fb8e117e7b912a0177a9323c7342e0f365943"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende04.txt",
+        "sha256": "ad3e7cdc5223e0a55c810b3ba24c305ac739e2e40be46997663333bc97decd2f"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende05.txt",
+        "sha256": "72429ea8d303d735ba2f9913404d9b7db1fee9af0c15bbd14d84b3339e112128"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende06.txt",
+        "sha256": "22ec5f96d90ef6de30f0ae26aa84ed65c4b8a1ccbf1173d89b6fc9f84800aed2"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende07.txt",
+        "sha256": "17d62e21fc873711cc9a7b7ee94651f0eced70985f9ed6447452385208c74992"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende08.txt",
+        "sha256": "0704a3ea5c863d5068c45f8628f9c53ac8de09fa36d36dfd4742877bb40e3891"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende09.txt",
+        "sha256": "60bba028151524e0020a7c63bdf65838da52ebd9447ecf3fff511772c14f926c"
+      },
+      {
+        "file": "SteuerbehandlungVonVerkauf02.txt",
+        "sha256": "097b5b505dc909b20b610d80744b803acc81e57d320ebc4f4dc47eee78642d19"
+      },
+      {
+        "file": "SteuerbehandlungVonVerkauf03.txt",
+        "sha256": "e604100cf5dfb106365694136ac72d88a06bb757c2b8049fc17da8beb5f01669"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "b482783034aa147515fab4353c7bd14ff1f8286d93182ec4bd1fff47dbf86559"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "f5e879fdd8216feccf51faaa95f1cd587b047fa4d3455d963470df5a66bc5dc3"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "a4c9025ee65517cced08628c3412d7f5603d50c26c547e74caf0b3485ecfc985"
+      }
+    ],
+    "executedAt": "2026-11-06T11:57:26.057470+00:00"
+  }
+}

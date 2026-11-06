@@ -1,0 +1,149 @@
+{
+  "bank": "alpaccapital",
+  "cases": [
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-07-11T15:45:50",
+          "currency": "USD",
+          "source": "Buy01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "10846",
+          "shares": "107976266",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "46436E718",
+          "ticker": "SGOV",
+          "securityCurrency": "USD",
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Buy01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-07-17T11:27:43",
+          "currency": "USD",
+          "source": "Buy02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "51394",
+          "shares": "100000000",
+          "fees": "100",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "922908363",
+          "ticker": "VOO",
+          "securityCurrency": "USD",
+          "securityName": null,
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2024-07-17T11:27:42",
+          "currency": "USD",
+          "source": "Buy02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "10846",
+          "shares": "107896779",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "46436E718",
+          "ticker": "SGOV",
+          "securityCurrency": "USD",
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-07-17T15:45:51",
+          "currency": "USD",
+          "source": "Buy02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "160843",
+          "shares": "1600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "46436E718",
+          "ticker": "SGOV",
+          "securityCurrency": "USD",
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-07-17T15:45:51",
+          "currency": "USD",
+          "source": "Buy02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "17319",
+          "shares": "172282416",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "46436E718",
+          "ticker": "SGOV",
+          "securityCurrency": "USD",
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Buy02.txt"
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "88aaf89d902a4bcee0219583808a35686ccc3950ac7bfe4a72b42b7f9bf601dc",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/AlpacCapitalPDFExtractor.java",
+    "sourceSha256": "b8a2ae19743980ccc033e6157ac059060746d1e8809b3637d1e9fab15a8eb602",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Buy01.txt",
+        "sha256": "ea27240b55ec83d807562208627266247e5ad5566e860e36df7ca350be4c7f20"
+      },
+      {
+        "file": "Buy02.txt",
+        "sha256": "a3f7809ac7375eebb17bb2a9dd8401f2fb1f77d665760fb31e656766a1f8d252"
+      }
+    ],
+    "executedAt": "2026-11-06T10:39:11.930963+00:00"
+  }
+}
