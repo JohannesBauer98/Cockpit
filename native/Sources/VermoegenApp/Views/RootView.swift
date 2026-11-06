@@ -17,44 +17,13 @@ struct RootView: View {
   private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
 
   var body: some View {
-    NavigationSplitView {
-      List(
-        selection: Binding<AppSection?>(
-          get: { model.selection },
-          set: { value in
-            if let value { model.selection = value }
-          })
-      ) {
-        sidebarSection(
-          "Portfolio",
-          sections: [.overview, .securities, .accounts, .groups, .watchlists])
-        sidebarSection(
-          "Analyse", sections: [.performance, .allocation, .trades, .payments, .dashboards])
-        sidebarSection("Buchungen & Import", sections: [.transactions, .plans, .transfer])
-        sidebarSection("Verwaltung", sections: [.currencies, .settings])
+    Group {
+      if model.databaseReady {
+        workbench
+      } else {
+        PortfolioSelectionPage(model: model)
       }
-      .listStyle(.sidebar)
-      .disabled(!model.databaseReady)
-      .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
-      .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
-    } detail: {
-      ScrollView {
-        VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-          if model.databaseReady { sectionContent } else { DatabaseRecoveryPage(model: model) }
-        }
-        .id(model.documentIdentity)
-        .frame(maxWidth: 1380, alignment: .leading)
-        .padding(.horizontal, 26)
-        .padding(.top, 24)
-        .padding(.bottom, 30)
-        .frame(maxWidth: .infinity, alignment: .center)
-      }
-      .id(model.selection == .accounts ? ledgerDetail : nil)
-      .background(WorkbenchStyle.background)
-      .toolbar { toolbar }
-      .navigationTitle(model.databaseReady ? model.selection.title : "Vermögen öffnen")
     }
-    .navigationSplitViewStyle(.balanced)
     .tint(WorkbenchStyle.accent)
     .environment(\.locale, WorkbenchFormat.locale)
     .background {
@@ -122,9 +91,48 @@ struct RootView: View {
     } message: {
       Text(hidesFinancialValues ? FinancialVisibility.hiddenLabel : model.error ?? "")
     }
-    .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
     .environment(\.assetVisibility, assetVisibility)
     .environment(\.hidesFinancialValues, hidesFinancialValues)
+  }
+
+  private var workbench: some View {
+    NavigationSplitView {
+      List(
+        selection: Binding<AppSection?>(
+          get: { model.selection },
+          set: { value in
+            if let value { model.selection = value }
+          })
+      ) {
+        sidebarSection(
+          "Portfolio",
+          sections: [.overview, .securities, .accounts, .groups, .watchlists])
+        sidebarSection(
+          "Analyse", sections: [.performance, .allocation, .trades, .payments, .dashboards])
+        sidebarSection("Buchungen & Import", sections: [.transactions, .plans, .transfer])
+        sidebarSection("Verwaltung", sections: [.currencies, .settings])
+      }
+      .listStyle(.sidebar)
+      .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
+      .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
+    } detail: {
+      ScrollView {
+        VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { sectionContent }
+          .id(model.documentIdentity)
+          .frame(maxWidth: 1380, alignment: .leading)
+          .padding(.horizontal, 26)
+          .padding(.top, 24)
+          .padding(.bottom, 30)
+          .frame(maxWidth: .infinity, alignment: .center)
+      }
+      .id(model.selection == .accounts ? ledgerDetail : nil)
+      .background(WorkbenchStyle.background)
+      .toolbar { toolbar }
+      .navigationTitle(model.projectName)
+      .navigationSubtitle(model.selection.title)
+    }
+    .navigationSplitViewStyle(.balanced)
+    .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
   }
 
   private var sidebarBrand: some View {

@@ -203,21 +203,26 @@ private struct BookingPreview: Identifiable {
   let duplicates: Set<String>
 }
 
+private struct BookingImportOptions: Equatable {
+  var kind: ImportKind
+  var account: String
+  var portfolio: String
+  var currencyAccounts: [String: String] = [:]
+  var csvTransferMode: BookingCSVTransferMode = .none
+  var secondaryAccount = ""
+  var secondaryPortfolio = ""
+  var columns: [String: String] = [:]
+  var delimiter = ""
+  var decimal = ""
+}
+
 private struct BookingImportPanel: View {
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
   private let initialTargets: BookingImportTargets?
   private let project: UUID
-  @State private var kind: ImportKind
-  @State private var account: String
-  @State private var portfolio: String
-  @State private var currencyAccounts: [String: String] = [:]
-  @State private var csvTransferMode: BookingCSVTransferMode = .none
-  @State private var secondaryAccount = ""
-  @State private var secondaryPortfolio = ""
-  @State private var columns: [String: String] = [:]
-  @State private var delimiter = ""
-  @State private var decimal = ""
+  @State private var options: BookingImportOptions
+  @State private var committedOptions: BookingImportOptions
   @State private var urls: [URL] = []
   @State private var loading = false
   @State private var error: String?
@@ -232,9 +237,11 @@ private struct BookingImportPanel: View {
     self.model = model
     self.initialTargets = initialTargets
     self.project = project ?? model.documentIdentity
-    _kind = State(initialValue: kind)
-    _account = State(initialValue: initialTargets?.accountId ?? "")
-    _portfolio = State(initialValue: initialTargets?.portfolioId ?? "")
+    let options = BookingImportOptions(
+      kind: kind, account: initialTargets?.accountId ?? "",
+      portfolio: initialTargets?.portfolioId ?? "")
+    _options = State(initialValue: options)
+    _committedOptions = State(initialValue: options)
   }
 
   private var hasCurrentProject: Bool {
@@ -249,7 +256,7 @@ private struct BookingImportPanel: View {
           "Buchungen importieren",
           "PDF-Abrechnungen, Buchungs-CSV und Flex-Berichte")
         HStack {
-          Picker("Dateiformat", selection: $kind) {
+          Picker("Dateiformat", selection: $options.kind) {
             ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
               Text($0.rawValue).tag($0)
             }
@@ -259,7 +266,7 @@ private struct BookingImportPanel: View {
           Spacer(minLength: 0)
         }
         if model.document.accounts.isEmpty
-          && !(kind == .csv && !model.document.portfolios.isEmpty) {
+          && !(options.kind == .csv && !model.document.portfolios.isEmpty) {
           ActionLine(
             symbol: "building.columns", title: "Zielkonto anlegen",
             detail: "Für den Import ist ein Konto in der Buchungswährung erforderlich."
@@ -272,22 +279,28 @@ private struct BookingImportPanel: View {
       }.padding(WorkbenchStyle.panelInset)
     }
     .sheet(item: $preview) { item in
-      FinancialPreview { BookingPreviewSheet(preview: item, model: model) }
+      FinancialPreview {
+        BookingPreviewSheet(preview: item, model: model, onCommit: finishImport)
+      }
     }
     .sheet(item: $pdfPreview) { item in
-      FinancialPreview { PDFImportPreviewSheet(item: item, model: model) }
+      FinancialPreview {
+        PDFImportPreviewSheet(item: item, model: model, onCommit: finishImport)
+      }
     }
     .task(id: request?.id) {
       if let request { await analyzePDF(request) }
     }
-    .onChange(of: kind) { _, _ in
+    .onChange(of: options.kind) { _, _ in
       urls = []
       error = nil
     }
+    .trackPortfolioDraft(!urls.isEmpty || options != committedOptions, in: model)
   }
 
   private var importForm: some View {
     let labels = BookingImportLabels(model.document)
+    let kind = options.kind
     return VStack(alignment: .leading, spacing: 11) {
       HStack(spacing: 10) {
         Button(action: pickFile) {
@@ -314,9 +327,9 @@ private struct BookingImportPanel: View {
         HStack(spacing: 16) { targetPickers(labels) }
         VStack(alignment: .leading, spacing: 8) { targetPickers(labels) }
       }.disabled(loading || pdfRequest != nil)
-      if let initialTargets, initialTargets.portfolioId == portfolio,
+      if let initialTargets, initialTargets.portfolioId == options.portfolio,
         initialTargets.accountId == nil,
-        account.isEmpty
+        options.account.isEmpty
       {
         Text(kind == .csv
           ? "Ohne Konto können Ein-/Auslieferungen und Depotüberträge übernommen werden. Käufe, Verkäufe und Kontobuchungen benötigen ein Zielkonto."
@@ -332,20 +345,22 @@ private struct BookingImportPanel: View {
           LazyVGrid(columns: [GridItem(.adaptive(minimum: 138), spacing: 7)], spacing: 6) {
             ForEach(csvColumns, id: \.0) { key, title in
               TextField(
-                title, text: Binding(get: { columns[key] ?? "" }, set: { columns[key] = $0 }))
+                title, text: Binding(
+                  get: { options.columns[key] ?? "" },
+                  set: { options.columns[key] = $0.isEmpty ? nil : $0 }))
             }
           }.padding(.vertical, 5)
           Text(
             "Fremdwährungsbuchungen: Bruttobetrag, Bruttowährung und Wechselkurs gemeinsam zuordnen. Bruttobetrag × Wechselkurs ergibt den Bruttowert in Buchungswährung. Betrag enthält bei Kauf/Einlieferung die Kosten und ist bei Verkauf/Auslieferung um die Kosten vermindert. Ohne Zielkonto sind Ein-/Auslieferungen und Depotüberträge möglich."
           ).font(.caption).foregroundStyle(.secondary)
           HStack {
-            Picker("Spaltentrenner", selection: $delimiter) {
+            Picker("Spaltentrenner", selection: $options.delimiter) {
               Text("Automatisch").tag("")
               Text("Semikolon").tag(";")
               Text("Komma").tag(",")
               Text("Tabulator").tag("\t")
             }
-            Picker("Dezimaltrennzeichen", selection: $decimal) {
+            Picker("Dezimaltrennzeichen", selection: $options.decimal) {
               Text("Automatisch").tag("")
               Text("Komma").tag(",")
               Text("Punkt").tag(".")
@@ -370,20 +385,21 @@ private struct BookingImportPanel: View {
           Label("Importvorschau erstellen", systemImage: "doc.text.magnifyingglass")
         }
         .buttonStyle(.borderedProminent)
-        .disabled(urls.isEmpty || (account.isEmpty && !(kind == .csv && !portfolio.isEmpty))
-          || loading || pdfRequest != nil)
+        .disabled(
+          urls.isEmpty || (options.account.isEmpty && !(kind == .csv && !options.portfolio.isEmpty))
+            || loading || pdfRequest != nil)
       }
     }
   }
 
   @ViewBuilder private func targetPickers(_ labels: BookingImportLabels) -> some View {
-    Picker("Zielkonto", selection: $account) {
-      Text(kind == .csv ? "Ohne Konto · nur Depotbewegungen" : "Bitte wählen").tag("")
+    Picker("Zielkonto", selection: $options.account) {
+      Text(options.kind == .csv ? "Ohne Konto · nur Depotbewegungen" : "Bitte wählen").tag("")
       ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
     }
-    Picker("Zieldepot", selection: $portfolio) {
+    Picker("Zieldepot", selection: $options.portfolio) {
       Text(BookingImportLabels.noPortfolio).tag("")
-      ForEach(visibility.portfolios(in: model.document, retaining: [portfolio])) {
+      ForEach(visibility.portfolios(in: model.document, retaining: [options.portfolio])) {
         Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
       }
     }
@@ -391,24 +407,24 @@ private struct BookingImportPanel: View {
 
   private func csvTransferOptions(_ labels: BookingImportLabels) -> some View {
     DisclosureGroup("Überträge aus CSV") {
-      Picker("Übertragsart", selection: $csvTransferMode) {
+      Picker("Übertragsart", selection: $options.csvTransferMode) {
         ForEach(BookingCSVTransferMode.allCases) { Text($0.rawValue).tag($0) }
       }
-      switch csvTransferMode {
+      switch options.csvTransferMode {
       case .none:
         Text("Für Umbuchungen und Depotüberträge wähle hier die Art und das zweite Ziel aus.")
           .font(.caption).foregroundStyle(.secondary)
       case .account:
-        Picker("Gegenkonto", selection: $secondaryAccount) {
+        Picker("Gegenkonto", selection: $options.secondaryAccount) {
           Text("Bitte wählen").tag("")
           ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
         }
         Text("TRANSFER_OUT bucht vom oben gewählten Konto zum Gegenkonto; TRANSFER_IN in die Gegenrichtung. Bei Fremdwährung gehören Betrag und Währung zum abgebenden Konto, Bruttobetrag und Bruttowährung zum empfangenden Konto.")
           .font(.caption).foregroundStyle(.secondary)
       case .portfolio:
-        Picker("Empfangendes Depot", selection: $secondaryPortfolio) {
+        Picker("Empfangendes Depot", selection: $options.secondaryPortfolio) {
           Text(BookingImportLabels.noPortfolio).tag("")
-          ForEach(visibility.portfolios(in: model.document, retaining: [secondaryPortfolio])) {
+          ForEach(visibility.portfolios(in: model.document, retaining: [options.secondaryPortfolio])) {
             Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
           }
         }
@@ -420,7 +436,7 @@ private struct BookingImportPanel: View {
 
   private func flexAccountMapping(_ labels: BookingImportLabels) -> some View {
     let accounts = model.document.accounts
-    let base = accounts.first { $0.id == account }?.currency
+    let base = accounts.first { $0.id == options.account }?.currency
     let alternatives = Dictionary(grouping: accounts.filter { $0.currency != base }, by: \.currency)
     return DisclosureGroup("IB-Konten nach Buchungswährung") {
       VStack(alignment: .leading, spacing: 7) {
@@ -435,8 +451,8 @@ private struct BookingImportPanel: View {
             Picker(
               "Konto in \(currency)",
               selection: Binding(
-                get: { currencyAccounts[currency] ?? "" },
-                set: { currencyAccounts[currency] = optional($0) })
+                get: { options.currencyAccounts[currency] ?? "" },
+                set: { options.currencyAccounts[currency] = optional($0) })
             ) {
               Text("Bitte wählen").tag("")
               ForEach(alternatives[currency, default: []]) { target in
@@ -451,6 +467,7 @@ private struct BookingImportPanel: View {
 
   private func pickFile() {
     guard hasCurrentProject else { return }
+    let kind = options.kind
     let panel = NSOpenPanel()
     panel.allowedContentTypes = kind.formats
     panel.canChooseDirectories = false
@@ -468,18 +485,20 @@ private struct BookingImportPanel: View {
 
   private func analyze() {
     guard hasCurrentProject, !loading, pdfRequest == nil, let url = urls.first else { return }
+    let options = self.options
+    let kind = options.kind
     let targets = BookingImportTargets(
-      accountId: optional(account), portfolioId: optional(portfolio))
+      accountId: optional(options.account), portfolioId: optional(options.portfolio))
     let context: ImportContext
     let csvTransfers: CSVTransferTargets?
     do {
       context = try targets.context(
-        in: model.document, currencyAccounts: kind == .flex ? currencyAccounts : [:],
+        in: model.document, currencyAccounts: kind == .flex ? options.currencyAccounts : [:],
         allowPortfolioOnly: kind == .csv)
       csvTransfers = kind == .csv
-        ? try targets.csvTransfers(in: model.document, mode: csvTransferMode,
-          secondaryAccountId: optional(secondaryAccount),
-          secondaryPortfolioId: optional(secondaryPortfolio)) : nil
+        ? try targets.csvTransfers(in: model.document, mode: options.csvTransferMode,
+          secondaryAccountId: optional(options.secondaryAccount),
+          secondaryPortfolioId: optional(options.secondaryPortfolio)) : nil
     } catch {
       self.error = error.localizedDescription
       return
@@ -493,10 +512,11 @@ private struct BookingImportPanel: View {
     let mapping =
       kind == .csv
       ? CSVMapping(
-        columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
-        delimiter: delimiter.first, decimalSeparator: decimal.first, transferTargets: csvTransfers,
-        accountTarget: model.document.accounts.first { $0.id == account },
-        portfolioTarget: model.document.portfolios.first { $0.id == portfolio })
+        columns: options.columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
+        delimiter: options.delimiter.first, decimalSeparator: options.decimal.first,
+        transferTargets: csvTransfers,
+        accountTarget: model.document.accounts.first { $0.id == options.account },
+        portfolioTarget: model.document.portfolios.first { $0.id == options.portfolio })
       : nil
     loading = true
     error = nil
@@ -514,6 +534,11 @@ private struct BookingImportPanel: View {
       } catch let failure { error = failure.localizedDescription }
       loading = false
     }
+  }
+
+  private func finishImport() {
+    urls = []
+    committedOptions = options
   }
 
   private func analyzePDF(_ request: PDFImportRequest) async {
@@ -564,6 +589,7 @@ private func loadBookingImport(
 private struct BookingPreviewSheet: View {
   let preview: BookingPreview
   @ObservedObject var model: AppModel
+  let onCommit: () -> Void
   @Environment(\.dismiss) private var dismiss
   @State private var include: Set<String> = []
   @State private var error: String?
@@ -654,6 +680,7 @@ private struct BookingPreviewSheet: View {
       preview.source, includingDuplicates: include, expectedRevision: preview.document.revision,
       expectedIdentity: preview.document.identity)
     {
+      onCommit()
       dismiss()
     } else {
       error = model.error
