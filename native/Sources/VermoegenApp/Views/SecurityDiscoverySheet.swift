@@ -9,7 +9,7 @@ struct SecurityDiscoverySheet: View {
   @Environment(\.dismiss) private var dismiss
   @FocusState private var queryFocused: Bool
   @State private var identity: UUID
-  @State private var provider = "PP"
+  @State private var provider = SecurityDiscoveryProvider.portfolioPerformance
   @State private var query = ""
   @State private var results: [SecuritySearchResult] = []
   @State private var selectedId: String?
@@ -18,6 +18,7 @@ struct SecurityDiscoverySheet: View {
   @State private var attempted = false
   @State private var task: Task<Void, Never>?
   @State private var generation = UUID()
+  @State private var resultRequest: SecurityDiscoveryRequest?
 
   init(model: AppModel, openExisting: @escaping (String) -> Void) {
     self.model = model
@@ -41,25 +42,32 @@ struct SecurityDiscoverySheet: View {
   }
 
   private var searchContent: some View {
-    let selected = results.first { $0.id == selectedId }
+    let rows = visibleResults
+    let selected = rows.first { $0.id == selectedId }
     let duplicates =
       selected.map {
         securityDuplicates(isin: $0.isin, ticker: $0.symbol, in: model.document)
       } ?? []
     return VStack(alignment: .leading, spacing: 10) {
       PanelTitle(
-        "Wertpapiere suchen", "Suche nach Name, ISIN oder Ticker bei einem öffentlichen Kursdienst."
+        "Wertpapiere suchen", "Suche in den Katalogen verschiedener Datenanbieter."
       )
       HStack {
         Picker("Suchdienst", selection: $provider) {
-          Text("Portfolio Performance").tag("PP")
-          Text("Yahoo Finance").tag("YAHOO")
-        }.frame(width: 225)
-        TextField("Suchbegriff", text: $query, prompt: Text("Name, ISIN oder Ticker"))
+          ForEach(SecurityDiscoveryProvider.allCases) { item in Text(item.title).tag(item) }
+        }.frame(width: 248)
+        TextField("Suchbegriff", text: $query, prompt: Text(provider.prompt))
           .focused($queryFocused).onSubmit(startSearch)
-        Button("Suchen", action: startSearch).disabled(optional(query) == nil || task != nil)
+        Button("Suchen", action: startSearch)
+          .disabled(optional(query) == nil || task != nil || missingKey)
       }
-      if task != nil {
+      providerInfo
+      if missingKey {
+        EmptyPanel(
+          "API-Schlüssel erforderlich",
+          "Hinterlege den Schlüssel für \(provider.title) in den Datenanbieter-Einstellungen.",
+          symbol: "key")
+      } else if task != nil {
         HStack {
           ProgressView("Wertpapiere werden gesucht").controlSize(.small)
           Spacer()
@@ -68,18 +76,22 @@ struct SecurityDiscoverySheet: View {
       } else if let error {
         Label(error, systemImage: "exclamationmark.circle")
           .foregroundStyle(.red).font(.subheadline)
-      } else if results.isEmpty {
+      } else if rows.isEmpty {
         EmptyPanel(
           attempted ? "Keine Treffer" : "Wertpapier finden",
           attempted ? "Ändere den Suchbegriff oder den Suchdienst." : "Gib einen Suchbegriff ein.",
           symbol: "magnifyingglass")
       } else {
-        resultsTable
+        resultsTable(rows)
+        if let selected {
+          Text("Kursquelle bei Übernahme · \(quoteProviderTitle(selected.provider))")
+            .font(.caption).foregroundStyle(.secondary)
+        }
       }
       if !duplicates.isEmpty { duplicateList(duplicates) }
       Divider()
       HStack {
-        Text("\(results.count) Treffer").font(.caption).foregroundStyle(.secondary)
+        Text("\(rows.count) Treffer").font(.caption).foregroundStyle(.secondary)
         Spacer()
         Button("Schließen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button(duplicates.isEmpty ? "Übernehmen …" : "Als neues Wertpapier anlegen …") {
@@ -91,16 +103,37 @@ struct SecurityDiscoverySheet: View {
       .onAppear { queryFocused = true }
   }
 
-  private var resultsTable: some View {
-    Table(results, selection: $selectedId) {
+  @ViewBuilder private var providerInfo: some View {
+    if provider.isinOnly {
+      Text("\(provider.title) sucht ausschließlich nach ISIN.").font(.caption)
+        .foregroundStyle(.secondary)
+    } else if provider == .coinGecko {
+      Text("Suche nach Name oder Coin-ID. Ein CoinGecko-Demo-Schlüssel ist optional.")
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if missingKey {
+      Button("Datenanbieter-Einstellungen öffnen …") {
+        cancelSearch()
+        dismiss()
+        model.selection = .settings
+      }.buttonStyle(.link)
+    }
+  }
+
+  private func resultsTable(_ rows: [SecuritySearchResult]) -> some View {
+    Table(rows, selection: $selectedId) {
       TableColumn("Wertpapier", value: \.name).width(min: 150, ideal: 235)
       TableColumn("Ticker", value: \.symbol).width(min: 63, ideal: 90)
       TableColumn("Börsenplatz") { Text($0.exchange ?? "—").lineLimit(1) }
         .width(min: 75, ideal: 105)
-      TableColumn("Währung") { Text($0.currency ?? "—") }.width(min: 54, ideal: 70)
+      TableColumn("Währung") { row in
+        Text(row.currency ?? "Offen").help(
+          discoveryCurrency(row.currency) == nil
+            ? "Währung bei der Übernahme wählen" : row.currency ?? "")
+      }.width(min: 54, ideal: 70)
       TableColumn("ISIN") { Text($0.isin ?? "—").monospacedDigit() }.width(min: 88, ideal: 115)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
-      .frame(height: tableHeight(results.count, maxHeight: 250))
+      .frame(height: tableHeight(rows.count, maxHeight: 250))
   }
 
   private func duplicateList(_ duplicates: [SecurityDuplicate]) -> some View {
@@ -125,33 +158,54 @@ struct SecurityDiscoverySheet: View {
   }
 
   private var sameProject: Bool { model.databaseReady && model.documentIdentity == identity }
+  private var missingKey: Bool {
+    provider.requiresKey && !model.configuredQuoteProviders.contains(provider.rawValue)
+  }
+  private var requestStamp: SecurityDiscoveryRequest {
+    SecurityDiscoveryRequest(
+      project: model.documentIdentity, generation: generation, provider: provider, query: query)
+  }
+  private var visibleResults: [SecuritySearchResult] {
+    resultRequest == requestStamp ? results : []
+  }
 
   private func startSearch() {
-    guard sameProject, let text = optional(query), task == nil else { return }
+    guard sameProject, optional(query) != nil, task == nil, !missingKey else { return }
     resetResults()
     attempted = true
-    let provider = provider
-    let request = generation
-    task = Task {
-      do {
-        let matches = try await searchSecurities(query: text, provider: provider)
-        guard !Task.isCancelled, sameProject, request == generation else { return }
-        results = matches
-        selectedId = matches.first?.id
-      } catch {
-        guard !Task.isCancelled, sameProject, request == generation else { return }
-        self.error = error.localizedDescription
+    do {
+      let request = requestStamp
+      let text = try request.provider.searchQuery(request.query)
+      let key = try request.provider.credential { keyProvider in
+        if keyProvider == .coinGecko
+          && !model.configuredQuoteProviders.contains(keyProvider.rawValue)
+        {
+          return nil
+        }
+        return try QuoteAPIKeyStore.read(keyProvider)
       }
-      task = nil
+      task = Task {
+        do {
+          let matches = try await searchSecurities(
+            query: text, provider: request.provider.rawValue, apiKey: key)
+          guard !Task.isCancelled, sameProject, request == requestStamp else { return }
+          results = matches
+          resultRequest = request
+          selectedId = matches.first?.id
+        } catch {
+          guard !Task.isCancelled, sameProject, request == requestStamp else { return }
+          self.error = error.localizedDescription
+        }
+        task = nil
+      }
+    } catch {
+      self.error = error.localizedDescription
     }
   }
 
   private func use(_ result: SecuritySearchResult) {
-    guard sameProject else { return }
-    suggested = Security(
-      id: UUID().uuidString, name: result.name, currency: discoveryCurrency(result.currency) ?? "",
-      isin: result.isin, wkn: result.wkn, ticker: result.symbol, feed: result.provider,
-      feedUrl: result.feedURL, feedProperties: result.feedProperties)
+    guard sameProject, resultRequest == requestStamp else { return }
+    suggested = discoveredSecurity(result)
   }
 
   private func open(_ id: String) {
@@ -174,6 +228,7 @@ struct SecurityDiscoverySheet: View {
   private func resetResults() {
     cancelSearch()
     results = []
+    resultRequest = nil
     selectedId = nil
     error = nil
     attempted = false

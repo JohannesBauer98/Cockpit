@@ -12,6 +12,12 @@ func appendLegacyConsorsDividend(_ text: String, context: ImportContext, result:
     let amount = try pdfAmount(rawAmount), firstGross = try pdfMatch(text, "^BRUTTO ([A-Z]{3}) (\(pdfNumber))$", "Bruttoertrag")
     let securityCurrency = firstGross[1], foreign = try pdfAmount(firstGross[2])
     var rate: Decimal?, gross = foreign, units: [TransactionUnit] = []
+    if text.components(separatedBy: "\n").contains("ERTRAGSTHESAURIERUNG") {
+        let liquidity = try pdfMatch(text, "^GUTSCHRIFT AUS STEUERLIQUIDITAET ([A-Z]{3}) (\(pdfNumber))$", "Steuerliquiditätsgutschrift")
+        guard liquidity[1] == currency && currency == securityCurrency else { throw PortfolioIOError.invalid("Steuerliquidität mit Fremdwährung benötigt separate Zuordnung") }
+        // The reinvested fund return is informational; only the explicitly credited tax liquidity is cash.
+        gross = try pdfAmount(liquidity[2])
+    }
     if currency != securityCurrency {
         let raw = conversion?[1] ?? regexFirst(text, "^DEVISENKURS \(securityCurrency) (\(pdfNumber))$", options: .anchorsMatchLines)?[1]
         let quoted = decimalValue(try importNumber(required(raw, "Devisenkurs"), locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Ungültiger Devisenkurs") }

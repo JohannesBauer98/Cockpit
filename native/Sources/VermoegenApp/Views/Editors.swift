@@ -140,12 +140,31 @@ private struct EntityEditor: View {
         TextField("Währung", text: $currency)
         if case .security(nil, let suggested?) = editor, suggested.currency.isEmpty {
           Menu("Währung wählen") {
+            if let base = discoveryCurrency(model.document.baseCurrency) {
+              Button("Basiswährung \(base) übernehmen") { currency = base }
+              Divider()
+            }
             ForEach(currencyChoices, id: \.self) { code in
               Button(code) { currency = code }
             }
           }
           Text("Wähle die Kurswährung für diese Notierung oder gib den Währungscode ein.")
             .font(.caption).foregroundStyle(.secondary)
+        }
+        if case .security(nil, let suggested?) = editor, let price = suggested.latest {
+          if WorkbenchFormat.trimmed(currency).uppercased() == suggested.currency {
+            LabeledContent("Mitgelieferter letzter Kurs") {
+              Text(
+                "\(WorkbenchFormat.quote(price.value, suggested.currency)) · \(WorkbenchFormat.dayLabel(price.date))"
+              )
+              .monospacedDigit()
+            }
+          } else {
+            Text(
+              "Der mitgelieferte Kurs gilt für \(suggested.currency). Wähle diese Währung, um ihn zu übernehmen."
+            )
+            .font(.caption).foregroundStyle(.secondary)
+          }
         }
       }
       if case .security = editor {
@@ -334,9 +353,11 @@ private struct EntityEditor: View {
       switch editor {
       case .security(let original, let suggested):
         let currency = try WorkbenchFormat.validatedCurrency(currency)
-        let isin = WorkbenchFormat.trimmed(isin).uppercased()
-        if !isin.isEmpty
-          && isin.range(of: #"^[A-Z]{2}[A-Z0-9]{9}[0-9]$"#, options: .regularExpression) == nil
+        let previousISIN = (original ?? suggested)?.isin
+        let enteredISIN = optional(isin)
+        let isin = enteredISIN == previousISIN ? previousISIN : enteredISIN?.uppercased()
+        if let isin, isin != previousISIN,
+          isin.range(of: #"^[A-Z]{2}[A-Z0-9]{9}[0-9]$"#, options: .regularExpression) == nil
         {
           throw ViewInputError("Die ISIN hat ein ungültiges Format.")
         }
@@ -347,15 +368,23 @@ private struct EntityEditor: View {
         var row =
           current ?? suggested ?? Security(id: UUID().uuidString, name: name, currency: currency)
         if row.currency != currency
-          && (document.transactions.contains { $0.securityId == row.id } || !row.prices.isEmpty)
+          && (document.transactions.contains { $0.securityId == row.id } || !row.prices.isEmpty
+            || current?.latest != nil)
         {
           throw ViewInputError(
             "Bei vorhandenen Kursen oder Buchungen ist die Wertpapierwährung festgelegt.")
         }
+        if current == nil, let suggested {
+          let quote = discoveryInitialQuote(
+            suggested.latest, details: suggested.latestDetails,
+            sourceCurrency: suggested.currency, confirmedCurrency: currency)
+          row.latest = quote.price
+          row.latestDetails = quote.details
+        }
         row.name = name
         row.currency = currency
         row.note = optional(note)
-        row.isin = optional(isin)
+        row.isin = isin
         row.wkn = optional(wkn.uppercased())
         row.ticker = optional(ticker)
         row.retired = retired

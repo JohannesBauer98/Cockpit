@@ -1,0 +1,121 @@
+{
+  "checkedAt": "2026-11-06T00:54:32.503593+00:00",
+  "passed": true,
+  "fullParity": false,
+  "scope": "Six additional original search providers, selected result metadata, result-to-security configuration, bounded transport and cache. Existing Yahoo/PP search remains separately qualified.",
+  "providers": [
+    "TWELVEDATA",
+    "FINNHUB-CANDLE",
+    "EODHISTORICALDATA",
+    "LEEWAY",
+    "COINGECKO",
+    "DIVVYDIARY"
+  ],
+  "originalCases": 77,
+  "originalResultRows": 83,
+  "originalISINCases": 10,
+  "divvyMICMappings": 61,
+  "nativeOfflineAssertionsAdded": 304,
+  "publicOriginalComparisons": [
+    {
+      "id": "public-coins-bitcoin",
+      "resultRows": 144
+    },
+    {
+      "id": "public-twelve-aapl",
+      "resultRows": 30
+    },
+    {
+      "id": "public-divvy-aapl",
+      "resultRows": 1
+    }
+  ],
+  "publicAssertionsAdded": 353,
+  "targetedNativeMarketChecks": 977,
+  "originalProvenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "inputSha256": "2c5faff77ef986d5f255d98d4ae368fdb3e5604c99953afb45741597d4b188fe",
+    "harnessSha256": "56d741bdc39966db239256e0a48ab7544d5525a26cae6fcc6834f6f37ab23203",
+    "executedAt": "2026-11-06T00:51:31.786692+00:00"
+  },
+  "publicOracleSha256": "f31402ea170306985cef208cd6320f766230bd5533b1e07626cd41312d5b35b0",
+  "publicCasesSha256": "28c06eed361e781d1383f5372351a20de8796ccff784e05e709745f27ff48c46",
+  "publicEndpointChecks": [
+    {
+      "provider": "coingecko",
+      "url": "https://api.coingecko.com/api/v3/coins/list",
+      "checkedAt": "2026-11-06T00:52:28.794358+00:00",
+      "credential": "none",
+      "status": 200,
+      "bytes": 1514462,
+      "sha256": "feda9b557a26a13b4ea29eefe04d353e20ae578a33c44bed8e0bc95a9866f135",
+      "rowCount": 22806
+    },
+    {
+      "provider": "twelve-search",
+      "url": "https://api.twelvedata.com/symbol_search?symbol=AAPL&apikey=demo",
+      "checkedAt": "2026-11-06T00:52:28.794848+00:00",
+      "credential": "public documented demo",
+      "status": 200,
+      "bytes": 6508,
+      "sha256": "525b84a7f9f3eeaddc2abd88581948db2304a57dc7f0f89baf3cffe131b9a588",
+      "rowCount": 30
+    }
+  ],
+  "nativeLiveChecks": {
+    "method": "PortfolioCLI search through native URLSession transport",
+    "TwelveData": {
+      "query": "AAPL",
+      "credential": "public documented demo",
+      "results": 30
+    },
+    "CoinGecko": {
+      "query": "bitcoin",
+      "credential": "none",
+      "results": 144
+    },
+    "logSha256": "5e4cb35bfc3fda4de7b13d8a939bf849369b9176ac366f0f371d3de3ffc2b5af"
+  },
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/SecuritySearch.swift": "db4613cec303dc897496790aea26309dbe22e626be4c323a40d0f5a80acb71c8",
+    "native/Sources/PortfolioMarketData/AdditionalSecuritySearch.swift": "02ae71d52f92a0ee61145f58a8735b0c59011590efdcfcd245357297783c3a77",
+    "native/Sources/PortfolioMarketData/DivvyDiaryExchanges.swift": "07e0ea2f3fbdfc0e66bf3303c511e28139ba451c3c628b4bcd25fcb5e3631d96",
+    "native/Checks/AdditionalSearchChecks.swift": "b2956ac203a86809515bd86d645a7fb519b3135272094ebd14ba76144427ef3e",
+    "tools/oracle/SearchProviderOracle.java": "56d741bdc39966db239256e0a48ab7544d5525a26cae6fcc6834f6f37ab23203",
+    "tools/oracle/run-search-providers.py": "7a19be19997c035b8d9940fa5277bc3f4fe8cad466e6f81a0ff6355e72e22b92",
+    "reference/additional-search-fixtures.json": "2c5faff77ef986d5f255d98d4ae368fdb3e5604c99953afb45741597d4b188fe",
+    "reference/additional-search-fixtures.pp-0.90.0.json": "77f78f9849a89e92e5ca0c210c25077e1a046d90d0bc98c4f01fe009f3067595"
+  },
+  "testLogSha256": "695253cc8d99d7b695398153f87ab735f021f292b84754a6dbedf3bd618f2071",
+  "behavior": [
+    "Twelve Data, Finnhub, EODHD, Leeway, CoinGecko and DivvyDiary produce the tested original quote-feed configurations.",
+    "EOD initial quote follows original Double-to-scaled-long truncation and remains bound to the confirmed source currency.",
+    "CoinGecko keeps explicit coin ID and MANUAL latest feed; identical ticker symbols retain distinct IDs.",
+    "Leeway original ISIN checksum and institutional-prefix behavior are retained, with safe path-segment encoding.",
+    "Provider responses/errors cannot expose API keys; cache keys retain credential digests only; cancellation and malformed responses are not cached.",
+    "CoinGecko catalog is filtered locally, cached across queries and retried when empty."
+  ],
+  "qualifiedDifferences": [
+    "Missing Finnhub/CoinGecko currency is explicitly chosen in UI instead of silently using the original client base currency.",
+    "Missing names fall back to identifier; literal null pseudo-symbols and malformed provider error responses are rejected.",
+    "Empty CoinGecko query matches the complete valid catalog like Java String.contains(\"\"); this also drives cache validity.",
+    "Native search flattens Leeway exchange listings and omits nonselectable more-results pseudo-rows.",
+    "Current official Finnhub/EODHD hosts replace legacy source hosts.",
+    "Nonpositive, overflowing or malformed optional EOD initial quotes are ignored."
+  ],
+  "limitations": [
+    "Actual authenticated Finnhub, EODHD, Leeway, DivvyDiary and personal Twelve/CoinGecko account requests remain unverified without user keys.",
+    "Interactive Keychain and visual search workflows remain unverified while the Mac is locked.",
+    "Yahoo lookup aggregation remains separate and incomplete; no universal provider configuration parity is claimed."
+  ],
+  "officialReferences": [
+    "https://twelvedata.com/docs/discovery/symbol-search",
+    "https://docs.coingecko.com/demo/reference/coins-list",
+    "https://eodhd.com/financial-apis/search-api-for-stocks-etfs-mutual-funds",
+    "https://raw.githubusercontent.com/Finnhub-Stock-API/finnhub-python/master/finnhub/client.py"
+  ]
+}

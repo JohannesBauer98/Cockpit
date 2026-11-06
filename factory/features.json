@@ -257,10 +257,11 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/SecuritySearchProvider.java",
-      "scope": "Native öffentliche Yahoo-Symbolsuche und PP-Suche, je Börsenplatz auswählbare Metadaten inklusive tatsächlicher Feed-ID/URL/Properties. 9 Original-Parser-Treffer,18 Offlinechecks sowie Live-AAPL/Apple geprüft. Fehlende Währung bleibt nil. Yahoo-Lookup-Aggregation und sechs weitere registrierte PP-Suchprovider offen; UI-Anlage separat.",
+      "scope": "Alle acht registrierten PP-Suchanbieter haben native Behandlung: Yahoo/PP sowie TwelveData, Finnhub, EODHD, Leeway, CoinGecko und DivvyDiary. Sechs ergänzte Anbieter: 77 Originalfälle/83 synthetische Treffer, 175 öffentliche Treffer, 304 Offline- und 353 optionale Assertions. Native HTTP-Proben für TwelveData-Demo und CoinGecko bestanden. Übernehmbare Feed-Konfiguration und fehlende Währung explizit; Yahoo-Lookup-Aggregation, weitere Konfigurationen, persönliche authentifizierte Schlüssel und sichtbare UI-Bedienung bleiben ungeprüft/teilweise offen.",
       "evidence": [
         "reference/security-search-fixtures.pp-0.90.0.json",
-        "reference/native-security-search.comparison.json"
+        "reference/native-security-search.comparison.json",
+        "reference/native-additional-search.comparison.json"
       ]
     },
     {
@@ -696,9 +697,10 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:67",
-      "scope": "Native Swift-Regeln: 72 von 79 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 75/79 Originalfälle mit vollständigen Buchungs-/Unit-Feldern verglichen; historischer Kauf mit Courtage, PDFBox-Dividende und explizite Steuerliquidität ergänzt. Drei widersprüchliche/übersprungene Handelsbelege und Dividendenstorno bleiben gesperrt.",
       "evidence": [
-        "reference/native-pdf-corpus.comparison.json"
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/native-consors-layouts.comparison.json"
       ]
     },
     {
@@ -806,9 +808,10 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:79",
-      "scope": "Native Swift-Regeln: 37 von 43 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift-Regeln: 40/43 Originalfälle mit vollständigen Buchungs- und Unit-Feldern verglichen; Finanztransaktionssteuer, CHF-Kauf und separater Steuerausgleich ergänzt. Kauf04 mit ungeklärten 8 EUR sowie zwei Original-Storno-Fehler bleiben gesperrt.",
       "evidence": [
-        "reference/native-pdf-corpus.comparison.json"
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/native-dkb-trades.comparison.json"
       ]
     },
     {

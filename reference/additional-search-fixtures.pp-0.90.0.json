@@ -1,0 +1,2287 @@
+{
+  "cases": [
+    {
+      "id": "twelve-mic",
+      "provider": "TWELVEDATA",
+      "results": [
+        {
+          "feedId": "TWELVEDATA",
+          "symbol": "SAP.XETR",
+          "name": "SAP SE",
+          "currencyCode": "EUR",
+          "isin": null,
+          "wkn": null,
+          "exchange": "XETR",
+          "securityType": "Aktie",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "TWELVEDATA",
+            "latestFeed": null,
+            "ticker": "SAP.XETR",
+            "name": "SAP SE",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        },
+        {
+          "feedId": "TWELVEDATA",
+          "symbol": "EUR/USD",
+          "name": "Euro / Dollar",
+          "currencyCode": "USD",
+          "isin": null,
+          "wkn": null,
+          "exchange": null,
+          "securityType": "Währung",
+          "createdSecurity": {
+            "currency": "USD",
+            "feed": "TWELVEDATA",
+            "latestFeed": null,
+            "ticker": "EUR/USD",
+            "name": "Euro / Dollar",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "leeway-markets",
+      "provider": "LEEWAY",
+      "results": [
+        {
+          "feedId": "LEEWAY",
+          "symbol": "SAP.XETRA",
+          "name": "SAP SE",
+          "currencyCode": "EUR",
+          "isin": "DE0007164600",
+          "wkn": null,
+          "exchange": "XETRA",
+          "securityType": "Aktie",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "LEEWAY",
+            "latestFeed": null,
+            "ticker": "SAP.XETRA",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        },
+        {
+          "feedId": "LEEWAY",
+          "symbol": "SAP.US",
+          "name": "SAP ADR",
+          "currencyCode": "USD",
+          "isin": "DE0007164600",
+          "wkn": null,
+          "exchange": "US",
+          "securityType": "Aktie",
+          "createdSecurity": {
+            "currency": "USD",
+            "feed": "LEEWAY",
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP ADR",
+            "isin": "DE0007164600",
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        },
+        {
+          "feedId": "LEEWAY",
+          "symbol": "BOND",
+          "name": "A bond",
+          "currencyCode": "EUR",
+          "isin": null,
+          "wkn": null,
+          "exchange": null,
+          "securityType": "Anleihe",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "LEEWAY",
+            "latestFeed": null,
+            "ticker": "BOND",
+            "name": "A bond",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "finnhub-results",
+      "provider": "FINNHUB-CANDLE",
+      "results": [
+        {
+          "feedId": "FINNHUB-CANDLE",
+          "symbol": "AAPL",
+          "name": "Apple Inc.",
+          "currencyCode": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": null,
+          "securityType": "Common Stock",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "FINNHUB-CANDLE",
+            "latestFeed": null,
+            "ticker": "AAPL",
+            "name": "Apple Inc.",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        },
+        {
+          "feedId": "FINNHUB-CANDLE",
+          "symbol": "BRK.B",
+          "name": "Berkshire Hathaway",
+          "currencyCode": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": null,
+          "securityType": "Common Stock",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "FINNHUB-CANDLE",
+            "latestFeed": null,
+            "ticker": "BRK.B",
+            "name": "Berkshire Hathaway",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "eod-latest",
+      "provider": "EODHISTORICALDATA",
+      "results": [
+        {
+          "feedId": "EODHISTORICALDATA",
+          "symbol": "ABC.US",
+          "name": "ABC Inc.",
+          "currencyCode": null,
+          "isin": "US0378331005",
+          "wkn": null,
+          "exchange": "US",
+          "securityType": "Common Stock",
+          "createdSecurity": {
+            "currency": "USD",
+            "feed": "EODHISTORICALDATA",
+            "latestFeed": null,
+            "ticker": "ABC.US",
+            "name": "ABC Inc.",
+            "isin": "US0378331005",
+            "wkn": null,
+            "latest": {
+              "date": "2025-06-02",
+              "value": "100000001",
+              "high": "0",
+              "low": "0",
+              "volume": "0"
+            },
+            "feedProperties": {}
+          }
+        },
+        {
+          "feedId": "EODHISTORICALDATA",
+          "symbol": "ETF.MC",
+          "name": "Example ETF",
+          "currencyCode": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "MC",
+          "securityType": "ETF",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "EODHISTORICALDATA",
+            "latestFeed": null,
+            "ticker": "ETF.MC",
+            "name": "Example ETF",
+            "isin": null,
+            "wkn": null,
+            "latest": {
+              "date": "2022-07-08",
+              "value": "826399999",
+              "high": "0",
+              "low": "0",
+              "volume": "0"
+            },
+            "feedProperties": {}
+          }
+        },
+        {
+          "feedId": "EODHISTORICALDATA",
+          "symbol": "INVALID",
+          "name": "Invalid price date",
+          "currencyCode": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": null,
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "EODHISTORICALDATA",
+            "latestFeed": null,
+            "ticker": "INVALID",
+            "name": "Invalid price date",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "coins-filter",
+      "provider": "COINGECKO",
+      "results": [
+        {
+          "feedId": "COINGECKO",
+          "symbol": "BTC",
+          "name": "Bitcoin",
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "bitcoin",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "BTC",
+            "name": "Bitcoin",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "bitcoin"
+            }
+          }
+        },
+        {
+          "feedId": "COINGECKO",
+          "symbol": "WBTC",
+          "name": "Wrapped Bitcoin",
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "wrapped-bitcoin",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "WBTC",
+            "name": "Wrapped Bitcoin",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "wrapped-bitcoin"
+            }
+          }
+        },
+        {
+          "feedId": "COINGECKO",
+          "symbol": "BIX",
+          "name": null,
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "bit-unnamed",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "BIX",
+            "name": null,
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "bit-unnamed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "coins-case",
+      "provider": "COINGECKO",
+      "results": []
+    },
+    {
+      "id": "coins-name",
+      "provider": "COINGECKO",
+      "results": [
+        {
+          "feedId": "COINGECKO",
+          "symbol": "BTC",
+          "name": "Bitcoin",
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "bitcoin",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "BTC",
+            "name": "Bitcoin",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "bitcoin"
+            }
+          }
+        },
+        {
+          "feedId": "COINGECKO",
+          "symbol": "WBTC",
+          "name": "Wrapped Bitcoin",
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "wrapped-bitcoin",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "WBTC",
+            "name": "Wrapped Bitcoin",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "wrapped-bitcoin"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-ARCX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "ARCX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-BVMF",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.SA",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "BVMF",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.SA",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-MISX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.MCX",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "MISX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.MCX",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-MTAA",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.MI",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "MTAA",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.MI",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-OOTC",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "OOTC",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-ROCO",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.TWO",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "ROCO",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.TWO",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XASE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XASE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XASX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.AU",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XASX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.AU",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XATH",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.AT",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XATH",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.AT",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XBAS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XBAS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XBER",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.BE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XBER",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.BE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XBKK",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.BK",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XBKK",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.BK",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XBOM",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.BSE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XBOM",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.BSE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XBUD",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.BUD",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XBUD",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.BUD",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XBUE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.BA",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XBUE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.BA",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XCNQ",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.CN",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XCNQ",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.CN",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XCSE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.CO",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XCSE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.CO",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XDUB",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.IR",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XDUB",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.IR",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XDUS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.DU",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XDUS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.DU",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XETR",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.DE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XETR",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.DE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XFRA",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.F",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XFRA",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.F",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XHAM",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.HM",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XHAM",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.HM",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XHAN",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.HA",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XHAN",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.HA",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XHEL",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.HE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XHEL",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.HE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XHKG",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.HK",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XHKG",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.HK",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XIDX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.JK",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XIDX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.JK",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XIST",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.IS",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XIST",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.IS",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XJSE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.JSE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XJSE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.JSE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XKAR",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.KAR",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XKAR",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.KAR",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XKLS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.KLSE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XKLS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.KLSE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XKRK",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.KO",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XKRK",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.KO",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XLIS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.LS",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XLIS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.LS",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XLON",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.LON",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XLON",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.LON",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XLUX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.L",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XLUX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.L",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XMAD",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.MC",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XMAD",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.MC",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XMEX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.MX",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XMEX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.MX",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XMIL",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.MI",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XMIL",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.MI",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XMUN",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.MU",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XMUN",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.MU",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XNCM",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XNCM",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XNGS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XNGS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XNMS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XNMS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XNSE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.NSE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XNSE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.NSE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XNYS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.US",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XNYS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.US",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XNZE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.NZ",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XNZE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.NZ",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XOSL",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.OL",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XOSL",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.OL",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XPAR",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.PA",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XPAR",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.PA",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XPHS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.PSE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XPHS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.PSE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSAU",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.SR",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSAU",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.SR",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSES",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.SG",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSES",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.SG",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSHE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.SHE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSHE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.SHE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSHG",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.SHG",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSHG",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.SHG",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSTC",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.VN",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSTC",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.VN",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSTO",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.ST",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSTO",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.ST",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSTU",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.STU",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSTU",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.STU",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XSWX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.SW",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XSWX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.SW",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XTAE",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.TA",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XTAE",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.TA",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XTAI",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.TW",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XTAI",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.TW",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XTKS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.TSE",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XTKS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.TSE",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XVTX",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.VX",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XVTX",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.VX",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XWAR",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.WAR",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XWAR",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.WAR",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XWBO",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP.VI",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XWBO",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP.VI",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-XNAS",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "XNAS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-mic-UNKNOWN",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "SAP",
+          "name": "SAP SE",
+          "currencyCode": null,
+          "isin": "DE0007164600",
+          "wkn": "716460",
+          "exchange": "UNKNOWN",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "SAP",
+            "name": "SAP SE",
+            "isin": "DE0007164600",
+            "wkn": "716460",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "divvy-existing-suffix",
+      "provider": "DIVVYDIARY",
+      "results": [
+        {
+          "feedId": null,
+          "symbol": "BRK.B",
+          "name": "Berkshire",
+          "currencyCode": null,
+          "isin": "US0846707026",
+          "wkn": "A0YJQ2",
+          "exchange": "XNYS",
+          "securityType": null,
+          "createdSecurity": {
+            "currency": "USD",
+            "feed": null,
+            "latestFeed": null,
+            "ticker": "BRK.B",
+            "name": "Berkshire",
+            "isin": "US0846707026",
+            "wkn": "A0YJQ2",
+            "latest": null,
+            "feedProperties": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-TWELVEDATA",
+      "provider": "TWELVEDATA",
+      "results": []
+    },
+    {
+      "id": "empty-LEEWAY",
+      "provider": "LEEWAY",
+      "results": []
+    },
+    {
+      "id": "empty-FINNHUB-CANDLE",
+      "provider": "FINNHUB-CANDLE",
+      "results": []
+    },
+    {
+      "id": "empty-EODHISTORICALDATA",
+      "provider": "EODHISTORICALDATA",
+      "results": []
+    },
+    {
+      "id": "empty-COINGECKO",
+      "provider": "COINGECKO",
+      "results": []
+    },
+    {
+      "id": "coins-all",
+      "provider": "COINGECKO",
+      "results": [
+        {
+          "feedId": "COINGECKO",
+          "symbol": "BTC",
+          "name": "Bitcoin",
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "bitcoin",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "BTC",
+            "name": "Bitcoin",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "bitcoin"
+            }
+          }
+        },
+        {
+          "feedId": "COINGECKO",
+          "symbol": "WBTC",
+          "name": "Wrapped Bitcoin",
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "wrapped-bitcoin",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "WBTC",
+            "name": "Wrapped Bitcoin",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "wrapped-bitcoin"
+            }
+          }
+        },
+        {
+          "feedId": "COINGECKO",
+          "symbol": "BIT",
+          "name": "Other",
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "other",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "BIT",
+            "name": "Other",
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "other"
+            }
+          }
+        },
+        {
+          "feedId": "COINGECKO",
+          "symbol": "BIX",
+          "name": null,
+          "currencyCode": "EUR, USD, GBP, AUD, BRL, DKK, NOK, TRY, AED, ARS, BDT, BHD, BMD, CAD, CHF, CLP, CNY, CZK, GEL, HKD, HUF, IDR, ILS, INR, JPY, KRW, KWD, LKR, MMK, MXN, MYR, NGN, NZD, PHP, PKR, PLN, RUB, SAR, SEK, SGD, THB, TWD, UAH, VEF, VND, ZAR, XDR, XAG, XAU",
+          "isin": null,
+          "wkn": null,
+          "exchange": "bit-unnamed",
+          "securityType": "Kryptowährung",
+          "createdSecurity": {
+            "currency": "EUR",
+            "feed": "COINGECKO",
+            "latestFeed": "MANUAL",
+            "ticker": "BIX",
+            "name": null,
+            "isin": null,
+            "wkn": null,
+            "latest": null,
+            "feedProperties": {
+              "COINGECKOCOINID": "bit-unnamed"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "network": false,
+  "isinValidation": [
+    {
+      "isin": null,
+      "valid": false
+    },
+    {
+      "isin": "",
+      "valid": false
+    },
+    {
+      "isin": "DE0007164600",
+      "valid": true
+    },
+    {
+      "isin": "DE0007164601",
+      "valid": false
+    },
+    {
+      "isin": "US0378331005",
+      "valid": true
+    },
+    {
+      "isin": "XX000000000A",
+      "valid": true
+    },
+    {
+      "isin": "XX/123456789",
+      "valid": true
+    },
+    {
+      "isin": "000000000000",
+      "valid": true
+    },
+    {
+      "isin": "de0007164600",
+      "valid": false
+    },
+    {
+      "isin": "US03783310050",
+      "valid": false
+    }
+  ],
+  "scope": "Original parser/filter/result.create methods; no authenticated HTTP or search aggregation claim",
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "inputSha256": "2c5faff77ef986d5f255d98d4ae368fdb3e5604c99953afb45741597d4b188fe",
+    "harnessSha256": "56d741bdc39966db239256e0a48ab7544d5525a26cae6fcc6834f6f37ab23203",
+    "executedAt": "2026-11-06T00:51:31.786692+00:00"
+  }
+}

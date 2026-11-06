@@ -11,7 +11,7 @@ func fail(_ message: String) -> Never {
 let arguments = Array(CommandLine.arguments.dropFirst())
 guard let command = arguments.first else {
   fail(
-    "Aufruf: PortfolioCLI import <XML> <SQLite> [EZB-XML] | export <SQLite> <XML> | inspect <XML> | quotes <FEED> <SYMBOL> <WÄHRUNG> [BEGINN]"
+    "Aufruf: PortfolioCLI import <XML> <SQLite> [EZB-XML] | export <SQLite> <XML> | inspect <XML> | quotes <FEED> <SYMBOL> <WÄHRUNG> [BEGINN] | search <ANBIETER> <SUCHTEXT> [--demo]"
   )
 }
 do {
@@ -54,6 +54,22 @@ do {
     print(
       "XML \(document.version): \(document.securities.count) Wertpapiere, \(document.accounts.count) Konten, \(document.portfolios.count) Depots, \(document.transactions.count) Buchungen."
     )
+  case "search":
+    guard arguments.count == 3 || (arguments.count == 4 && arguments[3] == "--demo") else {
+      fail(
+        "Suche benötigt Anbieter und Suchtext; optional --demo für den öffentlichen Twelve-Data-Demo-Zugang."
+      )
+    }
+    guard !arguments.contains("--demo") || arguments[1] == "TWELVEDATA" else {
+      fail("Der dokumentierte öffentliche Such-Demo-Zugang gilt nur für Twelve Data.")
+    }
+    let matches = try await searchSecurities(
+      query: arguments[2], provider: arguments[1],
+      apiKey: arguments.contains("--demo") ? "demo" : nil)
+    print("\(arguments[1]): \(matches.count) Suchtreffer.")
+    for match in matches.prefix(5) {
+      print("\(match.symbol) · \(match.currency ?? "Währung offen") · \(match.provider)")
+    }
   case "quotes", "latest":
     guard arguments.count >= 4 else {
       fail("Kursabfrage benötigt Kursanbieter, Ticker und Währung.")

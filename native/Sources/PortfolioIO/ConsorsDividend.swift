@@ -11,7 +11,9 @@ func appendConsorsDividend(_ source: String, context: ImportContext, result: ino
     if let regex = try? NSRegularExpression(pattern: "^(\(pdfNumber)) ([A-Z]{3})\\n(\(label))$", options: .anchorsMatchLines) {
         text = regex.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "$3 $1 $2")
     }
-    let isin = try pdfISIN(text)
+    // Security rows carry a WKN immediately before the ISIN; unrelated document UUIDs do not.
+    let identifiers = Set(regexMatches(text, "^.+? [A-Z0-9]{6} ([A-Z]{2}[A-Z0-9]{9}[0-9])$", options: .anchorsMatchLines).map { $0[1] })
+    guard identifiers.count == 1, let isin = identifiers.first else { throw PortfolioIOError.invalid("Genau eine Consors-Wertpapierposition erwartet") }
     let securityLine = try pdfMatch(text, "^(.+?) ([A-Z0-9]{6}) \(isin)$", "Wertpapiername")
     let shares = try importNumber(pdfMatch(text, "^Bestand(?: Kupontag)?\\n(\(pdfNumber)) St.ck(?: \(pdfDay))?$", "Bestand")[1], locale: "de")
     let date = try importDate(pdfMatch(text, "^Valuta (\(pdfDay))", "Valuta")[1])

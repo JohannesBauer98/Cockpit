@@ -3,6 +3,7 @@ import CoreText
 import Foundation
 import PortfolioCore
 import PortfolioIO
+import PortfolioMarketData
 
 struct CheckFailure: Error, CustomStringConvertible {
   let description: String
@@ -111,6 +112,108 @@ try require(
     && duplicates.last?.matchingFields == "Ticker"
     && securityDuplicates(isin: nil, ticker: "", in: duplicateDocument).isEmpty,
   "Online-Suche unterscheidet vorhandene ISIN- und Ticker-Treffer")
+
+@MainActor func checkSecurityDiscoveryProviders() throws {
+  try require(
+    SecurityDiscoveryProvider.allCases.map(\.rawValue) == [
+      "PP", "YAHOO", "TWELVEDATA", "FINNHUB-CANDLE", "EODHISTORICALDATA", "LEEWAY", "COINGECKO",
+      "DIVVYDIARY",
+    ], "Alle acht Suchanbieter sind separat auswählbar")
+  var keyReads: [QuoteAPIProvider] = []
+  let publicKeys = try [SecurityDiscoveryProvider.portfolioPerformance, .yahoo].map { provider in
+    try provider.credential { id in
+      keyReads.append(id)
+      return "unused-fixture"
+    }
+  }
+  try require(
+    keyReads.isEmpty && publicKeys.allSatisfy { $0 == nil },
+    "PP und Yahoo lesen keinen Schlüsselbund-Eintrag")
+  let optionalKey = try SecurityDiscoveryProvider.coinGecko.credential { id in
+    keyReads.append(id)
+    return nil
+  }
+  try require(
+    optionalKey == nil && keyReads == [.coinGecko],
+    "CoinGecko kann mit optionalem Demo-Schlüssel suchen")
+  keyReads = []
+  let required = SecurityDiscoveryProvider.allCases.filter(\.requiresKey)
+  for provider in required {
+    _ = try provider.credential { id in
+      keyReads.append(id)
+      return "fixture"
+    }
+  }
+  let missingKey = Result { try SecurityDiscoveryProvider.finnhub.credential { _ in nil } }
+  guard case .failure = missingKey else {
+    throw CheckFailure(description: "Suchanfrage ohne Pflichtschlüssel wurde freigegeben")
+  }
+  try require(
+    keyReads == [.twelveData, .finnhub, .eodHistoricalData, .leeway, .divvyDiary],
+    "Pflichtschlüssel sind dem Suchanbieter zugeordnet, ein fehlender Schlüssel stoppt die Suche")
+  let leewayISIN = try SecurityDiscoveryProvider.leeway.searchQuery(" xx123456789q ")
+  let divvyISIN = try SecurityDiscoveryProvider.divvyDiary.searchQuery(" us0378331005 ")
+  try require(
+    leewayISIN == "XX123456789Q" && divvyISIN == "US0378331005"
+      && (try? SecurityDiscoveryProvider.divvyDiary.searchQuery("Apple")) == nil
+      && (try? SecurityDiscoveryProvider.leeway.searchQuery("US0378331006")) == nil,
+    "ISIN-Suchfelder normalisieren Eingaben und nutzen Leeways Originalprüfung inklusive Prefix-Ausnahme"
+  )
+
+  let price = Price(date: "2025-03-06", value: "123.45")
+  let details = LatestQuoteDetails(high: "124", low: "121", volume: "0")
+  let eod = discoveredSecurity(
+    SecuritySearchResult(
+      provider: "EODHISTORICALDATA", symbol: "TEST.US", name: "Beispiel", currency: "USD",
+      latest: price, latestDetails: details), id: "search-eod")
+  let differentCurrency = discoveryInitialQuote(
+    eod.latest, details: eod.latestDetails, sourceCurrency: eod.currency, confirmedCurrency: "EUR")
+  try require(
+    eod.currency == "USD" && eod.latest == price && eod.latestDetails == details
+      && differentCurrency.price == nil && differentCurrency.details == nil,
+    "EOD-Suchkurs und Details bleiben an ihre ursprüngliche Währung gebunden")
+  let uncertain = discoveredSecurity(
+    SecuritySearchResult(
+      provider: "EODHISTORICALDATA", symbol: "TEST.L", name: "Notierung", currency: "GBp",
+      latest: price, latestDetails: details))
+  let coin = discoveredSecurity(
+    SecuritySearchResult(
+      provider: "COINGECKO", symbol: "BTC", name: "Bitcoin",
+      feedProperties: ["COINGECKOCOINID": "bitcoin"], latestFeed: "MANUAL"))
+  let divvy = discoveredSecurity(
+    SecuritySearchResult(
+      provider: "MANUAL", symbol: "TEST", name: "Ausschüttung", currency: "EUR",
+      isin: "US0378331005", wkn: "865985"))
+  try require(
+    uncertain.currency.isEmpty && uncertain.latest == nil && uncertain.latestDetails == nil
+      && coin.currency.isEmpty && coin.latestFeed == "MANUAL"
+      && coin.feedProperties?["COINGECKOCOINID"] == "bitcoin"
+      && divvy.feed == "MANUAL" && divvy.wkn == "865985",
+    "Unklare Kurswährung erfordert Wahl, Coin-ID und manuelle Divvy-Kursquelle bleiben erhalten")
+  let project = UUID()
+  let generation = UUID()
+  let request = SecurityDiscoveryRequest(
+    project: project, generation: generation, provider: .finnhub, query: "TEST")
+  try require(
+    request
+      == SecurityDiscoveryRequest(
+        project: project, generation: generation, provider: .finnhub, query: "TEST")
+      && request
+        != SecurityDiscoveryRequest(
+          project: UUID(), generation: generation, provider: .finnhub, query: "TEST")
+      && request
+        != SecurityDiscoveryRequest(
+          project: project, generation: UUID(), provider: .finnhub, query: "TEST")
+      && request
+        != SecurityDiscoveryRequest(
+          project: project, generation: generation, provider: .yahoo, query: "TEST")
+      && request
+        != SecurityDiscoveryRequest(
+          project: project, generation: generation, provider: .finnhub, query: "OTHER"),
+    "Projektwechsel, Abbruch, Anbieterwechsel und neue Eingabe verwerfen alte Suchtreffer")
+}
+
+try checkSecurityDiscoveryProviders()
 
 let referenceDate = WorkbenchFormat.day("2025-03-12")!
 let exactTime = try WorkbenchFormat.transactionDate(
