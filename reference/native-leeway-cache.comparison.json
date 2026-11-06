@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-11-06T00:02:03.252161+00:00",
+  "baseline": "Portfolio Performance 0.90.0",
+  "originalFixture": "reference/leeway-quote-fixtures.pp-0.90.0.json",
+  "exactOriginalQuotes": 3,
+  "fields": [
+    "date",
+    "value",
+    "high",
+    "low",
+    "volume"
+  ],
+  "marketModuleChecks": 220,
+  "additionalLeewayAndCacheChecks": 31,
+  "nativeLogSha256": "3962e751d45d3b713f5ca332223e1ff161b733d598477dc042409021b845aec0",
+  "transportChecks": [
+    "Leeway history and latest share complete response",
+    "Earlier start and changed credential trigger new request",
+    "Fixed HTTPS endpoint and original ticker/date/token parameters",
+    "HTTP and transport errors redact token and response body",
+    "Sifting complete response reused; failures not cached",
+    "Cache expires after five minutes and is bounded to fifty entries",
+    "Cache excludes empty results and separates currency and provider properties"
+  ],
+  "liveChecks": {
+    "Leeway": "No real API key supplied; authenticated live request not verified.",
+    "Sifting": "No real API key supplied; authenticated live request not verified."
+  },
+  "differences": [
+    "Native cache keys include credential and all provider properties rather than ticker alone.",
+    "Native cache retains fifty entries with LRU eviction; PP PageCache removes eldest at size>=50.",
+    "Malformed object/error payloads and numeric overflow are rejected explicitly.",
+    "No automatic partial-history success after failed pagination."
+  ],
+  "officialDocumentation": [
+    "https://leeway.tech/en/data-api/quotes",
+    "https://leeway.tech/data-api",
+    "https://sifting.io/docs/historical/stocks"
+  ],
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/LeewayQuotes.swift": "c9fadf5e1e1a1d8c31dc60e5bfea7a0354c223286692dccdbc3af9ec9435182a",
+    "native/Sources/PortfolioMarketData/QuoteResponseCache.swift": "aa3caaee93209be44afb41a708529edf9e908a26a7f00a22efa37fb12a56dff4",
+    "native/Sources/PortfolioMarketData/SiftingQuotes.swift": "37c7ee0d845a44576685094bf30aa44d97af2a88bb0e0ee5032727b60f5ebfe4",
+    "native/Checks/QuoteCacheLeewayChecks.swift": "0e3fcb6721a7db3587311380f7cab8ebae2e2e10ecb0b95c169f581195e8a512",
+    "native/Checks/CSSiftingQuoteChecks.swift": "ad853f1f427662e4dcea4e9cdca24eeef42530cc068f2b857580c1ddc5e07172"
+  }
+}

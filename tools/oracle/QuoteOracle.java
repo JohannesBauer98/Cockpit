@@ -100,6 +100,12 @@ public class QuoteOracle {
                     String className="name.abuchen.portfolio.online.impl."+(provider.equals("BITFINEX")?"BitfinexQuoteFeed":"MEXCQuoteFeed");
                     var klass=Class.forName(className);var parser=klass.getDeclaredMethod("fromArray",org.json.simple.JSONArray.class);parser.setAccessible(true);var feed=klass.getConstructor().newInstance();
                     for(Object row:(org.json.simple.JSONArray)org.json.simple.JSONValue.parse(body))prices.add((LatestSecurityPrice)parser.invoke(feed,row));method=klass.getSimpleName()+".fromArray";
+                }else if(provider.equals("LEEWAY")){
+                    var feed=new name.abuchen.portfolio.online.impl.LeewayQuoteFeed();feed.setApiKey("offline-fixture-no-network");
+                    var responseClass=Class.forName("name.abuchen.portfolio.online.impl.LeewayQuoteFeed$ResponseData");var constructor=responseClass.getDeclaredConstructor();constructor.setAccessible(true);Object response=constructor.newInstance();
+                    var start=responseClass.getDeclaredField("quoteStartDate");start.setAccessible(true);start.set(response,LocalDate.of(1900,1,1));var json=responseClass.getDeclaredField("json");json.setAccessible(true);json.set(response,body);
+                    var cacheField=feed.getClass().getDeclaredField("cache");cacheField.setAccessible(true);Object cache=cacheField.get(feed);var put=cache.getClass().getDeclaredMethod("put",String.class,Object.class);put.setAccessible(true);put.invoke(cache,"OFFLINE",response);
+                    data=feed.getHistoricalQuotes(security,false,LocalDate.of(2000,1,1));prices.addAll(data.getLatestPrices());method="LeewayQuoteFeed.getHistoricalQuotes (offline complete-response cache injection)";
                 }else if(provider.equals("SIFTING")){
                     var feed=new name.abuchen.portfolio.online.impl.SiftingQuoteFeed();var parser=feed.getClass().getDeclaredMethod("extract",String.class,QuoteFeedData.class);parser.setAccessible(true);parser.invoke(feed,body,data);prices.addAll(data.getLatestPrices());method="SiftingQuoteFeed.extract";
                 }else if(provider.equals("CREDITSUISSE_HTML_TABLE")){

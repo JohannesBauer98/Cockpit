@@ -37,7 +37,7 @@ func runComdirectChecks() throws -> Int {
         try require(repeated.preview.transactions == selection.preview.transactions, "Comdirect reconciliation is selection-idempotent")
         count += 1
     }
-    for name in ["Dividende22", "Dividende25", "Dividende27", "SteuerbehandlungVonDividende09"] {
+    for name in ["Dividende22", "Dividende25", "Dividende27", "SteuerbehandlungVonDividende09", "Kauf05"] {
         let text = try String(contentsOf: root.appendingPathComponent("reference/import-rejections/comdirect-\(name).txt"), encoding: .utf8)
         try require(!parsePDFText(text, context: context).errors.isEmpty, "Unsafe or zero-tax Comdirect statement remains rejected: \(name)"); count += 1
     }
@@ -55,5 +55,16 @@ func runComdirectChecks() throws -> Int {
     otherBank.files[1].preview.comdirect = nil
     let bankSeparated = assembleImportBatch(otherBank, including: [dividend.id, tax.id])
     try require(bankSeparated.preview.errors.isEmpty && bankSeparated.preview.transactions.count == 2 && bankSeparated.transactionSourceFileIds.values.allSatisfy { $0.count == 1 }, "Matching security/day cannot merge documents from different banks"); count += 1
+    for (filename, expectedCash) in [("Verkauf04", "-8.23"), ("VerkaufMitSteuerbehandlung05", "-8.86"), ("VerkaufMitSteuerbehandlung06", "-9.61")] {
+        let document = try input("comdirect-" + filename + ".txt")
+        let preview = parsePDFText(document.text!, context: context)
+        let cash = preview.transactions.filter { $0.ownerType == "account" }.reduce(Decimal.zero) { $0 + Decimal(string: $1.amount)! * ($1.type == "SELL" ? 1 : -1) }
+        try require(preview.errors.isEmpty && preview.transactions.count == 3 && cash == Decimal(string: expectedCash)!, "Negative Comdirect sale preserves signed bank debit " + filename); count += 1
+    }
+    let negative = try input("comdirect-Verkauf04.txt").text!
+    let inconsistent = negative.replacingOccurrences(of: "8,23-", with: "8,24-")
+    try require(!parsePDFText(inconsistent, context: context).errors.isEmpty, "Negative sale rejects unreconciled one-cent bank debit"); count += 1
+    let wrongDirection = negative.replacingOccurrences(of: "Wertpapierverkauf", with: "Wertpapierkauf")
+    try require(!parsePDFText(wrongDirection, context: context).errors.isEmpty, "Negative-net fee splitting cannot apply to BUY"); count += 1
     return count
 }

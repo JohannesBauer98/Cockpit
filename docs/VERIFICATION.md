@@ -4,15 +4,16 @@ Die App besteht aus Swift/SwiftUI und SQLite. Die Entwicklungs-Oracle lädt das 
 
 ## Geltungsbereich und aktueller Stand
 
-Der aktuelle native Release besteht **1478 Prüfungen** (160 Core, 947 XML/Import, 60 Datenbank, 233 Marktdaten, sieben Anmeldung, 71 private Originalvergleiche) und **128 Headless-UI-Prüfungen**. Release-Build und Ad-hoc-Signatur sind geprüft; Quell- und Binärhashes sowie Einschränkungen stehen in `reference/native-checkpoint.json`. Die Bildschirmprüfung und die tatsächliche interaktive PP-ID-Anmeldung bleiben offen.
+Der aktuelle native Release besteht **1587 Prüfungen** (211 Core, 974 XML/Import, 60 Datenbank, 264 Marktdaten, sieben Anmeldung, 71 private Originalvergleiche) und **131 Headless-UI-Prüfungen**. Release-Build und Ad-hoc-Signatur sind geprüft. Der komplette Ablauf wurde mit `python3 tools/release-native.py --with-optional-checks` ausgeführt; tatsächliche Zähler, Quell-/Binärhashes und Protokollhashes stehen in `reference/native-checkpoint.json`. Die Bildschirmprüfung und die tatsächliche interaktive PP-ID-Anmeldung bleiben offen.
 
-Der große PDF-Korpus umfasst **497 von 562** ausgewählten öffentlichen Bankbelegen. Alle früher akzeptierten 463 Fälle bleiben unterstützt; keine Betrags- oder Unit-Abweichungen. `reference/native-comdirect-batch.comparison.json` dokumentiert die Erweiterung samt Hashes. Der integrierte Lauf enthält die private XML-/EZB-Matrix, vollständige öffentliche Indexvergleiche und 39 AMFI-NAV-Stichproben.
+Dieser Lauf enthält die private XML-/EZB-Matrix, sämtliche 15.604 öffentlichen Indexwerte, 39 AMFI-NAV-Stichproben und **505 von 562** ausgewählten öffentlichen Bankbelegen. Keine Regressionen oder Abweichungen bei akzeptierten Belegen. `reference/native-comdirect-trades.comparison.json` dokumentiert acht weitere Handelsvarianten.
 
 Prüfzahlen sind keine Vollständigkeitsbehauptung. Die Factory führt 142 originale PDF-Adapter; neun Bankfamilien sind teilweise implementiert. Der maschinenlesbare Korpus enthält auch jede nicht unterstützte Variante mit Fehlergrund. Details zu CSV, Flex und PDF stehen in `IMPORT_GAPS.md`. Frühere Laufzahlen und damalige Grenzen sind ausschließlich in `VERIFICATION-HISTORY.md` archiviert.
 
 ## Reproduzierbare native Prüfung
 
 ```sh
+python3 tools/release-native.py
 python3 tools/check-native.py
 PP_CHECK_MODULES=io PP_PDF_CORPUS=1 python3 tools/check-native.py
 python3 tools/factory.py check
@@ -47,13 +48,15 @@ Latest-Goldens unterscheiden historische Bewertung, Preise einschließlich Lates
 
 ## Einzelbelege und Mehrdateiimporte
 
-Die kleine öffentliche Regression enthält 201 Banktexte und drei synthetische Flex-Statements. Beim großen Korpus werden Buchungsanzahl, Art, Datum, Betrag, Währungen, Mengen, Wertpapierkennung sowie sämtliche Gebühren-, Steuer- und FX-Unit-Felder verglichen. 497/562 akzeptierte Fälle verteilen sich auf TR 79/87, Scalable 41/41, Baader 89/94, ING 56/57, DKB 37/43, Comdirect 76/96, Consors 72/79, S Broker/Sparkasse 27/42 und Commerzbank 20/23. Zusätzliche Steuer- und Zinsbelege außerhalb dieser Auswahl werden separat geprüft.
+Die kleine öffentliche Regression enthält 209 Banktexte und drei synthetische Flex-Statements. Beim großen Korpus werden Buchungsanzahl, Art, Datum, Betrag, Währungen, Mengen, Wertpapierkennung sowie sämtliche Gebühren-, Steuer- und FX-Unit-Felder verglichen. 505/562 akzeptierte Fälle verteilen sich auf TR 79/87, Scalable 41/41, Baader 89/94, ING 56/57, DKB 37/43, Comdirect 84/96, Consors 72/79, S Broker/Sparkasse 27/42 und Commerzbank 20/23. Zusätzliche Steuer- und Zinsbelege außerhalb dieser Auswahl werden separat geprüft.
 
-Commerzbank: 30 Einzelbelege und fünf Original-Mehrdateiszenarien; 21 native Batchprüfungen sichern passende Steuerpaare, Ausschluss, Wiederwahl und Herkunft. Comdirect: 66 Einzelbelege und 19 Original-Mehrdateiszenarien; 45 native Batch-/Grenzprüfungen. Bei jeder Auswahl wird aus unveränderten Einzelvorschauen neu aufgebaut. Ein zusammengeführter Beleg behält beide Datei-IDs. Bankzugehörigkeit, Wertpapier und Kalendertag müssen passen.
+Commerzbank: 30 Einzelbelege und fünf Original-Mehrdateiszenarien; 21 native Batchprüfungen sichern passende Steuerpaare, Ausschluss, Wiederwahl und Herkunft. Comdirect: 74 Einzelbelege und 19 Original-Mehrdateiszenarien; 51 native Batch-/Grenzprüfungen. Bei jeder Auswahl wird aus unveränderten Einzelvorschauen neu aufgebaut. Ein zusammengeführter Beleg behält beide Datei-IDs. Bankzugehörigkeit, Wertpapier und Kalendertag müssen passen.
 
 Comdirect speichert ursprüngliche Brutto-Units **vor** der Einzel-Nachbearbeitung gesondert. Sonst würde eine später ausgewählte Steuerdatei bereits korrigierte Units erneut korrigieren. Der Originalfall Dividende14 belegt die Unterschiede 13,70/13,69 vor gemeinsamer gegenüber 13,69/13,69 nach isolierter Verarbeitung. Die sichtbare Einzelvorschau bleibt unverändert.
 
-Die Original-Wertpapierwährung kann von der Lesereihenfolge abhängen: Eine zuerst gelesene Steuerdatei legt ein neues Wertpapier gegebenenfalls in Kontowährung an. Diese Reihenfolgevarianten sind ausdrücklich originalverglichen. Mehrdeutige Paare und automatische Steuererstattungsverrechnung blockieren nativ, obwohl PP bei Duplikaten teilweise nur den ersten Beleg korrigiert. Nullsteuer-Korrekturbelege, beliebige zusammengesetzte Einzel-PDFs und ungeprüfte FX-Rekonstruktionen bleiben gesperrt. `reference/import-rejections/` enthält elf öffentliche Gegenbeispiele mit gesonderter Ablehnungsbedeutung.
+Die Original-Wertpapierwährung kann von der Lesereihenfolge abhängen: Eine zuerst gelesene Steuerdatei legt ein neues Wertpapier gegebenenfalls in Kontowährung an. Diese Reihenfolgevarianten sind ausdrücklich originalverglichen. Mehrdeutige Paare und automatische Steuererstattungsverrechnung blockieren nativ, obwohl PP bei Duplikaten teilweise nur den ersten Beleg korrigiert. Nullsteuer-Korrekturbelege, beliebige zusammengesetzte Einzel-PDFs und ungeprüfte FX-Rekonstruktionen bleiben gesperrt. `reference/import-rejections/` enthält zwölf öffentliche Gegenbeispiele mit gesonderter Ablehnungsbedeutung.
+
+`native-security-events.comparison.json` ergänzt fünf native NOTE-/XML-Prüfungen und zwei Original-Goldens: eigene Notizen bearbeiten, ergänzen und löschen; Split-/Dividendenfelder bleiben erhalten. Das nativ exportierte Dokument wurde erneut im Original geladen; alle vier Ereigniszeilen stimmen überein. Unbekannte Event-Kinder bleiben beim Bearbeiten erhalten, das Löschen referenzierter Ereignisse wird abgewiesen.
 
 ## Kurse, Suche, Anmeldung und UI
 
@@ -62,3 +65,10 @@ Die Original-Wertpapierwährung kann von der Lesereihenfolge abhängen: Eine zue
 `native-security-search.comparison.json` belegt neun Original-Metadatentreffer, 18 Offlineprüfungen und öffentliche Yahoo-/PP-Livesuchen. Fehlende Währung bleibt nil. Die zusätzliche Yahoo-Lookup-Aggregation und weitere originale Suchanbieter sind offen. Es werden keine Portfolioinhalte übertragen.
 
 Lokale OAuth-Protokolltests prüfen State, Loopback, Abbruch, Refresh/Rotation und Rennen beim Logout mit simuliertem Tokenaustausch. Die tatsächliche Browser-/Keychain-/Identitätsanbieter-Anmeldung ist damit nicht belegt. Headless-UI-Prüfungen sichern Ansichts- und Editorlogik; eine wegen gesperrter macOS-Sitzung nicht ausgeführte Bildschirmprüfung wird nicht ersetzt. Release, Signatur, Verpackung und private Gesamtmatrix bleiben Teil des getrennten Root-Checkpoints.
+
+
+`native-leeway-cache.comparison.json` ergänzt drei Leeway-Originalkurse und 31 zusätzliche Parser-/Transport-/Cacheprüfungen. Sifting und Leeway teilen vollständige Antworten für Historie und aktuelle Kurse innerhalb von fünf Minuten; frühere Datumsanforderungen, geänderte Zugangsdaten und Konfigurationen lösen eigene Abfragen aus. Leeway wurde ohne echten API-Schlüssel nur gegen das Original und simulierten Transport geprüft.
+
+`investment-plan-precision.pp-0.90.0.json` belegt sechs Originalfälle der skalierten Double-Rundung bei Sparplanstückzahlen. `quote-quality.pp-0.90.0.json` belegt fünf Kursqualitätsfälle; die native Detailansicht zeigt Handelskalender, erwartete Kurse und Fehlintervalle. Gespeicherte PP-Diagrammprofile sind typabhängig auswählbar, ohne ihre Serien und Stile umzuschreiben.
+
+Die Rebalancing-Erweiterung bleibt bewusst begrenzt: bis zu drei vollständig zugeordnete Anlagen pro unabhängigem Blatt; außerdem genau eine Wurzelanlage und zwei Blattzuordnungen bei der getesteten 60/40-Gewichtung. Weitere 25/75- und 75/25-Goldens zeigen SVD-Rundungsunterschiede und sichern deshalb ausdrücklich die Ablehnung dieser Wurzelvarianten. Allgemeine überlappende Systeme sind weiterhin offen.

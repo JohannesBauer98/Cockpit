@@ -162,6 +162,8 @@ private struct EntityEditor: View {
           TextField("Handelspaar", text: $ticker, prompt: Text(pair))
         } else if feed == "TWELVEDATA" {
           TextField("Ticker", text: $ticker, prompt: Text("AAPL.XNAS"))
+        } else if feed == "LEEWAY" {
+          TextField("Ticker", text: $ticker, prompt: Text("SYMBOL.EXCHANGE"))
         } else if feed == "EUROSTATHICP" {
           TextField("Regionscode", text: $ticker, prompt: Text("DE, EA oder AT"))
         } else {
@@ -347,7 +349,7 @@ private struct EntityEditor: View {
         row.wkn = optional(wkn.uppercased())
         row.ticker = optional(ticker)
         row.retired = retired
-        if current?.feed != nil || feed != "MANUAL" { row.feed = feed }
+        if current == nil || current?.feed != nil || feed != "MANUAL" { row.feed = feed }
         if current?.calendar != nil || calendar != "default" { row.calendar = calendar }
         if quotePairExamples[feed] != nil,
           current?.feed != feed || row.ticker != current?.ticker
@@ -1011,10 +1013,11 @@ let quoteProviders: [(String, String)] = [
   ("ECBSDW", "EZB-Datenportal"),
   ("EUROSTATHICP", "Eurostat-Verbraucherpreisindex"),
   ("CREDITSUISSE_HTML_TABLE", "Credit Suisse NAV"), ("SIFTING", "Sifting"),
+  ("LEEWAY", "Leeway"),
 ]
 
 private let requiredQuoteKeys: Set<String> = [
-  "ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA", "SIFTING",
+  "ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA", "SIFTING", "LEEWAY",
 ]
 private let siftingAssetClasses = [
   ("stocks", "Aktien"), ("forex", "Devisen"), ("crypto", "Kryptowährungen"),
@@ -1038,7 +1041,7 @@ private let jsonFeedKeys: Set<String> = [
   "GENERIC-JSON-DATE-TIMEZONE", "GENERIC-JSON-DATE-LOCALE", "GENERIC-JSON-FACTOR",
 ]
 
-private let marketCalendars: [(String, String)] = [
+let marketCalendars: [(String, String)] = [
   ("default", "Standard"), ("minimum", "Wochenenden"), ("TARGET2", "TARGET2"),
   ("de", "Deutschland"), ("nyse", "New York Stock Exchange"), ("euronext", "Euronext"),
   ("six", "SIX Swiss Exchange"), ("asx", "Australian Securities Exchange"),

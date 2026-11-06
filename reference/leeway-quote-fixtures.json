@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {
+      "id": "leeway-double-rounding-and-missing-fields",
+      "provider": "LEEWAY",
+      "body": "[{\"date\": \"2025-01-02\", \"close\": 100.123456785, \"high\": 101.123456785, \"low\": 99.123456785, \"volume\": 807001.9}, {\"date\": \"2025-01-03\", \"close\": 123456.123456785, \"volume\": 9223372036854775807}, {\"date\": \"2025-01-04\", \"close\": 5e-09, \"high\": 0, \"low\": 0, \"volume\": -1}, {\"date\": \"2025-01-05\", \"close\": 0}, {\"date\": \"2025-01-06\", \"close\": null}, {\"date\": \"2025-01-07\", \"close\": -1}]"
+    },
+    {
+      "id": "leeway-unknown-symbol",
+      "provider": "LEEWAY",
+      "body": "{\"msg\":\"No quotes found for FOO.XETRA\"}"
+    }
+  ]
+}

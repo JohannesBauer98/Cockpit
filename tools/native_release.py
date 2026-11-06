@@ -1,0 +1,64 @@
+"""Small, independently testable rules for recording a native release."""
+from pathlib import Path
+import hashlib
+import re
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def native_source_hash(root: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted((root / 'native').rglob('*')):
+        relative = path.relative_to(root)
+        if path.is_file() and not any(part.startswith('.') for part in relative.parts) and (
+            path.suffix == '.swift' or path.name in ('module.modulemap', 'shim.h')
+        ):
+            digest.update(str(relative).encode() + b'\0' + path.read_bytes() + b'\0')
+    return digest.hexdigest()
+
+
+def verification_inputs(root: Path) -> dict[str, str]:
+    """Track tests and fixtures too, so changing evidence during a run invalidates it."""
+    paths = [root / 'LICENSE', root / 'NOTICE']
+    for directory in ('native', 'reference', 'factory', 'tools'):
+        paths.extend((root / directory).rglob('*'))
+    result = {}
+    for path in sorted(paths):
+        relative = path.relative_to(root)
+        if not path.is_file() or any(part.startswith('.') or part == '__pycache__' for part in relative.parts):
+            continue
+        if relative.as_posix() == 'reference/native-checkpoint.json' or path.suffix == '.pyc':
+            continue
+        if path.is_symlink():
+            raise ValueError('Verknüpfter Prüfeingang ist nicht zulässig: ' + str(relative))
+        result[str(relative)] = sha256(path)
+    return result
+
+
+def parse_native_checks(log: str) -> dict[str, int]:
+    if 'Ausgewählte Prüfmodule:' in log:
+        raise ValueError('Ein Teiltest darf keinen vollständigen Release bestätigen.')
+    matches = re.findall(
+        r'Native Prüfungen bestanden: (\d+) \(Kern (\d+), XML (\d+), Datenbank (\d+), Kurse (\d+), Anmeldung (\d+), private Referenz (\d+)\)', log)
+    if len(matches) != 1:
+        raise ValueError('Eindeutiges Ergebnis der nativen Gesamtsuite fehlt.')
+    values = list(map(int, matches[0]))
+    if values[0] != sum(values[1:]) or any(value <= 0 for value in values[1:6]):
+        raise ValueError('Native Prüfzahlen sind unvollständig oder inkonsistent.')
+    return dict(zip(('total', 'core', 'xmlAndImports', 'sqlite', 'marketData', 'authentication', 'privateOriginalComparisons'), values))
+
+
+def parse_view_checks(log: str) -> int:
+    matches = re.findall(r'(\d+) native Ansichts- und CSV-Prüfungen bestanden\.', log)
+    if len(matches) != 1 or int(matches[0]) <= 0:
+        raise ValueError('Eindeutiges Ergebnis der Ansichtsprüfungen fehlt.')
+    return int(matches[0])
+
+
+def parse_factory_tests(log: str) -> int:
+    matches = re.findall(r'Ran (\d+) tests? in ', log)
+    if len(matches) != 1 or int(matches[0]) <= 0 or not re.search(r'^OK$', log, re.MULTILINE):
+        raise ValueError('Erfolgreiches Ergebnis der Factory-Tests fehlt.')
+    return int(matches[0])

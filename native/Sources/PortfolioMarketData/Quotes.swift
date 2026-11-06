@@ -161,6 +161,9 @@ public func downloadQuotes(
   ppAccessToken: String? = nil, apiKey: String? = nil
 ) async throws -> QuoteResult {
   let feed = security.feed ?? "MANUAL"
+  if feed == "LEEWAY" {
+    return try await downloadLeewayQuotes(for: security, from: from, apiKey: apiKey)
+  }
   if feed == "SIFTING" {
     return try await downloadSiftingQuotes(for: security, from: from, apiKey: apiKey)
   }

@@ -144,7 +144,8 @@ func runCSSiftingQuoteChecks() async throws -> Int {
       statusCode: 200)
   }
   let result = try await downloadSiftingQuotes(
-    for: security, from: start, apiKey: secret, transport: { try await recorder.send($0) })
+    for: security, from: start, apiKey: secret, transport: { try await recorder.send($0) },
+    cache: QuoteResponseCache(lifetime: 0))
   let requests = await recorder.requests
   try check(
     requests.count == 2 && result.prices.count == 2 && result.prices.last?.date == end,
@@ -201,13 +202,18 @@ func runCSSiftingQuoteChecks() async throws -> Int {
   for variant in 0..<2 {
     var invalid = security
     if variant == 1 { invalid.feedProperties = ["SIFTINGASSETCLASS": "unknown"] }
+    let forbidden = SiftingFixtureTransport { _, _ in
+      throw CheckFailure(description: "Unexpected transport")
+    }
     var failed = false
     do {
       _ = try await downloadSiftingQuotes(
         for: invalid, from: end, apiKey: variant == 0 ? nil : secret,
-        transport: { _ in throw CheckFailure(description: "Unexpected transport") })
+        transport: { try await forbidden.send($0) })
     } catch { failed = true }
-    try check(failed, "Sifting missing key/unknown asset class is rejected before HTTP")
+    try check(
+      await forbidden.requests.isEmpty && failed,
+      "Sifting missing key/unknown asset class is rejected before HTTP")
   }
   let stuck = SiftingFixtureTransport { _, _ in
     let f = DateFormatter()
@@ -228,5 +234,27 @@ func runCSSiftingQuoteChecks() async throws -> Int {
   try check(
     !message.isEmpty && stuckCount == 1,
     "Full page without date progress cannot loop or silently truncate")
+  let cache = QuoteResponseCache()
+  let cachedHistory = try await downloadSiftingQuotes(
+    for: security, from: start, apiKey: secret, transport: { try await recorder.send($0) },
+    cache: cache)
+  let before = await recorder.requests.count
+  let cachedLatest = try await downloadSiftingQuotes(
+    for: security, from: end, apiKey: secret, transport: { try await recorder.send($0) },
+    cache: cache)
+  try check(
+    await recorder.requests.count == before && cachedHistory.prices == cachedLatest.prices,
+    "Sifting latest reuses complete historical response without another quota charge")
+  let failedCache = QuoteResponseCache()
+  do {
+    _ = try await downloadSiftingQuotes(
+      for: security, from: start, apiKey: secret,
+      transport: { _ in SiftingTransportResponse(data: Data(#"{"data":[]}"#.utf8), statusCode: 403)
+      }, cache: failedCache)
+  } catch {}
+  try check(
+    await failedCache.lookup(
+      key: QuoteResponseCache.key(for: security, credential: secret), from: start) == nil,
+    "Sifting failed response never enters cache")
   return count
 }

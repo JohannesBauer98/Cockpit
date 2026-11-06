@@ -15,7 +15,7 @@ struct DashboardChartRequest: Hashable, Sendable {
 
   init(widget: DashboardWidget, from: String) {
     isReturn = widget.type == "CHART"
-    configurationId = widget.configuration["CONFIG_UUID"]
+    configurationId = widget.configuration["CONFIG_UUID"].flatMap { $0.isEmpty ? nil : $0 }
     aggregation =
       isReturn
       ? widget.configuration["AGGREGATION"].flatMap(DashboardChartAggregation.init(rawValue:)) : nil
@@ -50,9 +50,14 @@ struct DashboardScopedLine {
   let warnings: [String]
 }
 
+struct DashboardChartProfile: Identifiable, Equatable {
+  let id: String
+  let name: String
+}
+
 struct DashboardChartCatalog {
   private struct Configuration {
-    let id: String
+    let profile: DashboardChartProfile
     let data: String
   }
   private var sets: [String: [Configuration]] = [:]
@@ -72,23 +77,36 @@ struct DashboardChartCatalog {
           forName: "configurations"
         ).first
       else { continue }
+      var seen = Set<String>()
       sets[key] = configurations.elements(forName: "config").compactMap { config in
         guard let id = config.elements(forName: "uuid").first?.stringValue,
-          let data = config.elements(forName: "data").first?.stringValue
+          !id.isEmpty, seen.insert(id).inserted
         else { return nil }
-        return Configuration(id: id, data: data)
+        let name = config.elements(forName: "name").first?.stringValue ?? ""
+        let data = config.elements(forName: "data").first?.stringValue ?? ""
+        return Configuration(
+          profile: DashboardChartProfile(id: id, name: name.isEmpty ? "Unbenannt" : name),
+          data: data)
       }
     }
+  }
+
+  func profiles(isReturn: Bool) -> [DashboardChartProfile] {
+    configurations(isReturn: isReturn).map(\.profile)
+  }
+
+  private func configurations(isReturn: Bool) -> [Configuration] {
+    let key = isReturn ? "PerformanceChartView-PICKER" : "StatementOfAssetsHistoryView-PICKER"
+    return sets[key] ?? []
   }
 
   func render(
     _ request: DashboardChartRequest, document: PortfolioDocument, overview: Overview,
     scopedLine: (String) throws -> DashboardScopedLine? = { _ in nil }
   ) -> DashboardChartOutput {
-    let key =
-      request.isReturn ? "PerformanceChartView-PICKER" : "StatementOfAssetsHistoryView-PICKER"
-    let available = sets[key] ?? []
-    let configuration = available.first { $0.id == request.configurationId } ?? available.first
+    let available = configurations(isReturn: request.isReturn)
+    let configuration =
+      available.first { $0.profile.id == request.configurationId } ?? available.first
     let setting = configuration?.data ?? ""
     let specs =
       setting.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -96,7 +114,7 @@ struct DashboardChartCatalog {
       : setting.split(separator: ",").map(String.init)
     var warnings: [String] = []
     var series: [DashboardChartOutput.Series] = []
-    if let id = request.configurationId, configuration?.id != id {
+    if let id = request.configurationId, configuration?.profile.id != id {
       warnings.append(
         "Die referenzierte Diagrammkonfiguration wurde nicht gefunden. Es wird die verfügbare Standardansicht angezeigt."
       )

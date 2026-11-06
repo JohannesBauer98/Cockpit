@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-05T23:46:47Z",
+  "checkedAt": "2026-11-05T23:58:17Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 497,
+  "matched": 505,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -2963,25 +2963,16 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "KaufMitSteuerbehandlung07.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "KaufMitSteuerbehandlung08.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "KaufMitSteuerbehandlung09.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "KaufMitSteuerbehandlung10.txt",
@@ -3037,11 +3028,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "Verkauf02.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -3051,11 +3039,8 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Kontobetrag wurde nicht eindeutig erkannt"
-          ],
           "file": "Verkauf04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "Verkauf05.txt",
@@ -3078,18 +3063,12 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Kontobetrag wurde nicht eindeutig erkannt"
-          ],
           "file": "VerkaufMitSteuerbehandlung05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Kontobetrag wurde nicht eindeutig erkannt"
-          ],
           "file": "VerkaufMitSteuerbehandlung06.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "VerkaufMitSteuerbehandlung07.txt",
@@ -3141,11 +3120,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen"
-          ],
           "file": "VerkaufMitSteuerbehandlung17.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "VerkaufMitSteuerbehandlung18.txt",
@@ -3180,7 +3156,7 @@
           "status": "matched"
         }
       ],
-      "matched": 76,
+      "matched": 84,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
@@ -4910,7 +4886,7 @@
   ],
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
   "total": 562,
-  "unsupported": 65,
+  "unsupported": 57,
   "nativeSourcesSha256": {
     "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
     "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
@@ -4924,7 +4900,7 @@
     "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8ae05fc602416ad8df9495815c32e851e1864ff8891edbebc48e0339eecaba96",
     "native/Sources/PortfolioIO/DKBPosition.swift": "0f79259672d790c10ba6e80a6218e8e5fc041a634eea2ce1ce7d64c355b38e60",
     "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
-    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "c57a963e5fc287d8b83527ae94ef47fafb2d682caa84f1401abfb7acaca878e6",
+    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "3ebd5e824dac80a7ea437340c2a36bcc0b052a5589b49cbc1fdefe62fc6b90fe",
     "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
     "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
     "native/Sources/PortfolioIO/ImportBatch.swift": "1b0310a68cecb8bad8597bc5ac68fd496ab75aebf3d6f8c9bc021f8633e0afad",
@@ -4945,6 +4921,9 @@
     "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
     "native/Checks/CommerzbankChecks.swift": "53d50e0b307f5e9f3a2b8a36c38d98a88163106154f6172b27e7a3cbb0bea55c",
     "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca",
-    "native/Checks/ComdirectChecks.swift": "82216cbec6a511d4448e3f83b76d9cbd4efacf8d5741ba0c80ba2a81234b9bd7"
+    "native/Checks/ComdirectChecks.swift": "c46cd3ab982001423aa3e23194f10661dbc11c79a81b2f97b1b142eabe5e0172",
+    "native/Checks/ImportChecks.swift": "28c1a6063f5e63925fdf8c1cbcc36afd82859ec68189bffb800ba59f80e08a9d",
+    "native/Checks/SecurityEventIOChecks.swift": "e91677bf8adf31bed44f3dbdeaa3b9bb8aff39646b0c9ac81b66b2ef2f5c55a0",
+    "native/Checks/IOChecks.swift": "268fd37b0de58e9eecaf1e50a62e3ba8e99deceeedb37b6a2236b8acfc2a96d3"
   }
 }

@@ -1,0 +1,137 @@
+{
+  "clientFilterDefinitions": [],
+  "date": "2025-06-30",
+  "baseCurrency": "EUR",
+  "units": {
+    "quote": "10^8",
+    "shares": "10^8",
+    "money": "minor units (10^2)"
+  },
+  "counts": {
+    "accounts": 1,
+    "securities": 1,
+    "portfolios": 1
+  },
+  "balances": [
+    {
+      "balance": "130611",
+      "accountId": "22222222-2222-4222-8222-222222222222",
+      "currency": "EUR"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "id": "logo",
+      "type": "java.lang.String",
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Logo"
+    },
+    {
+      "id": "ter",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Gesamtkostenquote (TER)"
+    },
+    {
+      "id": "aum",
+      "type": "java.lang.Long",
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Fondsgr\u00f6\u00dfe"
+    },
+    {
+      "id": "vendor",
+      "type": "java.lang.String",
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Anbieter"
+    },
+    {
+      "id": "acquisitionFee",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Kaufgeb\u00fchr (prozentual)"
+    },
+    {
+      "id": "managementFee",
+      "type": "java.lang.Double",
+      "target": "name.abuchen.portfolio.model.Security",
+      "name": "Verwaltungsgeb\u00fchr (prozentual)"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [
+    {
+      "value": "93844",
+      "shares": "750000000",
+      "price": "12512500000",
+      "currency": "EUR",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "portfolioId": "33333333-3333-4333-8333-333333333333"
+    }
+  ],
+  "planPrecision": [
+    {
+      "amount": "7774124",
+      "shares": "560830654604",
+      "price": "1386180291"
+    },
+    {
+      "amount": "9432762",
+      "shares": "57805870817502144",
+      "price": "16318"
+    },
+    {
+      "amount": "9105808",
+      "shares": "3094413897630036",
+      "price": "294266"
+    },
+    {
+      "amount": "6297679",
+      "shares": "5517890687975327",
+      "price": "114132"
+    },
+    {
+      "amount": "7570047",
+      "shares": "31198761915525",
+      "price": "24263934"
+    },
+    {
+      "amount": "10100",
+      "shares": "80719281",
+      "price": "12512500000"
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "cc9c81fbb9b26ee0c189d15df3d9193c2cf042439ba06d6f74079aa8eca5b547",
+    "harnessSha256": "3b1623dd282aa3bdf5aa7fd8c13b2eb1603221e26bbac8925bfc0a009f803e34",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-05T23:53:26.065699+00:00",
+    "options": {
+      "date": "2025-06-30",
+      "startExclusive": null,
+      "trades": false,
+      "rebalance": false,
+      "rebalanceMulti": false,
+      "rebalanceExcludeStock": false,
+      "rebalanceRounding": false,
+      "splitPrecision": false,
+      "planPrecision": true,
+      "interest": false,
+      "interestLong": false,
+      "payments": false,
+      "eonia": false,
+      "irrCases": false,
+      "weights": null,
+      "portfolio": null,
+      "account": null,
+      "portfolios": null,
+      "accounts": null,
+      "generatePlans": false
+    }
+  }
+}
