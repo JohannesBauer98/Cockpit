@@ -13,7 +13,7 @@ testdaten="$(mktemp -d "$PWD/.local/bedienprobe.XXXXXX")"
 open -n --env VERMOEGEN_DATA_DIR="$testdaten" "$PWD/dist/Vermoegen.app"
 ```
 
-`prepare-example.py` kopiert `Vermoegen_Example.xml` aus Downloads nach `.local/fixtures/Vermoegen_Example.xml`. Bei einer Bedienprobe importierst du diese Datei über **Ablage → PP-XML importieren …** in die eigene Testdatenbank. Prüfe unter **Einstellungen → Im Finder zeigen**, dass die geöffnete Datenbank im neuen Testordner liegt. Danach prüfst du den geänderten Ablauf mit den Beispieldaten. Änderungen speichert die App in SQLite. Für Exporte verwendest du eine neue Datei im Testordner.
+`prepare-example.py` kopiert `Vermoegen_Example.xml` aus Downloads nach `.local/fixtures/Vermoegen_Example.xml`. Wähle in der Startmaske **Neues Vermögen …** und lege eine SQLite-Datei im vorgeschlagenen Testordner an. Importiere das Beispiel über **Ablage → PP-XML importieren …**. Prüfe unter **Einstellungen → Im Finder zeigen** den Speicherort. Mit **Ablage → Vermögen schließen** kehrst du zur Startmaske zurück. Für die Wechselprüfung legst du eine zweite Testdatei an. Für Sicherungen und Exporte verwendest du getrennte Pfade im Testordner.
 
 ## Wo eine Änderung hingehört
 

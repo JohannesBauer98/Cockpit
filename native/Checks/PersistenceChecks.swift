@@ -43,6 +43,13 @@ func runPersistenceChecks() throws -> Int {
   try require(
     try reopenedClosed.info().name == "Geschlossen",
     "Ein vollständig geschlossenes WAL-Portfolio lässt sich erneut validieren und öffnen")
+  let symlink = directory.appendingPathComponent("symlink.sqlite")
+  try FileManager.default.createSymbolicLink(at: symlink, withDestinationURL: closedURL)
+  try require(
+    PortfolioStore.refersToSameFile(symlink, closedURL)
+      && !PortfolioStore.refersToSameFile(symlink, newURL)
+      && (try PortfolioStore.openExisting(symlink).info()).name == "Geschlossen",
+    "Ein symbolischer Link öffnet das ursprüngliche Portfolio mit seinem WAL-Pfad")
   let store = try PortfolioStore(url: directory.appendingPathComponent("portfolio.sqlite"))
   let grouped = PortfolioDocument(
     accounts: [Account(id: "group-a", name: "A", currency: "EUR")],
@@ -147,13 +154,71 @@ func runPersistenceChecks() throws -> Int {
   try require(after == document, "Abgewiesene Revision verändert keine Daten")
   let backup = directory.appendingPathComponent("backup.sqlite")
   try store.backup(to: backup)
-  let copy = try PortfolioStore(url: backup)
-  let copyDocument = try copy.read()
-  try require(copyDocument == document, "Online-Sicherung ist vollständig wiederherstellbar")
   let backupContents = try PortfolioStore.readBackup(backup)
   try require(
     backupContents.document == document && backupContents.name == "Test",
     "Sicherung wird schreibgeschützt geöffnet und geprüft")
+  let sharedDirectory = directory.appendingPathComponent("Weitergabe")
+  try FileManager.default.createDirectory(at: sharedDirectory, withIntermediateDirectories: false)
+  let copyURL = sharedDirectory.appendingPathComponent("backup.sqlite")
+  try FileManager.default.copyItem(at: backup, to: copyURL)
+  let copy = try PortfolioStore.openExisting(copyURL)
+  try require(
+    try copy.read() == document,
+    "Nur die einzelne Sicherungsdatei enthält auch Änderungen aus dem WAL des Originals")
+  try copy.save(PortfolioDocument(), name: "Eigenständige Kopie")
+  try require(
+    try store.read() == document && store.info().name == "Test",
+    "Änderungen an der weitergegebenen Kopie erreichen das Original nicht")
+  try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: sharedDirectory.path)
+  defer {
+    try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: sharedDirectory.path)
+  }
+  var folderRejected = false
+  do { _ = try PortfolioStore.openExisting(copyURL) } catch StoreError.sqlite(let message) {
+    folderRejected = message.contains("Ordner")
+  }
+  try require(folderRejected, "Öffnen verlangt einen beschreibbaren Ordner für SQLite-Begleitdateien")
+  let readOnlyURL = directory.appendingPathComponent("readonly.sqlite")
+  try FileManager.default.copyItem(at: backup, to: readOnlyURL)
+  try FileManager.default.setAttributes([.posixPermissions: 0o400], ofItemAtPath: readOnlyURL.path)
+  var readOnlyRejected = false
+  do { _ = try PortfolioStore.openExisting(readOnlyURL) } catch StoreError.sqlite(let message) {
+    readOnlyRejected = message.contains("Datei muss lesbar und beschreibbar sein")
+  }
+  try require(readOnlyRejected, "Eine nur lesbare Sicherung wird nicht als editierbares Vermögen geöffnet")
+  let legacyURL = directory.appendingPathComponent("legacy.sqlite")
+  try FileManager.default.copyItem(at: backup, to: legacyURL)
+  var legacyConnection: OpaquePointer?
+  try require(
+    sqlite3_open(legacyURL.path, &legacyConnection) == SQLITE_OK, "Ältere Testdatenbank öffnen")
+  let legacyStatus = sqlite3_exec(
+    legacyConnection, "DROP TABLE redo_history; DELETE FROM schema_migrations WHERE version=2;",
+    nil, nil, nil)
+  sqlite3_close(legacyConnection)
+  try require(legacyStatus == SQLITE_OK, "SQLite-Schema der ersten App-Version vorbereiten")
+  let legacy = try PortfolioStore.openExisting(legacyURL)
+  try require(
+    try legacy.read() == document && legacy.history().first?.description == "Kauf"
+      && !legacy.canRedo(),
+    "Ältere Vermögen behalten Dokument und Verlauf bei der Migration")
+  let foreignDatabase = directory.appendingPathComponent("foreign.sqlite")
+  try FileManager.default.copyItem(at: backup, to: foreignDatabase)
+  var foreignConnection: OpaquePointer?
+  try require(
+    sqlite3_open(foreignDatabase.path, &foreignConnection) == SQLITE_OK, "Fremde SQLite-Datei vorbereiten")
+  let foreignStatus = sqlite3_exec(
+    foreignConnection, "DROP TABLE schema_migrations", nil, nil, nil)
+  sqlite3_close(foreignConnection)
+  try require(foreignStatus == SQLITE_OK, "Fremde Datei ohne Vermögen-Schema erzeugen")
+  let foreignBytes = try Data(contentsOf: foreignDatabase)
+  var foreignRejected = false
+  do { _ = try PortfolioStore.openExisting(foreignDatabase) } catch StoreError.invalidData {
+    foreignRejected = true
+  }
+  try require(
+    foreignRejected && (try Data(contentsOf: foreignDatabase)) == foreignBytes,
+    "Eine SQLite-Datei ohne Vermögen-Schemamarkierung bleibt beim Öffnen unverändert")
   // A hardlink changes the vnode identity observed by Apple's SQLite VFS.
   // Use an isolated connection and reopen it before checking persisted data.
   let aliasURL = directory.appendingPathComponent("alias-source.sqlite")
@@ -164,7 +229,8 @@ func runPersistenceChecks() throws -> Int {
   var sameFileRejected = false
   do { try aliasStore!.backup(to: linked) } catch { sameFileRejected = true }
   try require(
-    sameFileRejected, "Eine Sicherung auf einen Hardlink der geöffneten Datenbank wird abgewiesen")
+    sameFileRejected && PortfolioStore.refersToSameFile(aliasURL, linked),
+    "Ein Hardlink verweist auf dieselbe Datenbank und wird als Sicherungsziel abgewiesen")
   try FileManager.default.removeItem(at: linked)
   aliasStore = nil
   let aliasReopened = try PortfolioStore.openExisting(aliasURL)
@@ -325,7 +391,7 @@ func runPersistenceChecks() throws -> Int {
   if let path = ProcessInfo.processInfo.environment["PP_EXAMPLE_FILE"] {
     let imported = try parsePortfolioXML(String(contentsOfFile: path, encoding: .utf8))
     try LedgerCommands.validate(imported)
-    return 52 + codecChecks
+    return 62 + codecChecks
   }
-  return 51 + codecChecks
+  return 61 + codecChecks
 }

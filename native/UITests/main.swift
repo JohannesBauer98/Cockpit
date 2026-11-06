@@ -2995,6 +2995,7 @@ try checkDividendPresentation()
 
 try checkDashboardLayoutEditing()
 count += try runAppModelChecks()
+count += try runAppModelPortfolioLifecycleChecks()
 count += try runDocumentReplacementChecks()
 count += try runEditorSessionChecks()
 count += try runPlanPreviewChecks()

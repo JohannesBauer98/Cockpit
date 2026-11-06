@@ -21,6 +21,7 @@ struct SecurityCSVImportPanel: View {
   @State private var filename = ""
   @State private var columnNames = ["isin":"ISIN", "wkn":"WKN", "ticker":"Ticker-Symbol", "name":"Wertpapiername", "currency":"Währung", "note":"Notiz", "date":"Kursdatum", "quote":"Kurs"]
   @State private var decimalSeparator = ","
+  @State private var mappingEdited = false
   @State private var preview: SecurityCSVPreview?
   @State private var message: String?
   private let baseFields = [("isin","ISIN"),("wkn","WKN"),("ticker","Ticker"),("name","Name"),("currency","Währung"),("note","Notiz"),("date","Kursdatum"),("quote","Kurs")]
@@ -61,7 +62,12 @@ struct SecurityCSVImportPanel: View {
                 TextField(
                   field.1, text: Binding(
                     get: { column(field.0) },
-                    set: { columnNames[field.0] = $0; preview = nil })
+                    set: {
+                      guard $0 != column(field.0) else { return }
+                      columnNames[field.0] = $0
+                      mappingEdited = true
+                      preview = nil
+                    })
                 )
                 .labelsHidden()
               }
@@ -72,7 +78,10 @@ struct SecurityCSVImportPanel: View {
             Text("Punkt").tag(".")
           }
           .frame(maxWidth: 250)
-          .onChange(of: decimalSeparator) { _, _ in preview = nil }
+          .onChange(of: decimalSeparator) { _, _ in
+            mappingEdited = true
+            preview = nil
+          }
         }.padding(.top, 6)
       }
       Button("Vorschau erstellen") {
@@ -120,11 +129,13 @@ struct SecurityCSVImportPanel: View {
           guard current, let captured = session else { message = "Das Portfolio wurde geändert. Bitte erneut einlesen."; return }
           if model.commitSecurityCSV(preview, expectedRevision: captured.revision, expectedIdentity: captured.identity) {
             self.preview = nil; session = nil; text = ""; filename = ""; message = "Wertpapierdaten übernommen."
+            mappingEdited = false
           } else { message = model.error }
         }.disabled(!current || !preview.errors.isEmpty || (preview.created.isEmpty && preview.updates.isEmpty))
       }
       if let message { Text(message).font(.caption) }
     }
+    .trackPortfolioDraft(session != nil || mappingEdited, in: model)
   }
   private func chooseFile() {
     guard model.databaseReady else { return }
