@@ -159,7 +159,8 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
       Consorsbank, S Broker/Sparkasse, Commerzbank (belegte Abrechnungs- und Steuerpaare), Postbank \
       (ausgewählte Käufe, Verkäufe und Dividenden, darunter moderne Stückkäufe, Käufe mit \
       Prozentnominalen und Belege mit mehreren erkennbaren Handelsabrechnungen) sowie Flatex / \
-      FinTech Group Bank (ausgewählte EUR-Belege sowie USD-Erträge und ein USD-Verkauf über EUR-Konten). Die unterstützten Belege \
+      FinTech Group Bank (ausgewählte EUR-Belege sowie USD-Erträge und ein USD-Verkauf über EUR-Konten) \
+      und N26 (EUR-Kontobewegungen und belegte Zinsgutschriften). Die unterstützten Belege \
       unterscheiden sich je Anbieter.
       """
     }
@@ -221,7 +222,15 @@ private struct BookingImportPanel: View {
         PanelTitle(
           "Buchungen importieren",
           "Dateien prüfen, Buchungen kontrollieren und anschließend übernehmen")
-        if model.document.accounts.isEmpty {
+        Picker("Dateiformat", selection: $kind) {
+          ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
+            Text($0.rawValue).tag($0)
+          }
+        }
+        .frame(maxWidth: 285)
+        .disabled(loading || pdfRequest != nil)
+        if model.document.accounts.isEmpty
+          && !(kind == .csv && !model.document.portfolios.isEmpty) {
           ActionLine(
             symbol: "building.columns", title: "Zielkonto anlegen",
             detail: "Für den Import ist ein Konto in der Buchungswährung erforderlich."
@@ -238,17 +247,16 @@ private struct BookingImportPanel: View {
     .task(id: request?.id) {
       if let request { await analyzePDF(request) }
     }
+    .onChange(of: kind) { _, _ in
+      urls = []
+      error = nil
+    }
   }
 
   private var importForm: some View {
     let labels = BookingImportLabels(model.document)
     return VStack(alignment: .leading, spacing: 9) {
       HStack {
-        Picker("Dateiformat", selection: $kind) {
-          ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
-            Text($0.rawValue).tag($0)
-          }
-        }.frame(maxWidth: 285)
         Button(action: pickFile) {
           Label(kind == .pdf ? "PDF-Dateien wählen …" : "Datei wählen …", systemImage: "folder")
         }
@@ -261,7 +269,7 @@ private struct BookingImportPanel: View {
       Text(kind.detail).font(.caption).foregroundStyle(.secondary)
       HStack(spacing: 13) {
         Picker("Zielkonto", selection: $account) {
-          Text("Bitte wählen").tag("")
+          Text(kind == .csv ? "Ohne Konto · nur Ein-/Auslieferungen" : "Bitte wählen").tag("")
           ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
         }
         Picker("Zieldepot", selection: $portfolio) {
@@ -273,7 +281,9 @@ private struct BookingImportPanel: View {
         initialTargets.accountId == nil,
         account.isEmpty
       {
-        Text("Für dieses Depot ist kein Verrechnungskonto verfügbar. Wähle ein Zielkonto.")
+        Text(kind == .csv
+          ? "Ohne Konto können ausschließlich Ein- und Auslieferungen übernommen werden. Käufe, Verkäufe und Kontobuchungen benötigen ein Zielkonto."
+          : "Für dieses Depot ist kein Verrechnungskonto verfügbar. Wähle ein Zielkonto.")
           .font(.caption).foregroundStyle(.secondary)
       }
       if kind == .flex { flexAccountMapping(labels).disabled(loading) }
@@ -288,7 +298,7 @@ private struct BookingImportPanel: View {
             }
           }.padding(.vertical, 5)
           Text(
-            "USD-Käufe über ein EUR-Konto: Bruttobetrag in USD, Bruttowährung USD und Wechselkurs gemeinsam zuordnen. Der Kurs rechnet USD × Wechselkurs in EUR um. Betrag ist die gesamte EUR-Belastung einschließlich Gebühren und Steuern."
+            "Fremdwährungsbuchungen: Bruttobetrag, Bruttowährung und Wechselkurs gemeinsam zuordnen. Bruttobetrag × Wechselkurs ergibt den Bruttowert in Buchungswährung. Betrag enthält bei Kauf/Einlieferung die Kosten und ist bei Verkauf/Auslieferung um die Kosten vermindert. Ohne Zielkonto sind ausschließlich Ein- und Auslieferungen möglich."
           ).font(.caption).foregroundStyle(.secondary)
           HStack {
             Picker("Spaltentrenner", selection: $delimiter) {
@@ -318,12 +328,9 @@ private struct BookingImportPanel: View {
           Label("Importvorschau erstellen", systemImage: "doc.text.magnifyingglass")
         }
         .buttonStyle(.borderedProminent)
-        .disabled(urls.isEmpty || account.isEmpty || loading || pdfRequest != nil)
+        .disabled(urls.isEmpty || (account.isEmpty && !(kind == .csv && !portfolio.isEmpty))
+          || loading || pdfRequest != nil)
       }
-    }
-    .onChange(of: kind) { _, _ in
-      urls = []
-      error = nil
     }
   }
 
@@ -382,7 +389,8 @@ private struct BookingImportPanel: View {
     let context: ImportContext
     do {
       context = try targets.context(
-        in: model.document, currencyAccounts: kind == .flex ? currencyAccounts : [:])
+        in: model.document, currencyAccounts: kind == .flex ? currencyAccounts : [:],
+        allowPortfolioOnly: kind == .csv)
     } catch {
       self.error = error.localizedDescription
       return

@@ -23,7 +23,7 @@ func runCSVFXChecks() throws -> Int {
         try require(!result.errors.isEmpty && result.transactions.isEmpty && result.securities.isEmpty, why); count += 1
     }
     func unitFields(_ units: [[String: Any]]) -> [[String]] { units.map { u in ["type", "amount", "currency", "forexAmount", "forexCurrency", "exchangeRate"].map { u[$0] as? String ?? "" } } }
-    let rejected: Set<String> = ["existing-eur-conflict", "existing-gbp-conflict", "explicit-sale-contrast", "inconsistent-gross-autofix", "missing-rate-derived", "zero-rate-derived", "rate-only-opposite-direction", "missing-all-fx-existing-usd"]
+    let rejected: Set<String> = ["existing-eur-conflict", "existing-gbp-conflict", "inconsistent-gross-autofix", "missing-rate-derived", "zero-rate-derived", "rate-only-opposite-direction", "missing-all-fx-existing-usd"]
     for scenario in scenarios {
         let id = scenario["id"] as! String, values = scenario["values"] as! [String: String]
         let existing = (scenario["existingCurrency"] as? String).map { [Security(id: "s", name: "Existing synthetic", currency: $0, isin: "US0378331005")] } ?? []
@@ -43,7 +43,7 @@ func runCSVFXChecks() throws -> Int {
         try require(result.transactions[0].crossEntryId != nil && result.transactions[0].crossEntryId == result.transactions[1].crossEntryId && (existing + result.securities).first?.currency == "USD", "CSV original USD security and paired cash invariant " + id)
         count += 1
     }
-    for (key, value) in [("gross", ""), ("currencyGross", ""), ("exchangeRate", ""), ("exchangeRate", "0"), ("exchangeRate", "-0.9"), ("gross", "0"), ("gross", "-110"), ("gross", "100"), ("exchangeRate", "1.1111111111"), ("currencyGross", "EUR"), ("currencyGross", "GBP"), ("currency", "USD"), ("gross", "110.001"), ("exchangeRate", "0.9000000000001"), ("gross", "10000000000.01"), ("value", "10000000000.01"), ("exchangeRate", "0.0000001"), ("exchangeRate", "1000001"), ("type", "DIVIDENDS"), ("type", "SELL"), ("type", "TRANSFER_IN"), ("shares", "0")] {
+    for (key, value) in [("gross", ""), ("currencyGross", ""), ("exchangeRate", ""), ("exchangeRate", "0"), ("exchangeRate", "-0.9"), ("gross", "0"), ("gross", "-110"), ("gross", "100"), ("exchangeRate", "1.1111111111"), ("currencyGross", "EUR"), ("currency", "USD"), ("gross", "110.001"), ("exchangeRate", "0.9000000000001"), ("gross", "10000000000.01"), ("value", "10000000000.01"), ("exchangeRate", "0.0000001"), ("exchangeRate", "1000001"), ("type", "DIVIDENDS"), ("type", "SELL"), ("type", "TRANSFER_IN"), ("shares", "0")] {
         try rejects(csv([base.merging([key: value]) { _, new in new }]), "CSV FX rejects \(key)=\(value)")
     }
     let text = csv([base])
@@ -75,5 +75,5 @@ func runCSVFXChecks() throws -> Int {
         let roundtrip = try parsePortfolioXML(exportPortfolioXML(withoutNote))
         try require(preview.errors.isEmpty && preview.transactions.count == 2 && roundtrip.transactions.count == 2 && preview.transactions.allSatisfy { $0.note == nil } && roundtrip.transactions.allSatisfy { $0.note == nil }, "Absent/empty CSV note is nil and survives XML export"); count += 1
     }
-    return count
+    return count + (try runCSVExplicitMatrixChecks())
 }

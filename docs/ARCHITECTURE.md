@@ -114,9 +114,9 @@ Unicode und Escapes in JSON-Daten sind unterstützt. Unicode-/Steuerzeichen-Esca
 
 ## Expliziter CSV-FX-Modus
 
-`CSVMapping.columns` ergänzt drei optionale Felder `gross`, `currencyGross`, `exchangeRate`; die öffentliche Vorschau-API bleibt unverändert. Der erste unterstützte Fremdwährungsmodus ist BUY USD→EUR mit explizitem Brutto und Kurs in Richtung Fremdwährung→Kontowährung. `CSVFX` prüft den vollständigen Feldsatz, numerische Grenzen und den Nettobetrag einschließlich EUR-Kosten. Er übernimmt die geprüfte Original-Double-Centrundung, leitet aber keine fehlenden Kurse ab und schreibt widersprüchliches Fremdwährungsbrutto nicht um.
+`CSVMapping.columns` ergänzt drei optionale Felder `gross`, `currencyGross`, `exchangeRate`; die öffentliche Vorschau-API bleibt unverändert. BUY/SELL/DELIVERY_INBOUND/OUTBOUND verwenden explizites Brutto und einen Kurs in Richtung Fremdwährung→Buchungswährung. `CSVFX` prüft den vollständigen Feldsatz, originale Währungscodes, numerische Grenzen und die typabhängige Netto-/Kostenformel. Lieferung benötigt nur ein Depot, während andere Buchungen weiterhin ein Konto benötigen. Account-FX verlangt ein vorhandenes Wertpapier in Bruttowährung; accounttypabhängig ausgelassene Kosten werden sichtbar gewarnt. Er übernimmt die geprüfte Original-Double-Centrundung, leitet aber keine fehlenden Kurse ab und schreibt widersprüchliches Fremdwährungsbrutto nicht um.
 
-`parseCSV` arbeitet je Zeile auf einer Kopie der Vorschau. Erst eine vollständig angelegte, gültige Gegenbuchung veröffentlicht die Zeile; Fehler bleiben in der Gesamtvorschau sichtbar und blockieren den vorhandenen AppModel-Commit. Fehlende/leere CSV-Notizen werden gezielt auf nil normalisiert, ohne den XML-Metadatenvergleich aufzuweichen.
+`parseCSV` arbeitet je Zeile auf einer Kopie der Vorschau. Erst eine vollständig angelegte, gültige Einzel- oder Gegenbuchung veröffentlicht die Zeile; Fehler bleiben in der Gesamtvorschau sichtbar und blockieren den vorhandenen AppModel-Commit. Fehlende/leere CSV-Notizen werden gezielt auf nil normalisiert, ohne den XML-Metadatenvergleich aufzuweichen.
 
 ## Originale Rundung und native Darstellung
 

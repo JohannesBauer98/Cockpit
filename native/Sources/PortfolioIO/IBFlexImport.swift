@@ -15,13 +15,24 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
         let accounts = Set((trades + cash + actions + salesTaxes).compactMap { $0["accountId"] }.filter { !$0.isEmpty })
         guard accounts.count <= 1 else { throw PortfolioIOError.invalid("Mehrere IB-Konten im Bericht; pro Import genau ein Konto exportieren") }
         for name in ["Transfer", "FxTransaction", "OptionEAE", "SLBActivity"] where !(rows[name] ?? []).isEmpty { result.errors.append("\(name): Dieser Abschnitt wird noch nicht unterstützt") }
-        func money(_ text: String) throws -> String { decimalString(rounded(abs(decimalValue(try importNumber(text, locale: "en", precision: 12))))) }
+        func money(_ text: String) throws -> String {
+            let canonical = try importNumber(text, locale: "en", precision: 12)
+            guard let input = Double(canonical), input.isFinite, abs(input) <= 1_000_000_000_000 else {
+                throw PortfolioIOError.invalid("IB-Betrag liegt außerhalb des geprüften Bereichs")
+            }
+            // PP uses Math.abs(Math.round(signedDouble * 100)); ties go toward positive infinity.
+            let scaled = input * 100
+            let cents = scaled.rounded(.toNearestOrAwayFromZero)
+            let magnitude = abs(scaled)
+            let signed = input < 0 && magnitude - floor(magnitude) == 0.5 ? cents + 1 : cents
+            return decimalString(Decimal(Int64(abs(signed))) / 100)
+        }
         for (index, row) in trades.enumerated() {
             do {
                 if regexFirst(row["levelOfDetail"] ?? "", "ASSET_SUMMARY|SYMBOL_SUMMARY|ORDER") != nil { result.warnings.append("Trade \(index + 1): Summenzeile übersprungen; nur Ausführungen werden gebucht"); continue }
                 if row["transactionType"] == "TradeCancel" || canceled.contains(row["transactionID"] ?? "") { result.warnings.append("Trade \(index + 1): Stornierte Ausführung ausgeschlossen"); continue }
                 if row["assetCategory"] == "CASH" { try appendIBCashTrade(row, context: context, result: &result); continue }
-                guard ["STK", "ETF", "BOND", "OPT"].contains(row["assetCategory"] ?? "") else { throw PortfolioIOError.invalid("Nicht unterstützte Assetklasse: \(row["assetCategory"] ?? "fehlt")") }
+                guard ["STK", "ETF", "BOND", "OPT", "FUND", "WAR", "IOPT", "FOP"].contains(row["assetCategory"] ?? "") else { throw PortfolioIOError.invalid("Nicht unterstützte Assetklasse: \(row["assetCategory"] ?? "fehlt")") }
                 guard let type = row["buySell"], ["BUY", "SELL"].contains(type) else { throw PortfolioIOError.invalid("Nicht unterstützte Buchungsart") }
                 let code = try importCurrency(row["currency"] ?? ""), feeCurrency = try importCurrency(row["ibCommissionCurrency"] ?? code)
                 let fees = try money(row["ibCommission"] ?? "0"), taxes = try money(row["taxes"] ?? "0"), amount = try money(row["netCash"] ?? row["cost"] ?? "")

@@ -39,6 +39,9 @@ struct DashboardWidgetOptions: View {
     if kind == .clientSeriesChart {
       clientSeriesOptions
     }
+    if kind == .yearlyReturnHeatmap {
+      DashboardYearlyHeatmapOptions(widget: $widget, document: document)
+    }
     if kind == .tradeHoldingPeriod {
       optionPicker("Zeiteinheit", key: "METRIC", options: [("DAY", "Tage"), ("YEAR", "Jahre")])
     }

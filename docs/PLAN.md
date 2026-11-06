@@ -33,6 +33,8 @@ Typisierte ChartProfiles sind für zwei originale PICKER-Sets mit 37 XML-/Legacy
 
 Unicode-Filter erweitern die bisherige JSONPath-Teilmenge um exakten UTF-16-Vergleich und Schlüsselzugriff. Doppelte/kanonisch kollidierende Namen innerhalb eines Objekts werden vor Foundation abgewiesen. Weitere Prädikat-Escapes, Operatoren, rekursive Zugriffe und Funktionen bleiben eigene Originalvergleichsaufgaben. Zahlen- und Ressourcengrenzen bleiben Bestandteil der Abnahme.
 
-`7d2cc80` ist bis zum nächsten erfolgreichen Gesamtlauf der letzte integrierte Checkpoint. Die isolierten Profil-, UI-, Import- und Marktdatenstände ersetzen weder den vollständigen Debug-/Release-Lauf noch die sichtbare App-Prüfung.
+Der aktuelle vollständige Debug-/Release-Checkpoint steht in `reference/native-checkpoint.json`. Erfolgreiche Modul- und Gesamtläufe ersetzen die weiterhin offene sichtbare App-Prüfung nicht.
 
-Der erste CSV-FX-Teilumfang ist separat abgeschlossen: expliziter BUY USD→EUR mit Brutto/Kurs und EUR-Kosten, 16 Originalfälle/49 native Prüfungen. Die übergeordnete Aufgabe `csv-fx-transfer` bleibt aktiv für andere Typen und Übertragszuordnung; implizite PP-Kursmodi und stille Bruttokorrekturen bleiben geschützt.
+Die explizite CSV-FX-Teilmenge umfasst BUY/SELL/Ein-/Auslieferungen, allgemeine registrierte PP-Währungspaare und begrenzte Account-Ertrags-/Kostenregeln: 331 neue Originalfälle (298 Matches/33 geschützte Modi), 388 gezielte native Prüfungen. Die übergeordnete Aufgabe `csv-fx-transfer` bleibt aktiv für implizite Modi und Übertragsgegenziele; stille Bruttokorrekturen bleiben geschützt. Referenz: `native-csv-explicit.comparison.json`.
+
+N26-Kontobewegungen, zusätzliche echte IB-Flex-Anlageklassen und die Mehrreihen-Jahres-Heatmap sind im dokumentierten Umfang integriert. Die Factory-Registry mit 63 Widgetkennungen ist einzelnen Renderpfaden zugeordnet; offene Varianten bleiben separat erfasst.

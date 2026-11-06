@@ -1,22 +1,26 @@
 {
   "passed": true,
-  "checkedAt": "2026-11-06T04:55:57.322831+00:00",
-  "checks": 17,
-  "integratedHeadlessChecks": 744,
-  "scope": "Actual AppModel.commitImport, injected temporary SQLite store, public synthetic USD purchase CSV; no credential reads or interactive windows.",
+  "checkedAt": "2026-11-06T05:31:40.525777+00:00",
+  "checks": 32,
+  "integratedHeadlessChecks": 843,
+  "scope": "Actual AppModel.commitImport with injected temporary SQLite stores: public synthetic FX purchase/sale, USD security funded in CHF, and portfolio-only delivery without any account. No credential reads or interactive windows.",
   "verified": [
     "mixed valid/error CSV cannot commit: snapshot, revision and undo history unchanged",
     "stale project identity and revision rejected",
     "successful two-sided FX purchase committed as one revision and history step",
     "independent SQLite reopen, PP XML export/reimport, duplicate rejection",
-    "undo/redo restores the complete persisted purchase"
+    "undo/redo restores the complete persisted purchase",
+    "FX sale resolves existing USD security and EUR cash target, preserves gross less costs",
+    "USD purchase funded in explicit CHF account independently of EUR portfolio reference account",
+    "cash-free portfolio delivery, stale target and cash-requiring transaction rejection",
+    "delivery XML interchange and atomic undo/redo across independently reopened SQLite"
   ],
-  "originalBoundary": "Financial CSV fields are independently compared to the original CSVExtractor by reference/csv-fx.pp-0.90.0.json. AppModel/SQLite checks establish native application invariants, not original GUI parity.",
+  "originalBoundary": "CSV financial fields are independently compared to actual PP CSV extractors in reference/csv-fx.pp-0.90.0.json and reference/csv-explicit-matrix.pp-0.90.0.json. AppModel/SQLite checks establish native application invariants, not original GUI parity.",
   "limits": [
     "No graphical window, keychain or live login verification.",
-    "USD purchase into EUR account only for this CSV FX contract."
+    "Selected native commit workflows; not every CSV type/account/portfolio combination."
   ],
-  "logSha256": "f9d4e8315af2ab8c785ed0ab1fcdc1966c1f9a72df45e5f5145bc34e8b4b7e62",
+  "logSha256": "3d827a99946cf7e453a0ee14b1320a9593db2449f3d95e7f80a46ce1dd6991dd",
   "files": [
     {
       "path": "native/Sources/VermoegenApp/AppModel.swift",
@@ -24,15 +28,31 @@
     },
     {
       "path": "native/UITests/AppModelChecks.swift",
-      "sha256": "c0e650f81b64b31b57f861af0ac4adb1f2fc35d3aa20321442ae6806cc222a76"
+      "sha256": "25aefacd6bb11ef02c03474a210539e6d2f5656bceb059a5e4393e4addd1cfb5"
     },
     {
       "path": "native/UITests/check.py",
-      "sha256": "d37964bff4c08c8b44f21d3800b2b4f73176d4ec86ce9e84cd1c918011c158bd"
+      "sha256": "25c1516cee2ec2b26a317f993fe6377795313c13807a975ae513ab55b4d2311f"
     },
     {
       "path": "native/Sources/VermoegenApp/Views/TransferPage.swift",
-      "sha256": "ba0bef2421a8935291f5b2cd219502d10c5d2afd9f896af7c5fd61579a70c0f1"
+      "sha256": "328afd8a533eda37155f85b6c1a9fac01daf36056fc0468ee8244ada4d43ee68"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/BookingImportLaunch.swift",
+      "sha256": "bb5d5ee160e05ebe4cf3a18977cb29bc619c1eaa6c760c3b4670326f47ea4d16"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/CSVImport.swift",
+      "sha256": "344a1e12b946d7cb9c98a101c9ea84063ad6537eb3045f90d90a7ed1211a04d7"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/CSVFX.swift",
+      "sha256": "bb33809c6af2ac07ffecaceb33381f2858898e3c213178b7ad339182f133f195"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/ImportPreview.swift",
+      "sha256": "3ea3633c466b380a8ddb347673da5fb7f8ffb2a6bdf218ff196f8ea29492aa74"
     }
   ]
 }
