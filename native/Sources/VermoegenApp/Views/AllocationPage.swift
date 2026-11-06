@@ -1,4 +1,3 @@
-import Charts
 import Foundation
 import PortfolioCore
 import SwiftUI
@@ -52,9 +51,12 @@ struct AllocationPage: View {
       values[
         holding.securityId, default: Share(id: holding.securityId, name: holding.name, value: 0)
       ].value += value
-    }.values.sorted { $0.value > $1.value }
+    }.values.sorted { $0.value == $1.value ? $0.id < $1.id : $0.value > $1.value }
     let rows = hidesFinancialValues
-      ? grouped.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+      ? grouped.sorted { left, right in
+        let order = left.name.localizedStandardCompare(right.name)
+        return order == .orderedSame ? left.id < right.id : order == .orderedAscending
+      }
       : grouped
     let total = grouped.reduce(Decimal.zero) { $0 + $1.value }
     let other = grouped.dropFirst(7).reduce(Decimal.zero) { $0 + $1.value }
@@ -84,11 +86,11 @@ struct AllocationPage: View {
             } else {
               ViewThatFits(in: .horizontal) {
                 HStack(alignment: .center, spacing: 20) {
-                  donut(chart, total: total, currency: selected)
+                  donut(chart, currency: selected)
                   legend(chart, total: total)
                 }
                 VStack(alignment: .leading, spacing: 12) {
-                  donut(chart, total: total, currency: selected)
+                  donut(chart, currency: selected)
                   legend(chart, total: total)
                 }
               }
@@ -124,24 +126,16 @@ struct AllocationPage: View {
     }
   }
 
-  private func donut(_ items: [Share], total: Decimal, currency: String) -> some View {
-    Chart(items) { row in
-      SectorMark(
-        angle: .value("Marktwert", NSDecimalNumber(decimal: row.value).doubleValue),
-        innerRadius: .ratio(0.73), angularInset: 1
-      )
-      .foregroundStyle(WorkbenchStyle.palette[items.firstIndex(where: { $0.id == row.id }) ?? 0])
-    }
-    .frame(width: 220, height: 210)
-    .overlay {
-      VStack {
-        Text("Marktwert").font(.caption2).foregroundStyle(.secondary)
-        Text(WorkbenchFormat.money(NSDecimalNumber(decimal: total).stringValue, currency)).font(
-          .headline
-        ).monospacedDigit()
-      }.allowsHitTesting(false)
-    }
-    .accessibilityLabel("Ringdiagramm der Marktwertanteile")
+  private func donut(_ items: [Share], currency: String) -> some View {
+    AllocationRingChart(
+      slices: items.enumerated().map { index, row in
+        AllocationRingChart.Slice(
+          id: row.id, title: row.name, amount: row.value, color: WorkbenchStyle.palette[index])
+      },
+      currency: currency, title: "Ringdiagramm der Marktwertanteile", totalLabel: "Marktwert",
+      height: 210
+    )
+    .frame(width: 220)
   }
 
   private func legend(_ items: [Share], total: Decimal) -> some View {

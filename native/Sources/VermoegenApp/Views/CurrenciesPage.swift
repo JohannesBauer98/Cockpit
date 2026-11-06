@@ -97,9 +97,9 @@ struct CurrenciesPage: View {
             Text(WorkbenchFormat.dayLabel(latest.id)).font(.caption).foregroundStyle(.secondary)
           }
         }.accessibilityElement(children: .combine)
-        FinancialContent(minHeight: 244) {
-          CurrencyHistoryChart(rows: rows, pair: selected.id)
-        }
+        CurrencyHistoryChart(rows: rows, pair: selected.id)
+          .id(selected.id)
+          .id(window)
       }.padding(14)
     }
     Panel {
@@ -155,31 +155,94 @@ private struct CurrencyHistoryChart: View {
   let pair: CurrencyPair
 
   var body: some View {
-    Chart(CurrencyRateSeries.chartSamples(rows)) { row in
-      if let day = WorkbenchFormat.day(row.id) {
-        if rows.count == 1 {
-          PointMark(x: .value("Datum", day), y: .value("Wechselkurs", row.value))
-            .foregroundStyle(WorkbenchStyle.teal)
-        } else {
-          LineMark(x: .value("Datum", day), y: .value("Wechselkurs", row.value))
-            .foregroundStyle(WorkbenchStyle.teal)
-        }
+    let points = CurrencyRateSeries.chartSamples(rows).compactMap { row in
+      WorkbenchFormat.day(row.id).map { day in
+        PriceHistoryChart.Point(date: day, value: row.value, detail: formattedReferenceRate(row.rate))
       }
     }
-    .chartYScale(domain: .automatic(includesZero: false))
-    .chartYAxis {
-      AxisMarks(position: .leading) { tick in
-        AxisGridLine()
-        if let rate = tick.as(Double.self) {
-          AxisValueLabel {
-            Text(
-              rate.formatted(
-                .number.precision(.fractionLength(0...6)).locale(WorkbenchFormat.locale)))
+    PriceHistoryChart(
+      points: points,
+      valueLabel: "\(pair.quote) je \(pair.base)",
+      chartLabel: "Verlauf des Wechselkurses \(pair.label)",
+      height: 244)
+  }
+}
+
+struct PriceHistoryChart: View {
+  struct Point: Identifiable {
+    let date: Date
+    let value: Double
+    let detail: String
+    var id: Date { date }
+  }
+
+  let points: [Point]
+  let valueLabel: String
+  let chartLabel: String
+  let height: CGFloat
+  @State private var selection = ChartSelection<Date>()
+
+  var body: some View {
+    FinancialContent(minHeight: height) { chart }
+  }
+
+  @ViewBuilder private var chart: some View {
+    if let first = points.first, let last = points.last {
+      let dates = points.map(\.date)
+      let selected = selection.value.flatMap { date in points.first { $0.date == date } }
+      let baseline = points.map(\.value).min() ?? first.value
+      let calendar = WorkbenchFormat.calendar
+      VStack(alignment: .leading, spacing: 9) {
+        Chart {
+          ForEach(points) { point in
+            if points.count > 1 {
+              AreaMark(
+                x: .value("Datum", point.date), yStart: .value("Untergrenze", baseline),
+                yEnd: .value(valueLabel, point.value)
+              )
+              .foregroundStyle(chartAreaGradient(WorkbenchStyle.teal))
+              .accessibilityHidden(true)
+              LineMark(x: .value("Datum", point.date), y: .value(valueLabel, point.value))
+                .foregroundStyle(WorkbenchStyle.teal)
+                .lineStyle(StrokeStyle(lineWidth: 2.25))
+                .accessibilityValue(point.detail)
+            } else {
+              PointMark(x: .value("Datum", point.date), y: .value(valueLabel, point.value))
+                .foregroundStyle(WorkbenchStyle.teal)
+                .accessibilityValue(point.detail)
+            }
+          }
+          if let selected {
+            ChartSelectionRule(date: selected.date)
+            PointMark(x: .value("Datum", selected.date), y: .value(valueLabel, selected.value))
+              .foregroundStyle(WorkbenchStyle.teal)
+              .symbolSize(48)
+              .accessibilityHidden(true)
           }
         }
+        .chartPointerSelection($selection) { proxy, point, _ in
+          nearestChartValue(to: proxy.value(atX: point.x, as: Date.self), in: dates)
+        }
+        .workbenchDateAxis(
+          spansYears: !calendar.isDate(first.date, equalTo: last.date, toGranularity: .year))
+        .workbenchValueAxis {
+          $0.formatted(.number.precision(.fractionLength(0...6)).locale(WorkbenchFormat.locale))
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .frame(height: height)
+        .accessibilityLabel(chartLabel)
+
+        ChartDetailStrip(
+          title: selected.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.date)) },
+          values: selected.map {
+            [.init(label: valueLabel, value: $0.detail, color: WorkbenchStyle.teal)]
+          } ?? [])
       }
+      .onChange(of: first.date) { _, _ in selection.reset() }
+      .onChange(of: last.date) { _, _ in selection.reset() }
+    } else {
+      EmptyPanel(
+        "Kein Kursverlauf", "Bewertbare Kurse erscheinen hier.", symbol: "chart.xyaxis.line")
     }
-    .frame(height: 244)
-    .accessibilityLabel("Verlauf des Wechselkurses \(pair.label)")
   }
 }

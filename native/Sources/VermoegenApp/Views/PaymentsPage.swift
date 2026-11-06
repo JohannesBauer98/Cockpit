@@ -1,5 +1,4 @@
 import AppKit
-import Charts
 import Foundation
 import PortfolioCore
 import SwiftUI
@@ -279,6 +278,8 @@ struct PaymentsPage: View {
     let calendar = WorkbenchFormat.calendar
     let years = Set(matrix.periods.map { calendar.component(.year, from: $0.start) }).sorted()
     let year = selectedYear.flatMap { years.contains($0) ? $0 : nil } ?? years.last ?? 0
+    let months = matrix.periods.filter { calendar.component(.year, from: $0.start) == year }
+    let largest = months.compactMap { (matrix.totals[$0.id] ?? .zero).decimal.map(abs) }.max() ?? 0
     return Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(title: "Zahlungskalender", subtitle: "Monatssummen im ausgewählten Bericht") {
@@ -290,19 +291,49 @@ struct PaymentsPage: View {
           columns: [GridItem(.adaptive(minimum: 112), spacing: 8)],
           alignment: .leading, spacing: 8
         ) {
-          ForEach(matrix.periods.filter { calendar.component(.year, from: $0.start) == year }) {
-            month in
-            VStack(alignment: .leading, spacing: 4) {
-              Text(month.label).font(.caption).foregroundStyle(.secondary)
-              FinancialValue((matrix.totals[month.id] ?? .zero).formatted(currency))
-                .font(.headline).monospacedDigit()
-            }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
-              .background(.quaternary.opacity(0.32), in: RoundedRectangle(cornerRadius: 8))
+          ForEach(months) { month in
+            let cell = matrix.totals[month.id] ?? .zero
+            if hidesFinancialValues {
+              VStack(alignment: .leading, spacing: 3) {
+                Text(month.label).font(.caption2).foregroundStyle(.secondary)
+                FinancialValue(cell.formatted(currency)).font(.caption2.weight(.medium))
+                  .monospacedDigit()
+              }
+              .padding(.horizontal, 6).padding(.vertical, 5)
+              .frame(maxWidth: .infinity, minHeight: 25, alignment: .leading)
+              .background(.quaternary.opacity(0.32), in: RoundedRectangle(cornerRadius: 6))
               .accessibilityElement(children: .combine)
+            } else {
+              ChartHeatmapCell(
+                title: month.label, value: cell.formatted(currency),
+                tint: calendarTint(cell.decimal, maximum: largest),
+                detail: calendarDetail(month, matrix: matrix, currency: currency), caption: month.label)
+            }
           }
         }
       }.padding(14)
     }
+  }
+
+  private func calendarTint(_ amount: Decimal?, maximum: Decimal) -> Color {
+    guard let amount, amount != 0, maximum > 0 else { return .secondary.opacity(0.08) }
+    let intensity = NSDecimalNumber(decimal: abs(amount) / maximum).doubleValue
+    return (amount < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal)
+      .opacity(0.12 + 0.24 * intensity)
+  }
+
+  private func calendarDetail(
+    _ month: PaymentPeriod, matrix: PaymentMatrix, currency: String
+  ) -> String? {
+    let rows = matrix.rows.compactMap { row in
+      row.cells[month.id].map { "\(row.name) · \($0.formatted(currency))" }
+    }
+    var details = Array(rows.prefix(5))
+    if rows.count > 5 { details.append("\(rows.count - 5) weitere Anlagen") }
+    if matrix.hasHiddenRows {
+      details.append("Die Summe kann Zahlungen ausgeblendeter Anlagen enthalten.")
+    }
+    return details.isEmpty ? nil : details.joined(separator: "\n")
   }
 
   private func export(_ matrix: PaymentMatrix, currency: String) {
