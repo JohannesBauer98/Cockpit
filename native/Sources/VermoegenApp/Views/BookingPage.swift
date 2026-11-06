@@ -42,34 +42,40 @@ struct BookingPage: View {
       includeFinancialDetails: !hidesFinancialValues)
     let ordered = rows.sorted(using: order)
     let selected = visibleBookingSelection(selection, rows: ordered)
-    PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
+    PageTitle(
+      title: L10n.text("Buchungen"),
+      subtitle: L10n.text("Einlagen, Käufe, Verkäufe und weitere Buchungen.")
+    ) {
       if let target = scope.target, let owner = target.resolve(in: document) {
         Button(owner.detailLabel) { openDetail(target) }
       }
       if document.accounts.isEmpty && document.portfolios.isEmpty {
         Button(action: onFirstBooking) {
-          Label("Konto anlegen", systemImage: "building.columns")
+          Label(L10n.text("Konto anlegen"), systemImage: "building.columns")
         }.buttonStyle(.borderedProminent)
       } else {
         Button {
           create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
         } label: {
-          Label("Buchung erfassen", systemImage: "plus")
+          Label(L10n.text("Buchung erfassen"), systemImage: "plus")
         }.buttonStyle(.borderedProminent)
       }
     }
     Panel {
       VStack(alignment: .leading, spacing: 9) {
-        PanelTitle(title: "Buchungsjournal", subtitle: "\(rows.count) sichtbare Buchungen") {
+        PanelTitle(
+          title: L10n.text("Buchungsjournal"),
+          subtitle: L10n.text("%@ sichtbare Buchungen", String(rows.count))
+        ) {
           Menu {
-            Button("Aktuelle Ansicht als CSV …") {
+            Button(L10n.text("Aktuelle Ansicht als CSV …")) {
               export(ordered, document: document, filename: "Buchungsansicht.csv")
             }.disabled(ordered.isEmpty)
-            Button("Auswahl als CSV …") {
+            Button(L10n.text("Auswahl als CSV …")) {
               export(selected, document: document, filename: "Buchungsauswahl.csv")
             }.disabled(selected.isEmpty)
           } label: {
-            Label("Exportieren", systemImage: "square.and.arrow.up")
+            Label(L10n.text("Exportieren"), systemImage: "square.and.arrow.up")
           }.disabled(rows.isEmpty)
         }.padding([.top, .horizontal], 14)
         ViewThatFits(in: .horizontal) {
@@ -78,8 +84,8 @@ struct BookingPage: View {
         }.padding(.horizontal, 14)
         if filterDates {
           HStack {
-            DatePicker("Von", selection: $from, in: ...until, displayedComponents: .date)
-            DatePicker("Bis", selection: $until, in: from..., displayedComponents: .date)
+            DatePicker(L10n.text("Von"), selection: $from, in: ...until, displayedComponents: .date)
+            DatePicker(L10n.text("Bis"), selection: $until, in: from..., displayedComponents: .date)
           }.padding(.horizontal, 14)
         }
         if !selected.isEmpty {
@@ -88,19 +94,19 @@ struct BookingPage: View {
         if rows.isEmpty {
           if document.transactions.isEmpty {
             EmptyPanel(
-              title: "Noch keine Buchungen",
-              message: "Erfasse eine Buchung oder prüfe deine Abrechnungen im Import.",
+              title: L10n.text("Noch keine Buchungen"),
+              message: L10n.text("Erfasse eine Buchung oder prüfe deine Abrechnungen im Import."),
               symbol: "list.bullet.rectangle"
             ) {
-              Button("Daten importieren", action: onImport)
+              Button(L10n.text("Daten importieren"), action: onImport)
             }
           } else {
             EmptyPanel(
-              title: "Keine passenden Buchungen",
-              message: "Ändere die Suche oder setze die Filter zurück.",
+              title: L10n.text("Keine passenden Buchungen"),
+              message: L10n.text("Ändere die Suche oder setze die Filter zurück."),
               symbol: "list.bullet.rectangle"
             ) {
-              Button("Filter zurücksetzen", action: resetFilters)
+              Button(L10n.text("Filter zurücksetzen"), action: resetFilters)
             }
           }
         } else {
@@ -109,7 +115,7 @@ struct BookingPage: View {
             counterpartNames: journal.counterpartNames(for: rows),
             duplicate: { duplicate($0, stamp) }, edit: edit
           )
-          .accessibilityHint("Mit Umschalt oder Befehl mehrere Buchungen auswählen.")
+          .accessibilityHint(L10n.text("Mit Umschalt oder Befehl mehrere Buchungen auswählen."))
         }
       }
     }
@@ -121,11 +127,11 @@ struct BookingPage: View {
       if !exists { scope = .all }
     }
     .confirmationDialog(
-      "Ausgewählte Buchungen löschen?",
+      L10n.text("Ausgewählte Buchungen löschen?"),
       isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }),
       titleVisibility: .visible, presenting: deletion
     ) { pending in
-      Button("Löschen", role: .destructive) {
+      Button(L10n.text("Löschen"), role: .destructive) {
         if model.deleteTransactions(
           pending.ids, expectedIdentity: pending.stamp.identity,
           expectedRevision: pending.stamp.revision)
@@ -133,7 +139,7 @@ struct BookingPage: View {
           selection = []
         }
       }
-      Button("Abbrechen", role: .cancel) {}
+      Button(L10n.text("Abbrechen"), role: .cancel) {}
     } message: { pending in
       Text(deletionMessage(pending))
     }
@@ -151,38 +157,42 @@ struct BookingPage: View {
     let retainedPortfolios: Set<String> = if case .portfolio(let id) = scope.target { [id] } else { [] }
     let portfolios = visibility.portfolios(in: document, retaining: retainedPortfolios)
     SearchField(
-      placeholder: hidesFinancialValues ? "Name oder ISIN" : "Name, ISIN, Notiz oder Betrag",
+      placeholder: hidesFinancialValues
+        ? L10n.text("Name oder ISIN") : L10n.text("Name, ISIN, Notiz oder Betrag"),
       value: $search)
-    Picker("Buchungsbereich", selection: $scope) {
-      Text("Alle Buchungen").tag(BookingJournalScope.all)
+    Picker(L10n.text("Buchungsbereich"), selection: $scope) {
+      Text(L10n.text("Alle Buchungen")).tag(BookingJournalScope.all)
       if let groups = document.portfolioGroups, !groups.isEmpty {
-        Section("Kontengruppen") {
+        Section(L10n.text("Kontengruppen")) {
           ForEach(groups) { Text($0.name).tag(BookingJournalScope.group($0.id)) }
         }
       }
       if !document.accounts.isEmpty {
-        Section("Konten") {
+        Section(L10n.text("Konten")) {
           ForEach(document.accounts) {
-            Text("Konto · \(labels.account($0.id))")
+            Text(L10n.text("Konto · %@", labels.account($0.id)))
               .tag(BookingJournalScope.owner(.account($0.id)))
           }
         }
       }
       if !portfolios.isEmpty {
-        Section("Depots") {
+        Section(L10n.text("Depots")) {
           ForEach(portfolios) {
-            Text("Depot · \(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))")
-              .tag(BookingJournalScope.owner(.portfolio($0.id)))
+            Text(
+              L10n.text(
+                "Depot · %@", assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))
+            )
+            .tag(BookingJournalScope.owner(.portfolio($0.id)))
           }
         }
       }
     }.frame(maxWidth: 245)
-    Picker("Art", selection: $type) {
-      Text("Alle").tag("")
-      Section("Buchungsgruppen") {
+    Picker(L10n.text("Art"), selection: $type) {
+      Text(L10n.text("Alle")).tag("")
+      Section(L10n.text("Buchungsgruppen")) {
         ForEach(BookingKindGroup.allCases) { group in Text(group.title).tag(group.rawValue) }
       }
-      Section("Einzelne Buchungsarten") {
+      Section(L10n.text("Einzelne Buchungsarten")) {
         let kinds = Set(document.transactions.map(\.type)).sorted {
           bookingLabel($0) < bookingLabel($1)
         }
@@ -192,25 +202,26 @@ struct BookingPage: View {
         ForEach(kinds, id: \.self) { Text(bookingLabel($0)).tag($0) }
       }
     }.frame(maxWidth: 200)
-    Toggle("Zeitraum", isOn: $filterDates)
+    Toggle(L10n.text("Zeitraum"), isOn: $filterDates)
   }
 
   private func selectionBar(
     _ rows: [PortfolioCore.Transaction], journal: BookingJournal, stamp: DocumentStamp
   ) -> some View {
     HStack {
-      Label("\(rows.count) ausgewählt", systemImage: "checkmark.circle")
+      Label(L10n.text("%@ ausgewählt", String(rows.count)), systemImage: "checkmark.circle")
         .font(.caption).foregroundStyle(.secondary)
       Spacer()
-      Button("Auswahl aufheben") { selection = [] }.buttonStyle(.link)
+      Button(L10n.text("Auswahl aufheben")) { selection = [] }.buttonStyle(.link)
       if let row = rows.first, rows.count == 1 {
         let supported = BookingCopyDraft.supports(row, in: model.document)
-        Button("Duplizieren …") { duplicate(row.id, stamp) }
+        Button(L10n.text("Duplizieren …")) { duplicate(row.id, stamp) }
           .disabled(!supported)
           .help(
             supported
-              ? "Als neuen Entwurf öffnen"
-              : "Nur einfache Kontobuchungen ohne Gegenbuchung, Zusatzbeträge oder Sparplan")
+              ? L10n.text("Als neuen Entwurf öffnen")
+              : L10n.text(
+                "Nur einfache Kontobuchungen ohne Gegenbuchung, Zusatzbeträge oder Sparplan"))
         if row.ownerType == "portfolio", row.crossEntryId == nil,
           ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(row.type)
         {
@@ -223,17 +234,19 @@ struct BookingPage: View {
           ids: ids, affectedCount: journal.affectedRows(deleting: ids).count,
           stamp: DocumentStamp(model))
       } label: {
-        Label("Auswahl löschen …", systemImage: "trash")
+        Label(L10n.text("Auswahl löschen …"), systemImage: "trash")
       }
     }
   }
 
   private func deletionMessage(_ pending: PendingDeletion) -> String {
     if pending.counterpartCount == 0 {
-      return "\(pending.ids.count) ausgewählte Buchungen werden gelöscht."
+      return L10n.text("%@ ausgewählte Buchungen werden gelöscht.", String(pending.ids.count))
     }
     return
-      "\(pending.ids.count) ausgewählte Buchungen und \(pending.counterpartCount) zugehörige Gegenbuchungen werden gelöscht."
+      L10n.text(
+        "%@ ausgewählte Buchungen und %@ zugehörige Gegenbuchungen werden gelöscht.",
+        String(pending.ids.count), String(pending.counterpartCount))
   }
 
   private func export(
@@ -247,7 +260,7 @@ struct BookingPage: View {
     do {
       try exportBookingRows(rows, document: document).write(
         to: url, atomically: true, encoding: .utf8)
-      model.status = "\(rows.count) Buchungen exportiert"
+      model.status = L10n.text("%@ Buchungen exportiert", String(rows.count))
     } catch { model.error = error.localizedDescription }
   }
 }
@@ -255,8 +268,8 @@ struct BookingPage: View {
 private extension LedgerDetailOwner {
   var detailLabel: String {
     switch self {
-    case .account: "Kontodetails"
-    case .portfolio: "Depotdetails"
+    case .account: L10n.text("Kontodetails")
+    case .portfolio: L10n.text("Depotdetails")
     }
   }
 }

@@ -21,7 +21,7 @@ struct AllocationRingChart: View {
   let slices: [Slice]
   let currency: String
   let title: String
-  var totalLabel = "Gesamt"
+  var totalLabel = L10n.text("Gesamt")
   var height: CGFloat = 180
   @State private var selection = ChartSelection<String>()
 
@@ -40,7 +40,7 @@ struct AllocationRingChart: View {
     let selected = slices.first { $0.id == selection.value }
     return Chart(slices) { slice in
       SectorMark(
-        angle: .value("Wert", slice.plottedAmount),
+        angle: .value(L10n.text("Wert"), slice.plottedAmount),
         innerRadius: .ratio(innerRadius),
         outerRadius: .ratio(outerRadius),
         angularInset: slices.count == 1 ? 0 : 1

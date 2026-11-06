@@ -66,5 +66,5 @@ extension EnvironmentValues {
 }
 
 func assetStatusLabel(_ name: String, retired: Bool?) -> String {
-  retired == true ? "\(name) (inaktiv)" : name
+  retired == true ? L10n.text("%@ (inaktiv)", name) : name
 }

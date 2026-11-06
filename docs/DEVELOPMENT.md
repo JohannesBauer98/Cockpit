@@ -31,6 +31,12 @@ SwiftUI beschreibt die Oberfläche aus ihrem Zustand. Die Views erzeugen zunäch
 
 Der Augen-Button neben dem Filter schaltet den Datenschutzmodus für alle Fenster um. Die Einstellung bleibt beim nächsten Start erhalten. Maskiere Finanzwerte in neuen Ansichten mit `FinancialValue` und verwende `FinancialContent` für Diagramme und andere Darstellungen, deren Form, Farbe oder Reihenfolge die Werte verrät. Vorschauen mit Finanzwerten lassen sich im Datenschutzmodus weiterhin schließen; der gemeinsame Editor unterbindet das Speichern aus einem ausgeblendeten Formular. Namen, Datumsangaben, Währungen und Filter bleiben sichtbar. Exporte enthalten weiterhin die Originalwerte.
 
+## Sprache der Oberfläche
+
+Unter **Einstellungen → Allgemein → Sprache** stehen Deutsch und Englisch zur Wahl. Die App speichert die Auswahl für alle Portfolio-Dateien und übernimmt sie beim nächsten Start, wie Portfolio Performance 0.90.0. Die Dateiauswahl beim Start bietet dieselbe Einstellung. Ohne gespeicherte Auswahl startet Vermögen auf Deutsch.
+
+Verwende für eigene Oberflächentexte `L10n.text` und ergänze den englischen Eintrag in `Resources/en.lproj/Localizable.strings` im App-Modul. Der deutsche Quelltext dient als Rückfall. Verwende `%@` für einzusetzende Werte und bei Bedarf nummerierte Platzhalter wie `%2$@` für die englische Wortfolge. Fachliche Kennungen, importierte Inhalte und CSV-Spalten bleiben von der Sprachwahl unabhängig. Systemdialoge und Meldungen externer Dienste können Texte aus der jeweiligen Quelle anzeigen.
+
 ## Eine fachliche Funktion erweitern
 
 1. Lies den zugehörigen Eintrag in `factory/features.json` und die Aufgabe in `factory/tasks.json`. Dort stehen nachgewiesener Umfang und offene Grenzen.

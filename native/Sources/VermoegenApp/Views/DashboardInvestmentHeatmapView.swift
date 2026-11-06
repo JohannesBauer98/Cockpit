@@ -7,22 +7,24 @@ struct DashboardInvestmentHeatmapView: View {
   let showAverage: Bool
 
   private let months = [
-    "Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez",
+    "Jan", "Feb", L10n.text("Mär"), "Apr", L10n.text("Mai"), "Jun", "Jul", "Aug", "Sep",
+    L10n.text("Okt"), "Nov", L10n.text("Dez"),
   ]
 
   var body: some View {
     if rows.isEmpty {
-      Text("Der Zeitraum umfasst keine Monate.").font(.caption).foregroundStyle(.secondary)
+      Text(L10n.text("Der Zeitraum umfasst keine Monate.")).font(.caption).foregroundStyle(
+        .secondary)
     } else {
       let peak = rows.lazy.flatMap { $0.months + [$0.total, $0.average] }
         .compactMap { $0 }.map { abs(Double($0)) }.max() ?? 0
       ScrollView(.horizontal) {
         Grid(alignment: .trailing, horizontalSpacing: 6, verticalSpacing: 5) {
           GridRow {
-            Text("Jahr")
+            Text(L10n.text("Jahr"))
             ForEach(months, id: \.self) { Text($0) }
-            Text("Σ").accessibilityLabel("Jahressumme")
-            if showAverage { Text("⌀").accessibilityLabel("Monatsdurchschnitt") }
+            Text("Σ").accessibilityLabel(L10n.text("Jahressumme"))
+            if showAverage { Text("⌀").accessibilityLabel(L10n.text("Monatsdurchschnitt")) }
           }.font(.caption.weight(.semibold))
           ForEach(rows, id: \.year) { row in
             GridRow {
@@ -30,9 +32,11 @@ struct DashboardInvestmentHeatmapView: View {
               ForEach(months.indices, id: \.self) { month in
                 cell(row.months[month], label: "\(months[month]) \(row.year)", scale: peak)
               }
-              cell(row.total, label: "Jahressumme \(row.year)", scale: peak)
+              cell(row.total, label: L10n.text("Jahressumme %@", String(row.year)), scale: peak)
               if showAverage {
-                cell(row.average, label: "Monatsdurchschnitt \(row.year)", scale: peak)
+                cell(
+                  row.average, label: L10n.text("Monatsdurchschnitt %@", String(row.year)),
+                  scale: peak)
               }
             }
           }

@@ -9,21 +9,24 @@ extension DashboardReportCache {
     typealias Shared = DashboardYearlyHeatmapConfiguration
     guard interval.start <= interval.end, let period = interval.completeMonths() else {
       return .init(
-        report: .unavailable("Der Zeitraum lässt sich nicht in Kalendermonate aufteilen."))
+        report: .unavailable(
+          L10n.text("Der Zeitraum lässt sich nicht in Kalendermonate aufteilen.")))
     }
     guard let startDay = WorkbenchFormat.day(period.start),
       let endDay = WorkbenchFormat.day(period.end),
       let span = WorkbenchFormat.calendar.dateComponents([.day], from: startDay, to: endDay).day,
       (0...50_000).contains(span)
     else {
-      return .init(report: .unavailable("Der Zeitraum ist für die Monatsberechnung zu lang."))
+      return .init(
+        report: .unavailable(L10n.text("Der Zeitraum ist für die Monatsberechnung zu lang.")))
     }
     let today = WorkbenchFormat.iso(Date.now)
     let end = min(period.end, today)
     let fallback = DashboardInterval(start: min(period.start, end), end: end)
     let primaryId = widget.configuration[Config.primaryKey]
     guard let primaryScope = resolvedSeries(primaryId) else {
-      return .init(report: .unavailable("Die ausgewählte Datenreihe wird noch nicht ausgewertet."))
+      return .init(
+        report: .unavailable(L10n.text("Die ausgewählte Datenreihe wird noch nicht ausgewertet.")))
     }
     let baselineId = widget.configuration[Config.baselineKey].flatMap { $0.isEmpty ? nil : $0 }
     let baselineScope = baselineId.flatMap(resolvedSeries)
@@ -46,12 +49,14 @@ extension DashboardReportCache {
         } catch {
           try Task.checkCancellation()
           warnings.insert(
-            "Vergleichsreihe „\(baselineLabel ?? baselineId)“ · \(error.localizedDescription)")
+            L10n.text(
+              "Vergleichsreihe „%@“ · %@", baselineLabel ?? baselineId, error.localizedDescription))
           baseline = .init(points: [], fallback: fallback, knownZero: false)
         }
       } else {
         warnings.insert(
-          "Die importierte Vergleichsreihe „\(baselineId)“ wird noch nicht ausgewertet.")
+          L10n.text("Die importierte Vergleichsreihe „%@“ wird noch nicht ausgewertet.", baselineId)
+        )
         baseline = .init(points: [], fallback: fallback, knownZero: false)
       }
     } else {
@@ -62,28 +67,32 @@ extension DashboardReportCache {
     let calculation = Config.calculation(widget.configuration[Config.operatorKey])
     let rawSchema = widget.configuration[Shared.schemaKey]
     let schema = rawSchema.flatMap(Shared.ColorSchema.init(rawValue:)) ?? .greenYellowRed
-    if !layout.valid { warnings.insert("Ein importierter Monatszusatz ist unbekannt.") }
+    if !layout.valid { warnings.insert(L10n.text("Ein importierter Monatszusatz ist unbekannt.")) }
     if baseline != nil, !calculation.valid {
       warnings.insert(
-        "Die importierte Vergleichsmethode bleibt unverändert. Angezeigt wird „\(calculation.value.title)“."
+        L10n.text(
+          "Die importierte Vergleichsmethode bleibt unverändert. Angezeigt wird „%@“.",
+          calculation.value.title)
       )
     }
     if let rawSchema, !rawSchema.isEmpty, Shared.ColorSchema(rawValue: rawSchema) == nil {
       warnings.insert(
-        "Das importierte Farbschema ist unbekannt. Das Standardfarbschema wird verwendet.")
+        L10n.text(
+          "Das importierte Farbschema ist unbekannt. Das Standardfarbschema wird verwendet."))
     }
 
     let first = baseline != nil && primary.isAvailable ? primary.firstHolding : primary.actual.start
     let actual = DashboardInterval(start: first, end: primary.actual.end)
     let description =
       baselineLabel.map {
-        "\(primaryLabel) · Vergleich mit \($0) · \(calculation.value.title)"
+        L10n.text("%@ · Vergleich mit %@ · %@", primaryLabel, $0, calculation.value.title)
       } ?? primaryLabel
     let matrix = buildMonthlyHeatmap(
       primary: primary, baseline: baseline, actual: actual, layout: layout.values,
       method: calculation.value, schema: schema, description: description)
     if matrix.rows.contains(where: { $0.cells.contains(.unavailable) }) && warnings.isEmpty {
-      warnings.insert("Mindestens eine Rendite oder Vergleichskennzahl ist für den Zeitraum offen.")
+      warnings.insert(
+        L10n.text("Mindestens eine Rendite oder Vergleichskennzahl ist für den Zeitraum offen."))
     }
     return .init(report: .monthlyHeatmap(matrix), warnings: warnings.sorted())
   }
@@ -114,15 +123,19 @@ private func buildMonthlyHeatmap(
   schema: DashboardYearlyHeatmapConfiguration.ColorSchema, description: String
 ) -> DashboardMonthlyHeatmap {
   typealias Matrix = DashboardMonthlyHeatmap
-  let months = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
+  let months = [
+    "Jan", "Feb", L10n.text("Mär"), "Apr", L10n.text("Mai"), "Jun", "Jul", "Aug", "Sep",
+    L10n.text("Okt"), "Nov", L10n.text("Dez"),
+  ]
   var columns = months.enumerated().map { index, name in
     Matrix.Column(id: String(index + 1), title: name, help: name)
   }
   if layout.contains(.sum) {
-    columns.append(.init(id: "sum", title: "Σ", help: "Gesamtrendite"))
+    columns.append(.init(id: "sum", title: "Σ", help: L10n.text("Gesamtrendite")))
   }
   if layout.contains(.standardDeviation) {
-    columns.append(.init(id: "sd", title: "s", help: "Standardabweichung der Monatswerte"))
+    columns.append(
+      .init(id: "sd", title: "s", help: L10n.text("Standardabweichung der Monatswerte")))
   }
 
   func value(_ period: DashboardInterval) -> Matrix.Cell {

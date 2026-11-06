@@ -28,20 +28,25 @@ struct PortfolioGroupEditor: View {
 
   var body: some View {
     SheetLayout(
-      title: original == nil ? "Kontengruppe anlegen" : "Kontengruppe bearbeiten",
-      subtitle: "Wähle Konten, Depots und ihre Anteile für die gemeinsame Auswertung.",
-      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+      title: original == nil
+        ? L10n.text("Kontengruppe anlegen") : L10n.text("Kontengruppe bearbeiten"),
+      subtitle: L10n.text("Wähle Konten, Depots und ihre Anteile für die gemeinsame Auswertung."),
+      error: error, actionTitle: L10n.text("Speichern"), cancel: { dismiss() }, submit: save
     ) {
       TextField("Name", text: $name)
-      Text("Der Anteil gilt je Konto oder Depot. Möglich sind 0,01 bis 100 Prozent.")
+      Text(L10n.text("Der Anteil gilt je Konto oder Depot. Möglich sind 0,01 bis 100 Prozent."))
         .font(.caption).foregroundStyle(.secondary)
       let sharedIDs = Set(model.document.accounts.map(\.id)).intersection(model.document.portfolios.map(\.id))
       if !sharedIDs.isDisjoint(with: accounts.union(portfolios)) {
-        Text("Ein ausgewähltes Konto oder Depot teilt seine ID. Diese Gruppe bleibt in Vermögen und in SQLite-Sicherungen erhalten. Der PP-XML-Export ist gesperrt.")
-          .font(.caption).foregroundStyle(.secondary)
+        Text(
+          L10n.text(
+            "Ein ausgewähltes Konto oder Depot teilt seine ID. Diese Gruppe bleibt in Vermögen und in SQLite-Sicherungen erhalten. Der PP-XML-Export ist gesperrt."
+          )
+        )
+        .font(.caption).foregroundStyle(.secondary)
       }
       if !model.document.accounts.isEmpty {
-        Section("Konten") {
+        Section(L10n.text("Konten")) {
           ForEach(model.document.accounts) { account in
             memberRow(
               .account(account.id), name: "\(account.name) · \(account.currency)", selection: $accounts)
@@ -49,7 +54,7 @@ struct PortfolioGroupEditor: View {
         }
       }
       if !model.document.portfolios.isEmpty {
-        Section("Depots") {
+        Section(L10n.text("Depots")) {
           ForEach(visibility.portfolios(in: model.document)) { portfolio in
             memberRow(
               .portfolio(portfolio.id), name: assetStatusLabel(portfolio.name, retired: portfolio.retired),
@@ -58,15 +63,16 @@ struct PortfolioGroupEditor: View {
         }
       }
       if original != nil {
-        Button("Gruppe löschen …", role: .destructive) { deleting = true }
+        Button(L10n.text("Gruppe löschen …"), role: .destructive) { deleting = true }
       }
     }
-    .confirmationDialog("Kontengruppe löschen?", isPresented: $deleting, titleVisibility: .visible)
-    {
-      Button("Gruppe löschen", role: .destructive, action: delete)
-      Button("Abbrechen", role: .cancel) {}
+    .confirmationDialog(
+      L10n.text("Kontengruppe löschen?"), isPresented: $deleting, titleVisibility: .visible
+    ) {
+      Button(L10n.text("Gruppe löschen"), role: .destructive, action: delete)
+      Button(L10n.text("Abbrechen"), role: .cancel) {}
     } message: {
-      Text("Die Konten, Depots und ihre Buchungen bleiben im Portfolio.")
+      Text(L10n.text("Die Konten, Depots und ihre Buchungen bleiben im Portfolio."))
     }
   }
 
@@ -90,7 +96,7 @@ struct PortfolioGroupEditor: View {
       Spacer(minLength: 8)
       if selection.wrappedValue.contains(id) {
         TextField(
-          "Anteil für \(name) in Prozent",
+          L10n.text("Anteil für %@ in Prozent", name),
           text: Binding(get: { weights[target] }, set: { weights[target] = $0 }),
           prompt: Text("100")
         )
@@ -107,17 +113,18 @@ struct PortfolioGroupEditor: View {
       { document in
         let name = try WorkbenchFormat.validatedName(name)
         guard !accounts.isEmpty || !portfolios.isEmpty else {
-          throw ViewInputError("Wähle mindestens ein Konto oder Depot aus.")
+          throw ViewInputError(L10n.text("Wähle mindestens ein Konto oder Depot aus."))
         }
         let currentAccounts = document.accounts.filter { accounts.contains($0.id) }.map(\.id)
         let currentPortfolios = document.portfolios.filter { portfolios.contains($0.id) }.map(\.id)
         guard currentAccounts.count == accounts.count, currentPortfolios.count == portfolios.count
         else {
-          throw ViewInputError("Mindestens ein ausgewähltes Konto oder Depot fehlt inzwischen.")
+          throw ViewInputError(
+            L10n.text("Mindestens ein ausgewähltes Konto oder Depot fehlt inzwischen."))
         }
         var groups = document.portfolioGroups ?? []
         if let original, !groups.contains(original) {
-          throw ViewInputError("Diese Kontengruppe wurde inzwischen geändert.")
+          throw ViewInputError(L10n.text("Diese Kontengruppe wurde inzwischen geändert."))
         }
         var row = original ?? PortfolioGroup(id: id, name: name, portfolioIds: [], accountIds: [])
         row.name = name
@@ -144,7 +151,7 @@ struct PortfolioGroupEditor: View {
         guard var groups = document.portfolioGroups,
           let index = groups.firstIndex(of: original)
         else {
-          throw ViewInputError("Diese Kontengruppe wurde inzwischen geändert.")
+          throw ViewInputError(L10n.text("Diese Kontengruppe wurde inzwischen geändert."))
         }
         try validatePortfolioGroupRemoval(original.id, from: document)
         groups.remove(at: index)

@@ -50,28 +50,28 @@ struct SecurityDiscoverySheet: View {
       } ?? []
     return VStack(alignment: .leading, spacing: 10) {
       PanelTitle(
-        "Wertpapiere suchen", "Suche in den Katalogen verschiedener Datenanbieter."
+        L10n.text("Wertpapiere suchen"), L10n.text("Suche in den Katalogen verschiedener Datenanbieter.")
       )
       HStack {
-        Picker("Suchdienst", selection: $provider) {
+        Picker(L10n.text("Suchdienst"), selection: $provider) {
           ForEach(SecurityDiscoveryProvider.allCases) { item in Text(item.title).tag(item) }
         }.frame(width: 248)
-        TextField("Suchbegriff", text: $query, prompt: Text(provider.prompt))
+        TextField(L10n.text("Suchbegriff"), text: $query, prompt: Text(provider.prompt))
           .focused($queryFocused).onSubmit(startSearch)
-        Button("Suchen", action: startSearch)
+        Button(L10n.text("Suchen"), action: startSearch)
           .disabled(optional(query) == nil || task != nil || missingKey)
       }
       providerInfo
       if missingKey {
         EmptyPanel(
-          "API-Schlüssel erforderlich",
-          "Hinterlege den Schlüssel für \(provider.title) in den Datenanbieter-Einstellungen.",
+          L10n.text("API-Schlüssel erforderlich"),
+          L10n.text("Hinterlege den Schlüssel für %@ in den Datenanbieter-Einstellungen.", provider.title),
           symbol: "key")
       } else if task != nil {
         HStack {
-          ProgressView("Wertpapiere werden gesucht").controlSize(.small)
+          ProgressView(L10n.text("Wertpapiere werden gesucht")).controlSize(.small)
           Spacer()
-          Button("Suche abbrechen", action: resetResults)
+          Button(L10n.text("Suche abbrechen"), action: resetResults)
         }.frame(minHeight: 56)
       } else if let error {
         Label(error, systemImage: "exclamationmark.circle")
@@ -79,15 +79,15 @@ struct SecurityDiscoverySheet: View {
       } else if rows.isEmpty {
         if let response {
           EmptyPanel(
-            response.warnings.isEmpty ? "Keine Treffer" : "Keine Treffer in der Teilantwort",
-            "Ändere den Suchbegriff oder den Suchdienst.", symbol: "magnifyingglass")
+            response.warnings.isEmpty ? L10n.text("Keine Treffer") : L10n.text("Keine Treffer in der Teilantwort"),
+            L10n.text("Ändere den Suchbegriff oder den Suchdienst."), symbol: "magnifyingglass")
         } else {
-          EmptyPanel("Wertpapier finden", "Gib einen Suchbegriff ein.", symbol: "magnifyingglass")
+          EmptyPanel(L10n.text("Wertpapier finden"), L10n.text("Gib einen Suchbegriff ein."), symbol: "magnifyingglass")
         }
       } else {
         resultsTable(rows)
         if let selected {
-          Text("Kursquelle bei Übernahme · \(quoteProviderTitle(selected.provider))")
+          Text(L10n.text("Kursquelle bei Übernahme · %@", quoteProviderTitle(selected.provider)))
             .font(.caption).foregroundStyle(.secondary)
         }
       }
@@ -95,10 +95,10 @@ struct SecurityDiscoverySheet: View {
       if !duplicates.isEmpty { duplicateList(duplicates) }
       Divider()
       HStack {
-        Text("\(rows.count) Treffer").font(.caption).foregroundStyle(.secondary)
+        Text(L10n.text("%@ Treffer", String(rows.count))).font(.caption).foregroundStyle(.secondary)
         Spacer()
-        Button("Schließen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button(duplicates.isEmpty ? "Übernehmen …" : "Als neues Wertpapier anlegen …") {
+        Button(L10n.text("Schließen"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+        Button(duplicates.isEmpty ? L10n.text("Übernehmen …") : L10n.text("Als neues Wertpapier anlegen …")) {
           if let selected { use(selected.id, from: request) }
         }
         .buttonStyle(.borderedProminent).disabled(selected == nil || task != nil)
@@ -113,21 +113,21 @@ struct SecurityDiscoverySheet: View {
         .font(.caption).foregroundStyle(.secondary)
     }
     if response.moreResultsAvailable {
-      Label("Weitere Treffer verfügbar. Verfeinere den Suchbegriff.", systemImage: "ellipsis")
+      Label(L10n.text("Weitere Treffer verfügbar. Verfeinere den Suchbegriff."), systemImage: "ellipsis")
         .font(.caption).foregroundStyle(.secondary)
     }
   }
 
   @ViewBuilder private var providerInfo: some View {
     if provider.isinOnly {
-      Text("\(provider.title) sucht ausschließlich nach ISIN.").font(.caption)
+      Text(L10n.text("%@ sucht ausschließlich nach ISIN.", provider.title)).font(.caption)
         .foregroundStyle(.secondary)
     } else if provider == .coinGecko {
-      Text("Suche nach Name oder Coin-ID. Ein CoinGecko-Demo-Schlüssel ist optional.")
+      Text(L10n.text("Suche nach Name oder Coin-ID. Ein CoinGecko-Demo-Schlüssel ist optional."))
         .font(.caption).foregroundStyle(.secondary)
     }
     if missingKey {
-      Button("Datenanbieter-Einstellungen öffnen …") {
+      Button(L10n.text("Datenanbieter-Einstellungen öffnen …")) {
         cancelSearch()
         dismiss()
         model.selection = .settings
@@ -137,14 +137,14 @@ struct SecurityDiscoverySheet: View {
 
   private func resultsTable(_ rows: [SecuritySearchResult]) -> some View {
     Table(rows, selection: $selectedId) {
-      TableColumn("Wertpapier", value: \.name).width(min: 150, ideal: 235)
+      TableColumn(L10n.text("Wertpapier"), value: \.name).width(min: 150, ideal: 235)
       TableColumn("Ticker", value: \.symbol).width(min: 63, ideal: 90)
-      TableColumn("Börsenplatz") { Text($0.exchange ?? "—").lineLimit(1) }
+      TableColumn(L10n.text("Börsenplatz")) { Text($0.exchange ?? "—").lineLimit(1) }
         .width(min: 75, ideal: 105)
-      TableColumn("Währung") { row in
-        Text(row.currency ?? "Offen").help(
+      TableColumn(L10n.text("Währung")) { row in
+        Text(row.currency ?? L10n.text("Offen")).help(
           discoveryCurrency(row.currency) == nil
-            ? "Währung bei der Übernahme wählen" : row.currency ?? "")
+            ? L10n.text("Währung bei der Übernahme wählen") : row.currency ?? "")
       }.width(min: 54, ideal: 70)
       TableColumn("ISIN") { Text($0.isin ?? "—").monospacedDigit() }.width(min: 88, ideal: 115)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
@@ -154,7 +154,7 @@ struct SecurityDiscoverySheet: View {
   private func duplicateList(_ duplicates: [SecurityDuplicate]) -> some View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        Text("Mögliche Dubletten im Portfolio").font(.subheadline.weight(.semibold))
+        Text(L10n.text("Mögliche Dubletten im Portfolio")).font(.subheadline.weight(.semibold))
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 6) {
             ForEach(duplicates) { duplicate in
@@ -162,8 +162,8 @@ struct SecurityDiscoverySheet: View {
                 Text(duplicate.security.name).lineLimit(1)
                 Text(duplicate.matchingFields).font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Button("Öffnen") { open(duplicate.security.id) }
-                  .accessibilityLabel("\(duplicate.security.name) öffnen")
+                Button(L10n.text("Öffnen")) { open(duplicate.security.id) }
+                  .accessibilityLabel(L10n.text("%@ öffnen", duplicate.security.name))
               }
             }
           }
@@ -223,7 +223,7 @@ struct SecurityDiscoverySheet: View {
   private func open(_ id: String) {
     guard sameProject else { return }
     guard model.document.securities.contains(where: { $0.id == id }) else {
-      error = "Das Wertpapier wurde inzwischen entfernt."
+      error = L10n.text("Das Wertpapier wurde inzwischen entfernt.")
       return
     }
     openExisting(id)

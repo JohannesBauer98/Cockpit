@@ -27,18 +27,21 @@ struct CurrencyConverterPanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 14) {
         PanelTitle(
-          "Währungsumrechner", "Letzter verfügbarer Referenzkurs am oder vor dem gewählten Datum.")
+          L10n.text("Währungsumrechner"),
+          L10n.text("Letzter verfügbarer Referenzkurs am oder vor dem gewählten Datum."))
         HStack(alignment: .top, spacing: 12) {
           VStack(alignment: .leading, spacing: 9) {
             if hidesFinancialValues {
-              LabeledContent("Betrag") { FinancialValue(amount) }
+              LabeledContent(L10n.text("Betrag")) { FinancialValue(amount) }
             } else {
-              TextField("Betrag", text: $amount, prompt: Text("100,00"))
+              TextField(L10n.text("Betrag"), text: $amount, prompt: Text("100,00"))
             }
-            Picker("Ausgangswährung", selection: Binding(get: { base }, set: { source = $0 })) {
+            Picker(
+              L10n.text("Ausgangswährung"), selection: Binding(get: { base }, set: { source = $0 })
+            ) {
               currencyOptions
             }
-            DatePicker("Kursdatum", selection: $date, displayedComponents: .date)
+            DatePicker(L10n.text("Kursdatum", key: "exchangeRate.date"), selection: $date, displayedComponents: .date)
           }.frame(maxWidth: 310)
           Button {
             source = quote
@@ -46,13 +49,15 @@ struct CurrencyConverterPanel: View {
           } label: {
             Image(systemName: "arrow.left.arrow.right")
           }
-          .help("Währungen tauschen").accessibilityLabel("Währungen tauschen")
+          .help(L10n.text("Währungen tauschen")).accessibilityLabel(L10n.text("Währungen tauschen"))
           .disabled(base == quote)
           VStack(alignment: .leading, spacing: 9) {
-            Picker("Zielwährung", selection: Binding(get: { quote }, set: { target = $0 })) {
+            Picker(
+              L10n.text("Zielwährung"), selection: Binding(get: { quote }, set: { target = $0 })
+            ) {
               currencyOptions
             }
-            Text("Umgerechneter Betrag").font(.caption).foregroundStyle(.secondary)
+            Text(L10n.text("Umgerechneter Betrag")).font(.caption).foregroundStyle(.secondary)
             FinancialValue(
               outcome.amount?.formatted(
                 .currency(code: quote).precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
@@ -64,7 +69,7 @@ struct CurrencyConverterPanel: View {
         }
         Divider()
         if fx == nil && loadError == nil {
-          ProgressView("Referenzkurse werden vorbereitet")
+          ProgressView(L10n.text("Referenzkurse werden vorbereitet"))
             .controlSize(.small)
         } else {
           if let rate = outcome.rate {
@@ -114,7 +119,8 @@ struct CurrencyConverterPanel: View {
       return (
         WorkbenchFormat.decimal(converted), rate,
         rate == nil
-          ? "Für dieses Währungspaar ist bis zum gewählten Datum kein Kurs gespeichert." : nil
+          ? L10n.text("Für dieses Währungspaar ist bis zum gewählten Datum kein Kurs gespeichert.")
+          : nil
       )
     } catch {
       return (nil, nil, error.localizedDescription)

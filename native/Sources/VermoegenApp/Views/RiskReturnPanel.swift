@@ -39,14 +39,15 @@ struct RiskReturnPanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
-          "Risiko und Rendite",
-          "Jeder Punkt zeigt die Schwankung und Rendite einer Datenreihe im Berichtszeitraum.")
+          L10n.text("Risiko und Rendite"),
+          L10n.text(
+            "Jeder Punkt zeigt die Schwankung und Rendite einer Datenreihe im Berichtszeitraum."))
         HStack(spacing: 14) {
-          Picker("Rendite", selection: $returns) {
-            ForEach(RiskReturnMetric.allCases) { Text($0.rawValue).tag($0) }
+          Picker(L10n.text("Rendite"), selection: $returns) {
+            ForEach(RiskReturnMetric.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
           }.pickerStyle(.segmented).frame(maxWidth: 170)
-          Picker("Risikomaß", selection: $measure) {
-            ForEach(RiskMeasure.allCases) { Text($0.rawValue).tag($0) }
+          Picker(L10n.text("Risikomaß"), selection: $measure) {
+            ForEach(RiskMeasure.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
           }.frame(maxWidth: 205)
           Spacer(minLength: 0)
         }
@@ -55,24 +56,30 @@ struct RiskReturnPanel: View {
           VStack(alignment: .leading, spacing: 7) { comparisonControls }
         }
         if pending || model.busy {
-          ProgressView("Datenreihen werden berechnet")
+          ProgressView(L10n.text("Datenreihen werden berechnet"))
             .frame(maxWidth: .infinity, minHeight: 110)
         } else if points.isEmpty {
           EmptyPanel(
-            "Keine Vergleichswerte",
-            "Wähle einen Zeitraum mit Kursen und Beständen oder ergänze einen Benchmark.",
+            L10n.text("Keine Vergleichswerte"),
+            L10n.text(
+              "Wähle einen Zeitraum mit Kursen und Beständen oder ergänze einen Benchmark."),
             symbol: "chart.dots.scatter")
         } else {
           FinancialContent(minHeight: 258) { chart(points) }
           table(points)
           let unavailable = series.count - points.count
           if unavailable > 0 {
-            Text("\(unavailable) Datenreihen ohne vollständige Rendite- oder Risikowerte.")
-              .font(.caption).foregroundStyle(.secondary)
+            Text(
+              L10n.text(
+                "%@ Datenreihen ohne vollständige Rendite- oder Risikowerte.",
+                String(describing: unavailable))
+            )
+            .font(.caption).foregroundStyle(.secondary)
           }
         }
         if !pending {
-          DataWarnings(title: "Hinweise zu Vergleichsreihen", messages: comparisons.warnings)
+          DataWarnings(
+            title: L10n.text("Hinweise zu Vergleichsreihen"), messages: comparisons.warnings)
         }
       }.padding(14)
     }
@@ -84,16 +91,16 @@ struct RiskReturnPanel: View {
   }
 
   @ViewBuilder private var comparisonControls: some View {
-    Toggle("Wertpapiere vergleichen", isOn: $includeSecurities)
+    Toggle(L10n.text("Wertpapiere vergleichen"), isOn: $includeSecurities)
     Picker(
       "Benchmark", selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
     ) {
-      Text("Keiner").tag("")
+      Text(L10n.text("Keiner")).tag("")
       ForEach(benchmarks) { security in
         Text(assetStatusLabel(security.name, retired: security.retired)).tag(security.id)
       }
     }.frame(maxWidth: 260)
-    Toggle("Einheitsrisikolinie", isOn: $showUnitLine)
+    Toggle(L10n.text("Einheitsrisikolinie"), isOn: $showUnitLine)
   }
 
   private func load() async {
@@ -126,17 +133,19 @@ struct RiskReturnPanel: View {
     Chart {
       if showUnitLine && extent > 0 {
         ForEach([0, extent], id: \.self) { coordinate in
-          LineMark(x: .value("Risiko", coordinate), y: .value("Rendite", coordinate))
-            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-            .foregroundStyle(.secondary)
+          LineMark(
+            x: .value(L10n.text("Risiko"), coordinate), y: .value(L10n.text("Rendite"), coordinate)
+          )
+          .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+          .foregroundStyle(.secondary)
         }
       }
       if let selected {
-        RuleMark(x: .value("Ausgewähltes Risiko", selected.volatility))
+        RuleMark(x: .value(L10n.text("Ausgewähltes Risiko"), selected.volatility))
           .foregroundStyle(.secondary.opacity(0.55))
           .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
           .accessibilityHidden(true)
-        RuleMark(y: .value("Ausgewählte Rendite", selected.performance))
+        RuleMark(y: .value(L10n.text("Ausgewählte Rendite"), selected.performance))
           .foregroundStyle(.secondary.opacity(0.55))
           .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
           .accessibilityHidden(true)
@@ -144,24 +153,26 @@ struct RiskReturnPanel: View {
       ForEach(points) { point in
         let highlighted = selected?.id == point.id
         PointMark(
-          x: .value("Risiko", point.volatility),
-          y: .value("Rendite", point.performance)
+          x: .value(L10n.text("Risiko"), point.volatility),
+          y: .value(L10n.text("Rendite"), point.performance)
         )
         .symbol(symbol(point.series.kind))
         .symbolSize(highlighted ? 124 : (point.series.kind == .portfolio ? 88 : 52))
         .foregroundStyle(color(point.series.kind))
         .opacity(selected == nil || highlighted ? 1 : 0.34)
         .zIndex(highlighted ? 2 : 1)
-        .accessibilityLabel("\(point.series.name), \(point.series.kind.rawValue)")
+        .accessibilityLabel("\(point.series.name), \(L10n.text(point.series.kind.rawValue))")
         .accessibilityValue(
-          "\(WorkbenchFormat.percent(point.volatility)) Risiko, \(WorkbenchFormat.percent(point.performance)) Rendite"
+          L10n.text(
+            "%@ Risiko, %@ Rendite", String(describing: WorkbenchFormat.percent(point.volatility)),
+            String(describing: WorkbenchFormat.percent(point.performance)))
         )
       }
     }
     .chartPointerSelection($selection) { proxy, location, _ in
       nearestPoint(to: location, in: points, proxy: proxy)
     }
-    .chartXAxisLabel(measure.rawValue)
+    .chartXAxisLabel(L10n.text(measure.rawValue))
     .chartYAxisLabel(returns.title)
     .chartXAxis {
       AxisMarks(values: .automatic(desiredCount: 6)) { tick in
@@ -173,17 +184,17 @@ struct RiskReturnPanel: View {
     }
     .workbenchValueAxis { WorkbenchFormat.percent($0) }
     .frame(height: 258)
-    .accessibilityLabel("Risiko-Rendite-Streudiagramm")
+    .accessibilityLabel(L10n.text("Risiko-Rendite-Streudiagramm"))
     ChartDetailStrip(
       title: selected?.series.name,
       values: selected.map { point in
         [
           ChartDetailValue(
-            label: measure.rawValue, value: WorkbenchFormat.percent(point.volatility),
+            label: L10n.text(measure.rawValue), value: WorkbenchFormat.percent(point.volatility),
             color: color(point.series.kind)),
           ChartDetailValue(
             label: returns.title, value: WorkbenchFormat.percent(point.performance, signed: true),
-            color: color(point.series.kind))
+            color: color(point.series.kind)),
         ]
       } ?? [])
   }
@@ -217,17 +228,17 @@ struct RiskReturnPanel: View {
       return left.volatility < right.volatility
     }
     return Table(ordered) {
-      TableColumn("Datenreihe") { point in
+      TableColumn(L10n.text("Datenreihe")) { point in
         if let id = point.series.securityId {
           Button(point.series.name) { onSecurity(id) }.buttonStyle(.link).lineLimit(1)
         } else {
           Text(point.series.name)
         }
       }.width(min: 140, ideal: 220)
-      TableColumn("Art") { point in
-        Text(point.series.kind.rawValue).foregroundStyle(color(point.series.kind))
+      TableColumn(L10n.text("Art")) { point in
+        Text(L10n.text(point.series.kind.rawValue)).foregroundStyle(color(point.series.kind))
       }.width(min: 70, ideal: 90)
-      TableColumn(measure.rawValue) { point in
+      TableColumn(L10n.text(measure.rawValue)) { point in
         FinancialValue(WorkbenchFormat.percent(point.volatility)).monospacedDigit()
       }.width(min: 96, ideal: 116)
       TableColumn(returns.title) { point in

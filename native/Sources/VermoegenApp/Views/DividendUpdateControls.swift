@@ -14,19 +14,19 @@ struct DividendUpdateMenu: View {
     if !active.isEmpty || !selected.isEmpty {
       Menu {
         if model.configuredQuoteProviders.contains(QuoteAPIProvider.divvyDiary.rawValue) {
-          Button("Auswahl aktualisieren (\(selected.count))") {
+          Button(L10n.text("Auswahl aktualisieren (%@)", String(selected.count))) {
             model.updateDividends(securityIds: Set(selected.map(\.id)))
           }.disabled(selected.isEmpty)
-          Button("Alle aktiven Titel mit ISIN (\(active.count))") {
+          Button(L10n.text("Alle aktiven Titel mit ISIN (%@)", String(active.count))) {
             model.updateDividends()
           }.disabled(active.isEmpty)
         } else {
-          Button("DivvyDiary-Schlüssel hinterlegen …") { model.selection = .settings }
+          Button(L10n.text("DivvyDiary-Schlüssel hinterlegen …")) { model.selection = .settings }
         }
       } label: {
-        Label("Dividenden", systemImage: "calendar.badge.clock")
+        Label(L10n.text("Dividenden"), systemImage: "calendar.badge.clock")
       }.disabled(model.dividendUpdating)
-        .help("Dividendenereignisse bei DivvyDiary abrufen")
+        .help(L10n.text("Dividendenereignisse bei DivvyDiary abrufen"))
     }
   }
 }
@@ -39,12 +39,15 @@ struct DividendUpdateStatus: View {
       HStack(spacing: 12) {
         ProgressView(
           value: Double(model.dividendProgress), total: Double(max(1, model.dividendTotal))
-        ).accessibilityLabel("Dividendenabruf")
-        Text("\(model.dividendProgress) von \(model.dividendTotal) Wertpapieren")
-          .font(.caption).monospacedDigit()
-        Button("Abbrechen", action: model.cancelDividendUpdate)
+        ).accessibilityLabel(L10n.text("Dividendenabruf"))
+        Text(
+          L10n.text(
+            "%@ von %@ Wertpapieren", String(model.dividendProgress), String(model.dividendTotal))
+        )
+        .font(.caption).monospacedDigit()
+        Button(L10n.text("Abbrechen"), action: model.cancelDividendUpdate)
       }
     }
-    DataWarnings(title: "Hinweise zum Dividendenabruf", messages: model.dividendWarnings)
+    DataWarnings(title: L10n.text("Hinweise zum Dividendenabruf"), messages: model.dividendWarnings)
   }
 }

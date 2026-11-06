@@ -14,11 +14,11 @@ enum PaymentGrouping: String, CaseIterable, Identifiable {
     }
   }
 
-  func label(_ start: Date) -> String {
+  func label(_ start: Date, locale: Locale = AppLanguage.current.locale) -> String {
     let calendar = WorkbenchFormat.calendar
     switch self {
     case .month:
-      return start.formatted(.dateTime.month(.abbreviated).year().locale(WorkbenchFormat.locale))
+      return start.formatted(.dateTime.month(.abbreviated).year().locale(locale))
     case .quarter:
       return
         "Q\(calendar.component(.quarter, from: start)) \(calendar.component(.year, from: start))"
@@ -31,7 +31,9 @@ enum PaymentGrouping: String, CaseIterable, Identifiable {
 struct PaymentPeriod: Identifiable {
   let id: String
   let start: Date
-  let label: String
+  let grouping: PaymentGrouping
+  var label: String { grouping.label(start) }
+  var csvLabel: String { grouping.label(start, locale: WorkbenchFormat.locale) }
 }
 
 enum PaymentCell: Equatable {
@@ -54,7 +56,7 @@ enum PaymentCell: Equatable {
   }
 
   func formatted(_ currency: String) -> String {
-    guard let decimal else { return "Unbekannt" }
+    guard let decimal else { return L10n.text("Unbekannt") }
     return WorkbenchFormat.money(NSDecimalNumber(decimal: decimal).stringValue, currency)
   }
 
@@ -80,6 +82,7 @@ struct PaymentMatrix {
   struct Row: Identifiable {
     let id: Vehicle
     let name: String
+    let displayName: String
     let cells: [String: PaymentCell]
     var total: PaymentCell { cells.values.reduce(.zero) { $0.adding($1) } }
   }
@@ -106,7 +109,7 @@ struct PaymentMatrix {
       while cursor <= last {
         periods.append(
           PaymentPeriod(
-            id: WorkbenchFormat.iso(cursor), start: cursor, label: grouping.label(cursor)))
+            id: WorkbenchFormat.iso(cursor), start: cursor, grouping: grouping))
         guard let next = calendar.date(byAdding: grouping.component, value: 1, to: cursor),
           next > cursor
         else { break }
@@ -140,12 +143,19 @@ struct PaymentMatrix {
       byVehicle[vehicle, default: [:]][key] = (byVehicle[vehicle]?[key] ?? .zero).adding(cell)
     }
     rows = byVehicle.map { vehicle, cells in
-      let name: String
       switch vehicle {
-      case .asset(let id): name = names[id] ?? "Unbekannte Anlage"
-      case .retired: name = "Inaktive Anlagen"
+      case .asset(let id):
+        if let name = names[id] {
+          return Row(id: vehicle, name: name, displayName: name, cells: cells)
+        }
+        return Row(
+          id: vehicle, name: "Unbekannte Anlage", displayName: L10n.text("Unbekannte Anlage"),
+          cells: cells)
+      case .retired:
+        return Row(
+          id: vehicle, name: "Inaktive Anlagen", displayName: L10n.text("Inaktive Anlagen"),
+          cells: cells)
       }
-      return Row(id: vehicle, name: name, cells: cells)
     }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     self.periods = periods
     self.totals = totals
@@ -163,7 +173,7 @@ struct PaymentMatrix {
       ([text(label)] + periods.map { (cells[$0.id] ?? .zero).csv } + [total.csv]).joined(
         separator: ";")
     }
-    let headers = ["Anlage (\(currency))"] + periods.map(\.label) + ["Summe"]
+    let headers = ["Anlage (\(currency))"] + periods.map(\.csvLabel) + ["Summe"]
     let lines =
       [headers.map(text).joined(separator: ";"), line("Gesamt", totals, total)]
       + rows.map { line($0.name, $0.cells, $0.total) }

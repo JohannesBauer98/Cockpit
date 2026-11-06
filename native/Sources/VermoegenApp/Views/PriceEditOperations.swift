@@ -12,8 +12,8 @@ enum PriceEditError: LocalizedError {
 
   var errorDescription: String? {
     switch self {
-    case .changed: "Der Kurs wurde inzwischen geändert. Öffne die Bearbeitung erneut."
-    case .dateOccupied: "An diesem Datum ist bereits ein historischer Kurs gespeichert."
+    case .changed: L10n.text("Der Kurs wurde inzwischen geändert. Öffne die Bearbeitung erneut.")
+    case .dateOccupied: L10n.text("An diesem Datum ist bereits ein historischer Kurs gespeichert.")
     }
   }
 }
