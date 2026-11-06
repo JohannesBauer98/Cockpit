@@ -38,26 +38,10 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     for folder in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence", "CSQLite", "VermoegenApp"):
         shutil.copytree(SOURCES / folder, snapshot / folder)
     snapshot_views = snapshot / "VermoegenApp" / "Views"
-    main = temp / "main.swift"
-    shutil.copy2(Path(__file__).with_name("main.swift"), main)
-    app_checks = temp / "AppModelChecks.swift"
-    shutil.copy2(Path(__file__).with_name("AppModelChecks.swift"), app_checks)
-    transfer_checks = temp / "AppModelTransferChecks.swift"
-    shutil.copy2(Path(__file__).with_name(transfer_checks.name), transfer_checks)
-    security_csv_checks = temp / "AppModelSecurityCSVChecks.swift"
-    shutil.copy2(Path(__file__).with_name(security_csv_checks.name), security_csv_checks)
-    editor_checks = temp / "EditorSessionChecks.swift"
-    shutil.copy2(Path(__file__).with_name(editor_checks.name), editor_checks)
-    plan_checks = temp / "PlanPreviewChecks.swift"
-    shutil.copy2(Path(__file__).with_name(plan_checks.name), plan_checks)
-    pdf_detail_checks = temp / "PDFImportDetailChecks.swift"
-    shutil.copy2(Path(__file__).with_name(pdf_detail_checks.name), pdf_detail_checks)
-    replacement_checks = temp / "DocumentReplacementChecks.swift"
-    shutil.copy2(Path(__file__).with_name(replacement_checks.name), replacement_checks)
-    heatmap_checks = temp / "DashboardYearlyHeatmapChecks.swift"
-    shutil.copy2(Path(__file__).with_name(heatmap_checks.name), heatmap_checks)
-    monthly_checks = temp / "DashboardMonthlyHeatmapChecks.swift"
-    shutil.copy2(Path(__file__).with_name(monthly_checks.name), monthly_checks)
+    checks_dir = Path(__file__).resolve().parent
+    test_sources = sorted(checks_dir.glob("*Checks.swift")) + [checks_dir / "main.swift"]
+    for test in test_sources:
+        shutil.copy2(test, temp / test.name)
     environment = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(temp / "clang"))
     base = ["swiftc", "-swift-version", "6", "-sdk", str(sdk), "-target", f"{architecture}-apple-macos14.0", "-I", str(temp), "-L", str(temp), "-I", str(snapshot / "CSQLite")]
 
@@ -95,6 +79,8 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     compile_swift([str(snapshot_views / name) for name in files] + [
         str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
         str(snapshot / "VermoegenApp" / "AppModel.swift"),
-        str(app_checks), str(replacement_checks), str(editor_checks), str(plan_checks), str(pdf_detail_checks), str(transfer_checks), str(security_csv_checks), str(heatmap_checks), str(monthly_checks), str(main), "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-lPortfolioPersistence", "-o", str(executable),
+    ] + [str(temp / test.name) for test in test_sources] + [
+        "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-lPortfolioPersistence",
+        "-o", str(executable),
     ])
     subprocess.run([str(executable)], check=True, cwd=ROOT)

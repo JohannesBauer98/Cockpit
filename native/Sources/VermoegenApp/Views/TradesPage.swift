@@ -15,7 +15,10 @@ struct TradesPage: View {
   private var pending: Bool { completed != key }
 
   var body: some View {
-    let names = ledgerNames(model.document)
+    let document = model.document
+    let names = Dictionary(
+      document.securities.map { ($0.id, $0.name) } + document.portfolios.map { ($0.id, $0.name) },
+      uniquingKeysWith: { first, _ in first })
     let all = pending ? [] : report.map(TradeReportRow.rows) ?? []
     let rows = all.filter {
       $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)

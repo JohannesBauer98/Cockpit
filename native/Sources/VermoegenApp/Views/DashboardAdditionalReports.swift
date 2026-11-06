@@ -98,54 +98,33 @@ extension DashboardReportCache {
 
   func investmentHeatmap(
     _ widget: DashboardWidget, scope: DashboardScope, interval: DashboardInterval
-  ) -> DashboardReportResult {
-    let portfolioId: String?
+  ) throws -> DashboardReportResult {
+    let filtered: PortfolioDocument
     switch scope {
-    case .client: portfolioId = nil
-    case .portfolio(let id, _): portfolioId = id
+    case .client:
+      filtered = document
+    case .portfolio(let id, let includeAccount):
+      filtered = try materializePortfolioReport(
+        document, scope: .portfolio(id, includeReferenceAccount: includeAccount))
     default:
       return DashboardReportResult(
-        report: .unavailable("Für die Investitionen wird eine Portfoliodatenreihe benötigt."))
+        report: .unavailable("Für die Investitionen wird ein Depotfilter benötigt."))
     }
-    let gross = widget.configuration["NET_GROSS"] == "GROSS"
-    let onlyPurchases = widget.configuration["EARNING_TYPE"] == "INVESTMENTS"
-    let purchaseTypes: Set<String> = ["BUY", "DELIVERY_INBOUND"]
-    let saleTypes: Set<String> = ["SELL", "DELIVERY_OUTBOUND"]
-    var warnings: [String] = []
-    var amounts = completeMonthTotals(interval)
-    for row in document.transactions where row.ownerType == "portfolio" {
-      let date = String(row.date.prefix(10))
-      let purchase = purchaseTypes.contains(row.type)
-      guard date > interval.start, date <= interval.end,
-        portfolioId == nil || row.ownerId == portfolioId,
-        purchase || (!onlyPurchases && saleTypes.contains(row.type)),
-        let net = WorkbenchFormat.decimal(row.amount)
-      else { continue }
-      guard let deductions = gross ? transactionDeductions(row) : 0 else {
-        warnings.append(
-          "Gebühren oder Steuern der Buchung am \(date) sind nicht in der Buchungswährung bewertbar."
-        )
-        continue
-      }
-      let unsigned = gross ? net + (purchase ? -deductions : deductions) : net
-      guard let amount = convertedMoney(unsigned, currency: row.currency, day: date) else {
-        warnings.append("Ein Betrag in \(row.currency) am \(date) ist nicht bewertbar.")
-        continue
-      }
-      amounts[String(date.prefix(7)), default: 0] += purchase ? amount : -amount
-    }
-    if !warnings.isEmpty {
+    let mode = widget.configuration["EARNING_TYPE"] ?? "INVESTMENTS_MINUS_REVENUE"
+    let value = widget.configuration["NET_GROSS"] ?? "NET"
+    let layout = settingValues(widget, "LAYOUT")
+    guard ["", "INVESTMENTS_MINUS_REVENUE", "INVESTMENTS"].contains(mode),
+      ["", "NET", "GROSS"].contains(value), layout.isSubset(of: ["AVERAGE"])
+    else {
       return DashboardReportResult(
-        report: .unavailable("Die Investitionsübersicht ist unvollständig."),
-        warnings: Array(Set(warnings)).sorted())
+        report: .unavailable("Die importierte Investitionskonfiguration wird noch nicht ausgewertet."))
     }
-    let rows = amounts.keys.sorted().map { month in
-      DashboardPeriodPoint(
-        label: month, date: month + "-01",
-        value: NSDecimalNumber(decimal: amounts[month] ?? 0).doubleValue)
-    }
+    let average = layout.contains("AVERAGE")
+    let rows = try calculateInvestmentHeatmap(
+      filtered, start: interval.start, end: interval.end, purchasesOnly: mode == "INVESTMENTS",
+      gross: value == "GROSS", average: average)
     return DashboardReportResult(
-      report: .heatmap(rows, style: .currency(document.baseCurrency)))
+      report: .investmentHeatmap(rows, currency: document.baseCurrency, showAverage: average))
   }
 
   func earningsTaxonomyReport(
@@ -263,23 +242,6 @@ private func flattenedWeights(_ category: Classification) -> [String: Decimal] {
     nodes.append(contentsOf: node.children)
   }
   return values
-}
-
-private func completeMonthTotals(_ interval: DashboardInterval) -> [String: Decimal] {
-  let calendar = WorkbenchFormat.calendar
-  guard let start = WorkbenchFormat.day(interval.start),
-    let first = calendar.date(byAdding: .day, value: 1, to: start),
-    let end = WorkbenchFormat.day(interval.end)
-  else { return [:] }
-  var cursor = calendar.dateInterval(of: .month, for: first)?.start ?? first
-  var totals: [String: Decimal] = [:]
-  for _ in 0..<1_200 {
-    guard cursor <= end else { break }
-    totals[String(WorkbenchFormat.iso(cursor).prefix(7))] = 0
-    guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
-    cursor = next
-  }
-  return totals
 }
 
 func dashboardCent(_ amount: Decimal) -> Decimal {

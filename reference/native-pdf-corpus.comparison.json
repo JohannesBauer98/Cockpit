@@ -1,7 +1,7 @@
 {
-  "checkedAt" : "2026-11-06T07:38:51Z",
+  "checkedAt" : "2026-11-06T08:29:21Z",
   "implementation" : "Native Swift PortfolioIO",
-  "matched" : 672,
+  "matched" : 741,
   "mismatches" : [
 
   ],
@@ -15,182 +15,113 @@
       "cases" : [
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Rückerstattungsrichtung widerspricht dem Original-Kontoumsatz"
           ],
           "file" : "AccountStatementSummary01.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "AccountStatementSummary02.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Achat01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Achat02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Achat03.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Achat04.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Achat05.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Achat06.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Acquisto01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Acquisto02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Acquisto03.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Ausbuchung01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Barausschüttung01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "file" : "Buy01.txt",
           "status" : "matched"
         },
         {
-          "errors" : [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file" : "Buy02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Compra01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf03.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf04.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf05.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf06.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf07.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf08.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoKauf09.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "CryptoVerkauf01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
@@ -200,11 +131,8 @@
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Distribuzione01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "file" : "Dividend01.txt",
@@ -408,81 +336,59 @@
           "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Einzahlungsabrechnung01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Einzahlungsabrechnung02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Einzahlungsabrechnung03.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "EstrattoContoRiassuntivo01.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "ExAnte01.txt",
-          "status" : "unsupported"
+          "reason" : "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "status" : "skipped"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "ExAnte02.txt",
-          "status" : "unsupported"
+          "reason" : "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "status" : "skipped"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "ExAnte03.txt",
-          "status" : "unsupported"
+          "reason" : "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "status" : "skipped"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "ExAnte04.txt",
-          "status" : "unsupported"
+          "reason" : "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "status" : "skipped"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "ExAnte05.txt",
-          "status" : "unsupported"
+          "reason" : "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "status" : "skipped"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Kapitalmaßnahme mit Einbuchung oder Belegkorrektur benötigt eine eigene Zuordnung"
           ],
           "file" : "Fusion01.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Fusion02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "file" : "InformeDeIntereses01.txt",
@@ -504,11 +410,8 @@
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kapitalreduktion01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "file" : "Kauf01.txt",
@@ -603,319 +506,241 @@
           "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug03.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug04.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug05.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug06.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug07.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug08.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug09.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug10.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug11.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug12.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug13.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug14.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug15.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug16.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug17.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug18.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug19.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug20.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug21.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug22.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug23.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug24.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
-          ],
           "file" : "Kontoauszug25.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug26.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Genau eine ISIN erwartet, 2 erkannt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug27.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug28.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug29.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Genau eine ISIN erwartet, 12 erkannt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug30.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Dividendenposition fehlt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug31.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug32.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug33.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug34.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug35.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug36.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug37.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug38.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug39.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "Kontoauszug40.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Kontoauszug41.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "LiquidacionDeValoresSaveback01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "PianoDinvestimento01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "PlanDeInvestion01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "PlanDeInvestion02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "file" : "RapportDInterets01.txt",
@@ -926,39 +751,33 @@
           "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "ReglementDuVersement01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Absenderkopf fehlt"
           ],
           "file" : "ReleveDeCompte01.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Absenderkopf fehlt"
           ],
           "file" : "ReleveDeCompte02.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Absenderkopf fehlt"
           ],
           "file" : "ReleveDeCompte03.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Repayment01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "file" : "RescontoInteressiMaturati01.txt",
@@ -1088,32 +907,20 @@
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Synthese01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Tilgung01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Tilgung02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Tilgung03.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
@@ -1124,87 +931,75 @@
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Absenderkopf fehlt"
           ],
           "file" : "TransaccionesDeCuenta01.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Absenderkopf fehlt"
           ],
           "file" : "TransaccionesDeCuenta02.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Trade-Republic-Absenderkopf fehlt"
+            "Trade Republic: Absenderkopf fehlt"
           ],
           "file" : "TransaccionesDeCuenta03.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "TransaccionesDeCuenta04.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "TransaccionesDeCuenta05.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "TransaccionesDeCuenta06.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "TransaccionesDeCuenta07.txt",
           "status" : "unsupported"
         },
         {
           "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
+            "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
           ],
           "file" : "TransaccionesDeCuenta08.txt",
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "TransaccionesDeCuenta09.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "TransaccionesDeCuenta10.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Ueberweisungsdetails01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Ueberweisungsdetails02.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
@@ -1221,18 +1016,12 @@
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Venta01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Vente01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
@@ -1379,26 +1168,20 @@
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "Dieser Dokumenttyp wird noch nicht unterstützt"
-          ],
           "file" : "Zwangsuebernahme01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
-          "errors" : [
-            "Ausführung wurde nicht eindeutig erkannt"
-          ],
           "file" : "ipo01.txt",
-          "status" : "unsupported"
+          "status" : "matched"
         }
       ],
-      "matched" : 119,
+      "matched" : 188,
       "originalProvenance" : {
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T07:05:48.123761+00:00",
+        "executedAt" : "2026-11-06T08:25:49.250941+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -2397,12 +2180,12 @@
             "sha256" : "65b767a0fc37b513e245ff984b05e870e7ad570a4defc8ebdb91cbd869fe9334"
           }
         ],
-        "harnessSha256" : "a954e317fdc5262c2aafdb1728e3f3d66ed4ea51e34be192867c6c8fc7112844",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
       },
-      "skipped" : 0,
+      "skipped" : 5,
       "total" : 248
     },
     {
@@ -2578,7 +2361,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:41.651735+00:00",
+        "executedAt" : "2026-11-06T08:25:50.594784+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -2749,7 +2532,7 @@
             "sha256" : "23894f2726e29f8b0502c9a30533ef0afe2bc7b5de81957c90d69be84ce57921"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -3157,7 +2940,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:42.897457+00:00",
+        "executedAt" : "2026-11-06T08:25:52.096870+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -3540,7 +3323,7 @@
             "sha256" : "cd777012ea65d7d314028aaf28d638e6b400323ea8697d0aa7cf7f85e95217cc"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -3788,7 +3571,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:44.104492+00:00",
+        "executedAt" : "2026-11-06T08:25:53.470016+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -4023,7 +3806,7 @@
             "sha256" : "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -4221,7 +4004,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:45.284694+00:00",
+        "executedAt" : "2026-11-06T08:25:54.765298+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -4400,7 +4183,7 @@
             "sha256" : "ee14218556651321559ff2354439befd89ed6c8fdae5a413d2538e0f1bc58392"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -4822,7 +4605,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:46.700379+00:00",
+        "executedAt" : "2026-11-06T08:25:56.443539+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -5213,7 +4996,7 @@
             "sha256" : "153ae9295b82e7f680155fbf062cd12c3f60ba77e5fad4cd78be56991d5c571b"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -5558,7 +5341,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:47.955301+00:00",
+        "executedAt" : "2026-11-06T08:25:57.874688+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -5881,7 +5664,7 @@
             "sha256" : "6342455d2810998ff8b19322d7b77960b0a4fb5530320e96739f58dc0c663ab1"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -6093,7 +5876,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:49.137626+00:00",
+        "executedAt" : "2026-11-06T08:25:59.204541+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6268,7 +6051,7 @@
             "sha256" : "43b77a34b32ca9d55dbaea88edc3a90de5f943b92ca42258bc7ed079aec5f6c1"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -6386,7 +6169,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:50.282665+00:00",
+        "executedAt" : "2026-11-06T08:26:00.592513+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6485,7 +6268,7 @@
             "sha256" : "f7d3ec6b1b4b713882025e561162d1949693c86a41edb3771341f6f9372f43dc"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -6643,7 +6426,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:51.427329+00:00",
+        "executedAt" : "2026-11-06T08:26:01.875772+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6778,7 +6561,7 @@
             "sha256" : "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -7707,7 +7490,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T04:05:53.132893+00:00",
+        "executedAt" : "2026-11-06T08:26:03.789279+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8302,7 +8085,7 @@
             "sha256" : "80847895837a73a0f6c1c556b7e2acbb02ee9233384fbcc32c9f265a54149792"
           }
         ],
-        "harnessSha256" : "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -8351,7 +8134,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T05:17:23.444281+00:00",
+        "executedAt" : "2026-11-06T08:26:05.033255+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8390,7 +8173,7 @@
             "sha256" : "b2b95f286905d55737b69e9d760a07006ccb39ff3d2836d33973601d5e8c50dd"
           }
         ],
-        "harnessSha256" : "61cb65deedfb88a68a50ca3ea44b5cc6434b72f946920d65f1800c39b645a103",
+        "harnessSha256" : "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -8642,7 +8425,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T05:53:12.891404+00:00",
+        "executedAt" : "2026-11-06T08:26:06.384147+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8858,8 +8641,8 @@
       "total" : 50
     }
   ],
-  "skipped" : 6,
+  "skipped" : 11,
   "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
   "total" : 960,
-  "unsupported" : 282
+  "unsupported" : 208
 }

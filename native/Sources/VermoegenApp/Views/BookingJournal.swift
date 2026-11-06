@@ -4,20 +4,18 @@ import PortfolioIO
 
 enum BookingJournalScope: Hashable {
   case all
-  case owner(String)
+  case owner(LedgerDetailTarget)
   case group(String)
 
-  var ownerId: String? {
-    if case .owner(let id) = self { return id }
+  var target: LedgerDetailTarget? {
+    if case .owner(let target) = self { return target }
     return nil
   }
 
   func exists(in document: PortfolioDocument) -> Bool {
     switch self {
     case .all: return true
-    case .owner(let id):
-      return document.accounts.contains { $0.id == id }
-        || document.portfolios.contains { $0.id == id }
+    case .owner(let target): return target.resolve(in: document) != nil
     case .group(let id): return document.portfolioGroups?.contains { $0.id == id } == true
     }
   }
@@ -74,13 +72,13 @@ func bookingCreationType(_ filter: String) -> String? {
 
 struct BookingJournal {
   private let document: PortfolioDocument
-  private let names: [String: String]
+  private let names: LedgerOwnerNames
   private let securities: [String: Security]
   private let pairs: [String: [Transaction]]
 
   init(_ document: PortfolioDocument) {
     self.document = document
-    names = ledgerNames(document)
+    names = LedgerOwnerNames(document)
     securities = Dictionary(
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     pairs = Dictionary(grouping: document.transactions.filter { $0.crossEntryId != nil }) {
@@ -95,22 +93,25 @@ struct BookingJournal {
     let query = WorkbenchFormat.trimmed(search)
     let number = BookingNumberPrefix(query)
     let kindGroup = BookingKindGroup(rawValue: kind)
-    let members: Set<String>?
+    let members: Set<LedgerDetailTarget>?
     if case .group(let id) = scope {
       guard let group = document.portfolioGroups?.first(where: { $0.id == id }) else { return [] }
-      members = Set(group.accountIds + group.portfolioIds)
+      members = Set(
+        group.accountIds.map(LedgerDetailTarget.account)
+          + group.portfolioIds.map(LedgerDetailTarget.portfolio))
     } else {
       members = nil
     }
 
     return document.transactions.filter { row in
       let counterpart = peer(of: row)
-      if let owner = scope.ownerId {
-        guard row.ownerId == owner else { return false }
+      let owner = LedgerDetailTarget(row)
+      if let target = scope.target {
+        guard owner == target else { return false }
       } else {
         if counterpart != nil && isSecondaryLeg(row, peer: counterpart) { return false }
-        if let members, !members.contains(row.ownerId),
-          counterpart.map({ members.contains($0.ownerId) }) != true
+        if let members, owner.map(members.contains) != true,
+          counterpart.flatMap(LedgerDetailTarget.init).map(members.contains) != true
         {
           return false
         }
@@ -120,8 +121,8 @@ struct BookingJournal {
       if query.isEmpty { return true }
       let security = row.securityId.flatMap { securities[$0] }
       let fields = [
-        security?.name, security?.isin, security?.wkn, security?.ticker, names[row.ownerId],
-        counterpart.flatMap { names[$0.ownerId] }, row.note, bookingLabel(row.type), row.type,
+        security?.name, security?.isin, security?.wkn, security?.ticker, names[row],
+        counterpart.flatMap { names[$0] }, row.note, bookingLabel(row.type), row.type,
       ]
       return fields.compactMap { $0 }.contains { $0.localizedStandardContains(query) }
         || number?.matches(row.amount) == true || number?.matches(row.shares) == true
@@ -130,7 +131,7 @@ struct BookingJournal {
 
   func counterpartNames(for rows: [Transaction]) -> [String: String] {
     rows.reduce(into: [:]) { namesByRow, row in
-      namesByRow[row.id] = peer(of: row).flatMap { names[$0.ownerId] }
+      namesByRow[row.id] = peer(of: row).flatMap { names[$0] }
     }
   }
 

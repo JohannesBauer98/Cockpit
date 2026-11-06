@@ -3608,5 +3608,88 @@
     "evidence": [
       "reference/native-testable-workflows.comparison.json"
     ]
+  },
+  {
+    "id": "tr-extended-iteration-2",
+    "title": "Trade Republic – belegte neue Dokumentvarianten",
+    "owner": "verification",
+    "status": "done",
+    "dependsOn": [
+      "tr-dividend-conflicts"
+    ],
+    "features": [
+      "pdf.TradeRepublicPDFExtractor",
+      "import.pdf"
+    ],
+    "scope": "188 finanzielle Treffer mit 244 Originalbuchungen und fünf reine Hinweise aus 248 öffentlichen Texten. Geschützte Originalfehler, Widersprüche und Zuordnungsfälle bleiben gesondert.",
+    "acceptance": [
+      "Vollständige finanzielle Werte, geordnete Units und XML-Rundläufe vergleichen.",
+      "Alle 119 zuvor akzeptierten Einzeldateien und den bankübergreifenden Korpus regressionsprüfen."
+    ],
+    "evidence": [
+      "reference/native-traderepublic-complete.comparison.json",
+      "reference/native-pdf-corpus.comparison.json"
+    ]
+  },
+  {
+    "id": "position-csv-iteration-2",
+    "title": "Bestandslisten-CSV als Kauf mit Kontobelastung",
+    "owner": "root",
+    "status": "done",
+    "dependsOn": [
+      "security-csv-base"
+    ],
+    "features": [
+      "import.csv"
+    ],
+    "scope": "Kauf und Kontobelastung, optionale Kurse, eine Währung und zwei explizite Ziele. Zehn erfolgreiche Originalvergleiche und vier Schutzfälle.",
+    "acceptance": [
+      "Vorschau an Projekt und Revision binden und vollständigen XML-Export vor SQLite prüfen.",
+      "Käufe, Kontobelastung, Stammdaten und Kurse gemeinsam speichern und rückgängig machen."
+    ],
+    "evidence": [
+      "reference/native-iteration-2-domain.comparison.json"
+    ]
+  },
+  {
+    "id": "delivery-reversal-iteration-2",
+    "title": "Richtung einer Depotlieferung umkehren",
+    "owner": "domain",
+    "status": "done",
+    "dependsOn": [
+      "xml-roundtrip"
+    ],
+    "features": [
+      "events",
+      "transactions.edit"
+    ],
+    "scope": "Einzelne Ein- oder Auslieferung ohne Gegenbuchung im ursprünglichen Depot. Sieben Originalaktionsfälle. Fusionen und Abspaltungen bleiben offen.",
+    "acceptance": [
+      "Brutto, Stücke und Units erhalten und den neuen Nettobetrag vergleichen.",
+      "Vorschau, XML und SQLite-Speicherung mit Undo prüfen."
+    ],
+    "evidence": [
+      "reference/native-iteration-2-domain.comparison.json"
+    ]
+  },
+  {
+    "id": "investment-heatmap-iteration-2",
+    "title": "Investitions-Heatmap um Monats- und Jahreswerte erweitern",
+    "owner": "domain",
+    "status": "done",
+    "dependsOn": [
+      "dashboard-client-series-baseline"
+    ],
+    "features": [
+      "dashboards.edit"
+    ],
+    "scope": "Acht Fälle des Originalwidgets zu Monatsgrenzen, Buchungsauswahl, Netto/Brutto, Jahreswerten und Monatsdurchschnitt.",
+    "acceptance": [
+      "Zellen in Cent und leere Monate gegen Originalwerte prüfen.",
+      "Ausgewählte Filter und erhaltene XML-Konfiguration im App-Pfad prüfen."
+    ],
+    "evidence": [
+      "reference/native-iteration-2-domain.comparison.json"
+    ]
   }
 ]

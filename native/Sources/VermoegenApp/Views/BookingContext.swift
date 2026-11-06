@@ -9,7 +9,7 @@ let accountBookingTypes = [
 ]
 
 struct BookingContext {
-  var ownerId: String? = nil
+  var owner: LedgerDetailTarget? = nil
   var type: String? = nil
   var securityId: String? = nil
 }
@@ -23,11 +23,12 @@ struct BookingDefaults: Equatable {
   let securityId: String
 
   init(_ document: PortfolioDocument, context: BookingContext?) {
-    let selectedAccount = context?.ownerId.flatMap { id in
-      document.accounts.first { $0.id == id }
-    }
-    let selectedPortfolio = context?.ownerId.flatMap { id in
-      document.portfolios.first { $0.id == id }
+    var selectedAccount: Account?
+    var selectedPortfolio: Portfolio?
+    switch context?.owner?.resolve(in: document) {
+    case .account(let account): selectedAccount = account
+    case .portfolio(let portfolio): selectedPortfolio = portfolio
+    case nil: break
     }
     let portfolio =
       selectedPortfolio
@@ -56,18 +57,20 @@ struct BookingDefaults: Equatable {
 func securityBookingContext(
   _ security: Security, type: String, scope: ReportScopeSelection, document: PortfolioDocument
 ) -> BookingContext {
-  let ownerId: String?
+  let owner: LedgerDetailTarget?
   switch (type, scope) {
   case ("DIVIDENDS", .account(let id)):
-    ownerId = id
+    owner = .account(id)
   case ("DIVIDENDS", .portfolio(let id)):
-    ownerId = document.portfolios.first { $0.id == id }?.referenceAccountId
+    owner = document.portfolios.first { $0.id == id }?.referenceAccountId.map {
+      .account($0)
+    }
   case (_, .portfolio(let id)):
-    ownerId = id
+    owner = .portfolio(id)
   default:
-    ownerId = nil
+    owner = nil
   }
-  return BookingContext(ownerId: ownerId, type: type, securityId: security.id)
+  return BookingContext(owner: owner, type: type, securityId: security.id)
 }
 
 func editableTransaction(

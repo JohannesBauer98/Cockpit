@@ -26,7 +26,8 @@ do {
   let io = modules.contains("io")
     ? try runIOChecks() + runImportBatchChecks() + runChartProfileChecks()
       + runIBFlexCategoriesChecks() + runN26Checks() + runCSVTransferChecks() + runSecurityCSVChecks()
-      + runDeutscheBankChecks() + runTradeRepublicChecks() : 0
+      + runDeutscheBankChecks() + runTradeRepublicChecks() + runPositionCSVChecks()
+      + runDeliveryReversalChecks() + runInvestmentHeatmapChecks() : 0
   let persistence =
     modules.contains("persistence")
     ? try runPersistenceChecks() + runBatchDeletionChecks() + runExDatePersistenceChecks() : 0

@@ -1,3 +1,4 @@
+import Charts
 import Foundation
 import PortfolioCore
 import SwiftUI
@@ -9,40 +10,21 @@ struct OverviewPage: View {
   let onFirstBooking: () -> Void
   let onAddPortfolio: () -> Void
   let onAllPositions: () -> Void
+  let onAllocation: () -> Void
 
   var body: some View {
     let overview = model.overview
     let currency = overview?.baseCurrency ?? model.document.baseCurrency
-    PageTitle(title: "Übersicht", subtitle: "Vermögen, Bestände und Entwicklung auf einen Blick.") {
+    let firstAction = FirstBookingAction(model.document)
+    PageTitle(title: "Übersicht", subtitle: "Vermögen, Bestände und Entwicklung im gewählten Bereich.") {
       ReportScopePicker(model: model)
     }
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 152), spacing: 10)], spacing: 10) {
-      MetricCard(
-        title: "Gesamtvermögen", value: WorkbenchFormat.money(overview?.totalValue, currency),
-        detail: "Stand \(WorkbenchFormat.dayLabel(overview?.date))", symbol: "square.3.layers.3d",
-        featured: true)
-      MetricCard(
-        title: "Wertpapiere", value: WorkbenchFormat.money(overview?.securitiesValue, currency),
-        detail: "Marktwert aller Positionen", symbol: "chart.xyaxis.line")
-      MetricCard(
-        title: "Konten", value: WorkbenchFormat.money(overview?.cashValue, currency),
-        detail: "Konten im Berichtsbereich", symbol: "wallet.bifold")
-      MetricCard(
-        title: "Kursgewinn", value: WorkbenchFormat.money(overview?.gain, currency),
-        detail: overview?.gainPercent == nil
-          ? "Marktwert abzüglich Einstandswert"
-          : WorkbenchFormat.percent(overview?.gainPercent, signed: true), symbol: "arrow.up.right",
-        detailColor: WorkbenchFormat.percentColor(overview?.gainPercent))
-    }
-    DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(overview))
-    Panel {
-      VStack(alignment: .leading, spacing: 12) {
-        PanelTitle(
-          title: "Vermögensentwicklung", subtitle: "Marktwert und Kapitalflüsse im Zeitverlauf"
-        ) {
-          PeriodPicker(model: model)
-        }
-        if let firstAction = FirstBookingAction(model.document) {
+    if let firstAction {
+      Panel {
+        VStack(alignment: .leading, spacing: 8) {
+          PanelTitle(title: "Vermögensentwicklung", subtitle: nil) {
+            PeriodPicker(model: model)
+          }
           EmptyPanel(
             title: "Deine erste Portfolioübersicht",
             message: firstAction == .addAccount
@@ -50,7 +32,7 @@ struct OverviewPage: View {
               : "Importiere vorhandene Daten oder erfasse deine erste Einzahlung.",
             symbol: "chart.line.uptrend.xyaxis"
           ) {
-            HStack {
+            HStack(spacing: 8) {
               Button(action: onImport) {
                 Label("Daten importieren", systemImage: "square.and.arrow.down")
               }
@@ -65,22 +47,193 @@ struct OverviewPage: View {
               }
             }
           }
-        } else {
-          WealthChart(points: overview?.timeline ?? [], currency: currency)
+          .padding(.vertical, 18)
         }
-      }.padding(15)
-    }
-    Panel {
-      VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Positionen", subtitle: "Offene Wertpapierbestände zum Stichtag") {
-          Button("Alle Wertpapiere", action: onAllPositions)
-        }.padding([.horizontal, .top], 14)
-        HoldingsTable(
-          holdings: overview?.holdings ?? [], document: model.document, onSecurity: onSecurity,
-          limit: 7)
+        .padding(WorkbenchStyle.panelInset)
+      }
+      positions(overview?.holdings ?? [])
+    } else {
+      OverviewHistoryPanel(model: model, overview: overview, currency: currency)
+      DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(overview))
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(minimum: 132), spacing: 12), count: 3),
+        spacing: 12
+      ) {
+        MetricCard(
+          title: "Wertpapiere", value: WorkbenchFormat.money(overview?.securitiesValue, currency),
+          detail: "Marktwert der Positionen", symbol: "chart.xyaxis.line")
+        MetricCard(
+          title: "Konten", value: WorkbenchFormat.money(overview?.cashValue, currency),
+          detail: "Saldo im Berichtsbereich", symbol: "wallet.bifold")
+        MetricCard(
+          title: "Kursgewinn", value: WorkbenchFormat.money(overview?.gain, currency),
+          detail: overview?.gainPercent == nil
+            ? "Marktwert abzüglich Einstandswert"
+            : "\(WorkbenchFormat.percent(overview?.gainPercent, signed: true)) zum Einstand",
+          symbol: "chart.line.uptrend.xyaxis",
+          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent))
+      }
+      if let overview {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .top, spacing: WorkbenchStyle.pageSpacing) {
+            positions(overview.holdings).frame(minWidth: 525)
+            OverviewAssetMix(overview: overview, onAllocation: onAllocation)
+              .frame(minWidth: 240, idealWidth: 270, maxWidth: 320)
+          }
+          VStack(spacing: WorkbenchStyle.pageSpacing) {
+            positions(overview.holdings)
+            OverviewAssetMix(overview: overview, onAllocation: onAllocation)
+          }
+        }
+      } else {
+        positions([])
       }
     }
     DataWarnings(title: "Importhinweise", messages: model.document.warnings)
+  }
+
+  private func positions(_ holdings: [Holding]) -> some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 10) {
+        PanelTitle(title: "Positionen", subtitle: "\(holdings.count) offene Bestände zum Stichtag") {
+          Button("Alle Wertpapiere", action: onAllPositions)
+        }.padding([.horizontal, .top], WorkbenchStyle.panelInset)
+        HoldingsTable(
+          holdings: holdings, document: model.document, onSecurity: onSecurity,
+          limit: 7)
+      }
+    }
+  }
+}
+
+private struct OverviewHistoryPanel: View {
+  @ObservedObject var model: AppModel
+  let overview: Overview?
+  let currency: String
+  @State private var showsReturn = false
+
+  var body: some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 13) {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .top, spacing: 20) {
+            headline
+            Spacer(minLength: 8)
+            chartControls
+          }
+          VStack(alignment: .leading, spacing: 12) {
+            headline
+            chartControls
+          }
+        }
+        Divider()
+        if model.busy && overview == nil {
+          ProgressView("Vermögensentwicklung wird berechnet")
+            .frame(maxWidth: .infinity, minHeight: 260)
+        } else {
+          WealthChart(
+            points: overview?.timeline ?? [], currency: currency, returnSeries: showsReturn,
+            valueLabel: "Gesamtvermögen", chartLabel: "Vermögensentwicklung", chartHeight: 260)
+        }
+      }
+      .padding(WorkbenchStyle.panelInset)
+    }
+  }
+
+  private var headline: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(showsReturn ? "Zeitgewichtete Rendite" : "Gesamtvermögen")
+        .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+        .accessibilityAddTraits(.isHeader)
+      Text(
+        showsReturn
+          ? WorkbenchFormat.percent(overview?.twr, signed: true)
+          : WorkbenchFormat.money(overview?.totalValue, currency)
+      )
+      .font(.system(size: 43, weight: .semibold))
+      .monospacedDigit().tracking(-1.15).lineLimit(1).minimumScaleFactor(0.65)
+      Text(
+        showsReturn
+          ? "\(model.period.title) · zeitgewichtet (TTWROR)"
+          : "Stand \(WorkbenchFormat.dayLabel(overview?.date ?? WorkbenchFormat.iso(model.valuationDate))) · \(currency)"
+      )
+      .font(.caption).foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  private var chartControls: some View {
+    VStack(alignment: .trailing, spacing: 7) {
+      Picker("Diagrammkennzahl", selection: $showsReturn) {
+        Text("Vermögen").tag(false)
+        Text("Rendite").tag(true)
+      }
+      .pickerStyle(.segmented)
+      .labelsHidden()
+      .frame(width: 166)
+      PeriodPicker(model: model)
+    }
+  }
+}
+
+private struct OverviewAssetMix: View {
+  let overview: Overview
+  let onAllocation: () -> Void
+
+  private struct Slice: Identifiable {
+    let label: String
+    let value: String?
+    let color: Color
+    var id: String { label }
+    var amount: Decimal? { WorkbenchFormat.decimal(value) }
+  }
+
+  var body: some View {
+    let slices = [
+      Slice(label: "Wertpapiere", value: overview.securitiesValue, color: WorkbenchStyle.teal),
+      Slice(label: "Konten", value: overview.cashValue, color: WorkbenchStyle.blue),
+    ]
+    let total = WorkbenchFormat.decimal(overview.totalValue)
+    let amounts = slices.compactMap(\.amount)
+    let showChart = amounts.count == slices.count && amounts.allSatisfy { $0 >= 0 }
+      && total.map { $0 > 0 } == true
+    Panel {
+      VStack(alignment: .leading, spacing: 12) {
+        PanelTitle("Vermögensmix", "Wertpapiere und Kontensalden")
+        if showChart {
+          Chart(slices) { slice in
+            if let amount = slice.amount, amount > 0 {
+              SectorMark(
+                angle: .value("Wert", NSDecimalNumber(decimal: amount).doubleValue),
+                innerRadius: .ratio(0.72), angularInset: 1.5
+              )
+              .cornerRadius(2)
+              .foregroundStyle(slice.color)
+            }
+          }
+          .frame(height: 114)
+          .accessibilityHidden(true)
+        }
+        VStack(spacing: 8) {
+          ForEach(slices) { slice in
+            HStack {
+              Circle().fill(slice.color).frame(width: 8, height: 8).accessibilityHidden(true)
+              Text(slice.label)
+              Spacer(minLength: 4)
+              Text(WorkbenchFormat.money(slice.value, overview.baseCurrency))
+                .monospacedDigit().fontWeight(.medium)
+            }
+            .font(.subheadline)
+            .accessibilityElement(children: .combine)
+          }
+        }
+        Divider()
+        Button(action: onAllocation) {
+          Label("Allokation öffnen", systemImage: "arrow.right")
+        }.buttonStyle(.link)
+      }
+      .padding(WorkbenchStyle.panelInset)
+    }
   }
 }
 
@@ -88,6 +241,7 @@ struct ReportScopePicker: View {
   @ObservedObject var model: AppModel
   var body: some View {
     let document = model.document
+    let labels = BookingImportLabels(document)
     if !document.accounts.isEmpty || !document.portfolios.isEmpty {
       Picker("Berichtsbereich", selection: $model.reportScopeSelection) {
         Text("Gesamtes Portfolio").tag(ReportScopeSelection.client)
@@ -99,13 +253,16 @@ struct ReportScopePicker: View {
         if !document.portfolios.isEmpty {
           Section("Depots mit Verrechnungskonto") {
             ForEach(document.portfolios) {
-              Text($0.name).tag(ReportScopeSelection.portfolio($0.id))
+              Text("Depot · \(labels.portfolio($0.id))")
+                .tag(ReportScopeSelection.portfolio($0.id))
             }
           }
         }
         if !document.accounts.isEmpty {
           Section("Konten") {
-            ForEach(document.accounts) { Text($0.name).tag(ReportScopeSelection.account($0.id)) }
+            ForEach(document.accounts) {
+              Text("Konto · \(labels.account($0.id))").tag(ReportScopeSelection.account($0.id))
+            }
           }
         }
       }
@@ -195,17 +352,22 @@ struct HoldingsTable: View {
         }.width(min: 170)
         TableColumn("Stück") { row in
           Text(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
         TableColumn("Kurs") { row in
           Text(WorkbenchFormat.money(row.holding.price, row.holding.currency)).monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
         TableColumn("Marktwert") { row in
           Text(WorkbenchFormat.money(row.holding.value, row.holding.currency)).monospacedDigit()
+            .fontWeight(.medium)
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 90, ideal: 115)
         TableColumn("Kursgewinn") { row in
           Text(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
             .foregroundStyle(WorkbenchFormat.percentColor(row.holding.gainPercent))
             .monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 80, ideal: 92)
       }
       .tableStyle(.inset(alternatesRowBackgrounds: true))

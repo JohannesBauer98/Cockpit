@@ -7,7 +7,7 @@ struct LedgerDetailPage: View {
   let back: () -> Void
   let onSecurity: (String) -> Void
   let openAccount: (LedgerDetailTarget) -> Void
-  let openBookings: (String) -> Void
+  let openBookings: (LedgerDetailTarget) -> Void
   let importBookings: (LedgerDetailTarget, LedgerImportFormat) -> Void
   let edit: (NativeEditor) -> Void
   @State private var completed: Key?
@@ -34,11 +34,11 @@ struct LedgerDetailPage: View {
     switch owner {
     case .account(let account):
       heading(
-        account.name, subtitle: "Konto · \(account.currency)", id: account.id, note: account.note,
+        account.name, subtitle: "Konto · \(account.currency)", note: account.note,
         retired: account.retired == true)
     case .portfolio(let portfolio):
       heading(
-        portfolio.name, subtitle: "Depot", id: portfolio.id, note: portfolio.note,
+        portfolio.name, subtitle: "Depot", note: portfolio.note,
         retired: portfolio.retired == true)
     }
     Group {
@@ -62,7 +62,7 @@ struct LedgerDetailPage: View {
   }
 
   @ViewBuilder private func heading(
-    _ name: String, subtitle: String, id: String, note: String?, retired: Bool
+    _ name: String, subtitle: String, note: String?, retired: Bool
   ) -> some View {
     let note = note.flatMap(optional)
     let stamp = DocumentStamp(model)
@@ -75,7 +75,7 @@ struct LedgerDetailPage: View {
         Label("Buchungen importieren", systemImage: "square.and.arrow.down")
       }
       Button {
-        openBookings(id)
+        openBookings(owner.target)
       } label: {
         Label("Buchungen öffnen", systemImage: "list.bullet.rectangle")
       }.buttonStyle(.borderedProminent)

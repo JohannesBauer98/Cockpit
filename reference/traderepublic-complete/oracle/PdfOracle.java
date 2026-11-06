@@ -79,6 +79,7 @@ public class PdfOracle {
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
                 row.put("securityName", tx.getSecurity() == null ? null : tx.getSecurity().getName());
+                row.put("securityTicker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
                 row.put("units", tx.getUnits().map(unit -> {
                     var values = new LinkedHashMap<String,Object>();
                     values.put("type", unit.getType().name()); values.put("currency", unit.getAmount().getCurrencyCode()); values.put("amount", Long.toString(unit.getAmount().getAmount()));

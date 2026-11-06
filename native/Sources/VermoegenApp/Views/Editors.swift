@@ -832,6 +832,7 @@ private struct TransactionEditor: View {
   }
 
   var body: some View {
+    let labels = BookingImportLabels(document)
     SheetLayout(
       title: copyDraft != nil
         ? "Buchung duplizieren" : row == nil ? "Buchung erfassen" : "Buchung bearbeiten",
@@ -849,14 +850,14 @@ private struct TransactionEditor: View {
       Picker(isPortfolio ? "Depot" : "Konto", selection: $ownerId) {
         Text("Bitte wählen").tag("")
         if isPortfolio {
-          ForEach(document.portfolios) { value in Text(value.name).tag(value.id) }
+          ForEach(document.portfolios) { value in Text(labels.portfolio(value.id)).tag(value.id) }
         } else {
           let accounts =
             copyDraft.map { draft in
               document.accounts.filter { $0.currency == draft.source.currency }
             } ?? document.accounts
           ForEach(accounts) { value in
-            Text("\(value.name) · \(value.currency)").tag(value.id)
+            Text(labels.account(value.id)).tag(value.id)
           }
         }
       }.disabled(row != nil)
@@ -875,12 +876,12 @@ private struct TransactionEditor: View {
         Picker("Verrechnungskonto", selection: $peer) {
           Text("Bitte wählen").tag("")
           ForEach(document.accounts) { value in
-            Text("\(value.name) · \(value.currency)").tag(value.id)
+            Text(labels.account(value.id)).tag(value.id)
           }
         }
       }
       if row == nil && type == "TRANSFER_OUT" {
-        targetFields
+        targetFields(labels)
       } else if let linkedTransfer {
         let accountName = document.accounts.first { $0.id == linkedTransfer.ownerId }?.name ?? "—"
         LabeledContent("Gegenkonto", value: "\(accountName) · \(linkedTransfer.currency)")
@@ -921,18 +922,13 @@ private struct TransactionEditor: View {
     }
     .onChange(of: ownerType) { _, value in
       type = value == "portfolio" ? "BUY" : "DEPOSIT"
-      ownerId =
+      let selected =
         (value == "portfolio" ? document.portfolios.first?.id : document.accounts.first?.id) ?? ""
-      target = ""
+      if ownerId == selected { updateOwnerDefaults(selected) }
+      ownerId = selected
     }
     .onChange(of: ownerId) { _, value in
-      if isPortfolio {
-        peer = document.portfolios.first(where: { $0.id == value })?.referenceAccountId ?? ""
-      } else {
-        currency =
-          document.accounts.first(where: { $0.id == value })?.currency ?? document.baseCurrency
-      }
-      target = ""
+      updateOwnerDefaults(value)
     }
     .onChange(of: peer) { _, value in
       if let account = document.accounts.first(where: { $0.id == value }) {
@@ -953,17 +949,29 @@ private struct TransactionEditor: View {
     }
   }
 
-  private var targetFields: some View {
+  private func updateOwnerDefaults(_ id: String) {
+    if isPortfolio {
+      peer = document.portfolios.first(where: { $0.id == id })?.referenceAccountId ?? ""
+    } else {
+      peer = ""
+    }
+    let accountId = isPortfolio ? peer : id
+    currency = document.accounts.first(where: { $0.id == accountId })?.currency
+      ?? document.baseCurrency
+    target = ""
+  }
+
+  private func targetFields(_ labels: BookingImportLabels) -> some View {
     Group {
       Picker(isPortfolio ? "Zieldepot" : "Zielkonto", selection: $target) {
         Text("Bitte wählen").tag("")
         if isPortfolio {
           ForEach(document.portfolios.filter { $0.id != ownerId }) { value in
-            Text(value.name).tag(value.id)
+            Text(labels.portfolio(value.id)).tag(value.id)
           }
         } else {
           ForEach(document.accounts.filter { $0.id != ownerId }) { value in
-            Text("\(value.name) · \(value.currency)").tag(value.id)
+            Text(labels.account(value.id)).tag(value.id)
           }
         }
       }.onChange(of: target) { _, _ in targetAmount = "" }

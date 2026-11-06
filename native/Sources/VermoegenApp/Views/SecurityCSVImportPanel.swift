@@ -39,22 +39,42 @@ struct SecurityCSVImportPanel: View {
       databaseReady: model.databaseReady) == true
   }
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text("Wertpapierstammdaten aus CSV").font(.headline)
-      Text("Neue Wertpapiere und Änderungen werden vor der Übernahme angezeigt. Vorhandene Kursanbieter und weitere Stammdaten bleiben erhalten.").font(.caption).foregroundStyle(.secondary)
-      HStack {
-        Button("CSV auswählen …", action: chooseFile).disabled(!model.databaseReady)
-        Text(filename.isEmpty ? "Keine Datei ausgewählt" : filename).lineLimit(1)
+    VStack(alignment: .leading, spacing: 12) {
+      PanelTitle(
+        "Wertpapierstammdaten aus CSV",
+        "Neue Wertpapiere und Änderungen an vorhandenen Stammdaten prüfen")
+      HStack(spacing: 10) {
+        Button(action: chooseFile) {
+          Label("CSV auswählen …", systemImage: "folder")
+        }.disabled(!model.databaseReady)
+        Text(filename.isEmpty ? "Keine Datei ausgewählt" : filename)
+          .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
       }
-      Grid(alignment: .leading) {
-        ForEach(fields, id: \.0) { field in
-          GridRow {
-            Text(field.1)
-            TextField("Spaltenüberschrift", text: Binding(get: { column(field.0) }, set: { columnNames[field.0] = $0; preview = nil }))
+      DisclosureGroup("CSV-Spalten und Dezimaltrennzeichen") {
+        VStack(alignment: .leading, spacing: 10) {
+          Text("Ordne Feldern bei Bedarf abweichende Spaltenüberschriften zu.")
+            .font(.caption).foregroundStyle(.secondary)
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: 146), spacing: 10)], spacing: 8) {
+            ForEach(fields, id: \.0) { field in
+              VStack(alignment: .leading, spacing: 3) {
+                Text(field.1).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                TextField(
+                  field.1, text: Binding(
+                    get: { column(field.0) },
+                    set: { columnNames[field.0] = $0; preview = nil })
+                )
+                .labelsHidden()
+              }
+            }
           }
-        }
+          Picker("Dezimaltrennzeichen", selection: $decimalSeparator) {
+            Text("Komma").tag(",")
+            Text("Punkt").tag(".")
+          }
+          .frame(maxWidth: 250)
+          .onChange(of: decimalSeparator) { _, _ in preview = nil }
+        }.padding(.top, 6)
       }
-      Picker("Dezimaltrennzeichen", selection: $decimalSeparator) { Text("Komma").tag(","); Text("Punkt").tag(".") }.onChange(of: decimalSeparator) { _, _ in preview = nil }
       Button("Vorschau erstellen") {
         guard current, let session else { message = "Das Portfolio wurde geändert. Bitte die CSV erneut auswählen."; return }
         preview = parseSecurityCSV(text, document: session.document,

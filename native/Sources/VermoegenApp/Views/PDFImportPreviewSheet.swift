@@ -32,10 +32,10 @@ struct PDFImportPreviewSheet: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
-      Text("PDF-Importvorschau").font(.title2.weight(.semibold))
-      Text("Prüfe die Belege und wähle aus, welche Dateien du übernehmen möchtest.")
-        .font(.subheadline).foregroundStyle(.secondary)
+    VStack(alignment: .leading, spacing: 12) {
+      PanelTitle(
+        "PDF-Importvorschau",
+        "Prüfe die Belege und wähle aus, welche Dateien du übernehmen möchtest.")
       filesTable
       if !invalidSelected.isEmpty {
         HStack {
@@ -43,7 +43,7 @@ struct PDFImportPreviewSheet: View {
             "Wähle fehlerhafte Dateien vor der Übernahme ab.",
             systemImage: "exclamationmark.triangle"
           )
-          .font(.caption).foregroundStyle(.red)
+          .font(.subheadline).foregroundStyle(WorkbenchStyle.negative)
           Spacer()
           Button("Fehlerhafte Dateien abwählen") {
             select(selected.subtracting(invalidSelected.map(\.id)))
@@ -61,21 +61,27 @@ struct PDFImportPreviewSheet: View {
         transactionsTable
       }
       if stale {
-        Text("Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.")
-          .font(.caption).foregroundStyle(.red)
+        Label(
+          "Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.",
+          systemImage: "exclamationmark.circle"
+        ).font(.subheadline).foregroundStyle(WorkbenchStyle.negative)
       }
-      if let error { Text(error).font(.caption).foregroundStyle(.red).textSelection(.enabled) }
-      HStack {
+      if let error {
+        Text(error).font(.subheadline).foregroundStyle(WorkbenchStyle.negative)
+          .textSelection(.enabled)
+      }
+      Divider()
+      HStack(spacing: 8) {
         Text(
           "\(selected.count) von \(item.batch.files.count) Dateien ausgewählt · \(review.count) Buchungen zur Übernahme"
         )
-        .font(.caption).foregroundStyle(.secondary)
+        .font(.subheadline).foregroundStyle(.secondary)
         Spacer()
         Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button("Buchungen übernehmen", action: save).keyboardShortcut(.defaultAction)
           .buttonStyle(.borderedProminent).disabled(stale || !review.canImport)
       }
-    }.padding(16).frame(width: 870)
+    }.padding(WorkbenchStyle.panelInset).frame(width: 870)
   }
 
   private var filesTable: some View {
@@ -111,7 +117,7 @@ struct PDFImportPreviewSheet: View {
 
   private func fileStatus(_ file: ImportBatchFile) -> (text: String, color: Color) {
     if !selected.contains(file.id) { return ("Abgewählt", .secondary) }
-    if !file.preview.errors.isEmpty { return ("Fehler", .red) }
+    if !file.preview.errors.isEmpty { return ("Fehler", WorkbenchStyle.negative) }
     if file.preview.transactions.isEmpty { return ("Keine Buchungen", .secondary) }
     return ("Bereit", WorkbenchStyle.teal)
   }

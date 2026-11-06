@@ -30,6 +30,7 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     var result = ImportPreview(source: bank)
     do {
         guard bank != "PDF (unbekannt)" else { throw PortfolioIOError.invalid("Kein unterstützter PDF-Anbieter erkannt") }
+        if bank == "Trade Republic", let expanded = try parseTradeRepublicExtended(raw, context: context) { return expanded }
         if bank == "Trade Republic" {
             guard regexFirst(text, "^TRADE REPUBLIC BANK GMBH(?:, BRANCH [A-Z]+|, SUCURSAL EN ESPAÑA)?(?: |$)", options: .anchorsMatchLines) != nil else { throw PortfolioIOError.invalid("Trade-Republic-Absenderkopf fehlt") }
         }

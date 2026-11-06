@@ -41,10 +41,10 @@ N26-Kontobewegungen, zusätzliche echte IB-Flex-Anlageklassen und die Mehrreihen
 
 Explizite Konto-/Depotüberträge sind jetzt mit 27 tatsächlichen Original-Extractor-/InsertAction-Fällen, 129 Importprüfungen und 18 AppModel-/SQLite-Prüfungen integriert. Zwei konkrete Ziele je Datei sind möglich; weitere Ziel-/FX-Modi bleiben geschützt. Deutsche Bank ergänzt 36 finanzielle Matches und fünf reine Skip-Belege aus 50 Varianten. Die Monats-Heatmap besitzt neun Original-Widgetfälle und 302 gezielte Ansichtsprüfungen. Zusätzliche Zahlungsgrenzen sichern übertragene FIFO-Lose und abgeschlossene Long-Phasen vor späteren Shorts.
 
-Aktuelle Priorität auf ausdrücklichen Wunsch: Trade Republic zuverlässig prüfen und alltagswichtige Funktionen zur Testbarkeit abschließen. DAB, Onvista und DEGIRO sind zurückgestellt; vorhandene Arbeitsstände bleiben isoliert erhalten. Wertpapierstammdaten-CSV ist in der Testversion integriert, Bestandslisten-CSV bleibt im Staging.
+Aktuelle Priorität auf ausdrücklichen Wunsch sind Trade Republic, Bestandslisten-CSV, belegte Fachvarianten und die native Bedienoberfläche. Die Arbeitsstände von DAB, Onvista und DEGIRO bleiben isoliert.
 
-Der aktuelle Testumfang umfasst Trade-Republic-Fehlerkorrekturen und vollständige Beleginventur, Wertpapierstammdaten-CSV, eine lesbare PDF-Detailvorschau, abgesicherte Bearbeitungs-/Importdialoge und den gemeinsamen Sparplankalender. Der nächste Schritt ist praktische Nutzerprüfung dieser Version. Offene TR-Kontoauszugs-/Krypto-/internationale Varianten, weitere fachliche Lücken sowie die vollständige grafische Abnahme werden danach nach tatsächlichem Testbefund priorisiert. Neue Bankports haben aktuell keine Priorität.
+Die erste Testversion umfasst Trade-Republic-Fehlerkorrekturen und die vollständige Beleginventur, Wertpapierstammdaten-CSV, eine lesbare PDF-Detailvorschau, abgesicherte Bearbeitungs-/Importdialoge und den gemeinsamen Sparplankalender. `ITERATION-1.md` hält diesen historischen Umfang fest.
 
 ## Abschluss dieser Entwicklungsrunde
 
-Der Nutzer hat das Ziel auf eine solide erste native Testversion mit anschließendem Stopp und transparenter Restliste begrenzt. Diese Runde endet mit dem vollständig geprüften App-Paket. Weitere Implementierungen beginnen erst nach neuer Aufgabenverteilung. `ITERATION-1.md` beschreibt den ausgelieferten Umfang, bekannte Grenzen und Vorschläge für getrennte Folgeaufträge. DAB, Onvista, DEGIRO und Bestandslisten-CSV bleiben zurückgestellte Arbeitsstände und gehören nicht zur Testversion.
+Die zweite Runde endet mit einer integrierten Mac-Testversion und einer nach Befund geordneten Restliste. Weitere Implementierungen beginnen erst nach neuer Aufgabenverteilung.

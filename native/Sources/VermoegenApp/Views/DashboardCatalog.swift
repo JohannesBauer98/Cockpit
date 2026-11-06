@@ -162,7 +162,7 @@ enum DashboardWidgetKind: String, CaseIterable, Identifiable, Sendable {
     [.monthlyEarnings, .quarterlyEarnings, .yearlyEarnings].contains(self)
   }
   var needsCompleteMonths: Bool {
-    [.monthlyTransfers, .earningsHeatmap, .taxesHeatmap, .feesHeatmap, .investmentsHeatmap]
+    [.monthlyTransfers, .earningsHeatmap, .taxesHeatmap, .feesHeatmap]
       .contains(self)
   }
 
@@ -197,7 +197,7 @@ enum DashboardWidgetKind: String, CaseIterable, Identifiable, Sendable {
     if self == .dividendEvents {
       keys.formUnion(["DATE_TYPE_FILTER", "SECURITY_FILTER", "START_YEAR"])
     }
-    if self == .investmentsHeatmap { keys.formUnion(["EARNING_TYPE", "NET_GROSS"]) }
+    if self == .investmentsHeatmap { keys.formUnion(["EARNING_TYPE", "NET_GROSS", "LAYOUT"]) }
     if usesEarnings
       || [
         .tradeStatistics, .tradeProfitLoss, .tradeHoldingPeriod, .activityChart, .holdingsChart,

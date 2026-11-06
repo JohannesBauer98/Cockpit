@@ -23,26 +23,25 @@ struct RootView: View {
       ) {
         sidebarSection(
           "Portfolio",
-          sections: [
-            .overview, .securities, .accounts, .groups, .transactions, .plans, .watchlists,
-          ])
+          sections: [.overview, .securities, .accounts, .groups, .watchlists])
         sidebarSection(
           "Analyse", sections: [.performance, .allocation, .trades, .payments, .dashboards])
-        sidebarSection("Verwaltung", sections: [.currencies, .transfer, .settings])
+        sidebarSection("Buchungen & Import", sections: [.transactions, .plans, .transfer])
+        sidebarSection("Verwaltung", sections: [.currencies, .settings])
       }
       .listStyle(.sidebar)
       .disabled(!model.databaseReady)
-      .navigationSplitViewColumnWidth(min: 176, ideal: 205, max: 260)
+      .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
       .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
     } detail: {
       ScrollView {
-        VStack(alignment: .leading, spacing: 15) {
+        VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
           if model.databaseReady { sectionContent } else { DatabaseRecoveryPage(model: model) }
         }
         .id(model.documentIdentity)
         .frame(maxWidth: 1380, alignment: .leading)
-        .padding(.horizontal, 25)
-        .padding(.top, 21)
+        .padding(.horizontal, 26)
+        .padding(.top, 24)
         .padding(.bottom, 30)
         .frame(maxWidth: .infinity, alignment: .center)
       }
@@ -52,7 +51,7 @@ struct RootView: View {
       .navigationTitle(model.databaseReady ? model.selection.title : "Vermögen öffnen")
     }
     .navigationSplitViewStyle(.balanced)
-    .tint(WorkbenchStyle.teal)
+    .tint(WorkbenchStyle.accent)
     .environment(\.locale, WorkbenchFormat.locale)
     .onChange(of: model.documentIdentity) { _, _ in
       editor = nil
@@ -102,19 +101,19 @@ struct RootView: View {
   }
 
   private var sidebarBrand: some View {
-    HStack(spacing: 9) {
-      Image(systemName: "square.3.layers.3d")
-        .font(.system(size: 19, weight: .semibold))
-        .foregroundStyle(.white)
+    HStack(spacing: 10) {
+      Image(systemName: "chart.line.uptrend.xyaxis")
+        .font(.system(size: 17, weight: .semibold))
+        .foregroundStyle(WorkbenchStyle.teal)
         .frame(width: 36, height: 36)
-        .background(WorkbenchStyle.teal, in: RoundedRectangle(cornerRadius: 10))
+        .background(WorkbenchStyle.teal.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 1) {
-        Text("Vermögen").font(.headline)
-        Text("Portfolio Workbench").font(.caption2).foregroundStyle(.secondary)
+        Text("Vermögen").font(.system(size: 16, weight: .semibold))
+        Text("Portfolioverwaltung").font(.caption).foregroundStyle(.secondary)
       }
       Spacer()
-    }.padding(.horizontal, 13).padding(.vertical, 9)
+    }.padding(.horizontal, 14).padding(.vertical, 10)
   }
 
   private func sidebarSection(_ name: String, sections: [AppSection]) -> some View {
@@ -157,10 +156,11 @@ struct RootView: View {
         let context: BookingContext
         if model.selection == .transactions {
           context = BookingContext(
-            ownerId: bookingScope.ownerId, type: bookingCreationType(bookingType))
+            owner: bookingScope.target, type: bookingCreationType(bookingType))
         } else {
           switch model.reportScopeSelection {
-          case .account(let id), .portfolio(let id): context = BookingContext(ownerId: id)
+          case .account(let id): context = BookingContext(owner: .account(id))
+          case .portfolio(let id): context = BookingContext(owner: .portfolio(id))
           case .client, .group: context = BookingContext()
           }
         }
@@ -206,7 +206,8 @@ struct RootView: View {
         onAllPositions: {
           focusedSecurity = nil
           model.selection = .securities
-        })
+        },
+        onAllocation: { model.selection = .allocation })
     case .securities:
       SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: presentEditor)
     case .accounts:
@@ -261,12 +262,9 @@ struct RootView: View {
     model.selection = .securities
   }
 
-  private func openBookings(_ id: String) {
-    guard model.databaseReady,
-      model.document.accounts.contains(where: { $0.id == id })
-        || model.document.portfolios.contains(where: { $0.id == id })
-    else { return }
-    bookingScope = .owner(id)
+  private func openBookings(_ target: LedgerDetailTarget) {
+    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    bookingScope = .owner(target)
     bookingType = ""
     model.selection = .transactions
   }
@@ -372,7 +370,7 @@ struct RootView: View {
       openLedgerDetail(.portfolio(id))
     case .transaction(let id):
       guard let row = model.document.transactions.first(where: { $0.id == id }) else { return }
-      openBookings(row.ownerId)
+      if let target = LedgerDetailTarget(row) { openBookings(target) }
       editBooking(row)
     }
   }

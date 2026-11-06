@@ -206,7 +206,7 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
-      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme. Monats-Heatmap: vollständige Kalendermonate, aktivierungsabhängige Vergleichsreihe, ALPHA/RELATIVE und Jahres-/Streuungs-/Mittelzusätze. Neun tatsächliche Original-Widgetfälle mit 250 Zellen (117 Zahlen, 133 leere Periodenzellen) und 302 Headless-Prüfungen. Fehlendes FX und nichtendliche Werte bleiben offen. Vorsteuer, Klassifizierung, komplexe freie Reihen und interaktive Bedienung weiterhin ungeprüft.",
+      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme. Monats-Heatmap: vollständige Kalendermonate, aktivierungsabhängige Vergleichsreihe, ALPHA/RELATIVE und Jahres-/Streuungs-/Mittelzusätze. Neun tatsächliche Original-Widgetfälle mit 250 Zellen (117 Zahlen, 133 leere Periodenzellen) und 302 Headless-Prüfungen. Fehlendes FX und nichtendliche Werte bleiben offen. Vorsteuer, Klassifizierung, komplexe freie Reihen und interaktive Bedienung weiterhin ungeprüft. Die Investitions-Heatmap ergänzt ganze Monate, Zugänge allein oder saldiert, Brutto oder Netto, Jahressumme und optionalen Monatsdurchschnitt. Acht Fälle des Originalwidgets geprüft.",
       "evidence": [
         "reference/native-dashboard-reorder.comparison.json",
         "reference/native-dashboard-series.comparison.json",
@@ -214,7 +214,8 @@
         "reference/native-chart-profiles.comparison.json",
         "reference/native-chart-profile-style.comparison.json",
         "reference/native-dashboard-yearly-heatmap.comparison.json",
-        "reference/native-dashboard-monthly-heatmap.comparison.json"
+        "reference/native-dashboard-monthly-heatmap.comparison.json",
+        "reference/native-iteration-2-domain.comparison.json"
       ]
     },
     {
@@ -294,12 +295,13 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen.",
+      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen. Bestandslisten-CSV erzeugt Depotkäufe mit Kontobelastung und optionalen historischen Kursen. Zehn erfolgreiche Originalvergleiche und vier Schutzfälle. Projekt-/Revisionsbindung, XML-Vorprüfung und ein SQLite-/Undo-Schritt. Gemischte Ziele, abweichende Wertpapierwährungen und erneutes Einlesen als Dublettenabgleich bleiben offen.",
       "evidence": [
         "reference/native-csv-explicit.comparison.json",
         "reference/native-csv-transfers.comparison.json",
         "reference/native-security-csv.comparison.json",
-        "reference/native-testable-workflows.comparison.json"
+        "reference/native-testable-workflows.comparison.json",
+        "reference/native-iteration-2-domain.comparison.json"
       ]
     },
     {
@@ -317,7 +319,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Vorschau/Textparser für 13 Bankfamilien; 632 finanzielle Matches plus sechs reine Skip-Belege bei 799 vollständig inventarisierten Korpusfällen. 161 Fälle sichtbar geschützt, jede bisher akzeptierte Datei regressionsgeprüft. Dokumente mit Finanzzeilen und zusätzlichen Skips werden nur nach getrenntem Vergleich beider Listen als finanzieller Match gezählt. Fehler blockieren Import; 129 weitere registrierte Adapter nicht implementiert. Keine allgemeine Bankparität.",
+      "scope": "Native Vorschau und Textparser für 13 Bankfamilien. 741 finanzielle Matches, elf reine Skip-Belege und 208 gesperrte Varianten bei 960 Banktexten. Einzelregression gegen alle zuvor akzeptierten Dateien ohne Abweichung. Dokumente mit Buchungen und zusätzlichen Skips werden in beiden Listen verglichen und einmal als finanzieller Match gezählt. Fehler sperren die ganze Datei. 129 registrierte Adapter bleiben offen.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-fintechgroupbank.comparison.json",
@@ -347,13 +349,14 @@
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/SecurityEvent.java",
-      "scope": "Native Splitvorschau mit PP-MathContext-10-Rundung gegen zwölf Originalfälle; NOTE anlegen/bearbeiten/löschen mit XML-Escaping, Referenz- und Metadatenerhalt geprüft. Split-Überlauf wird abgewiesen; keine vollständige Corporate-Action-Parität. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten.",
+      "scope": "Native Splitvorschau mit PP-MathContext-10-Rundung gegen zwölf Originalfälle; NOTE anlegen/bearbeiten/löschen mit XML-Escaping, Referenz- und Metadatenerhalt geprüft. Split-Überlauf wird abgewiesen; keine vollständige Corporate-Action-Parität. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten. Die Richtung einzelner unverbundener Ein- und Auslieferungen ist umkehrbar. Sieben Originalaktionsfälle vergleichen Brutto, neuen Nettobetrag und vollständige Units. Fusionen und Abspaltungen bleiben offen.",
       "evidence": [
         "native/Checks/IOChecks.swift",
         "reference/stock-split-precision.pp-0.90.0.json",
         "native/UITests/main.swift",
         "reference/native-security-events.comparison.json",
-        "reference/native-dividend-metadata.comparison.json"
+        "reference/native-dividend-metadata.comparison.json",
+        "reference/native-iteration-2-domain.comparison.json"
       ]
     },
     {
@@ -398,7 +401,7 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten. Prüfbarer Testumfang: PDF-Buchungsdetails mit einzelnen Gebühren/Steuern/FX und Gegenbuchungen; direkte Konto-/Einzahlungsaktionen für neue Dateien; Projekt-/Revisionsbindung für Bearbeitungsdialoge, CSV und Dateiersatz. Sichtbare neue Dialogabnahme bleibt separat.",
+      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; der Checkpoint führt die sichtbare Bedienprobe separat. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten. Prüfbarer Testumfang: PDF-Buchungsdetails mit einzelnen Gebühren/Steuern/FX und Gegenbuchungen; direkte Konto-/Einzahlungsaktionen für neue Dateien; Projekt-/Revisionsbindung für Bearbeitungsdialoge, CSV und Dateiersatz. Neu gruppierte Seitenleiste, native Vermögens-/Renditeübersicht, Kennzahlen, Positionen und Aufteilung. Import- und Vorschaupfade überarbeitet. Journal, Suche und Detailnavigation behandeln Konto und Depot typisiert.",
       "evidence": [
         "native/UITests/main.swift",
         "reference/native-checkpoint.json",
@@ -1581,9 +1584,10 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
-      "scope": "248 tatsächliche Originalbelege inventarisiert: 119 finanzielle Matches mit 128 Originalbuchungen und 119 XML-Rundläufen; 129 Varianten geschützt oder noch nicht unterstützt. Sieben angenommene englische Dividenden mit fehlender Quellensteuer korrigiert, vier belastete Vorabpauschalen ergänzt. Geordnete Null-/FX-Units, Metadaten und atomare Fehler durch 270 gezielte Prüfszenarien belegt. Keine vollständige TR-Adapterparität.",
+      "scope": "248 Originalbelege inventarisiert. 188 finanzielle Matches mit 244 Originalbuchungen, fünf Skip-Dokumente und 55 gesperrte Belege. 69 zusätzliche finanzielle Matches für Kontoauszüge, Krypto, internationale Handelsbelege, Zahlungsbelege und einzelne Tilgungs- und Ausbuchungsvarianten. Alle 119 früheren Treffer einzeln erhalten. 47 Originalfehler, vier Widersprüche und vier Zuordnungsfälle bleiben getrennt.",
       "evidence": [
-        "reference/native-traderepublic-complete.comparison.json"
+        "reference/native-traderepublic-complete.comparison.json",
+        "reference/native-pdf-corpus.comparison.json"
       ]
     },
     {

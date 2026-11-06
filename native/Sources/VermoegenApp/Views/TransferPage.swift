@@ -11,22 +11,23 @@ struct TransferPage: View {
   @State private var restoreStamp: DocumentStamp?
 
   var body: some View {
-    PageTitle("Import & Export", "Portfoliodaten übernehmen, exportieren und sichern.")
+    PageTitle("Import & Export", "Portfolio, Buchungen und Wertpapierdaten lokal austauschen.")
     Panel {
       VStack(alignment: .leading, spacing: 12) {
-        PanelTitle("Portfolio importieren", "Aus einer XML-Datei von Portfolio Performance")
         ActionLine(
-          symbol: "doc.badge.plus", title: "Portfolio-Performance-XML",
-          detail: "Übernimmt Wertpapiere, Konten, Depots, Buchungen und gespeicherte Konfiguration."
+          symbol: "doc.badge.plus", title: "Portfolio importieren",
+          detail: "Wertpapiere, Konten, Depots, Buchungen und Einstellungen aus einer PP-XML-Datei übernehmen."
         ) {
           Button("XML-Datei auswählen …", action: model.chooseImport)
             .buttonStyle(.borderedProminent)
         }
         DataWarnings(title: "Importhinweise", messages: model.document.warnings)
-      }.padding(14)
+      }.padding(WorkbenchStyle.panelInset)
     }
     BookingImportPanel(model: model, kind: .pdf)
-    Panel { SecurityCSVImportPanel(model: model).padding(14) }.id(model.documentIdentity)
+    Panel { PositionCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
+    Panel { SecurityCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
+      .id(model.documentIdentity)
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
@@ -55,7 +56,7 @@ struct TransferPage: View {
             restore = true
           }
         }
-      }.padding(14)
+      }.padding(WorkbenchStyle.panelInset)
     }
     Color.clear.frame(height: 0).confirmationDialog(
       "Datenbanksicherung wiederherstellen?", isPresented: $restore, titleVisibility: .visible
@@ -126,6 +127,20 @@ struct ActionLine<Action: View>: View {
   @ViewBuilder var action: () -> Action
 
   var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 14) {
+        heading
+        Spacer(minLength: 8)
+        HStack(spacing: 8) { action() }
+      }
+      VStack(alignment: .leading, spacing: 10) {
+        heading
+        HStack(spacing: 8) { action() }
+      }
+    }
+  }
+
+  private var heading: some View {
     HStack(spacing: 10) {
       Image(systemName: symbol)
         .font(.system(size: 15, weight: .semibold))
@@ -134,11 +149,9 @@ struct ActionLine<Action: View>: View {
         .background(WorkbenchStyle.teal.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 3) {
-        Text(title).font(.subheadline.weight(.semibold))
-        Text(detail).font(.caption).foregroundStyle(.secondary)
+        Text(title).font(.headline)
+        Text(detail).font(.subheadline).foregroundStyle(.secondary)
       }
-      Spacer(minLength: 9)
-      action()
     }
   }
 }
@@ -228,17 +241,20 @@ private struct BookingImportPanel: View {
   var body: some View {
     let request = pdfRequest
     Panel {
-      VStack(alignment: .leading, spacing: 11) {
+      VStack(alignment: .leading, spacing: 14) {
         PanelTitle(
           "Buchungen importieren",
-          "Dateien prüfen, Buchungen kontrollieren und anschließend übernehmen")
-        Picker("Dateiformat", selection: $kind) {
-          ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
-            Text($0.rawValue).tag($0)
+          "PDF-Abrechnungen, Buchungs-CSV und Flex-Berichte")
+        HStack {
+          Picker("Dateiformat", selection: $kind) {
+            ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
+              Text($0.rawValue).tag($0)
+            }
           }
+          .frame(maxWidth: 330)
+          .disabled(loading || pdfRequest != nil)
+          Spacer(minLength: 0)
         }
-        .frame(maxWidth: 285)
-        .disabled(loading || pdfRequest != nil)
         if model.document.accounts.isEmpty
           && !(kind == .csv && !model.document.portfolios.isEmpty) {
           ActionLine(
@@ -250,7 +266,7 @@ private struct BookingImportPanel: View {
         } else {
           importForm
         }
-      }.padding(14)
+      }.padding(WorkbenchStyle.panelInset)
     }
     .sheet(item: $preview) { item in BookingPreviewSheet(preview: item, model: model) }
     .sheet(item: $pdfPreview) { item in PDFImportPreviewSheet(item: item, model: model) }
@@ -265,27 +281,31 @@ private struct BookingImportPanel: View {
 
   private var importForm: some View {
     let labels = BookingImportLabels(model.document)
-    return VStack(alignment: .leading, spacing: 9) {
-      HStack {
+    return VStack(alignment: .leading, spacing: 11) {
+      HStack(spacing: 10) {
         Button(action: pickFile) {
           Label(kind == .pdf ? "PDF-Dateien wählen …" : "Datei wählen …", systemImage: "folder")
         }
         if let first = urls.first {
           Text(urls.count == 1 ? first.lastPathComponent : "\(urls.count) PDF-Dateien")
-            .font(.caption).lineLimit(1).help(urls.map(\.lastPathComponent).joined(separator: "\n"))
+            .font(.subheadline).lineLimit(1)
+            .help(urls.map(\.lastPathComponent).joined(separator: "\n"))
+        } else {
+          Text("Keine Datei ausgewählt").font(.subheadline).foregroundStyle(.secondary)
         }
       }
       .disabled(loading || pdfRequest != nil)
-      Text(kind.detail).font(.caption).foregroundStyle(.secondary)
-      HStack(spacing: 13) {
-        Picker("Zielkonto", selection: $account) {
-          Text(kind == .csv ? "Ohne Konto · nur Depotbewegungen" : "Bitte wählen").tag("")
-          ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
+      if kind == .pdf {
+        DisclosureGroup("Unterstützte Belege") {
+          Text(kind.detail).font(.caption).foregroundStyle(.secondary).padding(.top, 5)
         }
-        Picker("Zieldepot", selection: $portfolio) {
-          Text(BookingImportLabels.noPortfolio).tag("")
-          ForEach(model.document.portfolios) { Text(labels.portfolio($0.id)).tag($0.id) }
-        }
+      } else {
+        Text(kind.detail).font(.caption).foregroundStyle(.secondary)
+      }
+      Divider()
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 16) { targetPickers(labels) }
+        VStack(alignment: .leading, spacing: 8) { targetPickers(labels) }
       }.disabled(loading || pdfRequest != nil)
       if let initialTargets, initialTargets.portfolioId == portfolio,
         initialTargets.accountId == nil,
@@ -326,6 +346,7 @@ private struct BookingImportPanel: View {
           }
         }.disabled(loading)
       }
+      Divider()
       HStack {
         if loading || pdfRequest != nil { ProgressView().controlSize(.small) }
         if let request = pdfRequest {
@@ -333,7 +354,10 @@ private struct BookingImportPanel: View {
             .font(.caption).foregroundStyle(.secondary)
           Button("Abbrechen") { pdfRequest = nil }
         }
-        if let error { Text(error).foregroundStyle(.red).font(.caption) }
+        if let error {
+          Label(error, systemImage: "exclamationmark.circle")
+            .foregroundStyle(WorkbenchStyle.negative).font(.subheadline)
+        }
         Spacer()
         Button(action: analyze) {
           Label("Importvorschau erstellen", systemImage: "doc.text.magnifyingglass")
@@ -342,6 +366,17 @@ private struct BookingImportPanel: View {
         .disabled(urls.isEmpty || (account.isEmpty && !(kind == .csv && !portfolio.isEmpty))
           || loading || pdfRequest != nil)
       }
+    }
+  }
+
+  @ViewBuilder private func targetPickers(_ labels: BookingImportLabels) -> some View {
+    Picker("Zielkonto", selection: $account) {
+      Text(kind == .csv ? "Ohne Konto · nur Depotbewegungen" : "Bitte wählen").tag("")
+      ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
+    }
+    Picker("Zieldepot", selection: $portfolio) {
+      Text(BookingImportLabels.noPortfolio).tag("")
+      ForEach(model.document.portfolios) { Text(labels.portfolio($0.id)).tag($0.id) }
     }
   }
 
@@ -527,11 +562,11 @@ private struct BookingPreviewSheet: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 9) {
-      Text("Importvorschau").font(.title2.weight(.semibold))
-      Text(
+    VStack(alignment: .leading, spacing: 12) {
+      PanelTitle(
+        "Importvorschau",
         "\(preview.source.source) · \(preview.source.transactions.count) Buchungen · \(preview.source.securities.count) neue Wertpapiere"
-      ).font(.subheadline).foregroundStyle(.secondary)
+      )
       if !preview.duplicates.isEmpty {
         Text(
           "\(preview.duplicates.count) mögliche Dubletten sind abgewählt. Verknüpfte Buchungen werden gemeinsam ausgewählt."
@@ -539,14 +574,17 @@ private struct BookingPreviewSheet: View {
       }
       DataWarnings(title: "Importfehler", messages: preview.source.errors)
       DataWarnings(title: "Importhinweise", messages: preview.source.warnings)
-      if let error { Text(error).foregroundStyle(.red).font(.caption) }
+      if let error { Text(error).foregroundStyle(WorkbenchStyle.negative).font(.subheadline) }
       if preview.document != DocumentStamp(model) {
-        Text("Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.")
-          .font(.caption).foregroundStyle(.secondary)
+        Label(
+          "Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.",
+          systemImage: "exclamationmark.circle"
+        ).font(.subheadline).foregroundStyle(WorkbenchStyle.negative)
       }
       if !preview.source.transactions.isEmpty { table }
-      HStack {
-        Text("\(count) zur Übernahme").font(.caption).foregroundStyle(.secondary)
+      Divider()
+      HStack(spacing: 8) {
+        Text("\(count) Buchungen zur Übernahme").font(.subheadline).foregroundStyle(.secondary)
         Spacer()
         Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button("Buchungen übernehmen", action: save).keyboardShortcut(.defaultAction).buttonStyle(
@@ -555,7 +593,7 @@ private struct BookingPreviewSheet: View {
         .disabled(
           count == 0 || !preview.source.errors.isEmpty || preview.document != DocumentStamp(model))
       }
-    }.padding(16).frame(width: 760)
+    }.padding(WorkbenchStyle.panelInset).frame(width: 760)
   }
 
   private var table: some View {

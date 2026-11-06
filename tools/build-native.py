@@ -43,7 +43,7 @@ shutil.copy2(icon, contents / "Resources" / "Vermoegen.icns")
 info = {
     "CFBundleName": "Vermögen", "CFBundleDisplayName": "Vermögen",
     "CFBundleIdentifier": "de.johannes.vermoegen", "CFBundleExecutable": "Vermoegen",
-    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "1",
+    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.2.0", "CFBundleVersion": "2",
     "CFBundleIconFile": "Vermoegen.icns",
     "LSMinimumSystemVersion": "14.0", "LSApplicationCategoryType": "public.app-category.finance",
     "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication",
