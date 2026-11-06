@@ -190,6 +190,17 @@ struct DashboardReportCache {
     return snapshot
   }
 
+  private func openingPayments(
+    for scope: DashboardScope, interval: DashboardInterval, timeline: [TimelinePoint]
+  ) -> () throws -> [TimelinePoint] {
+    let document = document
+    let options = scope.options(interval, costMethod: costMethod)
+    return {
+      guard let options else { return timeline }
+      return try dashboardTimelineWithOpeningDay(document, options: options, timeline: timeline)
+    }
+  }
+
   mutating func evaluate(
     _ widget: DashboardWidget, kind: DashboardWidgetKind, interval: DashboardInterval
   ) -> DashboardReportResult {
@@ -257,7 +268,9 @@ struct DashboardReportCache {
       if kind == .fire { return fireReport(widget, series: series, interval: interval) }
       if kind == .clientSeriesChart {
         let chart = configuredClientChart(
-          widget.configuration["CLIENT_DATA_SERIES"], timeline: series.timeline)
+          widget.configuration["CLIENT_DATA_SERIES"], timeline: series.timeline,
+          openingPayments: openingPayments(
+            for: scope, interval: interval, timeline: series.timeline))
         return DashboardReportResult(
           report: .chart(chart, isReturn: false), warnings: series.warnings)
       }
@@ -268,7 +281,12 @@ struct DashboardReportCache {
         let request = DashboardChartRequest(widget: widget, from: interval.start)
         let catalog = chartCatalog
         let snapshotDocument = document
-        let chart = catalog.render(request, document: snapshotDocument, overview: overview) { id in
+        let payments =
+          request.isReturn
+          ? nil : openingPayments(for: scope, interval: interval, timeline: overview.timeline)
+        let chart = catalog.render(
+          request, document: snapshotDocument, overview: overview, openingPayments: payments
+        ) { id in
           guard let scope = resolvedSeries(id), scope != .client else { return nil }
           let item = try snapshot(scope, interval: interval)
           return DashboardScopedLine(

@@ -619,6 +619,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
               ppAccessToken: token, apiKey: key)
             {
               latestQuotes.append((security, result))
+              messages += result.warnings.map { "\(security.name), aktueller Kurs: \($0)" }
             }
           } catch is CancellationError {
             if identity == documentIdentity { status = "Kursabruf abgebrochen" }

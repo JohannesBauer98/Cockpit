@@ -7,10 +7,13 @@ public struct LatestQuote: Sendable, Equatable {
   public var price: Price
   public var details: LatestQuoteDetails
   public var source: String
-  public init(price: Price, details: LatestQuoteDetails = .init(), source: String) {
+  /// Transient fetch diagnostics, never persisted as price metadata.
+  public var warnings: [String]
+  public init(price: Price, details: LatestQuoteDetails = .init(), source: String, warnings: [String] = []) {
     self.price = price
     self.details = details
     self.source = source
+    self.warnings = warnings
   }
 }
 
@@ -234,6 +237,10 @@ public func downloadLatestQuote(
   let feed = configured.feed ?? "MANUAL"
   // These feeds explicitly do not expose a separate latest price in PP.
   guard canRequestLatestQuote(for: security) else { return nil }
+  if feed == "GENERIC_HTML_TABLE" || feed == "GENERIC-JSON" {
+    return try await downloadGenericLatestQuote(for: configured,
+      format: feed == "GENERIC_HTML_TABLE" ? .html : .json)
+  }
   if ["FINNHUB-CANDLE", "QUANDL-DATASETS"].contains(feed) {
     return try await downloadDatasetLatestQuote(for: configured, apiKey: apiKey)
   }

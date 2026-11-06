@@ -102,6 +102,7 @@ struct DashboardChartCatalog {
 
   func render(
     _ request: DashboardChartRequest, document: PortfolioDocument, overview: Overview,
+    openingPayments: (() throws -> [TimelinePoint])? = nil,
     scopedLine: (String) throws -> DashboardScopedLine? = { _ in nil }
   ) -> DashboardChartOutput {
     let available = configurations(isReturn: request.isReturn)
@@ -114,6 +115,8 @@ struct DashboardChartCatalog {
       : setting.split(separator: ",").map(String.init)
     var warnings: [String] = []
     var series: [DashboardChartOutput.Series] = []
+    var clientSeries = ClientChartSeries(
+      timeline: overview.timeline, openingPayments: openingPayments)
     if let id = request.configurationId, configuration?.profile.id != id {
       warnings.append(
         "Die referenzierte Diagrammkonfiguration wurde nicht gefunden. Es wird die verfügbare Standardansicht angezeigt."
@@ -135,8 +138,7 @@ struct DashboardChartCatalog {
       var bar = false
       if let identifier = DashboardDataSeriesKind.parse(id), identifier.kind == .client,
         let aspect = DashboardClientSeries(rawValue: identifier.value),
-        let client = clientChartPoints(
-          aspect, timeline: overview.timeline, isReturn: request.isReturn)
+        let client = clientSeries.points(for: aspect, isReturn: request.isReturn)
       {
         label = client.label
         points = client.points
@@ -184,7 +186,7 @@ struct DashboardChartCatalog {
       warnings.append(
         "\(unsupported) importierte Datenreihen werden in dieser Ansicht noch nicht berechnet.")
     }
-    return DashboardChartOutput(series: series, warnings: warnings)
+    return DashboardChartOutput(series: series, warnings: warnings + clientSeries.warnings)
   }
 
   private func parseColor(_ value: String) -> UInt32? {
@@ -275,6 +277,56 @@ private struct ClientChartPoints {
   let label: String
   let points: [(String, Double)]
   var bar = false
+  var incomplete = false
+}
+
+private struct ClientChartSeries {
+  let timeline: [TimelinePoint]
+  let openingPayments: (() throws -> [TimelinePoint])?
+  private var enriched: [TimelinePoint]?
+  private(set) var warnings: [String] = []
+
+  init(timeline: [TimelinePoint], openingPayments: (() throws -> [TimelinePoint])?) {
+    self.timeline = timeline
+    self.openingPayments = openingPayments
+  }
+
+  mutating func points(for aspect: DashboardClientSeries, isReturn: Bool) -> ClientChartPoints? {
+    let selected = !isReturn && aspect.isPaymentSeries ? paymentTimeline() : timeline
+    let data = clientChartPoints(aspect, timeline: selected, isReturn: isReturn)
+    if data?.incomplete == true {
+      let warning =
+        "Zahlungswerte sind wegen fehlender Wechselkurse oder Buchungsdaten unvollständig."
+      if !warnings.contains(warning) { warnings.append(warning) }
+    }
+    return data
+  }
+
+  private mutating func paymentTimeline() -> [TimelinePoint] {
+    guard let openingPayments else { return timeline }
+    if let enriched { return enriched }
+    do {
+      let points = try openingPayments()
+      enriched = points
+      return points
+    } catch {
+      warnings.append(
+        "Zahlungen am ersten Intervalltag konnten nicht berechnet werden: \(error.localizedDescription)"
+      )
+      enriched = []
+      return []
+    }
+  }
+}
+
+extension DashboardClientSeries {
+  fileprivate var isPaymentSeries: Bool {
+    switch self {
+    case .totals, .investedCapital, .absoluteInvestedCapital, .delta, .allTimeDelta, .dailyReturn:
+      return false
+    default: return true
+    }
+  }
 }
 
 private func clientChartPoints(
@@ -305,23 +357,33 @@ private func clientChartPoints(
   func payments(_ label: String, accumulated: Bool, _ value: (TimelinePoint) -> Double?)
     -> ClientChartPoints
   {
-    var running = 0.0
+    var running: Double? = 0
+    var incomplete = false
     let points = timeline.compactMap { point -> (String, Double)? in
-      guard let amount = value(point) else { return nil }
-      running += amount
-      return (point.date, accumulated ? running : amount)
+      guard let amount = value(point) else {
+        incomplete = true
+        running = nil
+        return nil
+      }
+      if !accumulated { return (point.date, amount) }
+      guard let total = running else { return nil }
+      let next = total + amount
+      running = next
+      return (point.date, next)
     }
-    return ClientChartPoints(label: label, points: points, bar: !accumulated)
+    return ClientChartPoints(
+      label: label, points: points, bar: !accumulated, incomplete: incomplete)
   }
-  let opening = timeline.first?.invested ?? 0
   switch aspect {
   case .totals: return map("Depot und Konten", { $0.value })
-  case .transfers:
-    let points = timeline.enumerated().map { index, point in
-      (point.date, index == 0 ? 0 : point.invested - timeline[index - 1].invested)
+  case .transfers, .accumulatedTransfers:
+    let accumulated = aspect == .accumulatedTransfers
+    return payments(
+      accumulated ? "Kumulierte Nettozuflüsse" : "Nettozuflüsse", accumulated: accumulated
+    ) { point in
+      guard let inbound = point.inbound, let outbound = point.outbound else { return nil }
+      return inbound - outbound
     }
-    return ClientChartPoints(label: "Nettozuflüsse", points: points, bar: true)
-  case .accumulatedTransfers: return map("Kumulierte Nettozuflüsse", { $0.invested - opening })
   case .investedCapital: return map("Anfangswert + Nettozuflüsse", { $0.invested })
   case .absoluteInvestedCapital:
     return map("Investiertes Kapital seit Beginn", { $0.absoluteInvested })
@@ -333,7 +395,7 @@ private func clientChartPoints(
     return payments("Dividenden", accumulated: aspect == .accumulatedDividends, { $0.dividendsNet })
   case .interest, .accumulatedInterest:
     return payments(
-      "Zinsen", accumulated: aspect == .accumulatedInterest, { $0.interestCreditsNet })
+      "Zinsen", accumulated: aspect == .accumulatedInterest, { $0.interestNet })
   case .interestCharge, .accumulatedInterestCharge:
     return payments(
       "Zinsbelastungen", accumulated: aspect == .accumulatedInterestCharge, { $0.interestCharges })
@@ -347,7 +409,10 @@ private func clientChartPoints(
   }
 }
 
-func configuredClientChart(_ settings: String?, timeline: [TimelinePoint]) -> DashboardChartOutput {
+func configuredClientChart(
+  _ settings: String?, timeline: [TimelinePoint],
+  openingPayments: (() throws -> [TimelinePoint])? = nil
+) -> DashboardChartOutput {
   let raw =
     settings?.split(separator: ",").map {
       $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -356,9 +421,10 @@ func configuredClientChart(_ settings: String?, timeline: [TimelinePoint]) -> Da
     raw.isEmpty
     ? [.totals, .investedCapital, .delta] : raw.compactMap(DashboardClientSeries.init(rawValue:))
   var unique: Set<DashboardClientSeries> = []
+  var clientSeries = ClientChartSeries(timeline: timeline, openingPayments: openingPayments)
   let series = aspects.filter { unique.insert($0).inserted }.compactMap {
     aspect -> DashboardChartOutput.Series? in
-    guard let values = clientChartPoints(aspect, timeline: timeline, isReturn: false) else {
+    guard let values = clientSeries.points(for: aspect, isReturn: false) else {
       return nil
     }
     let points = values.points.compactMap { day, value in
@@ -371,7 +437,7 @@ func configuredClientChart(_ settings: String?, timeline: [TimelinePoint]) -> Da
   let warnings =
     !raw.isEmpty && series.count < Set(raw).count
     ? ["Einige konfigurierte Datenreihen werden in dieser Ansicht noch nicht ausgewertet."] : []
-  return DashboardChartOutput(series: series, warnings: warnings)
+  return DashboardChartOutput(series: series, warnings: warnings + clientSeries.warnings)
 }
 
 enum DashboardChartAggregation: String, CaseIterable, Identifiable, Sendable {

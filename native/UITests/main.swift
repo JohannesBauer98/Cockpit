@@ -528,6 +528,268 @@ try require(
     && savedChartSelection.contains("#994422;DASH;false;2;true;#994422"),
   "Widget-Profilwechsel speichert nur die Referenz und erhält Original-Diagrammdaten im XML")
 
+@MainActor func checkDashboardClientSeriesAgainstOriginal() throws {
+  struct Golden: Decodable {
+    struct Case: Decodable {
+      struct Run: Decodable {
+        let offsets: [Int]
+        let minorUnits: [String]
+      }
+      let id: String
+      let input: String
+      let rates: String?
+      let scope: String
+      let entityId: String?
+      let fromDate: String
+      let endDate: String
+      let firstDate: String
+      let pointCount: Int
+      let series: [String: Run]
+    }
+    let cases: [Case]
+  }
+
+  let reference = try JSONDecoder().decode(
+    Golden.self,
+    from: Data(contentsOf: URL(fileURLWithPath: "reference/dashboard-client-series.pp-0.90.0.json")))
+  let names = DashboardClientSeries.allCases.filter { $0 != .dailyReturn }.map {
+    $0.rawValue.uppercased()
+  }
+  let bars: Set<String> = [
+    "TRANSFERALS", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "EARNINGS", "FEES", "TAXES",
+  ]
+  try require(reference.cases.count == 7, "Sieben Original-Varianten für das Vermögensdiagramm")
+  for sample in reference.cases {
+    let interval = DashboardInterval(start: sample.fromDate, end: sample.endDate)
+    var configuration = ["CLIENT_DATA_SERIES": names.joined(separator: ",")]
+    switch (sample.scope, sample.entityId) {
+    case ("client", nil): break
+    case ("account", .some(let id)): configuration["DATA_SERIES"] = "Account" + id
+    case ("portfolio", .some(let id)): configuration["DATA_SERIES"] = "Portfolio" + id
+    case ("portfolioWithAccount", .some(let id)): configuration["DATA_SERIES"] = "[+]Portfolio" + id
+    default: throw CheckFailure(description: "Unbekannter Originalbereich \(sample.id)")
+    }
+    var document = try parsePortfolioXML(
+      String(contentsOfFile: "reference/" + sample.input, encoding: .utf8))
+    if let rates = sample.rates {
+      document.exchangeRates = try parseECBRates(
+        Data(contentsOf: URL(fileURLWithPath: "reference/" + rates)))
+    }
+    var cache = DashboardReportCache(document: document, costMethod: "fifo")
+    let result = cache.evaluate(
+      DashboardWidget(type: "CLIENT_DATA_SERIES_CHART", configuration: configuration),
+      kind: .clientSeriesChart, interval: interval)
+    guard case .chart(let chart, isReturn: false) = result.report,
+      let first = WorkbenchFormat.day(sample.firstDate),
+      Set(sample.series.keys) == Set(names), chart.series.map({ $0.id.uppercased() }) == names
+    else { throw CheckFailure(description: "Originalreihen fehlen in \(sample.id)") }
+    let dates = (0..<sample.pointCount).compactMap { offset in
+      WorkbenchFormat.calendar.date(byAdding: .day, value: offset, to: first).map(WorkbenchFormat.iso)
+    }
+    for (name, actual) in zip(names, chart.series) {
+      guard let expected = sample.series[name],
+        expected.offsets.count == expected.minorUnits.count && expected.offsets.first == 0,
+        expected.offsets.last.map({ $0 < dates.count }) == true,
+        zip(expected.offsets, expected.offsets.dropFirst()).allSatisfy({ $0.0 < $0.1 }),
+        actual.points.count == dates.count
+      else { throw CheckFailure(description: "Ungültige Tagesreihe \(sample.id)/\(name)") }
+      var run = 0
+      for (offset, point) in actual.points.enumerated() {
+        if expected.offsets.indices.contains(run + 1), expected.offsets[run + 1] == offset {
+          run += 1
+        }
+        guard let minorUnits = Double(expected.minorUnits[run]), point.id == dates[offset],
+          abs(point.value * 100 - minorUnits) <= 1e-7
+        else {
+          throw CheckFailure(
+            description: "PP-Differenz \(sample.id)/\(name)/\(dates[offset]) bei \(point.value)")
+        }
+      }
+      try require(actual.bar == bars.contains(name), "PP-Tagesreihe \(sample.id)/\(name)")
+    }
+
+    if sample.id == "client-full" {
+      let xml = """
+        <client><settings><configurationSets>
+        <entry><string>StatementOfAssetsHistoryView-PICKER</string><config-set><configurations>
+        <config><uuid>interest-profile</uuid><name>Zinsen</name>
+        <data>Client-interest,Client-interest_accumulated,Client-interest_charge,Client-earnings</data>
+        </config></configurations></config-set></entry>
+        </configurationSets></settings></client>
+        """
+      document.rawXml = xml
+      var profileCache = DashboardReportCache(document: document, costMethod: "fifo")
+      let profile = profileCache.evaluate(
+        DashboardWidget(type: "ASSET_CHART", configuration: ["CONFIG_UUID": "interest-profile"]),
+        kind: .assetChart, interval: interval)
+      guard case .chart(let assetChart, isReturn: false) = profile.report else {
+        throw CheckFailure(description: "Importiertes Zinsprofil fehlt")
+      }
+      let values = assetChart.series.compactMap { series in
+        series.points.first(where: { $0.id == "2025-06-04" })?.value
+      }
+      try require(
+        assetChart.series.map(\.id)
+          == ["Client-interest", "Client-interest_accumulated", "Client-interest_charge", "Client-earnings"]
+          && values == [-1, 2, 1, -1],
+        "Importiertes Anlageprofil zeigt Zinsbelastung, Nettosumme und Ertrag mit Originalvorzeichen")
+    }
+  }
+}
+
+try checkDashboardClientSeriesAgainstOriginal()
+
+@MainActor func checkDashboardOpeningPayments() throws {
+  struct Golden: Decodable {
+    struct Sample: Decodable {
+      let dates: [String]
+      let series: [String: [Int]]
+      let start: String
+      let scope: String
+    }
+    let cases: [Sample]
+  }
+  let original = try JSONDecoder().decode(
+    Golden.self,
+    from: Data(contentsOf: URL(fileURLWithPath: "reference/dashboard-opening-series.pp-0.90.0.json")))
+  try require(original.cases.count == 6, "Sechs PP-Originalfälle für Zahlungswerte am Intervallbeginn")
+  let names = DashboardClientSeries.allCases.filter { $0 != .dailyReturn }.map { $0.rawValue }
+  let widget = DashboardWidget(
+    type: "CLIENT_DATA_SERIES_CHART",
+    configuration: ["CLIENT_DATA_SERIES": names.map { $0.uppercased() }.joined(separator: ",")])
+
+  func compare(
+    _ output: DashboardReportResult, sample: Golden.Sample, prefix: String, label: String
+  ) throws {
+    guard case .chart(let chart, isReturn: false) = output.report else {
+      throw CheckFailure(description: "Starttagdiagramm fehlt \(label)")
+    }
+    try require(chart.series.map(\.id) == names.map { prefix + $0 }, "PP-Reihen \(label)")
+    for (name, line) in zip(names, chart.series) {
+      guard let expected = sample.series[name.uppercased()] else {
+        throw CheckFailure(description: "Originalreihe \(name) fehlt")
+      }
+      try require(
+        line.points.map(\.id) == sample.dates
+          && expected.count == sample.dates.count
+          && zip(line.points, expected).allSatisfy { abs($0.0.value * 100 - Double($0.1)) <= 1e-7 },
+        "PP-Tagespunkte \(label)/\(name)")
+    }
+  }
+
+  for sample in original.cases {
+    let isFX = sample.scope == "fx"
+    let filename = isFX ? "payment-fx-gross.xml" : "payments-charges.xml"
+    var document = try parsePortfolioXML(
+      String(contentsOfFile: "reference/" + filename, encoding: .utf8))
+    if isFX {
+      document.exchangeRates = try parseECBRates(
+        Data(contentsOf: URL(fileURLWithPath: "reference/payment-rates.xml")))
+    }
+    guard let end = sample.dates.last else {
+      throw CheckFailure(description: "Originalzeitraum fehlt")
+    }
+    let interval = DashboardInterval(start: sample.start, end: end)
+    let scope: PortfolioReportScope
+    var scopedWidget = widget
+    switch sample.scope {
+    case "account":
+      let id = "22222222-2222-4222-8222-222222222222"
+      scope = .account(id)
+      scopedWidget.configuration["DATA_SERIES"] = "Account" + id
+    case "portfolio":
+      let id = "33333333-3333-4333-8333-333333333333"
+      scope = .portfolio(id, includeReferenceAccount: false)
+      scopedWidget.configuration["DATA_SERIES"] = "Portfolio" + id
+    default:
+      scope = .client
+    }
+    let label = "\(sample.scope)/\(sample.start)"
+    let xml = """
+      <client><settings><configurationSets>
+      <entry><string>StatementOfAssetsHistoryView-PICKER</string><config-set><configurations>
+      <config><uuid>payments</uuid><name>Zahlungen</name>
+      <data>\(names.map { "Client-" + $0 }.joined(separator: ","))</data></config>
+      <config><uuid>totals</uuid><name>Vermögen</name><data>Client-totals</data></config>
+      </configurations></config-set></entry>
+      </configurationSets></settings></client>
+      """
+    document.rawXml = xml
+    var cache = DashboardReportCache(document: document, costMethod: "fifo")
+    let chart = cache.evaluate(scopedWidget, kind: .clientSeriesChart, interval: interval)
+    try compare(chart, sample: sample, prefix: "", label: label)
+
+    let scopedDocument = try materializePortfolioReport(document, scope: scope)
+    var materialized = DashboardReportCache(
+      document: scopedDocument, costMethod: "fifo", original: document, reportScope: scope)
+    let snapshot = try materialized.snapshot(.client, interval: interval)
+    let profile = materialized.evaluate(
+      DashboardWidget(type: "ASSET_CHART", configuration: ["CONFIG_UUID": "payments"]),
+      kind: .assetChart, interval: interval)
+    try compare(profile, sample: sample, prefix: "Client-", label: label + "/Profil")
+    let returnChart = materialized.evaluate(
+      DashboardWidget(type: "CHART"), kind: .returnChart, interval: interval)
+    let after = try materialized.snapshot(.client, interval: interval)
+    guard case .chart(let returns, isReturn: true) = returnChart.report else {
+      throw CheckFailure(description: "Renditechart fehlt \(label)")
+    }
+    try require(
+      snapshot.timeline == after.timeline && after.timeline.first?.inbound == 0
+        && returns.series.first?.points.first?.value == snapshot.timeline.first?.returnPercent,
+      "Renditeanker und gemeinsamer Berichtssnapshot bleiben vom Zahlungsdiagramm getrennt \(label)")
+  }
+
+  let euro = Account(id: "opening-eur", name: "EUR", currency: "EUR")
+  let dollar = Account(id: "opening-usd", name: "USD", currency: "USD")
+  let start = "2025-06-04"
+  let end = "2025-06-05"
+  let missingFX = PortfolioDocument(
+    accounts: [euro, dollar],
+    transactions: [
+      Transaction(
+        id: "opening-usd-in", ownerType: "account", ownerId: dollar.id, type: "DEPOSIT",
+        date: start, amount: "10", currency: "USD", shares: "0"),
+      Transaction(
+        id: "opening-usd-out", ownerType: "account", ownerId: dollar.id, type: "REMOVAL",
+        date: start, amount: "10", currency: "USD", shares: "0"),
+      Transaction(
+        id: "opening-eur-in", ownerType: "account", ownerId: euro.id, type: "DEPOSIT",
+        date: end, amount: "5", currency: "EUR", shares: "0"),
+    ])
+  var missing = DashboardReportCache(document: missingFX, costMethod: "fifo")
+  let range = DashboardInterval(start: start, end: end)
+  let output = missing.evaluate(widget, kind: .clientSeriesChart, interval: range)
+  guard case .chart(let incomplete, isReturn: false) = output.report else {
+    throw CheckFailure(description: "Diagramm mit fehlendem Starttag-FX fehlt")
+  }
+  let transfers = incomplete.series.first { $0.id == "transferals" }
+  let accumulated = incomplete.series.first { $0.id == "transferals_accumulated" }
+  try require(
+    transfers?.points.map(\.id) == [end] && transfers?.points.first?.value == 5
+      && accumulated?.points.isEmpty == true
+      && incomplete.warnings.contains { $0.contains("Wechselkurse") },
+    "Fehlender Starttagkurs bleibt sichtbar und eine kumulierte Reihe beginnt nicht mit Teilwerten")
+
+  let group = PortfolioGroup(
+    id: "opening-group", name: "Halbes Konto", portfolioIds: [], accountIds: [euro.id],
+    weights: [euro.id: 5000])
+  let groupScope = PortfolioReportScope.group(group)
+  let groupDocument = try materializePortfolioReport(missingFX, scope: groupScope)
+  var weighted = DashboardReportCache(
+    document: groupDocument, costMethod: "fifo", original: missingFX, reportScope: groupScope)
+  let groupResult = weighted.evaluate(
+    widget, kind: .clientSeriesChart, interval: DashboardInterval(start: end, end: end))
+  guard case .chart(let groupChart, isReturn: false) = groupResult.report else {
+    throw CheckFailure(description: "Gewichtetes Starttagdiagramm fehlt")
+  }
+  try require(
+    groupChart.series.first { $0.id == "transferals" }?.points.first?.value == 2.5
+      && groupChart.series.first { $0.id == "transferals_accumulated" }?.points.first?.value == 2.5,
+    "Starttagzufluss nutzt das bereits gewichtete Dokument genau einmal")
+}
+
+try checkDashboardOpeningPayments()
+
 let csv = parsePriceCSV("Datum;Kurs\r\n2025-01-01;100,12345678\r\n2025-01-03;121,25\r\n")
 try require(csv.errors.isEmpty && csv.prices.count == 2, "Kursdatei einlesen")
 var edited = security
@@ -1609,6 +1871,142 @@ try checkContextualBookingImport()
 }
 
 try checkBookingImportLabels()
+
+@MainActor func checkSecurityPlanLaunch() throws {
+  let preferred = Security(id: UUID().uuidString, name: "Wertpapier", currency: "EUR")
+  let sameName = Security(id: UUID().uuidString, name: preferred.name, currency: "EUR")
+  let account = Account(id: UUID().uuidString, name: "Konto", currency: "EUR")
+  let portfolio = Portfolio(
+    id: UUID().uuidString, name: "Depot", referenceAccountId: account.id)
+  let document = PortfolioDocument(
+    securities: [sameName, preferred], accounts: [account], portfolios: [portfolio])
+  let project = UUID()
+  let launch = SecurityPlanLaunch(securityId: preferred.id, project: project)
+  guard let selected = launch.security(in: document, project: project) else {
+    throw CheckFailure(description: "Vorausgewähltes Wertpapier fehlt")
+  }
+  try require(
+    selected == preferred && document.plans.isEmpty && document.transactions.isEmpty,
+    "Öffnen oder Verwerfen wählt den gleichnamigen Titel per ID ohne Buchung oder Sparplan")
+  let plan = InvestmentPlan(
+    id: UUID().uuidString, name: "Sparplan", securityId: selected.id, portfolioId: portfolio.id,
+    accountId: account.id, start: "2025-01-07T00:00", amount: "25", type: "PURCHASE_OR_DELIVERY")
+  var wrongProject = document
+  let wrongProjectResult: Void? = try? applyInvestmentPlanDraft(
+    plan, launch: launch, project: UUID(), to: &wrongProject)
+  var removed = document
+  removed.securities.removeLast()
+  let removedResult: Void? = try? applyInvestmentPlanDraft(
+    plan, launch: launch, project: project, to: &removed)
+  try require(
+    wrongProjectResult == nil && wrongProject == document && removedResult == nil
+      && removed.plans.isEmpty && launch.security(in: removed, project: project) == nil,
+    "Projektwechsel oder entfernter Titel lassen den Sparplanentwurf nicht speichern")
+  var stored = document
+  try applyInvestmentPlanDraft(plan, launch: launch, project: project, to: &stored)
+  let duplicateResult: Void? = try? applyInvestmentPlanDraft(
+    plan, launch: launch, project: project, to: &stored)
+  let reloaded = try parsePortfolioXML(exportPortfolioXML(stored))
+  let saved = reloaded.plans.first
+  try require(
+    duplicateResult == nil && stored.plans.first?.id == plan.id && reloaded.plans.count == 1
+      && saved?.sourcePath != nil && saved?.name == plan.name && saved?.amount == plan.amount
+      && saved?.securityId == preferred.id && saved?.portfolioId == portfolio.id
+      && saved?.accountId == account.id && saved?.transactionIds == []
+      && reloaded.transactions.isEmpty,
+    "Sparplan-Neuanlage schreibt genau einen Plan mit Titel-, Depot- und Kontoreferenz ins PP-XML")
+}
+
+try checkSecurityPlanLaunch()
+
+@MainActor func checkBookingCopyDraft() throws {
+  let xml = try String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8)
+  let document = try parsePortfolioXML(
+    xml.replacingOccurrences(
+      of: "<date>2025-01-01T00:00</date>",
+      with: "<date>2025-01-01T09:43:27.123456789</date><note>Original &amp; geprüft</note>"))
+  guard let original = document.transactions.first(where: { $0.type == "DEPOSIT" }) else {
+    throw CheckFailure(description: "Originalbuchung fehlt")
+  }
+  let stamp = DocumentStamp(identity: UUID(), revision: 42)
+  guard let draft = BookingCopyDraft(sourceId: original.id, document: document, stamp: stamp),
+    let date = WorkbenchFormat.day(original.date)
+  else { throw CheckFailure(description: "Duplizierentwurf fehlt") }
+  try require(
+    draft.source == original && document.transactions.contains(original)
+      && original.sourcePath != nil && original.note == "Original & geprüft",
+    "Öffnen und Abbrechen eines Entwurfs lassen die importierte Quellbuchung unverändert")
+
+  let copy = try draft.transaction(
+    ownerId: original.ownerId, type: original.type, date: date,
+    time: WorkbenchFormat.transactionTime(original.date), amount: original.amount,
+    note: original.note ?? "", in: document, stamp: stamp)
+  try require(
+    copy.id != original.id && copy.ownerId == original.ownerId && copy.type == original.type
+      && copy.date == "2025-01-01T09:43:27.123456789" && copy.amount == original.amount
+      && copy.currency == original.currency && copy.note == original.note
+      && copy.sourcePath == nil && copy.crossEntryId == nil,
+    "Neuanlage übernimmt Datum und Zeit einschließlich Nanosekunden mit eigener ID und ohne Quellpfad")
+
+  let edited = try draft.transaction(
+    ownerId: original.ownerId, type: "INTEREST", date: date, time: "11:12:13", amount: "7,50",
+    note: " Geändert ", in: document, stamp: stamp)
+  try require(
+    edited.id != copy.id && edited.type == "INTEREST" && edited.date == "2025-01-01T11:12:13"
+      && edited.amount == "7.5" && edited.note == "Geändert" && document.transactions.contains(original),
+    "Entwurfsfelder sind bearbeitbar, das Original bleibt unverändert")
+
+  var stored = document
+  try LedgerCommands.upsert(copy, in: &stored)
+  let reloaded = try parsePortfolioXML(exportPortfolioXML(stored))
+  let restored = reloaded.transactions.first { $0.id == copy.id }
+  try require(
+    reloaded.transactions.count == document.transactions.count + 1
+      && reloaded.transactions.contains(original) && restored?.date == original.date
+      && restored?.ownerId == original.ownerId && restored?.sourcePath != original.sourcePath,
+    "Einmaliges Speichern erhält den Originalknoten und erzeugt einen getrennten PP-XML-Knoten")
+
+  func finish(_ document: PortfolioDocument, stamp: DocumentStamp) -> Transaction? {
+    try? draft.transaction(
+      ownerId: original.ownerId, type: original.type, date: date,
+      time: WorkbenchFormat.transactionTime(original.date), amount: original.amount,
+      note: original.note ?? "", in: document, stamp: stamp)
+  }
+  var removed = document
+  removed.transactions.removeAll { $0.id == original.id }
+  try require(
+    finish(document, stamp: DocumentStamp(identity: UUID(), revision: 42)) == nil
+      && finish(document, stamp: DocumentStamp(identity: stamp.identity, revision: 43)) == nil
+      && finish(removed, stamp: stamp) == nil,
+    "Altes Projekt, alte Revision und gelöschte Quelle sperren die Neuanlage")
+
+  var paired = original
+  paired.crossEntryId = "pair"
+  var withUnits = original
+  withUnits.units = [TransactionUnit(type: "FEE", amount: "1", currency: original.currency)]
+  var withSecurity = original
+  withSecurity.securityId = document.securities.first?.id
+  var planned = document
+  planned.plans = [
+    InvestmentPlan(
+      id: "plan", name: "Plan", accountId: original.ownerId, start: "2025-01-01", amount: "25",
+      type: "DEPOSIT", transactionIds: [original.id])
+  ]
+  var foreign = document
+  foreign.accounts.append(Account(id: "usd", name: "USD", currency: "USD"))
+  let wrongCurrency = try? draft.transaction(
+    ownerId: "usd", type: original.type, date: date, time: "", amount: original.amount,
+    note: "", in: foreign, stamp: stamp)
+  try require(
+    !BookingCopyDraft.supports(paired, in: document)
+      && !BookingCopyDraft.supports(withUnits, in: document)
+      && !BookingCopyDraft.supports(withSecurity, in: document)
+      && BookingCopyDraft(sourceId: original.id, document: planned, stamp: stamp) == nil
+      && wrongCurrency == nil,
+    "Gegenbuchung, Units, Wertpapier, Sparplanreferenz und Währungswechsel werden nicht kopiert")
+}
+
+try checkBookingCopyDraft()
 
 var noteDocument = try parsePortfolioXML(
   String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))

@@ -1,0 +1,46 @@
+{
+  "generatedAtUTC": "2026-11-06T02:42:56.994204+00:00",
+  "coreChecks": 930,
+  "scope": "Inclusive opening-day dashboard payment fields; client, account, portfolio and USD/EUR cases against original PP ClientIndex. Performance anchors and later timeline remain unchanged. All six original cases additionally checked after dashboard scope materialization.",
+  "cases": 6,
+  "limitations": [
+    "No general TimelinePoint or performance interval semantics changed.",
+    "Missing FX yields nil opening detail fields.",
+    "Interest-fee exclusion additionally checked against ClientIndex source; not independently covered by the six original fixtures."
+  ],
+  "files": [
+    {
+      "path": "reference/dashboard-opening-series.pp-0.90.0.json",
+      "sha256": "17be6b5158c0b396c6b3e434d4828f9d6325f0dae1e5e8a2fdd16365a029dde0"
+    },
+    {
+      "path": "tools/oracle/DashboardClientSeriesOracle.java",
+      "sha256": "34088b02322b141322cb4ebf1e866f815eb943cddd6611e452fc895d00548f3b"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/DashboardTimeline.swift",
+      "sha256": "15310f3ce275d42d64301fbc474ce400fb9ee27cf722194f6a47b4cc577657d0"
+    },
+    {
+      "path": "native/Checks/CoreChecks.swift",
+      "sha256": "374f2e4b3620c56abc452fc06fb59932a2068c8ea9d9c9ae963408628ff7146b"
+    },
+    {
+      "path": "tools/oracle/run-dashboard-opening-series.py",
+      "sha256": "e783dfd91bc274d12dae0bd54f52c242764c83341ebdd000d274306010f9688e"
+    }
+  ],
+  "passed": true,
+  "implementation": "dashboardTimelineWithOpeningDay: bereichert ausschließlich Starttag-Detailfelder; Scope vorab materialisiert; Performance-Anker und Folgetage unverändert.",
+  "originalRerun": {
+    "cases": 6,
+    "allDailySeriesMatchPreviousGolden": true,
+    "log": ".local/oracle/dashboard-opening-series-recheck.log",
+    "logSha256": "13ed8b4ae0dceab80b4b3c315cba0bd44b6f9a20a4fa2ef1b6d9b45e49d88ae2",
+    "runner": "tools/oracle/run-dashboard-opening-series.py",
+    "runnerSha256": "e783dfd91bc274d12dae0bd54f52c242764c83341ebdd000d274306010f9688e"
+  },
+  "moduleIntegrationCheckedAt": "2026-11-06T02:50:52.916987+00:00",
+  "moduleIntegrationCoreChecks": 930,
+  "moduleIntegrationLogSha256": "dbf4ef6c80a7aae12fdc642f0be862d4cfa7a0d6b980345999c3aeb985f34741"
+}

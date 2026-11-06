@@ -8,6 +8,8 @@ enum NativeEditor: Identifiable {
   case account(Account?)
   case portfolio(Portfolio?)
   case transaction(PortfolioCore.Transaction?, context: BookingContext? = nil)
+  case bookingCopy(BookingCopyDraft)
+  case securityPlan(SecurityPlanLaunch)
   case price(Security, Price?, target: PriceEditTarget)
 
   var id: String {
@@ -17,6 +19,8 @@ enum NativeEditor: Identifiable {
     case .portfolio(let row): "portfolio/\(row?.id ?? "new")"
     case .transaction(let row, let context):
       "transaction/\(row?.id ?? "new")/\(context?.ownerId ?? "")/\(context?.type ?? "")"
+    case .bookingCopy(let draft): "booking-copy/\(draft.id)"
+    case .securityPlan(let launch): "security-plan/\(launch.id)"
     case .price(let row, let price, let target):
       "price/\(row.id)/\(target.rawValue)/\(price?.date ?? "new")"
     }
@@ -32,6 +36,10 @@ struct NativeEditorSheet: View {
     case .security, .account, .portfolio: EntityEditor(editor: editor, model: model)
     case .transaction(let row, let context):
       TransactionEditor(row: row, context: context, model: model)
+    case .bookingCopy(let draft):
+      TransactionEditor(row: nil, context: nil, model: model, copyDraft: draft)
+    case .securityPlan(let launch):
+      PlanSheet(row: nil, model: model, launch: launch)
     case .price(let row, let price, let target):
       PriceEditor(security: row, price: price, target: target, model: model)
     }
@@ -725,6 +733,7 @@ private struct PriceEditor: View {
 
 private struct TransactionEditor: View {
   let row: PortfolioCore.Transaction?
+  private let copyDraft: BookingCopyDraft?
   private let linkedTransfer: PortfolioCore.Transaction?
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
@@ -748,9 +757,13 @@ private struct TransactionEditor: View {
   @State private var error: String?
   @State private var deleting = false
 
-  init(row: PortfolioCore.Transaction?, context: BookingContext?, model: AppModel) {
+  init(
+    row: PortfolioCore.Transaction?, context: BookingContext?, model: AppModel,
+    copyDraft: BookingCopyDraft? = nil
+  ) {
     self.row = row
     self.model = model
+    self.copyDraft = copyDraft
     let linkedTransfer: PortfolioCore.Transaction? =
       if let row, row.ownerType == "account", let group = row.crossEntryId,
         ["TRANSFER_IN", "TRANSFER_OUT"].contains(row.type)
@@ -761,17 +774,18 @@ private struct TransactionEditor: View {
       } else { nil }
     self.linkedTransfer = linkedTransfer
     let defaults = BookingDefaults(model.document, context: context)
-    _ownerType = State(initialValue: row?.ownerType ?? defaults.ownerType)
-    _ownerId = State(initialValue: row?.ownerId ?? defaults.ownerId)
-    _type = State(initialValue: row?.type ?? defaults.type)
-    _date = State(initialValue: WorkbenchFormat.day(row?.date) ?? Date())
+    let seed = row ?? copyDraft?.source
+    _ownerType = State(initialValue: seed?.ownerType ?? defaults.ownerType)
+    _ownerId = State(initialValue: seed?.ownerId ?? defaults.ownerId)
+    _type = State(initialValue: seed?.type ?? defaults.type)
+    _date = State(initialValue: WorkbenchFormat.day(seed?.date) ?? Date())
     _exDate = State(initialValue: DividendExDateDraft(row?.exDate))
-    _time = State(initialValue: WorkbenchFormat.transactionTime(row?.date))
-    _amount = State(initialValue: row?.amount ?? "")
-    _currency = State(initialValue: row?.currency ?? defaults.currency)
+    _time = State(initialValue: WorkbenchFormat.transactionTime(seed?.date))
+    _amount = State(initialValue: seed?.amount ?? "")
+    _currency = State(initialValue: seed?.currency ?? defaults.currency)
     _shares = State(initialValue: row?.shares ?? "")
     _securityId = State(initialValue: row?.securityId ?? defaults.securityId)
-    _note = State(initialValue: row?.note ?? "")
+    _note = State(initialValue: seed?.note ?? "")
     _peer = State(initialValue: defaults.peerAccountId)
     _targetAmount = State(initialValue: linkedTransfer?.amount ?? "")
     _fee = State(initialValue: row?.units.first(where: { $0.type == "FEE" })?.amount ?? "")
@@ -813,26 +827,38 @@ private struct TransactionEditor: View {
 
   var body: some View {
     SheetLayout(
-      title: row == nil ? "Buchung erfassen" : "Buchung bearbeiten",
-      subtitle: row?.crossEntryId == nil ? nil : "Mit Gegenbuchung verknüpft", error: error,
-      actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+      title: copyDraft != nil
+        ? "Buchung duplizieren" : row == nil ? "Buchung erfassen" : "Buchung bearbeiten",
+      subtitle: copyDraft != nil
+        ? "Bearbeite die Angaben für die neue Kontobuchung."
+        : row?.crossEntryId == nil ? nil : "Mit Gegenbuchung verknüpft",
+      error: error,
+      actionTitle: copyDraft == nil ? "Speichern" : "Als neue Buchung speichern",
+      cancel: { dismiss() }, submit: save
     ) {
       Picker("Bereich", selection: $ownerType) {
         Text("Konto").tag("account")
         Text("Depot").tag("portfolio")
-      }.disabled(row != nil)
+      }.disabled(row != nil || copyDraft != nil)
       Picker(isPortfolio ? "Depot" : "Konto", selection: $ownerId) {
         Text("Bitte wählen").tag("")
         if isPortfolio {
           ForEach(document.portfolios) { value in Text(value.name).tag(value.id) }
         } else {
-          ForEach(document.accounts) { value in
+          let accounts =
+            copyDraft.map { draft in
+              document.accounts.filter { $0.currency == draft.source.currency }
+            } ?? document.accounts
+          ForEach(accounts) { value in
             Text("\(value.name) · \(value.currency)").tag(value.id)
           }
         }
       }.disabled(row != nil)
       Picker("Buchungsart", selection: $type) {
-        let choices = isPortfolio ? portfolioBookingTypes : accountBookingTypes
+        let choices =
+          copyDraft != nil
+          ? BookingCopyDraft.types
+          : isPortfolio ? portfolioBookingTypes : accountBookingTypes
         if !choices.contains(type) { Text(bookingLabel(type)).tag(type) }
         ForEach(choices, id: \.self) { Text(bookingLabel($0)).tag($0) }
       }.disabled(row != nil)
@@ -868,7 +894,7 @@ private struct TransactionEditor: View {
           security: document.securities.first { $0.id == securityId })
       }
       TextField("Betrag", text: $amount)
-      if linkedTransfer != nil {
+      if linkedTransfer != nil || copyDraft != nil {
         LabeledContent("Währung", value: currency)
       } else {
         TextField("Währung", text: $currency)
@@ -962,6 +988,13 @@ private struct TransactionEditor: View {
 
   private func save() {
     do {
+      if let copyDraft {
+        let transaction = try copyDraft.transaction(
+          ownerId: ownerId, type: type, date: date, time: time, amount: amount, note: note,
+          in: document, stamp: DocumentStamp(model))
+        finishSave(transaction)
+        return
+      }
       guard !ownerId.isEmpty else { throw ViewInputError("Wähle ein Konto oder Depot aus.") }
       if isPortfolio || type == "DIVIDENDS" {
         guard !securityId.isEmpty else { throw ViewInputError("Wähle ein Wertpapier aus.") }
@@ -1012,16 +1045,25 @@ private struct TransactionEditor: View {
         units: units, sourcePath: row?.sourcePath,
         exDate: !isPortfolio && type == "DIVIDENDS" ? exDate.value : row?.exDate)
       try foreignGross.apply(to: &transaction, original: row, pair: foreignPair)
-      if model.saveTransaction(
+      finishSave(
         transaction, peerAccountId: optional(peer), targetOwnerId: optional(target),
         targetAmount: counterpartAmount)
-      {
-        dismiss()
-      } else {
-        error = model.error
-        model.error = nil
-      }
     } catch { self.error = error.localizedDescription }
+  }
+
+  private func finishSave(
+    _ transaction: PortfolioCore.Transaction, peerAccountId: String? = nil,
+    targetOwnerId: String? = nil, targetAmount: String? = nil
+  ) {
+    if model.saveTransaction(
+      transaction, peerAccountId: peerAccountId, targetOwnerId: targetOwnerId,
+      targetAmount: targetAmount)
+    {
+      dismiss()
+    } else {
+      error = model.error
+      model.error = nil
+    }
   }
 
   private func remove() {
@@ -1038,14 +1080,6 @@ private struct TransactionEditor: View {
 func optional(_ value: String) -> String? {
   let value = WorkbenchFormat.trimmed(value)
   return value.isEmpty ? nil : value
-}
-
-func upsert<T: Identifiable>(_ item: T, in list: inout [T]) {
-  if let index = list.firstIndex(where: { $0.id == item.id }) {
-    list[index] = item
-  } else {
-    list.append(item)
-  }
 }
 
 let quoteProviders: [(String, String)] = [

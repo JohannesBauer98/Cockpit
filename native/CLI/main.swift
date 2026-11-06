@@ -91,6 +91,7 @@ do {
         print(
           "\(latest.source): \(latest.price.date), \(latest.price.value) \(security.currency); Tageshoch \(latest.details.high ?? "–"), Tagestief \(latest.details.low ?? "–"), Volumen \(latest.details.volume ?? "–")."
         )
+        for warning in latest.warnings { print(warning) }
       } else {
         print("Kein separater aktueller Kurs verfügbar.")
       }

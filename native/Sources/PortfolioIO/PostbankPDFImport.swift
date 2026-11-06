@@ -13,6 +13,8 @@ func parsePostbankSinglePDF(_ source: String, context: ImportContext) -> ImportP
     var result = ImportPreview(source: "Postbank")
     do {
         guard regexFirst(text, "(?im)^.*(?:Storno|Korrekturabrechnung)") == nil else { throw PortfolioIOError.invalid("Postbank-Storno benötigt Originalzuordnung") }
+        if regexFirst(text, "^Vorabpauschale$", options: .anchorsMatchLines) != nil { try appendPostbankAdvanceTax(text, context: context, result: &result); return result }
+        if regexFirst(text, "^Kontoauszug", options: .anchorsMatchLines) != nil { try appendPostbankCashStatement(text, context: context, result: &result); return result }
         let joint = regexFirst(text, "^Anteilige Berechnungsgrundlage", options: .anchorsMatchLines) != nil
         if joint { try validatePostbankJointIncome(text) }
         if regexFirst(text, "^Kupongutschrift$", options: .anchorsMatchLines) != nil { try appendPostbankCoupon(text, context: context, result: &result); return result }

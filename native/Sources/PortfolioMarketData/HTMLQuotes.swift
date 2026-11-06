@@ -131,7 +131,7 @@ private final class QuoteRedirectPolicy: NSObject, URLSessionTaskDelegate, @unch
     completionHandler(request)
   }
 }
-func downloadPublicQuoteDocument(_ text: String) async throws -> Data {
+func validatedPublicQuoteURL(_ text: String) throws -> URL {
   guard let url = URL(string: text), url.scheme == "https",
     let host = url.host?.lowercased(), url.user == nil, url.password == nil
   else {
@@ -145,6 +145,10 @@ func downloadPublicQuoteDocument(_ text: String) async throws -> Data {
   else {
     throw MarketDataError.invalid("Lokale Netzwerkadressen sind als Kursquelle nicht zugelassen.")
   }
+  return url
+}
+func downloadPublicQuoteDocument(_ text: String) async throws -> Data {
+  let url = try validatedPublicQuoteURL(text)
   let session = URLSession(
     configuration: .ephemeral, delegate: QuoteRedirectPolicy(), delegateQueue: nil)
   defer { session.invalidateAndCancel() }
@@ -158,12 +162,5 @@ func downloadPublicQuoteDocument(_ text: String) async throws -> Data {
   return data
 }
 public func downloadHTMLQuotes(for security: Security) async throws -> QuoteResult {
-  guard let url = security.feedUrl else {
-    throw MarketDataError.invalid("Die HTML-Kursquelle benötigt eine HTTPS-Adresse.")
-  }
-  let data = try await downloadPublicQuoteDocument(url)
-  return try parseHTMLQuotes(
-    data, dateColumn: security.feedProperties?["DATE_COLUMN"].flatMap(Int.init),
-    priceColumn: security.feedProperties?["PRICE_COLUMN"].flatMap(Int.init),
-    dateFormat: security.feedProperties?["DATE_FORMAT"])
+  try await downloadGenericQuotes(for: security, format: .html)
 }

@@ -1,0 +1,226 @@
+{
+  "bank": "postbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-08-01T00:00",
+          "currency": "EUR",
+          "source": "postbank-Depotauszug02.txt",
+          "note": "SEPA Überweisung",
+          "amount": "110000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-08-01T00:00",
+          "currency": "EUR",
+          "source": "postbank-Depotauszug02.txt",
+          "note": "SEPA Lastschrifteinzug",
+          "amount": "800",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-08-01T00:00",
+          "currency": "EUR",
+          "source": "postbank-Depotauszug02.txt",
+          "note": "SEPA Lastschrifteinzug",
+          "amount": "1947",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "postbank-Depotauszug02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2024-01-02T00:00",
+          "currency": "EUR",
+          "source": "postbank-Vorabpauschale01.txt",
+          "note": null,
+          "amount": "2641",
+          "shares": "8800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769760",
+          "wkn": "976976",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "postbank-Vorabpauschale01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2026-01-15T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "7000000000",
+          "source": null,
+          "isin": "IE00BK5BQT80",
+          "wkn": "A2PKXG",
+          "securityCurrency": "EUR",
+          "type": "TAXES"
+        }
+      ],
+      "transactions": [],
+      "file": "postbank-Vorabpauschale02.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "postbank-Depotauszug02.txt",
+        "sha256": "3295e9686a8eee42495eb58bee22b698393b1f66b569008d5eed649a7f7ff975"
+      },
+      {
+        "file": "postbank-Dividende01.txt",
+        "sha256": "82fe5788863ce4d51101b34c8cfb78a848b7fb6e28e706239275e0851f6546e4"
+      },
+      {
+        "file": "postbank-Dividende02.txt",
+        "sha256": "9dcd88ca477f1a44ce6cd3daf4c3764b224411994888c5ec83debeba02485d02"
+      },
+      {
+        "file": "postbank-Dividende03.txt",
+        "sha256": "85036a9e8e1846ffafa53025f93dac29413b5bfbbecd22072393854e263376a1"
+      },
+      {
+        "file": "postbank-Dividende05.txt",
+        "sha256": "211f77782653ff508cc8327b6e7187efc68d103c5a459c7e02c98acc99bcb237"
+      },
+      {
+        "file": "postbank-Dividende06.txt",
+        "sha256": "6e29f07747ca24fad75b1642f49a00bb90a024257a521018186cae399d2a6190"
+      },
+      {
+        "file": "postbank-Dividende07.txt",
+        "sha256": "e14c4b2a8dee61be3daeae8cda544b486d99bead0be446860466e1482b12855e"
+      },
+      {
+        "file": "postbank-Dividende08.txt",
+        "sha256": "52f0609f911f0eb3fbbf828b16a85b2cedb35a4527112f03448f451a4f5e12e5"
+      },
+      {
+        "file": "postbank-Dividende09.txt",
+        "sha256": "d0598fa0649c293554844478a649c93fbca604f3a432226ca5961904b2dbe0e8"
+      },
+      {
+        "file": "postbank-Dividende10.txt",
+        "sha256": "e256c9b393b6d5ff9768a17e179f746d7aec7200a8c21d6ee5c3a33f43ef678e"
+      },
+      {
+        "file": "postbank-Dividende11.txt",
+        "sha256": "df78aaf4dddb42ccfafa6bb8df5c25c3fba3919562b411dd033459e8eb9cfc26"
+      },
+      {
+        "file": "postbank-Dividende12.txt",
+        "sha256": "5110372da61b263c758de0f43eabbe17b45a5932ebe1d065b66a09e5340d08a6"
+      },
+      {
+        "file": "postbank-Dividende13.txt",
+        "sha256": "b399005cab3813dbceba1e85150219d827711667c6454bb52078947ba45e5b9f"
+      },
+      {
+        "file": "postbank-Kauf01.txt",
+        "sha256": "3ac9139ab404869df641820019507a0cf9b9f1514c2418a6911e93801a216367"
+      },
+      {
+        "file": "postbank-Kauf02.txt",
+        "sha256": "88164ad2c20c720e0206a7dbeacf006a76385e8351e736acca9c294c802502a6"
+      },
+      {
+        "file": "postbank-Kauf03.txt",
+        "sha256": "b9dc899448786489695377714c395883b341060f50c888a36660aaec095bea5c"
+      },
+      {
+        "file": "postbank-Kauf04.txt",
+        "sha256": "df445460d89a792c35c2b21b4db37edd00ed8d6c183f2e55a0693e0b4b281a0c"
+      },
+      {
+        "file": "postbank-Kauf06.txt",
+        "sha256": "7e1ca0f9a42993d5af72da2a18cea39624cbfb08862cd81e8a0cce7ec71251a1"
+      },
+      {
+        "file": "postbank-Kauf07.txt",
+        "sha256": "e37e86755ed7dba0a019128d60517ef9eb5f8de7a5b09761bada52d8dedc29ad"
+      },
+      {
+        "file": "postbank-Kauf08.txt",
+        "sha256": "31a48e90fa0614e265c446718f4bd92a39f2b365ef83982956bf62e5daf40c82"
+      },
+      {
+        "file": "postbank-Kauf09.txt",
+        "sha256": "b1620759c7d3f6ce7256d1ce767b288c8ffd2248d3689be63c957ac0b45e7b90"
+      },
+      {
+        "file": "postbank-SammelabrechnungKaufVerkauf01.txt",
+        "sha256": "6e57bc57d44c93512b9c5b586bed54f11e597d7fb2b6b27e4a8e93329125de84"
+      },
+      {
+        "file": "postbank-Verkauf01.txt",
+        "sha256": "ba7fe4454f62c14370d01109f92e4ec1ed29480b5d294d308c88e56261f41757"
+      },
+      {
+        "file": "postbank-Verkauf02.txt",
+        "sha256": "f434e1085a923b6fb423de862d7d18d021deaba06948431c1d18eb98d363e00a"
+      },
+      {
+        "file": "postbank-Verkauf03.txt",
+        "sha256": "f061c950d03600be1ff693764514f390f5556bdf1920a2ee93d8113363da4730"
+      },
+      {
+        "file": "postbank-Verkauf04.txt",
+        "sha256": "b4aabe0ec8b68e208e27f021248611c0af2d9230df2bf7783c17376d0754efc7"
+      },
+      {
+        "file": "postbank-Vorabpauschale01.txt",
+        "sha256": "a4f84cb19403fccc36051780dba0f1d51b8d34e0659801137372114fc543d2e0"
+      },
+      {
+        "file": "postbank-Vorabpauschale02.txt",
+        "sha256": "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
+      }
+    ],
+    "executedAt": "2026-11-06T02:10:27.968026+00:00"
+  }
+}

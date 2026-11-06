@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T02:46:36.202372+00:00",
+  "implementation": "Native dashboard client/payment time series and imported asset profiles",
+  "originalCases": 13,
+  "aspectsPerCase": 19,
+  "originalScalarDailyValues": 50939,
+  "headlessViewChecks": 600,
+  "coreChecksIsolated": 930,
+  "sourceSha256": {
+    "native/Sources/PortfolioCore/DashboardTimeline.swift": "15310f3ce275d42d64301fbc474ce400fb9ee27cf722194f6a47b4cc577657d0",
+    "native/Sources/VermoegenApp/Views/DashboardCharts.swift": "f3a20d0178435f3c67c66c612aeec659b45c280c10ed2d47c5735f7f0be535c8",
+    "native/Sources/VermoegenApp/Views/DashboardReports.swift": "160f98095003bc02c7c5696e27c11c34e566152893611f44129c55ceee3eadbb",
+    "native/UITests/main.swift": "ebfb6e1a7056a687daf92be892c34ff7d1243acbf2cf2624b3877f6650222b07",
+    "tools/oracle/DashboardClientSeriesOracle.java": "34088b02322b141322cb4ebf1e866f815eb943cddd6611e452fc895d00548f3b",
+    "tools/oracle/run-dashboard-client-series.py": "96e8b964d7cfeac8170c3f12287a24815193329341ce0b00718b5461af3a4b8e",
+    "tools/oracle/run-dashboard-opening-series.py": "e783dfd91bc274d12dae0bd54f52c242764c83341ebdd000d274306010f9688e"
+  },
+  "originalClientProvenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "34088b02322b141322cb4ebf1e866f815eb943cddd6611e452fc895d00548f3b",
+    "runnerSha256": "96e8b964d7cfeac8170c3f12287a24815193329341ce0b00718b5461af3a4b8e"
+  },
+  "originalOpeningProvenance": {
+    "coreSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "34088b02322b141322cb4ebf1e866f815eb943cddd6611e452fc895d00548f3b",
+    "runnerSha256": "e783dfd91bc274d12dae0bd54f52c242764c83341ebdd000d274306010f9688e",
+    "executedAtUTC": "2026-11-06T02:42:52.774902+00:00"
+  },
+  "goldenSha256": {
+    "reference/dashboard-client-series.pp-0.90.0.json": "356b3cb867d05ce716622a5fc0e231bbd14d4ae42a99343ec5ee8aa83165b906",
+    "reference/dashboard-opening-series.pp-0.90.0.json": "17be6b5158c0b396c6b3e434d4828f9d6325f0dae1e5e8a2fdd16365a029dde0"
+  },
+  "logSha256": {
+    "work/ui-check-dashboard-opening.log": "0f832ab0513db339e95b8ae1360f4cdab9ebdd1d396df301f4ba1bc426cedab2",
+    "work/ui-build-dashboard-opening.log": "bb7d8472c684d8f1885e8b049ddb7e5a2648024def6eaaac3be403805e36a3ac"
+  },
+  "scope": [
+    "Seven original client/account/portfolio/FX scenarios with 19 entire daily arrays (36157 scalar values). Actual DashboardReportCache.evaluate and imported Client-interest profile are checked. Interest uses net credits minus interest charges rather than credits only.",
+    "Six additional original opening-day cases exercise all 19 arrays through actual widgets and imported asset profiles. Includes deposits, interest charges, dividends, account/depot filters and USD/EUR fees.",
+    "Opening-day details are enriched only for payment chart series on the already materialized scope. General snapshots, risk/turnover metrics, investment anchors and return charts remain unchanged; Core compares anchors and all later timeline points.",
+    "Transfer charts use daily inbound minus outbound, including the first day. Cumulative payments remain unknown after an FX gap and show a warning; a weighted group is applied exactly once.",
+    "A real App target builds; executable headless checks cover data/format/render preparation. No visible screen behavior is claimed."
+  ],
+  "limits": [
+    "These are bounded original scenarios, not every widget/configuration combination. The new broad multi-selection editor remains outside this change.",
+    "Missing FX is explicitly unknown. The opening-day interest-fee exclusion is additionally source-based/synthetic-tested and is not independently present in the six original fixtures.",
+    "Graphical window appearance, interactions and actual Keychain/login remain unverified while the Mac is locked."
+  ]
+}

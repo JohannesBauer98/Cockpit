@@ -50,7 +50,7 @@ func runJSONArraySelectorChecks() async throws -> Int {
     }
     let actual = try parseJSONQuotes(Data(item.body.utf8), properties: item.properties)
     var merged: [String: JSONArrayGoldens.Quote] = [:]
-    for quote in original.quotes { merged[quote.date] = quote }
+    for quote in original.quotes where merged[quote.date] == nil { merged[quote.date] = quote }
     let expected = try merged.values.sorted { $0.date < $1.date }.map {
       Price(date: $0.date, value: try originalQuote($0.value))
     }

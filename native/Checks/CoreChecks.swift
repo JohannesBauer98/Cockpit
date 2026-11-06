@@ -686,5 +686,46 @@ try require(originalConvertedLots.count == 2 && Set(originalConvertedLots.map(\.
   let expected = NSDecimalNumber(decimal: Decimal(string: lot.gross)! / 100).stringValue
   return earlyFXOverview.holdings.first(where: { $0.portfolioId == transferOwnerIds[lot.portfolioId] })?.costBasisInReportCurrency == expected
 }, "native per-portfolio FX lots match PP 416.66/416.67 rounding")
-return 910
+struct DashboardOpeningGolden: Decodable {
+  struct Case: Decodable { var start: String; var scope: String; var series: [String: [Int]] }
+  var cases: [Case]
+}
+let openingGolden = try JSONDecoder().decode(DashboardOpeningGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/dashboard-opening-series.pp-0.90.0.json")))
+for golden in openingGolden.cases {
+  var options = OverviewOptions(date: "2025-06-30", from: golden.start)
+  var document = chargePaymentsDoc
+  if golden.scope == "account" { options.accountId = "a" }
+  if golden.scope == "portfolio" { options.portfolioId = "p"; options.includeReferenceAccount = false }
+  if golden.scope == "fx" {
+    document = PortfolioDocument(securities: [s], portfolios: [p], transactions: [Transaction(id: "fx-start", ownerType: "portfolio", ownerId: "p", type: "BUY", date: "2025-01-02T10:00", amount: "1005", currency: "USD", shares: "10", securityId: "s", units: [TransactionUnit(type: "FEE", amount: "5", currency: "USD")])], exchangeRates: [ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "1.2")])
+  }
+  let overview = try calculateOverview(document, options: options)
+  let enriched = try dashboardTimelineWithOpeningDay(document, options: options, timeline: overview.timeline)
+  let original = overview.timeline[0], first = enriched[0]
+  func expected(_ key: String) -> Double { Double(golden.series[key]![0]) / 100 }
+  try require((first.inbound ?? 0) - (first.outbound ?? 0) == expected("TRANSFERALS") && first.interestNet == expected("INTEREST") && first.interestCharges == expected("INTEREST_CHARGE") && first.earningsNet == expected("EARNINGS") && first.dividendsNet == expected("DIVIDENDS") && first.fees == expected("FEES") && first.taxes == expected("TAXES"), "original PP ClientIndex inclusive start-day payments \(golden.start)")
+  try require(first.value == original.value && first.invested == original.invested && first.returnPercent == original.returnPercent && first.absoluteInvested == original.absoluteInvested && Array(enriched.dropFirst()) == Array(overview.timeline.dropFirst()), "opening-day chart augmentation preserves performance anchors and following points \(golden.start)")
+  let scope: PortfolioReportScope = golden.scope == "account" ? .account("a") : golden.scope == "portfolio" ? .portfolio("p", includeReferenceAccount: false) : .client
+  let materialized = try materializePortfolioReport(document, scope: scope)
+  let scopedOptions = OverviewOptions(date: options.date, from: options.from, currency: options.currency)
+  let scopedOverview = try calculateOverview(materialized, options: scopedOptions)
+  let scopedTimeline = try dashboardTimelineWithOpeningDay(materialized, options: scopedOptions, timeline: scopedOverview.timeline)
+  let actual = scopedTimeline[0]
+  try require((actual.inbound ?? 0) - (actual.outbound ?? 0) == expected("TRANSFERALS") && actual.interestNet == expected("INTEREST") && actual.interestCharges == expected("INTEREST_CHARGE") && actual.earningsNet == expected("EARNINGS") && actual.dividendsNet == expected("DIVIDENDS") && actual.fees == expected("FEES") && actual.taxes == expected("TAXES"), "original PP materialized dashboard scope \(golden.scope) \(golden.start)")
+
+}
+var interestFeeDoc = chargePaymentsDoc
+let interestIndex = interestFeeDoc.transactions.firstIndex { $0.id == "charge-interest" }!
+interestFeeDoc.transactions[interestIndex].units.append(TransactionUnit(type: "FEE", amount: "0.25", currency: "EUR"))
+let interestFeeOptions = OverviewOptions(date: "2025-06-30", from: "2025-06-03")
+let interestFeeOverview = try calculateOverview(interestFeeDoc, options: interestFeeOptions)
+let interestFeePoints = try dashboardTimelineWithOpeningDay(interestFeeDoc, options: interestFeeOptions, timeline: interestFeeOverview.timeline)
+try require(interestFeePoints.first?.fees == 0 && interestFeePoints.first?.taxes == 0.5, "PP ClientIndex ignores interest fees but counts interest tax")
+let missingChartOptions = OverviewOptions(date: "2025-01-10", from: "2025-01-02", currency: "EUR")
+var missingChartDoc = foreign; missingChartDoc.exchangeRates = []
+let chartAnchor = try JSONDecoder().decode(TimelinePoint.self,
+  from: Data(#"{"date":"2025-01-02","value":0,"invested":0,"returnPercent":0}"#.utf8))
+let missingChart = try dashboardTimelineWithOpeningDay(missingChartDoc, options: missingChartOptions, timeline: [chartAnchor])
+try require(missingChart[0].inbound == nil, "missing start-day FX does not fabricate chart flow")
+return 930
 }

@@ -10,12 +10,27 @@ public struct ImportContext: Sendable {
     public var currencyAccountIds: [String: String]
     public init(accountId: String, portfolioId: String? = nil, baseCurrency: String = "EUR", existingSecurities: [Security] = [], accountCurrency: String? = nil, currencyAccountIds: [String: String] = [:]) { self.accountId = accountId; self.portfolioId = portfolioId; self.baseCurrency = baseCurrency; self.existingSecurities = existingSecurities; self.accountCurrency = accountCurrency; self.currencyAccountIds = currencyAccountIds }
 }
+public struct ImportSkippedItem: Codable, Sendable {
+    public var reason: String
+    public var date: String
+    public var amount: String
+    public var currency: String
+    public var shares: String
+    public var isin: String?
+    public var sourceFileId: String?
+    public var sourceFilename: String?
+    public init(reason: String, date: String, amount: String, currency: String, shares: String, isin: String? = nil) {
+        self.reason = reason; self.date = date; self.amount = amount; self.currency = currency; self.shares = shares; self.isin = isin
+    }
+}
+
 public struct ImportPreview: Codable, Sendable {
     public var securities: [Security] = []
     public var transactions: [Transaction] = []
     public var warnings: [String] = []
     public var errors: [String] = []
     public var source: String
+    public var skippedItems: [ImportSkippedItem]?
     public var commerzbank: CommerzbankImportMetadata?
     public var comdirect: BankTaxReconciliationMetadata?
     public init(source: String) { self.source = source }
