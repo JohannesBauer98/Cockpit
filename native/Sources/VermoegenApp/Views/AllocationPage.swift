@@ -28,11 +28,12 @@ struct AllocationPage: View {
 
   var body: some View {
     PageTitle(
-      title: "Allokation", subtitle: "Marktwertanteile und Klassifizierungen deiner Anlagen."
+      title: L10n.text("Allokation"),
+      subtitle: L10n.text("Marktwertanteile und Klassifizierungen deiner Anlagen.")
     ) { ReportScopePicker(model: model) }
-    Picker("Ansicht", selection: $mode) {
-      Text("Marktwerte").tag("market")
-      Text("Klassifizierungen").tag("taxonomy")
+    Picker(L10n.text("Ansicht"), selection: $mode) {
+      Text(L10n.text("Marktwerte")).tag("market")
+      Text(L10n.text("Klassifizierungen")).tag("taxonomy")
     }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 255)
     if mode == "market" { marketPanel } else { taxonomyPanel }
   }
@@ -52,7 +53,8 @@ struct AllocationPage: View {
         holding.securityId, default: Share(id: holding.securityId, name: holding.name, value: 0)
       ].value += value
     }.values.sorted { $0.value == $1.value ? $0.id < $1.id : $0.value > $1.value }
-    let rows = hidesFinancialValues
+    let rows =
+      hidesFinancialValues
       ? grouped.sorted { left, right in
         let order = left.name.localizedStandardCompare(right.name)
         return order == .orderedSame ? left.id < right.id : order == .orderedAscending
@@ -62,17 +64,21 @@ struct AllocationPage: View {
     let other = grouped.dropFirst(7).reduce(Decimal.zero) { $0 + $1.value }
     let chart =
       Array(grouped.prefix(7))
-      + (other > 0 ? [Share(id: "", name: "Weitere Positionen", value: other)] : [])
+      + (other > 0 ? [Share(id: "", name: L10n.text("Weitere Positionen"), value: other)] : [])
     return Group {
-      DataWarnings(title: "Bewertungshinweise", messages: valuationWarnings(model.overview))
+      DataWarnings(
+        title: L10n.text("Bewertungshinweise"), messages: valuationWarnings(model.overview))
       Panel {
         VStack(alignment: .leading, spacing: 10) {
           PanelTitle(
-            title: "Verteilung der Wertpapiere",
-            subtitle: "Sichtbare Bestände mit positivem Marktwert in ihrer Kurswährung"
+            title: L10n.text("Verteilung der Wertpapiere"),
+            subtitle: L10n.text("Sichtbare Bestände mit positivem Marktwert in ihrer Kurswährung")
           ) {
             if currencies.count > 1 {
-              Picker("Kurswährung", selection: Binding(get: { selected }, set: { currency = $0 })) {
+              Picker(
+                L10n.text("Kurswährung"),
+                selection: Binding(get: { selected }, set: { currency = $0 })
+              ) {
                 ForEach(currencies, id: \.self) { Text($0).tag($0) }
               }.frame(width: 145)
             }
@@ -80,8 +86,10 @@ struct AllocationPage: View {
           FinancialContent(minHeight: 210) {
             if chart.isEmpty {
               EmptyPanel(
-                "Keine bewerteten Positionen",
-                "Für diese Verteilung werden Wertpapierbestände mit positivem Marktwert benötigt.",
+                L10n.text("Keine bewerteten Positionen"),
+                L10n.text(
+                  "Für diese Verteilung werden Wertpapierbestände mit positivem Marktwert benötigt."
+                ),
                 symbol: "chart.pie")
             } else {
               ViewThatFits(in: .horizontal) {
@@ -101,18 +109,21 @@ struct AllocationPage: View {
       if !grouped.isEmpty {
         Panel {
           VStack(alignment: .leading, spacing: 8) {
-            PanelTitle("Marktwertanteile", "Bewertete Positionen in \(selected)").padding(
+            PanelTitle(
+              L10n.text("Marktwertanteile"),
+              L10n.text("Bewertete Positionen in %@", selected)
+            ).padding(
               [.top, .horizontal], 14)
             Table(rows) {
-              TableColumn("Wertpapier") { row in
+              TableColumn(L10n.text("Wertpapier")) { row in
                 Button(row.name) { onSecurity(row.id) }.buttonStyle(.link)
               }.width(min: 145)
-              TableColumn("Marktwert") { row in
+              TableColumn(L10n.text("Marktwert")) { row in
                 FinancialValue(
                   WorkbenchFormat.money(NSDecimalNumber(decimal: row.value).stringValue, selected)
                 ).monospacedDigit()
               }.width(min: 86)
-              TableColumn("Anteil") { row in
+              TableColumn(L10n.text("Anteil")) { row in
                 FinancialValue(
                   WorkbenchFormat.percent(
                     NSDecimalNumber(decimal: row.value / total * 100).doubleValue)
@@ -130,9 +141,11 @@ struct AllocationPage: View {
     AllocationRingChart(
       slices: items.enumerated().map { index, row in
         AllocationRingChart.Slice(
-          id: row.id, title: row.name, amount: row.value, color: WorkbenchChartStyle.seriesColor(at: index))
+          id: row.id, title: row.name, amount: row.value,
+          color: WorkbenchChartStyle.seriesColor(at: index))
       },
-      currency: currency, title: "Ringdiagramm der Marktwertanteile", totalLabel: "Marktwert",
+      currency: currency, title: L10n.text("Ringdiagramm der Marktwertanteile"),
+      totalLabel: L10n.text("Marktwert"),
       height: 210
     )
     .frame(width: 220)
@@ -167,18 +180,19 @@ struct AllocationPage: View {
       Panel {
         VStack(alignment: .leading, spacing: 10) {
           PanelTitle(
-            title: "Klassifizierungen", subtitle: "Kategorien, Zielgewichtungen und Zuordnungen"
+            title: L10n.text("Klassifizierungen"),
+            subtitle: L10n.text("Kategorien, Zielgewichtungen und Zuordnungen")
           ) {
             Button {
               editor = EditableItem(row: nil)
             } label: {
-              Label("Hinzufügen", systemImage: "plus")
+              Label(L10n.text("Hinzufügen"), systemImage: "plus")
             }.buttonStyle(.borderedProminent)
           }
           if let selected {
             HStack {
               Picker(
-                "Klassifizierung",
+                L10n.text("Klassifizierung"),
                 selection: Binding(get: { selected.id }, set: { taxonomyId = $0 })
               ) {
                 ForEach(taxonomies) { Text($0.name).tag($0.id) }
@@ -186,7 +200,7 @@ struct AllocationPage: View {
               Button {
                 editor = EditableItem(row: selected)
               } label: {
-                Label("Bearbeiten", systemImage: "pencil")
+                Label(L10n.text("Bearbeiten"), systemImage: "pencil")
               }
             }
             CategoryBranch(
@@ -194,8 +208,10 @@ struct AllocationPage: View {
               hiddenAssets: hiddenAssets, root: true)
           } else {
             EmptyPanel(
-              "Keine Klassifizierungen",
-              "Lege eine Klassifizierung an oder importiere bestehende Kategorien aus Portfolio Performance."
+              L10n.text("Keine Klassifizierungen"),
+              L10n.text(
+                "Lege eine Klassifizierung an oder importiere bestehende Kategorien aus Portfolio Performance."
+              )
             )
           }
         }.padding(14)
@@ -207,8 +223,11 @@ struct AllocationPage: View {
         if model.reportScopeSelection == .client {
           RebalancingPanel(model: model, taxonomy: selected, onSecurity: onSecurity).id(selected.id)
         } else {
-          Label("Wähle für die Umschichtung das gesamte Portfolio.", systemImage: "info.circle")
-            .font(.caption).foregroundStyle(.secondary)
+          Label(
+            L10n.text("Wähle für die Umschichtung das gesamte Portfolio."),
+            systemImage: "info.circle"
+          )
+          .font(.caption).foregroundStyle(.secondary)
         }
       }
     }.task(id: AnalysisKey(model, selection: selected?.id ?? "")) {
@@ -242,56 +261,65 @@ struct AllocationPage: View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
-          "Ist- und Zielallokation", "Abweichung zeigt den Istwert abzüglich des Zielwerts."
+          L10n.text("Ist- und Zielallokation"),
+          L10n.text("Abweichung zeigt den Istwert abzüglich des Zielwerts.")
         )
         .padding([.top, .horizontal], 14)
         if completed != AnalysisKey(model, selection: taxonomyId) {
           ProgressView().frame(maxWidth: .infinity, minHeight: 110)
         } else if let allocation {
           Table(allocation.items) {
-            TableColumn("Kategorie") { row in
+            TableColumn(L10n.text("Kategorie")) { row in
               Text(row.name).lineLimit(1).padding(.leading, CGFloat(min(row.depth, 7) * 9))
             }.width(min: 130)
-            TableColumn("Istwert") { row in
+            TableColumn(L10n.text("Istwert")) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.actualValue, allocation.currency)
               ).monospacedDigit()
             }.width(min: 74)
-            TableColumn("Istanteil") { row in
+            TableColumn(L10n.text("Istanteil")) { row in
               FinancialValue(WorkbenchFormat.percent(row.actualPercent)).monospacedDigit()
             }.width(min: 65)
-            TableColumn("Zielwert") { row in
+            TableColumn(L10n.text("Zielwert")) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.targetValue, allocation.currency)
               ).monospacedDigit()
             }.width(min: 75)
-            TableColumn("Zielanteil") { row in
+            TableColumn(L10n.text("Zielanteil")) { row in
               FinancialValue(WorkbenchFormat.percent(row.targetPercent)).monospacedDigit()
             }.width(min: 65)
-            TableColumn("Abweichung") { row in
+            TableColumn(L10n.text("Abweichung")) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.difference, allocation.currency)
               ).monospacedDigit()
             }.width(min: 87)
-            TableColumn("Ausgleich zum Ziel") { row in
+            TableColumn(L10n.text("Ausgleich zum Ziel")) { row in
               if hidesFinancialValues {
                 FinancialValue("")
               } else if let difference = WorkbenchFormat.decimal(row.difference), difference != 0 {
                 let amount = WorkbenchFormat.money(
                   NSDecimalNumber(decimal: abs(difference)).stringValue, allocation.currency)
-                Text(difference < 0 ? "Zuführen: \(amount)" : "Reduzieren: \(amount)")
-                  .monospacedDigit()
+                Text(
+                  difference < 0
+                    ? L10n.text("Zuführen: %@", amount)
+                    : L10n.text("Reduzieren: %@", amount)
+                )
+                .monospacedDigit()
               } else {
-                Text(row.difference == nil ? "—" : "Kein Ausgleich").foregroundStyle(.secondary)
+                Text(row.difference == nil ? "—" : L10n.text("Kein Ausgleich")).foregroundStyle(
+                  .secondary)
               }
             }.width(min: 124)
           }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
             height: tableHeight(allocation.items.count))
-          DataWarnings(title: "Hinweise zur Klassifizierung", messages: allocation.warnings)
-            .padding(.horizontal, 14)
+          DataWarnings(
+            title: L10n.text("Hinweise zur Klassifizierung"), messages: allocation.warnings
+          )
+          .padding(.horizontal, 14)
         } else if let allocationError {
           DataWarnings(
-            title: "Allokation konnte nicht berechnet werden", messages: [allocationError]
+            title: L10n.text("Allokation konnte nicht berechnet werden"),
+            messages: [allocationError]
           ).padding(.horizontal, 14)
         }
       }.padding(.bottom, 9)
@@ -326,7 +354,8 @@ private struct CategoryBranch: View {
         }
         ForEach(assignments, id: \.offset) { _, item in
           HStack {
-            Text(names[item.vehicleId] ?? "Unbekannte Anlage").foregroundStyle(.secondary)
+            Text(names[item.vehicleId] ?? L10n.text("Unbekannte Anlage")).foregroundStyle(
+              .secondary)
             Spacer()
             FinancialValue(weightLabel(item.weight)).monospacedDigit()
           }.font(.caption)
@@ -384,66 +413,72 @@ private struct TaxonomySheet: View {
     let visibleSecurities = visibility.securities(in: document)
     let hiddenAssets = visibility.hiddenSecurityIDs(in: document)
       .union(visibility.hiddenPortfolioIDs(in: document))
-    let options = (visibleSecurities.map {
-      (id: $0.id, name: assetStatusLabel(names[$0.id] ?? $0.name, retired: $0.retired))
-    } + document.accounts.map { (id: $0.id, name: names[$0.id] ?? $0.name) })
+    let options =
+      (visibleSecurities.map {
+        (id: $0.id, name: assetStatusLabel(names[$0.id] ?? $0.name, retired: $0.retired))
+      } + document.accounts.map { (id: $0.id, name: names[$0.id] ?? $0.name) })
       .filter { option in !selected.assignments.contains { $0.vehicleId == option.id } }
       .sorted { $0.name < $1.name }
     let assignments = selected.assignments.enumerated().filter {
       !hiddenAssets.contains($0.element.vehicleId)
     }
     SheetLayout(
-      title: row == nil ? "Klassifizierung hinzufügen" : "Klassifizierung bearbeiten",
-      subtitle: nil, error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+      title: row == nil
+        ? L10n.text("Klassifizierung hinzufügen") : L10n.text("Klassifizierung bearbeiten"),
+      subtitle: nil, error: error, actionTitle: L10n.text("Speichern"), cancel: { dismiss() },
+      submit: save
     ) {
       TextField("Name", text: $name)
-      Picker("Kategorie", selection: $selection) {
+      Picker(L10n.text("Kategorie"), selection: $selection) {
         ForEach(nodes(root), id: \.0.id) { node, depth in
           Text(String(repeating: "· ", count: depth) + node.name).tag(node.id)
         }
       }
-      TextField("Kategoriename", text: field(\.name))
-      TextField("Zielgewicht in %", text: percentField())
+      TextField(L10n.text("Kategoriename"), text: field(\.name))
+      TextField(L10n.text("Zielgewicht in %"), text: percentField())
       Button {
         addCategory()
       } label: {
-        Label("Untergruppe hinzufügen", systemImage: "plus")
+        Label(L10n.text("Untergruppe hinzufügen"), systemImage: "plus")
       }
       if selection != root.id {
-        Button("Untergruppe entfernen", role: .destructive) {
+        Button(L10n.text("Untergruppe entfernen"), role: .destructive) {
           removeCategory(selection, from: &root)
           selection = root.id
         }
       }
-      Section("Zuordnungen") {
+      Section(L10n.text("Zuordnungen")) {
         ForEach(assignments, id: \.offset) { index, item in
           HStack {
-            Text(names[item.vehicleId] ?? "Unbekannte Anlage")
+            Text(names[item.vehicleId] ?? L10n.text("Unbekannte Anlage"))
             Spacer()
-            TextField("Anteil in %", text: percentField(assignment: index)).frame(width: 60)
+            TextField(L10n.text("Anteil in %"), text: percentField(assignment: index)).frame(
+              width: 60)
             Button(role: .destructive) {
               drafts.removeValue(forKey: draftKey(category: selected.id, vehicle: item.vehicleId))
               update { $0.assignments.remove(at: index) }
             } label: {
               Image(systemName: "trash")
-            }.buttonStyle(.borderless).accessibilityLabel("Zuordnung entfernen")
+            }.buttonStyle(.borderless).accessibilityLabel(L10n.text("Zuordnung entfernen"))
           }
         }
         let canAssign = options.contains { $0.id == vehicle }
         Picker(
-          "Wertpapier oder Konto",
+          L10n.text("Wertpapier oder Konto"),
           selection: Binding(get: { canAssign ? vehicle : "" }, set: { vehicle = $0 })
         ) {
-          Text("Bitte wählen").tag("")
+          Text(L10n.text("Bitte wählen")).tag("")
           ForEach(options, id: \.id) { Text($0.name).tag($0.id) }
         }
-        Button("Zuordnen", action: addAssignment).disabled(!canAssign)
+        Button(L10n.text("Zuordnen"), action: addAssignment).disabled(!canAssign)
       }
-      if row != nil { Button("Klassifizierung löschen …", role: .destructive) { deleting = true } }
+      if row != nil {
+        Button(L10n.text("Klassifizierung löschen …"), role: .destructive) { deleting = true }
+      }
     }
     .onChange(of: selection) { _, _ in vehicle = "" }
-    .confirmationDialog("Klassifizierung löschen?", isPresented: $deleting) {
-      Button("Löschen", role: .destructive) { remove() }
+    .confirmationDialog(L10n.text("Klassifizierung löschen?"), isPresented: $deleting) {
+      Button(L10n.text("Löschen"), role: .destructive) { remove() }
     }
   }
 
@@ -489,7 +524,9 @@ private struct TaxonomySheet: View {
       let decimal = WorkbenchFormat.decimal(value), decimal <= 100
     else {
       throw ViewInputError(
-        "Gewichte müssen zwischen 0 und 100 % liegen und dürfen höchstens zwei Nachkommastellen haben."
+        L10n.text(
+          "Gewichte müssen zwischen 0 und 100 % liegen und dürfen höchstens zwei Nachkommastellen haben."
+        )
       )
     }
     return NSDecimalNumber(decimal: decimal * 100).stringValue
@@ -497,7 +534,7 @@ private struct TaxonomySheet: View {
 
   private func normalized(_ node: Classification) throws -> Classification {
     var node = node
-    node.name = try WorkbenchFormat.validatedName(node.name, label: "Kategoriename")
+    node.name = try WorkbenchFormat.validatedName(node.name, label: L10n.text("Kategoriename"))
     node.weight = try resolvedWeight(node.weight, category: node.id)
     node.assignments = try node.assignments.map { assignment in
       var assignment = assignment
@@ -546,7 +583,8 @@ private struct TaxonomySheet: View {
           }
         }
         guard totals.values.allSatisfy({ $0 <= 10000 }) else {
-          throw ViewInputError("Eine Anlage darf insgesamt höchstens zu 100 % zugeordnet werden.")
+          throw ViewInputError(
+            L10n.text("Eine Anlage darf insgesamt höchstens zu 100 % zugeordnet werden."))
         }
         upsert(Taxonomy(id: id, name: name, root: root), in: &document.taxonomies)
       })

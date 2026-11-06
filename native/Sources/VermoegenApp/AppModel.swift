@@ -12,21 +12,21 @@ enum AppSection: String, CaseIterable, Identifiable {
   var id: String { rawValue }
   var title: String {
     switch self {
-    case .overview: "Übersicht"
-    case .securities: "Wertpapiere"
-    case .accounts: "Konten & Depots"
-    case .transactions: "Buchungen"
+    case .overview: L10n.text("Übersicht")
+    case .securities: L10n.text("Wertpapiere")
+    case .accounts: L10n.text("Konten & Depots")
+    case .transactions: L10n.text("Buchungen")
     case .performance: "Performance"
-    case .allocation: "Allokation"
-    case .plans: "Sparpläne"
+    case .allocation: L10n.text("Allokation")
+    case .plans: L10n.text("Sparpläne")
     case .dashboards: "Dashboards"
     case .watchlists: "Watchlists"
     case .trades: "Trades"
-    case .payments: "Zahlungen"
-    case .groups: "Kontengruppen"
-    case .currencies: "Währungen"
+    case .payments: L10n.text("Zahlungen")
+    case .groups: L10n.text("Kontengruppen")
+    case .currencies: L10n.text("Währungen")
     case .transfer: "Import & Export"
-    case .settings: "Einstellungen"
+    case .settings: L10n.text("Einstellungen")
     }
   }
   var icon: String {
@@ -56,12 +56,12 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   var id: String { rawValue }
   var title: String {
     switch self {
-    case .month: "1 Monat"
-    case .quarter: "3 Monate"
-    case .yearToDate: "Laufendes Jahr"
-    case .year: "1 Jahr"
-    case .all: "Gesamt"
-    case .custom: "Eigener Zeitraum"
+    case .month: L10n.text("1 Monat")
+    case .quarter: L10n.text("3 Monate")
+    case .yearToDate: L10n.text("Laufendes Jahr")
+    case .year: L10n.text("1 Jahr")
+    case .all: L10n.text("Gesamt", key: "period.all")
+    case .custom: L10n.text("Eigener Zeitraum")
     }
   }
   func startDate(ending date: Date) -> Date? {
@@ -87,7 +87,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @Published var selection: AppSection = .overview
   @Published var error: String?
   @Published var busy = false
-  @Published var status = "Bereit"
+  @Published var status = L10n.text("Kein Vermögen geöffnet")
   @Published var valuationDate = Date() {
     didSet {
       if customStartDate > valuationDate { customStartDate = valuationDate }
@@ -118,10 +118,11 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       refresh()
     }
   }
-  @Published var projectName = "Mein Vermögen"
+  @Published private(set) var projectName = ""
   @Published private(set) var documentIdentity = UUID()
-  @Published private(set) var activeDatabaseURL: URL
+  @Published private(set) var activeDatabaseURL: URL?
   @Published private(set) var databaseReady = false
+  @Published private(set) var recentPortfolios: [RecentPortfolio] = []
   @Published var history: [HistoryEntry] = []
   @Published var redoAvailable = false
   @Published var quoteWarnings: [String] = []
@@ -145,50 +146,47 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   private var revision: Int64 = 0
   private var calculation: Task<Void, Never>?
   private var planClock: Task<Void, Never>?
-  let dataDirectory: URL
-  private let rememberDatabase: Bool
+  private let dataDirectory: URL
+  private let catalog: PortfolioCatalog?
+  private let runBackgroundWork: Bool
+  private var pendingImportDrafts: Set<UUID> = []
+  private var confirmingDatabaseExit = false
+  weak var portfolioWindow: NSWindow?
 
   /// An explicitly supplied workspace keeps integration checks away from credentials,
   /// remembered user paths and scheduled background work.
   init(store: PortfolioStore) {
     dataDirectory = store.url.deletingLastPathComponent()
     activeDatabaseURL = store.url
-    rememberDatabase = false
+    catalog = nil
+    runBackgroundWork = false
     self.store = store
     _ = reload()
   }
 
-  init() {
-    ppSignedIn = ppAuthentication.hasSession
-    configuredQuoteProviders = Set(
-      QuoteAPIProvider.allCases.filter(QuoteAPIKeyStore.contains).map(\.rawValue))
+  convenience init() {
     if let path = ProcessInfo.processInfo.environment["VERMOEGEN_DATA_DIR"] ?? Bundle.main.object(
       forInfoDictionaryKey: "VermoegenDataDirectory") as? String
     {
-      dataDirectory = URL(fileURLWithPath: path, isDirectory: true)
-      rememberDatabase = false
+      self.init(dataDirectory: URL(fileURLWithPath: path, isDirectory: true), catalogDefaults: nil)
     } else {
-      dataDirectory = FileManager.default.urls(
+      let directory = FileManager.default.urls(
         for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(
           "Vermoegen", isDirectory: true)
-      rememberDatabase = true
+      self.init(dataDirectory: directory, catalogDefaults: .standard, runBackgroundWork: true)
     }
-    let lastPath = rememberDatabase ? UserDefaults.standard.string(forKey: "lastDatabasePath") : nil
-    activeDatabaseURL =
-      lastPath.map { URL(fileURLWithPath: $0) }
-      ?? dataDirectory.appendingPathComponent("portfolio.sqlite")
-    do {
-      store =
-        lastPath == nil
-        ? try PortfolioStore(url: activeDatabaseURL)
-        : try PortfolioStore.openExisting(activeDatabaseURL)
-      if reload() {
-        runDuePlans()
-        startPlanClock()
-      }
-    } catch {
-      self.error = error.localizedDescription
-      status = "Datenbank konnte nicht geöffnet werden"
+  }
+
+  init(dataDirectory: URL, catalogDefaults: UserDefaults?, runBackgroundWork: Bool = false) {
+    self.dataDirectory = dataDirectory
+    let catalog = PortfolioCatalog(directory: dataDirectory, defaults: catalogDefaults)
+    self.catalog = catalog
+    self.runBackgroundWork = runBackgroundWork
+    recentPortfolios = catalog.load()
+    if runBackgroundWork {
+      ppSignedIn = ppAuthentication.hasSession
+      configuredQuoteProviders = Set(
+        QuoteAPIProvider.allCases.filter(QuoteAPIKeyStore.contains).map(\.rawValue))
     }
   }
   static func day(_ value: Date) -> String {
@@ -210,37 +208,71 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   var documentRevision: Int64 { revision }
   private func cancelDocumentWork() {
     documentIdentity = UUID()
+    pendingImportDrafts.removeAll()
     quoteTask?.cancel()
     quoteTask = nil
     quoteUpdating = false
     quoteWarnings = []
+    quoteProgress = 0
+    quoteTotal = 0
     dividendTask?.cancel()
     dividendTask = nil
     dividendUpdating = false
     dividendWarnings = []
+    dividendProgress = 0
+    dividendTotal = 0
     exchangeRateTask?.cancel()
     exchangeRateTask = nil
     exchangeRatesUpdating = false
     calculation?.cancel()
+    calculation = nil
     busy = false
   }
-  private func activate(_ candidate: PortfolioStore) throws {
-    // Validate and hydrate before replacing the active project.
-    _ = try hydrateLegacyMetadata(candidate.snapshot().document)
+
+  private struct LoadedPortfolio {
+    let document: PortfolioDocument
+    let info: StoreInfo
+    let history: [HistoryEntry]
+    let canRedo: Bool
+
+    init(store: PortfolioStore) throws {
+      let snapshot = try store.snapshot()
+      document = try hydrateLegacyMetadata(snapshot.document)
+      info = snapshot.info
+      history = try store.history()
+      canRedo = try store.canRedo()
+    }
+  }
+
+  private func apply(_ loaded: LoadedPortfolio) {
+    document = loaded.document
+    if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
+    revision = loaded.info.revision
+    projectName = loaded.info.name
+    history = loaded.history
+    redoAvailable = loaded.canRedo
+    databaseReady = true
+    refresh()
+  }
+
+  private func activate(_ candidate: PortfolioStore, replacing entry: RecentPortfolio?) throws {
+    let loaded = try LoadedPortfolio(store: candidate)
+    databaseReady = false
     cancelDocumentWork()
+    stopPlanClock()
     store = candidate
     activeDatabaseURL = candidate.url
     selectedPortfolioId = nil
     selection = .overview
     overview = nil
     error = nil
-    guard reload() else { return }
-    if rememberDatabase {
-      UserDefaults.standard.set(candidate.url.path, forKey: "lastDatabasePath")
+    apply(loaded)
+    rememberOpened(candidate.url, replacing: entry)
+    status = L10n.text("%@ geöffnet", projectName)
+    if runBackgroundWork {
+      runDuePlans()
+      startPlanClock()
     }
-    status = "\(projectName) geöffnet"
-    runDuePlans()
-    if planClock == nil { startPlanClock() }
   }
   private func startPlanClock() {
     planClock = Task { [weak self] in
@@ -255,60 +287,157 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       }
     }
   }
-  func openDatabase(_ url: URL) {
-    do { try activate(PortfolioStore.openExisting(url)) } catch {
+
+  private func stopPlanClock() {
+    planClock?.cancel()
+    planClock = nil
+  }
+
+  func setPendingImportDraft(_ pending: Bool, source: UUID, for identity: UUID) {
+    guard databaseReady, identity == documentIdentity else { return }
+    if pending { pendingImportDrafts.insert(source) } else { pendingImportDrafts.remove(source) }
+  }
+
+  func confirmLeavingDatabase() -> Bool {
+    guard !confirmingDatabaseExit else { return false }
+    guard databaseReady,
+      !pendingImportDrafts.isEmpty || portfolioWindow?.attachedSheet != nil
+    else { return true }
+    confirmingDatabaseExit = true
+    defer { confirmingDatabaseExit = false }
+    let alert = NSAlert()
+    alert.messageText = L10n.text("Offene Entwürfe verwerfen?")
+    alert.informativeText = L10n.text(
+      "Gespeicherte Änderungen bleiben erhalten. Offene Entwürfe und Importvorschauen werden geschlossen."
+    )
+    alert.addButton(withTitle: L10n.text("Abbrechen")).keyEquivalent = "\u{1b}"
+    let discard = alert.addButton(withTitle: L10n.text("Entwürfe verwerfen"))
+    discard.hasDestructiveAction = true
+    return alert.runModal() == .alertSecondButtonReturn
+  }
+
+  func closeDatabase() {
+    guard confirmLeavingDatabase() else { return }
+    endDatabaseSession()
+  }
+
+  func endDatabaseSession() {
+    databaseReady = false
+    cancelDocumentWork()
+    stopPlanClock()
+    store = nil
+    activeDatabaseURL = nil
+    document = PortfolioDocument()
+    revision = 0
+    projectName = ""
+    history = []
+    redoAvailable = false
+    selectedPortfolioId = nil
+    selection = .overview
+    overview = nil
+    error = nil
+    status = L10n.text("Kein Vermögen geöffnet")
+  }
+
+  private func saveRecentPortfolios() {
+    do { try catalog?.save(recentPortfolios) } catch {
+      self.error = L10n.text(
+        "Die Auswahl der Vermögen konnte nicht gespeichert werden: %@", error.localizedDescription)
+    }
+  }
+
+  private func rememberOpened(_ url: URL, replacing entry: RecentPortfolio?) {
+    guard catalog != nil else { return }
+    let duplicate = recentPortfolios.first { PortfolioStore.refersToSameFile($0.url, url) }
+    var opened = RecentPortfolio(url: url, name: projectName, lastOpenedAt: Date())
+    opened.id = entry?.id ?? duplicate?.id ?? opened.id
+    recentPortfolios.removeAll {
+      $0.id == entry?.id || PortfolioStore.refersToSameFile($0.url, url)
+    }
+    recentPortfolios.insert(opened, at: 0)
+    saveRecentPortfolios()
+  }
+
+  func removeRecentPortfolio(_ entry: RecentPortfolio) {
+    recentPortfolios.removeAll { $0.id == entry.id }
+    saveRecentPortfolios()
+  }
+
+  func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) {
+    if databaseReady, let activeDatabaseURL,
+      PortfolioStore.refersToSameFile(activeDatabaseURL, url)
+    {
+      error = nil
+      rememberOpened(activeDatabaseURL, replacing: entry)
+      return
+    }
+    guard confirmLeavingDatabase() else { return }
+    do { try activate(PortfolioStore.openExisting(url), replacing: entry) } catch {
       self.error = error.localizedDescription
     }
   }
+
   func chooseOpenDatabase() {
+    chooseOpenDatabase(replacing: nil)
+  }
+
+  func chooseOpenDatabase(replacing entry: RecentPortfolio?) {
+    let identity = documentIdentity
     let panel = NSOpenPanel()
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
-    panel.message = "Eine Vermögen-Datenbank öffnen"
-    if panel.runModal() == .OK, let url = panel.url { openDatabase(url) }
+    panel.message = L10n.text("Eine Vermögen-Datenbank öffnen")
+    if let entry { panel.directoryURL = entry.url.deletingLastPathComponent() }
+    if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
+      openDatabase(url, replacing: entry)
+    }
   }
+
   func chooseNewDatabase() {
+    let identity = documentIdentity
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
     panel.nameFieldStringValue = "Mein Vermögen.sqlite"
-    panel.message = "Speicherort für ein neues Vermögen auswählen"
-    if panel.runModal() == .OK, let url = panel.url {
-      do {
-        let candidate = try PortfolioStore.createNew(url)
-        try candidate.save(
-          PortfolioDocument(), name: url.deletingPathExtension().lastPathComponent,
-          description: "Neues Vermögen", recordHistory: false)
-        try activate(candidate)
-      } catch { self.error = error.localizedDescription }
+    panel.message = L10n.text("Speicherort für ein neues Vermögen auswählen")
+    let directory = dataDirectory.appendingPathComponent("Portfolios", isDirectory: true)
+    do {
+      try FileManager.default.createDirectory(
+        at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+      panel.directoryURL = directory
+    } catch {
+      panel.message = L10n.text(
+        "Der Standardordner ist nicht verfügbar. Bitte wähle einen anderen Speicherort.")
+    }
+    if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
+      createDatabase(url)
     }
   }
-  @discardableResult func reload() -> Bool {
-    guard let store else {
-      databaseReady = false
-      cancelDocumentWork()
-      overview = nil
-      return false
-    }
+
+  func createDatabase(_ url: URL) {
+    guard confirmLeavingDatabase() else { return }
     do {
-      let snapshot = try store.snapshot()
-      let loaded = try hydrateLegacyMetadata(snapshot.document)
-      let loadedHistory = try store.history()
-      let canRedo = try store.canRedo()
-      document = loaded
-      if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
-      let info = snapshot.info
-      revision = info.revision
-      projectName = info.name
-      history = loadedHistory
-      redoAvailable = canRedo
-      databaseReady = true
-      refresh()
+      let candidate = try PortfolioStore.createNew(url)
+      try candidate.save(
+        PortfolioDocument(), name: url.deletingPathExtension().lastPathComponent,
+        description: "Neues Vermögen", recordHistory: false)
+      try activate(candidate, replacing: nil)
+    } catch { self.error = error.localizedDescription }
+  }
+
+  @discardableResult func reload() -> Bool {
+    guard let store else { return false }
+    do {
+      apply(try LoadedPortfolio(store: store))
+      if let index = recentPortfolios.firstIndex(where: { $0.url == store.url.standardizedFileURL }),
+        recentPortfolios[index].name != projectName
+      {
+        recentPortfolios[index].name = projectName
+        saveRecentPortfolios()
+      }
       return true
     } catch {
-      databaseReady = false
-      cancelDocumentWork()
-      overview = nil
+      endDatabaseSession()
       self.error = error.localizedDescription
       return false
     }
@@ -339,10 +468,10 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
   }
   @discardableResult func saveDocument(
-    _ updated: PortfolioDocument, description: String = "Änderung"
+    _ updated: PortfolioDocument, description: String = "Änderung", statusMessage: String? = nil
   ) -> Bool {
     guard databaseReady, let store else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return false
     }
     let savedRevision: Int64
@@ -359,7 +488,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     document = updated
     revision = savedRevision
     error = nil
-    status = description
+    status = statusMessage ?? L10n.text(description)
     do {
       history = try store.history()
       redoAvailable = try store.canRedo()
@@ -367,20 +496,22 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       // The transaction has committed. A later history read must not report the save as failed.
       history = []
       redoAvailable = false
-      self.error =
-        "Die Änderung wurde gespeichert. Der Änderungsverlauf konnte nicht geladen werden: \(error.localizedDescription)"
+      self.error = L10n.text(
+        "Die Änderung wurde gespeichert. Der Änderungsverlauf konnte nicht geladen werden: %@",
+        error.localizedDescription)
     }
     if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
     refresh()
     return true
   }
   @discardableResult func updateDocument(
-    _ description: String = "Änderung", _ edit: (inout PortfolioDocument) throws -> Void
+    _ description: String = "Änderung", statusMessage: String? = nil,
+    _ edit: (inout PortfolioDocument) throws -> Void
   ) -> Bool {
     var updated = document
     do {
       try edit(&updated)
-      return saveDocument(updated, description: description)
+      return saveDocument(updated, description: description, statusMessage: statusMessage)
     } catch {
       self.error = error.localizedDescription
       return false
@@ -416,8 +547,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     _ ids: Set<String>, expectedIdentity: UUID, expectedRevision: Int64
   ) -> Bool {
     guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
-      error =
-        "Das Portfolio wurde während der Auswahl geändert. Bitte die Buchungen erneut auswählen."
+      error = L10n.text(
+        "Das Portfolio wurde während der Auswahl geändert. Bitte die Buchungen erneut auswählen.")
       return false
     }
     return updateDocument("Ausgewählte Buchungen gelöscht") {
@@ -426,29 +557,31 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   }
   func undo() {
     guard databaseReady, let store else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return
     }
     do {
       try store.undo(expectedRevision: revision)
       guard reload() else { return }
-      status = "Letzte Änderung rückgängig gemacht"
+      status = L10n.text("Letzte Änderung rückgängig gemacht")
     } catch { self.error = error.localizedDescription }
   }
   func redo() {
     guard databaseReady, let store else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return
     }
     do {
       try store.redo(expectedRevision: revision)
       guard reload() else { return }
-      status = "Änderung wiederholt"
+      status = L10n.text("Änderung wiederholt")
     } catch { self.error = error.localizedDescription }
   }
   func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
     guard databaseReady, stamp == DocumentStamp(self) else {
-      error = "Das Portfolio wurde während der Dateiauswahl oder Bestätigung geändert. Bitte erneut starten."
+      error = L10n.text(
+        "Das Portfolio wurde während der Dateiauswahl oder Bestätigung geändert. Bitte erneut starten."
+      )
       return false
     }
     return true
@@ -466,19 +599,19 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       cancelDocumentWork()
       guard reload() else { return false }
       error = nil
-      status = description
+      status = L10n.text(description)
       return true
     } catch { self.error = error.localizedDescription; return false }
   }
   func importXML(_ url: URL) {
     guard databaseReady else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return
     }
     let stamp = DocumentStamp(self)
     do {
       guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 64 * 1024 * 1024
-      else { throw LedgerError.invalid("Die Importdatei ist größer als 64 MB.") }
+      else { throw LedgerError.invalid(L10n.text("Die Importdatei ist größer als 64 MB.")) }
       let xml = try String(contentsOf: url, encoding: .utf8)
       var imported = try parsePortfolioXML(xml)
       imported.exchangeRates = document.exchangeRates
@@ -488,17 +621,19 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         || !document.portfolios.isEmpty
       {
         let alert = NSAlert()
-        alert.messageText = "Geöffnetes Portfolio ersetzen?"
-        alert.informativeText =
-          "Die Datei „\(url.lastPathComponent)“ enthält \(imported.securities.count) Wertpapiere und \(imported.transactions.count) Buchungen. Sie ersetzt die Daten in „\(projectName)“. Der bisherige Stand bleibt über Rückgängig erreichbar."
+        alert.messageText = L10n.text("Geöffnetes Portfolio ersetzen?")
+        alert.informativeText = L10n.text(
+          "Die Datei „%@“ enthält %@ Wertpapiere und %@ Buchungen. Sie ersetzt die Daten in „%@“. Der bisherige Stand bleibt über Rückgängig erreichbar.",
+          url.lastPathComponent, String(imported.securities.count),
+          String(imported.transactions.count), projectName)
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Abbrechen")
-        alert.addButton(withTitle: "Portfolio ersetzen")
+        alert.addButton(withTitle: L10n.text("Abbrechen"))
+        alert.addButton(withTitle: L10n.text("Portfolio ersetzen"))
         guard alert.runModal() == .alertSecondButtonReturn else { return }
       }
       guard commitReplacement(imported, name: url.deletingPathExtension().lastPathComponent,
         description: "PP-XML importiert", expected: stamp) else { return }
-      status = "\(imported.transactions.count) Buchungen importiert"
+      status = L10n.text("%@ Buchungen importiert", String(imported.transactions.count))
       if imported.exchangeRates?.isEmpty != false
         && (imported.securities.contains { $0.currency != imported.baseCurrency }
           || imported.accounts.contains { $0.currency != imported.baseCurrency })
@@ -509,17 +644,17 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   }
   func exportXML(_ url: URL) {
     guard databaseReady else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return
     }
     do {
       try exportPortfolioXML(document).write(to: url, atomically: true, encoding: .utf8)
-      status = "PP-XML exportiert"
+      status = L10n.text("PP-XML exportiert")
     } catch { self.error = error.localizedDescription }
   }
   func chooseImport() {
     guard databaseReady else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return
     }
     let stamp = DocumentStamp(self)
@@ -527,7 +662,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     panel.allowedContentTypes = [.xml]
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
-    panel.message = "Portfolio-Performance-XML auswählen"
+    panel.message = L10n.text("Portfolio-Performance-XML auswählen")
     if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) { importXML(url) }
   }
   func chooseExport() {
@@ -539,7 +674,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   }
   func chooseBackup() {
     guard databaseReady, let store else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return
     }
     let stamp = DocumentStamp(self)
@@ -549,7 +684,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       do {
         try store.backup(to: url)
         error = nil
-        status = "Datenbanksicherung erstellt"
+        status = L10n.text("Datenbanksicherung erstellt")
       } catch { self.error = error.localizedDescription }
     }
   }
@@ -558,7 +693,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   }
   func chooseRestore(expected stamp: DocumentStamp) {
     guard databaseReady else {
-      error = "Die Datenbank ist nicht verfügbar."
+      error = L10n.text("Die Datenbank ist nicht verfügbar.")
       return
     }
     guard requireCurrentDocument(stamp) else { return }
@@ -566,14 +701,15 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
-    panel.message =
+    panel.message = L10n.text(
       "Eine Vermögen-Datenbanksicherung auswählen. Der aktuelle Stand bleibt über Rückgängig erreichbar."
+    )
     if panel.runModal() == .OK, let url = panel.url {
       do {
         let restored = try PortfolioStore.readBackup(url)
         guard commitReplacement(restored.document, name: restored.name,
           description: "Datenbanksicherung wiederhergestellt", expected: stamp) else { return }
-        status = "Sicherung wiederhergestellt"
+        status = L10n.text("Sicherung wiederhergestellt")
       } catch { self.error = error.localizedDescription }
     }
   }
@@ -620,7 +756,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   private func startQuoteUpdate(_ securities: [Security], mode: QuoteUpdateMode) {
     guard databaseReady, !quoteUpdating else { return }
     guard !securities.isEmpty else {
-      error = "Keine ausgewählten Wertpapiere mit passender Kursquelle vorhanden."
+      error = L10n.text("Keine ausgewählten Wertpapiere mit passender Kursquelle vorhanden.")
       return
     }
     quoteUpdating = true
@@ -654,9 +790,12 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
             histories.append((security, result))
             messages += result.warnings.map { "\(security.name): \($0)" }
           } catch is CancellationError {
-            if identity == documentIdentity { status = "Kursabruf abgebrochen" }
+            if identity == documentIdentity { status = L10n.text("Kursabruf abgebrochen") }
             return
-          } catch { messages.append("\(security.name), Historie: \(error.localizedDescription)") }
+          } catch {
+            messages.append(
+              L10n.text("%@, Historie: %@", security.name, error.localizedDescription))
+          }
         }
         guard !Task.isCancelled, identity == documentIdentity else { return }
         if mode != .historical && canRequestLatestQuote(for: security) {
@@ -668,13 +807,16 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
               ppAccessToken: token, apiKey: key)
             {
               latestQuotes.append((security, result))
-              messages += result.warnings.map { "\(security.name), aktueller Kurs: \($0)" }
+              messages += result.warnings.map {
+                L10n.text("%@, aktueller Kurs: %@", security.name, $0)
+              }
             }
           } catch is CancellationError {
-            if identity == documentIdentity { status = "Kursabruf abgebrochen" }
+            if identity == documentIdentity { status = L10n.text("Kursabruf abgebrochen") }
             return
           } catch {
-            messages.append("\(security.name), aktueller Kurs: \(error.localizedDescription)")
+            messages.append(
+              L10n.text("%@, aktueller Kurs: %@", security.name, error.localizedDescription))
           }
         }
         guard identity == documentIdentity else { return }
@@ -682,7 +824,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       }
       guard identity == documentIdentity else { return }
       guard !Task.isCancelled else {
-        status = "Kursabruf abgebrochen"
+        status = L10n.text("Kursabruf abgebrochen")
         return
       }
       var updated = document
@@ -694,7 +836,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       for (security, result) in latestQuotes {
         do {
           guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
-            throw MarketDataError.invalid("Das Wertpapier wurde inzwischen entfernt.")
+            throw MarketDataError.invalid(L10n.text("Das Wertpapier wurde inzwischen entfernt."))
           }
           if try mergeDownloadedLatestQuote(
             result, snapshot: security, into: &updated.securities[index])
@@ -707,7 +849,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       for (security, result) in histories where !result.prices.isEmpty {
         do {
           guard let index = updated.securities.firstIndex(where: { $0.id == security.id }) else {
-            throw MarketDataError.invalid("Das Wertpapier wurde inzwischen entfernt.")
+            throw MarketDataError.invalid(L10n.text("Das Wertpapier wurde inzwischen entfernt."))
           }
           let previous = updated.securities[index]
           try mergeDownloadedQuotes(result, snapshot: security, into: &updated.securities[index])
@@ -722,10 +864,13 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         saveDocument(
           updated,
           description:
-            "\(historyCount) historische und \(latestCount) aktuelle Kurse für \(accepted.count) Wertpapiere übernommen"
+            "\(historyCount) historische und \(latestCount) aktuelle Kurse für \(accepted.count) Wertpapiere übernommen",
+          statusMessage: L10n.text(
+            "%@ historische und %@ aktuelle Kurse für %@ Wertpapiere übernommen",
+            String(historyCount), String(latestCount), String(accepted.count))
         )
       } else {
-        status = "Keine neuen Kurse übernommen"
+        status = L10n.text("Keine neuen Kurse übernommen")
         if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
       }
     }
@@ -738,13 +883,13 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         && canRequestDividendEvents(for: security)
     }
     guard !securities.isEmpty else {
-      error = "Keine ausgewählten Wertpapiere mit gültiger ISIN vorhanden."
+      error = L10n.text("Keine ausgewählten Wertpapiere mit gültiger ISIN vorhanden.")
       return
     }
     let key: String
     do {
       guard let savedKey = try QuoteAPIKeyStore.read(.divvyDiary), !savedKey.isEmpty else {
-        error = "Bitte unter Einstellungen den DivvyDiary-API-Schlüssel hinterlegen."
+        error = L10n.text("Bitte unter Einstellungen den DivvyDiary-API-Schlüssel hinterlegen.")
         return
       }
       key = savedKey
@@ -767,7 +912,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
           let events = try await downloadDivvyDiaryDividends(for: security, apiKey: key)
           downloads.append((security, events))
         } catch is CancellationError {
-          if identity == documentIdentity { status = "Dividendenabruf abgebrochen" }
+          if identity == documentIdentity { status = L10n.text("Dividendenabruf abgebrochen") }
           return
         } catch { messages.append("\(security.name): \(error.localizedDescription)") }
         guard identity == documentIdentity else { return }
@@ -775,7 +920,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       }
       guard identity == documentIdentity else { return }
       guard !Task.isCancelled else {
-        status = "Dividendenabruf abgebrochen"
+        status = L10n.text("Dividendenabruf abgebrochen")
         return
       }
       var updated = document
@@ -785,7 +930,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       for (snapshot, events) in downloads {
         do {
           guard let index = updated.securities.firstIndex(where: { $0.id == snapshot.id }) else {
-            throw MarketDataError.invalid("Das Wertpapier wurde inzwischen entfernt.")
+            throw MarketDataError.invalid(L10n.text("Das Wertpapier wurde inzwischen entfernt."))
           }
           let result = try mergeDownloadedDividendEvents(
             events, snapshot: snapshot, into: &updated.securities[index])
@@ -798,7 +943,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       }
       dividendWarnings = messages
       guard accepted > 0 else {
-        status = "Keine Dividendenereignisse geändert"
+        status = L10n.text("Keine Dividendenereignisse geändert")
         if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
         return
       }
@@ -816,23 +961,27 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         }
         guard identity == documentIdentity else { return }
         guard !Task.isCancelled else {
-          status = "Dividendenabruf abgebrochen"
+          status = L10n.text("Dividendenabruf abgebrochen")
           return
         }
         guard expectedRevision == revision else {
-          error =
+          error = L10n.text(
             "Das Portfolio wurde während der Prüfung geändert. Bitte die Dividendenereignisse erneut abrufen."
+          )
           return
         }
         saveDocument(
           candidate,
           description:
-            "Dividendenereignisse für \(accepted) Wertpapiere aktualisiert (\(added) ergänzt, \(removed) entfernt)"
+            "Dividendenereignisse für \(accepted) Wertpapiere aktualisiert (\(added) ergänzt, \(removed) entfernt)",
+          statusMessage: L10n.text(
+            "Dividendenereignisse für %@ Wertpapiere aktualisiert (%@ ergänzt, %@ entfernt)",
+            String(accepted), String(added), String(removed))
         )
       } catch {
         guard identity == documentIdentity else { return }
         if Task.isCancelled {
-          status = "Dividendenabruf abgebrochen"
+          status = L10n.text("Dividendenabruf abgebrochen")
         } else {
           self.error = error.localizedDescription
         }
@@ -849,8 +998,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       }
       do {
         try await ppAuthentication.signIn { NSWorkspace.shared.open($0) }
-        status = "Mit Portfolio Performance ID angemeldet"
-      } catch is CancellationError { status = "Anmeldung abgebrochen" } catch {
+        status = L10n.text("Mit Portfolio Performance ID angemeldet")
+      } catch is CancellationError { status = L10n.text("Anmeldung abgebrochen") } catch {
         self.error = error.localizedDescription
       }
     }
@@ -862,8 +1011,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         QuoteAPIProvider.allCases.filter(QuoteAPIKeyStore.contains).map(\.rawValue))
       status =
         key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        ? "API-Schlüssel für \(provider.title) entfernt"
-        : "API-Schlüssel für \(provider.title) gespeichert"
+        ? L10n.text("API-Schlüssel für %@ entfernt", provider.title)
+        : L10n.text("API-Schlüssel für %@ gespeichert", provider.title)
       return true
     } catch {
       self.error = error.localizedDescription
@@ -878,7 +1027,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     Task {
       do {
         try await ppAuthentication.signOut()
-        status = "Vom PP-Kursdienst abgemeldet"
+        status = L10n.text("Vom PP-Kursdienst abgemeldet")
       } catch { self.error = error.localizedDescription }
       ppSignedIn = ppAuthentication.hasSession
     }
@@ -902,7 +1051,9 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       } catch { failures.append("\(plan.name): \(error.localizedDescription)") }
     }
     if added > 0 {
-      saveDocument(updated, description: "\(added) fällige Sparplanausführungen erzeugt")
+      saveDocument(
+        updated, description: "\(added) fällige Sparplanausführungen erzeugt",
+        statusMessage: L10n.text("%@ fällige Sparplanausführungen erzeugt", String(added)))
     }
     if !failures.isEmpty { error = failures.joined(separator: "\n") }
   }
@@ -934,15 +1085,15 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     _ preview: SecurityCSVPreview, expectedRevision: Int64, expectedIdentity: UUID
   ) -> Bool {
     guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
-      error = "Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen."
+      error = L10n.text("Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen.")
       return false
     }
     guard preview.errors.isEmpty else {
-      error = "Der Wertpapierimport enthält Fehler. Bitte zuerst alle Fehler beheben."
+      error = L10n.text("Der Wertpapierimport enthält Fehler. Bitte zuerst alle Fehler beheben.")
       return false
     }
     guard !preview.created.isEmpty || !preview.updates.isEmpty else {
-      error = "Keine Änderungen zur Übernahme vorhanden."
+      error = L10n.text("Keine Änderungen zur Übernahme vorhanden.")
       return false
     }
     var updated = document
@@ -952,7 +1103,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       guard item.before.id == item.after.id, changed.insert(item.before.id).inserted,
         let index = updated.securities.firstIndex(where: { $0.id == item.before.id }),
         updated.securities[index] == item.before else {
-        error = "Ein Wertpapier wurde seit der Vorschau geändert oder ist mehrfach enthalten."
+        error = L10n.text(
+          "Ein Wertpapier wurde seit der Vorschau geändert oder ist mehrfach enthalten.")
         return false
       }
       // Master-data CSV only changes notes, prices and supported typed attributes
@@ -962,14 +1114,15 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       permitted.prices = item.after.prices
       permitted.typedAttributes = item.after.typedAttributes
       guard permitted == item.after else {
-        error = "Die Vorschau enthält eine nicht unterstützte Stammdatenänderung."
+        error = L10n.text("Die Vorschau enthält eine nicht unterstützte Stammdatenänderung.")
         return false
       }
       updated.securities[index] = item.after
     }
     for security in preview.created {
       guard !security.id.isEmpty, seen.insert(security.id).inserted else {
-        error = "Die Vorschau enthält eine bereits vorhandene oder doppelte Wertpapier-ID."
+        error = L10n.text(
+          "Die Vorschau enthält eine bereits vorhandene oder doppelte Wertpapier-ID.")
         return false
       }
       updated.securities.append(security)
@@ -983,7 +1136,11 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       return false
     }
     return saveDocument(updated,
-      description: "Wertpapier-CSV: \(preview.created.count) neu, \(preview.updates.count) geändert")
+      description:
+        "Wertpapier-CSV: \(preview.created.count) neu, \(preview.updates.count) geändert",
+      statusMessage: L10n.text(
+        "Wertpapier-CSV: %@ neu, %@ geändert", String(preview.created.count),
+        String(preview.updates.count)))
   }
 
   @discardableResult func commitPositionCSV(
@@ -991,7 +1148,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     expectedIdentity: UUID
   ) -> Bool {
     guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
-      error = "Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen."
+      error = L10n.text("Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen.")
       return false
     }
     do {
@@ -999,7 +1156,13 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         preview, to: document, includingDuplicates: includingDuplicates)
       let purchases = (updated.transactions.count - document.transactions.count) / 2
       let description = purchases == 1 ? "Ein Kauf importiert" : "\(purchases) Käufe importiert"
-      return saveDocument(updated, description: "Bestandsliste: \(description)")
+      return saveDocument(
+        updated, description: "Bestandsliste: \(description)",
+        statusMessage: L10n.text(
+          "Bestandsliste: %@",
+          purchases == 1
+            ? L10n.text("Ein Kauf importiert")
+            : L10n.text("%@ Käufe importiert", String(purchases))))
     } catch {
       self.error = error.localizedDescription
       return false
@@ -1011,11 +1174,11 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     expectedIdentity: UUID
   ) -> Bool {
     guard preview.errors.isEmpty else {
-      error = "Der Import enthält Fehler. Bitte zuerst alle Fehler beheben."
+      error = L10n.text("Der Import enthält Fehler. Bitte zuerst alle Fehler beheben.")
       return false
     }
     guard expectedIdentity == documentIdentity, expectedRevision == revision else {
-      error = "Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen."
+      error = L10n.text("Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen.")
       return false
     }
     let duplicates = duplicateImportIds(preview)
@@ -1027,11 +1190,15 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         || $0.crossEntryId.map(includedGroups.contains) == true
     }
     guard !transactions.isEmpty else {
-      error = "Keine neuen Buchungen zur Übernahme ausgewählt."
+      error = L10n.text("Keine neuen Buchungen zur Übernahme ausgewählt.")
       return false
     }
     let securities = Set(transactions.compactMap(\.securityId))
-    return updateDocument("\(preview.source): \(transactions.count) Buchungen importiert") {
+    return updateDocument(
+      "\(preview.source): \(transactions.count) Buchungen importiert",
+      statusMessage: L10n.text(
+        "%@: %@ Buchungen importiert", preview.source, String(transactions.count))
+    ) {
       document in
       document.securities += preview.securities.filter { securities.contains($0.id) }
       document.transactions += transactions

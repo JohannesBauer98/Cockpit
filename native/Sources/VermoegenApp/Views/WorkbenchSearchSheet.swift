@@ -21,8 +21,8 @@ struct WorkbenchSearchSheet: View {
         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
           .accessibilityHidden(true)
         TextField(
-          "Im Vermögen suchen", text: $query,
-          prompt: Text("Ansicht, Name, ISIN oder Buchung")
+          L10n.text("Im Vermögen suchen"), text: $query,
+          prompt: Text(L10n.text("Ansicht, Name, ISIN oder Buchung"))
         )
         .textFieldStyle(.plain).font(.title3).focused($searchFocused)
         .onKeyPress(.upArrow) { move(-1) }
@@ -31,13 +31,13 @@ struct WorkbenchSearchSheet: View {
       }.padding(16)
       Divider()
       if index == nil {
-        ProgressView("Suche wird vorbereitet").frame(maxWidth: .infinity, maxHeight: .infinity)
+        ProgressView(L10n.text("Suche wird vorbereitet")).frame(maxWidth: .infinity, maxHeight: .infinity)
       } else if matches.isEmpty {
         EmptyPanel(
-          "Keine Treffer",
+          L10n.text("Keine Treffer"),
           hidesFinancialValues
-            ? "Suche nach einem Namen, einem Kürzel oder einer Buchungsart."
-            : "Suche nach einem Namen, einem Kürzel oder einem Buchungstext.",
+            ? L10n.text("Suche nach einem Namen, einem Kürzel oder einer Buchungsart.")
+            : L10n.text("Suche nach einem Namen, einem Kürzel oder einem Buchungstext."),
           symbol: "magnifyingglass"
         )
         .frame(maxHeight: .infinity)
@@ -63,11 +63,11 @@ struct WorkbenchSearchSheet: View {
       }
       Divider()
       HStack {
-        Text(query.isEmpty ? "Ansichten" : "\(matches.count) angezeigte Treffer")
+        Text(query.isEmpty ? L10n.text("Ansichten") : L10n.text("%@ angezeigte Treffer", String(matches.count)))
           .font(.caption).foregroundStyle(.secondary)
         Spacer()
-        Button("Schließen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button("Öffnen", action: openSelection).buttonStyle(.borderedProminent)
+        Button(L10n.text("Schließen"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+        Button(L10n.text("Öffnen"), action: openSelection).buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction).disabled(selected == nil)
       }.padding(13)
     }

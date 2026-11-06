@@ -72,9 +72,13 @@ extension View {
         AxisValueLabel {
           if let date = value.as(Date.self) {
             if spansYears {
-              Text(date, format: .dateTime.month(.abbreviated).year().locale(WorkbenchFormat.locale))
+              Text(
+                date,
+                format: .dateTime.month(.abbreviated).year().locale(AppLanguage.current.locale))
             } else {
-              Text(date, format: .dateTime.day().month(.abbreviated).locale(WorkbenchFormat.locale))
+              Text(
+                date, format: .dateTime.day().month(.abbreviated).locale(AppLanguage.current.locale)
+              )
             }
           }
         }
@@ -105,7 +109,7 @@ struct ChartSelectionRule: ChartContent {
   let date: Date
 
   var body: some ChartContent {
-    RuleMark(x: .value("Auswahl", date))
+    RuleMark(x: .value(L10n.text("Auswahl"), date))
       .foregroundStyle(.secondary.opacity(0.55))
       .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
       .accessibilityHidden(true)
@@ -199,7 +203,7 @@ struct ChartDetailStrip: View {
             }
           }
         } else {
-          Label("Mit der Maus erkunden · Klick fixiert", systemImage: "cursorarrow")
+          Label(L10n.text("Mit der Maus erkunden · Klick fixiert"), systemImage: "cursorarrow")
             .foregroundStyle(.secondary)
         }
       }
@@ -224,7 +228,9 @@ struct ChartHeatmapCell: View {
   @State private var expanded = false
 
   var body: some View {
-    Button { expanded.toggle() } label: {
+    Button {
+      expanded.toggle()
+    } label: {
       VStack(alignment: .leading, spacing: 3) {
         if let caption {
           Text(caption).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
@@ -240,8 +246,9 @@ struct ChartHeatmapCell: View {
       .background(tint, in: RoundedRectangle(cornerRadius: 6))
       .overlay {
         RoundedRectangle(cornerRadius: 6)
-          .strokeBorder(foreground.opacity(hovered || expanded ? 0.8 : 0.10),
-                        lineWidth: hovered || expanded ? 1.5 : 1)
+          .strokeBorder(
+            foreground.opacity(hovered || expanded ? 0.8 : 0.10),
+            lineWidth: hovered || expanded ? 1.5 : 1)
       }
       .contentShape(RoundedRectangle(cornerRadius: 6))
     }

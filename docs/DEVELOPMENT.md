@@ -13,7 +13,7 @@ testdaten="$(mktemp -d "$PWD/.local/bedienprobe.XXXXXX")"
 open -n --env VERMOEGEN_DATA_DIR="$testdaten" "$PWD/dist/Vermoegen.app"
 ```
 
-`prepare-example.py` kopiert `Vermoegen_Example.xml` aus Downloads nach `.local/fixtures/Vermoegen_Example.xml`. Bei einer Bedienprobe importierst du diese Datei über **Ablage → PP-XML importieren …** in die eigene Testdatenbank. Prüfe unter **Einstellungen → Im Finder zeigen**, dass die geöffnete Datenbank im neuen Testordner liegt. Danach prüfst du den geänderten Ablauf mit den Beispieldaten. Änderungen speichert die App in SQLite. Für Exporte verwendest du eine neue Datei im Testordner.
+`prepare-example.py` kopiert `Vermoegen_Example.xml` aus Downloads nach `.local/fixtures/Vermoegen_Example.xml`. Wähle in der Startmaske **Neues Vermögen …** und lege eine SQLite-Datei im vorgeschlagenen Testordner an. Importiere das Beispiel über **Ablage → PP-XML importieren …**. Prüfe unter **Einstellungen → Im Finder zeigen** den Speicherort. Mit **Ablage → Vermögen schließen** kehrst du zur Startmaske zurück. Für die Wechselprüfung legst du eine zweite Testdatei an. Für Sicherungen und Exporte verwendest du getrennte Pfade im Testordner.
 
 ## Wo eine Änderung hingehört
 
@@ -30,6 +30,12 @@ open -n --env VERMOEGEN_DATA_DIR="$testdaten" "$PWD/dist/Vermoegen.app"
 SwiftUI beschreibt die Oberfläche aus ihrem Zustand. Die Views erzeugen zunächst Entwürfe; die bestehende Speicherlogik prüft und übernimmt Änderungen. Finanzberechnungen bleiben außerhalb der Views. Geld, Anteile und Kurse bleiben Dezimalstrings beziehungsweise skalierte Ganzzahlen. Verwende für eine neue Geldberechnung die vorhandenen Decimal-Hilfen statt `Double`.
 
 Der Augen-Button neben dem Filter schaltet den Datenschutzmodus für alle Fenster um. Die Einstellung bleibt beim nächsten Start erhalten. Maskiere Finanzwerte in neuen Ansichten mit `FinancialValue` und verwende `FinancialContent` für Diagramme und andere Darstellungen, deren Form, Farbe oder Reihenfolge die Werte verrät. Vorschauen mit Finanzwerten lassen sich im Datenschutzmodus weiterhin schließen; der gemeinsame Editor unterbindet das Speichern aus einem ausgeblendeten Formular. Namen, Datumsangaben, Währungen und Filter bleiben sichtbar. Exporte enthalten weiterhin die Originalwerte.
+
+## Sprache der Oberfläche
+
+Unter **Einstellungen → Allgemein → Sprache** stehen Deutsch und Englisch zur Wahl. Die App speichert die Auswahl für alle Portfolio-Dateien und übernimmt sie beim nächsten Start, wie Portfolio Performance 0.90.0. Die Dateiauswahl beim Start bietet dieselbe Einstellung. Ohne gespeicherte Auswahl startet Vermögen auf Deutsch.
+
+Verwende für eigene Oberflächentexte `L10n.text` und ergänze den englischen Eintrag in `Resources/en.lproj/Localizable.strings` im App-Modul. Der deutsche Quelltext dient als Rückfall. Verwende `%@` für einzusetzende Werte und bei Bedarf nummerierte Platzhalter wie `%2$@` für die englische Wortfolge. Fachliche Kennungen, importierte Inhalte und CSV-Spalten bleiben von der Sprachwahl unabhängig. Systemdialoge und Meldungen externer Dienste können Texte aus der jeweiligen Quelle anzeigen.
 
 ## Eine fachliche Funktion erweitern
 

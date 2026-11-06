@@ -35,14 +35,14 @@ enum BookingKindGroup: String, CaseIterable, Identifiable {
 
   var title: String {
     switch self {
-    case .securities: "Wertpapierbuchungen"
-    case .trades: "Käufe und Verkäufe"
-    case .savings: "Einlagen und Entnahmen"
-    case .interest: "Zinsen und Zinsbelastungen"
-    case .taxes: "Mit Steuern"
-    case .fees: "Mit Gebühren"
-    case .transfers: "Überträge"
-    case .deliveries: "Ein- und Auslieferungen"
+    case .securities: L10n.text("Wertpapierbuchungen")
+    case .trades: L10n.text("Käufe und Verkäufe")
+    case .savings: L10n.text("Einlagen und Entnahmen")
+    case .interest: L10n.text("Zinsen und Zinsbelastungen")
+    case .taxes: L10n.text("Mit Steuern")
+    case .fees: L10n.text("Mit Gebühren")
+    case .transfers: L10n.text("Überträge")
+    case .deliveries: L10n.text("Ein- und Auslieferungen")
     }
   }
 

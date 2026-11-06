@@ -24,7 +24,7 @@ func changeWatchlistMembership(
 ) throws -> Int {
   try validateSecuritySelection(ids, document: document)
   guard let index = document.watchlists.firstIndex(where: { $0.id == watchlistId }) else {
-    throw ViewInputError("Diese Watchlist wurde inzwischen entfernt.")
+    throw ViewInputError(L10n.text("Diese Watchlist wurde inzwischen entfernt."))
   }
   let previous = document.watchlists[index].securityIds
   if adding {
@@ -40,6 +40,6 @@ func changeWatchlistMembership(
 
 private func validateSecuritySelection(_ ids: Set<String>, document: PortfolioDocument) throws {
   guard ids.isSubset(of: Set(document.securities.map(\.id))) else {
-    throw ViewInputError("Die Auswahl enthält inzwischen entfernte Wertpapiere.")
+    throw ViewInputError(L10n.text("Die Auswahl enthält inzwischen entfernte Wertpapiere."))
   }
 }

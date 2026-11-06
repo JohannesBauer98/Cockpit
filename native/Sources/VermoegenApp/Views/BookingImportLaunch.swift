@@ -12,6 +12,7 @@ enum BookingCSVTransferMode: String, CaseIterable, Identifiable, Sendable {
   case account = "Kontoumbuchungen"
   case portfolio = "Depotüberträge"
   var id: Self { self }
+  var title: String { L10n.text(rawValue) }
 }
 
 struct BookingImportLaunch: Identifiable, Sendable {
@@ -46,13 +47,13 @@ struct BookingImportTargets: Equatable, Sendable {
       guard let accountId, let secondaryAccountId, accountId != secondaryAccountId,
         let primary = document.accounts.first(where: { $0.id == accountId }),
         let secondary = document.accounts.first(where: { $0.id == secondaryAccountId })
-      else { throw ViewInputError("Wähle zwei verschiedene vorhandene Konten für die Umbuchung.") }
+      else { throw ViewInputError(L10n.text("Wähle zwei verschiedene vorhandene Konten für die Umbuchung.")) }
       return .accounts(primary: primary, secondary: secondary)
     case .portfolio:
       guard let portfolioId, let secondaryPortfolioId, portfolioId != secondaryPortfolioId,
         let primary = document.portfolios.first(where: { $0.id == portfolioId }),
         let secondary = document.portfolios.first(where: { $0.id == secondaryPortfolioId })
-      else { throw ViewInputError("Wähle zwei verschiedene vorhandene Depots für den Übertrag.") }
+      else { throw ViewInputError(L10n.text("Wähle zwei verschiedene vorhandene Depots für den Übertrag.")) }
       return .portfolios(primary: primary, secondary: secondary)
     }
   }
@@ -62,18 +63,18 @@ struct BookingImportTargets: Equatable, Sendable {
     allowPortfolioOnly: Bool = false
   ) throws -> ImportContext {
     if let portfolioId, !document.portfolios.contains(where: { $0.id == portfolioId }) {
-      throw ViewInputError("Das gewählte Zieldepot ist nicht mehr vorhanden.")
+      throw ViewInputError(L10n.text("Das gewählte Zieldepot ist nicht mehr vorhanden."))
     }
     guard let accountId else {
       guard allowPortfolioOnly, let portfolioId else {
-        throw ViewInputError("Wähle ein Zielkonto aus.")
+        throw ViewInputError(L10n.text("Wähle ein Zielkonto aus."))
       }
       return ImportContext(
         accountId: "", portfolioId: portfolioId, baseCurrency: document.baseCurrency,
         existingSecurities: document.securities)
     }
     guard let account = document.accounts.first(where: { $0.id == accountId }) else {
-      throw ViewInputError("Das gewählte Zielkonto ist nicht mehr vorhanden.")
+      throw ViewInputError(L10n.text("Das gewählte Zielkonto ist nicht mehr vorhanden."))
     }
     let mappedAccounts = currencyAccounts.filter { currency, id in
       currency != account.currency

@@ -15,17 +15,18 @@ struct CurrenciesPage: View {
   var body: some View {
     let rates = model.document.exchangeRates ?? []
     PageTitle(
-      title: "Währungen", subtitle: "Gespeicherte Referenzkurse und ihre historische Entwicklung."
+      title: L10n.text("Währungen"),
+      subtitle: L10n.text("Gespeicherte Referenzkurse und ihre historische Entwicklung.")
     ) {
       if model.exchangeRatesUpdating {
-        ProgressView().controlSize(.small).accessibilityLabel("EZB-Kurse werden geladen")
+        ProgressView().controlSize(.small).accessibilityLabel(L10n.text("EZB-Kurse werden geladen"))
       }
       Button(action: model.updateExchangeRates) {
-        Label("EZB-Kurse aktualisieren", systemImage: "arrow.clockwise")
+        Label(L10n.text("EZB-Kurse aktualisieren"), systemImage: "arrow.clockwise")
       }.disabled(model.exchangeRatesUpdating)
     }
-    Picker("Währungsansicht", selection: $tab) {
-      ForEach(CurrencyTab.allCases) { item in Text(item.rawValue).tag(item) }
+    Picker(L10n.text("Währungsansicht"), selection: $tab) {
+      ForEach(CurrencyTab.allCases) { item in Text(L10n.text(item.rawValue)).tag(item) }
     }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
     Group {
       if let series {
@@ -42,18 +43,18 @@ struct CurrenciesPage: View {
         } else {
           Panel {
             EmptyPanel(
-              title: "Keine gespeicherten Wechselkurse",
-              message: "Lade historische Referenzkurse der Europäischen Zentralbank.",
+              title: L10n.text("Keine gespeicherten Wechselkurse"),
+              message: L10n.text("Lade historische Referenzkurse der Europäischen Zentralbank."),
               symbol: "dollarsign.arrow.circlepath"
             ) {
-              Button("EZB-Kurse laden", action: model.updateExchangeRates)
+              Button(L10n.text("EZB-Kurse laden"), action: model.updateExchangeRates)
                 .buttonStyle(.borderedProminent).disabled(model.exchangeRatesUpdating)
             }
           }
         }
       } else {
         Panel {
-          ProgressView("Währungspaare werden geladen")
+          ProgressView(L10n.text("Währungspaare werden geladen"))
             .frame(maxWidth: .infinity, minHeight: 145)
         }
       }
@@ -75,13 +76,13 @@ struct CurrenciesPage: View {
       VStack(alignment: .leading, spacing: 12) {
         HStack(spacing: 14) {
           Picker(
-            "Währungspaar",
+            L10n.text("Währungspaar"),
             selection: Binding(get: { selected.id }, set: { pair = $0 })
           ) {
             ForEach(series) { item in Text(item.id.label).tag(item.id) }
           }.frame(maxWidth: 215)
           Spacer()
-          Picker("Kurszeitraum", selection: $window) {
+          Picker(L10n.text("Kurszeitraum"), selection: $window) {
             ForEach(CurrencyHistoryWindow.allCases) { option in
               Text(option.title).tag(option)
             }
@@ -105,22 +106,24 @@ struct CurrenciesPage: View {
     Panel {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
-          title: "Historische Kurse",
-          subtitle: "\(rows.count) gespeicherte Kurse im gewählten Zeitraum"
+          title: L10n.text("Historische Kurse"),
+          subtitle: L10n.text("%@ gespeicherte Kurse im gewählten Zeitraum", String(rows.count))
         ) {
           Button {
             export(selected, rows: rows)
           } label: {
-            Label("Zeitraum als CSV …", systemImage: "square.and.arrow.up")
+            Label(L10n.text("Zeitraum als CSV …"), systemImage: "square.and.arrow.up")
           }.disabled(rows.isEmpty)
         }.padding([.horizontal, .top], 14)
         Table(Array(rows.reversed())) {
-          TableColumn("Datum") { row in
+          TableColumn(L10n.text("Datum")) { row in
             Text(WorkbenchFormat.dayLabel(row.id)).monospacedDigit()
           }.width(min: 88, ideal: 124)
-          TableColumn("Basiswährung") { _ in Text(selected.id.base) }.width(min: 74, ideal: 99)
-          TableColumn("Kurswährung") { _ in Text(selected.id.quote) }.width(min: 74, ideal: 99)
-          TableColumn("Wechselkurs") { row in
+          TableColumn(L10n.text("Basiswährung")) { _ in Text(selected.id.base) }.width(
+            min: 74, ideal: 99)
+          TableColumn(L10n.text("Kurswährung")) { _ in Text(selected.id.quote) }.width(
+            min: 74, ideal: 99)
+          TableColumn(L10n.text("Wechselkurs")) { row in
             FinancialValue(formattedReferenceRate(row.rate)).monospacedDigit()
               .textSelection(.enabled)
           }.width(min: 100, ideal: 180)
@@ -138,7 +141,7 @@ struct CurrenciesPage: View {
     guard panel.runModal() == .OK, let url = panel.url else { return }
     do {
       try selected.csv(rows).write(to: url, atomically: true, encoding: .utf8)
-      model.status = "Wechselkurse exportiert"
+      model.status = L10n.text("Wechselkurse exportiert")
     } catch { model.error = error.localizedDescription }
   }
 }
@@ -162,8 +165,8 @@ private struct CurrencyHistoryChart: View {
     }
     PriceHistoryChart(
       points: points,
-      valueLabel: "\(pair.quote) je \(pair.base)",
-      chartLabel: "Verlauf des Wechselkurses \(pair.label)",
+      valueLabel: L10n.text("%@ je %@", pair.quote, pair.base),
+      chartLabel: L10n.text("Verlauf des Wechselkurses %@", pair.label),
       height: 244)
   }
 }
@@ -197,27 +200,34 @@ struct PriceHistoryChart: View {
           ForEach(points) { point in
             if points.count > 1 {
               AreaMark(
-                x: .value("Datum", point.date), yStart: .value("Untergrenze", baseline),
+                x: .value(L10n.text("Datum"), point.date),
+                yStart: .value(L10n.text("Untergrenze"), baseline),
                 yEnd: .value(valueLabel, point.value)
               )
               .foregroundStyle(WorkbenchChartStyle.areaGradient())
               .accessibilityHidden(true)
-              LineMark(x: .value("Datum", point.date), y: .value(valueLabel, point.value))
-                .foregroundStyle(WorkbenchChartStyle.primary)
-                .lineStyle(WorkbenchChartStyle.lineStroke)
-                .accessibilityValue(point.detail)
+              LineMark(
+                x: .value(L10n.text("Datum"), point.date), y: .value(valueLabel, point.value)
+              )
+              .foregroundStyle(WorkbenchChartStyle.primary)
+              .lineStyle(WorkbenchChartStyle.lineStroke)
+              .accessibilityValue(point.detail)
             } else {
-              PointMark(x: .value("Datum", point.date), y: .value(valueLabel, point.value))
-                .foregroundStyle(WorkbenchChartStyle.primary)
-                .accessibilityValue(point.detail)
+              PointMark(
+                x: .value(L10n.text("Datum"), point.date), y: .value(valueLabel, point.value)
+              )
+              .foregroundStyle(WorkbenchChartStyle.primary)
+              .accessibilityValue(point.detail)
             }
           }
           if let selected {
             ChartSelectionRule(date: selected.date)
-            PointMark(x: .value("Datum", selected.date), y: .value(valueLabel, selected.value))
-              .foregroundStyle(WorkbenchChartStyle.primary)
-              .symbolSize(48)
-              .accessibilityHidden(true)
+            PointMark(
+              x: .value(L10n.text("Datum"), selected.date), y: .value(valueLabel, selected.value)
+            )
+            .foregroundStyle(WorkbenchChartStyle.primary)
+            .symbolSize(48)
+            .accessibilityHidden(true)
           }
         }
         .chartPointerSelection($selection) { proxy, point, _ in
@@ -242,7 +252,8 @@ struct PriceHistoryChart: View {
       .onChange(of: last.date) { _, _ in selection.reset() }
     } else {
       EmptyPanel(
-        "Kein Kursverlauf", "Bewertbare Kurse erscheinen hier.", symbol: "chart.xyaxis.line")
+        L10n.text("Kein Kursverlauf"), L10n.text("Bewertbare Kurse erscheinen hier."),
+        symbol: "chart.xyaxis.line")
     }
   }
 }

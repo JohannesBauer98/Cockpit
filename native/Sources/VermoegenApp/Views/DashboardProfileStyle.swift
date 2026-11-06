@@ -43,12 +43,12 @@ struct DashboardProfileStyle {
     guard fields.count >= 4 else { return }
 
     color = Self.colorCode(fields[1])
-    if color == nil { issues.append("ungültige Reihenfarbe") }
+    if color == nil { issues.append(L10n.text("ungültige Reihenfarbe")) }
     negativeColor = color
     if let parsed = DashboardChartStroke(rawValue: fields[2]) {
       stroke = parsed
     } else {
-      issues.append("unbekannte Linienart")
+      issues.append(L10n.text("unbekannte Linienart"))
     }
     showsArea = fields[3].lowercased() == "true"
     if fields.indices.contains(4) {
@@ -56,10 +56,10 @@ struct DashboardProfileStyle {
         width = max(1, Double(parsed))
         if width > Self.maximumLineWidth {
           width = Self.maximumLineWidth
-          issues.append("Linienbreite für die Anzeige begrenzt")
+          issues.append(L10n.text("Linienbreite für die Anzeige begrenzt"))
         }
       } else {
-        issues.append("ungültige Linienbreite")
+        issues.append(L10n.text("ungültige Linienbreite"))
       }
     }
     if fields.indices.contains(5) { isVisible = fields[5].lowercased() == "true" }
@@ -67,7 +67,7 @@ struct DashboardProfileStyle {
       if let parsed = Self.colorCode(fields[6]) {
         negativeColor = parsed
       } else {
-        issues.append("ungültige Negativfarbe")
+        issues.append(L10n.text("ungültige Negativfarbe"))
       }
     }
   }

@@ -38,47 +38,58 @@ struct PositionCSVImportPanel: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 11) {
-      PanelTitle("Bestandsliste aus CSV", "Käufe mit Belastung des gewählten Kontos übernehmen")
-      Text("Jede Zeile erzeugt einen Kauf im Depot und eine passende Kontobelastung. Der CSV-Wert ist der gesamte Kaufbetrag für die Zeile. Ein optionaler Kurs wird als historischer Kurs gespeichert.")
+      PanelTitle(
+        L10n.text("Bestandsliste aus CSV"),
+        L10n.text("Käufe mit Belastung des gewählten Kontos übernehmen"))
+      Text(
+        L10n.text(
+          "Jede Zeile erzeugt einen Kauf im Depot und eine passende Kontobelastung. Der CSV-Wert ist der gesamte Kaufbetrag für die Zeile. Ein optionaler Kurs wird als historischer Kurs gespeichert."
+        )
+      )
         .font(.caption).foregroundStyle(.secondary)
       HStack {
-        Button("Bestandsliste wählen …", action: chooseFile)
+        Button(L10n.text("Bestandsliste wählen …"), action: chooseFile)
           .disabled(!model.databaseReady || model.document.accounts.isEmpty || model.document.portfolios.isEmpty)
           .accessibilityIdentifier("positionCSV.choose")
         if let session { Text(session.filename).font(.caption).lineLimit(1) }
       }
       if model.databaseReady && (model.document.accounts.isEmpty || model.document.portfolios.isEmpty) {
-        Text("Lege vor dem Import ein Konto in der Kaufwährung und ein Depot an.")
+        Text(L10n.text("Lege vor dem Import ein Konto in der Kaufwährung und ein Depot an."))
           .font(.caption).foregroundStyle(.secondary)
       }
       if let session {
         options(session).disabled(!isCurrent)
         if !isCurrent {
-          Text("Das Portfolio wurde geändert. Wähle die Datei erneut aus.").foregroundStyle(.orange)
+          Text(L10n.text("Das Portfolio wurde geändert. Wähle die Datei erneut aus.")).foregroundStyle(.orange)
         }
         if let preview { review(preview, session: session) }
       }
       if let message { Text(message).font(.caption) }
     }
+    .trackPortfolioDraft(session != nil, in: model)
   }
 
   private func options(_ session: Session) -> some View {
     let labels = BookingImportLabels(session.document)
     return VStack(alignment: .leading, spacing: 9) {
       HStack {
-        Picker("Zielkonto", selection: $accountId) {
-          Text("Bitte wählen").tag("")
+        Picker(L10n.text("Zielkonto"), selection: $accountId) {
+          Text(L10n.text("Bitte wählen")).tag("")
           ForEach(session.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
         }.accessibilityIdentifier("positionCSV.account")
-        Picker("Zieldepot", selection: $portfolioId) {
-          Text("Bitte wählen").tag("")
+        Picker(L10n.text("Zieldepot"), selection: $portfolioId) {
+          Text(L10n.text("Bitte wählen")).tag("")
           ForEach(visibility.portfolios(in: session.document, retaining: [portfolioId])) {
             Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
           }
         }.accessibilityIdentifier("positionCSV.portfolio")
       }
-      DisclosureGroup("CSV-Spalten und Trennzeichen") {
-        Text("Wert und Stück sowie eine Wertpapierkennung oder ein Name sind erforderlich. Leere Zuordnungen verwenden die angezeigten Standardüberschriften.")
+      DisclosureGroup(L10n.text("CSV-Spalten und Trennzeichen")) {
+        Text(
+          L10n.text(
+            "Wert und Stück sowie eine Wertpapierkennung oder ein Name sind erforderlich. Leere Zuordnungen verwenden die angezeigten Standardüberschriften."
+          )
+        )
           .font(.caption).foregroundStyle(.secondary)
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 148), spacing: 8)]) {
           ForEach(fields, id: \.0) { key, title in
@@ -88,19 +99,19 @@ struct PositionCSVImportPanel: View {
           }
         }
         HStack {
-          Picker("Feldtrenner", selection: $delimiter) {
-            Text("Automatisch").tag("")
-            Text("Semikolon").tag(";")
-            Text("Tabulator").tag("\t")
-            Text("Komma").tag(",")
+          Picker(L10n.text("Feldtrenner"), selection: $delimiter) {
+            Text(L10n.text("Automatisch")).tag("")
+            Text(L10n.text("Semikolon")).tag(";")
+            Text(L10n.text("Tabulator")).tag("\t")
+            Text(L10n.text("Komma")).tag(",")
           }
-          Picker("Dezimaltrennzeichen", selection: $decimal) {
-            Text("Komma").tag(",")
-            Text("Punkt").tag(".")
+          Picker(L10n.text("Dezimaltrennzeichen"), selection: $decimal) {
+            Text(L10n.text("Komma")).tag(",")
+            Text(L10n.text("Punkt")).tag(".")
           }
         }
       }
-      Button("Vorschau erstellen") {
+      Button(L10n.text("Vorschau erstellen")) {
         guard isCurrent, let account = session.document.accounts.first(where: { $0.id == accountId }),
           let portfolio = session.document.portfolios.first(where: { $0.id == portfolioId })
         else { return }
@@ -127,21 +138,30 @@ struct PositionCSVImportPanel: View {
       (session.document.securities + preview.securities).map { ($0.id, $0.name) },
       uniquingKeysWith: { first, _ in first })
     return VStack(alignment: .leading, spacing: 6) {
-      Text("Ausgewählte Käufe: \(selection.transactions.count / 2) · Neue Wertpapiere: \(selection.securities.count) · Wertpapiere mit Kursänderungen: \(selection.securityUpdates.count)")
+      Text(
+        L10n.text(
+          "Ausgewählte Käufe: %@ · Neue Wertpapiere: %@ · Wertpapiere mit Kursänderungen: %@",
+          String(selection.transactions.count / 2), String(selection.securities.count),
+          String(selection.securityUpdates.count))
+      )
         .font(.subheadline)
       if !preview.possibleDuplicatePurchaseIds.isEmpty {
-        Text("Mögliche Dubletten: \(preview.possibleDuplicatePurchaseIds.count). Sie sind zunächst abgewählt. Wähle einen Kauf nur aus, wenn er zusätzlich gebucht werden soll.")
+        Text(
+          L10n.text(
+            "Mögliche Dubletten: %@. Sie sind zunächst abgewählt. Wähle einen Kauf nur aus, wenn er zusätzlich gebucht werden soll.",
+            String(preview.possibleDuplicatePurchaseIds.count))
+        )
           .font(.caption).foregroundStyle(.secondary)
       }
       if !purchases.isEmpty {
-        DisclosureGroup("Einzelne Käufe und Kontobelastungen", isExpanded: $showPurchases) {
+        DisclosureGroup(L10n.text("Einzelne Käufe und Kontobelastungen"), isExpanded: $showPurchases) {
           ScrollView {
             LazyVStack(alignment: .leading, spacing: 6) {
               ForEach(purchases) { row in
-                let name = row.securityId.flatMap { securities[$0] } ?? "Unbekanntes Wertpapier"
+                let name = row.securityId.flatMap { securities[$0] } ?? L10n.text("Unbekanntes Wertpapier")
                 let label = purchaseLabel(row, name: name)
                 if preview.possibleDuplicatePurchaseIds.contains(row.id) {
-                  Toggle("Mögliche Dublette übernehmen · \(label)", isOn: duplicateSelection(row.id))
+                  Toggle(L10n.text("Mögliche Dublette übernehmen · %@", label), isOn: duplicateSelection(row.id))
                     .font(.caption).accessibilityIdentifier("positionCSV.duplicate")
                 } else {
                   Text(label).font(.caption).textSelection(.enabled)
@@ -153,7 +173,11 @@ struct PositionCSVImportPanel: View {
       }
       ForEach(selection.securities.filter { !$0.prices.isEmpty }) { security in
         ForEach(security.prices, id: \.date) { price in
-          Text("\(security.name) · neuer Kurs am \(WorkbenchFormat.dayLabel(price.date)) · \(WorkbenchFormat.quote(price.value, security.currency))")
+          Text(
+            L10n.text(
+              "%@ · neuer Kurs am %@ · %@", security.name, WorkbenchFormat.dayLabel(price.date),
+              WorkbenchFormat.quote(price.value, security.currency))
+          )
             .font(.caption)
         }
       }
@@ -161,7 +185,11 @@ struct PositionCSVImportPanel: View {
         ForEach(update.after.prices.filter { !update.before.prices.contains($0) }, id: \.date) { price in
           let previous = update.before.prices.first { $0.date == price.date }
             .map { WorkbenchFormat.quote($0.value, update.before.currency) + " → " } ?? ""
-          Text("\(update.before.name) · Kurs am \(WorkbenchFormat.dayLabel(price.date)) · \(previous)\(WorkbenchFormat.quote(price.value, update.before.currency))")
+          Text(
+            L10n.text(
+              "%@ · Kurs am %@ · %@%@", update.before.name, WorkbenchFormat.dayLabel(price.date),
+              previous, WorkbenchFormat.quote(price.value, update.before.currency))
+          )
             .font(.caption)
         }
       }
@@ -169,12 +197,12 @@ struct PositionCSVImportPanel: View {
         Text(warning).font(.caption).foregroundStyle(.secondary)
       }
       if !preview.errors.isEmpty {
-        Text("Korrigiere die Datei, bevor du diese Bestandsliste übernimmst.").foregroundStyle(.red)
+        Text(L10n.text("Korrigiere die Datei, bevor du diese Bestandsliste übernimmst.")).foregroundStyle(.red)
         ForEach(Array(preview.errors.enumerated()), id: \.offset) { _, error in
           Text(error).font(.caption).foregroundStyle(.red)
         }
       }
-      Button("Käufe mit Kontobelastung übernehmen") {
+      Button(L10n.text("Käufe mit Kontobelastung übernehmen")) {
         guard isCurrent else { return }
         if model.commitPositionCSV(
           preview, includingDuplicates: includedDuplicates,
@@ -182,7 +210,7 @@ struct PositionCSVImportPanel: View {
         {
           self.session = nil
           self.preview = nil
-          message = "Bestandsliste übernommen."
+          message = L10n.text("Bestandsliste übernommen.")
         } else {
           message = model.error
         }
@@ -195,7 +223,9 @@ struct PositionCSVImportPanel: View {
     let date = WorkbenchFormat.dayLabel(row.date)
     let time = WorkbenchFormat.transactionTime(row.date)
     let dateTime = time.isEmpty || time == "00:00:00" ? date : "\(date) · \(time)"
-    let details = "\(dateTime) · \(name) · \(WorkbenchFormat.number(row.shares)) Stück · \(WorkbenchFormat.money(row.amount, row.currency))"
+    let details = L10n.text(
+      "%@ · %@ · %@ Stück · %@", dateTime, name, WorkbenchFormat.number(row.shares),
+      WorkbenchFormat.money(row.amount, row.currency))
     return row.note.map { "\(details) · \($0)" } ?? details
   }
 
@@ -218,15 +248,17 @@ struct PositionCSVImportPanel: View {
     do {
       let limit = 10 * 1024 * 1024
       let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-      guard size <= limit else { throw PortfolioIOError.invalid("Die CSV darf höchstens 10 MB groß sein.") }
+      guard size <= limit else {
+        throw PortfolioIOError.invalid(L10n.text("Die CSV darf höchstens 10 MB groß sein."))
+      }
       let handle = try FileHandle(forReadingFrom: url)
       defer { try? handle.close() }
       let data = try handle.read(upToCount: limit + 1) ?? Data()
       guard data.count <= limit, let content = String(data: data, encoding: .utf8) else {
-        throw PortfolioIOError.invalid("Bitte eine UTF-8-CSV mit höchstens 10 MB verwenden.")
+        throw PortfolioIOError.invalid(L10n.text("Bitte eine UTF-8-CSV mit höchstens 10 MB verwenden."))
       }
       guard model.databaseReady, stamp == DocumentStamp(model) else {
-        throw PortfolioIOError.invalid("Das Portfolio wurde während der Dateiauswahl geändert.")
+        throw PortfolioIOError.invalid(L10n.text("Das Portfolio wurde während der Dateiauswahl geändert."))
       }
       session = Session(document: document, stamp: stamp, filename: url.lastPathComponent, content: content)
       accountId = ""

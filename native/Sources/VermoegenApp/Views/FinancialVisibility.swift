@@ -2,7 +2,7 @@ import SwiftUI
 
 enum FinancialVisibility {
   static let placeholder = "••••"
-  static let hiddenLabel = "Werte ausgeblendet"
+  static let hiddenLabel = L10n.text("Werte ausgeblendet")
 
   static func display(_ value: String, hidden: Bool) -> String {
     hidden ? placeholder : value
@@ -30,7 +30,7 @@ struct FinancialValue: View {
     if hidesFinancialValues {
       Text(FinancialVisibility.placeholder)
         .foregroundStyle(.secondary)
-        .accessibilityLabel("Wert ausgeblendet")
+        .accessibilityLabel(L10n.text("Wert ausgeblendet"))
     } else {
       Text(value)
     }
@@ -73,7 +73,7 @@ struct FinancialPreview<Content: View>: View {
     if hidesFinancialValues {
       VStack(spacing: 0) {
         FinancialPrivacyNotice()
-        Button("Schließen", role: .cancel) { dismiss() }
+        Button(L10n.text("Schließen"), role: .cancel) { dismiss() }
           .keyboardShortcut(.cancelAction)
       }
       .padding(16)
