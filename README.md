@@ -4,6 +4,12 @@ Eine native Portfolio-Anwendung in **Swift und SwiftUI**. Die Daten liegen in ei
 
 Das Ziel bleibt die nachgewiesene Funktionsgleichheit mit Portfolio Performance 0.90.0. Der aktuelle Stand und noch offene Varianten stehen in `factory/features.json`. Erfolgreiche Einzelvergleiche bedeuten keine vollständige Produktparität.
 
+## Download für macOS
+
+[Vermögen als DMG herunterladen](https://github.com/JohannesBauer98/Cockpit/releases/latest/download/Vermoegen-macOS-arm64.dmg)
+
+Die Testversion ist für **Apple Silicon ab macOS 14** gebaut. Öffne die DMG und ziehe **Vermögen** in den Ordner **Programme**. Die App ist lokal signiert und noch ohne Apple-Notarisierung. macOS kann den ersten Start nach dem Download blockieren. Auf der [Release-Seite](https://github.com/JohannesBauer98/Cockpit/releases/latest) findest du die Versionshinweise und den passenden Quellcode. Solange das Repository privat ist, ist dafür GitHub-Zugriff auf das Repository erforderlich.
+
 ## Bauen und starten
 
 ```sh
@@ -36,7 +42,7 @@ Mit `python3 tools/release-native.py` werden alle nativen Prüfmodule sowohl im 
 
 Danach den geprüften Stand lokal committen. Mit `python3 tools/package-native.py <neuer-Ausgabeordner>` lässt er sich als Mac-App, App-ZIP und Quellcode-ZIP bündeln. Das Werkzeug gleicht den Binär- und Quellhash mit dem Checkpoint ab und nimmt ausschließlich Git-Dateien in das Quellarchiv auf; private Arbeitsdaten und Datenbanken bleiben ausgeschlossen. Historische Live-Nachweise sind im Prüfbericht ausdrücklich von neu ausgeführten Prüfungen getrennt.
 
-Der Workflow `.github/workflows/native.yml` führt bei einem späteren GitHub-Push die Factory-Prüfungen, öffentlichen Swift-Referenzfälle, nativen Berichtsprüfungen und den App-Build aus. Der lokale Prüfstand in `reference/native-checkpoint.json` dokumentiert den App-Build und den Umfang der sichtbaren Bedienproben. Die echte PP-ID-Anmeldung steht weiterhin aus.
+Der Workflow `.github/workflows/native.yml` führt die Factory-Prüfungen, öffentlichen Swift-Referenzfälle und nativen Berichtsprüfungen aus und baut die DMG. Ein gepushter Tag im Format `vMAJOR.MINOR.PATCH` veröffentlicht die Dateien nach bestandenen Prüfungen als GitHub Release. Der lokale Prüfstand in `reference/native-checkpoint.json` dokumentiert den App-Build und den Umfang der sichtbaren Bedienproben. Die echte PP-ID-Anmeldung steht weiterhin aus.
 
 Für lokale Entwicklerwerkzeuge gibt es `python3 tools/run-native.py PortfolioCLI`. Beispielsweise prüft `python3 tools/run-native.py PortfolioCLI quotes PP NVD.F EUR 2026-10-01` den öffentlichen PP-Beispielkursabruf, ohne Portfolio oder Anmeldung zu benötigen. `python3 tools/run-native.py PortfolioCLI search COINGECKO bitcoin` prüft eine öffentliche Suche; `search TWELVEDATA AAPL --demo` nutzt den offiziell dokumentierten Demo-Zugang. Persönliche API-Schlüssel werden in der App über den macOS-Schlüsselbund verwaltet, nicht als CLI-Argument.
 
