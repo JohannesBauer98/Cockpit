@@ -52,6 +52,44 @@ enum LedgerDetailOwner: Sendable {
   }
 }
 
+struct LedgerBalancesReport: Sendable {
+  let cashValue: String?
+  let accountBalances: [String: String]
+  let portfolioValues: [String: String]
+}
+
+func calculateLedgerBalances(
+  document: PortfolioDocument, date: String
+) throws -> LedgerBalancesReport {
+  // The list uses the whole document and needs only the end-of-day valuation.
+  let snapshot = try calculateOverview(document, options: OverviewOptions(date: date, from: date))
+  try Task.checkCancellation()
+  let fx = try PortfolioFX(document)
+  let holdings = Dictionary(grouping: snapshot.holdings, by: \.portfolioId)
+  func marketValue(of positions: [Holding]) throws -> String? {
+    var total: Decimal = 0
+    for holding in positions {
+      guard let value = holding.value,
+        let converted = try fx.convert(
+          value, from: holding.currency, to: snapshot.baseCurrency, date: date),
+        let amount = WorkbenchFormat.decimal(converted)
+      else { return nil }
+      total += amount
+    }
+    return NSDecimalNumber(decimal: total).stringValue
+  }
+  var values: [String: String] = [:]
+  for portfolio in document.portfolios {
+    try Task.checkCancellation()
+    values[portfolio.id] = try marketValue(of: holdings[portfolio.id] ?? [])
+  }
+  return LedgerBalancesReport(
+    cashValue: snapshot.cashValue,
+    accountBalances: Dictionary(
+      uniqueKeysWithValues: snapshot.balances.map { ($0.accountId, $0.balance) }),
+    portfolioValues: values)
+}
+
 struct LedgerDetailReport: Sendable {
   let overview: Overview
   var positions: [LedgerReportPosition] = []

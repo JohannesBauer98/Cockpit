@@ -585,11 +585,29 @@ struct AccountsPage: View {
   let edit: (NativeEditor) -> Void
   let openDetail: (LedgerDetailTarget) -> Void
   let openBookings: (LedgerDetailTarget) -> Void
+  @State private var completed: Key?
+  @State private var report: LedgerBalancesReport?
+  @State private var error: String?
+
+  private struct Key: Equatable {
+    let document: DocumentStamp
+    let date: String
+  }
+
+  private var key: Key {
+    Key(document: DocumentStamp(model), date: AppModel.day(model.valuationDate))
+  }
 
   var body: some View {
+    let key = key
+    let report = completed == key ? report : nil
+    let currency = model.document.baseCurrency
     let accounts = visibility.accounts(in: model.document)
     let portfolios = visibility.portfolios(in: model.document)
-    PageTitle("Konten & Depots", "Kontostände und Wertpapierbestände je Konto oder Depot.")
+    PageTitle("Konten & Depots", "Kontosalden und Depotwerte zum gewählten Stichtag.")
+    if completed == key, let error {
+      DataWarnings(title: "Salden konnten nicht berechnet werden", messages: [error])
+    }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(title: "Konten", subtitle: "Salden in der jeweiligen Kontowährung") {
@@ -599,6 +617,9 @@ struct AccountsPage: View {
             Label("Konto hinzufügen", systemImage: "plus")
           }
         }.padding([.top, .horizontal], 14)
+        if !model.document.accounts.isEmpty {
+          accountTotal(report, currency: currency, date: key.date, loading: completed != key)
+        }
         if model.document.accounts.isEmpty {
           EmptyPanel(
             "Keine Konten", "Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an.",
@@ -609,13 +630,13 @@ struct AccountsPage: View {
             "Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden.",
             symbol: "building.columns")
         } else {
-          accountTable(accounts)
+          accountTable(accounts, balances: report?.accountBalances ?? [:])
         }
       }
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Depots", subtitle: "Verwahrung und Verrechnungskonten") {
+        PanelTitle(title: "Depots", subtitle: "Wertpapierbestand zum Stichtag ohne Verrechnungskonto") {
           Button {
             edit(.portfolio(nil))
           } label: {
@@ -632,27 +653,46 @@ struct AccountsPage: View {
             "Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden.",
             symbol: "tray.full")
         } else {
-          portfolioTable(portfolios)
+          portfolioTable(portfolios, values: report?.portfolioValues ?? [:], currency: currency)
+          if let report, portfolios.contains(where: { report.portfolioValues[$0.id] == nil }) {
+            Text("Für einzelne Depotwerte fehlen Kurse oder Wechselkurse zum Stichtag.")
+              .font(.caption).foregroundStyle(.secondary)
+              .padding([.horizontal, .bottom], 14)
+          }
         }
       }
     }
+    .task(id: key) { await load(key) }
   }
 
-  private func accountTable(_ accounts: [Account]) -> some View {
-    let date = WorkbenchFormat.iso(model.valuationDate)
-    let plus = Set([
-      "DEPOSIT", "SELL", "DIVIDENDS", "INTEREST", "TAX_REFUND", "FEES_REFUND", "TRANSFER_IN",
-    ])
-    let minus = Set(["REMOVAL", "BUY", "INTEREST_CHARGE", "TAXES", "FEES", "TRANSFER_OUT"])
-    let balances = model.document.transactions.reduce(into: [String: Decimal]()) { result, row in
-      guard row.ownerType == "account", String(row.date.prefix(10)) <= date,
-        accounts.first(where: { $0.id == row.ownerId })?.currency == row.currency,
-        let amount = WorkbenchFormat.decimal(row.amount)
-      else { return }
-      if plus.contains(row.type) { result[row.ownerId, default: 0] += amount }
-      if minus.contains(row.type) { result[row.ownerId, default: 0] -= amount }
+  private func accountTotal(
+    _ report: LedgerBalancesReport?, currency: String, date: String, loading: Bool
+  ) -> some View {
+    HStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Gesamtsaldo aller Konten").font(.subheadline.weight(.semibold))
+        Text("Stand \(WorkbenchFormat.dayLabel(date)) · \(currency) · inklusive inaktiver Konten")
+          .font(.caption).foregroundStyle(.secondary)
+        if let report, report.cashValue == nil {
+          Text("Für den Gesamtsaldo fehlen Wechselkurse zum Stichtag.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+      }
+      Spacer(minLength: 8)
+      if loading {
+        ProgressView().controlSize(.small).accessibilityLabel("Salden werden berechnet")
+      } else {
+        FinancialValue(WorkbenchFormat.money(report?.cashValue, currency))
+          .font(.title3.weight(.semibold)).monospacedDigit()
+      }
     }
-    return Table(accounts) {
+    .padding(12)
+    .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+    .padding(.horizontal, 14)
+  }
+
+  private func accountTable(_ accounts: [Account], balances: [String: String]) -> some View {
+    Table(accounts) {
       TableColumn("Konto") { row in
         Button {
           openDetail(.account(row.id))
@@ -662,10 +702,7 @@ struct AccountsPage: View {
       }.width(min: 130, ideal: 220)
       TableColumn("Währung", value: \.currency).width(min: 62, ideal: 82)
       TableColumn("Saldo") { row in
-        FinancialValue(
-          WorkbenchFormat.money(
-            NSDecimalNumber(decimal: balances[row.id] ?? 0).stringValue, row.currency)
-        ).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(balances[row.id], row.currency)).monospacedDigit()
       }.width(min: 90, ideal: 125)
       TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
         min: 65, ideal: 76)
@@ -676,7 +713,9 @@ struct AccountsPage: View {
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
   }
 
-  private func portfolioTable(_ portfolios: [Portfolio]) -> some View {
+  private func portfolioTable(
+    _ portfolios: [Portfolio], values: [String: String], currency: String
+  ) -> some View {
     let names = Dictionary(
       model.document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     return Table(portfolios) {
@@ -687,6 +726,10 @@ struct AccountsPage: View {
           Label(row.name, systemImage: "tray.full")
         }.buttonStyle(.plain)
       }.width(min: 130, ideal: 220)
+      TableColumn("Währung") { _ in Text(currency) }.width(min: 62, ideal: 82)
+      TableColumn("Saldo") { row in
+        FinancialValue(WorkbenchFormat.money(values[row.id], currency)).monospacedDigit()
+      }.width(min: 90, ideal: 125)
       TableColumn("Verrechnungskonto") { row in
         Text(row.referenceAccountId.flatMap { names[$0] } ?? "—")
       }.width(min: 112, ideal: 174)
@@ -698,6 +741,23 @@ struct AccountsPage: View {
         .width(min: 51, ideal: 62)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
       height: tableHeight(portfolios.count))
+  }
+
+  private func load(_ key: Key) async {
+    let document = model.document
+    do {
+      let result = try await calculateReport {
+        try calculateLedgerBalances(document: document, date: key.date)
+      }
+      guard !Task.isCancelled, key == self.key else { return }
+      report = result
+      error = nil
+    } catch {
+      guard !Task.isCancelled, key == self.key else { return }
+      report = nil
+      self.error = error.localizedDescription
+    }
+    completed = key
   }
 
   private func ledgerActions(
