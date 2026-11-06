@@ -19,6 +19,10 @@ enum AssetVisibility: Hashable, Sendable {
     document.securities.filter { includes(retired: $0.retired) || ids.contains($0.id) }
   }
 
+  func accounts(in document: PortfolioDocument) -> [Account] {
+    document.accounts.filter { includes(retired: $0.retired) }
+  }
+
   func portfolios(in document: PortfolioDocument, retaining ids: Set<String> = []) -> [Portfolio] {
     document.portfolios.filter { includes(retired: $0.retired) || ids.contains($0.id) }
   }

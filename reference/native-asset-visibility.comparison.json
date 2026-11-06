@@ -24,5 +24,17 @@
       ]
     }
   },
-  "limits": "Bedienprobe für Wertpapierverzeichnis, Depotliste und Suche. Keine vollständige GUI-Abnahme aller Berichte und keine Paritätsaussage zur PP-Oberfläche."
+  "limits": "Bedienprobe für Wertpapierverzeichnis, Depotliste und Suche. Keine vollständige GUI-Abnahme aller Berichte und keine Paritätsaussage zur PP-Oberfläche.",
+  "accountListFollowUp": {
+    "checkedAt": "2026-11-06T12:09:27+01:00",
+    "original": "PP 0.90.0 Client.getActiveAccounts und getAccounts mit synthetischen Konten",
+    "nativeAssertions": 4679,
+    "viewAssertions": 1578,
+    "app": "Signierter Debug-Build mit Vermoegen_Example.xml in einer separaten SQLite-Testdatenbank",
+    "observed": [
+      "Im Ausgangsstand waren inaktive Konten auch bei ausgeschaltetem Schalter sichtbar.",
+      "Mit dem Fix zeigen beide Listen standardmäßig nur aktive Einträge.",
+      "Der Toolbarfilter blendet inaktive Konten und Depots gemeinsam ein und wieder aus."
+    ]
+  }
 }

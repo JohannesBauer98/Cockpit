@@ -92,10 +92,12 @@ struct RootView: View {
       {
         self.focusedSecurity = nil
       }
-      if case .portfolio(let portfolio) = ledgerDetail?.resolve(in: model.document),
-        !current.includes(retired: portfolio.retired)
-      {
-        ledgerDetail = nil
+      if let owner = ledgerDetail?.resolve(in: model.document) {
+        let retired = switch owner {
+        case .account(let account): account.retired
+        case .portfolio(let portfolio): portfolio.retired
+        }
+        if !current.includes(retired: retired) { ledgerDetail = nil }
       }
     }
     .sheet(item: $editor) { value in
@@ -164,7 +166,7 @@ struct RootView: View {
             systemImage: assetVisibility == .all
               ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
         }
-        .help("Sichtbarkeit von Wertpapieren und Depots")
+        .help("Sichtbarkeit von Wertpapieren, Konten und Depots")
         .accessibilityValue(assetVisibility == .all ? "Inaktive sichtbar" : "Nur aktive sichtbar")
         sectionToolbar
       }
