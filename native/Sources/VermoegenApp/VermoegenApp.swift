@@ -12,10 +12,7 @@ import SwiftUI
           PortfolioWindowLifecycle(model: model)
             .frame(width: 0, height: 0)
         }
-        .onAppear { appDelegate.model = model }
-        .onOpenURL { url in
-          if url.pathExtension.lowercased() == "sqlite" { model.openDatabase(url) }
-        }
+        .onAppear { appDelegate.attach(model) }
     }
     .defaultSize(width: 1360, height: 900)
     .commands {
@@ -52,7 +49,27 @@ import SwiftUI
 }
 
 private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
-  weak var model: AppModel?
+  private weak var model: AppModel?
+  private var pendingDatabaseURL: URL?
+
+  func attach(_ model: AppModel) {
+    self.model = model
+    guard let url = pendingDatabaseURL else { return }
+    pendingDatabaseURL = nil
+    model.openDatabase(url)
+  }
+
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard let url = urls.first(where: { $0.isFileURL && $0.pathExtension.lowercased() == "sqlite" })
+    else { return }
+    if let model {
+      model.openDatabase(url)
+    } else {
+      pendingDatabaseURL = url
+    }
+  }
+
+  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     guard model?.confirmLeavingDatabase() != false else { return .terminateCancel }
