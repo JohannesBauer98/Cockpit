@@ -1664,3 +1664,17 @@
 "Überträge" = "Transfers";
 "Überträge aus CSV" = "Transfers from CSV";
 "„%@“ wird beim Speichern entfernt." = "“%@” will be removed when you save.";
+"CSV-Zuordnung laden" = "Load CSV mapping";
+"Die CSV-Zuordnung konnte nicht gespeichert werden." = "The CSV mapping could not be saved.";
+"Kein Gegenkonto gewählt" = "No counterpart account selected";
+"Mit Bruttobetrag und Bruttowährung rechnet der Kurs in die Buchungswährung um. Bei Dividenden, Steuern und Gebühren mit bekanntem Fremdwährungswertpapier kann nur der Wechselkurs angegeben werden. Dann rechnet er von der Buchungs- in die Wertpapierwährung. Ohne Zielkonto sind Ein-/Auslieferungen und Depotüberträge möglich." = "When a gross amount and currency are specified, the rate converts to the transaction currency. For dividends, taxes and fees with an identified foreign-currency security, the exchange rate can be supplied on its own. It then converts from the transaction currency to the security currency. Deliveries and portfolio transfers can be imported without a cash account.";
+"Name der CSV-Zuordnung" = "CSV mapping name";
+"PDF-Konten nach Buchungswährung" = "PDF accounts by transaction currency";
+"Transaktionsexport von Trade Republic mit Datum, Kategorie, Typ, Betrag und Währung." = "Trade Republic transaction export with date, category, type, amount and currency.";
+"Wähle bei Umbuchungen das zweite beteiligte Konto in derselben Währung." = "For transfers, select the other account in the same currency.";
+"Wähle ein anderes Gegenkonto in derselben Währung." = "Select a different counterpart account in the same currency.";
+"XTB-Export aus Cash Operations. Der Dateiname beginnt mit der Kontowährung, zum Beispiel EUR_Konto.csv." = "XTB Cash Operations export. The filename starts with the account currency, for example EUR_Konto.csv.";
+"Zuordnung aktualisieren" = "Update mapping";
+"Zuordnung löschen" = "Delete mapping";
+"Zuordnung speichern" = "Save mapping";
+"Überträge aus PDF" = "Transfers from PDFs";

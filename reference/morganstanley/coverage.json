@@ -1,0 +1,14 @@
+{
+  "oracleMatched": [
+    "DividendReinvestment01.txt",
+    "DividendReinvestment02.txt",
+    "QuarterlyStatement01.txt",
+    "QuarterlyStatement02.txt",
+    "Release01.txt",
+    "Release02.txt",
+    "Release03.txt"
+  ],
+  "protected": [
+    "AccountSummary01.txt"
+  ]
+}

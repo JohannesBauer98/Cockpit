@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T10:42:19.423942+00:00",
+  "implementation": "Nativer Swift-Adapter für Alpac-Capital-Handelsbestätigungen",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 2,
+    "financialMatchedDocuments": 2,
+    "originalFinancialRows": 5,
+    "nativeDebugChecks": 35,
+    "xmlRoundTrips": 2
+  },
+  "comparison": [
+    "Original-PP-0.90.0-JAR: Kauf/Verkauf, gedrucktes lokales Handelsdatum, USD-Netto, skalierte Stückzahlen, Provision, Symbol und neunstellige CUSIP im WKN-Feld.",
+    "Originalreihenfolge, native Kontogegenbuchungen, zwei XML-Rundläufe und Wiederverwendung eines eindeutig passenden Wertpapiers geprüft.",
+    "Wenn das Original keinen Wertpapiernamen liefert, speichert Vermögen das Symbol als Anzeigenamen."
+  ],
+  "limits": [
+    "Geprüft sind die beiden öffentlichen Textbelege mit ausgeführtem USD-Wertpapierhandel. Abweichende Währung, Gebühren außerhalb der Handelszeile, nicht ausgeführte Orders und widersprüchliche Belege werden atomar abgelehnt.",
+    "Gezielter Swift-Prüflauf über den öffentlichen Parser-Dispatcher in einem separaten Quell-Snapshot. Keine PDF-Binärextraktion und kein App-Start."
+  ],
+  "provenance": {
+    "originalReport": "reference/alpaccapital/alpaccapital.pp-0.90.0.json",
+    "originalReportSha256": "c62d07a9501ae3281291a0e8e649eac8d3e3f07d4195ac398428812230a35b66",
+    "nativeSources": {
+      "native/Sources/PortfolioIO/AlpacCapitalPDFImport.swift": "37ee82cc7182662279d604b3f35003fb0bd75b65293fa61946875a283b7ab1e5",
+      "native/Checks/AlpacCapitalChecks.swift": "d61cb1072fdb5035cd44216d749ed1601eb36ce5c645032570b902ea46858bf2"
+    },
+    "nativeExecutableSha256": "fc1743f3161bb52db3464a75cc3e948142c0e6e307ae78d5dafcd4b486c40e41",
+    "nativeDebugLogSha256": "d3a3cd4c595a268176faae91e38504220a0191601f29f0d3b6382ae3d4334a5d"
+  }
+}

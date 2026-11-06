@@ -1,0 +1,5540 @@
+{
+  "bank": "ebase",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2022-12-12T00:00",
+          "currency": "EUR",
+          "source": "DepotStatement01.txt",
+          "note": "SEPA Lastschrift Einzug | Ref.-Nr.: 020739500",
+          "exDate": null,
+          "amount": "20000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "DepotStatement01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2020-04-14T00:00",
+          "currency": "EUR",
+          "source": "DepotStatement02.txt",
+          "note": "SEPA Lastschrift Einzug | Ref.-Nr.: 123456",
+          "exDate": null,
+          "amount": "1500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "DepotStatement02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2020-04-06T00:00",
+          "currency": "EUR",
+          "source": "DepotStatement03.txt",
+          "note": "SEPA Überweisung Gutschrift | Ref.-Nr.: 013015328",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-04-07T00:00",
+          "currency": "EUR",
+          "source": "DepotStatement03.txt",
+          "note": "SEPA Überweisung Gutschrift | Ref.-Nr.: 013017353",
+          "exDate": null,
+          "amount": "1000000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "DepotStatement03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2021-06-21T00:00",
+          "currency": "EUR",
+          "source": "DepotStatement04.txt",
+          "note": "SEPA Überweisung | Ref.-Nr.: 014852180",
+          "exDate": null,
+          "amount": "123137",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2021-06-21T00:00",
+          "currency": "EUR",
+          "source": "DepotStatement04.txt",
+          "note": "Entgeltbuchung | Ref.-Nr.: 014852181",
+          "exDate": null,
+          "amount": "250",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "DepotStatement04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-07-26T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Abrechnungsnr. 70418365490",
+          "exDate": null,
+          "amount": "8405",
+          "shares": "18000000000",
+          "fees": "305",
+          "taxes": "1537",
+          "isin": "US36829G1076",
+          "wkn": "A0J4TC",
+          "securityCurrency": "USD",
+          "securityName": "GAZPROM NEFT PJSC REG. SHS (SP.ADRS)/5 RL-,0016",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10247",
+              "forexCurrency": "USD",
+              "forexAmount": "12092",
+              "exchangeRate": "0.8474576271"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1537",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "305",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10247",
+          "forexGrossValue": "12092",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8474576271",
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-11-21T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung01.txt",
+          "note": "Ref.-Nr.: XXXXXXXX/XXXXXXXX",
+          "exDate": null,
+          "amount": "30000",
+          "shares": "1272913200",
+          "fees": "60",
+          "taxes": "0",
+          "isin": "IE00BJZ2DC62",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Xtr.(IE) - Russell Midcap Registered Shares 1C USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "29940",
+              "forexCurrency": "USD",
+              "forexAmount": "33099",
+              "exchangeRate": "0.9045680687"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "60",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "29940",
+          "forexGrossValue": "33099",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9045680687",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-01-13T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung01.txt",
+          "note": "Ref.-Nr.: XXXXXXXX/XXXXXXXX",
+          "exDate": null,
+          "amount": "21105",
+          "shares": "19950000000",
+          "fees": "42",
+          "taxes": "0",
+          "isin": "FR0010405431",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor MSCI Greece UCITS ETF Actions au Porteur Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "42",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2019-09-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung01.txt",
+          "note": "Ref.-Nr.: XXXXXXXX/XXXXXXXX",
+          "exDate": null,
+          "amount": "20264",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0378453376",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ComStage-Nikkei 225 UCITS ET99133507781F Inhaber-Anteile I o.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-01-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung02.txt",
+          "note": "Ref.-Nr.: XXXXXXXX/XXXXXXXX",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "170586000",
+          "fees": "10",
+          "taxes": "0",
+          "isin": "DE000A0F5UH1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.ST.Gl.Sel.Div.100 U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-01-20T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung02.txt",
+          "note": "Ref.-Nr.: XXXXXXXX/XXXXXXXX | Wiederanlage Fondsertrag",
+          "exDate": null,
+          "amount": "37",
+          "shares": "539500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0D8Q49",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.DJ U.S.Select Div.U.ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2020-01-24T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung02.txt",
+          "note": "Ref.-Nr.: XXXXXXXXXX/XXXXXXXXXX | Vorabpauschale zum Stichtag 31.12.2019",
+          "exDate": null,
+          "amount": "14",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0592215403",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Xtrackers MSCI Philippines Inhaber-Anteile 1C-USD o.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2019-10-16T00:00",
+          "amount": "29",
+          "currency": "EUR",
+          "shares": "100000000",
+          "source": null,
+          "isin": "DE000A0D8Q49",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-01-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung03.txt",
+          "note": "Ref.-Nr.: XXXXXXXX/XXXXXXXX | Verkauf wegen Vorabpauschale",
+          "exDate": null,
+          "amount": "13",
+          "shares": "116200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0322253732",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Xtrackers MSCI Europe Mid Cap Inhaber-Anteile 1C o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-10-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung03.txt",
+          "note": "Ref.-Nr.: XXXXXXXXX/XXXXXXXX | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "170586000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UH1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.ST.Gl.Sel.Div.100 U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-10-16T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung03.txt",
+          "note": "Ref.-Nr.: XXXXXXXXX/XXXXXXXXX",
+          "exDate": null,
+          "amount": "29",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "6",
+          "isin": "DE000A0D8Q49",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iSh.DJ U.S.Select Div.U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "35",
+              "forexCurrency": "USD",
+              "forexAmount": "39",
+              "exchangeRate": "0.9053050878"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "35",
+          "forexGrossValue": "39",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9053050878",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2020-01-02T00:00",
+          "amount": "179",
+          "currency": "USD",
+          "shares": "733298600",
+          "source": null,
+          "isin": "IE00B3RBWM25",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-01-02T00:00",
+          "currency": "USD",
+          "source": "Umsatzabrechnung04.txt",
+          "note": "Ref.-Nr.: XXXXXXXX/XXXXXXXX",
+          "exDate": null,
+          "amount": "179",
+          "shares": "733298600",
+          "fees": "0",
+          "taxes": "39",
+          "isin": "IE00B3RBWM25",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Registered Shares USD Dis.oN",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "38",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2017-05-03T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung05.txt",
+          "note": "Ref.-Nr.: 111111111/11111111 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "1500",
+          "shares": "12264900",
+          "fees": "3",
+          "taxes": "0",
+          "isin": "LU0274211480",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "db x-trackers DAX ETF (DR) Inhaber-Anteile 1C o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2017-12-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung05.txt",
+          "note": "Ref.-Nr.: 111111111/11111111 | Entgelt Verkauf",
+          "exDate": null,
+          "amount": "1200",
+          "shares": "10054800",
+          "fees": "0",
+          "taxes": "79",
+          "isin": "LU0274211480",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "db x-trackers DAX ETF (DR) Inhaber-Anteile 1C o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "75",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2017-12-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung05.txt",
+          "note": "Ref.-Nr.: 111111111/11111111 | Depotführungsentgelt",
+          "exDate": null,
+          "amount": "1200",
+          "shares": "10054800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0274211480",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "db x-trackers DAX ETF (DR) Inhaber-Anteile 1C o.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2016-06-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung06.txt",
+          "note": "Ref.-Nr.: XXXXXXXXX/XXXXXXXX",
+          "exDate": null,
+          "amount": "619380",
+          "shares": "6000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0010315770",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor ETF MSCI WORLD FCP Actions au Port.D-EUR o.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung06.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2020-07-30T00:00",
+          "amount": "1025",
+          "currency": "USD",
+          "shares": "3732723200",
+          "source": null,
+          "isin": "IE00B2QWDY88",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-08-03T00:00",
+          "currency": "USD",
+          "source": "Umsatzabrechnung07.txt",
+          "note": "Ref.-Nr.: XXXXXXXXXX/XXXXXXXXXX | Wiederanlage Fondsertrag",
+          "exDate": null,
+          "amount": "1025",
+          "shares": "27824500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B2QWDY88",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs III-MSCI Jap.Sm.Cap U.ETF Registered Shares o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-07-30T00:00",
+          "currency": "USD",
+          "source": "Umsatzabrechnung07.txt",
+          "note": "Ref.-Nr.: XXXXXXXXXX/XXXXXXXXXX",
+          "exDate": null,
+          "amount": "1025",
+          "shares": "3732723200",
+          "fees": "0",
+          "taxes": "369",
+          "isin": "IE00B2QWDY88",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs III-MSCI Jap.Sm.Cap U.ETF Registered Shares o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "350",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung07.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-10-29T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung08.txt",
+          "note": "Ref.-Nr.: 400011237/29102020 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "155179800",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "DE0005933972",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares TecDAX UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-11-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung08.txt",
+          "note": "Ref.-Nr.: 400011151/27112020",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "140939100",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "DE0005933972",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares TecDAX UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2020-12-23T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung08.txt",
+          "note": "Ref.-Nr.: 450088642/11122020 | Entgelt Verkauf",
+          "exDate": null,
+          "amount": "1170",
+          "shares": "41444700",
+          "fees": "0",
+          "taxes": "3",
+          "isin": "DE0005933972",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares TecDAX UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-23T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung08.txt",
+          "note": "Ref.-Nr.: 400006407/23122020 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "138229500",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "DE0005933972",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares TecDAX UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2020-12-23T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung08.txt",
+          "note": "Ref.-Nr.: 450088642/11122020 | Depotführungsentgelt",
+          "exDate": null,
+          "amount": "1170",
+          "shares": "41444700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0005933972",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares TecDAX UCITS ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung08.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2019-11-28T00:00",
+          "amount": "616",
+          "currency": "USD",
+          "shares": "1200000000",
+          "source": null,
+          "isin": "IE00B1W57M07",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-12-02T00:00",
+          "currency": "USD",
+          "source": "Umsatzabrechnung09.txt",
+          "note": "Ref.-Nr.: XXXXXXXXXX/XXXXXXXXXX | Wiederanlage Fondsertrag",
+          "exDate": null,
+          "amount": "616",
+          "shares": "20065300",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B1W57M07",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShsII- BRIC 50 UCITS ETF Registered Shs USD (Dist) o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-11-28T00:00",
+          "currency": "USD",
+          "source": "Umsatzabrechnung09.txt",
+          "note": "Ref.-Nr.: XXXXXXXXXX/XXXXXXXXXX",
+          "exDate": null,
+          "amount": "616",
+          "shares": "1200000000",
+          "fees": "0",
+          "taxes": "178",
+          "isin": "IE00B1W57M07",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShsII- BRIC 50 UCITS ETF Registered Shs USD (Dist) o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "169",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "9",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung09.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-10-19T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung10.txt",
+          "note": "Ref.-Nr.: xxx/16102020 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "70319800",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShsIII-Core MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3992",
+              "forexCurrency": "USD",
+              "forexAmount": "4685",
+              "exchangeRate": "0.8520064752"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "3992",
+          "forexGrossValue": "4685",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8520064752",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-11-17T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung10.txt",
+          "note": "Ref.-Nr.: xxx/16112020",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "67880800",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShsIII-Core MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3992",
+              "forexCurrency": "USD",
+              "forexAmount": "4730",
+              "exchangeRate": "0.8440243079"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "3992",
+          "forexGrossValue": "4730",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8440243079",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-17T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung10.txt",
+          "note": "Ref.-Nr.: xxx/16122020",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "67471000",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShsIII-Core MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3992",
+              "forexCurrency": "USD",
+              "forexAmount": "4873",
+              "exchangeRate": "0.8191349934"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "3992",
+          "forexGrossValue": "4873",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8191349934",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2020-12-23T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung10.txt",
+          "note": "Ref.-Nr.: xxx/11122020 | Entgelt Verkauf",
+          "exDate": null,
+          "amount": "975",
+          "shares": "16797600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShsIII-Core MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "975",
+              "forexCurrency": "USD",
+              "forexAmount": "1197",
+              "exchangeRate": "0.8147303243"
+            }
+          ],
+          "grossValue": "975",
+          "forexGrossValue": "1197",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8147303243",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2020-12-23T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung10.txt",
+          "note": "Ref.-Nr.: xxx/11122020 | VL-Vertragsentgelt",
+          "exDate": null,
+          "amount": "975",
+          "shares": "16797600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShsIII-Core MSCI World U.ETF Registered Shs USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "975",
+              "forexCurrency": "USD",
+              "forexAmount": "1197",
+              "exchangeRate": "0.8147303243"
+            }
+          ],
+          "grossValue": "975",
+          "forexGrossValue": "1197",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8147303243",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung10.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-04-06T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung11.txt",
+          "note": "Ref.-Nr.: 000000000/000000000 | Entgeltbelastung Verkauf",
+          "exDate": null,
+          "amount": "300",
+          "shares": "999999900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0002635307",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.STOXX Europe 600 U.ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2021-04-06T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung11.txt",
+          "note": "Ref.-Nr.: 000000000/000000000 | Depotführungsentgelt",
+          "exDate": null,
+          "amount": "300",
+          "shares": "999999900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0002635307",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.STOXX Europe 600 U.ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung11.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-01-03T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung12.txt",
+          "note": "Ref.-Nr.: 987654321/03012022 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "665",
+          "shares": "4708500",
+          "fees": "1",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2022-01-07T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung12.txt",
+          "note": "Ref.-Nr.: 987654323/06012022 | Entgeltbelastung Verkauf",
+          "exDate": null,
+          "amount": "300",
+          "shares": "2224900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2022-01-07T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung12.txt",
+          "note": "Ref.-Nr.: 987654323/06012022 | Depotführungsentgelt",
+          "exDate": null,
+          "amount": "300",
+          "shares": "2224900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung12.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-07-05T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung13.txt",
+          "note": "Ref.-Nr.: 123456789/123456789 | Entgeltbelastung Verkauf",
+          "exDate": null,
+          "amount": "300",
+          "shares": "2485900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2021-07-05T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung13.txt",
+          "note": "Ref.-Nr.: 123456789/123456789 | Depotführungsentgelt",
+          "exDate": null,
+          "amount": "300",
+          "shares": "2485900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung13.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-07-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung14.txt",
+          "note": "Ref.-Nr.: 123456789/123456789 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "123412",
+          "shares": "123412340000",
+          "fees": "5",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung14.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2021-06-14T00:00",
+          "amount": "3",
+          "currency": "EUR",
+          "shares": "4918400",
+          "source": null,
+          "isin": "DE0009807016",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-04-06T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31032021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "13892700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-04-06T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31032021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "87961200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0552385295",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-Global Opportunity Actions Nominatives A USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10000",
+              "forexCurrency": "USD",
+              "forexAmount": "11778",
+              "exchangeRate": "0.8490405841"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10000",
+          "forexGrossValue": "11778",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8490405841",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-04-06T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31032021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "151034600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-04-06T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31032021",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "22196700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0073232471",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-US Growth Fund Actions Nom. A o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5000",
+              "forexCurrency": "USD",
+              "forexAmount": "5889",
+              "exchangeRate": "0.8490405841"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5000",
+          "forexGrossValue": "5889",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8490405841",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-03T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/30042021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "4877400",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-03T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/30042021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "48328500",
+          "fees": "5",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor World Water(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/03052021 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "286944000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/30042021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "14269800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/30042021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "86517900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0552385295",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-Global Opportunity Actions Nominatives A USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10000",
+              "forexCurrency": "USD",
+              "forexAmount": "11981",
+              "exchangeRate": "0.8346548702"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10000",
+          "forexGrossValue": "11981",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8346548702",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/30042021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "152998800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/30042021",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "22320100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0073232471",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-US Growth Fund Actions Nom. A o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5000",
+              "forexCurrency": "USD",
+              "forexAmount": "5991",
+              "exchangeRate": "0.8346548702"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5000",
+          "forexGrossValue": "5991",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8346548702",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-06-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31052021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "4756200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-06-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31052021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "47569100",
+          "fees": "5",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor World Water(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-06-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31052021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "157654100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-06-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31052021 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "293901500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-06-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/28052021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "14683600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-06-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31052021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "88152500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0552385295",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-Global Opportunity Actions Nominatives A USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10000",
+              "forexCurrency": "USD",
+              "forexAmount": "12143",
+              "exchangeRate": "0.8235197233"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10000",
+          "forexGrossValue": "12143",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8235197233",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-06-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/31052021",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "22996400",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0073232471",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-US Growth Fund Actions Nom. A o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5000",
+              "forexCurrency": "USD",
+              "forexAmount": "6072",
+              "exchangeRate": "0.8235197233"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5000",
+          "forexGrossValue": "6072",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8235197233",
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-06-14T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung15.txt",
+          "note": "Ref.-Nr.: 000/14062021",
+          "exDate": null,
+          "amount": "3",
+          "shares": "4918400",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009807016",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "hausInvest Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung15.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-01-25T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Verkauf wegen Vorabpauschale",
+          "exDate": null,
+          "amount": "94",
+          "shares": "215500",
+          "fees": "0",
+          "taxes": "6",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2021-01-26T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Verkauf wegen Vorabpauschale",
+          "exDate": null,
+          "amount": "4",
+          "shares": "298700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2021-01-26T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Verkauf wegen Vorabpauschale",
+          "exDate": null,
+          "amount": "7",
+          "shares": "11000",
+          "fees": "0",
+          "taxes": "1",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2021-01-26T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Verkauf wegen Vorabpauschale",
+          "exDate": null,
+          "amount": "3",
+          "shares": "26800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0552385295",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-Global Opportunity Actions Nominatives A USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": "USD",
+              "forexAmount": "4",
+              "exchangeRate": "0.8218277449"
+            }
+          ],
+          "grossValue": "3",
+          "forexGrossValue": "4",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8218277449",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2021-01-25T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Verkauf wegen Vorabpauschale",
+          "exDate": null,
+          "amount": "1",
+          "shares": "14300",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-02-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450159982/29012021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "52576100",
+          "fees": "5",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor World Water(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-02-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/29012021 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "308404000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-02-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450083460/29012021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "5421600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-02-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450246382/29012021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "14294300",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-02-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450089736/29012021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "149499200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-02-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450061638/29012021",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "22452200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0073232471",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-US Growth Fund Actions Nom. A o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5000",
+              "forexCurrency": "USD",
+              "forexAmount": "5999",
+              "exchangeRate": "0.8334722454"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5000",
+          "forexGrossValue": "5999",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8334722454",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-02-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450263877/29012021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "117500700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0868753731",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "MS Invt Fds-Global Advantage Actions Nom. A USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10000",
+              "forexCurrency": "USD",
+              "forexAmount": "11998",
+              "exchangeRate": "0.8334722454"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10000",
+          "forexGrossValue": "11998",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8334722454",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-03-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450083904/26022021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "5323900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-03-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450161611/26022021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "52090100",
+          "fees": "5",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor World Water(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-03-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/26022021 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "303720600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-03-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450089969/26022021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "147362200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-03-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450249782/26022021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "13703100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-03-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450061809/26022021",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "21123300",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0073232471",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-US Growth Fund Actions Nom. A o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5000",
+              "forexCurrency": "USD",
+              "forexAmount": "6001",
+              "exchangeRate": "0.8332638947"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5000",
+          "forexGrossValue": "6001",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8332638947",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-03-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450267643/26022021",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "111782800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0868753731",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "MS Invt Fds-Global Advantage Actions Nom. A USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10000",
+              "forexCurrency": "USD",
+              "forexAmount": "12001",
+              "exchangeRate": "0.8332638947"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10000",
+          "forexGrossValue": "12001",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8332638947",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-04-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450085597/31032021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "4987500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-04-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 450165636/31032021",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "48879400",
+          "fees": "5",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor World Water(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-04-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/31032021 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "294767900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2021-01-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Vorabpauschale zum Stichtag 31.12.2020",
+          "exDate": null,
+          "amount": "94",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2021-01-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Vorabpauschale zum Stichtag 31.12.2020",
+          "exDate": null,
+          "amount": "4",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile A",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2021-01-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Vorabpauschale zum Stichtag 31.12.2020",
+          "exDate": null,
+          "amount": "7",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2021-01-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Vorabpauschale zum Stichtag 31.12.2020",
+          "exDate": null,
+          "amount": "3",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0552385295",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-Global Opportunity Actions Nominatives A USD o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2021-01-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung16.txt",
+          "note": "Ref.-Nr.: 000/22012021 | Vorabpauschale zum Stichtag 31.12.2020",
+          "exDate": null,
+          "amount": "1",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung16.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2020-12-01T00:00",
+          "amount": "303",
+          "currency": "GBP",
+          "shares": "30099187100",
+          "source": null,
+          "isin": "GB00B0MY6T00",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-11-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/26112020",
+          "exDate": null,
+          "amount": "27080",
+          "shares": "79371600",
+          "fees": "0",
+          "taxes": "192",
+          "isin": "DE0008486655",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Concept GS&P Food Inhaber-Anteile LD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "182",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2020-11-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/26112020",
+          "exDate": null,
+          "amount": "9360",
+          "shares": "988767600",
+          "fees": "0",
+          "taxes": "3",
+          "isin": "LU0069450822",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Fidelity Fds-America Fund Reg.Shs A-Euro-(Glob.Cert.)oN",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2020-11-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/25112020",
+          "exDate": null,
+          "amount": "73387",
+          "shares": "495436000",
+          "fees": "0",
+          "taxes": "2087",
+          "isin": "LU0571085413",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vontobel Fd.-mtx Sust.EM Lead. Actions Nom. B Cap.USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "75474",
+              "forexCurrency": "USD",
+              "forexAmount": "90214",
+              "exchangeRate": "0.8366100561"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1978",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "109",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "75474",
+          "forexGrossValue": "90214",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8366100561",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/30112020",
+          "exDate": null,
+          "amount": "1500",
+          "shares": "3361000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769869",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DWS Akt.Strategie Deutschl. Inhaber-Anteile LC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/30112020",
+          "exDate": null,
+          "amount": "1500",
+          "shares": "32571500",
+          "fees": "3",
+          "taxes": "0",
+          "isin": "FR0010527275",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor World Water(DR)UCITS ETF Actions au Port.Dist o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/30112020",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "320256200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009772657",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Siemens Global Growth Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-03T00:00",
+          "currency": "GBP",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/01122020 | Wiederanlage Fondsertrag",
+          "exDate": null,
+          "amount": "303",
+          "shares": "138489000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "GB00B0MY6T00",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "BNY Mellon Global Income Fund Registered Sterling Inc.Shs oN",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/30112020",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "41473100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/30112020",
+          "exDate": null,
+          "amount": "2500",
+          "shares": "3863700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0159052710",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "JPMorgan-US Technology Fund Actions Nom. A (acc.) EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/30112020",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "37387700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0552385295",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Mor.St.Inv.-Global Opportunity Actions Nominatives A USD o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4000",
+              "forexCurrency": "USD",
+              "forexAmount": "4809",
+              "exchangeRate": "0.8318083514"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "4000",
+          "forexGrossValue": "4809",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8318083514",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/30112020 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "1500",
+          "shares": "13760600",
+          "fees": "3",
+          "taxes": "0",
+          "isin": "LU2197908721",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M.U.L.-Lyxor Nasdaq-100 UC.ETF Act. Nom. USD Acc. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-12-01T00:00",
+          "currency": "GBP",
+          "source": "Umsatzabrechnung17.txt",
+          "note": "Ref.-Nr.: 000/01122020",
+          "exDate": null,
+          "amount": "303",
+          "shares": "30099187100",
+          "fees": "0",
+          "taxes": "70",
+          "isin": "GB00B0MY6T00",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "BNY Mellon Global Income Fund Registered Sterling Inc.Shs oN",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "GBP",
+              "amount": "66",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "GBP",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "GBP",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung17.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-10-15T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung18.txt",
+          "note": "Ref.-Nr.: 400065846/13102021",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "2042229600",
+          "fees": "0",
+          "taxes": "17807",
+          "isin": "LU0360863863",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ARERO - Der Weltfonds Inhaber-Anteile o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "16879",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "928",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung18.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-12-28T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung19.txt",
+          "note": "Ref.-Nr.: 000/21122020",
+          "exDate": null,
+          "amount": "119118",
+          "shares": "710151100",
+          "fees": "0",
+          "taxes": "8169",
+          "isin": "DE0009785303",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "NORDINTERNET Inhaber-Anteile",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7744",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "425",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-12-28T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung19.txt",
+          "note": "Ref.-Nr.: 000/21122020",
+          "exDate": null,
+          "amount": "119118",
+          "shares": "1856866700",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0171310443",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BGF - World Technology Fund Act. Nom. Classe A2 EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung19.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-07-05T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung20.txt",
+          "note": "Ref.-Nr.: 400357714/02072021 | Entgeltbelastung Verkauf",
+          "exDate": null,
+          "amount": "300",
+          "shares": "9537100",
+          "fees": "0",
+          "taxes": "7",
+          "isin": "DE0005933972",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares TecDAX UCITS ETF DE Inhaber-Anteile (Acc.)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2021-07-05T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung20.txt",
+          "note": "Ref.-Nr.: 400357714/02072021 | Depotführungsentgelt",
+          "exDate": null,
+          "amount": "300",
+          "shares": "9537100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0005933972",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares TecDAX UCITS ETF DE Inhaber-Anteile (Acc.)",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung20.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2016-01-18T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung21.txt",
+          "note": "Wiederanlage Ertragsausschüttung",
+          "exDate": null,
+          "amount": "194",
+          "shares": "8237800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UH1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iSh.ST.Gl.Sel.Div.100 U.ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung21.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006077/25102018",
+          "exDate": null,
+          "amount": "14007",
+          "shares": "150219400",
+          "fees": "41",
+          "taxes": "71",
+          "isin": "LU0392496427",
+          "wkn": null,
+          "securityCurrency": "CHF",
+          "securityName": "ComStage-DJ Sw.Tit.30TM U.ETF Inhaber-Anteile I o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "14119",
+              "forexCurrency": "CHF",
+              "forexAmount": "16108",
+              "exchangeRate": "0.8765010080"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "63",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "28",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "13",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "14119",
+          "forexGrossValue": "16108",
+          "forexCurrency": "CHF",
+          "exchangeRate": "0.8765010080",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006077/25102018",
+          "exDate": null,
+          "amount": "14007",
+          "shares": "376042500",
+          "fees": "47",
+          "taxes": "0",
+          "isin": "IE00B0M62Q58",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs-MSCI World UCITS ETF Registered Shares USD (Dist)o",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "13960",
+              "forexCurrency": "USD",
+              "forexAmount": "15864",
+              "exchangeRate": "0.8799718409"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "27",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "13960",
+          "forexGrossValue": "15864",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799718409",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006079/25102018",
+          "exDate": null,
+          "amount": "8561",
+          "shares": "42805600",
+          "fees": "22",
+          "taxes": "0",
+          "isin": "DE0005933923",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares MDAX UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "17",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006079/25102018",
+          "exDate": null,
+          "amount": "8561",
+          "shares": "229827700",
+          "fees": "29",
+          "taxes": "0",
+          "isin": "IE00B0M62Q58",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs-MSCI World UCITS ETF Registered Shares USD (Dist)o",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "8532",
+              "forexCurrency": "USD",
+              "forexAmount": "9696",
+              "exchangeRate": "0.8799718409"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "17",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "12",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "8532",
+          "forexGrossValue": "9696",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799718409",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006076/25102018",
+          "exDate": null,
+          "amount": "13544",
+          "shares": "588373600",
+          "fees": "38",
+          "taxes": "58",
+          "isin": "IE0031442068",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs S&P 500 UCITS ETF Registered Shares USD (Dist)o",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "13640",
+              "forexCurrency": "USD",
+              "forexAmount": "15582",
+              "exchangeRate": "0.8753501401"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "51",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "27",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "13640",
+          "forexGrossValue": "15582",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8753501401",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006076/25102018",
+          "exDate": null,
+          "amount": "13544",
+          "shares": "363597600",
+          "fees": "46",
+          "taxes": "0",
+          "isin": "IE00B0M62Q58",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs-MSCI World UCITS ETF Registered Shares USD (Dist)o",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "13498",
+              "forexCurrency": "USD",
+              "forexAmount": "15339",
+              "exchangeRate": "0.8799718409"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "27",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "13498",
+          "forexGrossValue": "15339",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799718409",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006080/25102018",
+          "exDate": null,
+          "amount": "5558",
+          "shares": "57923600",
+          "fees": "15",
+          "taxes": "0",
+          "isin": "LU0603942888",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ComStage-SDAX UCITS ETF Inhaber-Anteile I o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2018-10-30T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung22.txt",
+          "note": "Ref.-Nr.: 400006080/25102018",
+          "exDate": null,
+          "amount": "5558",
+          "shares": "149204800",
+          "fees": "19",
+          "taxes": "0",
+          "isin": "IE00B0M62Q58",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs-MSCI World UCITS ETF Registered Shares USD (Dist)o",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "5539",
+              "forexCurrency": "USD",
+              "forexAmount": "6295",
+              "exchangeRate": "0.8799718409"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "5539",
+          "forexGrossValue": "6295",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8799718409",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung22.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-08-03T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung23.txt",
+          "note": "Ref.-Nr.: XXX/XXX",
+          "exDate": null,
+          "amount": "21900",
+          "shares": "227629500",
+          "fees": "44",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Reg. Shs USD Acc. oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "21856",
+              "forexCurrency": "USD",
+              "forexAmount": "25917",
+              "exchangeRate": "0.8433125316"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "44",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "21856",
+          "forexGrossValue": "25917",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8433125316",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-08-09T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung23.txt",
+          "note": "Ref.-Nr.: XXX/XXX",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "102519800",
+          "fees": "20",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Reg. Shs USD Acc. oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "9980",
+              "forexCurrency": "USD",
+              "forexAmount": "11700",
+              "exchangeRate": "0.8530239700"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "9980",
+          "forexGrossValue": "11700",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8530239700",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-09-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung23.txt",
+          "note": "Ref.-Nr.: XXXX/XXXX",
+          "exDate": null,
+          "amount": "21900",
+          "shares": "222262800",
+          "fees": "44",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Reg. Shs USD Acc. oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "21856",
+              "forexCurrency": "USD",
+              "forexAmount": "25845",
+              "exchangeRate": "0.8456659619"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "44",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "21856",
+          "forexGrossValue": "25845",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8456659619",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung23.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2022-06-17T00:00",
+          "amount": "437",
+          "currency": "EUR",
+          "shares": "2770736000",
+          "source": null,
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-06-17T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung24.txt",
+          "note": "Ref.-Nr.: xxxx/xxxx",
+          "exDate": null,
+          "amount": "437",
+          "shares": "2770736000",
+          "fees": "0",
+          "taxes": "98",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "535",
+              "forexCurrency": "USD",
+              "forexAmount": "562",
+              "exchangeRate": "0.9512937595"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "93",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "535",
+          "forexGrossValue": "562",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9512937595",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung24.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-06-20T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung25.txt",
+          "note": "Ref.-Nr.: xxxx/xxxx | Wiederanlage Fondsertrag",
+          "exDate": null,
+          "amount": "437",
+          "shares": "4169600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0F5UF5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShare.NASDAQ-100 UCITS ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung25.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-31T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung26.txt",
+          "note": "Ref.-Nr.: 0400238042/31082023",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "858424200",
+          "fees": "998",
+          "taxes": "0",
+          "isin": "LU0533033667",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "MUL-LYX.MSCI Wd.IN.T.TR UC.ETF Nam.-An. ACC EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "998",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-08-31T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung26.txt",
+          "note": "Ref.-Nr.: 0400039899/30082023",
+          "exDate": null,
+          "amount": "400000",
+          "shares": "4808845700",
+          "fees": "798",
+          "taxes": "0",
+          "isin": "LU1834983550",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyxor IF-L.ST.Eu.600 Bas.Res. Act. Nom. EUR Acc. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "798",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung26.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-08-23T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung27.txt",
+          "note": "Ref.-Nr.: 0400036212/21082023",
+          "exDate": null,
+          "amount": "307884",
+          "shares": "3000000000",
+          "fees": "615",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Registered Shares USD Dis.oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "307269",
+              "forexCurrency": "USD",
+              "forexAmount": "330602",
+              "exchangeRate": "0.9294233114"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "615",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "307269",
+          "forexGrossValue": "330602",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9294233114",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung27.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-07-17T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung28.txt",
+          "note": "Ref.-Nr.: 0400084351/14072023",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "26319500",
+          "fees": "30",
+          "taxes": "0",
+          "isin": "LU0533033667",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "MUL-LYX.MSCI Wd.IN.T.TR UC.ETF Nam.-An. ACC EUR o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "30",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-07-18T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung28.txt",
+          "note": "Ref.-Nr.: 0400124334/14072023",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "130278400",
+          "fees": "20",
+          "taxes": "0",
+          "isin": "LU2572257124",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Amundi.I.S. MSCI World3 Act.Nom. U.ETF USD Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-08-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung28.txt",
+          "note": "Ref.-Nr.: 0400000608/31072023",
+          "exDate": null,
+          "amount": "200000",
+          "shares": "456387400",
+          "fees": "399",
+          "taxes": "0",
+          "isin": "IE00B5BMR087",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iShs VII-Core S&P 500 U.ETF Reg. Shares USD (Acc) o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "199601",
+              "forexCurrency": "USD",
+              "forexAmount": "218235",
+              "exchangeRate": "0.9146135118"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "399",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "199601",
+          "forexGrossValue": "218235",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9146135118",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-08-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung28.txt",
+          "note": "Ref.-Nr.: 0400001107/31072023",
+          "exDate": null,
+          "amount": "200000",
+          "shares": "1881825900",
+          "fees": "399",
+          "taxes": "0",
+          "isin": "IE00B3RBWM25",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Registered Shares USD Dis.oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "199601",
+              "forexCurrency": "USD",
+              "forexAmount": "218235",
+              "exchangeRate": "0.9146135118"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "399",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "199601",
+          "forexGrossValue": "218235",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9146135118",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung28.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2023-12-15T00:00",
+          "amount": "4877",
+          "currency": "EUR",
+          "shares": "3968203200",
+          "source": null,
+          "isin": "LU2572257124",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-10-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung29.txt",
+          "note": "Ref.-Nr.: 0400004708/26102023 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "53376100",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "LU2572257124",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Amundi.I.S. MSCI World3 Act.Nom. U.ETF USD Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-11-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung29.txt",
+          "note": "Ref.-Nr.: 0400002625/24112023 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "50531800",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "LU2572257124",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Amundi.I.S. MSCI World3 Act.Nom. U.ETF USD Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-12-19T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung29.txt",
+          "note": "Ref.-Nr.: 0400130505/15122023 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4877",
+          "shares": "60417200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU2572257124",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Amundi.I.S. MSCI World3 Act.Nom. U.ETF USD Dis. oN",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-12-15T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung29.txt",
+          "note": "Ref.-Nr.: 0400059203/15122023",
+          "exDate": null,
+          "amount": "4877",
+          "shares": "3968203200",
+          "fees": "0",
+          "taxes": "1194",
+          "isin": "LU2572257124",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Amundi.I.S. MSCI World3 Act.Nom. U.ETF USD Dis. oN",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1044",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "57",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "93",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung29.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2023-09-22T00:00",
+          "amount": "1705",
+          "currency": "USD",
+          "shares": "5447973700",
+          "source": null,
+          "isin": "IE0032077012",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "type": "Kauf"
+        },
+        {
+          "reason": null,
+          "date": "2023-09-22T00:00",
+          "amount": "496",
+          "currency": "EUR",
+          "shares": "3887332700",
+          "source": null,
+          "isin": "IE00BYML9W36",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-09-26T00:00",
+          "currency": "USD",
+          "source": "Umsatzabrechnung30.txt",
+          "note": "Ref.-Nr.: 0400010911/22092023 | Wiederanlage Fondsertrag",
+          "exDate": null,
+          "amount": "1705",
+          "shares": "4755000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE0032077012",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "InvescoMI3 NASDAQ100 ETF Registered Shares Dis o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-09-26T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung30.txt",
+          "note": "Ref.-Nr.: 0400010223/22092023 | Wiederanlage Fondsertrag",
+          "exDate": null,
+          "amount": "496",
+          "shares": "13087800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BYML9W36",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "InvescoMI S&P 500 ETF Reg.Shares Dist o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-22T00:00",
+          "currency": "USD",
+          "source": "Umsatzabrechnung30.txt",
+          "note": "Ref.-Nr.: 2210868091/45619741",
+          "exDate": null,
+          "amount": "1705",
+          "shares": "5447973700",
+          "fees": "0",
+          "taxes": "386",
+          "isin": "IE0032077012",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "InvescoMI3 NASDAQ100 ETF Registered Shares Dis o.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "367",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-22T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung30.txt",
+          "note": "Ref.-Nr.: 0400008188/22092023",
+          "exDate": null,
+          "amount": "496",
+          "shares": "3887332700",
+          "fees": "0",
+          "taxes": "112",
+          "isin": "IE00BYML9W36",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "InvescoMI S&P 500 ETF Reg.Shares Dist o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "608",
+              "forexCurrency": "USD",
+              "forexAmount": "650",
+              "exchangeRate": "0.9347602761"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "107",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "608",
+          "forexGrossValue": "650",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9347602761",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung30.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-07-14T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung31.txt",
+          "note": "Ref.-Nr.: 0400001111/13072023 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "339551100",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "LU2023678282",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyx.Idx Fd-Dis.Tech.(DR) U.ETF Act. Nom. USD Acc. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-08-15T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung31.txt",
+          "note": "Ref.-Nr.: 0400011111/14082023 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "352444700",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "LU2023678282",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyx.Idx Fd-Dis.Tech.(DR) U.ETF Act. Nom. USD Acc. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-09-15T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung31.txt",
+          "note": "Ref.-Nr.: 0400001111/14092023 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "350834000",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "LU2023678282",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Lyx.Idx Fd-Dis.Tech.(DR) U.ETF Act. Nom. USD Acc. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung31.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-05-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung32.txt",
+          "note": "Ref.-Nr.: 400014734/03052021 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "295929700",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "LU0328476410",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Xtr.S&P Select Frontier Swap Inhaber-Anteile 1C o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3992",
+              "forexCurrency": "USD",
+              "forexAmount": "4783",
+              "exchangeRate": "0.8346548702"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "3992",
+          "forexGrossValue": "4783",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8346548702",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2021-05-31T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung32.txt",
+          "note": "Ref.-Nr.: 400012542/28052021 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "4000",
+          "shares": "288522000",
+          "fees": "8",
+          "taxes": "0",
+          "isin": "LU0328476410",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Xtr.S&P Select Frontier Swap Inhaber-Anteile 1C o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3992",
+              "forexCurrency": "USD",
+              "forexAmount": "4855",
+              "exchangeRate": "0.8223007976"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "3992",
+          "forexGrossValue": "4855",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8223007976",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2021-06-18T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung32.txt",
+          "note": "Ref.-Nr.: 708/17062021 | Ausgang externer Übertrag",
+          "exDate": null,
+          "amount": "2864",
+          "shares": "204393400",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0328476410",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Xtr.S&P Select Frontier Swap Inhaber-Anteile 1C o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2864",
+              "forexCurrency": "USD",
+              "forexAmount": "3421",
+              "exchangeRate": "0.8371002846"
+            }
+          ],
+          "grossValue": "2864",
+          "forexGrossValue": "3421",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8371002846",
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_OUTBOUND",
+          "date": "2021-06-18T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung32.txt",
+          "note": "Ref.-Nr.: 708/17062021",
+          "exDate": null,
+          "amount": "373608",
+          "shares": "26600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0328476410",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Xtr.S&P Select Frontier Swap Inhaber-Anteile 1C o.N.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2021-06-16T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung32.txt",
+          "note": "Ref.-Nr.: 708/17062021 | Depotführungsentgelt | VL-Vertragsentgelt",
+          "exDate": null,
+          "amount": "1950",
+          "shares": "26600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0328476410",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Xtr.S&P Select Frontier Swap Inhaber-Anteile 1C o.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2864",
+              "forexCurrency": "USD",
+              "forexAmount": "3421",
+              "exchangeRate": "0.8371002846"
+            }
+          ],
+          "grossValue": "2864",
+          "forexGrossValue": "3421",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8371002846",
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung32.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2023-12-14T00:00",
+          "amount": "2524",
+          "currency": "EUR",
+          "shares": "9003794500",
+          "source": null,
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-10-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "284828900",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-10-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "218531500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-10-16T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "288344000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-10-17T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "222248600",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-11-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "230358100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-11-03T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "308479500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-11-16T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "225618200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-11-16T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "296381800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-12-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "292955000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-12-04T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "225808400",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-12-14T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung33.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "2524",
+          "shares": "9003794500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung33.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": null,
+          "date": "2024-04-29T00:00",
+          "amount": "2273",
+          "currency": "EUR",
+          "shares": "12880474600",
+          "source": null,
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "type": "Kauf"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-04-02T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung34.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "256977800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-04-03T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung34.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "196109200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-04-15T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung34.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "258783100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-04-16T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung34.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "3750",
+          "shares": "199023500",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BNCB5M86",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Magna Umbre.Fd-M.New Frontiers Reg. Shares D Dis. EUR o.N",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-04-29T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung34.txt",
+          "note": "Ref.-Nr.: 1234123412/12341234",
+          "exDate": null,
+          "amount": "2273",
+          "shares": "12880474600",
+          "fees": "0",
+          "taxes": "512",
+          "isin": "LU1854107148",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "M&G(L)IF1-M&G(L) Posit. Impact Act. Nom. A EUR Dis. oN",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "448",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "24",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "40",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung34.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-01-28T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung35.txt",
+          "note": "Ref.-Nr.: 0400000987/27012025 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "1329",
+          "shares": "9725800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Reg. Shs USD Acc. oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1329",
+              "forexCurrency": "USD",
+              "forexAmount": "1379",
+              "exchangeRate": "0.9636612962"
+            }
+          ],
+          "grossValue": "1329",
+          "forexGrossValue": "1379",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9636612962",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-02-27T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung35.txt",
+          "note": "Ref.-Nr.: 0400017713/26022025 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "1329",
+          "shares": "9625000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Reg. Shs USD Acc. oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1329",
+              "forexCurrency": "USD",
+              "forexAmount": "1386",
+              "exchangeRate": "0.9588775763"
+            }
+          ],
+          "grossValue": "1329",
+          "forexGrossValue": "1386",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9588775763",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-04-01T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung35.txt",
+          "note": "Ref.-Nr.: 0400033849/31032025 | vermögenswirksame Leistungen",
+          "exDate": null,
+          "amount": "1329",
+          "shares": "10495500",
+          "fees": "3",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Reg. Shs USD Acc. oN",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1326",
+              "forexCurrency": "USD",
+              "forexAmount": "1426",
+              "exchangeRate": "0.9301979461"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1326",
+          "forexGrossValue": "1426",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9301979461",
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2025-01-24T00:00",
+          "currency": "EUR",
+          "source": "Umsatzabrechnung35.txt",
+          "note": "Ref.-Nr.: 0400041153/24012025 | Vorabpauschale zum Stichtag 31.12.2024",
+          "exDate": null,
+          "amount": "118",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "Vanguard FTSE All-World U.ETF Reg. Shs USD Acc. oN",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Umsatzabrechnung35.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "DepotStatement01.txt",
+        "sha256": "940002daf4de83be0568fd229459dd81e2435213cf1d2f212117b29152d08897"
+      },
+      {
+        "file": "DepotStatement02.txt",
+        "sha256": "8d9180253245bf84c65de95d4cf49136270f2c01918ec1516cd3e33abd0c6394"
+      },
+      {
+        "file": "DepotStatement03.txt",
+        "sha256": "424fb2a5012b1afeabaaea1cb0891995647c6661f41c317cc1864015fb5f3ce8"
+      },
+      {
+        "file": "DepotStatement04.txt",
+        "sha256": "b0f5793c616c9514f0b8a582d34046a915fe59e40c9e22c6797a3653490ef27a"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "a241267b48658ebb643794c5bf3aa1cb18dea5b44451078090398fdfbd82d1e7"
+      },
+      {
+        "file": "Umsatzabrechnung01.txt",
+        "sha256": "ea595f64bcd1debc9414743922ab147484d91e436445eee0d612233a560bd953"
+      },
+      {
+        "file": "Umsatzabrechnung02.txt",
+        "sha256": "682b4cbeb422ac8532e83b237607acbb1d84257d1e3a4fe1bb16ccdd38abda87"
+      },
+      {
+        "file": "Umsatzabrechnung03.txt",
+        "sha256": "e9fae1c311520d55166a0182d82936ae45ad28ec46ceb34710cea7839596f93c"
+      },
+      {
+        "file": "Umsatzabrechnung04.txt",
+        "sha256": "5c50c80afb4155913e3982d3a18594de1bb58c84abf037ccc65cb09cc86ad3de"
+      },
+      {
+        "file": "Umsatzabrechnung05.txt",
+        "sha256": "cfeb95da0a1306eb82572c061d6d37531bb5eecbdfce02f0ec636218474fb6ee"
+      },
+      {
+        "file": "Umsatzabrechnung06.txt",
+        "sha256": "ef7d91465932307885addeb641c009ba6207d6c98966780f2aef86e1c80f482f"
+      },
+      {
+        "file": "Umsatzabrechnung07.txt",
+        "sha256": "a19ec5bcbabad8d9c36a98cd3bdb78e2ed6cc3b49fde97408e00193a3ea68d54"
+      },
+      {
+        "file": "Umsatzabrechnung08.txt",
+        "sha256": "52b50dc50203a39308fe13ac588df4b5ee12f0b99c8ea8600cbdd74ad48e6d1e"
+      },
+      {
+        "file": "Umsatzabrechnung09.txt",
+        "sha256": "18bf1cae1120504ff9d9902a4d4946cf219160986a87394143a2bd696f089ee0"
+      },
+      {
+        "file": "Umsatzabrechnung10.txt",
+        "sha256": "de365163e14583cb536fa729898c7d5a9b26fb394b2624af1825b9af042f0ed1"
+      },
+      {
+        "file": "Umsatzabrechnung11.txt",
+        "sha256": "271966d08a689d9e89ff5d3ad0e5658db222e92aada2d3e616af724f29d767f6"
+      },
+      {
+        "file": "Umsatzabrechnung12.txt",
+        "sha256": "cbb2d819438864bd833b05f19c7024d494e5564105a5b354b88d5c2448573965"
+      },
+      {
+        "file": "Umsatzabrechnung13.txt",
+        "sha256": "91c2e3fd8cb828d8e4423f055f2014f7a031946a3ee50726628da63d9a720220"
+      },
+      {
+        "file": "Umsatzabrechnung14.txt",
+        "sha256": "7ead9ae4ac0a3608d60ec2e38a5323c28be3d83dd2049cff2add8a4b5414c6ea"
+      },
+      {
+        "file": "Umsatzabrechnung15.txt",
+        "sha256": "bd822b92f83ba2382eef7c8d09235ff68f9adba4bc6f1964c6fb21e1cc9d7d5b"
+      },
+      {
+        "file": "Umsatzabrechnung16.txt",
+        "sha256": "2050d993935a608f67c5d2500c8e14e36dbbda84b3b355d92aac5dbbfccc6742"
+      },
+      {
+        "file": "Umsatzabrechnung17.txt",
+        "sha256": "f7bbd94d4ad6638104ec3ec496e05410383681cbe3d129a4fe52401527991085"
+      },
+      {
+        "file": "Umsatzabrechnung18.txt",
+        "sha256": "233df4946186bbeef8677e15840999bd5dce80914f549daf515eba98a42438fe"
+      },
+      {
+        "file": "Umsatzabrechnung19.txt",
+        "sha256": "0f53afeb63b5152428ecb4b70f00e8d9c841fccae299191c2bf5a11c5e2f366f"
+      },
+      {
+        "file": "Umsatzabrechnung20.txt",
+        "sha256": "729da9a91c104c8fd4aaa4b1ec47df61cf7114f81bd57c2218bed747a7116c93"
+      },
+      {
+        "file": "Umsatzabrechnung21.txt",
+        "sha256": "d9ddf52a81ebae227dbe1232c81a27e5c0b1c03474454f45394e2206d69a0de2"
+      },
+      {
+        "file": "Umsatzabrechnung22.txt",
+        "sha256": "57727ca32e5aeb553de8a286282da3d982c65ea6f271c696da5943c3d44c5e8d"
+      },
+      {
+        "file": "Umsatzabrechnung23.txt",
+        "sha256": "568b267a2dad76c089d7eccd3f85121695ae805f116d5e0637a600b52f5ca67a"
+      },
+      {
+        "file": "Umsatzabrechnung24.txt",
+        "sha256": "c2ce3b79eed31fa46dcf86aa078464b214c6bcfc239b12a506a217c51f031ecd"
+      },
+      {
+        "file": "Umsatzabrechnung25.txt",
+        "sha256": "20caa3153868a73a88b117702e6335d0af5a824538db73cde587dabe6d579ae0"
+      },
+      {
+        "file": "Umsatzabrechnung26.txt",
+        "sha256": "77ec05963fee6249320b405a42d61949a933f6fdffdc0eb51f3ca4fa6908360d"
+      },
+      {
+        "file": "Umsatzabrechnung27.txt",
+        "sha256": "8a2573b4981988cfb8a97e3f72605eb2191759e21ceff9fa27e941e3ad94dffc"
+      },
+      {
+        "file": "Umsatzabrechnung28.txt",
+        "sha256": "a8e23d3afff6c77df805fba1322cb7282ff7f2880e7ad6293682aab9b7f25bf5"
+      },
+      {
+        "file": "Umsatzabrechnung29.txt",
+        "sha256": "00a1e1823fd7cc6718c915ff274ab4f35fa25cad1e7f8c70f140d173c6453651"
+      },
+      {
+        "file": "Umsatzabrechnung30.txt",
+        "sha256": "b4815c107efe7283832254f547f62ca6ae216c8da7cf973676f5b9cd2ccd39c2"
+      },
+      {
+        "file": "Umsatzabrechnung31.txt",
+        "sha256": "f508df010810ae52bbf0a604db678927989ad25473372c253e39ff139517cbc7"
+      },
+      {
+        "file": "Umsatzabrechnung32.txt",
+        "sha256": "80291289d2bed031b620cd64fb08b3c8d68cb78f2cbe5257b4654eaf107e13a1"
+      },
+      {
+        "file": "Umsatzabrechnung33.txt",
+        "sha256": "da7f3660e7352a996877080cda9d3776f5fc937742c9be1b5fb3b2e461ba455d"
+      },
+      {
+        "file": "Umsatzabrechnung34.txt",
+        "sha256": "55c1a7a9286e67dc7ff1342deed6d80189c4a8005b44a779e428e697b11c61cb"
+      },
+      {
+        "file": "Umsatzabrechnung35.txt",
+        "sha256": "440535488baba16266a43bacadc4b2866016ca344622f572a0caa012a527b4e8"
+      }
+    ],
+    "executedAt": "2026-11-06T11:45:03.599412+00:00"
+  }
+}

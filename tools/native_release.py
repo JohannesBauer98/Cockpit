@@ -65,12 +65,16 @@ def parse_factory_tests(log: str) -> int:
 
 
 def summarize_pdf_corpus(corpus: dict, report_hash: str) -> dict:
-    """A deliberate no-booking result must not count as a matched financial import."""
+    """Keep original financial matches, deliberate skips and verified corrections distinct."""
     matched, total = corpus['matched'], corpus['total']
     skipped = corpus.get('skipped', 0)
-    unsupported = corpus.get('unsupported', total - matched - skipped)
-    values = (matched, skipped, unsupported, total)
-    if any(type(value) is not int or value < 0 for value in values) or matched + skipped + unsupported != total:
-        raise ValueError('PDF-Prüfzahlen sind inkonsistent; Skips dürfen nicht als finanzielle Matches zählen.')
-    return {'matched': matched, 'skipped': skipped, 'unsupported': unsupported, 'total': total,
+    corrected = corpus.get('corrected', 0)
+    counts = (matched, skipped, corrected, total)
+    if any(type(value) is not int or value < 0 for value in counts):
+        raise ValueError('PDF-Prüfzahlen sind inkonsistent.')
+    supported = matched + skipped + corrected
+    unsupported = corpus.get('unsupported', total - supported)
+    if type(unsupported) is not int or unsupported < 0 or supported + unsupported != total:
+        raise ValueError('PDF-Prüfzahlen sind inkonsistent.')
+    return {'matched': matched, 'skipped': skipped, 'corrected': corrected, 'unsupported': unsupported, 'total': total,
             'mismatchesAmongAccepted': 0, 'reportSha256': report_hash}

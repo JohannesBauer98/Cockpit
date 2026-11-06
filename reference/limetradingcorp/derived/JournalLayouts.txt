@@ -1,0 +1,15 @@
+Lime Trading Corp. ACCOUNT NUMBER: 33333333
+FINANCIAL ADVISOR Lime Trading Corp.
+ACCOUNT STATEMENT FOR QUESTIONS CALL: 855.274.4934
+ACCOUNT NUMBER: 33333333
+Example Client STATEMENT PERIOD: March 1 - 31, 2022
+Account Activity Details
+Settlement
+Effective Description CUSIP Type of Activity Quantity Market Price Net Settlement
+Date Amount
+Mar 05 2seventy Bio Inc 901384107 Security Journal 5
+Common Stock
+Mar 15 Ca Fee_spinoff_blue Bluebird 09075P105 Journal (30.00)
+Mar 23 Cil Allocation 58933Y105 Journal 29.98
+Merck & Co Inc New
+Page 1 of 1

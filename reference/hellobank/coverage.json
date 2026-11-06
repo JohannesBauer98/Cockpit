@@ -1,0 +1,19 @@
+{
+  "oracleMatched": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Dividende03.txt",
+    "Dividende04.txt",
+    "InboundDelivery01.txt",
+    "InboundDelivery02.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Kauf03.txt",
+    "Kauf04.txt",
+    "Verkauf01.txt",
+    "Verkauf02.txt"
+  ],
+  "protected": [
+    "Dividende05.txt"
+  ]
+}

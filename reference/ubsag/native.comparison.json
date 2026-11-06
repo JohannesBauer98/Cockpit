@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für UBS Switzerland AG",
+  "checks": {
+    "nativeChecks": 118,
+    "originalDocuments": 12,
+    "financialMatchedDocuments": 12,
+    "originalFinancialRows": 12,
+    "xmlRoundTrips": 12,
+    "existingSecurityOriginalCases": 7,
+    "protectedMutations": 10
+  },
+  "rowsByType": {
+    "BUY": 3,
+    "DIVIDENDS": 2,
+    "FEES": 1,
+    "SELL": 6
+  },
+  "scope": [
+    "UBS e-banking und Schweizer Börsenabrechnungen, Kapitalrückzahlung, Fusion und Spitzenausgleich.",
+    "Dividenden und Depotgebühren einschließlich Schweizer Zahlenformat, Wechselkursen, Steuerabzug, Courtage und Rabatt.",
+    "Sieben Originalfälle für Bestandswertpapiere, einschließlich unterschiedlicher Titel-, Abrechnungs- und Bewertungswährung."
+  ],
+  "limits": [
+    "12 öffentliche extrahierte Belegtexte. Weitere PDF-Layouts sind durch diesen Vergleich nicht belegt.",
+    "Die Vorschau meldet die Kehrwertspeicherung des Originals im historischen Kaufbeleg, die buchungswirksame Stückzahl bei der Kapitalrückzahlung und die abweichende Jahresangabe im Fraktionsbeleg."
+  ],
+  "provenance": {
+    "original": "reference/ubsag/original.pp-0.90.0.json",
+    "existingSecurityOriginal": "reference/ubsag/existing-security.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/UBSAGBankingAGPDFExtractor.java",
+    "sourceSha256": "f77d8e272922833c3202b439efdbf553388887830e07bf3eb03596b09913c702",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/ubsag/original.pp-0.90.0.json": "0f900e474b77199a9b85b4bb3b0ef792b8d5ebdefba622ca2dd8b65d5c52b177",
+      "reference/ubsag/existing-security.pp-0.90.0.json": "8e0c5b6882d65bcafaab672f380184fa4e152af086113609930d3aad03a739e6",
+      "native/Sources/PortfolioIO/UBSBankPDFCash.swift": "130e86733b5c6243480d85d85074dee71a8a431385c780b87dd7f9644cbb35b0",
+      "native/Sources/PortfolioIO/UBSBankPDFImport.swift": "9e5143b1bb1412cb7df617f1e60a26f012caf2b7cc2a8edc2afe653a50ee00d8",
+      "native/Sources/PortfolioIO/UBSBankPDFTrading.swift": "fb284c8d5898ff4a697c656ac2eb9d310d67941fd4cedeb01483e6d34269b98d",
+      "native/Checks/UBSBankChecks.swift": "b2eb2b3357c7a3a014a01786e9fc58b6d12647729267f9c9eb912914da87236f"
+    },
+    "nativeLogSha256": "7884c79212d9e432fff5abfbf764d1c6462aa6827f028583cdca8c5cb36e93d3"
+  }
+}

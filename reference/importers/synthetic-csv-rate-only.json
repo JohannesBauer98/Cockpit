@@ -1,0 +1,135 @@
+[
+  {
+    "id": "account-rate-only-DIVIDENDS",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "CSV mit Wechselkurs",
+      "fees": "1",
+      "taxes": "2",
+      "currency": "EUR",
+      "value": "96",
+      "type": "DIVIDENDS",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "account-rate-only-TAXES",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "CSV mit Wechselkurs",
+      "fees": "1",
+      "taxes": "2",
+      "currency": "EUR",
+      "value": "96",
+      "type": "TAXES",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "account-rate-only-TAX_REFUND",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "CSV mit Wechselkurs",
+      "fees": "1",
+      "taxes": "2",
+      "currency": "EUR",
+      "value": "96",
+      "type": "TAX_REFUND",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "account-rate-only-FEES",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "CSV mit Wechselkurs",
+      "fees": "1",
+      "taxes": "2",
+      "currency": "EUR",
+      "value": "96",
+      "type": "FEES",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "account-rate-only-FEES_REFUND",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "CSV mit Wechselkurs",
+      "fees": "1",
+      "taxes": "2",
+      "currency": "EUR",
+      "value": "96",
+      "type": "FEES_REFUND",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "reciprocal-half-down",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "CSV mit Wechselkurs",
+      "fees": "",
+      "taxes": "",
+      "currency": "EUR",
+      "value": "1",
+      "type": "DIVIDENDS",
+      "exchangeRate": "2048"
+    }
+  },
+  {
+    "id": "foreign-half-up",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "CSV mit Wechselkurs",
+      "fees": "",
+      "taxes": "",
+      "currency": "EUR",
+      "value": "1",
+      "type": "DIVIDENDS",
+      "exchangeRate": "1.005"
+    }
+  }
+]

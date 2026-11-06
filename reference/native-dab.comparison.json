@@ -1,0 +1,376 @@
+{
+  "passed": true,
+  "scope": "Öffentlicher DAB-PDF-Textkorpus gegen unveränderten PP-0.90.0-DABPDFExtractor.",
+  "originalProvenance": {
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "engine": "Portfolio Performance",
+    "fixtureLicense": "EPL-1.0",
+    "fixtures": [
+      {
+        "file": "AnleiheKauf01.txt",
+        "sha256": "27894d7acd2d334570d944c571081012cc7f793316651936f6e153d7b749fb62"
+      },
+      {
+        "file": "AnleiheVerkauf01.txt",
+        "sha256": "66794da6389e5bc1e5937064e247e22ce8d6eb523ac0798dae297412b453631f"
+      },
+      {
+        "file": "AnleiheZinsen01.txt",
+        "sha256": "953ee2a39d8c8ba874be63186d423ebc2e89d00331f2236396b562e02695906a"
+      },
+      {
+        "file": "Ausbuchung01.txt",
+        "sha256": "e97099cfe76b843045d5e7aa966911332416f0a16c9430d0dc4d09ec4304b692"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "5111038430ce69baa4dfbb80ef7d0a7a66988c7996796a5b47f8fc165a8d0ef0"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "e3475b6d5e54b5d00535f8348fa4bad721195f964feb24ca5b457f01d1a51848"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "56a531075ffc9a929f0ea2c86ad7b027f88bf09d1fd759c314edf8ed862c4c40"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "5726a0b71322850a9fe9a0ad565692cf939d1d1aa66f44ab989cb8bf96a98a43"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "16fa25190235d92db5640d1a86dc8b5d68d17fecef506577388c211c1a411809"
+      },
+      {
+        "file": "Dividende06.txt",
+        "sha256": "1574c8ad9d06bc74d0cbf26b8587423528b4e7661ee34144f134be2db4dc0bbb"
+      },
+      {
+        "file": "Dividende07.txt",
+        "sha256": "6e1196e64b7106fbf651944da5dccdaa7fce6767d57ef8bb876259abdcbe7db6"
+      },
+      {
+        "file": "Dividende08.txt",
+        "sha256": "89d856d53091c350f69f536e1a3c55b16a29be710eedc332fa1d98bb45c5965d"
+      },
+      {
+        "file": "Dividende09.txt",
+        "sha256": "05f1b2009f41d661b681282bf206c7ca1da44fadef1322f19e2137df4a835db3"
+      },
+      {
+        "file": "Dividende10.txt",
+        "sha256": "5e385474492ca2d06e39c036e3812de6ad3e811d205c1017fe59bda4fd6a7fa6"
+      },
+      {
+        "file": "Dividende11.txt",
+        "sha256": "ec529f1e64ea9808dbc5471114ff35a6fdab24cc83ffff84b2e90e30cb520677"
+      },
+      {
+        "file": "Dividende12.txt",
+        "sha256": "453c4cbc8036182f3c6c9be2ddc47042e4e891fad6f04a1bd70eebc55a5ee951"
+      },
+      {
+        "file": "Dividende13.txt",
+        "sha256": "d3d69550e7667f8b4d2ecf869afd5d58c64a230e2f70d5bc4a2b3643bf61c248"
+      },
+      {
+        "file": "Dividende14.txt",
+        "sha256": "37176f94303b82c242cf44423323c10d3fdeadd6ac4bd3ac5b34e1a0355bd7ba"
+      },
+      {
+        "file": "Dividende15.txt",
+        "sha256": "1b6fc89aeb0dc5e9550378023fc76065ce41608e791fdc7260b0ed74b8c23d68"
+      },
+      {
+        "file": "Einbuchung01.txt",
+        "sha256": "68a2d5d75a65ac2594aa9b9b787577079a2ed884d7f52767c63fd0ebf11640c3"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "2bb819c2144e7f131ec28e380a5dbe6dcf4db13e51f390fc5fafca10e14473e5"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "2d333e5af6c181af5423c388b537c9393746c017efa8eaafd99efd81a762eda1"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "5e82a34ffb679acd071eb0828910af653805bffc7cc64333cf6764a194c435fe"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "126454f9d0382af56633af00dde6cd0b7187b61110a7268c1b8cc4e407a3301c"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "48c3d08d427dab50d4fd25fd277c8ba785dbdc8c35a59c80a6c0bdef1853f7e6"
+      },
+      {
+        "file": "Kauf06.txt",
+        "sha256": "eb8e1fc34d7443b7f0dc31aa6a3e158f09d49cef9492704406bedbd372a0608a"
+      },
+      {
+        "file": "Kauf07.txt",
+        "sha256": "c6dab7a93eff08b9608a20086e1091ea0b2dc169d9920f07680d610e18ca713e"
+      },
+      {
+        "file": "Kauf08.txt",
+        "sha256": "09abfb96f0b9516d8da2d0496b401779a193d9f51710b80a68b7c86e9788f8e3"
+      },
+      {
+        "file": "Kauf09.txt",
+        "sha256": "124986df88e0d235a40155f0895de8ac0ff65102e7af0ab4fd8572a8543d7b9f"
+      },
+      {
+        "file": "Kauf10.txt",
+        "sha256": "d307ec10950040d9df8f34b00d92fa29c7ce8b47e0a319d8e0c955156c2cc918"
+      },
+      {
+        "file": "Kauf11.txt",
+        "sha256": "322f92e8d5fcc0440f7cde975b00873ccc46d83a402ed1a25c41bfce20336e42"
+      },
+      {
+        "file": "Kauf12.txt",
+        "sha256": "314e5962ff789afcf18f1b44c5ff78f3b292904318d815b2bff97b8d394abbc1"
+      },
+      {
+        "file": "Kauf13.txt",
+        "sha256": "dc8fb0b56fd4eb5efa4f0d256caea21185140ab6b01a3b47d928d96184e69384"
+      },
+      {
+        "file": "Kauf14.txt",
+        "sha256": "7ab65616387f97f2f32c0a1f249f435602cb7267b0cfc4c74256e12b075333ed"
+      },
+      {
+        "file": "Kontoumsaetze01.txt",
+        "sha256": "3eea3755475f3f229dbae0bea8572147f1497bcef56d53ce45fcad692e77ea22"
+      },
+      {
+        "file": "Kontoumsaetze02.txt",
+        "sha256": "a215bff864ae55987f9b85bc52368ca19378be71e257d7bcd5c12180cacda5c4"
+      },
+      {
+        "file": "Kontoumsaetze03.txt",
+        "sha256": "d95aeeeb8ca8c8216823c361305b85c70e85cc9d0269a14001d4ac6d11a23a42"
+      },
+      {
+        "file": "Kontoumsaetze04.txt",
+        "sha256": "2251b33ac51dbec57985458582e70a862cf34619f2b27cae0e95a52907052384"
+      },
+      {
+        "file": "Kontoumsaetze05.txt",
+        "sha256": "037d95d194f16376d76ce94547e46531169ddb8603d49c5670e232468293c354"
+      },
+      {
+        "file": "Kontoumsaetze06.txt",
+        "sha256": "0bb2e053851271a47c2afb8b106f3fe8de2c17219b61d6521d717caab0e64fc7"
+      },
+      {
+        "file": "Kontoumsaetze07.txt",
+        "sha256": "70523b98142ae40394092f18335c275062e4ac6dfa84d786b3fb90adca08028e"
+      },
+      {
+        "file": "Kontoumsaetze08.txt",
+        "sha256": "231f4ae58ab7959464b45530961f05c4e786f551f4df9556528161927b4afeac"
+      },
+      {
+        "file": "Kontoumsaetze09.txt",
+        "sha256": "9ddd4274e0dd3da49db45798d45379e7fd506ae7ed290dac79553bb9e1b97d88"
+      },
+      {
+        "file": "Kontoumsaetze10.txt",
+        "sha256": "7b00941ec4190413d927159ae26e766215ba6a97aa88e09ed499c8d51d548252"
+      },
+      {
+        "file": "Kontoumsaetze11.txt",
+        "sha256": "e571cdedb7f8ea91585b02b531796476e95d5acc38ce0ca94bc41cfd81123742"
+      },
+      {
+        "file": "Kontoumsaetze12.txt",
+        "sha256": "40b56344782b668234e81b0ddb10d7d9c472a58450a7f10d29a2a75d7f51c6fc"
+      },
+      {
+        "file": "MultipleKaufVerkauf01.txt",
+        "sha256": "f3f2fe885ce18fc51c3527a979ba9d703ba25356948420a3374e55222528361a"
+      },
+      {
+        "file": "Split01.txt",
+        "sha256": "64a000bb72df5b190e3b1a487e8907421e6a04feee7902a0e8397d6e60e341a7"
+      },
+      {
+        "file": "Steuerausgleich01.txt",
+        "sha256": "208c50a2e085e1ce3bb5ea5acd14d38db8e184cff3da8fd18acc4343182c6faf"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "0abea88bedd24a5824fcd066856503c0b1b5d10c42ad46a7ea4d4b4a0b254a55"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "5e2e9af65081db8c635bd028c2ad0c8238d98e6f37500cf0c297a771a3d179a6"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "3bf96f86f4afc48cc6b95f32046de8000a5597f3c8e9e529001030e908cc59a7"
+      },
+      {
+        "file": "Verkauf04.txt",
+        "sha256": "9ebaddf826b47f8947b354f72efbd8c9a40534a1d2663f191c6cb24886706f3e"
+      },
+      {
+        "file": "Verkauf05.txt",
+        "sha256": "58f90661659e07a8e0be0742bdef1baa9be80777f45be6ebac6bacdfa1220dee"
+      },
+      {
+        "file": "Verkauf06.txt",
+        "sha256": "931e949c5a8c7c626cff524a708e18d378a9a82c9fecc9bcab7553235d654ab8"
+      },
+      {
+        "file": "Verkauf07.txt",
+        "sha256": "22d854e2676eb5b6a69e4b39942c95d3c1667395d0ce54e7d4316f0a8ec26072"
+      },
+      {
+        "file": "Verkauf08.txt",
+        "sha256": "ba84fd200ae3d6e2d28aec53017c02f6f12026e3c86c654e0aeccd5d06e84b08"
+      },
+      {
+        "file": "Verkauf09.txt",
+        "sha256": "4c91c0c269001e68a6e3ecb2b3c75a32e10624bfbfc317ee2294a8e4d1ab8102"
+      },
+      {
+        "file": "Verkauf10.txt",
+        "sha256": "cf2583c34a030453059c72eacfa7268ce8acaa2a284a1614c5517ac42f587364"
+      },
+      {
+        "file": "Verkauf11.txt",
+        "sha256": "86e65a2ff92c07fd349fec830ceb41b35128ebba7bbac0c686f8d066ce2c74c4"
+      },
+      {
+        "file": "Verkauf12.txt",
+        "sha256": "41e44677c990c1c05c3ad1319ca937b1ab97f9b7fc1b31d2dc1699aec30bcfdc"
+      },
+      {
+        "file": "Verkauf13.txt",
+        "sha256": "811d3f2390a91f7f0c26223378cdb9b123e349ff7c161c3bb17435e69fc97b15"
+      },
+      {
+        "file": "Verkauf14.txt",
+        "sha256": "36f98bea57c6acefbe184dcd8f4a6530da9efd81fdbba83b8a7d5a1743f30f1b"
+      },
+      {
+        "file": "Verkauf_Steuerkorrektur01.txt",
+        "sha256": "45fb5a625315e4b6f3236af1ba210e0286206909613fdffd99eb925951bc7044"
+      },
+      {
+        "file": "Vorabpauschale01.txt",
+        "sha256": "575e12ba8f574f3f3d3af276c6addd08d0e693fbba3cb2933421e76afcc32b6e"
+      }
+    ],
+    "harnessSha256": "11eb2ba7ed635400e1d8c025948dc390d97eec3dffcbbf3f36cd97b40094adb2",
+    "originalClass": "name.abuchen.portfolio.datatransfer.pdf.DABPDFExtractor",
+    "runnerSha256": "e87d1553f78252d1771784f23ae30919a8506844e2dad6d5c1d7916d4dcbf1e6",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "textDecoding": "UTF-8 mit Ersetzungszeichen wie PP-Testparser; SHA-256 über Originalbytes",
+    "version": "0.90.0"
+  },
+  "corpusFiles": 65,
+  "exactFiles": 55,
+  "exactOriginalBookings": 95,
+  "exactOrderedUnits": 86,
+  "protectedFiles": {
+    "Ausbuchung01.txt": "PP markiert die freie Lieferung als nicht unterstützte Buchung.",
+    "Dividende02.txt": "66,95 USD Brutto − 10,04 USD ausgewiesene US-Quellensteuer = 56,91 USD netto. Das Original emittiert nur eine 0-USD-Steuereinheit.",
+    "Dividende05.txt": "6,20 USD Brutto − 0,93 USD tatsächliche Quellensteuer − 0,61 USD umgerechnete Kapitalertragsteuer − 0,02 USD umgerechneter Zuschlag = 4,64 USD netto. Das Original nutzt anrechenbare statt ausgewiesener Quellensteuer und die umgekehrte Kursrichtung für EUR-Steuern.",
+    "Dividende10.txt": "14,24 USD / 1,0797 = 13,19 EUR Brutto. 11,06 EUR Netto + 1,88 EUR Kapitalertragsteuer + 0,10 EUR Solidaritätszuschlag + 0,15 EUR Kirchensteuer = 13,19 EUR. Das Original rechnet 1,62 EUR lediglich anrechenbare Fondsquellensteuer als Zahlung hinzu und setzt 14,81 EUR Brutto.",
+    "Kauf02.txt": "Kurswert und Kontobelastung jeweils 60,00 EUR, daneben 4,95 EUR Provision.",
+    "Kauf11.txt": "Kurswert und Kontobelastung jeweils 111,11 EUR, daneben 1,00 EUR Provision.",
+    "Kontoumsaetze09.txt": "PP verlangt bei einem Verwalterpreis mit Ginmon-Rechnungstext den separaten Gebührenbeleg.",
+    "Kontoumsaetze11.txt": "Nur ISIN und Stückzahl statt vollständigem Wertpapierbeleg; 1,24 EUR Anfang + 0,49 EUR Verkaufsbuchung ergeben nicht den ausgewiesenen Endstand 50,36 EUR.",
+    "Kontoumsaetze12.txt": "Nur ISIN und Stückzahl statt vollständigem Wertpapierbeleg; 27,30 EUR Anfang − 6,26 EUR Kaufbuchung ergeben nicht den ausgewiesenen Endstand 0,60 EUR.",
+    "Split01.txt": "PP markiert den Aktiensplit als nicht importierbar und verweist auf den Split-Assistenten."
+  },
+  "nativeChecks": 524,
+  "originalReproducibleRuns": 4,
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "logPath": ".local/dab-verification/native-failure-gates.log",
+    "logSha256": "c3884f6b43f47438462dda221ad0175895c9d9d1e7222d010144b3082bcb9e6b",
+    "coverage": [
+      "Originalwerte, Einheiten in Originalreihenfolge, Name, ISIN, WKN, Datum, Ex-Datum und Notiz",
+      "Gekoppelte Konto-/Depotbuchungen, PP-XML-Rundlauf und Stapelherkunft",
+      "Belegkonflikte und ungültige Eingaben bleiben atomar gesperrt",
+      "Gemeinsamer BNP-Fußtext übernimmt keine Consors-Orderabrechnungen.",
+      "Alle Original-Failure-Markierungen werden dekodiert und führen zu atomar gesperrten Vorschauen."
+    ],
+    "configuration": "Debug",
+    "release": {
+      "configuration": "Release (-O)",
+      "nativeChecks": 524,
+      "logPath": ".local/dab-release-failure-gates/native.log",
+      "logSha256": "c3884f6b43f47438462dda221ad0175895c9d9d1e7222d010144b3082bcb9e6b"
+    }
+  },
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/DABPDFCosts.swift",
+      "sha256": "9216e77a2e48d30596ec6ebafbcb70c3c6e0f54461de58ee42d9a7d7ecd2bd7d"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/DABPDFImport.swift",
+      "sha256": "1a19f07aedd460c0a0bea1a99740f3ff2e3e69d76c5528ec6899b72eb6dba38b"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/DABPDFIncome.swift",
+      "sha256": "b8953125ec450ee2df7368d542235acb92a18615cb67f699dca7d0b9aa6d91bf"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/DABPDFSpecial.swift",
+      "sha256": "dfb16db4641b5c3df3ee8e995ba3c1cbf214ae0e61eadc3165654e7431816139"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/DABPDFStatement.swift",
+      "sha256": "5ff8ed785c33dec90afe0323dcc2d831f96c71fb029c3e3564edf31d6d42e5c2"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/DABPDFTrades.swift",
+      "sha256": "633656c889090f5eb4c6db5439aba0eb57dd8e9ab1ab5dcb70a5aef2fac171f1"
+    },
+    {
+      "path": "native/Checks/DABChecks.swift",
+      "sha256": "b91ad4292aab49fc637fa275e7bc24961d52cfb773298aad0beb8fb675adb4a1"
+    },
+    {
+      "path": "tools/oracle/DABPDFOracle.java",
+      "sha256": "11eb2ba7ed635400e1d8c025948dc390d97eec3dffcbbf3f36cd97b40094adb2"
+    },
+    {
+      "path": "tools/oracle/run-dab-pdf.py",
+      "sha256": "e87d1553f78252d1771784f23ae30919a8506844e2dad6d5c1d7916d4dcbf1e6"
+    },
+    {
+      "path": "reference/dab.pp-0.90.0.json",
+      "sha256": "f0c6996d2f7ed4e2be85c51589e7896bdc61c7d53384af32ed82ef78d18d2590"
+    },
+    {
+      "path": "reference/dab/NOTICE.md",
+      "sha256": "ff16484ebc8e3ffc76136bae96e5bc81a7cdf61cbd9314df17ce493b99e53a69"
+    },
+    {
+      "path": "reference/dab/.gitattributes",
+      "sha256": "9c52753d05a4edbc91812aa1905ec6063f89544b78f87736e83844d922af80ab"
+    }
+  ],
+  "limitations": [
+    "Belegt sind ausgewählte Belegvarianten in CAD, CHF, EUR, JPY, USD und ZAR.",
+    "Alle fünf von PP als nicht importierbar markierten Belege bleiben gesperrt. Dazu kommen fünf native Schutzfälle bei Belegwidersprüchen.",
+    "Eine Belegnotiz ohne Nummer in MultipleKaufVerkauf01 wird ohne Original-Randleerzeichen gespeichert, damit der PP-XML-Rundlauf dieselbe Notiz erhält.",
+    "Vermögensberichte übernehmen belegte Kontobewegungen. Wertpapier- und Ertragsübersichten erfordern die Einzelbelege.",
+    "Öffentliche Text-Fixtures und Swift-Integration geprüft. Keine privaten Belege und keine interaktive macOS-Prüfung."
+  ],
+  "worktreeOriginalReproduction": {
+    "byteIdenticalToCommittedValues": true,
+    "sha256": "f0c6996d2f7ed4e2be85c51589e7896bdc61c7d53384af32ed82ef78d18d2590"
+  }
+}

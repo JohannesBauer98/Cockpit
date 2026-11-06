@@ -1,0 +1,35 @@
+PDFBox Version: 1.8.17
+Portfolio Performance Version: 0.68.2
+-----------------------------------------
+Tiger Brokers (Singapore) PTE.LTD.
+Activity Statement : 2024.01.01 - 2024.04.15
+gTjgUt gLKpADrK
+Account : 35614593
+Address : AbDloMR lGzxrSkvq nYtZSgatZwoae 527 NRHid 3 Jv UHPGmi DPWFka 20859 Base Currency : USD
+Assets : 42,401.70USD
+Account Capabilities : Cash(Securities&Futures)
+Account Overview
+Cash Stock Bond Option Future Funds in Transit Interest Accruals Dividend Accruals Total
+Beginning Of The Period 491.85 39,723.28 0.00 0.00 0.00 0.00 0.00 46.13 40,261.26
+End Of The Period 152.98 42,222.89 0.00 0.00 0.00 0.00 0.00 25.83 42,401.70
+
+Trades
+Stock Currency: USD
+Symbol Market Exchange Open Quantity T.Price C.Price Proceeds Accrued Interest in Comm/Fee GST Realized P MTM P Code Date/Time Settle /Close Trade /L /L Date
+Commission: 2024-04-08
+QQQ US NASDAQ Open 1 440.50000 440.60000 440.50 0.00 -0.99 2024-04-Platform Fee: 0.00 0.00 0.10 23:45:38, 
+-1.00 GMT+8 10
+Total 
+QQQ 1 440.50 0.00 -1.99 -0.00 0.00 0.10
+Total 440.50 0.00 -1.99 -0.00 0.00 0.10
+Financial Instrument Information
+
+Stock
+Address: 1 Raffles Place, #35-61 One Raffles Place Tower 2, Singapore 048616. 3/7
+Tiger Brokers (Singapore) PTE.LTD.
+Activity Statement : 2024.01.01 - 2024.04.15
+Symbol Issuer Description Multiplier Expiry Strike Right
+QQQ Invesco QQQ Trust-ETF 1
+VOO Vanguard S&P 500 ETF 1
+VT VANGUARD INTL EQUITY INDEX FUND INC TOTAL WORLD STK INDEX FUND ETF SHS 1
+VT VANGUARD INTL EQUITY INDEX FUND INC TOTAL WORLD STK INDEX FUND ETF SHS 1

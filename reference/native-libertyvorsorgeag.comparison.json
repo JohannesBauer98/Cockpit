@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T12:50:40.212167+00:00",
+  "implementation": "Nativer Swift-Adapter für Liberty Vorsorge AG",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 10,
+    "financialMatchedDocuments": 10,
+    "originalFinancialRows": 10,
+    "originalMatchedExistingSecurityContexts": 2,
+    "protectedPublicDocuments": 0,
+    "nativeDebugChecks": 88,
+    "xmlRoundTrips": 12
+  },
+  "comparison": [
+    "Drei Käufe, vier Verkäufe, zwei Ausschüttungen und ein Kapitalgewinn stimmen mit dem Original-JAR überein.",
+    "Geprüft sind auch fragmentierte Textfelder, Valoren, Ex-Daten, Fremdwährungs-, Steuer- und Gebühren-Units sowie Gegenbuchungen und XML-Rundläufe.",
+    "Zwei Originalvergleiche prüfen die Wiederverwendung von bereits in CHF geführten Wertpapieren und die damit verbundenen lokalen Abzüge."
+  ],
+  "limits": [
+    "Geprüft sind CHF-Auszahlungen und Verkäufe in CHF oder mit Umrechnung aus USD.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/libertyvorsorgeag/libertyvorsorgeag.pp-0.90.0.json",
+    "originalReportSha256": "4a641a25d60de9b9687f51a1a6ba7a295b32aa7fd8cd513c935b8b0535b85ad3",
+    "nativeSources": {
+      "native/Checks/LibertyVorsorgeChecks.swift": "a69b2aceca6d23a238c6a3afa51b21575479f5e8b4afbd81c00f3716adeaddbe",
+      "native/Sources/PortfolioIO/LibertyVorsorgePDFImport.swift": "8c872af444da5179c456f0386269797a90aacef74cf446b5d88a1003cd1b9b82"
+    },
+    "nativeExecutableSha256": "f0f051bdc23f2641f5898f7b3afbd7aacd7ce0c3c2e9af12bd451c2936a150f0",
+    "nativeDebugLogSha256": "9e626b3e268f8466f968cea356a113a6fefa9cca3f82f1234b6c74dede28b74a"
+  }
+}

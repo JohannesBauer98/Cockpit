@@ -1,0 +1,68 @@
+{
+  "bank": "bank99",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Jahreswechsel.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-12-31T00:00",
+          "currency": "EUR",
+          "source": "Jahreswechsel.txt",
+          "note": "IBAN: AT00 0000 0000 0000 0000",
+          "exDate": null,
+          "amount": "1000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2026-01-02T00:00",
+          "currency": "EUR",
+          "source": "Jahreswechsel.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "225",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e8b988126e7bdd37fcad7532c413cc50a39a57b66406cc071c203592eff01fc1",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Jahreswechsel.txt",
+        "sha256": "bababb1c46fa18a36cc3127235ae1db38f5cda63071329072b218fb8fad31bde"
+      }
+    ],
+    "executedAt": "2026-11-06T11:15:48.726963+00:00"
+  }
+}

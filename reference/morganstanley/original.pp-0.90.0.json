@@ -1,0 +1,609 @@
+{
+  "bank": "morganstanley",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-03-10T00:00",
+          "currency": "USD",
+          "source": "AccountSummary01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "8809",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "1554",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1554",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-06-10T00:00",
+          "currency": "USD",
+          "source": "AccountSummary01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "8861",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "1564",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1564",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-09-10T00:00",
+          "currency": "USD",
+          "source": "AccountSummary01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "13288",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "2345",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "2345",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-12-10T00:00",
+          "currency": "USD",
+          "source": "AccountSummary01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "13288",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "2345",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "2345",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
+        }
+      ],
+      "file": "AccountSummary01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-06-13T00:00",
+          "currency": "USD",
+          "source": "DividendReinvestment01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3637",
+          "shares": "2900000000",
+          "fees": "0",
+          "taxes": "1148",
+          "isin": null,
+          "wkn": "775265677",
+          "ticker": "ABC",
+          "securityCurrency": "USD",
+          "securityName": "ABC ABC ABC ABC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1148",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2022-06-13T00:00",
+          "currency": "USD",
+          "source": "DividendReinvestment01.txt",
+          "note": "Order Reference #: 0845006",
+          "exDate": null,
+          "amount": "3637",
+          "shares": "26700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "775265677",
+          "ticker": "ABC",
+          "securityCurrency": "USD",
+          "securityName": "ABC ABC ABC ABC",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "DividendReinvestment01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-06-13T00:00",
+          "currency": "USD",
+          "source": "DividendReinvestment02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4260",
+          "shares": "3019100000",
+          "fees": "0",
+          "taxes": "752",
+          "isin": null,
+          "wkn": "926151023",
+          "ticker": "ABC",
+          "securityCurrency": "USD",
+          "securityName": "ABC ABC ABC ABC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "752",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-06-13T00:00",
+          "currency": "USD",
+          "source": "DividendReinvestment02.txt",
+          "note": "Order Reference #: 94509",
+          "exDate": null,
+          "amount": "4260",
+          "shares": "31000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "926151023",
+          "ticker": "ABC",
+          "securityCurrency": "USD",
+          "securityName": "ABC ABC ABC ABC",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "DividendReinvestment02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2022-08-23T00:00",
+          "currency": "USD",
+          "source": "QuarterlyStatement01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "718",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": "USD",
+          "securityName": "INTL BUSINESS MACHINES CORP",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2022-08-23T00:00",
+          "currency": "USD",
+          "source": "QuarterlyStatement01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1148",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": "USD",
+          "securityName": "INTL BUSINESS MACHINES CORP",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "QuarterlyStatement01.txt",
+      "errors": [],
+      "skippedItems": [
+        {
+          "reason": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
+          "date": "2022-09-10T00:00",
+          "amount": "0",
+          "currency": "USD",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "DIVIDENDS"
+        },
+        {
+          "reason": "Diese Buchung ist bereits in einer anderen Buchung dieses Dokuments enthalten, zum Beispiel die Quellensteuer in der Dividende.",
+          "date": "2022-09-10T00:00",
+          "amount": "0",
+          "currency": "USD",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "TAXES"
+        }
+      ]
+    },
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-09-10T00:00",
+          "currency": "USD",
+          "source": "QuarterlyStatement02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "13288",
+          "shares": "9305500000",
+          "fees": "0",
+          "taxes": "2345",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": "USD",
+          "securityName": "INTL BUSINESS MACHINES CORP",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "2345",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-09-11T00:00",
+          "currency": "USD",
+          "source": "QuarterlyStatement02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "13288",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "QuarterlyStatement02.txt",
+      "errors": [],
+      "skippedItems": [
+        {
+          "reason": "Diese Buchung ist bereits in einer anderen Buchung dieses Dokuments enthalten, zum Beispiel die Quellensteuer in der Dividende.",
+          "date": "2025-09-10T00:00",
+          "amount": "0",
+          "currency": "USD",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "TAXES"
+        }
+      ]
+    },
+    {
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-12-01T00:00",
+          "currency": "USD",
+          "source": "Release01.txt",
+          "note": "Award ID: 88382462",
+          "exDate": null,
+          "amount": "98368",
+          "shares": "700000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "TSf",
+          "securityCurrency": "USD",
+          "securityName": "NspX UnMmjcPt GRmgNwoa WccH",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2015-12-01T00:00",
+          "currency": "USD",
+          "source": "Release01.txt",
+          "note": "Award ID: 88382462",
+          "exDate": null,
+          "amount": "42158",
+          "shares": "300000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "TSf",
+          "securityCurrency": "USD",
+          "securityName": "NspX UnMmjcPt GRmgNwoa WccH",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2015-12-01T00:00",
+          "currency": "USD",
+          "source": "Release01.txt",
+          "note": "Tax withheld to cover | Award ID: 88382462",
+          "exDate": null,
+          "amount": "35412",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Release01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2022-05-01T00:00",
+          "currency": "USD",
+          "source": "Release02.txt",
+          "note": "Award ID: 80824152",
+          "exDate": null,
+          "amount": "26753",
+          "shares": "200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "728031340",
+          "ticker": "ygl",
+          "securityCurrency": "USD",
+          "securityName": "BQzW twIsSBkn AwakjMDU lMih",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2022-05-01T00:00",
+          "currency": "USD",
+          "source": "Release02.txt",
+          "note": "Award ID: 80824152",
+          "exDate": null,
+          "amount": "13377",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "728031340",
+          "ticker": "ygl",
+          "securityCurrency": "USD",
+          "securityName": "BQzW twIsSBkn AwakjMDU lMih",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2022-05-01T00:00",
+          "currency": "USD",
+          "source": "Release02.txt",
+          "note": "Tax withheld to cover | Award ID: 80824152",
+          "exDate": null,
+          "amount": "13377",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Release02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2026-07-10T00:00",
+          "currency": "USD",
+          "source": "Release03.txt",
+          "note": "Award ID: 1234567A",
+          "exDate": null,
+          "amount": "556957",
+          "shares": "1900000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "459200101",
+          "ticker": "IBM",
+          "securityCurrency": "USD",
+          "securityName": "INTL BUSINESS MACHINES CORP",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-07-10T00:00",
+          "currency": "USD",
+          "source": "Release03.txt",
+          "note": "Award ID: 1234567A",
+          "exDate": null,
+          "amount": "263822",
+          "shares": "900000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "459200101",
+          "ticker": "IBM",
+          "securityCurrency": "USD",
+          "securityName": "INTL BUSINESS MACHINES CORP",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2026-07-10T00:00",
+          "currency": "USD",
+          "source": "Release03.txt",
+          "note": "Tax withheld to cover | Award ID: 1234567A",
+          "exDate": null,
+          "amount": "263822",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Release03.txt",
+      "errors": [],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "3912c9dea5d9cc697e8bd655632be4d887b069d442660872177266c32c4aa460",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "AccountSummary01.txt",
+        "sha256": "ee4b5c01f721476650fe5012517c334de8d00cb901b2dff9e1097366d15ca492"
+      },
+      {
+        "file": "DividendReinvestment01.txt",
+        "sha256": "ac0fcd73e97911e51f903898c2545ddb0f461b19e0baf16011f615bcb6d9aa36"
+      },
+      {
+        "file": "DividendReinvestment02.txt",
+        "sha256": "28072ca4d21d8950d5a4b78b3770f4f43cc148a61e4fe96474683f34fa98e949"
+      },
+      {
+        "file": "QuarterlyStatement01.txt",
+        "sha256": "e856564e4b8af6cb2cd423618fa68bad69a16ac84ebffaae30ad91d988e730bd"
+      },
+      {
+        "file": "QuarterlyStatement02.txt",
+        "sha256": "a52a8fe693bd44de1659773cc76f32e92dd2e726fb2fa58581b45df227b3ba04"
+      },
+      {
+        "file": "Release01.txt",
+        "sha256": "320a94ef068488f2e23c797b94f8abf64c13879df4e2fcf27bf39ece4ef9b335"
+      },
+      {
+        "file": "Release02.txt",
+        "sha256": "01426db0594611308be86d76cea7004248fd4fdace10e968f2d8a070b40e81e8"
+      },
+      {
+        "file": "Release03.txt",
+        "sha256": "d863abecd47e0fd8135cd2ccdf19aa66b14ba3ce8393be2d23d4fcab97e5a0d9"
+      }
+    ],
+    "executedAt": "2026-11-06T12:37:07.637498+00:00"
+  }
+}

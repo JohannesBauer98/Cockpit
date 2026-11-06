@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T10:40:24.533996+00:00",
+  "implementation": "Trade-Republic-Dividendenkorrekturen über beleggebundene Zuordnung zu einer bestehenden Kontobuchung",
+  "original": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reference": "reference/traderepublic-corrections.pp-0.90.0.json",
+    "freshOracleCases": 248,
+    "selectedCasesEqualToPriorGoldens": 4
+  },
+  "checks": {
+    "isolatedSwiftChecks": 22,
+    "cancellationsWithMatchingSyntheticOriginal": 2,
+    "reclassificationsWithMatchingSyntheticOriginal": 1,
+    "xmlRoundTrips": 3,
+    "originalCancellationFilesWithFailedImportItems": 3,
+    "protectedCombinedCancellationAndTaxRefund": 1
+  },
+  "scope": [
+    "DividendeStorno02 und DividendeStorno03 stimmen mit einer vorhandenen ungekoppelten Dividende in Konto, ISIN, Stückzahl, Ex-Tag, Brutto, Netto und Steuer-Units überein. Nach Bestätigung wird die ursprüngliche Dividende entsprechend dem Hinweis im Original entfernt.",
+    "Dividende32 ändert bei eindeutiger Zuordnung nur Netto und Steuer-Units. Identität, Konto, Wertpapier, Buchungstag und Ex-Tag bleiben erhalten. Ersatzwerte und Reihenfolge der Einheiten stimmen mit dem Original-Extractor überein.",
+    "Geprüft sind mehrdeutige und veraltete Vorschauen, Wiederholung einer Korrektur, abweichende Kontowährung, fehlendes Ex-Datum, widersprüchliche Steuersummen sowie Schutz im gewöhnlichen additiven Import."
+  ],
+  "limits": [
+    "Die ursprünglichen Kundenbuchungen liegen zu den öffentlichen Korrekturbelegen nicht vor. Der Nachweis verwendet Originalwerte zur Erstellung synthetischer, eindeutig zuordenbarer Buchungen.",
+    "DividendeStorno01 enthält zusätzliche Steueroptimierungen beziehungsweise eine Erstattung. Die Beträge bilden keine eindeutig zuordenbare einzelne Gegenbewegung. Der Beleg bleibt geschützt.",
+    "PP meldet für alle drei Stornos, dass sie nicht automatisch importierbar sind, und empfiehlt das manuelle Löschen. Der native Ablauf unterstützt diese Entscheidung. Der additive Import bleibt für alle vier Dokumente gesperrt.",
+    "Automatisierte Swift- und Original-JAR-Tests ohne App-Start und ohne Bedienprobe."
+  ],
+  "sourceSha256": {
+    "native/Sources/PortfolioIO/TradeRepublicDividendCorrection.swift": "2bcc5ef5b43ea5a638ebc6c949ec3d43101f706714a7fd08c44aa940c9159090",
+    "native/Checks/TradeRepublicCorrectionChecks.swift": "efd278e52a5f3da537bafbfe184f974b0ab5e0e39705f88bcd77798013dea45d",
+    "reference/traderepublic-corrections.pp-0.90.0.json": "07b5ac6dba0d1b20fcd8b53e8fecf900b6181301701bfcbe74cd75a0f111164c"
+  }
+}

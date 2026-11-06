@@ -1,0 +1,486 @@
+{
+  "bank": "bancobilbaovizcayaargentaria",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2025-06-30T00:00",
+          "currency": "EUR",
+          "source": "Comisiones01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2526",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.AMAZON -USD-",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2526",
+              "forexCurrency": "USD",
+              "forexAmount": "2950",
+              "exchangeRate": "0.8563110122"
+            }
+          ],
+          "grossValue": "2526",
+          "forexGrossValue": "2950",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8563110122",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2025-06-30T00:00",
+          "currency": "EUR",
+          "source": "Comisiones01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3630",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.APPLE INC",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3630",
+              "forexCurrency": "USD",
+              "forexAmount": "4239",
+              "exchangeRate": "0.8563110122"
+            }
+          ],
+          "grossValue": "3630",
+          "forexGrossValue": "4239",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8563110122",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2025-06-30T00:00",
+          "currency": "EUR",
+          "source": "Comisiones01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3630",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.ALPHABET INC CLASE-A",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3630",
+              "forexCurrency": "USD",
+              "forexAmount": "4239",
+              "exchangeRate": "0.8563110122"
+            }
+          ],
+          "grossValue": "3630",
+          "forexGrossValue": "4239",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8563110122",
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2025-06-30T00:00",
+          "currency": "EUR",
+          "source": "Comisiones01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3630",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.SIRIUS XM HOLDINGS INC",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "3630",
+              "forexCurrency": "USD",
+              "forexAmount": "4239",
+              "exchangeRate": "0.8563110122"
+            }
+          ],
+          "grossValue": "3630",
+          "forexGrossValue": "4239",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8563110122",
+          "failure": null
+        }
+      ],
+      "file": "Comisiones01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-06-20T16:50:47",
+          "currency": "EUR",
+          "source": "Compra01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "185438",
+          "shares": "10000000000",
+          "fees": "2813",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.INTEL CORPORATION -USD-",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "813",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "182625",
+              "forexCurrency": "USD",
+              "forexAmount": "209069",
+              "exchangeRate": "0.8735150245"
+            }
+          ],
+          "grossValue": "182625",
+          "forexGrossValue": "209069",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8735150245",
+          "failure": null
+        }
+      ],
+      "file": "Compra01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "currency": "EUR",
+          "source": "Compra02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1500000",
+          "shares": "45155502460",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "ES0113925038",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BBVA BOLSA IND. USA CUBIERTO FI",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Compra02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-05-28T00:00",
+          "currency": "EUR",
+          "source": "Dividendos01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "357",
+          "shares": "3300000000",
+          "fees": "182",
+          "taxes": "244",
+          "isin": "US8299331004",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.SIRIUS XM HOLDINGS INC",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "783",
+              "forexCurrency": "USD",
+              "forexAmount": "891",
+              "exchangeRate": "0.8785802144"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "118",
+              "forexCurrency": "USD",
+              "forexAmount": "134",
+              "exchangeRate": "0.8785802144"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "126",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "150",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "32",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "783",
+          "forexGrossValue": "891",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8785802144",
+          "failure": null
+        }
+      ],
+      "file": "Dividendos01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-06-16T00:00",
+          "currency": "EUR",
+          "source": "Dividendos02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "0",
+          "shares": "600000000",
+          "fees": "75",
+          "taxes": "33",
+          "isin": "US02079K3059",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.ALPHABET INC CLASE-A",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "108",
+              "forexCurrency": "USD",
+              "forexAmount": "126",
+              "exchangeRate": "0.8604371020"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "16",
+              "forexCurrency": "USD",
+              "forexAmount": "19",
+              "exchangeRate": "0.8604371020"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "17",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "62",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "13",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "108",
+          "forexGrossValue": "126",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8604371020",
+          "failure": null
+        }
+      ],
+      "file": "Dividendos02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-06-17T20:18:37",
+          "currency": "EUR",
+          "source": "Venta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "108136",
+          "shares": "1000000000",
+          "fees": "1935",
+          "taxes": "0",
+          "isin": "US0079031078",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "ACC.ADVANCED MICRO DEV.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "110071",
+              "forexCurrency": "USD",
+              "forexAmount": "127000",
+              "exchangeRate": "0.8667013347"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "110071",
+          "forexGrossValue": "127000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8667013347",
+          "failure": null
+        }
+      ],
+      "file": "Venta01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-05-28T00:00",
+          "currency": "EUR",
+          "source": "Venta02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1600000",
+          "shares": "48323159190",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "ES0113925038",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BBVA BOLSA IND. USA CUBIERTO FI",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Venta02.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "8374c6f2ce01061f9693e7eff6166586a7894ed5c605ef86904104ab3a2a8e4b",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Comisiones01.txt",
+        "sha256": "31f9f5eacb54be96e2f50006cc94cf6458fed2c5b8bc17d589881e2acf7a16ed"
+      },
+      {
+        "file": "Compra01.txt",
+        "sha256": "c9f0dfda70c97eb3bba3b010208ca13663c4c8344a2c7953002f7e5864081719"
+      },
+      {
+        "file": "Compra02.txt",
+        "sha256": "45154285f7f287f0a868c0176805ab5f04bbdb1e78203520a2a03dcd1e25b095"
+      },
+      {
+        "file": "Dividendos01.txt",
+        "sha256": "3d9ab787b725ebe81c5b03a4aa0c3aa208f3c60d87a18610fa0ad05ac8e75d54"
+      },
+      {
+        "file": "Dividendos02.txt",
+        "sha256": "cba4526b4cf69f4efded86ef5a73d0c07727d0b25dc7d91febcd96513c46afc5"
+      },
+      {
+        "file": "Venta01.txt",
+        "sha256": "cf1c6b2703a19db633820aae93b5fd50016452ddcb2730d8c32b9e66b8a1df5c"
+      },
+      {
+        "file": "Venta02.txt",
+        "sha256": "2478bac6b7d4aab0b6fdc5df6668685ec76a91df12abefef84f48ac9a1ad617a"
+      }
+    ],
+    "executedAt": "2026-11-06T13:02:01.697680+00:00"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Weberbank Actiengesellschaft",
+  "checks": {
+    "nativeChecks": 83,
+    "originalDocuments": 8,
+    "financialMatchedDocuments": 8,
+    "originalFinancialRows": 10,
+    "xmlRoundTrips": 8,
+    "existingSecurityOriginalCases": 4,
+    "existingSecurityFinancialRows": 5,
+    "syntheticOracleCases": 2,
+    "protectedMutations": 11
+  },
+  "rowsByType": {
+    "BUY": 2,
+    "DIVIDENDS": 4,
+    "SELL": 2,
+    "TAX_REFUND": 2
+  },
+  "syntheticOriginalCases": [
+    {
+      "source": "Dividende02.txt",
+      "mutation": "Einbehaltene Quellensteuer entfernt, anrechenbare beibehalten.",
+      "fixtureSha256": "0d04c662ba239c5eb3271975b747899eba06f3b15c89c71ead2fd8123082ba63",
+      "originalType": "DIVIDENDS",
+      "originalAmount": "7743"
+    },
+    {
+      "source": "Verkauf02.txt",
+      "mutation": "Valuta der Ausgleichrechnung von zu Gunsten zu zu Lasten geändert.",
+      "fixtureSha256": "cf8f73bd63f3c3cf81ce3a185d16d35af7c046227f8959e1ad956acaa7f01935",
+      "originalType": "SELL",
+      "originalAmount": "2271990"
+    }
+  ],
+  "scope": [
+    "Aktien- und Anleihehandel, Dividenden, Zinsgutschrift und zugehörige Steuererstattungen.",
+    "EUR-Kontobuchungen, Devisenkurse und Fremdwährungsbruttowerte, Anleihenominale und Stückzinsen.",
+    "Bestandstitel in EUR, Quellensteuer und Hinweis für eine separate steuerliche Belastung."
+  ],
+  "limits": [
+    "Acht öffentliche extrahierte Belegtexte. Weitere PDF-Layouts sind durch den Vergleich nicht belegt."
+  ],
+  "provenance": {
+    "original": "reference/weberbank/original.pp-0.90.0.json",
+    "existingSecurityOriginal": "reference/weberbank/existing-security.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/WeberbankPDFExtractor.java",
+    "sourceSha256": "c36b37988e44845101798cbdbbc289baec25baa57c58860ddcf432722e9c98e3",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/weberbank/original.pp-0.90.0.json": "5e6461cc6dd159ed8caf2efd44f533316309b5da4419b6ab2a867e91145a94f3",
+      "reference/weberbank/existing-security.pp-0.90.0.json": "3cdba26e01517a73237ef9549c9b6b97be9c18ba1b7595de262c803e55498bdf",
+      "native/Sources/PortfolioIO/WeberbankPDFImport.swift": "768df58a96f4597d3656f6d61b03d794fd58028b3a95b9c7abcb39c497dd94c8",
+      "native/Sources/PortfolioIO/WeberbankPDFTrading.swift": "d12e072bca0b23a69a0eb3564266ccf89807120bb82de3fde273aa3e8edb3e86",
+      "native/Checks/WeberbankChecks.swift": "b59d2eaa04ee6312f6b75925c875d685ef65fcb89e752684e465b6ef83bfdf65"
+    },
+    "nativeLogSha256": "236182cf12b733bafb8fe0ab9849b28773c2139b51817b036d3b31462933d5f4"
+  }
+}

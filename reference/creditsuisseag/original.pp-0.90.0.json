@@ -1,0 +1,326 @@
+{
+  "bank": "creditsuisseag",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-04-12T00:00",
+          "currency": "USD",
+          "source": "Dividende01.txt",
+          "note": "Semesterzinsen",
+          "exDate": null,
+          "amount": "625000",
+          "shares": "200000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "XS1055787680",
+          "wkn": "24160639",
+          "securityCurrency": "USD",
+          "securityName": "6.25 % FIXED RATE NOTES NORDDEUTSCHE",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-01-06T00:00",
+          "currency": "USD",
+          "source": "Dividende02.txt",
+          "note": "Quartalsdividende",
+          "exDate": "2020-12-14T00:00",
+          "amount": "38965",
+          "shares": "90000000000",
+          "fees": "0",
+          "taxes": "16700",
+          "isin": "US46284V1017",
+          "wkn": "26754105",
+          "securityCurrency": "USD",
+          "securityName": "REGISTERED SHS IRON MOUNTAIN INC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "16700",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-06-08T18:32:46",
+          "currency": "USD",
+          "source": "Kauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2777651",
+          "shares": "90000000000",
+          "fees": "46360",
+          "taxes": "4091",
+          "isin": "US46284V1017",
+          "wkn": "26754105",
+          "securityCurrency": "USD",
+          "securityName": "Registered Shs Iron Mountain Inc",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "4091",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "46360",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES_REFUND",
+          "date": "2020-06-08T00:00",
+          "currency": "USD",
+          "source": "Kauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4181",
+          "shares": "90000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US46284V1017",
+          "wkn": "26754105",
+          "securityCurrency": "USD",
+          "securityName": "Registered Shs Iron Mountain Inc",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-09-16T09:31:35",
+          "currency": "USD",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "19018249",
+          "shares": "200000000000",
+          "fees": "141365",
+          "taxes": "28273",
+          "isin": "XS1055787680",
+          "wkn": "24160639",
+          "securityCurrency": "USD",
+          "securityName": "6.25 % Fixed Rate Notes Norddeutsche",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "28273",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "141365",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES_REFUND",
+          "date": "2019-09-16T00:00",
+          "currency": "USD",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4048",
+          "shares": "200000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "XS1055787680",
+          "wkn": "24160639",
+          "securityCurrency": "USD",
+          "securityName": "6.25 % Fixed Rate Notes Norddeutsche",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2018-04-30T17:26:53",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2874430",
+          "shares": "100000000000",
+          "fees": "23217",
+          "taxes": "4353",
+          "isin": "GB00B03MLX29",
+          "wkn": "1987674",
+          "securityCurrency": "EUR",
+          "securityName": "Akt. -A- Royal Dutch Shell PLC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4353",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "23217",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-02-22T09:00:55",
+          "currency": "USD",
+          "source": "Verkauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "11171852",
+          "shares": "100000000000",
+          "fees": "84482",
+          "taxes": "16896",
+          "isin": "US88163VAD10",
+          "wkn": "2429251",
+          "securityCurrency": "USD",
+          "securityName": "6.15 % Notes Teva Pharmaceutical Finance",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "16896",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "84482",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES_REFUND",
+          "date": "2021-02-22T00:00",
+          "currency": "USD",
+          "source": "Verkauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4469",
+          "shares": "100000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US88163VAD10",
+          "wkn": "2429251",
+          "securityCurrency": "USD",
+          "securityName": "6.15 % Notes Teva Pharmaceutical Finance",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "133472c05e7fe36c10e04ba081d9a4e57b1e056c87229f3c7810fac636eb8727",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "3a0483f0b2923777063f85f01368180f15301840454225f0962e1fcf75b2b3be"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "30f1d51ba029972ddbbccf5d9b581c0d38fd638fc032d19f7a5c3800aa068def"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "52ca6a1edc4e431ca15dc2b1caf675db014caf24f096dd7f083abe6b9dabd341"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "45db7e23c61dc8a32f4aa9a2ba96a6fd558e7c232c7385b081089534e33e7268"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "985000422c6b0eaa5dbba6fb786cd9b7fd2c874734c86ebeffabd97d8f296b40"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "5bc8f06d5508a825047ec7921a5ed964990e0b20625d1cd213137ef5e1e2b4cf"
+      }
+    ],
+    "executedAt": "2026-11-06T12:21:58.409748+00:00"
+  }
+}

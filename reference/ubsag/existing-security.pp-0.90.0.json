@@ -1,0 +1,485 @@
+[
+  {
+    "bank": "ubsag",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2021-12-28T00:00",
+            "currency": "CHF",
+            "source": "Dividende01.txt",
+            "note": "Auftrags-Nr. 3256654",
+            "exDate": "2021-12-03T00:00",
+            "amount": "385",
+            "shares": "2000000000",
+            "fees": "0",
+            "taxes": "165",
+            "isin": "US6541061031",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "165",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Dividende01.txt",
+        "errors": [],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": "US6541061031",
+        "currency": "CHF"
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "75db99c10c1768f977dce615d7d093fbb6e535295a824bb90d1ad0d957fa33eb",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Dividende01.txt",
+          "sha256": "5d328da179857fbd1623697dbf434eafb50568983d125af7691d3131a2200966"
+        }
+      ],
+      "executedAt": "2026-11-06T12:18:06.926204+00:00"
+    }
+  },
+  {
+    "bank": "ubsag",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2023-12-20T00:00",
+            "currency": "CHF",
+            "source": "Dividende02.txt",
+            "note": "Auftrags-Nr. 4083256 | FX-Marge: 2.62 CHF",
+            "exDate": "2023-11-16T00:00",
+            "amount": "15564",
+            "shares": "54600000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "GB00BP6MXD84",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende02.txt"
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": "GB00BP6MXD84",
+        "currency": "CHF"
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "75db99c10c1768f977dce615d7d093fbb6e535295a824bb90d1ad0d957fa33eb",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Dividende02.txt",
+          "sha256": "a81e06271b564cda3a9c1a59a5536aff9047002961fca8669ae56d01e04c9a4c"
+        }
+      ],
+      "executedAt": "2026-11-06T12:18:07.426684+00:00"
+    }
+  },
+  {
+    "bank": "ubsag",
+    "cases": [
+      {
+        "file": "Kauf01.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-03-08T15:02:13",
+            "currency": "USD",
+            "source": "Kauf01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "491995",
+            "shares": "45000000000",
+            "fees": "2935",
+            "taxes": "0",
+            "isin": "LU0950674175",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "currency": "USD",
+                "amount": "489060",
+                "forexCurrency": "CHF",
+                "forexAmount": "453212",
+                "exchangeRate": "1.0790978742"
+              },
+              {
+                "type": "FEE",
+                "currency": "USD",
+                "amount": "2201",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "USD",
+                "amount": "734",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "grossValue": "489060",
+            "forexGrossValue": "453212",
+            "forexCurrency": "CHF",
+            "exchangeRate": "1.0790978742",
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": "LU0950674175",
+        "currency": "CHF"
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "75db99c10c1768f977dce615d7d093fbb6e535295a824bb90d1ad0d957fa33eb",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Kauf01.txt",
+          "sha256": "7981ccc2be15f8fc713c108a38f6f44d0b67cec71135cf098119033642f6c2a7"
+        }
+      ],
+      "executedAt": "2026-11-06T12:18:04.579561+00:00"
+    }
+  },
+  {
+    "bank": "ubsag",
+    "cases": [
+      {
+        "file": "Kauf03.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2017-12-26T00:00",
+            "currency": "CHF",
+            "source": "Kauf03.txt",
+            "note": "Auftrags-Nr. 90586823",
+            "exDate": null,
+            "amount": "388175",
+            "shares": "10000000000",
+            "fees": "3000",
+            "taxes": "575",
+            "isin": "US17275R1023",
+            "wkn": null,
+            "securityCurrency": "USD",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "currency": "CHF",
+                "amount": "384600",
+                "forexCurrency": "USD",
+                "forexAmount": "385100",
+                "exchangeRate": "1.0013016922"
+              },
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "575",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "3000",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "grossValue": "384600",
+            "forexGrossValue": "385100",
+            "forexCurrency": "USD",
+            "exchangeRate": "1.0013016922",
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": "US17275R1023",
+        "currency": "USD"
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "75db99c10c1768f977dce615d7d093fbb6e535295a824bb90d1ad0d957fa33eb",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Kauf03.txt",
+          "sha256": "db1c2957c70a478915145240dba3d9b6cc3b112efecb47bda431db540d5e9521"
+        }
+      ],
+      "executedAt": "2026-11-06T12:18:05.061435+00:00"
+    }
+  },
+  {
+    "bank": "ubsag",
+    "cases": [
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2021-11-29T14:19:04",
+            "currency": "USD",
+            "source": "Verkauf01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1105004",
+            "shares": "26500000000",
+            "fees": "6671",
+            "taxes": "0",
+            "isin": "IE00BX7RRJ27",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "currency": "USD",
+                "amount": "1111675",
+                "forexCurrency": "CHF",
+                "forexAmount": "1028633",
+                "exchangeRate": "1.0807305739"
+              },
+              {
+                "type": "FEE",
+                "currency": "USD",
+                "amount": "5003",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "USD",
+                "amount": "1668",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "grossValue": "1111675",
+            "forexGrossValue": "1028633",
+            "forexCurrency": "CHF",
+            "exchangeRate": "1.0807305739",
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": "IE00BX7RRJ27",
+        "currency": "CHF"
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "75db99c10c1768f977dce615d7d093fbb6e535295a824bb90d1ad0d957fa33eb",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Verkauf01.txt",
+          "sha256": "6921f27c26ce1788e2060aeef688acf0ac7801930d9135fbb3e09749ad088008"
+        }
+      ],
+      "executedAt": "2026-11-06T12:18:05.519070+00:00"
+    }
+  },
+  {
+    "bank": "ubsag",
+    "cases": [
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Verkauf03.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2021-08-19T00:00",
+            "currency": "CHF",
+            "source": "Verkauf03.txt",
+            "note": "Auftrags-Nr. 149557039",
+            "exDate": null,
+            "amount": "188308",
+            "shares": "3900000000",
+            "fees": "6001",
+            "taxes": "292",
+            "isin": "US92343V1044",
+            "wkn": null,
+            "securityCurrency": "USD",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "292",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "6000",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "1",
+                "forexCurrency": "USD",
+                "forexAmount": "1",
+                "exchangeRate": "0.90231"
+              },
+              {
+                "type": "GROSS_VALUE",
+                "currency": "CHF",
+                "amount": "194601",
+                "forexCurrency": "USD",
+                "forexAmount": "215670",
+                "exchangeRate": "0.90231"
+              }
+            ],
+            "grossValue": "194601",
+            "forexGrossValue": "215670",
+            "forexCurrency": "USD",
+            "exchangeRate": "0.90231",
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": "US92343V1044",
+        "currency": "USD"
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "75db99c10c1768f977dce615d7d093fbb6e535295a824bb90d1ad0d957fa33eb",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Verkauf03.txt",
+          "sha256": "4fbbb2335203bebd3ac33672e4c9c39912d30740924831f6536d50f24b000e83"
+        }
+      ],
+      "executedAt": "2026-11-06T12:18:05.989102+00:00"
+    }
+  },
+  {
+    "bank": "ubsag",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2020-01-04T00:00",
+            "currency": "CHF",
+            "source": "Verkauf06.txt",
+            "note": "Auftrags-Nr. 6615705",
+            "exDate": null,
+            "amount": "263",
+            "shares": "16700000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "US92556V1061",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Verkauf06.txt",
+        "errors": [],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": "US92556V1061",
+        "currency": "CHF"
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "75db99c10c1768f977dce615d7d093fbb6e535295a824bb90d1ad0d957fa33eb",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Verkauf06.txt",
+          "sha256": "a4798885e89eb4c2a01c08147f41bb1fcbfea494549507bef3b80e0e6e991d8c"
+        }
+      ],
+      "executedAt": "2026-11-06T12:18:06.461365+00:00"
+    }
+  }
+]

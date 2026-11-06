@@ -1,0 +1,110 @@
+{
+  "checkedAt": "2026-11-06T12:55:00.477247+00:00",
+  "checks": {
+    "exactOriginalBookings": 6,
+    "guardedOriginalDocuments": 1,
+    "matchedExistingSecurityBookings": 1,
+    "matchedOriginalBookings": 6,
+    "matchedOriginalDocuments": 6,
+    "matchedSyntheticBookings": 1,
+    "matchedSyntheticDocuments": 1,
+    "matchedTradeCounterparts": 2,
+    "nativeAssertions": 74,
+    "nativeXMLRoundTrips": 8,
+    "originalDocuments": 7
+  },
+  "guardedOriginals": {
+    "Dividende05.txt": "0,54 USD Brutto und 0,15 USD Steuer ergeben den gedruckten USD-Zwischenbetrag 0,39 und die EUR-Gutschrift 0,32. PP fügt 0,0204 EUR KESt hinzu und speichert deshalb 0,46 EUR bzw. 0,56 USD Brutto. Die getrennte Zeile lässt sich nicht dem abgestimmten Kontobetrag zuordnen."
+  },
+  "implementation": "Nativer Swift-PDF-Import für Drei Banken EDV",
+  "limits": [
+    "Ein ausgewähltes EUR-Konto. Handelsbuchungen benötigen zusätzlich ein Depot.",
+    "Die abweichende getrennte EUR-Steuerzeile sperrt den Beleg. Andere Belegarten oder Handel in Fremdwährung sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "1055ff17a4383a0f89f7e130b305c93530ab930154fad571aa9292424682612d",
+  "nativeSources": {
+    "native/Checks/DreiBankenEDVChecks.swift": "71cca09ae310983cd8ff5d62a852ef72993221c1bbde9117cb25265dcf80931d",
+    "native/Sources/PortfolioIO/DreiBankenEDVPDFImport.swift": "3ac84a77b85c985462a94af49e099bb9d5db078fdc254115f04e60e299a0cf74"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "existing-security.pp-0.90.0.json": {
+        "existingSecurity": {
+          "currency": "EUR",
+          "isin": "LU0675401409"
+        },
+        "fixtureHashes": {
+          "synthetic-dividende-ohne-separate-kest.txt": "d339ad2756f4f990714b19ab3f0542a624339fefe0e95172e90f69398ae8694f"
+        },
+        "matchedBookings": 1,
+        "matchedBookingsByType": {
+          "DIVIDENDS": 1
+        },
+        "matchedDocuments": [
+          "synthetic-dividende-ohne-separate-kest.txt"
+        ],
+        "report": "reference/dreibankenedv/existing-security.pp-0.90.0.json",
+        "reportSha256": "32949a73046262a3e4d22af3f6e4d227fbe2bb13a5218b460b6a343b982d5749"
+      },
+      "original.pp-0.90.0.json": {
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
+        "fixtureHashes": {
+          "Dividende01.txt": "467a74ae38968818eddad2da5d4d6003846a86fa5385d25a4a2f391d70c84533",
+          "Dividende02.txt": "3fb755a3333873f74e00da1d0dda10cf7e4b3099003648ccc5b016724c6847bb",
+          "Dividende03.txt": "6be135bdf600478687d5fc5e1b1c0edd5b5b842e441279f859d8b0b45dccb14c",
+          "Dividende04.txt": "d17c28c6b5306b952209cecf03298843b89dcae4562ab0dfd1060fa2a1ce8b96",
+          "Dividende05.txt": "bc9d5a6fc191d4238d8ca1858c03214c139a6df237ecb303e549d56fd0fc0e43",
+          "Kauf01.txt": "9edf0b755e267acbb92714c7f7719b86b995d01ccbb67b9ae53be8a0d40ac411",
+          "Verkauf01.txt": "b58f92026f808db36aa8e0e4c72e175ef841230eb4ae578cb534bbc95abbda43"
+        },
+        "matchedBookings": 6,
+        "matchedBookingsByType": {
+          "BUY": 1,
+          "DIVIDENDS": 4,
+          "SELL": 1
+        },
+        "matchedDocuments": [
+          "Dividende01.txt",
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Dividende04.txt",
+          "Kauf01.txt",
+          "Verkauf01.txt"
+        ],
+        "report": "reference/dreibankenedv/original.pp-0.90.0.json",
+        "reportSha256": "e53f9736485a6e3e6eccf23fb7552b97c7fa5e0377d495e1dca2b876e6428355"
+      },
+      "synthetic.pp-0.90.0.json": {
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
+        "fixtureHashes": {
+          "synthetic-dividende-ohne-separate-kest.txt": "d339ad2756f4f990714b19ab3f0542a624339fefe0e95172e90f69398ae8694f"
+        },
+        "matchedBookings": 1,
+        "matchedBookingsByType": {
+          "DIVIDENDS": 1
+        },
+        "matchedDocuments": [
+          "synthetic-dividende-ohne-separate-kest.txt"
+        ],
+        "report": "reference/dreibankenedv/synthetic.pp-0.90.0.json",
+        "reportSha256": "983a064a56b8c6607ce8d039d6670a4ce7e833e93533acc5cac13448f65cfd43"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR-Kauf und -Verkauf sowie Ausschüttungen in EUR und USD auf EUR-Konten. Handelsgebühren, Kursgewinnsteuer, ausländische Kapitalertragsteuer und Quellensteuer.",
+    "Bei USD-Erträgen werden die ausgewiesenen Abzüge einzeln umgerechnet und auf den EUR-Zahlungsbetrag abgestimmt. Ein vorhandenes EUR-Wertpapier erhält die Steuern in EUR ohne neue Wertpapieranlage.",
+    "Geprüft sind Buchungsart, Datum, Ausführungszeit, Beträge, Stückzahl, Wertpapier, Währung, Ex-Datum, geordnete Betragskomponenten, Depot-/Kontogegenbuchung und XML-Rundlauf."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "checkedAt": "2026-11-06T12:31:49.984085+00:00",
+  "checks": {
+    "exactOriginalBookings": 41,
+    "guardedOriginalDocuments": 0,
+    "matchedOriginalBookings": 41,
+    "matchedOriginalDocuments": 12,
+    "matchedTradeCounterparts": 2,
+    "nativeAssertions": 194,
+    "nativeXMLRoundTrips": 12,
+    "originalDocuments": 12
+  },
+  "implementation": "Nativer Swift-PDF-Import für Santander Consumer Bank in Deutschland und Österreich",
+  "limits": [
+    "Ein ausgewähltes EUR-Konto. Wertpapierkäufe benötigen zusätzlich ein Depot.",
+    "Die belegten USD-Bruttowerte der Ausschüttungen werden mit dem gedruckten Kurs und der EUR-Gutschrift abgestimmt.",
+    "Geprüft sind deutsche und österreichische Belege im öffentlichen PP-Korpus. Weitere Belegarten sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "373b4d3d6b75def3fb01ce3d492eae7af51615e72ede8bd69946dadbf8cde43a",
+  "nativeSources": {
+    "native/Checks/SantanderConsumerBankChecks.swift": "541a01b74ea7640f6f4dce276a70323b4ecd6af93258f6e8b975c481d0e1a6cf",
+    "native/Sources/PortfolioIO/SantanderConsumerBankPDFImport.swift": "a3b6da32d9472fde9c97a54e267414a7366da542b13cfed3518ea77bfc376da1",
+    "native/Sources/PortfolioIO/SantanderConsumerBankPDFStatements.swift": "6e418fada0379249416aa4ff7e112dc8b9491647a8aa64d9b13a047016b23f6f"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Dividende01.txt": "d983751c46b3bdba4729f0024b5befa2c1e295c0da73f947002dd45bb769972e",
+          "Dividende02.txt": "3d17d70f6f3d879bb2733885d23222138511f2928e4110c2aa59035ec6467c1b",
+          "Dividende03.txt": "19e5d8834932cb01f6dacbb3a5f1fb1051d0ceba65f2c607ce6816460d53ec91",
+          "Dividende04.txt": "8f211211a74e184229e53643be1453912eeb79e099717ea173bddc16f034b82a",
+          "Kauf01.txt": "3639f4bb48a7994b074c43125f15d021f29613e8a8592feec1bc7e0e33638de7",
+          "Kauf02.txt": "c658c9c71054cc15e8a4047c8ef41f537ceaf10dd2c0942310a8b5b664a57571",
+          "Kontoauszug01.txt": "bf7c76f1a8c92f49c27299838f142810b58849447cc4790ff36c821032b081fb",
+          "Kontoauszug02.txt": "2e86f5d7840716948e210b275e7c0fffe8a1fc626d1903bf704618a2c1691f99",
+          "Kontoauszug03.txt": "bca3273c0b2035fd7083df7cb8e8fd8ad21a7dd8d823c7555849f54d45de1b6b",
+          "Kontoauszug04.txt": "f91b254a18894feccc3b12312445b7358d0311763754a73e72117848bb0c6277",
+          "Kontoauszug05.txt": "eee304d2024375777e8ecf5d16b3735fc9045804d46a009af71e4f0ca7d3ab7d",
+          "Kontoauszug06.txt": "cfe8faac75156f6e4ff0290c4645812d53270de724bac152cc064541e89a8cca"
+        },
+        "matchedBookings": 41,
+        "matchedBookingsByCurrency": {
+          "EUR": 41
+        },
+        "matchedBookingsByType": {
+          "BUY": 2,
+          "DEPOSIT": 14,
+          "DIVIDENDS": 4,
+          "INTEREST": 20,
+          "REMOVAL": 1
+        },
+        "matchedDocuments": [
+          "Dividende01.txt",
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Dividende04.txt",
+          "Kauf01.txt",
+          "Kauf02.txt",
+          "Kontoauszug01.txt",
+          "Kontoauszug02.txt",
+          "Kontoauszug03.txt",
+          "Kontoauszug04.txt",
+          "Kontoauszug05.txt",
+          "Kontoauszug06.txt"
+        ],
+        "report": "reference/santanderconsumerbank/original.pp-0.90.0.json",
+        "reportSha256": "ff921577580ed5bca938f1f9c29222b17b5f3c6a0ef42f0fdb3acdbe75e169c0"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR-Wertpapierkäufe sowie Dividenden und Ausschüttungen in EUR und USD auf einem EUR-Konto. Gebühren, Quellensteuern und deutsche Kapitalertragsteuern werden aus den Abrechnungen übernommen.",
+    "BestFlex-Auszüge mit laufendem Saldo, Nettozinsen, Steuerkomponenten, Einzahlungen und Auszahlungen. Geld-Management-Auszüge mit Textabständen innerhalb von Datum und Betrag, Jahreswechsel und überprüftem Seitenübertrag.",
+    "Geprüft sind Buchungsart, Datum und Ausführungszeit, Beträge, Stückzahl, Wertpapier, Währung, Referenz, geordnete Betragskomponenten, Depot-/Kontogegenbuchung und XML-Rundlauf."
+  ]
+}

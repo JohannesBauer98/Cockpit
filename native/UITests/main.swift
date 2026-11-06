@@ -2448,6 +2448,33 @@ try checkDepotDetailsAgainstOriginal()
       && preview.transactions.first?.crossEntryId == preview.transactions.last?.crossEntryId
       && document.transactions.isEmpty && document.securities.isEmpty,
     "Die Postbank-Vorschau verbindet das gewählte Depot und Verrechnungskonto ohne Übernahme")
+
+  let foreignAccount = Account(id: "import-usd", name: account.name, currency: "USD")
+  var multiCurrency = document
+  multiCurrency.accounts.append(foreignAccount)
+  let pdfContext = try depotTargets.context(
+    in: multiCurrency,
+    currencyAccounts: ["USD": foreignAccount.id, "CHF": otherAccount.id, "EUR": account.id],
+    pdfTransferAccountId: otherAccount.id)
+  try require(
+    pdfContext.accountId == account.id && pdfContext.pdfTransferAccount?.id == otherAccount.id
+      && pdfContext.currencyAccountIds == ["USD": foreignAccount.id],
+    "PDF-Verrechnung nach Währung und gleichwähriges Gegenkonto bleiben getrennt")
+  try require(
+    (try? depotTargets.context(in: multiCurrency, pdfTransferAccountId: foreignAccount.id)) == nil
+      && (try? depotTargets.context(in: multiCurrency, pdfTransferAccountId: account.id)) == nil,
+    "Ein falschwähriges oder identisches PDF-Gegenkonto wird abgewiesen")
+
+  let foreignInput = PDFImportInput(
+    id: "ebase-foreign", filename: "Umsatzabrechnung04.pdf",
+    text: try String(contentsOfFile: "reference/ebase/Umsatzabrechnung04.txt", encoding: .utf8))
+  let foreignBatch = parsePDFBatch([foreignInput], context: pdfContext)
+  let foreignPreview = assembleImportBatch(foreignBatch, including: [foreignInput.id]).preview
+  let foreignPayments = foreignPreview.transactions.filter { $0.ownerType == "account" }
+  try require(
+    foreignPreview.errors.isEmpty && !foreignPayments.isEmpty
+      && foreignPayments.allSatisfy { $0.currency == "USD" && $0.ownerId == foreignAccount.id },
+    "Die ebase-PDF-Vorschau verwendet das ausdrücklich zugeordnete USD-Konto")
 }
 
 try checkContextualBookingImport()

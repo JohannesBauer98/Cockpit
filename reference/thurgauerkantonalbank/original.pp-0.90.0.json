@@ -1,0 +1,87 @@
+{
+  "bank": "thurgauerkantonalbank",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-07-20T09:33",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": "Referenznummer 1234567890 | Marchzinsen (131 Tage): 648.00 AUD",
+          "exDate": null,
+          "amount": "2318511",
+          "shares": "40000000000",
+          "fees": "9730",
+          "taxes": "3458",
+          "isin": "AU3CB0319416",
+          "wkn": "142923838",
+          "securityCurrency": "AUD",
+          "securityName": "4.55% Obl Nestle Capital Corp 2025-13.03.30",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "2305323",
+              "forexCurrency": "AUD",
+              "forexAmount": "4008560",
+              "exchangeRate": "0.5751"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "3458",
+              "forexCurrency": "AUD",
+              "forexAmount": "6013",
+              "exchangeRate": "0.5751"
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "9221",
+              "forexCurrency": "AUD",
+              "forexAmount": "16034",
+              "exchangeRate": "0.5751"
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "509",
+              "forexCurrency": "AUD",
+              "forexAmount": "885",
+              "exchangeRate": "0.5751"
+            }
+          ],
+          "grossValue": "2305323",
+          "forexGrossValue": "4008560",
+          "forexCurrency": "AUD",
+          "exchangeRate": "0.5751",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "7b462325ca66cfa1f72d2caf6eec16293ad8decad75e12086c989d6f9ff1623a",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kauf01.txt",
+        "sha256": "d8570b8e50b440ad523bacf73b4387d0d8a616dc3b0ef061aa7a222c2c99bf2c"
+      }
+    ],
+    "executedAt": "2026-11-06T11:24:06.097002+00:00"
+  }
+}

@@ -1,0 +1,14 @@
+Schwab One Account of
+Charles Schwab & Co., Inc.
+Account Number Statement Period
+Musterkonto XXXX-0000 February 1-28, 2026
+Transaction Details
+Symbol/ Price/Rate Charges/ Realized
+Date Category Action CUSIP Description Quantity per Share($) Interest($) Amount($) Gain/(Loss)($)
+02/01 Dividend Qual. Dividend ABC ALPHA INC 5.00
+Dividend Qual. Dividend XYZ OTHER INC 4.00
+Expense ADR Pass Thru ABC ALPHA INC (0.50)
+Dividend Qual. Dividend ABC ALPHA INC 6.00
+Expense ADR Pass Thru ABC ALPHA INC (0.20)
+Expense ADR Pass Thru ABC ALPHA INC (0.30)
+Total Transactions $14.00

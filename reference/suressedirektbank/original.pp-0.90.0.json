@@ -1,0 +1,133 @@
+{
+  "bank": "suressedirektbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kontoauszug01.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-01-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "01-01-2023 bis 31-01-2023",
+          "exDate": null,
+          "amount": "825",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kontoauszug02.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2022-12-19T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "Referenz : C2L19XM007000066",
+          "exDate": null,
+          "amount": "100",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2022-12-20T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "Referenz : C2L20CW0G00A03NA",
+          "exDate": null,
+          "amount": "100",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2022-12-20T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "Referenz : C2L20XM009000059",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2022-12-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "01-12-2022 bis 31-12-2022",
+          "exDate": null,
+          "amount": "280",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "23e7335b1b829a74825df7fb368bdf7e7beb5533ae9eca348f5e6817232ad2de",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "dff72b0243c805348212fc1238c2f0a801b19e7bacea2078389e7c6ff81df81a"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "f1d8e42926b474635d0bedc79c6c4e11ba8ba61d68b31c499c65299c8bc2288f"
+      }
+    ],
+    "executedAt": "2026-11-06T11:09:10.033534+00:00"
+  }
+}

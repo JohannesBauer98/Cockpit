@@ -1,0 +1,917 @@
+{
+  "bank": "liechtensteinischelb",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-02-01T00:00",
+          "currency": "CHF",
+          "source": "Depotauszug01.txt",
+          "note": "Auftragsnummer: XXXXXXXXX",
+          "exDate": null,
+          "amount": "46586",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Depotauszug01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2022-11-04T00:00",
+          "currency": "ZAR",
+          "source": "Depoteingang01.txt",
+          "note": "Auftragsnummer 556171599",
+          "exDate": null,
+          "amount": "0",
+          "shares": "5000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "ZAE000015889",
+          "wkn": "104977",
+          "securityCurrency": "ZAR",
+          "securityName": "Reg Shs Naspers Ltd -N-",
+          "units": [],
+          "failure": "Das Dokument enthält keinen Wert für diese Einlieferung. Bitte den Wert manuell erfassen, z. B. die Anschaffungskosten einer Abspaltung (Spin-off) oder von Bezugsrechten."
+        }
+      ],
+      "file": "Depoteingang01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-11-20T00:00",
+          "currency": "CHF",
+          "source": "Dividende01.txt",
+          "note": "Auftragsnummer 623950393",
+          "exDate": "2023-11-06T00:00",
+          "amount": "565",
+          "shares": "2511474400",
+          "fees": "0",
+          "taxes": "100",
+          "isin": "US42250P1030",
+          "wkn": "50880191",
+          "securityCurrency": "USD",
+          "securityName": "Reg Shs Healthpeak Pptys Inc",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "665",
+              "forexCurrency": "USD",
+              "forexAmount": "753",
+              "exchangeRate": "0.882477"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "100",
+              "forexCurrency": "USD",
+              "forexAmount": "113",
+              "exchangeRate": "0.882477"
+            }
+          ],
+          "grossValue": "665",
+          "forexGrossValue": "753",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.882477",
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-18T00:00",
+          "currency": "CHF",
+          "source": "Dividende02.txt",
+          "note": "Auftragsnummer XXXXXXXXX",
+          "exDate": "2023-08-10T00:00",
+          "amount": "139",
+          "shares": "1794323200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "GB0006776081",
+          "wkn": "400018",
+          "securityCurrency": "GBP",
+          "securityName": "Reg Shs Pearson PLC",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "139",
+              "forexCurrency": "GBP",
+              "forexAmount": "126",
+              "exchangeRate": "1.104054"
+            }
+          ],
+          "grossValue": "139",
+          "forexGrossValue": "126",
+          "forexCurrency": "GBP",
+          "exchangeRate": "1.104054",
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-05-22T00:00",
+          "currency": "CHF",
+          "source": "Dividende03.txt",
+          "note": "Auftragsnummer 736150083",
+          "exDate": "2025-05-19T00:00",
+          "amount": "23250",
+          "shares": "7500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0012214059",
+          "wkn": "1221405",
+          "securityCurrency": "CHF",
+          "securityName": "N Akt Holcim AG",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-08-29T00:00",
+          "currency": "CHF",
+          "source": "Dividende04.txt",
+          "note": "Auftragsnummer 757826517",
+          "exDate": "2025-08-18T00:00",
+          "amount": "4978",
+          "shares": "22500000000",
+          "fees": "0",
+          "taxes": "1659",
+          "isin": "NO0010096985",
+          "wkn": "1245893",
+          "securityCurrency": "NOK",
+          "securityName": "N Akt Equinor ASA",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "6637",
+              "forexCurrency": "NOK",
+              "forexAmount": "84915",
+              "exchangeRate": "0.07815708"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1659",
+              "forexCurrency": "NOK",
+              "forexAmount": "21229",
+              "exchangeRate": "0.07815708"
+            }
+          ],
+          "grossValue": "6637",
+          "forexGrossValue": "84915",
+          "forexCurrency": "NOK",
+          "exchangeRate": "0.07815708",
+          "failure": null
+        }
+      ],
+      "file": "Dividende04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2023-06-06T00:00",
+          "amount": "377000000",
+          "currency": "HUF",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "REMOVAL"
+        }
+      ],
+      "transactions": [],
+      "file": "Festgeld01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-11-17T00:00",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": "Auftragsnummer XXXXXXXXX",
+          "exDate": null,
+          "amount": "14556",
+          "shares": "139401100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LI0290349492",
+          "wkn": "29034949",
+          "securityCurrency": "CHF",
+          "securityName": "Ant Plenum CAT Bond Fund Klasse -P CHF-",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-11-20T00:00",
+          "currency": "CHF",
+          "source": "Kauf02.txt",
+          "note": "Auftragsnummer XXXXXXXXX",
+          "exDate": null,
+          "amount": "5221",
+          "shares": "56152200",
+          "fees": "0",
+          "taxes": "8",
+          "isin": "LU2498533301",
+          "wkn": "122593168",
+          "securityCurrency": "CHF",
+          "securityName": "Ant Schroder Inter Selec Fund SICAV BlueOrchard Emerg Mark Imp Bo Cap C CHF Hedg",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "8",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-11-30T09:00:19",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Auftragsnummer XXXXXXXXX",
+          "exDate": null,
+          "amount": "4812",
+          "shares": "20331900",
+          "fees": "0",
+          "taxes": "4",
+          "isin": "CH0012032048",
+          "wkn": "1203204",
+          "securityCurrency": "CHF",
+          "securityName": "GS Roche Holding AG",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-10-05T09:00:16",
+          "currency": "CHF",
+          "source": "Kauf04.txt",
+          "note": "Auftragsnummer XXXXXXXXX",
+          "exDate": null,
+          "amount": "4690",
+          "shares": "42820000",
+          "fees": "0",
+          "taxes": "17",
+          "isin": "ES0125220311",
+          "wkn": "978954",
+          "securityCurrency": "EUR",
+          "securityName": "Shs Acciona SA Bearer",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "7",
+              "forexCurrency": "EUR",
+              "forexAmount": "7",
+              "exchangeRate": "0.964296"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "10",
+              "forexCurrency": "EUR",
+              "forexAmount": "10",
+              "exchangeRate": "0.964296"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "4673",
+              "forexCurrency": "EUR",
+              "forexAmount": "4847",
+              "exchangeRate": "0.964296"
+            }
+          ],
+          "grossValue": "4673",
+          "forexGrossValue": "4847",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.964296",
+          "failure": null
+        }
+      ],
+      "file": "Kauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-11-09T10:15:38",
+          "currency": "EUR",
+          "source": "Kauf05.txt",
+          "note": "Auftragsnummer 468729311",
+          "exDate": null,
+          "amount": "121948",
+          "shares": "2500000000",
+          "fees": "2606",
+          "taxes": "179",
+          "isin": "DE000BASF111",
+          "wkn": "11450563",
+          "securityCurrency": "EUR",
+          "securityName": "N Akt BASF SE",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "179",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2522",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "84",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-11-22T18:16:07",
+          "currency": "USD",
+          "source": "Kauf06.txt",
+          "note": "Auftragsnummer 343253140 | Marchzinsen 25 Tage: 20.07 USD",
+          "exDate": null,
+          "amount": "751258",
+          "shares": "7500000000",
+          "fees": "0",
+          "taxes": "1126",
+          "isin": "US91282CGX39",
+          "wkn": "126441977",
+          "securityCurrency": "USD",
+          "securityName": "3.875% Treasury Nts United States 2023-30.04.25",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1126",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf06.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-12-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "30.09.2023 - 31.12.2023",
+          "exDate": null,
+          "amount": "45660",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2024-06-30T00:00",
+          "currency": "CHF",
+          "source": "Kontoauszug02.txt",
+          "note": "Auftragsnummer: 668110724 | All-in-Gebühr",
+          "exDate": null,
+          "amount": "21509",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-06-28T00:00",
+          "currency": "CHF",
+          "source": "Kontoauszug02.txt",
+          "note": "Auftragsnummer: 669550491 | Zinszahlung Callgeld",
+          "exDate": null,
+          "amount": "7070",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2026-06-08T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Auftragsnummer: 824427279 | E-Banking Kontoübertrag",
+          "exDate": null,
+          "amount": "136473",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2026-06-30T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Auftragsnummer: 827183171 | Anlagegebühr",
+          "exDate": null,
+          "amount": "44750",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kontoauszug03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-11-02T00:00",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": "Auftragsnummer XXXXXXXXX",
+          "exDate": null,
+          "amount": "5510",
+          "shares": "6200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU1313769793",
+          "wkn": "30270619",
+          "securityCurrency": "EUR",
+          "securityName": "Ant CANDRIAM SUSTAINABLE SICAV - Bond Euro Cap -I-",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "5510",
+              "forexCurrency": "EUR",
+              "forexAmount": "5720",
+              "exchangeRate": "0.963223"
+            }
+          ],
+          "grossValue": "5510",
+          "forexGrossValue": "5720",
+          "forexCurrency": "EUR",
+          "exchangeRate": "0.963223",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-10-05T09:20:31",
+          "currency": "CHF",
+          "source": "Verkauf02.txt",
+          "note": "Auftragsnummer XXXXXXXXX",
+          "exDate": null,
+          "amount": "912",
+          "shares": "36666000",
+          "fees": "0",
+          "taxes": "1",
+          "isin": "CH1243598427",
+          "wkn": "124359842",
+          "securityCurrency": "CHF",
+          "securityName": "N Akt Sandoz Grp AG",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-10-04T20:45:56",
+          "currency": "CHF",
+          "source": "Verkauf03.txt",
+          "note": "Auftragsnummer 616526383",
+          "exDate": null,
+          "amount": "3981",
+          "shares": "16442600",
+          "fees": "0",
+          "taxes": "6",
+          "isin": "US0311621009",
+          "wkn": "907582",
+          "securityCurrency": "USD",
+          "securityName": "Reg Shs Amgen Inc",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "3987",
+              "forexCurrency": "USD",
+              "forexAmount": "4357",
+              "exchangeRate": "0.915184"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "6",
+              "forexCurrency": "USD",
+              "forexAmount": "7",
+              "exchangeRate": "0.915184"
+            }
+          ],
+          "grossValue": "3987",
+          "forexGrossValue": "4357",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.915184",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-01-23T08:00:50",
+          "currency": "EUR",
+          "source": "Verkauf04.txt",
+          "note": "Auftragsnummer 570384475",
+          "exDate": null,
+          "amount": "177347",
+          "shares": "1000000000",
+          "fees": "80",
+          "taxes": "266",
+          "isin": "ZAE000015889",
+          "wkn": "104977",
+          "securityCurrency": "ZAR",
+          "securityName": "Reg Shs Naspers Ltd -N-",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "177693",
+              "forexCurrency": "ZAR",
+              "forexAmount": "3408000",
+              "exchangeRate": "0.0521401063"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "266",
+              "forexCurrency": "ZAR",
+              "forexAmount": "5110",
+              "exchangeRate": "0.0521401063"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "80",
+              "forexCurrency": "ZAR",
+              "forexAmount": "1541",
+              "exchangeRate": "0.0521401063"
+            }
+          ],
+          "grossValue": "177693",
+          "forexGrossValue": "3408000",
+          "forexCurrency": "ZAR",
+          "exchangeRate": "0.0521401063",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-12-10T15:25:31",
+          "currency": "EUR",
+          "source": "VerkaufStorno01.txt",
+          "note": "Auftragsnummer 159818771 | Marchzinsen 355 Tage: 144'434.00 HUF",
+          "exDate": null,
+          "amount": "1368470",
+          "shares": "5400000000000",
+          "fees": "0",
+          "taxes": "2056",
+          "isin": "HU0000403340",
+          "wkn": "36909223",
+          "securityCurrency": "HUF",
+          "securityName": "2.75% Bonds Hungary 2017-22.12.26 Series D",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2056",
+              "forexCurrency": "HUF",
+              "forexAmount": "805327",
+              "exchangeRate": "0.0025525288"
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1370526",
+              "forexCurrency": "HUF",
+              "forexAmount": "522485100",
+              "exchangeRate": "0.0025525288"
+            }
+          ],
+          "grossValue": "1370526",
+          "forexGrossValue": "522485100",
+          "forexCurrency": "HUF",
+          "exchangeRate": "0.0025525288",
+          "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
+        }
+      ],
+      "file": "VerkaufStorno01.txt",
+      "errors": []
+    }
+  ],
+  "derivedCases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-02-01T00:00",
+          "currency": "CHF",
+          "source": "DepotauszugGutschrift.txt",
+          "note": "Auftragsnummer: XXXXXXXXX",
+          "exDate": null,
+          "amount": "46586",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "DepotauszugGutschrift.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "0127bb758ce0a5b0459bc875ee643d142c1754694863a7a84522e5cf99e06423",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/LiechtensteinischeLBPDFExtractor.java",
+    "sourceSha256": "d01b50ab152964939572d51d94508657ee17061e161b44821ff0cc030bc06dbd",
+    "fixtures": [
+      {
+        "file": "fixtures/Depotauszug01.txt",
+        "sha256": "0731e0f5529300cf1f10a78c98f13be6945b4b7d7c0794814ef478be9f522af5"
+      },
+      {
+        "file": "fixtures/Depoteingang01.txt",
+        "sha256": "c82bd31672a8755aafe6e9eefb79809bcd6e0269a8388c02d24e95f76cfb2ea4"
+      },
+      {
+        "file": "fixtures/Dividende01.txt",
+        "sha256": "7c1fa1e37ee581281cfa7441a46412295af8bc403af7ca93c1028f228570c9bc"
+      },
+      {
+        "file": "fixtures/Dividende02.txt",
+        "sha256": "47bfbe0ffdc76392d18e6a513bf057f4660d4b5ffa53d42905fd1befc0bcdc45"
+      },
+      {
+        "file": "fixtures/Dividende03.txt",
+        "sha256": "e92f257f3561a53f39db38773eda5b442c8d254f46d6bb48d03c78b8f8e8c459"
+      },
+      {
+        "file": "fixtures/Dividende04.txt",
+        "sha256": "1271e42c7c8dd3b83c7e92db77e621b8435786f9a8a3e88ed2d6e39da9919f4f"
+      },
+      {
+        "file": "fixtures/Festgeld01.txt",
+        "sha256": "1b669e4c654b7ddd3e7f000ca5be287477910f2965f08b017f4c16185b035079"
+      },
+      {
+        "file": "fixtures/Kauf01.txt",
+        "sha256": "7e8d4172e84133dbc2005effdd7b8418a1b657710c675c3851b762d340f5c1d2"
+      },
+      {
+        "file": "fixtures/Kauf02.txt",
+        "sha256": "c8ec9a4876b0c9012998b07ddd16123ef3425e54eaee1f98ee6a77c688351747"
+      },
+      {
+        "file": "fixtures/Kauf03.txt",
+        "sha256": "2be466933418b3739446524130c1f4687c0bfc2f84d8f63f5b4781dbe74650e7"
+      },
+      {
+        "file": "fixtures/Kauf04.txt",
+        "sha256": "cde1a4a522461844f4b59710a068e52ef051de7a99ce8d09774a036b12477915"
+      },
+      {
+        "file": "fixtures/Kauf05.txt",
+        "sha256": "15709db2470acbdc9389ab8311dd9bae84d1206da76de4f1f3d767fe724db713"
+      },
+      {
+        "file": "fixtures/Kauf06.txt",
+        "sha256": "bd7a098294386bba25e611e725db2edb4f2424bc05b576202ed1135841366e58"
+      },
+      {
+        "file": "fixtures/Kontoauszug01.txt",
+        "sha256": "d005875fa59f8314036f66afbba763749651a83d647099c400f039aa785b3991"
+      },
+      {
+        "file": "fixtures/Kontoauszug02.txt",
+        "sha256": "ce38f5727b6f0c6c2fe3d2993b97a7e4c2e55727a194f02361ab103d0e9539ec"
+      },
+      {
+        "file": "fixtures/Kontoauszug03.txt",
+        "sha256": "d59dd22af7af580390f22be249011cec0712cd039a43ed721a2319d613bf264e"
+      },
+      {
+        "file": "fixtures/Verkauf01.txt",
+        "sha256": "f55e059c43591acf8fa7dbc21d45a8dea225d3d8b6c39f4d905b15f92f5f6ac4"
+      },
+      {
+        "file": "fixtures/Verkauf02.txt",
+        "sha256": "a60667bbe4408668f0a3249bad25268aee53f2ebb7730d38ee9d4f34d30d52ea"
+      },
+      {
+        "file": "fixtures/Verkauf03.txt",
+        "sha256": "1081169a20226a0f4d2237d09f3dda63b1545d329e76e740461d0ea9ebf3eff8"
+      },
+      {
+        "file": "fixtures/Verkauf04.txt",
+        "sha256": "8e449cc454cd4f98c4d4acb2f74981f0e77e48cf629d8e83146347822faf5ffc"
+      },
+      {
+        "file": "fixtures/VerkaufStorno01.txt",
+        "sha256": "0bf8be935b912b17ad049612eb273786682246de1a65064c1e37053afa500d00"
+      },
+      {
+        "file": "variants/DepotauszugGutschrift.txt",
+        "sha256": "3677ad00a06925c494cdad1b29d316176e6b3eda18b0e36b24250a8037ca4837"
+      }
+    ],
+    "executedAt": "2026-11-06T12:15:55.647434+00:00"
+  }
+}

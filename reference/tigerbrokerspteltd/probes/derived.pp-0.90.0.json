@@ -1,0 +1,317 @@
+{
+  "bank": "tigerbrokerspteltd",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "TaxRefund.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2023-09-21T00:00",
+          "currency": "USD",
+          "source": "TaxRefund.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1229",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "TradeReordered.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-01-06T03:33:08",
+          "currency": "USD",
+          "source": "TradeReordered.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "26494",
+          "shares": "100000000",
+          "fees": "215",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "QQQ",
+          "securityCurrency": "USD",
+          "securityName": "Invesco QQQ Trust",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "16",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "TradeSettlementAndDeposit.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-03-10T01:52:40",
+          "currency": "USD",
+          "source": "TradeSettlementAndDeposit.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1607254",
+          "shares": "4800000000",
+          "fees": "214",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "QQQ",
+          "securityCurrency": "USD",
+          "securityName": "Invesco QQQ Trust",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "15",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2022-03-02T00:00",
+          "currency": "USD",
+          "source": "TradeSettlementAndDeposit.txt",
+          "note": "DR-3649942",
+          "exDate": null,
+          "amount": "3000000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2022-03-09T00:00",
+          "currency": "USD",
+          "source": "TradeSettlementAndDeposit.txt",
+          "note": "DR-3791377",
+          "exDate": null,
+          "amount": "400000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "TradeSplit.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-04-08T23:45:38",
+          "currency": "USD",
+          "source": "TradeSplit.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "44249",
+          "shares": "100000000",
+          "fees": "199",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "QQQ",
+          "securityCurrency": "USD",
+          "securityName": "Invesco QQQ Trust-ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "TradeSplitWithoutVenue.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-01-06T03:33:08",
+          "currency": "USD",
+          "source": "TradeSplitWithoutVenue.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "26494",
+          "shares": "100000000",
+          "fees": "215",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "QQQ",
+          "securityCurrency": "USD",
+          "securityName": "Invesco QQQ Trust",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "16",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "5f01cd2c27275e0f1ffa35babe5dee82a0ddc89887e1175fbf525eab7c7ea1dd",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "TaxRefund.txt",
+        "sha256": "6c06b7482527c0c64cdf6db0c5efc62da6e1ff61370f828257c31268b1ad6c84"
+      },
+      {
+        "file": "TradeReordered.txt",
+        "sha256": "e378d56b88c20d526958503aed58b95a2dd68e6e69cf1f67bf1f706fc563b866"
+      },
+      {
+        "file": "TradeSettlementAndDeposit.txt",
+        "sha256": "664d5da3928464c346abd5913ce0c44878a9af81cb2c631d78c0e6ea78c597c6"
+      },
+      {
+        "file": "TradeSplit.txt",
+        "sha256": "f5c86b98a4a3b1633cbee0dd6f812f2be6f5cd6f946632749ade239c3d4b72f5"
+      },
+      {
+        "file": "TradeSplitWithoutVenue.txt",
+        "sha256": "eb17eb29ef7c6145388b2bae82476b294ae79a38ff9879d8fa7e5f656ba7c412"
+      }
+    ],
+    "executedAt": "2026-11-06T12:28:49.751569+00:00"
+  }
+}

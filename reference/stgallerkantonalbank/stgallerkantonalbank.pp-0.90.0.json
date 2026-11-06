@@ -1,0 +1,436 @@
+{
+  "bank": "stgallerkantonalbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-02-13T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Referenznummer 1746312001",
+          "exDate": "2026-02-11T00:00",
+          "amount": "73625",
+          "shares": "1000000000000",
+          "fees": "0",
+          "taxes": "26375",
+          "isin": "DE000TUAG505",
+          "wkn": "125205291",
+          "securityCurrency": "EUR",
+          "securityName": "N-Akt TUI AG Aus Konversion",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "26375",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-04-02T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "Referenznummer 1234123419",
+          "exDate": "2026-03-20T00:00",
+          "amount": "423269",
+          "shares": "1000000000000",
+          "fees": "0",
+          "taxes": "105817",
+          "isin": "US82575P1075",
+          "wkn": "52619625",
+          "securityCurrency": "USD",
+          "securityName": "N-Akt Sibanye Stillwater Limited Sponsored ADR Repr 4 Shs ADR/ADS",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "529086",
+              "forexCurrency": "USD",
+              "forexAmount": "621884",
+              "exchangeRate": "0.8507792713"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "105817",
+              "forexCurrency": "USD",
+              "forexAmount": "124377",
+              "exchangeRate": "0.8507792713"
+            }
+          ],
+          "grossValue": "529086",
+          "forexGrossValue": "621884",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8507792713",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-07-01T00:00",
+          "currency": "USD",
+          "source": "Dividende03.txt",
+          "note": "Referenznummer 0345051361",
+          "exDate": "2026-06-01T00:00",
+          "amount": "21524",
+          "shares": "75000000000",
+          "fees": "0",
+          "taxes": "9226",
+          "isin": "US6541061031",
+          "wkn": "957150",
+          "securityCurrency": "USD",
+          "securityName": "N-Akt Nike Inc -B- Namenaktien",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "4613",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "4613",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-02-24T10:35:48",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Referenznummer 1603933135",
+          "exDate": null,
+          "amount": "6929729",
+          "shares": "1000000000000",
+          "fees": "96882",
+          "taxes": "10234",
+          "isin": "DE000TUAG505",
+          "wkn": "125205291",
+          "securityCurrency": "EUR",
+          "securityName": "N-Akt TUI AG Aus Konversion",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10234",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "95517",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1365",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-05-28T14:04:36",
+          "currency": "CHF",
+          "source": "Kauf02.txt",
+          "note": "Referenznummer 2327228781",
+          "exDate": null,
+          "amount": "3972885",
+          "shares": "50000000000",
+          "fees": "408",
+          "taxes": "2977",
+          "isin": "CH0038863350",
+          "wkn": "3886335",
+          "securityCurrency": "CHF",
+          "securityName": "N-Akt Nestle AG CHF 0.1 nom",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "2977",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "408",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-06-02T16:57:26",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Referenznummer 1111111111",
+          "exDate": null,
+          "amount": "2463356",
+          "shares": "3000000000",
+          "fees": "310",
+          "taxes": "1846",
+          "isin": "CH0024608827",
+          "wkn": "2460882",
+          "securityCurrency": "CHF",
+          "securityName": "N-Akt Partners Group Holding AG CHF 0.01 nom",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1846",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "310",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-02-20T09:00:13",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Referenznummer 1602562989",
+          "exDate": null,
+          "amount": "6596779",
+          "shares": "1000000000000",
+          "fees": "95168",
+          "taxes": "10053",
+          "isin": "DE000TUAG505",
+          "wkn": "125205291",
+          "securityCurrency": "EUR",
+          "securityName": "N-Akt TUI AG Aus Konversion",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10053",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "93828",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1340",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Verkauf02.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2026-05-28T13:48:08",
+          "currency": "EUR",
+          "source": "Verkauf02.txt",
+          "note": "Referenznummer 0987763798",
+          "exDate": null,
+          "amount": "5940362",
+          "shares": "550000000000",
+          "fees": "1190",
+          "taxes": "8926",
+          "isin": "IE00BKSCBX74",
+          "wkn": "110951056",
+          "securityCurrency": "EUR",
+          "securityName": "Ant UBS (Irl) ETF plc - UBS MSCI World Small Cap SR UCITS ETF Accum Shs USD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "8926",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1190",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "existingSecurityCase": {
+    "existingISIN": "US82575P1075",
+    "existingCurrency": "EUR",
+    "result": {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-04-02T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "Referenznummer 1234123419",
+          "exDate": "2026-03-20T00:00",
+          "amount": "423269",
+          "shares": "1000000000000",
+          "fees": "0",
+          "taxes": "105817",
+          "isin": "US82575P1075",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "105817",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    }
+  },
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "99ec748dbc3444fc6d902a71a24d9ed8378057616110aae9676476b9c3de2dce",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/StGallerKantonalbankPDFExtractor.java",
+    "sourceSha256": "fecc09f5bd92f0a216b4e0bdb3978ad6b5b967dcf6919966baf873dae4821ef0",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "2420cb906a9b2c5dcace548701400f11fdb1e98d7a85081aab8af68595a911d2"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "25b0de83c868852acad97b4a7a80eac0fd4f2054bad3161acd3be17bcf949b33"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "9353b175beab5cb81c0fade1e932f6d580b8e92104473a26fe45d46c87e78289"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "d4aa397bc5bf413e00a3975bdf30d855b0dec12662b22c15f9c89a1e4f4434ec"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "06457f580323fef7c1b5beeaaba2f1499be8f19149fd2f117a6e462f75f82bbb"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "fdf40ac0a742645cec606c094bec58a7541f5ee4b12655f739d7189fb86fa4a4"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "c04faee5cd4b4c77eda0a435d7e81afadd455abb1075df97a22bda184932a93d"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "e54429de9c615318aba3d3129252d89109c546a02615e60deeaa39859afe004a"
+      }
+    ],
+    "executedAt": "2026-11-06T12:31:36.960832+00:00"
+  }
+}

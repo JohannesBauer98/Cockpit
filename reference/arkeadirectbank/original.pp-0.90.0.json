@@ -1,0 +1,961 @@
+{
+  "bank": "arkeadirectbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-03-26T16:27:35",
+          "currency": "EUR",
+          "source": "Achat01.txt",
+          "note": "Référence 94R6134018440990",
+          "exDate": null,
+          "amount": "49167",
+          "shares": "4600000000",
+          "fees": "195",
+          "taxes": "0",
+          "isin": "FR0000133308",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ORANGE",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "195",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-07-04T09:14:18",
+          "currency": "EUR",
+          "source": "Achat02.txt",
+          "note": "Référence 94R6134018440989",
+          "exDate": null,
+          "amount": "506828",
+          "shares": "46000000000",
+          "fees": "1012",
+          "taxes": "0",
+          "isin": "FR0000045072",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CREDIT AGRICOLE",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1012",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2023-07-04T09:15:36",
+          "currency": "EUR",
+          "source": "Achat02.txt",
+          "note": "Référence 94R6134018440989",
+          "exDate": null,
+          "amount": "482734",
+          "shares": "45000000000",
+          "fees": "964",
+          "taxes": "0",
+          "isin": "FR0000133308",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ORANGE",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "964",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-03-28T09:39:48",
+          "currency": "EUR",
+          "source": "Achat03.txt",
+          "note": "Référence 50Z3117582492059",
+          "exDate": null,
+          "amount": "21242",
+          "shares": "700000000",
+          "fees": "74",
+          "taxes": "0",
+          "isin": "LU2655993207",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AMUNDI MSCI WORLD UC.ETF EUR D",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "74",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-06-03T09:29:05",
+          "currency": "EUR",
+          "source": "Achat04.txt",
+          "note": "Référence 00F1913647290101",
+          "exDate": null,
+          "amount": "48294",
+          "shares": "1200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0013412285",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.PEA SP500 ESG UCIT ETF EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-06-03T09:29:38",
+          "currency": "EUR",
+          "source": "Achat04.txt",
+          "note": "Référence 00F1913647700101",
+          "exDate": null,
+          "amount": "48295",
+          "shares": "1200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0013412285",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.PEA SP500 ESG UCIT ETF EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-06-03T09:31:22",
+          "currency": "EUR",
+          "source": "Achat04.txt",
+          "note": "Référence 00F1913649810101",
+          "exDate": null,
+          "amount": "40261",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0013412285",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.PEA SP500 ESG UCIT ETF EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-10-08T00:00",
+          "currency": "EUR",
+          "source": "Achat05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2270",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000124141",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VEOLIA ENVIRON.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Achat05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-10-08T00:00",
+          "currency": "EUR",
+          "source": "Achat06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "36320",
+          "shares": "1600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000124141",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VEOLIA ENVIRON.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Achat06.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-04-22T10:42:24",
+          "currency": "EUR",
+          "source": "Achat07.txt",
+          "note": "Référence 16S7998181666921",
+          "exDate": null,
+          "amount": "176890",
+          "shares": "10000000000",
+          "fees": "390",
+          "taxes": "0",
+          "isin": "FR0000124141",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VEOLIA ENVIRONNEMENT",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "390",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat07.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-03-10T09:04:13",
+          "currency": "EUR",
+          "source": "Achat08.txt",
+          "note": "Référence 00F2012613550101",
+          "exDate": null,
+          "amount": "799433",
+          "shares": "145000000000",
+          "fees": "2788",
+          "taxes": "0",
+          "isin": "IE0002XZSHO1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "IS.MSCI WLD SW.PEA UC.ETF EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2788",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat08.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-03-06T09:04:19",
+          "currency": "EUR",
+          "source": "Achat09.txt",
+          "note": "Référence 00F2010258400102",
+          "exDate": null,
+          "amount": "132730",
+          "shares": "4000000000",
+          "fees": "490",
+          "taxes": "0",
+          "isin": "FR0013412038",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.ETF PEA MSCI EUROPE UC.ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "490",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-03-06T12:49:04",
+          "currency": "EUR",
+          "source": "Achat09.txt",
+          "note": "Référence 00F2010319500103",
+          "exDate": null,
+          "amount": "2300145",
+          "shares": "70000000000",
+          "fees": "3445",
+          "taxes": "0",
+          "isin": "FR0013412038",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.ETF PEA MSCI EUROPE UC.ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3445",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-03-06T13:03:10",
+          "currency": "EUR",
+          "source": "Achat09.txt",
+          "note": "Référence 00F2010481600104",
+          "exDate": null,
+          "amount": "197260",
+          "shares": "6000000000",
+          "fees": "490",
+          "taxes": "0",
+          "isin": "FR0013412038",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.ETF PEA MSCI EUROPE UC.ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "490",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-03-06T09:33:30",
+          "currency": "EUR",
+          "source": "Achat09.txt",
+          "note": "Référence 00F2010542700105",
+          "exDate": null,
+          "amount": "2492335",
+          "shares": "4500000000",
+          "fees": "3744",
+          "taxes": "0",
+          "isin": "LU1681043599",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.MSCI WORLD UCITS ETF EUR C",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3744",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat09.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-02-02T00:00",
+          "currency": "EUR",
+          "source": "Achat10.txt",
+          "note": "Référence 94F7048294366804",
+          "exDate": null,
+          "amount": "593163",
+          "shares": "2450000000",
+          "fees": "11631",
+          "taxes": "0",
+          "isin": "LU1832174889",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "IND.ET EXP.EUROPE SM.XC EUR 4D",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "11631",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat10.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2020-04-22T00:00",
+          "currency": "EUR",
+          "source": "AchatTaxesTreatment07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "530",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000124141",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VEOLIA ENVIRONNEMENT",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "AchatTaxesTreatment07.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2020-03-02T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "VERSEMENT",
+          "exDate": null,
+          "amount": "300000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-03-10T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "REGULARISATION",
+          "exDate": null,
+          "amount": "33198",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-03-23T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "VERSEMENT",
+          "exDate": null,
+          "amount": "400000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-04-14T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "VERSEMENT",
+          "exDate": null,
+          "amount": "600000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-04-23T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "VERSEMENT",
+          "exDate": null,
+          "amount": "200000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-06-05T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "VERSEMENT",
+          "exDate": null,
+          "amount": "200000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-07-20T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "VERSEMENT",
+          "exDate": null,
+          "amount": "200000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-10-05T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "VERSEMENT",
+          "exDate": null,
+          "amount": "300000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2020-10-19T00:00",
+          "currency": "EUR",
+          "source": "Deposit01.txt",
+          "note": "REGULARISATION",
+          "exDate": null,
+          "amount": "493",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Deposit01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-12-04T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "13500",
+          "shares": "45000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000133308",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ORANGE",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-04-28T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "14000",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0010208488",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ENGIE",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-12-10T00:00",
+          "currency": "EUR",
+          "source": "Dividende03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4431",
+          "shares": "21100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU2655993207",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AMUND.MSCI WORLD D",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2024-03-26T00:00",
+          "currency": "EUR",
+          "source": "TaxesTreatment01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "147",
+          "shares": "4600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000133308",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ORANGE",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "TaxesTreatment01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2023-07-04T00:00",
+          "currency": "EUR",
+          "source": "TaxesTreatment02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1517",
+          "shares": "46000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000045072",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "CREDIT AGRICOLE",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAXES",
+          "date": "2023-07-04T00:00",
+          "currency": "EUR",
+          "source": "TaxesTreatment02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1445",
+          "shares": "45000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0000133308",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ORANGE",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "TaxesTreatment02.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "879b7fd2ecd9cf6e8c63d92d631b6d084ccb0a40dfc8e260cb8c2a32eebb400a",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Achat01.txt",
+        "sha256": "955a9102925693bdb8032377c760ba681d4e1a105b48f246f95c490a8dc8cf33"
+      },
+      {
+        "file": "Achat02.txt",
+        "sha256": "5d01ed811455fcaa8b739faff3660e6f665ad693111a3aefbcaa3c2abba81b4d"
+      },
+      {
+        "file": "Achat03.txt",
+        "sha256": "f70d5970c7ea8c47354e7ee2d75467c76e99a1b5cb587a9a4accc1a1a0b987f2"
+      },
+      {
+        "file": "Achat04.txt",
+        "sha256": "2d565b14a72f0f2979a834d69fd878bd07e37ba96526fd6b7d32116fcbf886ce"
+      },
+      {
+        "file": "Achat05.txt",
+        "sha256": "ae38f242ff8ed53f24ac366d3e4ccfcc52c619b213546fc14bceb7f5cfce44bf"
+      },
+      {
+        "file": "Achat06.txt",
+        "sha256": "89358c64e98228c8dc40a9deff7ac135dbef6e6ae732e34ae130df694c75e9d3"
+      },
+      {
+        "file": "Achat07.txt",
+        "sha256": "b000fa3ca6ef55b4badef5c6b8a7914332fa22eb293cd293da5ef4ab3d35f25b"
+      },
+      {
+        "file": "Achat08.txt",
+        "sha256": "7343d83593c8a036acaf9628a8083874c3bedcad5cb74c0c2bfeb34af7b5e63a"
+      },
+      {
+        "file": "Achat09.txt",
+        "sha256": "0882ecafe6d88ba29199a9ec2e1e35c7d2a76e664a0c469d3ce0fdd14d6ec046"
+      },
+      {
+        "file": "Achat10.txt",
+        "sha256": "d35424994e35ba1c65811f3a0c12979bbc42a00ffec90e8b20bbb64e388b4396"
+      },
+      {
+        "file": "AchatTaxesTreatment07.txt",
+        "sha256": "ee9718f80b1cab5bd5db250448830996da8cd6d9264b6697ed5fe0c6e0b76cea"
+      },
+      {
+        "file": "Deposit01.txt",
+        "sha256": "8fd883dd1a4b1a2fa093739fe92830421c50b616a9787fd5ca90322a45dae70d"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "e6428181e0b2a818f7350a02aaac576e809dd5a4bdf4a6673ac7a4dc39c6c9e3"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "de4b84416910cd8df5c67dcd49a5724814dad0388ab4efdfbe3c39570e95117f"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "46b3af49d2fd8f77aaeccf6a31cc794b5069bf4f6c4ff3b559a1760d56186a06"
+      },
+      {
+        "file": "TaxesTreatment01.txt",
+        "sha256": "67c3e83262dde7852a7ce983f1481019f9a66a0f18565f331d24a5ae67bedf84"
+      },
+      {
+        "file": "TaxesTreatment02.txt",
+        "sha256": "2296477d0fafe938f284aaf3754ff496d1beeff78f6bd22b5dc59a23abb5754d"
+      }
+    ],
+    "executedAt": "2026-11-06T12:10:59.942902+00:00"
+  }
+}

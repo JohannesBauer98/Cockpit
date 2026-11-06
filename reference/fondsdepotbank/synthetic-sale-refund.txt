@@ -1,0 +1,11 @@
+Fondsdepot Bank – Amtsgericht München
+Depotabrechnung Auszug Nr. 1 Seite 1/1
+Fondsbezeichnung: Synthetischer Testfonds
+ISIN/WKN: LU0187079347/A0CA0W Ertragsverwendung: thesaurierend
+Verkauf 100,00 EUR 02.09.2025 10,0000 EUR -10,000
+Abrechnungsbetrag 100,00 EUR
+Kapitalertragsteuer 0,15 EUR
+Solidaritätszuschlag -0,23 EUR
+Kirchensteuer 0,0000% -0,00 EUR
+Transaktionsentgelt inkl. gesetzl. USt -5,00 EUR
+Verbleibende Gutschrift 94,92 EUR

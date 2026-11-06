@@ -1,0 +1,175 @@
+{
+  "bank": "genobroker",
+  "cases": [
+    {
+      "errors": [],
+      "file": "synthetic-dividende01-ohne-anrechnung.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-07-14T00:00",
+          "currency": "EUR",
+          "source": "synthetic-dividende01-ohne-anrechnung.txt",
+          "note": "Abrechnungsnr.: 60007000",
+          "exDate": "2023-07-12T00:00",
+          "amount": "44594",
+          "shares": "100000000000",
+          "fees": "0",
+          "taxes": "15406",
+          "isin": "DE000A0LAUP1",
+          "wkn": "A0LAUP",
+          "securityCurrency": "EUR",
+          "securityName": "CROPENERGIES AG INHABER-AKTIEN O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "14603",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "803",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "synthetic-dividende07-ohne-anrechnung.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2024-04-30T00:00",
+          "currency": "EUR",
+          "source": "synthetic-dividende07-ohne-anrechnung.txt",
+          "note": "Abrechnungsnr.: 20967773045",
+          "exDate": "2024-04-26T00:00",
+          "amount": "30907",
+          "shares": "2300000000",
+          "fees": "0",
+          "taxes": "3593",
+          "isin": "DE0008430026",
+          "wkn": "843002",
+          "securityCurrency": "EUR",
+          "securityName": "MUENCHENER RUECKVERS.-GES. AG VINK.NAMENS-AKTIEN O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3139",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "172",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "282",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "synthetic-kauf-abgestimmt.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-06-30T09:57",
+          "currency": "EUR",
+          "source": "synthetic-kauf-abgestimmt.txt",
+          "note": "Limit billigst",
+          "exDate": null,
+          "amount": "96747",
+          "shares": "3000000000",
+          "fees": "4107",
+          "taxes": "0",
+          "isin": "FR001400IRI9",
+          "wkn": "A3EJEH",
+          "securityCurrency": "EUR",
+          "securityName": "Carbios SA Anrechte Aktie",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3295",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "560",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "252",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "600f9698ae4c679fb35d3aa0b17574bda4931ad8002d9b408487ffe9c898c6b6",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-dividende01-ohne-anrechnung.txt",
+        "sha256": "b1f0cc3dd2588032730ba894e843559e470bde2a5c886401bf83bd904043fb9e"
+      },
+      {
+        "file": "synthetic-dividende07-ohne-anrechnung.txt",
+        "sha256": "4393cd293ad83e2f7b50581bab73cb2878f7763ace42f15d91e2959a3ceea07f"
+      },
+      {
+        "file": "synthetic-kauf-abgestimmt.txt",
+        "sha256": "42cc11e73b3413c6acda9ac0a615ced33f55b989162e0eeb2fe6c9a589cce705"
+      }
+    ],
+    "executedAt": "2026-11-06T12:35:44.010820+00:00"
+  }
+}

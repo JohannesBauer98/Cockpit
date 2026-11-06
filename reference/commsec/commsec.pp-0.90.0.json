@@ -1,0 +1,183 @@
+{
+  "bank": "commsec",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-04-20T00:00",
+          "currency": "AUD",
+          "source": "Kauf01.txt",
+          "note": "Order No: N118818020",
+          "exDate": null,
+          "amount": "102992",
+          "shares": "27700000000",
+          "fees": "2995",
+          "taxes": "272",
+          "isin": null,
+          "wkn": null,
+          "ticker": "QAN",
+          "securityCurrency": "AUD",
+          "securityName": "QANTAS AIRWAYS LIMITED",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "AUD",
+              "amount": "272",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "AUD",
+              "amount": "2995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "AUD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-09-09T00:00",
+          "currency": "AUD",
+          "source": "Kauf02.txt",
+          "note": "Order No: NXXXXXXXX",
+          "exDate": null,
+          "amount": "2049547",
+          "shares": "450000000000",
+          "fees": "2047",
+          "taxes": "186",
+          "isin": null,
+          "wkn": null,
+          "ticker": "MSB",
+          "securityCurrency": "AUD",
+          "securityName": "MESOBLAST LIMITED",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "AUD",
+              "amount": "186",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "AUD",
+              "amount": "2047",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "AUD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-09-09T00:00",
+          "currency": "AUD",
+          "source": "Verkauf01.txt",
+          "note": "Order No: NXXXXXX",
+          "exDate": null,
+          "amount": "2803194",
+          "shares": "100000000000",
+          "fees": "2806",
+          "taxes": "255",
+          "isin": null,
+          "wkn": null,
+          "ticker": "WTC",
+          "securityCurrency": "AUD",
+          "securityName": "WISETECH GLOBAL LIMITED",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "AUD",
+              "amount": "255",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "AUD",
+              "amount": "2806",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "AUD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "c3244d7f43ff50254021ac1ee0edbe73b9254098a07c25376fd6816dcbb052f2",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/CommSecPDFExtractor.java",
+    "sourceSha256": "41723b995fd5e3244868a9a22df0b9d2222d65e3894abfcef51a8059d51f84f7",
+    "fixtures": [
+      {
+        "file": "Kauf01.txt",
+        "sha256": "f6f4892c2bfde66e96eede031aa1770df81688ef3ee53d1860eefd28015a9a93"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "a1a7de142454d2ee6b9028d1b8c279ec166fa21c9e6f988a9e30cfa4486a0546"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "f70c3ccfb00b5425880bce43896d7ca73adf6480002347604bd52569f4c9d153"
+      }
+    ],
+    "executedAt": "2026-11-06T11:39:48.820297+00:00"
+  }
+}

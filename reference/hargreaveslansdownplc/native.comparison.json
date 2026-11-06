@@ -1,0 +1,97 @@
+{
+  "passed": true,
+  "scope": "Hargreaves Lansdown, GBP-Contract Notes für Kauf und Verkauf.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "c6269a19877c27eac2ed6bb74251c61ac6f88de3cb44cd25778635d01891cc00",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kauf01.txt",
+        "sha256": "3810652713fdb0a4bf16a06890e94ff77b154b427d2b3f29bdfb9b33edf1d7b8"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "5357823b127581a7a86937d3a52f16f378f5feb09645376651d05b26aaca4822"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "f636327f021b45feaefed577bd52426293120bc0c71e08c1694e88a1f280ad99"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "1e2cf807c1df56a06c0bd7ee84225f3b549e53b3dbf95b50ce68d6722aa4af50"
+      }
+    ],
+    "executedAt": "2026-11-06T11:35:22.987625+00:00"
+  },
+  "corpusFiles": 4,
+  "exactOriginalBookings": 4,
+  "exactCommissionUnits": 3,
+  "nativeChecks": 37,
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "configuration": "Debug",
+    "coverage": [
+      "Zwei Käufe und zwei Verkäufe gegen PP 0.90.0 verglichen",
+      "Handelsdatum und -zeit, Referenz, GBP-Nettobetrag, geordnete Gebühren, ISIN und optionaler Stock Code",
+      "Ausführungsbetrag aus Kurs in Pence und Stückzahl abgeglichen",
+      "XML-Rundlauf, CRLF und Stapelherkunft",
+      "Widersprüchliche Preise, Beträge, Vorzeichen und Zielwährungen bleiben gesperrt"
+    ],
+    "debugLogSha256": "76630e6743efc34b7d1707bb98c852440f9bbe87b5d25e3c6788c3febcbc5360",
+    "releaseLogSha256": "76630e6743efc34b7d1707bb98c852440f9bbe87b5d25e3c6788c3febcbc5360",
+    "releaseChecks": 37
+  },
+  "limitations": [
+    "Ein Einzelgeschäft je Beleg. Weitere Dokumentarten und getrennte Steuer- oder Umrechnungspositionen sind nicht belegt.",
+    "GBP-Zielkonto und Depot. Der ausgewiesene Bruttobetrag wird mit dem Pence-Kurs abgeglichen.",
+    "Automatisierte Prüfungen mit öffentlichen Textbelegen, ohne interaktive macOS-Prüfung."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/HargreavesLansdownPDFImport.swift",
+      "sha256": "2062eb89161d1e6a79af83f4f563418c23b0e5fa836fabafdddc4c3853ddef02"
+    },
+    {
+      "path": "native/Checks/HargreavesLansdownChecks.swift",
+      "sha256": "f772c49a9d758a204a6adb9f89825dbb462f9a731372cd38b6be414503cca8d6"
+    },
+    {
+      "path": "reference/hargreaveslansdownplc/original.pp-0.90.0.json",
+      "sha256": "ff11a6a6b2e7c2cfb9c39773b85e2294e1a5f76cc58c9bcb7cab7634b8327cec"
+    },
+    {
+      "path": "reference/hargreaveslansdownplc/Kauf01.txt",
+      "sha256": "3810652713fdb0a4bf16a06890e94ff77b154b427d2b3f29bdfb9b33edf1d7b8"
+    },
+    {
+      "path": "reference/hargreaveslansdownplc/Kauf02.txt",
+      "sha256": "5357823b127581a7a86937d3a52f16f378f5feb09645376651d05b26aaca4822"
+    },
+    {
+      "path": "reference/hargreaveslansdownplc/Verkauf01.txt",
+      "sha256": "f636327f021b45feaefed577bd52426293120bc0c71e08c1694e88a1f280ad99"
+    },
+    {
+      "path": "reference/hargreaveslansdownplc/Verkauf02.txt",
+      "sha256": "1e2cf807c1df56a06c0bd7ee84225f3b549e53b3dbf95b50ce68d6722aa4af50"
+    },
+    {
+      "path": "reference/hargreaveslansdownplc/NOTICE.md",
+      "sha256": "4f4aac9580cced9f1076840bcee2dfc4c7144d969c163314600dda0237ebca61"
+    },
+    {
+      "path": "reference/hargreaveslansdownplc/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

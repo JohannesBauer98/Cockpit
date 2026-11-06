@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-11-06T11:08:19.009027+00:00",
+  "checks": {
+    "matchedDocuments": 1,
+    "matchedInterestCredits": 1,
+    "matchedTransactionRows": 5,
+    "matchedTransferPairs": 2,
+    "nativeAssertions": 27,
+    "nativeXMLRoundTrips": 1,
+    "originalDocuments": 1
+  },
+  "implementation": "Nativer Swift-Import für Orange Bank",
+  "limits": [
+    "Nur der öffentliche Kontoauszug ist mit dem Original verglichen. Weitere Beleglayouts, Quellensteuer und Währungsumrechnung sind geschützt.",
+    "Automatisierter Swift-Lauf im isolierten Paket mit öffentlichem PDF-Text-Dispatcher und demselben Gegenkonto-Vertrag wie in der Anwendung."
+  ],
+  "nativeDebugLogSha256": "9de5b832dd5a3b01370c3a8a9fb8242199c1a08aa90191dbbb83a61c46ae6fda",
+  "nativeSources": {
+    "native/Checks/OrangeBankChecks.swift": "6c99e1edffc9d074af55a406226f0a47b6eb957ded266dbe2906e52905576f38",
+    "native/Sources/PortfolioIO/OrangeBankPDFImport.swift": "efc668c86c35dc3240be5c4619ec5fa69922eeceea06bec8ada98da523daa42d"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "fixtureHashes": {
+      "Kontoauszug01.txt": "a9d8854d5b0265044479108dcedcab6b93e1e04c2f5eaba1e22277b26d5df4aa"
+    },
+    "report": "reference/orangebank/original.pp-0.90.0.json",
+    "reportSha256": "9c121178418d63a5aab00be727a6317d97fcfa353b0cdd648591e3aa152af327",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Einseitiger Orange-Bank-Anlagekontoauszug in EUR mit Zinsgutschrift und ausgehenden Überträgen für Zinsauszahlung und Einlagenrückzahlung.",
+    "Genaues Datum, Betrag, Währung, leere Notiz, gerichtete Zuordnung zum ausdrücklich ausgewählten EUR-Gegenkonto und XML-Erhalt beider Gegenbuchungen.",
+    "Laufende Salden, Summen, Stapelauswahl und atomare Ablehnung fehlender oder ungeeigneter Konten."
+  ]
+}

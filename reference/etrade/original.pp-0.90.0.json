@@ -1,0 +1,144 @@
+{
+  "bank": "etrade",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Buy01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-02-28T00:00",
+          "currency": "USD",
+          "source": "Buy01.txt",
+          "note": "Taxable Gain $169.30",
+          "exDate": null,
+          "amount": "95931",
+          "shares": "523500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "NXP SEMICONDUCTORS N.V.",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Release01.txt",
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2025-08-10T00:00",
+          "currency": "USD",
+          "source": "Release01.txt",
+          "note": "Award Number 4414241",
+          "exDate": null,
+          "amount": "238731",
+          "shares": "3400000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "noaQU ppixWWH, INC. - NEW",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2025-08-10T00:00",
+          "currency": "USD",
+          "source": "Release01.txt",
+          "note": "Award Number 4414241",
+          "exDate": null,
+          "amount": "123010",
+          "shares": "1751900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "noaQU ppixWWH, INC. - NEW",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-08-10T00:00",
+          "currency": "USD",
+          "source": "Release01.txt",
+          "note": "Tax withheld to cover | Award Number 4414241",
+          "exDate": null,
+          "amount": "123010",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Sell01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-09-18T00:00",
+          "currency": "USD",
+          "source": "Sell01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2490294",
+          "shares": "79600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "INTEL CORP",
+          "units": [],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "af27b59da8645961e7e74ecceca5470995c0ce072a96908a24508c202394759d",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Buy01.txt",
+        "sha256": "09634a32e43384e9e95a8b14c61f25ee25b4708bdee5b8709e1fffa121b440f7"
+      },
+      {
+        "file": "Release01.txt",
+        "sha256": "1308426a1f5f2c8cd6327b654baa74645c1be4ff77df3499a38fef36e4cadd4b"
+      },
+      {
+        "file": "Sell01.txt",
+        "sha256": "7a912fab452048373372d49b09264d1a518b2f013450baf5f8035c46fa908703"
+      }
+    ],
+    "executedAt": "2026-11-06T11:34:57.308119+00:00"
+  }
+}

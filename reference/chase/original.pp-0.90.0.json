@@ -1,0 +1,140 @@
+{
+  "bank": "chase",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kontoauszug01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2026-08-18T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "Einzahlung Tagesgeld",
+          "exDate": null,
+          "amount": "500",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-08-18T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "Umbuchung Tagesgeld",
+          "exDate": null,
+          "amount": "3642704",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Kontoauszug02.txt",
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2026-09-28T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "Chase",
+          "exDate": null,
+          "amount": "100",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2026-09-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4116",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "1473",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1397",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "76",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "bcf87553e56cd8a1da27e6409b83b389479095c0c5a00a359249f421d3717241",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "cba6a27a6b9b89677ce5b2c51fa081cff9174d8b6f778bab73a824205cf524b7"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "db274709222762fdd1caa119ba666d057adea2a78cd0a37c26c71ecc754c5740"
+      }
+    ],
+    "executedAt": "2026-11-06T11:13:57.880987+00:00"
+  }
+}

@@ -1,0 +1,1709 @@
+[
+  {
+    "bank": "crowdestor",
+    "cases": [
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Kontoauszug01.txt",
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2022-07-14T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "5000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-16T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-17T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-18T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-19T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-20T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-21T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-22T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-23T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2022-07-24T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Kontoauszug01.txt",
+          "sha256": "c8326b807e7de2bfaf611b647305b5ecdeba87e72daeedf847ff827c87a9a776"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:12.241162+00:00"
+    }
+  },
+  {
+    "bank": "ginmon",
+    "cases": [
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "FEES",
+            "date": "2024-10-31T00:00",
+            "currency": "EUR",
+            "source": "FeeInvoice01.txt",
+            "note": "R.-Nr.: 00000002024101 | 01.10.2024 – 31.10.2024",
+            "exDate": null,
+            "amount": "4",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "FeeInvoice01.txt",
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "FeeInvoice01.txt",
+          "sha256": "6fbcd28734d7dc3373d958b3e41878c1f85b54ed2bbb7f486e6a997272dedbd0"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:15.506150+00:00"
+    }
+  },
+  {
+    "bank": "sberbankeuropeag",
+    "cases": [
+      {
+        "errors": [],
+        "file": "TagesgeldKontoauszug01.txt",
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2021-07-01T00:00",
+            "currency": "EUR",
+            "source": "TagesgeldKontoauszug01.txt",
+            "note": "Überweisungsgutschrift",
+            "exDate": null,
+            "amount": "12345678",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2021-07-07T00:00",
+            "currency": "EUR",
+            "source": "TagesgeldKontoauszug01.txt",
+            "note": "Überweisungsgutschrift",
+            "exDate": null,
+            "amount": "1234567",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2021-07-30T00:00",
+            "currency": "EUR",
+            "source": "TagesgeldKontoauszug01.txt",
+            "note": "Überweisungsgutschrift",
+            "exDate": null,
+            "amount": "123456",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "TagesgeldKontoauszug01.txt",
+          "sha256": "dc0e5f81cf2bdc0cd4a5b6ed5c922a0157be25998ccf972750dc54b93d02a016"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:18.340034+00:00"
+    }
+  },
+  {
+    "bank": "creditmutuelalliancefederale",
+    "cases": [
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2020-06-04T00:00",
+            "currency": "EUR",
+            "source": "CompteAChat01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "300000",
+            "shares": "9019840000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "FR0007054358",
+            "wkn": null,
+            "securityCurrency": "EUR",
+            "securityName": "LYXOR STOXX50 DR UCITS ETF DIST",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "CompteAChat01.txt",
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "CompteAChat01.txt",
+          "sha256": "372a10da3e51a77c33358b24ed20f4a5b44666fe1a44856d6fd980e0d0e108b7"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:20.440251+00:00"
+    }
+  },
+  {
+    "bank": "withebankgmbh",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "FEES",
+            "date": "2023-10-31T00:00",
+            "currency": "EUR",
+            "source": "Gebuehrenabrechnung01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "7",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Gebuehrenabrechnung01.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "FEES",
+            "date": "2024-08-31T00:00",
+            "currency": "EUR",
+            "source": "Gebuehrenabrechnung02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "32",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "FEES",
+            "date": "2024-08-31T00:00",
+            "currency": "EUR",
+            "source": "Gebuehrenabrechnung02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "11",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Gebuehrenabrechnung02.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "FEES",
+            "date": "2024-09-30T00:00",
+            "currency": "EUR",
+            "source": "Gebuehrenabrechnung03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1217",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Gebuehrenabrechnung03.txt",
+        "errors": [],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Gebuehrenabrechnung01.txt",
+          "sha256": "663824545d8c0180b41843254fcac51b36ff15935eebf9772ceb22c18cd1465b"
+        },
+        {
+          "file": "Gebuehrenabrechnung02.txt",
+          "sha256": "1560f620a23480e9b09d6ff67530714b06f17565fcf23d4c53d78f70afae6b14"
+        },
+        {
+          "file": "Gebuehrenabrechnung03.txt",
+          "sha256": "413d08563b4c21016d9ab54511a944921a5a7394e4a62fe585bc1f92a405f5d1"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:22.108924+00:00"
+    }
+  },
+  {
+    "bank": "bigbank",
+    "cases": [
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2024-03-20T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1012",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2024-03-21T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "150034",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2024-03-25T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1012",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug01.txt",
+        "errors": []
+      },
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2024-03-20T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2024-03-21T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1050000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2024-03-25T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2024-03-28T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "350000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug02.txt",
+        "errors": []
+      },
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "INTEREST",
+            "date": "2024-12-31T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "9901",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug03.txt",
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Kontoauszug01.txt",
+          "sha256": "cc6bf0a3e0882ed71725d40af5f39c70df50f5618d1c083e539d3c72f955dd0a"
+        },
+        {
+          "file": "Kontoauszug02.txt",
+          "sha256": "7e592d0cb9fe36aeeea2048179d548f0f1fa23f263ad42285a8fb547cd587a59"
+        },
+        {
+          "file": "Kontoauszug03.txt",
+          "sha256": "a4892880c6a08d3534bd6100ac8630b00b381176bdfeb55285787dc74adca99a"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:31.420428+00:00"
+    }
+  },
+  {
+    "bank": "solarisbank",
+    "cases": [
+      {
+        "file": "GiroKontoauszug01.txt",
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2022-10-26T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug01.txt",
+            "note": "008eb3a1d003 etoken-google",
+            "exDate": null,
+            "amount": "20000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2022-10-27T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug01.txt",
+            "note": "a141b0b25f9d etoken-google",
+            "exDate": null,
+            "amount": "15000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2022-10-26T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug01.txt",
+            "note": "an Peter Panzwischen Kunden DE11111111111111111111",
+            "exDate": null,
+            "amount": "10000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2022-10-28T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug01.txt",
+            "note": "Amazon.de AMAZON.DE LU",
+            "exDate": null,
+            "amount": "1610",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      },
+      {
+        "file": "GiroKontoauszug02.txt",
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2022-10-26T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug02.txt",
+            "note": "von Peter Panzwischen Kunden DE11111111111111111111",
+            "exDate": null,
+            "amount": "10000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      },
+      {
+        "file": "GiroKontoauszug03.txt",
+        "transactions": [
+          {
+            "type": "REMOVAL",
+            "date": "2022-10-19T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug03.txt",
+            "note": "11,99 EUR",
+            "exDate": null,
+            "amount": "1199",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      },
+      {
+        "file": "GiroKontoauszug04.txt",
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2022-10-03T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug04.txt",
+            "note": "von Peter Pan",
+            "exDate": null,
+            "amount": "20000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2022-10-06T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug04.txt",
+            "note": "Visa Geld zurueck AktionVISACLP0324 GB",
+            "exDate": null,
+            "amount": "40",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2022-10-20T00:00",
+            "currency": "EUR",
+            "source": "GiroKontoauszug04.txt",
+            "note": "an Peter Pan",
+            "exDate": null,
+            "amount": "1878",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      },
+      {
+        "file": "Referenzkontoauszug01.txt",
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2024-11-08T00:00",
+            "currency": "EUR",
+            "source": "Referenzkontoauszug01.txt",
+            "note": "YLbKRus qXwsATAvg",
+            "exDate": null,
+            "amount": "300000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2024-11-10T00:00",
+            "currency": "EUR",
+            "source": "Referenzkontoauszug01.txt",
+            "note": "EUWAX Aktiengesellschaft",
+            "exDate": null,
+            "amount": "100000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2024-11-14T00:00",
+            "currency": "EUR",
+            "source": "Referenzkontoauszug01.txt",
+            "note": "EUWAX Aktiengesellschaft",
+            "exDate": null,
+            "amount": "110519",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2024-11-15T00:00",
+            "currency": "EUR",
+            "source": "Referenzkontoauszug01.txt",
+            "note": "sMPghUOQW KOQy PbfeyvP",
+            "exDate": null,
+            "amount": "1",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2024-11-15T00:00",
+            "currency": "EUR",
+            "source": "Referenzkontoauszug01.txt",
+            "note": "UVOshYrqp ejDi CIXGqbX",
+            "exDate": null,
+            "amount": "1",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "GiroKontoauszug01.txt",
+          "sha256": "3a3aa24f503f45f1877c8718dd8f33608ed64506319e7452170c9a8ad3f638b9"
+        },
+        {
+          "file": "GiroKontoauszug02.txt",
+          "sha256": "e9f72e3365ef9d5053329a60bdcab4c4a87125b699c39e5ff41f7b45a3de42bb"
+        },
+        {
+          "file": "GiroKontoauszug03.txt",
+          "sha256": "30ff9ab1b1991b4e64cf2d2cc131849365049a92b17e8e0dffd64f754496dcc8"
+        },
+        {
+          "file": "GiroKontoauszug04.txt",
+          "sha256": "b31f2374e252daf2d9c15625aa9c1e71ce86fa1f70fcbc9383072ba4187fd85d"
+        },
+        {
+          "file": "Referenzkontoauszug01.txt",
+          "sha256": "2bb2274b8a732a665027edddcbb2cabbcee326316051827481cdcd2812133d82"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:33.236223+00:00"
+    }
+  },
+  {
+    "bank": "modenaestonia",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "INTEREST",
+            "date": "2025-03-13T21:39:01",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "Vault revenue share",
+            "exDate": null,
+            "amount": "1256",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2025-03-14T07:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "Vault signup bonus",
+            "exDate": null,
+            "amount": "142",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2025-03-21T21:59:09",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "Vault campaign bonus",
+            "exDate": null,
+            "amount": "5000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2025-03-22T07:00:02",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "Vault signup bonus",
+            "exDate": null,
+            "amount": "148",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2025-03-22T09:00:04",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "Vault revenue share",
+            "exDate": null,
+            "amount": "123",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug01.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "INTEREST_CHARGE",
+            "date": "2025-04-17T07:00:16",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": "Debt claims buyback",
+            "exDate": null,
+            "amount": "63",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug02.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "INTEREST",
+            "date": "2025-05-01T08:00:10",
+            "currency": "EUR",
+            "source": "Kontoauszug03.txt",
+            "note": "Vault accrued revenue",
+            "exDate": null,
+            "amount": "61",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug03.txt",
+        "errors": [],
+        "skippedItems": [
+          {
+            "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+            "date": "2025-05-12T07:30:56",
+            "amount": "0",
+            "currency": "EUR",
+            "shares": "0",
+            "source": null,
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "type": "INTEREST_CHARGE"
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "4cb937dca029f5fffabec3a820c7215d1df913a882063a16d07a072388f3ae2c",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Kontoauszug01.txt",
+          "sha256": "15cdbfe94ff2d470f88ccac1b6cb156443b6d09f551b40c011a54bea17286c8a"
+        },
+        {
+          "file": "Kontoauszug02.txt",
+          "sha256": "21292262a957b0e34275a59f60472cb4f6973e11df183f8cb25e6c686c8343d9"
+        },
+        {
+          "file": "Kontoauszug03.txt",
+          "sha256": "15b16dc2c916295edfba6d1bfa4165efbf5144fbd5685bd6bc74a5a39a81e8ad"
+        }
+      ],
+      "executedAt": "2026-11-06T11:11:35.190894+00:00"
+    }
+  },
+  {
+    "bank": "ayvensbank",
+    "cases": [
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "INTEREST",
+            "date": "2026-04-01T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "12326",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2026-03-01T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "12298",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2026-02-01T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "12274",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2026-04-02T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "dI53998518932366313094 von Adva gesamt inkl. April Zins",
+            "exDate": null,
+            "amount": "7868312",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2026-03-31T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "BC60230308373922159806 R ex Kasse 190",
+            "exDate": null,
+            "amount": "19000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2026-03-31T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "rQ26236415973132438367 monatl. Haeufchen 588,-",
+            "exDate": null,
+            "amount": "58800",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2026-03-31T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug01.txt",
+            "note": "8912317415",
+            "exDate": null,
+            "amount": "6428394",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug01.txt",
+        "errors": []
+      },
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "INTEREST",
+            "date": "2026-04-01T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1923",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2026-03-01T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1920",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "INTEREST",
+            "date": "2026-02-01T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1608",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2026-01-06T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": "ND21837570459852711862",
+            "exDate": null,
+            "amount": "999900",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2026-01-02T00:00",
+            "currency": "EUR",
+            "source": "Kontoauszug02.txt",
+            "note": "dH76100077742295069568 Initiale Uberweisung",
+            "exDate": null,
+            "amount": "100",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Kontoauszug02.txt",
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "5757c6c13231fc2b0348c2c061674315c4e2aa055d1ccc3f9b2badb94d29e913",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Kontoauszug01.txt",
+          "sha256": "a308f267f0e6814be56a6c581cdf9976dc07694fb46b14d8f921e72db86227c7"
+        },
+        {
+          "file": "Kontoauszug02.txt",
+          "sha256": "5df5f880b52832c849a617454211a980ab138e00c13c9ad58aaaa938801f3578"
+        }
+      ],
+      "executedAt": "2026-11-06T11:12:55.863341+00:00"
+    }
+  },
+  {
+    "bank": "medirectbankplc",
+    "cases": [
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2025-03-17T16:31:14",
+            "currency": "EUR",
+            "source": "Buy01.txt",
+            "note": "Ref.-Nr.: UT0003175054",
+            "exDate": null,
+            "amount": "67999",
+            "shares": "3887900000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "LU0432616737",
+            "wkn": null,
+            "securityCurrency": "EUR",
+            "securityName": "INVESCO FUNDS - INVESCO",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "0",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Buy01.txt",
+        "errors": []
+      },
+      {
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2020-02-18T09:06:19",
+            "currency": "EUR",
+            "source": "Sell01.txt",
+            "note": "Ref.-Nr.: UT0001234508",
+            "exDate": null,
+            "amount": "68446",
+            "shares": "103000000",
+            "fees": "271",
+            "taxes": "0",
+            "isin": "FR0010135103",
+            "wkn": null,
+            "securityCurrency": "EUR",
+            "securityName": "CARMIGNAC PATRIMOINE A EUR",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "0",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "271",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Sell01.txt",
+        "errors": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "5757c6c13231fc2b0348c2c061674315c4e2aa055d1ccc3f9b2badb94d29e913",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Buy01.txt",
+          "sha256": "0ee648eb7a5ea959bc9ccb242fb053b58f4f9fd58d591e5f4f57719fba78285f"
+        },
+        {
+          "file": "Sell01.txt",
+          "sha256": "b912bc82771465669b1652b83b7dbe81e8adfb7b952bc0f426d01609701f1fb7"
+        }
+      ],
+      "executedAt": "2026-11-06T11:12:53.771937+00:00"
+    }
+  },
+  {
+    "bank": "norddeutschelandesbank",
+    "cases": [
+      {
+        "file": "Dividende01.txt",
+        "errors": [],
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2025-03-17T00:00",
+            "currency": "EUR",
+            "source": "Dividende01.txt",
+            "note": "Abrechnungsnr. 39001696226",
+            "exDate": "2025-03-11T00:00",
+            "amount": "33080",
+            "shares": "14000000000",
+            "fees": "0",
+            "taxes": "17813",
+            "isin": "CH0012005267",
+            "wkn": "904278",
+            "securityCurrency": "CHF",
+            "securityName": "NOVARTIS AG NAMENS-AKTIEN SF 0,49",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "currency": "EUR",
+                "amount": "50893",
+                "forexCurrency": "CHF",
+                "forexAmount": "49000",
+                "exchangeRate": "1.0386373079"
+              },
+              {
+                "type": "TAX",
+                "currency": "EUR",
+                "amount": "17813",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "grossValue": "50893",
+            "forexGrossValue": "49000",
+            "forexCurrency": "CHF",
+            "exchangeRate": "1.0386373079",
+            "failure": null
+          }
+        ]
+      },
+      {
+        "file": "Dividende02.txt",
+        "errors": [],
+        "skippedItems": [],
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2025-05-20T00:00",
+            "currency": "EUR",
+            "source": "Dividende02.txt",
+            "note": "Abrechnungsnr. 96563694585",
+            "exDate": "2025-05-16T00:00",
+            "amount": "12760",
+            "shares": "23200000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "DE000ENAG999",
+            "wkn": "ENAG99",
+            "securityCurrency": "EUR",
+            "securityName": "E.ON SE NAMENS-AKTIEN O.N.",
+            "units": [],
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "08f68f1479edb0b11b85ab98096cf7fd997148d76dd3f4a77caed900d3b52ed4",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Dividende01.txt",
+          "sha256": "2bb98a1780d09e1c91cf6252b2fc2f8b3ff4f3594a0b2c5c37920a79bc7aef9a"
+        },
+        {
+          "file": "Dividende02.txt",
+          "sha256": "b7e126d6ab4dc5fb41c63ad9facadb3f1db577bf76fcd227b3c8b3474ea6360c"
+        }
+      ],
+      "executedAt": "2026-11-06T11:15:54.745165+00:00"
+    }
+  }
+]

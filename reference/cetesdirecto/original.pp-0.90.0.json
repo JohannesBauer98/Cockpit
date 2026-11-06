@@ -1,0 +1,284 @@
+{
+  "bank": "cetesdirecto",
+  "cases": [
+    {
+      "errors": [],
+      "file": "EdoCta01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-01-04T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": "Term: 2 | Rate: 5.51",
+          "exDate": null,
+          "amount": "6054038",
+          "shares": "608000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD147529623",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220203)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2022-01-06T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "6054380",
+          "shares": "605500000",
+          "fees": "0",
+          "taxes": "620",
+          "isin": null,
+          "wkn": "SVD147779466",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220106)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "MXN",
+              "amount": "620",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2022-01-11T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": "Term: 2 | Rate: 5.52",
+          "exDate": null,
+          "amount": "20910",
+          "shares": "2100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD148801631",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220210)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2022-01-13T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "20763",
+          "shares": "2100000000",
+          "fees": "0",
+          "taxes": "237",
+          "isin": null,
+          "wkn": "SVD148972304",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220113)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "MXN",
+              "amount": "237",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2022-01-18T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": "Term: 2 | Rate: 5.57",
+          "exDate": null,
+          "amount": "2859603",
+          "shares": "287200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD149724600",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220217)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2022-01-20T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2859699",
+          "shares": "286000000",
+          "fees": "0",
+          "taxes": "301",
+          "isin": null,
+          "wkn": "SVD149962624",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220120)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "MXN",
+              "amount": "301",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2022-01-25T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": "Term: 2 | Rate: 5.50",
+          "exDate": null,
+          "amount": "3490061",
+          "shares": "350500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD150921807",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220224)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2022-01-27T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "3490131",
+          "shares": "349100000",
+          "fees": "0",
+          "taxes": "869",
+          "isin": null,
+          "wkn": "SVD151085643",
+          "securityCurrency": "MXN",
+          "securityName": "CETES (220127)",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "MXN",
+              "amount": "869",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-01-06T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "472",
+          "shares": "300000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD148097667",
+          "securityCurrency": "MXN",
+          "securityName": "BONDDIA (PF2)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-01-13T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "158",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD149165188",
+          "securityCurrency": "MXN",
+          "securityName": "BONDDIA (PF2)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-01-20T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "158",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD150259785",
+          "securityCurrency": "MXN",
+          "securityName": "BONDDIA (PF2)",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-01-27T00:00",
+          "currency": "MXN",
+          "source": "EdoCta01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "789",
+          "shares": "500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "SVD151273788",
+          "securityCurrency": "MXN",
+          "securityName": "BONDDIA (PF2)",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "68e49589a50d289a0c743243d001eb62159883047062a35f0edc9decfb5b43ff",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "EdoCta01.txt",
+        "sha256": "0fda1d0c5e742ced433ddb913b6ad0b4fb6b62c7fbab2251968bc29c93093964"
+      }
+    ],
+    "executedAt": "2026-11-06T12:54:29.848601+00:00"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "checkedAt": "2026-11-06T12:37:06.100585+00:00",
+  "checks": {
+    "exactOriginalBookings": 11,
+    "guardedOriginalDocuments": 4,
+    "matchedOriginalBookings": 11,
+    "matchedOriginalDocuments": 11,
+    "matchedSyntheticBookings": 3,
+    "matchedSyntheticDocuments": 3,
+    "matchedTradeCounterparts": 7,
+    "nativeAssertions": 124,
+    "nativeXMLRoundTrips": 14,
+    "originalDocuments": 15
+  },
+  "guardedOriginals": {
+    "Dividende01.txt": "PP gibt die Anrechnung von 15,87 EUR zusätzlich als bezahlte Steuer aus. Der Kontobetrag ergibt sich bereits aus 600,00 EUR brutto abzüglich 146,03 EUR Kapitalertragsteuer und 8,03 EUR Solidaritätszuschlag.",
+    "Dividende07.txt": "PP gibt die Anrechnung von 216,60 EUR zusätzlich als bezahlte Steuer aus. Der Kontobetrag ergibt sich aus 345,00 EUR brutto abzüglich 31,39 EUR Kapitalertragsteuer, 1,72 EUR Solidaritätszuschlag und 2,82 EUR Kirchensteuer.",
+    "Fusion01.txt": "PP meldet Fehler für Aus- und Einbuchung. Eine automatische Fusion benötigt die Zuordnung beider Depotpositionen und der Anschaffungsdaten.",
+    "Kauf01.txt": "Das Original nennt 00.00.2023 als Valuta. Ausführungszeit und Ausführungskurs sind im extrahierten Text getrennt und der Kontobetrag ist ohne Belastungszeichen ausgewiesen."
+  },
+  "implementation": "Nativer Swift-PDF-Import für GENO Broker",
+  "limits": [
+    "Ein ausgewähltes EUR-Konto. Handelsbuchungen benötigen zusätzlich ein Depot.",
+    "Fusionen, eigenständige Steueranrechnungen mit widersprüchlicher Buchungswirkung und weitere Belegarten sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "1145a07cb445f0a0edf73e8e692c09032ba4a14404125b708a59cb7e1cbb534c",
+  "nativeSources": {
+    "native/Checks/GenoBrokerChecks.swift": "cdb1693ede53070b555e705b71e4b554c8762bfa47cbdb5373e9f4a05c9ad98c",
+    "native/Sources/PortfolioIO/GenoBrokerPDFImport.swift": "417a45769c85af542329f9308c4d59b8a98b10d08358be0666cbabd714264532"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Dividende01.txt": "d5079f8c2fb1e7418cd5f5f188aa0b1bf9988538afc5febfd84d60fa3a1bb33e",
+          "Dividende02.txt": "4bc3083a08c4b6ec4b91d534e17ebf81fdf8275600e1183af9b555e4369a765c",
+          "Dividende03.txt": "ddd1ada764ffc2a7dbe6abbbc32cfa8f6172bc385d621059edeec31cbf5e4852",
+          "Dividende04.txt": "1d0140e5b1c77ad1f4cd901f35187606623aca795e7fd5eb8f1e8290d709ef33",
+          "Dividende05.txt": "9a3ab125a55a048ce4acf16a4db2b4df95d6acc410eea17f76daabe7ac623379",
+          "Dividende06.txt": "49b82597e29d072c11580d4abcc66dadd6e9c2489635f6c14aec54d42da213d2",
+          "Dividende07.txt": "4b4e4911c082dfcd4fa6f417aa8c107d5410507444285e645d2c3c92c2ebecf1",
+          "Fusion01.txt": "a68d418d9eeaa2fb572dfe5362f6db455b3bdf7926f5b7cb939a4e0751fea18f",
+          "Kauf01.txt": "303eb306a2a552f3729680c26e96143de4bf8f31973efa6b1f724b9633883e57",
+          "Kauf02.txt": "b9d29fc1c147b2e973d49e9765a2610a586294e53006930164edbbaab3fdf42e",
+          "Kauf03.txt": "7473f4ec68fabf57e75199fb9b03ecb0cc0807e3e503affae4d8984bb4f62acf",
+          "Kauf04.txt": "0c0716cdff954d022b1874a88a1556b7de85a1e35d018fa1b82f9b2309ea879a",
+          "Kauf05.txt": "221bfcae6466e53055403a653abcc56ba1b08bb2e06d9086866fe0c811f22042",
+          "Verkauf01.txt": "b10e460ea430ece1bfcef3fc6ab5471b57ec4bd9c5881722631017959113fca4",
+          "Verkauf02.txt": "57fa190de5a375d32703dafd751e51153d75bec4c1f154a77a93b24ad70b602e"
+        },
+        "matchedBookings": 11,
+        "matchedBookingsByType": {
+          "BUY": 4,
+          "DIVIDENDS": 5,
+          "SELL": 2
+        },
+        "matchedDocuments": [
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Dividende04.txt",
+          "Dividende05.txt",
+          "Dividende06.txt",
+          "Kauf02.txt",
+          "Kauf03.txt",
+          "Kauf04.txt",
+          "Kauf05.txt",
+          "Verkauf01.txt",
+          "Verkauf02.txt"
+        ],
+        "report": "reference/genobroker/original.pp-0.90.0.json",
+        "reportSha256": "6e2e4e9b61eee5b734add1dfd2239d72c781503221e4b072c9305535d8bafc60"
+      },
+      "synthetic.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "synthetic-dividende01-ohne-anrechnung.txt": "b1f0cc3dd2588032730ba894e843559e470bde2a5c886401bf83bd904043fb9e",
+          "synthetic-dividende07-ohne-anrechnung.txt": "4393cd293ad83e2f7b50581bab73cb2878f7763ace42f15d91e2959a3ceea07f",
+          "synthetic-kauf-abgestimmt.txt": "42cc11e73b3413c6acda9ac0a615ced33f55b989162e0eeb2fe6c9a589cce705"
+        },
+        "matchedBookings": 3,
+        "matchedBookingsByType": {
+          "BUY": 1,
+          "DIVIDENDS": 2
+        },
+        "matchedDocuments": [
+          "synthetic-dividende01-ohne-anrechnung.txt",
+          "synthetic-dividende07-ohne-anrechnung.txt",
+          "synthetic-kauf-abgestimmt.txt"
+        ],
+        "report": "reference/genobroker/synthetic.pp-0.90.0.json",
+        "reportSha256": "6c24e41fac6a1c132fc2117a20d1b597b39e7ac827fa42009aaaa34442b98002"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Wertpapierkäufe und Verkäufe in EUR mit Provision, Börsenentgelt, Spesen und Steuern. Fremdwährungskäufe in CAD und USD auf EUR-Konten, einschließlich Kauf aus Kapitalmaßnahme.",
+    "Dividenden und Fonds-Ausschüttungen in EUR, CAD, NOK und USD auf EUR-Konten einschließlich Ex-Datum, bezahlter Quellensteuer und belegtem Umrechnungskurs.",
+    "Geprüft sind Buchungsart, Datum, Ausführungszeit auf Minuten wie in PP, Beträge, Stückzahl, Wertpapier, Währung, Referenz, Ex-Datum, geordnete Betragskomponenten, Depot-/Kontogegenbuchung und XML-Rundlauf."
+  ]
+}

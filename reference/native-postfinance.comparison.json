@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T12:03:52.363233+00:00",
+  "implementation": "Nativer Swift-Adapter für PostFinance AG",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 32,
+    "financialMatchedDocuments": 26,
+    "originalFinancialRows": 37,
+    "protectedPublicDocuments": 6,
+    "syntheticVariantsCompared": 3,
+    "nativeDebugChecks": 243,
+    "xmlRoundTrips": 28
+  },
+  "comparison": [
+    "Zehn Wertpapier-Handelsabrechnungen, ein BTC-Kauf, fünf Ertragsabrechnungen, zwei Zahlungsavis, drei Gebührenbelege, vier Zinsabschlüsse und ein Kontoauszug stimmen mit dem Original-JAR überein.",
+    "Die native Prüfung vergleicht Buchungstypen, Daten, Beträge, Stückzahlen, Kennungen einschließlich BTC, Notizen und geordnete Steuern-, Gebühren- und FX-Units. Sie prüft auch Handelsgegenbuchungen und XML-Rundläufe.",
+    "Saldierte synthetische Google-Pay-, PF-Pay- und TWINT-Varianten vergleichen fünf Kartenbewegungen mit den Originalwerten."
+  ],
+  "protectedDocuments": {
+    "Kontoauszug01.txt": "Nur Seite 1 von 3 vorhanden",
+    "Kontoauszug03.txt": "Buchungsbeträge widersprechen dem gedruckten Zwischensaldo",
+    "Kontoauszug04.txt": "Nur Seite 1 von 7 vorhanden",
+    "Kontoauszug05MitTwintKauf.txt": "Auszugzeilen für Fondsausschüttungen und -zeichnungen ohne Wertpapierzuordnung",
+    "Kontoauszug06.txt": "Nur Seite 1 von 6 vorhanden",
+    "Kontoauszug7MitPFPay.txt": "Gedruckter Endsaldo fehlt"
+  },
+  "limits": [
+    "Kontoauszüge benötigen einen eindeutigen Zeitraum, vollständige ausgewiesene Seiten und abstimmbare Anfangs-, Zwischen- und Endsalden.",
+    "Für ältere CHF-Fremdwährungsabrechnungen ist beim Bruttowert eine belegte Abweichung bis fünf Rappen zulässig.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/postfinance/postfinance.pp-0.90.0.json",
+    "originalReportSha256": "01bd85830400fdcb19db889dd6674b44d3a4d59723f9b4a8edcaa8768e495969",
+    "nativeSources": {
+      "native/Checks/PostfinanceChecks.swift": "a144c31a5f75ff1f451b3dd224b16d6e5a96f1b8b810ac7188d668b6b4d2c5c1",
+      "native/Sources/PortfolioIO/PostfinancePDFAccount.swift": "32d6a8fbf903d43d30deee9794dd3b44ac0798bf6ff3f160975a6eb508fce155",
+      "native/Sources/PortfolioIO/PostfinancePDFAmounts.swift": "9819481a5894f20bf4bd2b061ec3701a1285426e43ba494c1aeb48e074fa99a9",
+      "native/Sources/PortfolioIO/PostfinancePDFImport.swift": "e4535d2b3d8cddf495a046112b4fa7e6a6e25b87d249ff986ff7b5771e1f375a"
+    },
+    "nativeExecutableSha256": "c8ac32c6b57d4dc4213855d4bd34b0448122d0ef9f63daf101fb2ee5c05dac45",
+    "nativeDebugLogSha256": "64d36189de49da7a06f4cc3ed507e8a8386254e64693cfd8842141ec87a15b03"
+  }
+}

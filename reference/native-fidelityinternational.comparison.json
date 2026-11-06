@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:18:50.802228+00:00",
+  "implementation": "Nativer Swift-Adapter für Fidelity-International-Handelsbestätigungen",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 5,
+    "financialMatchedDocuments": 5,
+    "originalFinancialRows": 12,
+    "nativeDebugChecks": 53,
+    "xmlRoundTrips": 5
+  },
+  "comparison": [
+    "Zwölf USD-Käufe und -Verkäufe aus Stock-Plan-Einzelbelegen und mehrseitigen Handelsbestätigungen stimmen in Betrag, Datum, Stückzahl, Name, CUSIP, ISIN, Symbol, Referenz- und Ordernummern sowie Gebühren mit PP 0.90.0 überein.",
+    "Gegenbuchungen, Wiederverwendung einer vorhandenen CUSIP und fünf XML-Rundläufe sind separat geprüft."
+  ],
+  "limits": [
+    "Abgedeckt sind USD-Handelsbestätigungen in den beiden belegten Layouts. Widersprüchliche Kennungen, Beträge, Datumsangaben oder Fremdwährungsbelege werden atomar abgewiesen.",
+    "Der Swift-Test ruft den öffentlichen Parser im separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/fidelityinternational/fidelityinternational.pp-0.90.0.json",
+    "originalReportSha256": "ba5779c85e6ca192f5e345b1fcf5276cb04bef7129dccd0af21c5dd7a7398e48",
+    "nativeSources": {
+      "native/Sources/PortfolioIO/FidelityInternationalPDFImport.swift": "45a5df0e30a73c01a2ae1e2e663b0d90525ec14c3d29f788a69223292ba35516",
+      "native/Checks/FidelityInternationalChecks.swift": "23771d1542658b33c2b6b7028375f64cdf347ba2381e91b108684c37e3c2db88"
+    },
+    "nativeExecutableSha256": "ab83f1eb5abdde625b8b1489ca5a89cfb54a8bb58eb99ee272f3db95868e9ee6",
+    "nativeDebugLogSha256": "4b4fd1ae111f4c0156ceab39de56d5c9830fd2577dcf44bf0b218956caf9b652"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Bondora Capital",
+  "checks": {
+    "nativeChecks": 366,
+    "financialMatchedDocuments": 18,
+    "originalFinancialRows": 307,
+    "xmlRoundTrips": 18,
+    "balanceWarningChecks": 7,
+    "balancedSummaryChecks": 3,
+    "internalMovementWarningChecks": 2,
+    "protectedMutations": 10,
+    "batchSelections": 1
+  },
+  "scope": [
+    "Deutsch- und englischsprachige EUR-Auszüge mit Überweisungen, Auszahlungen und Go-&-Grow-Zinsen.",
+    "Punkt-, Schrägstrich- und Bindestrichdaten sowie lokalisierte Dezimal- und Tausendertrennzeichen.",
+    "Vollständig erkannte Tabellen bleiben bei Saldenabweichung mit sichtbarer Warnung importierbar. Interne Bewegungen werden als ausgelassen erklärt."
+  ],
+  "limits": [
+    "18 öffentliche extrahierte Originaltexte; keine App-Bedienung oder Aussage über unbekannte PDF-Layouts.",
+    "Unbekannte Zahlungsarten, unvollständige Tabellen, Fremdwährungen und zusammengesetzte Auszüge werden abgewiesen."
+  ],
+  "provenance": {
+    "original": "reference/bondoracapital/original.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/BondoraCapitalPDFExtractor.java",
+    "sourceSha256": "2eda1b7ee38bdda34ea0bb6241bf9c7c571a6ffaa264de1039f9d73df8dc42f9",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/bondoracapital/original.pp-0.90.0.json": "a152f860078d6d126a1a1e5fda14a0a76bbbf7da600eaa0562ff2c98e77bca1f",
+      "native/Sources/PortfolioIO/BondoraCapitalPDFImport.swift": "133760ff8c79dbabe307be97426d809ef60072dd5471cf68561adba57663366c",
+      "native/Checks/BondoraCapitalChecks.swift": "31623a0eca70ebb7a1fc4d8dc247f683871df4ed41025629e55ab48b7896bed3"
+    },
+    "nativeLogSha256": "1f1f1eb8b43c2696bb725a6cf069089809dd7b823ba02ad875b14cabd965f91d"
+  }
+}
