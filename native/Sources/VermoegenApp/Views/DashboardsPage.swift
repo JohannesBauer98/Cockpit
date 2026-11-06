@@ -644,7 +644,6 @@ private struct DashboardSheet: View {
       submitting: request != nil
     ) {
       TextField("Name", text: $name)
-      AssetVisibilityToggle()
       HStack {
         if !columns.isEmpty {
           Picker("Spalte", selection: $selected) {

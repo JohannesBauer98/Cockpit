@@ -58,9 +58,9 @@ Füge unter **Dashboards** das Widget für die Investitions-Heatmap hinzu. In de
 
 ## 7. Inaktive Einträge einblenden
 
-Beim Öffnen eines Portfolios blendet Vermögen inaktive Wertpapiere und Depots in Listen, Auswahlen und der Suche aus. Wähle oben im Fenster **Filter → Inaktive anzeigen**, um sie seitenübergreifend einzublenden. Die Suche und Bearbeitungsdialoge mit einer Wertpapier- oder Depotauswahl bieten denselben Schalter. Unter **Wertpapiere → Stammdaten** kannst du bei Bedarf nur inaktive Wertpapiere anzeigen.
+Aktiviere unter **Einstellungen → Allgemein** den Schalter **Inaktive Einträge anzeigen**. Prüfe die Wertpapierliste und beide Listen unter **Konten & Depots**. Die Einstellung gilt für alle Portfolios und bleibt beim Wechsel der Datenbank und nach einem Neustart erhalten. Standardmäßig blendet Vermögen inaktive Einträge in diesen Listen aus.
 
-Unter **Konten & Depots** gilt der Schalter für beide Listen. Standardmäßig zeigen sie aktive Konten und aktive Depots.
+Die Einstellung gilt auch für gefilterte Auswahlen, Bestandslisten sowie Wertpapiere und Depots in der Suche. Unter **Wertpapiere → Stammdaten** kannst du bei eingeschaltetem Schalter gezielt nur inaktive Wertpapiere anzeigen.
 
 Buchungshistorien und berechnete Gesamtsummen bleiben vollständig. Wenn du einen bestehenden Eintrag bearbeitest, bleibt seine bisherige Auswahl erhalten, auch wenn sie inaktiv ist.
 

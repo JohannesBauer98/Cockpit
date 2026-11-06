@@ -221,7 +221,7 @@ struct PerformancePage: View {
           EmptyPanel(
             "Keine Wertpapierperformance",
             visible.isEmpty && !items.isEmpty
-              ? "Mit „Inaktive anzeigen“ kannst du die ausgeblendeten Wertpapiere einblenden."
+              ? "Inaktive Wertpapiere kannst du unter Einstellungen → Allgemein einblenden."
               : "Für diese Auswahl liegen keine Kennzahlen vor.")
         } else {
           Table(rows) {

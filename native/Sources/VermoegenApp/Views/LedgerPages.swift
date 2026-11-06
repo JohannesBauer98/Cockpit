@@ -118,7 +118,7 @@ struct SecuritiesPage: View {
                 model.document.securities.isEmpty
                   ? "Keine Wertpapiere" : "Keine passenden Wertpapiere",
                 visibility == .active && !model.document.securities.isEmpty
-                  ? "Passe die Suche an oder blende inaktive Wertpapiere im Filter ein."
+                  ? "Passe die Suche an oder blende inaktive Wertpapiere unter Einstellungen → Allgemein ein."
                   : "Lege ein Wertpapier an oder ändere die Auswahl.")
             } else {
               securityTable(rows)
@@ -606,7 +606,7 @@ struct AccountsPage: View {
         } else if accounts.isEmpty {
           EmptyPanel(
             "Keine aktiven Konten",
-            "Wähle im Filter „Inaktive anzeigen“, um die Konten einzublenden.",
+            "Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden.",
             symbol: "building.columns")
         } else {
           accountTable(accounts)
@@ -629,7 +629,7 @@ struct AccountsPage: View {
         } else if portfolios.isEmpty {
           EmptyPanel(
             "Keine aktiven Depots",
-            "Wähle im Filter „Inaktive anzeigen“, um die Depots einzublenden.",
+            "Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden.",
             symbol: "tray.full")
         } else {
           portfolioTable(portfolios)

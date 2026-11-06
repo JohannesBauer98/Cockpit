@@ -58,35 +58,10 @@ private struct AssetVisibilityKey: EnvironmentKey {
   static let defaultValue = AssetVisibility.active
 }
 
-private struct AssetVisibilitySelectionKey: EnvironmentKey {
-  static var defaultValue: Binding<AssetVisibility> { .constant(.active) }
-}
-
 extension EnvironmentValues {
   var assetVisibility: AssetVisibility {
     get { self[AssetVisibilityKey.self] }
     set { self[AssetVisibilityKey.self] = newValue }
-  }
-
-  var assetVisibilitySelection: Binding<AssetVisibility> {
-    get { self[AssetVisibilitySelectionKey.self] }
-    set { self[AssetVisibilitySelectionKey.self] = newValue }
-  }
-}
-
-struct AssetVisibilityToggle: View {
-  @Environment(\.assetVisibilitySelection) private var selection
-
-  var body: some View {
-    Toggle("Inaktive anzeigen", isOn: selection.showsInactiveAssets)
-      .help("Inaktive Wertpapiere und Depots einblenden")
-  }
-}
-
-extension AssetVisibility {
-  var showsInactiveAssets: Bool {
-    get { self == .all }
-    set { self = newValue ? .all : .active }
   }
 }
 
