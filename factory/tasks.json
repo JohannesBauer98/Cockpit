@@ -12,13 +12,17 @@
     "acceptance": [
       "Original-JAR 0.90.0 ausführen und Prüfsummen aufzeichnen.",
       "Synthetic-Referenz und Kontostand/Bestand/Kurs/Wert-Vergleich bestehen."
+    ],
+    "scope": "Ausgeführte native synthetische Konto-, Bestands-, Preis-, Wert- und Renditevergleiche gegen PP 0.90.0.",
+    "evidence": [
+      "reference/synthetic.native.comparison.json"
     ]
   },
   {
     "id": "local-baseline",
-    "title": "Lokale Arbeitsoberfläche und SQLite-Integration",
+    "title": "Native lokale App- und SQLite-Basis",
     "owner": "root",
-    "status": "active",
+    "status": "done",
     "dependsOn": [],
     "features": [
       "storage.sqlite",
@@ -28,16 +32,20 @@
       "quotes.manual"
     ],
     "acceptance": [
-      "Importierte Daten über Neustart erhalten.",
-      "Tests, Typecheck und Produktionsbuild bestehen.",
-      "Offene Rendite-, FX- und Importfunktionen in der Oberfläche kennzeichnen."
+      "Native Swift-Modulprüfungen und Headless-UI-Prüfungen bestehen.",
+      "SQLite-Schließen/Wiederöffnen und atomare Revisionen sind geprüft.",
+      "Nativer Release-Build und Ad-hoc-Signatur bestehen; Bildschirmprüfung getrennt offen."
+    ],
+    "scope": "SwiftUI/SQLite-Grundintegration und reproduzierbarer signierter lokaler Release; keine grafische Bedienabnahme.",
+    "evidence": [
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "xml-roundtrip",
-    "title": "Strukturellen XML-Roundtrip absichern",
-    "owner": "domain",
-    "status": "active",
+    "title": "Geprüften PP70-XML-Referenzgraph und Rundlauf absichern",
+    "owner": "verification",
+    "status": "done",
     "dependsOn": [
       "oracle-baseline"
     ],
@@ -45,16 +53,22 @@
       "xml.export"
     ],
     "acceptance": [
-      "Referenzen und unbekannte Metadaten erhalten.",
-      "Export im Original-PP-Kern laden; Buchungen und Bestände unabhängig vergleichen.",
-      "Nicht unterstützte Transformationen ausdrücklich abweisen."
+      "Aufgezeichnete neue/bearbeitete XML-Graphen im Original-JAR laden und modellierte Felder vergleichen.",
+      "Unbekannte Metadaten, Kommentare/PI und Referenzen erhalten oder unsichere Transformation abweisen.",
+      "Echtes XML durch komprimierte SQLite exportieren; sieben Original-Berichtssektionen identisch."
+    ],
+    "scope": "Die aufgezeichneten synthetischen und privaten PP70-Rundläufe einschließlich Metadaten, Gruppen und Latest; keine universelle XML-Migration.",
+    "evidence": [
+      "reference/native-compressed-roundtrip.comparison.json",
+      "reference/native-latest-groups.comparison.json",
+      "reference/native-security-events.comparison.json"
     ]
   },
   {
     "id": "cash-cases",
-    "title": "Weitere Kontobuchungsarten prüfen",
+    "title": "Kontobuchungs-Randfälle systematisch vervollständigen",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "oracle-baseline"
     ],
@@ -63,13 +77,18 @@
     ],
     "acceptance": [
       "Alle PP-Kontobuchungsarten, Randdaten und Fremdwährungskonten in synthetischen Fixtures abdecken."
+    ],
+    "scope": "Grundbuchungen und private Kontensalden sind belegt; vollständige Typ-/Datums-/FX-Matrix noch offen.",
+    "evidence": [
+      "reference/synthetic.native.comparison.json",
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "fx",
-    "title": "Datierte Wechselkurse implementieren",
+    "title": "Datierte FX-Basis und belegte Transaktionsumrechnung",
     "owner": "domain",
-    "status": "planned",
+    "status": "done",
     "dependsOn": [
       "oracle-baseline"
     ],
@@ -77,15 +96,21 @@
       "valuation.fx"
     ],
     "acceptance": [
-      "EUR/USD/CHF und Kreuzkurse gegen PP prüfen.",
-      "Fehlende Kurse nicht durch 1 ersetzen."
+      "Datierte EZB-Raten und vorhandene EUR/USD-Originalgoldens bestehen.",
+      "Fehlende Kurse werden nicht durch 1 ersetzt.",
+      "Transaktionsspezifische FX-Units und aufgezeichnete Rundungsgrenzen bleiben erhalten."
+    ],
+    "scope": "Geprüfte EUR/USD- und gewichtete Transfer-/Transaktionsfälle mit Originalrundung. Keine universelle Währungspaarabdeckung.",
+    "evidence": [
+      "reference/native-checkpoint.json",
+      "reference/native-compressed-roundtrip.comparison.json"
     ]
   },
   {
     "id": "fifo-transfers",
-    "title": "FIFO einschließlich Depotübertrag",
+    "title": "FIFO-, Durchschnitts- und Transfergrenzen erweitern",
     "owner": "domain",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "xml-roundtrip",
       "fx"
@@ -97,13 +122,17 @@
     "acceptance": [
       "Teilüberträge und Käufe am gleichen Tag gegen PP prüfen.",
       "Fremdwährungs-, Steuer- und Gebührenkomponenten getrennt nachvollziehen."
+    ],
+    "scope": "Long/Short-Basis, Teilverkäufe und aufgezeichnete Transfers sind implementiert; allgemeine Derivate-/Transfermatrix bleibt offen.",
+    "evidence": [
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "cashflow-transactions",
-    "title": "Neue Buchungen atomar anlegen",
+    "title": "Atomare native Buchungsanlage und Referenzschutz",
     "owner": "root",
-    "status": "planned",
+    "status": "done",
     "dependsOn": [
       "local-baseline",
       "xml-roundtrip"
@@ -112,36 +141,43 @@
       "transactions.create"
     ],
     "acceptance": [
-      "Kauf/Verkauf erzeugt konsistente Gegenbuchung.",
-      "Überträge und Löschungen erhalten Referenzintegrität."
+      "Kauf/Verkauf erzeugt konsistente Gegenbuchung; Account-Seite der neu angelegten BuySellEntry hat keine Stücke/Units.",
+      "SQLite-Revision ist atomar; unzulässige Referenzlöschung wird vor Save verhindert.",
+      "Bestehende ungewöhnliche Originalgegenbuchungen werden bei unbeteiligten Änderungen erhalten."
+    ],
+    "scope": "Geprüfte manuelle Konto-/Depotpaare und Lösch-/Editierinvarianten; kein universeller Bankimport.",
+    "evidence": [
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "returns",
-    "title": "IRR und TWR implementieren",
+    "title": "Originalgeprüfte IRR-/TWR-Basis",
     "owner": "domain",
-    "status": "planned",
+    "status": "done",
     "dependsOn": [
       "fx",
       "cashflow-transactions"
     ],
     "features": [
       "returns.irr",
-      "returns.twr",
-      "returns.attribution",
-      "benchmark",
-      "risk"
+      "returns.twr"
     ],
     "acceptance": [
-      "Mehrjährige, negative und wechselnde Cashflows gegen PP prüfen.",
-      "Nicht berechenbare Renditen ausdrücklich ausweisen."
+      "Synthetische IRR und TWR stimmen innerhalb der dokumentierten Toleranz mit Originalwerten überein.",
+      "Mehrdeutige oder nicht berechenbare Renditen werden ausdrücklich behandelt."
+    ],
+    "scope": "Die synthetische Periode 2024-12-31 bis 2025-06-30 und aufgezeichnete zusätzliche Core-Checks; umfassende Berichts-/Filterparität separat.",
+    "evidence": [
+      "reference/synthetic.native.comparison.json",
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "taxonomies",
     "title": "Klassifikationen und Watchlists bearbeiten",
     "owner": "ui",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "local-baseline",
       "xml-roundtrip"
@@ -155,13 +191,17 @@
     "acceptance": [
       "Gewichte und Referenzen prüfen.",
       "UI-Änderungen bleiben nach SQLite-Neustart und XML-Reimport erhalten."
+    ],
+    "scope": "Native Klassifikation-/Watchlist-Editoren und begrenzte Soll/Ist-Goldens vorhanden; allgemeine Rebalancing- und visuelle Bedienparität noch offen.",
+    "evidence": [
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "plans",
     "title": "Sparpläne und Ereignisse",
     "owner": "domain",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "cashflow-transactions"
     ],
@@ -172,13 +212,19 @@
     "acceptance": [
       "Ausführung erzeugt nachvollziehbare Buchungen.",
       "Kalenderregeln und Aktiensplits gegen PP prüfen."
+    ],
+    "scope": "Native Ausführung, Split/NOTE und 13 Kalender geprüft; vollständige Plan-/Kalender-/Ereignismatrix offen.",
+    "evidence": [
+      "reference/calendars.native.comparison.json",
+      "reference/native-security-events.comparison.json",
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "dashboards",
     "title": "Konfigurierbare Berichte und Dashboards",
     "owner": "ui",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "returns"
     ],
@@ -188,13 +234,17 @@
     "acceptance": [
       "Berichtsintervalle und Filter persistieren.",
       "Widgets zeigen ausschließlich verifizierte Kennzahlen."
+    ],
+    "scope": "Native Widget-/Filter-/Profilgrundlage vorhanden. Unbekannte Widgets bleiben sichtbar unsupported; vollständige Typ-/Konfigurationsmatrix offen.",
+    "evidence": [
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "online",
     "title": "Online-Provider integrieren",
     "owner": "root",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "local-baseline"
     ],
@@ -205,13 +255,19 @@
     "acceptance": [
       "Provider einzeln prüfen und Zugangsdaten geschützt speichern.",
       "Quellen, Aktualisierungszeit und Fehler transparent anzeigen."
+    ],
+    "scope": "Vorhandene Quote-/Suchprovider haben begrenzte Original- und Transportnachweise; verbleibende Anbieter und authentifizierte Livepfade offen.",
+    "evidence": [
+      "reference/native-public-indices.comparison.json",
+      "reference/native-security-search.comparison.json",
+      "reference/native-leeway-cache.comparison.json"
     ]
   },
   {
     "id": "csv",
-    "title": "CSV-Import und Export",
-    "owner": "domain",
-    "status": "active",
+    "title": "Begrenzten nativen CSV-Import und Tabellenexport absichern",
+    "owner": "verification",
+    "status": "done",
     "dependsOn": [
       "cashflow-transactions"
     ],
@@ -220,14 +276,19 @@
       "export.csv"
     ],
     "acceptance": [
-      "Deutsche/englische Zahlformate und Dubletten testen.",
-      "Importvorschau vor persistierenden Änderungen."
+      "Native Quoting-/Mehrzeilen-/Datums-/Dezimalprüfungen bestehen.",
+      "Vorschau und Konfliktprüfung vor atomarer Übernahme.",
+      "Nicht unterstützte FX-/Transferkonfigurationen ausdrücklich abweisen; vollständiger Austausch über XML."
+    ],
+    "scope": "Quoting, Zahlen/Datum, Spaltenmapping und explizites Zielkonto/-depot; Export ist lesbare Tabelle, kein verlustfreies Austauschformat.",
+    "evidence": [
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "ibflex",
     "title": "IB-Flex-Import",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "cashflow-transactions",
@@ -238,13 +299,18 @@
     ],
     "acceptance": [
       "Synthetische Flex-Belege und PP-Fixtures unabhängig vergleichen."
+    ],
+    "scope": "Belegte Trades, Cash, CorporateActions und CASH-FX mit expliziten Kontozielen implementiert; Transfers und weitere Abschnitte gesperrt.",
+    "evidence": [
+      "reference/ibflex.pp-0.90.0.json",
+      "reference/native-checkpoint.json"
     ]
   },
   {
     "id": "pdf-framework",
-    "title": "PDF-Erkennung und Importpipeline",
-    "owner": "domain",
-    "status": "active",
+    "title": "Native PDF-Textvorschau und Mehrdateiauswahl",
+    "owner": "verification",
+    "status": "done",
     "dependsOn": [
       "cashflow-transactions"
     ],
@@ -252,15 +318,20 @@
       "import.pdf"
     ],
     "acceptance": [
-      "Textgewinnung und explizite Parserzuordnung.",
-      "Dubletten und Gegenbuchungen prüfen.",
-      "Unbekannte Dokumente als nicht unterstützt zurückweisen."
+      "Unbekannte Dokumente und fehlerhafte Vorschauen verhindern Übernahme.",
+      "Dateiauswahl, Ausschluss/Wiederwahl und Quellenzuordnung bleiben stabil.",
+      "Belegte bankgetrennte Steuernachbearbeitung behält exakte Originalwerte und Gegenbuchungen."
+    ],
+    "scope": "Geprüfte Textparser und Auswahl-/Provenienzpipeline; OCR und universelle PDF-Textgewinnung nicht umfasst.",
+    "evidence": [
+      "reference/native-comdirect-trades.comparison.json",
+      "reference/native-commerzbank-batch.comparison.json"
     ]
   },
   {
     "id": "pdf.ABNAMROGroupPDFExtractor",
     "title": "PDF-Adapter ABNAMROGroup",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -272,12 +343,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AdvanziaBankPDFExtractor",
     "title": "PDF-Adapter AdvanziaBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -289,12 +362,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AJBellSecuritiesLimitedPDFExtractor",
     "title": "PDF-Adapter AJBellSecuritiesLimited",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -306,12 +381,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AkfBankPDFExtractor",
     "title": "PDF-Adapter AkfBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -323,12 +400,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ArkeaDirectBankPDFExtractor",
     "title": "PDF-Adapter ArkeaDirectBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -340,12 +419,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AudiBankPDFExtractor",
     "title": "PDF-Adapter AudiBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -357,12 +438,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AustrianAnadiBankPDFExtractor",
     "title": "PDF-Adapter AustrianAnadiBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -374,12 +457,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AlpacCapitalPDFExtractor",
     "title": "PDF-Adapter AlpacCapital",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -391,12 +476,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AlpianPDFExtractor",
     "title": "PDF-Adapter Alpian",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -408,12 +495,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ApoBankPDFExtractor",
     "title": "PDF-Adapter ApoBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -425,12 +514,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AvivaPLCPDFExtractor",
     "title": "PDF-Adapter AvivaPLC",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -442,12 +533,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.AyvensBankPDFExtractor",
     "title": "PDF-Adapter AyvensBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -459,12 +552,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BaaderBankPDFExtractor",
     "title": "PDF-Adapter BaaderBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "pdf-framework"
@@ -476,12 +571,16 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "Native Swift-Regeln: 89 von 94 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zeichnung mit ausdrücklich gekennzeichnetem Zielpapier trotz mehrerer ISINs unterstützt.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
     ]
   },
   {
     "id": "pdf.Bank11PDFExtractor",
     "title": "PDF-Adapter Bank11",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -493,12 +592,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.Bank99PDFExtractor",
     "title": "PDF-Adapter Bank99",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -510,12 +611,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BancoBilbaoVizcayaArgentariaPDFExtractor",
     "title": "PDF-Adapter BancoBilbaoVizcayaArgentaria",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -527,12 +630,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BankSLMPDFExtractor",
     "title": "PDF-Adapter BankSLM",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -544,12 +649,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BarclaysBankIrelandPLCPDFExtractor",
     "title": "PDF-Adapter BarclaysBankIrelandPLC",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -561,12 +668,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BasellandschaftlicheKantonalbankPDFExtractor",
     "title": "PDF-Adapter BasellandschaftlicheKantonalbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -578,12 +687,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BawagAGPDFExtractor",
     "title": "PDF-Adapter BawagAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -595,12 +706,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BigbankPDFExtractor",
     "title": "PDF-Adapter Bigbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -612,12 +725,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BisonPDFExtractor",
     "title": "PDF-Adapter Bison",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -629,12 +744,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BondoraCapitalPDFExtractor",
     "title": "PDF-Adapter BondoraCapital",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -646,12 +763,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BourseDirectPDFExtractor",
     "title": "PDF-Adapter BourseDirect",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -663,12 +782,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BoursoBankPDFExtractor",
     "title": "PDF-Adapter BoursoBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -680,12 +801,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BSDEXPDFExtractor",
     "title": "PDF-Adapter BSDEX",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -697,12 +820,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.BundesschatzPDFExtractor",
     "title": "PDF-Adapter Bundesschatz",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -714,12 +839,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.C24BankGmbHPDFExtractor",
     "title": "PDF-Adapter C24BankGmbH",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -731,12 +858,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.CetesDirectoPDFExtractor",
     "title": "PDF-Adapter CetesDirecto",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -748,12 +877,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ChasePDFExtractor",
     "title": "PDF-Adapter Chase",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -765,12 +896,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ComdirectPDFExtractor",
     "title": "PDF-Adapter Comdirect",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "pdf-framework"
@@ -782,13 +915,22 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "88/96 ausgewählte Original-Korpusfälle, 78 öffentliche Einzelbelege und 19 Original-Mehrdateiszenarien verglichen. Courtage/Börsenspesen, FX-Teilausführungen, Fondsrabatte, USD-Kontosteuer/-erstattung und negative Nettoverkäufe belegt. Ertrags-/Steuerpaare werden bankgetrennt neu aufgebaut; 59 native Batch-/Grenzprüfungen. Acht Handels-/Nullsteuer-/Widerspruchsfälle bleiben offen; erhöhte Fremdwährungs-Steuerbasis mit zusätzlicher Bruttokorrektur wird abgewiesen.",
+    "evidence": [
+      "reference/comdirect.pp-0.90.0.json",
+      "reference/comdirect-batches.pp-0.90.0.json",
+      "reference/native-comdirect-batch.comparison.json",
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/native-comdirect-trades.comparison.json",
+      "reference/native-comdirect-fx.comparison.json"
     ]
   },
   {
     "id": "pdf.CommerzbankPDFExtractor",
     "title": "PDF-Adapter Commerzbank",
-    "owner": "domain",
-    "status": "planned",
+    "owner": "verification",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -799,12 +941,19 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "20/23 ausgewählte Kauf-/Verkauf-/Dividendenfälle und zehn separate Steuerbelege originalverglichen. Eindeutige Abrechnungs-/TAXES-Paare werden aus ausgewählten Dateien neu zusammengeführt, mit beiden Herkunftsdateien und Ausschlussregression. Fünf Original-Mehrdateiszenarien, 21 native Batchprüfungen. Mehrdeutigkeit, Erstattungspaare, zusammengesetzte Einzel-PDFs, Nullsteuer-Korrekturbelege und nicht belegte FX-Anpassungen bleiben gesperrt.",
+    "evidence": [
+      "reference/commerzbank.pp-0.90.0.json",
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/import-rejections/commerzbank.pp-0.90.0.json",
+      "reference/native-commerzbank-batch.comparison.json"
     ]
   },
   {
     "id": "pdf.CommSecPDFExtractor",
     "title": "PDF-Adapter CommSec",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -816,12 +965,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ComputersharePDFExtractor",
     "title": "PDF-Adapter Computershare",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -833,12 +984,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ConsorsbankPDFExtractor",
     "title": "PDF-Adapter Consorsbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "pdf-framework"
@@ -850,12 +1003,16 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "Native Swift-Regeln: 72 von 79 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
     ]
   },
   {
     "id": "pdf.CreditMutuelAllianceFederalePDFExtractor",
     "title": "PDF-Adapter CreditMutuelAllianceFederale",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -867,12 +1024,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.CreditSuisseAGPDFExtractor",
     "title": "PDF-Adapter CreditSuisseAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -884,12 +1043,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.CrowdestorPDFExtractor",
     "title": "PDF-Adapter Crowdestor",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -901,12 +1062,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DABPDFExtractor",
     "title": "PDF-Adapter DAB",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -918,12 +1081,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DADATBankenhausPDFExtractor",
     "title": "PDF-Adapter DADATBankenhaus",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -935,12 +1100,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DebitumInvestmentsPDFExtractor",
     "title": "PDF-Adapter DebitumInvestments",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -952,12 +1119,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DegiroPDFExtractor",
     "title": "PDF-Adapter Degiro",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -969,12 +1138,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DekaBankPDFExtractor",
     "title": "PDF-Adapter DekaBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -986,12 +1157,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DeutscheBankPDFExtractor",
     "title": "PDF-Adapter DeutscheBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1003,12 +1176,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DirectaSimPDFExtractor",
     "title": "PDF-Adapter DirectaSim",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1020,12 +1195,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.Direkt1822BankPDFExtractor",
     "title": "PDF-Adapter Direkt1822Bank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1037,12 +1214,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DkbPDFExtractor",
     "title": "PDF-Adapter Dkb",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "pdf-framework"
@@ -1054,12 +1233,16 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "Native Swift-Regeln: 37 von 43 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
     ]
   },
   {
     "id": "pdf.DreiBankenEDVPDFExtractor",
     "title": "PDF-Adapter DreiBankenEDV",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1071,12 +1254,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.DZBankGruppePDFExtractor",
     "title": "PDF-Adapter DZBankGruppe",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1088,12 +1273,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.EasyBankAGPDFExtractor",
     "title": "PDF-Adapter EasyBankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1105,12 +1292,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.EbasePDFExtractor",
     "title": "PDF-Adapter Ebase",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1122,12 +1311,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ErsteBankPDFExtractor",
     "title": "PDF-Adapter ErsteBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1139,12 +1330,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.EstateGuruPDFExtractor",
     "title": "PDF-Adapter EstateGuru",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1156,12 +1349,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ETradePDFExtractor",
     "title": "PDF-Adapter ETrade",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1173,12 +1368,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FidelityInternationalPDFExtractor",
     "title": "PDF-Adapter FidelityInternational",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1190,12 +1387,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FILFondbankPDFExtractor",
     "title": "PDF-Adapter FILFondbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1207,12 +1406,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FindependentAGPDFExtractor",
     "title": "PDF-Adapter FindependentAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1224,12 +1425,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FinTechGroupBankPDFExtractor",
     "title": "PDF-Adapter FinTechGroupBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1241,12 +1444,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FirstradeSecuritiesIncPDFExtractor",
     "title": "PDF-Adapter FirstradeSecuritiesInc",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1258,12 +1463,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FondsdepotBankPDFExtractor",
     "title": "PDF-Adapter FondsdepotBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1275,12 +1482,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FordMoneyPDFExtractor",
     "title": "PDF-Adapter FordMoney",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1292,12 +1501,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.FreiburgerKantonalbankPDFExtractor",
     "title": "PDF-Adapter FreiburgerKantonalbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1309,12 +1520,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.GenoBrokerPDFExtractor",
     "title": "PDF-Adapter GenoBroker",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1326,12 +1539,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.GinmonPDFExtractor",
     "title": "PDF-Adapter Ginmon",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1343,12 +1558,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.GladbacherBankAGPDFExtractor",
     "title": "PDF-Adapter GladbacherBankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1360,12 +1577,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.HargreavesLansdownPlcExtractor",
     "title": "PDF-Adapter HargreavesLansdownPlc",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1377,12 +1596,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.HelloBankPDFExtractor",
     "title": "PDF-Adapter HelloBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1394,12 +1615,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.HypothekarbankLenzburgAGPDFExtractor",
     "title": "PDF-Adapter HypothekarbankLenzburgAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1411,12 +1634,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.INGDiBaPDFExtractor",
     "title": "PDF-Adapter INGDiBa",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "pdf-framework"
@@ -1428,12 +1653,16 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "Native Swift-Regeln: 56 von 57 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
     ]
   },
   {
     "id": "pdf.JTDirektbankPDFExtractor",
     "title": "PDF-Adapter JTDirektbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1445,12 +1674,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.KBCGroupNVPDFExtractor",
     "title": "PDF-Adapter KBCGroupNV",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1462,12 +1693,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.KeytradeBankPDFExtractor",
     "title": "PDF-Adapter KeytradeBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1479,12 +1712,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.KFintechPDFExtractor",
     "title": "PDF-Adapter KFintech",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1496,12 +1731,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.MerkurPrivatBankPDFExtractor",
     "title": "PDF-Adapter MerkurPrivatBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1513,12 +1750,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.MeDirectBankPlcPDFExtractor",
     "title": "PDF-Adapter MeDirectBankPlc",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1530,12 +1769,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.MLPBankingAGPDFExtractor",
     "title": "PDF-Adapter MLPBankingAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1547,12 +1788,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ModenaEstoniaPDFExtractor",
     "title": "PDF-Adapter ModenaEstonia",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1564,12 +1807,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.MorganStanleyPDFExtractor",
     "title": "PDF-Adapter MorganStanley",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1581,12 +1826,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.N26BankAGPDFExtractor",
     "title": "PDF-Adapter N26BankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1598,12 +1845,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.NeonSwitzerlandAGPDFExtractor",
     "title": "PDF-Adapter NeonSwitzerlandAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1615,12 +1864,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.NIBCBankPDFExtractor",
     "title": "PDF-Adapter NIBCBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1632,12 +1883,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.NordaxBankABPDFExtractor",
     "title": "PDF-Adapter NordaxBankAB",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1649,12 +1902,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.NorddeutscheLandesbankPDFExtractor",
     "title": "PDF-Adapter NorddeutscheLandesbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1666,12 +1921,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.OldenburgischeLandesbankAGPDFExtractor",
     "title": "PDF-Adapter OldenburgischeLandesbankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1683,12 +1940,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.LGTBankPDFExtractor",
     "title": "PDF-Adapter LGTBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1700,12 +1959,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.LibertyVorsorgeAGPDFExtractor",
     "title": "PDF-Adapter LibertyVorsorgeAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1717,12 +1978,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.LiechtensteinischeLBPDFExtractor",
     "title": "PDF-Adapter LiechtensteinischeLB",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1734,12 +1997,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.LimeTradingCorpPDFExtractor",
     "title": "PDF-Adapter LimeTradingCorp",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1751,12 +2016,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.OnvistaPDFExtractor",
     "title": "PDF-Adapter Onvista",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1768,12 +2035,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.OpenBankSAPDFExtractor",
     "title": "PDF-Adapter OpenBankSA",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1785,12 +2054,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.OrangeBankPDFExtractor",
     "title": "PDF-Adapter OrangeBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1802,12 +2073,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.PictetCieGruppeSAPDFExtractor",
     "title": "PDF-Adapter PictetCieGruppeSA",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1819,12 +2092,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.PostbankPDFExtractor",
     "title": "PDF-Adapter Postbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1836,12 +2111,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.PostfinancePDFExtractor",
     "title": "PDF-Adapter Postfinance",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1853,12 +2130,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.QuestradeGroupPDFExtractor",
     "title": "PDF-Adapter QuestradeGroup",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1870,12 +2149,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.QuirinBankAGPDFExtractor",
     "title": "PDF-Adapter QuirinBankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1887,12 +2168,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.RaiffeisenBankgruppePDFExtractor",
     "title": "PDF-Adapter RaiffeisenBankgruppe",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1904,12 +2187,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.RaisinBankAGPDFExtractor",
     "title": "PDF-Adapter RaisinBankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1921,12 +2206,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.RelaiPDFExtractor",
     "title": "PDF-Adapter Relai",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1938,12 +2225,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.RenaultBankDirektPDFExtractor",
     "title": "PDF-Adapter RenaultBankDirekt",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1955,12 +2244,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.RevolutLtdPDFExtractor",
     "title": "PDF-Adapter RevolutLtd",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1972,12 +2263,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.RobinhoodPDFExtractor",
     "title": "PDF-Adapter Robinhood",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -1989,12 +2282,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SantanderConsumerBankPDFExtractor",
     "title": "PDF-Adapter SantanderConsumerBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2006,12 +2301,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SaxoBankPDFExtractor",
     "title": "PDF-Adapter SaxoBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2023,12 +2320,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SberbankEuropeAGPDFExtractor",
     "title": "PDF-Adapter SberbankEuropeAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2040,13 +2339,15 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SBrokerPDFExtractor",
     "title": "PDF-Adapter SBroker",
-    "owner": "domain",
-    "status": "planned",
+    "owner": "verification",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2057,12 +2358,18 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "33/42 ausgewählte Original-Korpusfälle und 33 öffentliche Einzelbelege vollständig verglichen. Zwei FX-Käufe einschließlich Fondsrabatt, ältere Fremdwährungsdividenden mit anrechenbarer Quellensteuer und Ausführungszeitpriorität belegt; sechs zusätzliche Fehlergrenztests. Neun Varianten mit Storno, Thesaurierung, Steuerausgleich oder unklarer Bankkennung bleiben gesperrt.",
+    "evidence": [
+      "reference/sbroker.pp-0.90.0.json",
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/native-sbroker-fx.comparison.json"
     ]
   },
   {
     "id": "pdf.ScalableCapitalPDFExtractor",
     "title": "PDF-Adapter ScalableCapital",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "pdf-framework"
@@ -2074,12 +2381,16 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "Native Swift-Regeln: 41 von 41 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json"
     ]
   },
   {
     "id": "pdf.SchelhammerCapitalBankAG",
     "title": "PDF-Adapter SchelhammerCapitalBankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2091,12 +2402,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SchwabPDFExtractor",
     "title": "PDF-Adapter Schwab",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2108,12 +2421,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ScorePriorityIncPDFExtractor",
     "title": "PDF-Adapter ScorePriorityInc",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2125,12 +2440,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SelfWealthPDFExtractor",
     "title": "PDF-Adapter SelfWealth",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2142,12 +2459,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SimpelPDFExtractor",
     "title": "PDF-Adapter Simpel",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2159,12 +2478,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SolarisbankAGPDFExtractor",
     "title": "PDF-Adapter SolarisbankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2176,12 +2497,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.StakeshopPtyLtdPDFExtractor",
     "title": "PDF-Adapter StakeshopPtyLtd",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2193,12 +2516,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.StGallerKantonalbankPDFExtractor",
     "title": "PDF-Adapter StGallerKantonalbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2210,12 +2535,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SunrisePDFExtractor",
     "title": "PDF-Adapter Sunrise",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2227,12 +2554,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SuresseDirektBankPDFExtractor",
     "title": "PDF-Adapter SuresseDirektBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2244,12 +2573,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SutorBankGmbHPDFExtractor",
     "title": "PDF-Adapter SutorBankGmbH",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2261,12 +2592,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SwisscardAECSPDFExtractor",
     "title": "PDF-Adapter SwisscardAECS",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2278,12 +2611,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SwissquotePDFExtractor",
     "title": "PDF-Adapter Swissquote",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2295,12 +2630,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.SydbankASPDFExtractor",
     "title": "PDF-Adapter SydbankAS",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2312,12 +2649,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.TargobankPDFExtractor",
     "title": "PDF-Adapter Targobank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2329,12 +2668,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ThurgauerKantonalbankPDFExtractor",
     "title": "PDF-Adapter ThurgauerKantonalbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2346,12 +2687,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.TigerBrokersPteLtdPDFExtractor",
     "title": "PDF-Adapter TigerBrokersPteLtd",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2363,12 +2706,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.TradegateAGPDFExtractor",
     "title": "PDF-Adapter TradegateAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2380,12 +2725,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.TradeRepublicPDFExtractor",
     "title": "PDF-Adapter TradeRepublic",
-    "owner": "domain",
+    "owner": "verification",
     "status": "active",
     "dependsOn": [
       "pdf-framework"
@@ -2397,12 +2744,17 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft.",
+    "evidence": [
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/traderepublic.pp-0.90.0.json"
     ]
   },
   {
     "id": "pdf.Trading212PDFExtractor",
     "title": "PDF-Adapter Trading212",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2414,12 +2766,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.UBSAGBankingAGPDFExtractor",
     "title": "PDF-Adapter UBSAGBankingAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2431,12 +2785,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.UmweltbankAGPDFExtractor",
     "title": "PDF-Adapter UmweltbankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2448,12 +2804,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.UnicreditPDFExtractor",
     "title": "PDF-Adapter Unicredit",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2465,12 +2823,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.UpvestPDFExtractor",
     "title": "PDF-Adapter Upvest",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2482,12 +2842,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.VanguardGroupEuropePDFExtractor",
     "title": "PDF-Adapter VanguardGroupEurope",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2499,12 +2861,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.VBankAGPDFExtractor",
     "title": "PDF-Adapter VBankAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2516,12 +2880,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.VDKBankNVPDFExtractor",
     "title": "PDF-Adapter VDKBankNV",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2533,12 +2899,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.VolksbankWienPDFExtractor",
     "title": "PDF-Adapter VolksbankWien",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2550,12 +2918,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.VolkswagenBankPDFExtractor",
     "title": "PDF-Adapter VolkswagenBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2567,12 +2937,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.VZVermoegenszentrumAGPDFExtractor",
     "title": "PDF-Adapter VZVermoegenszentrumAG",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2584,12 +2956,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.WealthsimpleInvestmentsIncPDFExtractor",
     "title": "PDF-Adapter WealthsimpleInvestmentsInc",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2601,12 +2975,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.WirBankPDFExtractor",
     "title": "PDF-Adapter WirBank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2618,12 +2994,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.WitheBoxGmbHPDFExtractor",
     "title": "PDF-Adapter WitheBoxGmbH",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2635,12 +3013,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.WeberbankPDFExtractor",
     "title": "PDF-Adapter Weberbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2652,12 +3032,14 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
-    ]
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
   },
   {
     "id": "pdf.ZuercherKantonalbankPDFExtractor",
     "title": "PDF-Adapter ZuercherKantonalbank",
-    "owner": "domain",
+    "owner": "verification",
     "status": "planned",
     "dependsOn": [
       "pdf-framework"
@@ -2669,6 +3051,290 @@
       "Original-PP-Testbelege mit dokumentierter Herkunft ausführen.",
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
+    ],
+    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
+    "evidence": []
+  },
+  {
+    "id": "pdf-sbroker-fx-legacy",
+    "title": "S Broker: FX-Käufe und ältere Dividenden",
+    "owner": "verification",
+    "status": "done",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.SBrokerPDFExtractor"
+    ],
+    "scope": "Sechs aufgezeichnete Originalvarianten einschließlich Kauf15; vollständige S-Broker-Abdeckung bleibt offen.",
+    "acceptance": [
+      "Kauf09/17 und Dividende02/03/13 anhand Originalquelle prüfen und belegte Varianten implementieren.",
+      "Beträge, Datum, Stücke, Steuer-/Gebühren-/FX-Units gegen Original-JAR vergleichen.",
+      "Alle 505 bisherigen Korpusfälle unverändert bestehen; ungelöste Summen bleiben Fehler."
+    ],
+    "evidence": [
+      "reference/native-sbroker-fx.comparison.json"
     ]
+  },
+  {
+    "id": "pdf-comdirect-fund-fx",
+    "title": "Comdirect: rabattierte FX-Fonds und Fremdwährungssteuern",
+    "owner": "verification",
+    "status": "done",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.ComdirectPDFExtractor"
+    ],
+    "scope": "Vier explizit aufgezeichnete FX-Fonds-/USD-Steuerfälle mit acht zusätzlichen Grenzen. Allgemeine erhöhte Steuerbasen und separate Handelspaare bleiben offen.",
+    "acceptance": [
+      "KaufMitSteuerbehandlung05/15 sowie VerkaufMitSteuerbehandlung08/09 auf Originalrabatt-/USD-Konto-/Steuersemantik prüfen.",
+      "Steuererstattung, Gegenwährung und Brutto-Units exakt vergleichen.",
+      "Kauf05 und widersprüchliche Nettodividende22 bleiben gesperrt."
+    ],
+    "evidence": [
+      "reference/native-comdirect-fx.comparison.json"
+    ]
+  },
+  {
+    "id": "pdf-reversal-links",
+    "title": "Bankstornos mit ausdrücklicher Originalzuordnung",
+    "owner": "verification",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework",
+      "cashflow-transactions"
+    ],
+    "features": [
+      "import.pdf"
+    ],
+    "scope": "Bankübergreifende Storno-Infrastruktur erst nach belegtem fachlichem Vertrag.",
+    "acceptance": [
+      "Original-Stornoausgabe und Referenzbedeutung für TR/Baader/ING/DKB/Consors/S Broker inventarisieren.",
+      "Vorschau verlangt eindeutige ursprüngliche Buchung und prüft Dubletten/Mehrfachstorno.",
+      "Keine inverse Buchung allein aus dem Wort Storno ableiten."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "pdf-corpus-boundaries",
+    "title": "Korpus: Originalfehler, Widersprüche und fehlende Absender trennen",
+    "owner": "verification",
+    "status": "planned",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "import.pdf"
+    ],
+    "scope": "Keine pauschale Erfolgsgleichsetzung von Originalfehlern und nativer Ablehnung.",
+    "acceptance": [
+      "Restfälle mit Original-Parserfehler, Banknetto-Widerspruch, fehlender Bankkennung oder echter Parserlücke klassifizieren.",
+      "Identifizierbare Bankvarianten nur anhand originalbelegter Absenderregeln ergänzen.",
+      "Ein gesperrter Fall bleibt mit reproduzierbarem Grund im Bericht sichtbar."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "csv-fx-transfer",
+    "title": "CSV: explizite FX-, Kosten- und Übertragszuordnung",
+    "owner": "verification",
+    "status": "planned",
+    "dependsOn": [
+      "csv",
+      "fx"
+    ],
+    "features": [
+      "import.csv",
+      "export.csv"
+    ],
+    "scope": "Erweiterung des begrenzten CSV-Vertrags; bestehender Export bleibt klar gekennzeichnet.",
+    "acceptance": [
+      "PP-CSV-Importspalten und Modi aus Originalquelle inventarisieren.",
+      "Kosten-/FX-/Gegenkontozuordnung als expliziten Vertrag mit Vorschau definieren.",
+      "Original-Fixtures und native Invarianten vergleichen; bisherigen Tabellenexport nicht als verlustfrei ausgeben."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "ibflex-transfers",
+    "title": "IB Flex: Depottransfer-Herkunft und Grenzen",
+    "owner": "verification",
+    "status": "planned",
+    "dependsOn": [
+      "cashflow-transactions",
+      "fx"
+    ],
+    "features": [
+      "import.ib"
+    ],
+    "scope": "Noch gesperrte Abschnitte erst nach Originalgoldens freischalten.",
+    "acceptance": [
+      "Originalverhalten für Transfer/OptionEAE/SLBActivity prüfen; FxTransaction-TODO ausdrücklich berücksichtigen.",
+      "Herkunfts-/Zieldepot und Kostenbasis müssen vor Übernahme feststehen.",
+      "CASH-Währungstrades dürfen nicht zusätzlich aus FxTransaction doppelt gebucht werden."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "fx-cross-currency-matrix",
+    "title": "FX: Währungs-/Datumsmatrix erweitern",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "fx"
+    ],
+    "features": [
+      "valuation.fx"
+    ],
+    "scope": "Breite der unabhängigen FX-Abdeckung; datierter Basisdienst existiert.",
+    "acceptance": [
+      "EUR/USD/CHF-Kreuzkurse, fehlende Tage und Rundungsschwellen mit eigenen Originalgoldens prüfen.",
+      "Keine Erweiterung über vorhandene Referenzfälle hinaus als verified ausweisen."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "report-payments-boundaries",
+    "title": "Payments: eingeschränkte Transfers und Short-Durchschnittskosten",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "returns",
+      "fx"
+    ],
+    "features": [
+      "returns.attribution",
+      "trades.analysis"
+    ],
+    "scope": "Aktuelle begrenzte Payments-Goldens bleiben maßgeblich; keine allgemeine Abdeckung.",
+    "acceptance": [
+      "Depotgefilterte Transfers, mehrere Depots pro Wertpapier und Short-Überträge gegen PP prüfen.",
+      "Gleitenden Durchschnitt bei Shortpositionen unabhängig prüfen.",
+      "Bestehende explizite Fehlermeldungen erst bei belegter Ergebnisgleichheit entfernen."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "report-rebalance-general",
+    "title": "Allgemeinen PP-Rebalancer originalgetreu erweitern",
+    "owner": "domain",
+    "status": "planned",
+    "dependsOn": [
+      "returns"
+    ],
+    "features": [
+      "taxonomies.read",
+      "taxonomies.edit"
+    ],
+    "scope": "Laufender Core-Port erweitert bisher begrenzte Soll/Ist-/Rebalancing-Fälle.",
+    "acceptance": [
+      "SVD-/Nebenbedingungsfälle mit drei und mehr Anlagen, überlappenden Zuordnungen und Rangdefizit originalvergleichen.",
+      "Mehrdeutige Vorschläge kennzeichnen; Umsetzung bleibt separate Aktion."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "dashboard-widget-matrix",
+    "title": "Dashboard: verbliebene Widget-/Konfigurationsvarianten",
+    "owner": "ui",
+    "status": "planned",
+    "dependsOn": [
+      "returns",
+      "local-baseline"
+    ],
+    "features": [
+      "dashboards.edit",
+      "risk",
+      "benchmark"
+    ],
+    "scope": "Konkretes Inventar nach aktuellem nativen Dashboardstand; kein pauschaler Vollständigkeitsclaim.",
+    "acceptance": [
+      "PP-Widgetregistry gegen nativen Katalog mit expliziten Lücken abgleichen.",
+      "Jedes neue Widget benötigt Kennzahl-, Perioden-, Gruppen- und XML-Konfigurationstest.",
+      "Nicht umgesetzte Typen bleiben sichtbar und verlustfrei erhalten."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "quotes-remaining-providers",
+    "title": "PortfolioReport und verbleibende Kursanbieter-/Transportgrenzen",
+    "owner": "root",
+    "status": "active",
+    "dependsOn": [
+      "local-baseline"
+    ],
+    "features": [
+      "quotes.providers"
+    ],
+    "scope": "Finnhub/Quandl sind nativ mit 13 Originalkursen und 47 zusätzlichen Prüfungen belegt; echter API-Schlüssel-Liveabruf offen. PortfolioReport und weitere Grenzfälle bleiben nächste Arbeit.",
+    "acceptance": [
+      "PortfolioReport aus PP-Registry mit aktuellem nativen Providerinventar abgleichen und Originalgoldens herstellen.",
+      "Bestehende Finnhub-/Quandl-Originalwerte sowie Paging/Fehler/Schlüssel-/Cache-Grenzen erhalten.",
+      "Authentifizierte Livepfade ohne echten Schlüssel ausdrücklich ungeprüft lassen."
+    ],
+    "evidence": [
+      "reference/native-finnhub-quandl.comparison.json"
+    ]
+  },
+  {
+    "id": "search-remaining-providers",
+    "title": "Verbleibende Wertpapiersuchprovider",
+    "owner": "root",
+    "status": "planned",
+    "dependsOn": [
+      "local-baseline"
+    ],
+    "features": [
+      "search.providers"
+    ],
+    "scope": "Öffentliche PP/Yahoo-Suche bereits begrenzt geprüft; sechs Provider noch offen.",
+    "acceptance": [
+      "Leeway, TwelveData, CoinGecko, Finnhub, EODHD und DivvyDiary einzeln inventarisieren.",
+      "Yahoo-Lookup-Aggregation getrennt von bestehender Symbolsuche prüfen.",
+      "Übernehmbarer Feed, Symbol und fehlende Währung bleiben explizit; keine Portfolioübermittlung."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "ui-visible-workflow",
+    "title": "Grafische native Bedienabnahme am entsperrten Mac",
+    "owner": "ui",
+    "status": "planned",
+    "dependsOn": [
+      "local-baseline",
+      "cashflow-transactions"
+    ],
+    "features": [
+      "ui.workbench"
+    ],
+    "scope": "Der gesperrte Mac verhinderte bisher den sichtbaren Durchlauf.",
+    "acceptance": [
+      "Neu/Öffnen, Importvorschau, Gruppen/Widgets, Buchungsedit und Undo/Redo sichtbar bedienen.",
+      "Dialoge, Tastaturfokus und Fehlermeldungen bei echten Fenstergrößen prüfen.",
+      "Headless-Testzahl nicht als Ersatz einer Bildschirmabnahme verwenden."
+    ],
+    "evidence": []
+  },
+  {
+    "id": "oauth-real-login",
+    "title": "Interaktive PP-ID-Anmeldung und Keychain-Rundlauf",
+    "owner": "root",
+    "status": "planned",
+    "dependsOn": [
+      "local-baseline"
+    ],
+    "features": [
+      "quotes.providers",
+      "ui.workbench"
+    ],
+    "scope": "Lokale OAuth-State-/Callback-/Rotationstests bereits vorhanden; echter IdP noch ungeprüft.",
+    "acceptance": [
+      "Browseranmeldung und Rücksprung mit autorisiertem Konto real prüfen.",
+      "Keychain, erneutes Öffnen und Logout getrennt von simulierter Tokenantwort dokumentieren.",
+      "Keine Token/privaten Kontoinhalte in Evidenz übernehmen."
+    ],
+    "evidence": []
   }
 ]

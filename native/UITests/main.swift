@@ -496,6 +496,29 @@ try require(
     && navFeed.feed == historicFeed.feed && navFeed.feedProperties == historicFeed.feedProperties,
   "Credit-Suisse-NAV übernimmt eine separate HTTPS-Quelle und erhält die historischen Einstellungen"
 )
+var datasetDraft = QuandlQuoteDraft(historicFeed)
+datasetDraft.code = "  TEST/FUNDS-01  "
+datasetDraft.close = " Net Asset Value "
+var datasetSecurity = historicFeed
+datasetSecurity.latestFeed = QuandlQuoteDraft.feed
+try datasetDraft.apply(to: &datasetSecurity, original: historicFeed)
+try require(
+  datasetSecurity.feedProperties?["QUANDLCODE"] == "TEST/FUNDS-01"
+    && datasetSecurity.feedProperties?["QUANDLCLOSE"] == "Net Asset Value"
+    && datasetSecurity.feed == historicFeed.feed
+    && datasetSecurity.feedProperties?["ORIGINAL-FIELD"] == "behalten",
+  "Quandl-Parameter sind auch für eine getrennte letzte Kursquelle verfügbar und erhalten fremde Felder"
+)
+var changedDataset = datasetSecurity
+var datasetEdit = QuandlQuoteDraft(datasetSecurity)
+datasetEdit.close = " "
+try datasetEdit.apply(to: &changedDataset, original: datasetSecurity)
+datasetEdit.code = "../../unzulässig"
+let invalidDataset: Void? = try? datasetEdit.apply(to: &changedDataset, original: datasetSecurity)
+try require(
+  changedDataset.feedProperties?["QUANDLCLOSE"] == nil
+    && changedDataset.feedProperties?["QUANDLCODE"] == "TEST/FUNDS-01" && invalidDataset == nil,
+  "Optionale Quandl-Spalte lässt sich leeren, ungültiger Datensatz überschreibt nichts")
 let bookingCSV = exportCSV(document)
 let importedBookings = parseCSV(
   bookingCSV, context: ImportContext(accountId: account.id, baseCurrency: "EUR"))
@@ -1167,4 +1190,202 @@ let afterNoteRemoval = try parsePortfolioXML(exportPortfolioXML(noteDocument))
 try require(
   afterNoteRemoval.securities[0].events?.map(\.type) == ["STOCK_SPLIT"],
   "Löschen entfernt nach XML-Rundlauf ausschließlich die bestätigte Wertpapiernotiz")
+@MainActor func checkBookingJournal() throws {
+  var journalDocument = lookupDocument
+  journalDocument.securities[0].wkn = "AB1234"
+  journalDocument.transactions[0].amount = "100.95"
+  journalDocument.transactions[1].amount = "100.95"
+  journalDocument.transactions[1].shares = "1.23456"
+  journalDocument.transactions[1].units = [
+    TransactionUnit(type: "FEE", amount: "1.5", currency: "USD"),
+    TransactionUnit(type: "TAX", amount: "0.22", currency: "USD"),
+  ]
+  let purchase = journalDocument.transactions[1]
+  let deposit = PortfolioCore.Transaction(
+    id: "remaining", ownerType: "account", ownerId: euroAccount.id, type: "DEPOSIT",
+    date: "2025-03-01", amount: "430", currency: "EUR", shares: "0", note: "Verbleibt")
+  let outgoing = PortfolioCore.Transaction(
+    id: "outgoing", ownerType: "account", ownerId: euroAccount.id, type: "TRANSFER_OUT",
+    date: "2025-04-01", amount: "90", currency: "EUR", shares: "0", crossEntryId: "fx")
+  let incoming = PortfolioCore.Transaction(
+    id: "incoming", ownerType: "account", ownerId: dollarAccount.id, type: "TRANSFER_IN",
+    date: "2025-04-01", amount: "100", currency: "USD", shares: "0", crossEntryId: "fx")
+  journalDocument.transactions += [deposit, outgoing, incoming]
+  let group = PortfolioGroup(
+    id: "journal-group", name: "Teilkonto", portfolioIds: [], accountIds: [dollarAccount.id],
+    weights: [dollarAccount.id: 5000])
+  journalDocument.portfolioGroups = [group]
+  journalDocument.plans = [
+    InvestmentPlan(
+      id: "journal-plan", name: "Sparplan", securityId: searchSecurity.id,
+      portfolioId: secondPortfolio.id, accountId: dollarAccount.id, start: "2025-01-02",
+      amount: "100.95", transactionIds: [purchase.id])
+  ]
+  let journal = BookingJournal(journalDocument)
+  try require(
+    journal.rows(scope: .all) == [purchase, deposit, outgoing]
+      && journal.rows(scope: .owner(dollarAccount.id)).map(\.id) == [cashTrade.id, incoming.id],
+    "Gesamtjournal entdoppelt Geschäfte, Kontojournal zeigt eigene gespeicherte Beine")
+  let grouped = journal.rows(scope: .group(group.id))
+  try require(
+    grouped == [purchase, outgoing]
+      && journal.counterpartNames(for: grouped)[purchase.id] == dollarAccount.name,
+    "Gruppenjournal bezieht Gegenbesitzer ein und zeigt Originalbetrag, Units und Typ")
+  for search in [" US1234567890 ", "ab1234", "APPL", "Dollarreserve", "100,9", "1,235"] {
+    try require(
+      journal.rows(scope: .all, search: search).contains(purchase),
+      "Journal-Suche findet Kennung, Gegenkonto oder deutsches Zahlenpräfix (\(search))")
+  }
+  try require(
+    journal.rows(scope: .all, search: "10,0").isEmpty,
+    "Dezimale Präfixsuche verlangt denselben Vorkommaanteil")
+  try require(
+    journal.rows(scope: .all, kind: BookingKindGroup.taxes.rawValue) == [purchase]
+      && journal.rows(scope: .all, kind: BookingKindGroup.fees.rawValue) == [purchase]
+      && journal.rows(scope: .all, kind: BookingKindGroup.transfers.rawValue) == [outgoing]
+      && bookingCreationType(BookingKindGroup.trades.rawValue) == nil,
+    "Buchungsgruppen berücksichtigen Units, Überträge und passende Erfassungsvorgaben")
+  let clipped = visibleBookingSelection(
+    [purchase.id, deposit.id],
+    rows: journal.rows(scope: .group(group.id), dates: "2025-01-01"..."2025-02-01"))
+  try require(
+    clipped == [purchase], "Filterwechsel schließt ausgeblendete Buchungen aus der Auswahl aus")
+  let csv = exportBookingRows([outgoing, purchase], document: journalDocument)
+  let lines = csv.components(separatedBy: "\r\n")
+  try require(
+    lines.count == 3 && lines[1].contains("TRANSFER_OUT") && lines[2].contains("100.95")
+      && !csv.contains("Verbleibt"),
+    "CSV enthält nur die gewählte Ansicht beziehungsweise Auswahl in Tabellenreihenfolge")
+  let initial = try parsePortfolioXML(exportPortfolioXML(journalDocument))
+  var deleted = initial
+  let ids: Set<String> = [purchase.id, incoming.id, outgoing.id]
+  let affected = BookingJournal(initial).affectedRows(deleting: ids)
+  let deletionCount = try LedgerCommands.deleteTransactions(ids, in: &deleted)
+  let reparsed = try parsePortfolioXML(exportPortfolioXML(deleted))
+  try require(
+    affected.count == 4 && deletionCount == affected.count
+      && reparsed.transactions.map(\.id) == [deposit.id]
+      && reparsed.plans.first?.transactionIds.isEmpty == true
+      && reparsed.portfolioGroups?.first?.weights == group.weights,
+    "Bestätigte Sammellöschung entfernt ausgewählte Paare und Planlinks genau einmal im XML-Rundlauf"
+  )
+}
+
+try checkBookingJournal()
+
+private struct RebalancingViewGolden: Decodable {
+  struct Scenario: Decodable {
+    struct Item: Decodable {
+      let id: String
+      let change: String
+      let exact: Bool
+      let ambiguous: Bool
+    }
+    let amount: String
+    let items: [Item]
+  }
+  let rebalanceDate: String
+  let rebalance: [Scenario]
+}
+
+@MainActor func checkRebalancingView() throws {
+  func golden(_ name: String) throws -> RebalancingViewGolden {
+    try JSONDecoder().decode(
+      RebalancingViewGolden.self,
+      from: Data(
+        contentsOf: URL(
+          fileURLWithPath: "reference/\(name).pp-0.90.0.json")))
+  }
+  func referenceDocument(_ name: String) throws -> PortfolioDocument {
+    try parsePortfolioXML(String(contentsOfFile: "reference/\(name).xml", encoding: .utf8))
+  }
+  var original = try referenceDocument("synthetic")
+  let stockId = original.securities[0].id
+  let cashId = original.accounts[0].id
+  let stocks = Classification(
+    id: "stocks", name: "Aktien", weight: "2000",
+    assignments: [ClassificationAssignment(vehicleId: stockId, weight: "5000")])
+  let cash = Classification(
+    id: "cash", name: "Geld", weight: "4000",
+    assignments: [ClassificationAssignment(vehicleId: cashId, weight: "10000")])
+  let other = Classification(
+    id: "other", name: "Weitere Aktien", weight: "4000",
+    assignments: [ClassificationAssignment(vehicleId: stockId, weight: "5000")])
+  let taxonomy = Taxonomy(
+    id: "rebalancing", name: "Ziel",
+    root: Classification(
+      id: "root", name: "Vermögen", children: [stocks, cash, other]))
+  original.taxonomies = [taxonomy]
+  let included = assignedRebalancingVehicles(taxonomy.root)
+  try require(
+    included == [stockId, cashId],
+    "Überlappende Zuordnungen erscheinen nur einmal in der Anlageauswahl")
+
+  var draft = RebalancingDraft()
+  let withoutFlow = try draft.signedAmount()
+  try require(withoutFlow == "0", "Umschichtung ohne Kapitalfluss bleibt eine Berechnung")
+  draft.direction = .withdrawal
+  draft.amount = "100,00"
+  let amount = try draft.signedAmount()
+  let inexact = try golden("rebalance-inexact")
+  let proposal = try draft.method.calculate(
+    document: original, taxonomyId: taxonomy.id,
+    options: OverviewOptions(date: inexact.rebalanceDate, from: inexact.rebalanceDate),
+    amount: amount, included: included)
+  guard let expected = inexact.rebalance.first(where: { $0.amount == "-10000" }),
+    let stock = proposal.items.first(where: { $0.id == stockId })
+  else { throw CheckFailure(description: "Originalvorschlag für Entnahme fehlt") }
+  try require(
+    amount == "-100" && proposal.items.count == expected.items.count
+      && expected.items.allSatisfy { item in
+        proposal.items.contains {
+          $0.id == item.id && $0.exact == item.exact && $0.ambiguous == item.ambiguous
+            && WorkbenchFormat.decimal($0.change).map { $0 * 100 }
+              == WorkbenchFormat.decimal(item.change)
+        }
+      }
+      && rebalancingSolutionLabel(stock) == "Eindeutig · Zielabweichung"
+      && proposal.warnings.contains { $0.contains("Cent abweichen") },
+    "Allgemeine Entnahme zeigt Originalbeträge, Zielabweichung und Warnung für überlappende Gewichte"
+  )
+
+  var parentDocument = try referenceDocument("rebalance-multiple")
+  let parentAsset = parentDocument.accounts[1].id
+  var directStocks = stocks
+  directStocks.weight = "6000"
+  directStocks.assignments[0].weight = "10000"
+  let parent = Taxonomy(
+    id: taxonomy.id, name: taxonomy.name,
+    root: Classification(
+      id: taxonomy.root.id, name: taxonomy.root.name, children: [directStocks, cash],
+      assignments: [ClassificationAssignment(vehicleId: parentAsset, weight: "10000")]))
+  parentDocument.taxonomies = [parent]
+  let originalParent = try golden("rebalance-parent")
+  let parentOptions = OverviewOptions(
+    date: originalParent.rebalanceDate, from: originalParent.rebalanceDate)
+  let nested = try RebalancingMethod.general.calculate(
+    document: parentDocument, taxonomyId: parent.id, options: parentOptions, amount: "0",
+    included: assignedRebalancingVehicles(parent.root))
+  guard let firstAmbiguous = nested.items.first(where: \.ambiguous) else {
+    throw CheckFailure(description: "Mehrdeutiger Vorschlag fehlt")
+  }
+  var bothFlags = firstAmbiguous
+  bothFlags.exact = false
+  try require(
+    nested.items.count == 3 && rebalancingSolutionLabel(bothFlags) == "Mehrdeutig · Zielabweichung"
+      && nested.warnings.contains { $0.contains("Cent abweichen") },
+    "Direkte Elternzuordnung und gleichzeitige Mehrdeutigkeit/Zielabweichung bleiben erkennbar")
+  let excludedParent = Result {
+    try RebalancingMethod.general.calculate(
+      document: parentDocument, taxonomyId: parent.id, options: parentOptions, amount: "0",
+      included: [stockId, cashId])
+  }
+  if case .failure = excludedParent {
+    try require(true, "Ausgeschlossene direkt zugeordnete Anlage erhält keinen Vorschlag")
+  } else {
+    throw CheckFailure(description: "Abgewählte Elternanlage wurde in Vorschlag einbezogen")
+  }
+}
+
+try checkRebalancingView()
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

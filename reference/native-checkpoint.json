@@ -1,26 +1,35 @@
 {
-  "checkedAt": "2026-11-06T00:05:42.343086+00:00",
-  "runId": "20261106T000222Z-c19f3716",
+  "checkedAt": "2026-11-06T00:27:57.753774+00:00",
+  "runId": "20261106T002227Z-77657882",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "976f135f6c48cb589f185a2ea7a422438caf739d91abb646385995d02ff223f6",
+  "sourceTreeSha256": "ff06b8681cfeccb5ed258cfd92d055ab3f127eab36fa75181ffcc14e3e6aecb8",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "6ee9f0d55fcb953334fdaffecbf6408424a0b2844e4d168380ced3bd02513a9e",
+  "releaseBinarySha256": "0cdd3f219630ee643da71b6569ae60989c8d61292009a4e92be9b04efa95a67a",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 1587,
-    "core": 211,
-    "xmlAndImports": 974,
-    "sqlite": 60,
-    "marketData": 264,
+    "total": 2276,
+    "core": 809,
+    "xmlAndImports": 1008,
+    "sqlite": 68,
+    "marketData": 313,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 131,
+  "nativeViewAssertions": 151,
+  "optimizedNativeChecks": {
+    "total": 2276,
+    "core": 809,
+    "xmlAndImports": 1008,
+    "sqlite": 68,
+    "marketData": 313,
+    "authentication": 7,
+    "privateOriginalComparisons": 71
+  },
   "factoryChecks": "passed",
-  "factoryUnitTests": 10,
+  "factoryUnitTests": 18,
   "optionalChecksEnabled": [
     "PP_AMFI_NAV",
     "PP_AMFI_ORACLE",
@@ -43,37 +52,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T000222Z-c19f3716/factory.log",
+      "path": ".local/releases/20261106T002227Z-77657882/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T000222Z-c19f3716/factory-tests.log",
-      "sha256": "d4be35de3d82250986690334669c4d88ae35b2993f723c16c8c675d6299bc32e",
+      "path": ".local/releases/20261106T002227Z-77657882/factory-tests.log",
+      "sha256": "83685afa2389d1b9f02badb0641d2fafcfb6b13d425e6a88ef3399de53d228a0",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T000222Z-c19f3716/native-checks.log",
-      "sha256": "3061cae5e14ba1d9f2e301e0efbfc1c3b59b8af94edf336f350254f7234c1084",
+      "path": ".local/releases/20261106T002227Z-77657882/native-checks.log",
+      "sha256": "98219802ccb656aa6f71679c39947e4c50c0586b88193f8562fd52766bb3e456",
+      "exitCode": 0
+    },
+    "optimized-native-checks": {
+      "path": ".local/releases/20261106T002227Z-77657882/optimized-native-checks.log",
+      "sha256": "1c260295c4df483ef4cc2906e7feeba1c5de9eb428f758cb556e20bab87590d3",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T000222Z-c19f3716/view-checks.log",
-      "sha256": "187885f431054e9e24a43016bc3139a541dc1d0e16ab26b6e2e2c79335a8c3bb",
+      "path": ".local/releases/20261106T002227Z-77657882/view-checks.log",
+      "sha256": "55d454b5d828c0a49ce2372ed46899a76819c2456d7079b00c507cdb5b3aad02",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T000222Z-c19f3716/release-build.log",
-      "sha256": "1014986821e53794d364dac412eeeb70f2c86037e8e0808dc046fc2e4f5b986a",
+      "path": ".local/releases/20261106T002227Z-77657882/release-build.log",
+      "sha256": "a82f02eb6378186b75e02e7439f2b1fb39e454580d92aed5afba1a4fc1ea6ec7",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T000222Z-c19f3716/signature.log",
+      "path": ".local/releases/20261106T002227Z-77657882/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "5bec98a0e1f68ad24454e01e5287e906b1b9bc01f99b0a260da3562b7c82567b",
+  "verificationInputsSha256": "a0e04396554cdb4068152efb1d0ba08eef83d4c6b670fb01ce8d125bfe7c0345",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -100,9 +114,9 @@
     "PDF support covers nine banks partially; 133 registered PP importers remain pending.",
     "Commerzbank and Comdirect multi-file reconciliation are tested; ambiguous matches, same-PDF combined documents and automatic tax-refund reconciliation remain restricted.",
     "Payments cover tested weighted/scoped transfers; unsupported short-transfer and mixed moving-average short/long cases are reported.",
-    "Rebalancing supports verified bounded independent-category/up to three assets per leaf, exclusions, and one root-assignment 60/40 case; arbitrary overlapping systems remain unsupported.",
-    "Some PP quote providers and real authenticated premium feeds remain pending. CS public endpoint failed DNS; authenticated Sifting/Leeway live fetch remains untested. Bitfinex timestamp units and MEXC limit deliberately follow current documentation.",
-    "GitHub Actions workflow is configured but has not run remotely."
+    "GitHub Actions workflow is configured but has not run remotely.",
+    "General rebalancing uses the ported original SVD/fixed-sum logic. Underdetermined cent allocations can differ because original PP hash order is unstable; warnings and rounded totals remain visible. Excluded ancestor assignments are rejected rather than suggesting an excluded asset.",
+    "Provider configuration variants and authenticated premium feeds remain partially verified. Finnhub, Nasdaq Data Link, Leeway and Sifting authenticated live requests await user keys; Credit Suisse public endpoint failed DNS. Portfolio Report is retired as in PP."
   ],
   "evidenceScope": "Counts and build hashes describe this run. Linked reference files and historical live checks retain their own execution dates; they are not new live tests.",
   "dashboardCatalog": {
@@ -139,6 +153,11 @@
   "comdirectTradesEvidence": "reference/native-comdirect-trades.comparison.json",
   "investmentPlanPrecisionEvidence": "reference/investment-plan-precision.pp-0.90.0.json",
   "quoteQualityEvidence": "reference/quote-quality.pp-0.90.0.json",
+  "finnhubQuandlEvidence": "reference/native-finnhub-quandl.comparison.json",
+  "generalRebalancingEvidence": "reference/native-general-rebalancing.comparison.json",
+  "sbrokerFXEvidence": "reference/native-sbroker-fx.comparison.json",
+  "comdirectFXEvidence": "reference/native-comdirect-fx.comparison.json",
+  "journalInteractionsEvidence": "native/UITests/main.swift",
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -173,9 +192,9 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 505,
+    "matched": 515,
     "total": 562,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "dc6fa5927393dddb4f506c02ef4675259df85ae8dfe30737eff0126aeda7f8d4"
+    "reportSha256": "6e55c547cf802351c2dd3ce6e6c86993db60d9dd6db9743f8c93d2b9336ad012"
   }
 }

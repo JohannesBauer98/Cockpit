@@ -414,11 +414,9 @@ private struct SecurityDetail: View {
         let feed = security.feed ?? "MANUAL"
         if feed != "MANUAL" {
           HStack {
-            Text(quoteProviders.first { $0.0 == feed }?.1 ?? "Importierter Anbieter: " + feed).font(
-              .caption
-            ).foregroundStyle(.secondary)
+            Text(quoteProviderTitle(feed)).font(.caption).foregroundStyle(.secondary)
             Spacer()
-            if !canUpdateHistoricalQuotes(security) {
+            if feed != discontinuedPortfolioReportFeed && !canUpdateHistoricalQuotes(security) {
               Text("Online-Abruf hier noch nicht verfügbar").font(.caption).foregroundStyle(
                 .secondary)
             }
@@ -474,7 +472,7 @@ private struct SecurityDetail: View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         let feed = latestQuoteFeed(for: security)
-        let label = quoteProviders.first { $0.0 == feed }?.1 ?? feed
+        let label = quoteProviderTitle(feed)
         PanelTitle(title: "Letzter Kurs", subtitle: "Separat gespeicherter Kurswert · \(label)") {
           Button {
             edit(.price(security, security.latest, target: .latest))
@@ -658,100 +656,25 @@ struct AccountsPage: View {
   }
 }
 
-struct BookingPage: View {
-  @ObservedObject var model: AppModel
-  @Binding var ownerFilter: String?
-  @Binding var type: String
-  let create: (BookingContext) -> Void
-  let edit: (PortfolioCore.Transaction) -> Void
-  @State private var search = ""
-  @State private var filterDates = false
-  @State private var from = Date.now.addingTimeInterval(-31_536_000)
-  @State private var until = Date.now
-
-  private var filtered: [PortfolioCore.Transaction] {
-    let names = ledgerNames(model.document)
-    let start = WorkbenchFormat.iso(from)
-    let end = WorkbenchFormat.iso(until)
-    return model.document.transactions.filter { row in
-      let day = String(row.date.prefix(10))
-      return (ownerFilter == nil || row.ownerId == ownerFilter)
-        && (type.isEmpty || row.type == type)
-        && (!filterDates || (day >= start && day <= end))
-        && (search.isEmpty
-          || [
-            names[row.ownerId], row.securityId.flatMap { names[$0] }, row.note,
-            bookingLabel(row.type),
-          ].compactMap { $0 }.contains { $0.localizedStandardContains(search) })
-    }.sorted { $0.date > $1.date }
-  }
-
-  var body: some View {
-    PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
-      Button {
-        create(BookingContext(ownerId: ownerFilter, type: optional(type)))
-      } label: {
-        Label("Buchung erfassen", systemImage: "plus")
-      }.buttonStyle(.borderedProminent)
-        .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
-    }
-    Panel {
-      VStack(alignment: .leading, spacing: 9) {
-        let rows = filtered
-        PanelTitle(
-          "Buchungsjournal", "\(rows.count) von \(model.document.transactions.count) Buchungen"
-        ).padding([.top, .horizontal], 14)
-        ViewThatFits(in: .horizontal) {
-          HStack { filters }
-          VStack(alignment: .leading) { filters }
-        }.padding(.horizontal, 14)
-        if filterDates {
-          HStack {
-            DatePicker("Von", selection: $from, in: ...until, displayedComponents: .date)
-            DatePicker("Bis", selection: $until, in: from..., displayedComponents: .date)
-          }.padding(.horizontal, 14)
-        }
-        if rows.isEmpty {
-          EmptyPanel(
-            "Keine passenden Buchungen",
-            "Erfasse eine Buchung, importiere Daten oder ändere die Filter.",
-            symbol: "list.bullet.rectangle")
-        } else {
-          BookingTable(rows: rows, document: model.document, edit: edit)
-        }
-      }
-    }
-  }
-
-  @ViewBuilder private var filters: some View {
-    SearchField(placeholder: "Buchung suchen", value: $search)
-    Picker("Konto / Depot", selection: $ownerFilter) {
-      Text("Alle").tag(String?.none)
-      ForEach(model.document.accounts) { Text($0.name).tag(Optional($0.id)) }
-      ForEach(model.document.portfolios) { Text($0.name).tag(Optional($0.id)) }
-    }.frame(maxWidth: 200)
-    Picker("Art", selection: $type) {
-      Text("Alle").tag("")
-      ForEach(
-        Set(model.document.transactions.map(\.type)).sorted { bookingLabel($0) < bookingLabel($1) },
-        id: \.self
-      ) { Text(bookingLabel($0)).tag($0) }
-    }.frame(maxWidth: 160)
-    Toggle("Zeitraum", isOn: $filterDates)
-  }
-}
-
 struct BookingTable: View {
   let rows: [PortfolioCore.Transaction]
   let document: PortfolioDocument
+  var selection: Binding<Set<String>>? = nil
+  var order: Binding<[KeyPathComparator<PortfolioCore.Transaction>]>? = nil
+  var counterpartNames: [String: String] = [:]
   let edit: (PortfolioCore.Transaction) -> Void
-  @State private var sortOrder = [
+  @State private var localSelection: Set<String> = []
+  @State private var localSortOrder = [
     KeyPathComparator(\PortfolioCore.Transaction.date, order: .reverse)
   ]
 
   var body: some View {
     let names = ledgerNames(document)
-    Table(rows.sorted(using: sortOrder), sortOrder: $sortOrder) {
+    let sort = order ?? $localSortOrder
+    Table(
+      rows.sorted(using: sort.wrappedValue), selection: selection ?? $localSelection,
+      sortOrder: sort
+    ) {
       TableColumn("Datum", value: \.date) { row in
         let time = WorkbenchFormat.transactionTime(row.date)
         VStack(alignment: .leading, spacing: 2) {
@@ -762,8 +685,16 @@ struct BookingTable: View {
         }.monospacedDigit()
       }.width(min: 73, ideal: 90)
       TableColumn("Buchungsart") { row in Text(bookingLabel(row.type)) }.width(min: 80, ideal: 125)
-      TableColumn("Konto / Depot") { row in Text(names[row.ownerId] ?? "—").lineLimit(1) }.width(
-        min: 90, ideal: 135)
+      TableColumn("Konto / Depot") { row in
+        VStack(alignment: .leading, spacing: 2) {
+          Text(names[row.ownerId] ?? "—").lineLimit(1)
+          if let counterpart = counterpartNames[row.id] {
+            Text(counterpart).font(.caption2).foregroundStyle(.secondary)
+              .lineLimit(1).help("Gegenkonto oder -depot: " + counterpart)
+              .accessibilityLabel("Gegenkonto oder -depot " + counterpart)
+          }
+        }
+      }.width(min: 90, ideal: 135)
       TableColumn("Wertpapier") { row in
         VStack(alignment: .leading, spacing: 2) {
           Text(row.securityId.flatMap { names[$0] } ?? "—").lineLimit(1)
@@ -780,7 +711,15 @@ struct BookingTable: View {
         Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit().fontWeight(.medium)
       }.width(min: 83, ideal: 110)
       TableColumn(" ") { row in EditButton(label: "Buchung bearbeiten") { edit(row) } }.width(30)
-    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-      height: tableHeight(rows.count, rowHeight: 36))
+    }
+    .contextMenu(forSelectionType: String.self) { ids in
+      if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) {
+        Button("Buchung bearbeiten") { edit(row) }
+      }
+    } primaryAction: { ids in
+      if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) { edit(row) }
+    }
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(rows.count, rowHeight: 36))
   }
 }

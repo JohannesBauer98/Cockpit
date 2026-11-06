@@ -1,0 +1,484 @@
+{
+  "clientFilterDefinitions": [],
+  "date": "2025-06-30",
+  "baseCurrency": "EUR",
+  "units": {
+    "money": "minor units (10^2)",
+    "shares": "10^8",
+    "quote": "10^8"
+  },
+  "counts": {
+    "accounts": 1,
+    "portfolios": 1,
+    "securities": 1
+  },
+  "balances": [
+    {
+      "accountId": "22222222-2222-4222-8222-222222222222",
+      "balance": "130611",
+      "currency": "EUR"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String",
+      "id": "logo",
+      "name": "Logo"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "ter",
+      "name": "Gesamtkostenquote (TER)"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Long",
+      "id": "aum",
+      "name": "Fondsgr\u00f6\u00dfe"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String",
+      "id": "vendor",
+      "name": "Anbieter"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "acquisitionFee",
+      "name": "Kaufgeb\u00fchr (prozentual)"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "managementFee",
+      "name": "Verwaltungsgeb\u00fchr (prozentual)"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [
+    {
+      "price": "12512500000",
+      "shares": "750000000",
+      "value": "93844",
+      "portfolioId": "33333333-3333-4333-8333-333333333333",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "currency": "EUR"
+    }
+  ],
+  "svdCases": [
+    {
+      "rounded": [
+        3,
+        7
+      ],
+      "ambiguous": [
+        false,
+        false
+      ],
+      "target": [
+        3.0,
+        7.0
+      ],
+      "solution": [
+        3.0,
+        7.0
+      ],
+      "rank": 2,
+      "matrix": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        5,
+        5
+      ],
+      "ambiguous": [
+        true,
+        true
+      ],
+      "target": [
+        10.0,
+        21.0
+      ],
+      "solution": [
+        5.199999999999999,
+        5.199999999999999
+      ],
+      "rank": 1,
+      "matrix": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        1,
+        4,
+        4
+      ],
+      "ambiguous": [
+        true,
+        true,
+        true
+      ],
+      "target": [
+        5.0,
+        8.0
+      ],
+      "solution": [
+        0.6666666666666656,
+        4.333333333333333,
+        3.6666666666666665
+      ],
+      "rank": 2,
+      "matrix": [
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        4,
+        6
+      ],
+      "ambiguous": [
+        false,
+        false
+      ],
+      "target": [
+        3.0,
+        5.0,
+        10.0
+      ],
+      "solution": [
+        3.666666666666665,
+        5.66666666666667
+      ],
+      "rank": 2,
+      "matrix": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        0,
+        0
+      ],
+      "ambiguous": [
+        true,
+        true
+      ],
+      "target": [
+        10.0,
+        20.0
+      ],
+      "solution": [
+        0.0,
+        0.0
+      ],
+      "rank": 0,
+      "matrix": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        -40055,
+        40313,
+        20221
+      ],
+      "ambiguous": [
+        true,
+        true,
+        true
+      ],
+      "target": [
+        -35000.0,
+        55479.0
+      ],
+      "solution": [
+        -40055.26923076923,
+        40313.19230769231,
+        20221.076923076922
+      ],
+      "rank": 2,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.25
+        ],
+        [
+          0.0,
+          1.0,
+          0.75
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        -2349,
+        4650,
+        -599
+      ],
+      "ambiguous": [
+        true,
+        true,
+        true
+      ],
+      "target": [
+        -2798.0,
+        4500.0
+      ],
+      "solution": [
+        -2348.692307692308,
+        4649.769230769231,
+        -599.0769230769225
+      ],
+      "rank": 2,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.75
+        ],
+        [
+          0.0,
+          1.0,
+          0.25
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        -22266,
+        25447,
+        -3181
+      ],
+      "ambiguous": [
+        true,
+        true,
+        true
+      ],
+      "target": [
+        -24175.0,
+        24175.0
+      ],
+      "solution": [
+        -22266.447368421053,
+        25447.368421052615,
+        -3180.9210526315755
+      ],
+      "rank": 2,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.6
+        ],
+        [
+          0.0,
+          1.0,
+          0.4
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        2,
+        1
+      ],
+      "ambiguous": [
+        false,
+        false
+      ],
+      "target": [
+        1.0,
+        2.0
+      ],
+      "solution": [
+        1.9999000199990005,
+        0.9998000099980004
+      ],
+      "rank": 2,
+      "matrix": [
+        [
+          0.0001,
+          1.0
+        ],
+        [
+          1.0,
+          0.0001
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        3,
+        3,
+        3
+      ],
+      "ambiguous": [
+        true,
+        true,
+        true
+      ],
+      "target": [
+        9.0,
+        18.0,
+        2.0
+      ],
+      "solution": [
+        2.999999999999999,
+        2.9999999999999987,
+        2.9999999999999987
+      ],
+      "rank": 1,
+      "matrix": [
+        [
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0,
+          2.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "rounded": [
+        3,
+        4,
+        2
+      ],
+      "ambiguous": [
+        false,
+        false,
+        false
+      ],
+      "target": [
+        4.0,
+        5.0,
+        6.0,
+        8.0
+      ],
+      "solution": [
+        2.5714285714285703,
+        3.571428571428571,
+        1.5714285714285707
+      ],
+      "rank": 3,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "cc9c81fbb9b26ee0c189d15df3d9193c2cf042439ba06d6f74079aa8eca5b547",
+    "harnessSha256": "efe4bb289733836a397d390df779900a63463c399748d56fe31667ce1ea29f29",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-06T00:08:25.522977+00:00",
+    "options": {
+      "date": "2025-06-30",
+      "startExclusive": null,
+      "trades": false,
+      "rebalance": false,
+      "rebalanceMulti": null,
+      "rebalanceExcludeStock": false,
+      "rebalanceRounding": false,
+      "rebalanceParent": false,
+      "rebalanceWeight": null,
+      "splitPrecision": false,
+      "planPrecision": false,
+      "quoteQuality": false,
+      "svd": true,
+      "events": false,
+      "interest": false,
+      "interestLong": false,
+      "payments": false,
+      "eonia": false,
+      "irrCases": false,
+      "weights": null,
+      "portfolio": null,
+      "account": null,
+      "portfolios": null,
+      "accounts": null,
+      "generatePlans": false
+    }
+  }
+}

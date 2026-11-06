@@ -52,6 +52,7 @@ private struct EntityEditor: View {
   @State private var coinID = ""
   @State private var schemeCode = ""
   @State private var siftingAssetClass = "stocks"
+  @State private var quandl = QuandlQuoteDraft()
   @State private var calendar = "default"
   @State private var feedURL = ""
   @State private var dateColumn = ""
@@ -82,6 +83,7 @@ private struct EntityEditor: View {
       _schemeCode = State(initialValue: row?.feedProperties?["SCHEMECODE"] ?? "")
       _siftingAssetClass = State(
         initialValue: row?.feedProperties?["SIFTINGASSETCLASS"] ?? "stocks")
+      _quandl = State(initialValue: QuandlQuoteDraft(row))
       _calendar = State(initialValue: row?.calendar ?? "default")
       _feedURL = State(initialValue: row?.feedUrl ?? "")
       _dateColumn = State(initialValue: displayedColumn(row?.feedProperties?["DATE_COLUMN"]))
@@ -171,7 +173,7 @@ private struct EntityEditor: View {
         }
         Picker("Kursanbieter", selection: $feed) {
           if !quoteProviders.contains(where: { $0.0 == feed }) {
-            Text("Importiert: " + feed).tag(feed)
+            Text(quoteProviderTitle(feed)).tag(feed)
           }
           ForEach(quoteProviders, id: \.0) { Text($0.1).tag($0.0) }
         }
@@ -202,6 +204,14 @@ private struct EntityEditor: View {
           }
           Text("Die Anlageklasse gilt für die Historie und den letzten Kurs von Sifting.")
             .font(.caption).foregroundStyle(.secondary)
+        }
+        if usesFeed(QuandlQuoteDraft.feed) {
+          TextField("Datensatzcode", text: $quandl.code, prompt: Text("DATABASE/DATASET"))
+          TextField("Optionale Schlusskursspalte", text: $quandl.close, prompt: Text("Close"))
+          Text(
+            "Datensatzcode und Spaltenname gelten für die Historie und den letzten Kurs von Nasdaq Data Link."
+          )
+          .font(.caption).foregroundStyle(.secondary)
         }
         if quoteURLFeeds.contains(feed) {
           TextField("HTTPS-Adresse", text: $feedURL)
@@ -278,7 +288,7 @@ private struct EntityEditor: View {
         if !latestQuote.feed.isEmpty
           && !latestQuoteProviders.contains(where: { $0.0 == latestQuote.feed })
         {
-          Text("Importierte Quelle \(latestQuote.feed)").tag(latestQuote.feed)
+          Text(quoteProviderTitle(latestQuote.feed)).tag(latestQuote.feed)
         }
         ForEach(latestQuoteProviders, id: \.0) { Text($0.1).tag($0.0) }
       }
@@ -416,6 +426,7 @@ private struct EntityEditor: View {
             row.feedProperties = properties
           }
         }
+        if usesFeed(QuandlQuoteDraft.feed) { try quandl.apply(to: &row, original: current) }
         if quoteURLFeeds.contains(feed) {
           let url = optional(feedURL)
           if current?.feed != feed || url != current?.feedUrl {
@@ -1014,10 +1025,12 @@ let quoteProviders: [(String, String)] = [
   ("EUROSTATHICP", "Eurostat-Verbraucherpreisindex"),
   ("CREDITSUISSE_HTML_TABLE", "Credit Suisse NAV"), ("SIFTING", "Sifting"),
   ("LEEWAY", "Leeway"),
+  ("FINNHUB-CANDLE", "Finnhub"), (QuandlQuoteDraft.feed, "Nasdaq Data Link (Quandl)"),
 ]
 
 private let requiredQuoteKeys: Set<String> = [
-  "ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA", "SIFTING", "LEEWAY",
+  "ALPHAVANTAGE", "EODHISTORICALDATA", "TWELVEDATA", "SIFTING", "LEEWAY", "FINNHUB-CANDLE",
+  QuandlQuoteDraft.feed,
 ]
 private let siftingAssetClasses = [
   ("stocks", "Aktien"), ("forex", "Devisen"), ("crypto", "Kryptowährungen"),

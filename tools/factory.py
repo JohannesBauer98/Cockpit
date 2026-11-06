@@ -55,6 +55,37 @@ def validate(matrix, tasks):
             errors.append(f"Unbekannte Abhängigkeit: {key}")
             return
         task = by_id[key]
+        if task.get("status") not in {"planned", "active", "done"}:
+            errors.append(f"Ungültiger Aufgabenstatus: {key}")
+        if not task.get("scope"):
+            errors.append(f"Aufgabengeltungsbereich fehlt: {key}")
+        if task.get("status") == "done":
+            if not task.get("evidence"):
+                errors.append(f"Erledigungsnachweis fehlt: {key}")
+            for filename in task.get("evidence", []):
+                try:
+                    if not isinstance(filename, str):
+                        raise ValueError("Nachweispfad muss Text sein")
+                    path = (ROOT / filename).resolve()
+                    if not path.is_relative_to((ROOT / "reference").resolve()):
+                        raise ValueError("Erledigungsnachweis muss im öffentlichen Referenzverzeichnis liegen")
+                    evidence = json.loads(path.read_text())
+                    if not isinstance(evidence, dict):
+                        raise ValueError("Nachweis muss ein JSON-Objekt sein")
+                    comparison_passed = evidence.get("passed") is True
+                    checkpoint_passed = (
+                        evidence.get("target") == "native macOS Swift/SwiftUI"
+                        and evidence.get("releaseBuild") == "passed"
+                        and evidence.get("adHocSignatureVerification") == "passed"
+                        and evidence.get("factoryChecks") == "passed"
+                        and evidence.get("nativeChecks", {}).get("total", 0) > 0
+                        and evidence.get("nativeViewAssertions", 0) > 0
+                        and bool(evidence.get("checkedAt"))
+                    )
+                    if not (comparison_passed or checkpoint_passed):
+                        raise ValueError("Kein bestandener nativer Vergleich oder Release-Checkpoint")
+                except (OSError, ValueError, TypeError, AttributeError) as error:
+                    errors.append(f"Erledigungsnachweis {key}: {filename}: {error}")
         if not task.get("acceptance"):
             errors.append(f"Abnahmekriterien fehlen: {key}")
         for feature in task["features"]:

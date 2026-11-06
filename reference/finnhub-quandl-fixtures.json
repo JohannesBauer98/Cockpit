@@ -1,0 +1,72 @@
+{
+  "cases": [
+    {
+      "id": "finnhub-historical",
+      "provider": "FINNHUB-CANDLE",
+      "mode": "historical",
+      "body": "{\"s\": \"ok\", \"t\": [1735776000, 1735862400, 1735948800, 1736035200], \"c\": [100.123456785, 5e-09, null, 0], \"h\": [101.123456785, null, 2, 0], \"l\": [99.123456785, 0, null, 0], \"v\": [12345, 5678, 5, 6]}"
+    },
+    {
+      "id": "finnhub-latest",
+      "provider": "FINNHUB-CANDLE",
+      "mode": "latest",
+      "body": "{\"t\": 1735776000, \"c\": 100.123456785, \"h\": 101.123456785, \"l\": 99.123456785}"
+    },
+    {
+      "id": "finnhub-no-data",
+      "provider": "FINNHUB-CANDLE",
+      "mode": "historical",
+      "body": "{\"s\": \"no_data\"}"
+    },
+    {
+      "id": "quandl-default",
+      "provider": "QUANDL-DATASETS",
+      "mode": "historical",
+      "body": "{\"dataset_data\": {\"column_names\": [\"Date\", \"Open\", \"High\", \"Low\", \"Close\", \"Traded Volume\"], \"data\": [[\"2025-01-02\", 100, 101.123456785, 99.123456785, 100.123456785, 5000000000], [\"2025-01-03\", 100, null, null, 101.2, 123.9], [\"2025-01-04\", 0, 0, 0, 0, 0]]}}"
+    },
+    {
+      "id": "quandl-custom",
+      "provider": "QUANDL-DATASETS",
+      "mode": "historical",
+      "body": "{\"dataset_data\": {\"column_names\": [\"DATE\", \"Close\", \"Custom price\"], \"data\": [[\"2025-01-02\", 1, 2.345678905], [\"2025-01-03\", 2, 4.5]]}}",
+      "closeColumn": "Custom price"
+    },
+    {
+      "id": "quandl-nav-latest",
+      "provider": "QUANDL-DATASETS",
+      "mode": "latest",
+      "body": "{\"dataset_data\": {\"column_names\": [\"Date\", \"Net Asset Value\"], \"data\": [[\"2025-01-02\", 5.123456785]]}}"
+    },
+    {
+      "id": "quandl-custom-missing-fallback",
+      "provider": "QUANDL-DATASETS",
+      "mode": "historical",
+      "body": "{\"dataset_data\": {\"column_names\": [\"DATE\", \"Close\"], \"data\": [[\"2025-01-02\", 4.25]]}}",
+      "closeColumn": "Not available"
+    },
+    {
+      "id": "quandl-duplicate-close",
+      "provider": "QUANDL-DATASETS",
+      "mode": "historical",
+      "body": "{\"dataset_data\": {\"column_names\": [\"Date\", \"Close\", \"Net Asset Value\"], \"data\": [[\"2025-01-02\", 3, 5.25]]}}"
+    },
+    {
+      "id": "quandl-signed-volume",
+      "provider": "QUANDL-DATASETS",
+      "mode": "historical",
+      "body": "{\"dataset_data\": {\"column_names\": [\"Date\", \"Close\", \"Traded Volume\"], \"data\": [[\"2025-01-02\", 10, -2.9], [\"2025-01-03\", 10, 4294967295], [\"2025-01-04\", 10, 4294967294]]}}"
+    },
+    {
+      "id": "finnhub-latest-zero",
+      "provider": "FINNHUB-CANDLE",
+      "mode": "latest",
+      "body": "{\"t\": 1735776000, \"c\": 0}"
+    },
+    {
+      "id": "quandl-missing-data",
+      "provider": "QUANDL-DATASETS",
+      "mode": "historical",
+      "body": "{\"dataset_data\": {\"column_names\": [\"Date\", \"Close\"]}}"
+    }
+  ]
+}

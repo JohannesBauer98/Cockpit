@@ -17,19 +17,11 @@ public struct TaxonomyAllocation: Codable, Sendable, Equatable {
   public var items: [CategoryAllocation]
   public var warnings: [String]
 }
-/// Target weights are relative to each parent; actual assignments are weighted fractions of each vehicle.
-public func calculateTaxonomyAllocation(
-  _ document: PortfolioDocument, taxonomyId: String, options: OverviewOptions
-) throws -> TaxonomyAllocation {
-  guard let taxonomy = document.taxonomies.first(where: { $0.id == taxonomyId }) else {
-    throw PortfolioCalculationError.unsupported("Taxonomie nicht gefunden.")
-  }
-  let overview = try calculateOverview(document, options: options)
-  let currency = options.currency ?? document.baseCurrency
-  let rates = try RateBook(document.exchangeRates ?? [])
-  var warnings = overview.warnings
+func taxonomyVehicleValues(
+  _ document: PortfolioDocument, options: OverviewOptions, overview: Overview, rates: RateBook,
+  currency: String
+) throws -> [String: Decimal?] {
   var vehicles: [String: Decimal?] = [:]
-  var weights: [String: Decimal] = [:]
   for account in overview.balances {
     let amount = try decimal(account.balance)
     if amount == 0 {
@@ -73,6 +65,24 @@ public func calculateTaxonomyAllocation(
       vehicles[id] = .some(nil)
     }
   }
+  return vehicles
+}
+
+/// Target weights are relative to each parent; actual assignments are weighted fractions of each vehicle.
+public func calculateTaxonomyAllocation(
+  _ document: PortfolioDocument, taxonomyId: String, options: OverviewOptions
+) throws -> TaxonomyAllocation {
+  guard let taxonomy = document.taxonomies.first(where: { $0.id == taxonomyId }) else {
+    throw PortfolioCalculationError.unsupported("Taxonomie nicht gefunden.")
+  }
+  let overview = try calculateOverview(document, options: options)
+  let currency = options.currency ?? document.baseCurrency
+  let rates = try RateBook(document.exchangeRates ?? [])
+  var warnings = overview.warnings
+  let vehicles = try taxonomyVehicleValues(
+    document, options: options, overview: overview,
+    rates: rates, currency: currency)
+  var weights: [String: Decimal] = [:]
   let total = try overview.totalValue.map(decimal)
   var seen: Set<String> = []
   var items: [CategoryAllocation] = []

@@ -35,7 +35,7 @@ if architecture not in {"arm64", "x86_64"}:
 with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     temp = Path(temporary)
     snapshot = temp / "Sources"
-    for folder in ("PortfolioCore", "PortfolioIO", "VermoegenApp"):
+    for folder in ("PortfolioCore", "PortfolioIO", "PortfolioPersistence", "VermoegenApp"):
         shutil.copytree(SOURCES / folder, snapshot / folder)
     snapshot_views = snapshot / "VermoegenApp" / "Views"
     main = temp / "main.swift"
@@ -58,7 +58,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         "Design.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
         "GroupWeightDraft.swift",
         "PDFImportLoader.swift", "PDFImportReview.swift",
-        "ReportAnalysisRequest.swift",
+        "ReportAnalysisRequest.swift", "BookingJournal.swift", "RebalancingDraft.swift",
         "SecuritySelectionOperations.swift",
         "SecurityLedgerReport.swift", "SecurityNoteOperations.swift",
         "CurrencyHistory.swift", "TradeReportRows.swift", "RiskReturnSeries.swift",
@@ -71,6 +71,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     executable = temp / "view-checks"
     compile_swift([str(snapshot_views / name) for name in files] + [
         str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
+        str(snapshot / "PortfolioPersistence" / "LedgerCommands.swift"),
         str(main), "-lPortfolioCore", "-lPortfolioIO", "-o", str(executable),
     ])
     subprocess.run([str(executable)], check=True, cwd=ROOT)

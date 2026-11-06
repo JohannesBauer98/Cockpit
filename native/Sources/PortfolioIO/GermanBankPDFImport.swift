@@ -27,6 +27,7 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
         var gross: String
         var amount: String, refund = Decimal.zero, refundDate: String?
         var negativeSale = false
+        var comdirectFXDiscount = false
         var refundUnits: [TransactionUnit] = []
         var units: [TransactionUnit] = []
         func fee(_ value: String, _ code: String, type: String = "FEE") throws { let value = try pdfAmount(value); if value != "0" { units.append(TransactionUnit(type: type, amount: value, currency: try importCurrency(code))) } }
@@ -152,12 +153,24 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
             }
             var rate = Decimal(1)
             if currency != securityCurrency {
-                let quoted = decimalValue(try importNumber(pdfMatch(text, "Umrechn\\. zum Dev\\. kurs (\(pdfNumber))", "Devisenkurs")[1], locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Ungültiger Devisenkurs") }
+                let quoted = decimalValue(try importNumber(pdfMatch(text, "(?:Umrechn\\. zum Dev\\. kurs|Umrechnung zum Devisenkurs) (\(pdfNumber))", "Devisenkurs")[1], locale: "de")); guard quoted > 0 else { throw PortfolioIOError.invalid("Ungültiger Devisenkurs") }
                 rate = rounded(1 / quoted, scale: 10)
             }
             gross = decimalString(rounded(rawGross * rate))
-            if let discount = regexFirst(text, "^\(pdfNumber)% Reduktion Kaufaufschlag : \(currency) (\(pdfNumber))-?$", options: .anchorsMatchLines) {
-                guard type == "BUY" && currency == securityCurrency else { throw PortfolioIOError.invalid("Fremdwährungs-Kaufaufschlag benötigt separate Regel") }; gross = decimalString(decimalValue(gross) - decimalValue(try pdfAmount(discount[1])))
+            if let discount = regexFirst(text, "^\(pdfNumber)% Reduktion Kaufaufschlag : ([A-Z]{3}) (\(pdfNumber))-?$", options: .anchorsMatchLines) {
+                guard type == "BUY", discount[1] == securityCurrency else { throw PortfolioIOError.invalid("Kaufaufschlag in abweichender Währung oder ohne Kauf") }
+                let reduced = rawGross - decimalValue(try pdfAmount(discount[2]))
+                guard reduced > 0 else { throw PortfolioIOError.invalid("Kaufaufschlagsrabatt überschreitet den Kurswert") }
+                if currency == securityCurrency { gross = decimalString(reduced) }
+                else {
+                    let foreign = try pdfAmount(pdfMatch(text, "^Ausmachender Betrag : \(securityCurrency) (\(pdfNumber))$", "Rabattierter Fremdwährungsbetrag")[1])
+                    let converted = try pdfAmount(pdfMatch(text, "^Umrechnung zum Devisenkurs \(pdfNumber) : \(currency) (\(pdfNumber))$", "Rabattierte Umrechnung")[1])
+                    guard decimalValue(foreign) == reduced, converted == amount,
+                        abs(rounded(reduced * rate) - decimalValue(converted)) <= Decimal(string: "0.01")! else {
+                        throw PortfolioIOError.invalid("Comdirect-Fondsrabatt und Bankumrechnung stimmen nicht überein")
+                    }
+                    gross = converted; comdirectFXDiscount = true
+                }
             }
             if currency != securityCurrency { units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(rawGross), forexCurrency: securityCurrency, exchangeRate: decimalString(rate))) }
             for line in (text.components(separatedBy: "Steuerliche Behandlung:").first ?? text).components(separatedBy: "\n") {
@@ -172,8 +185,13 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
         if bank == "Comdirect", text.contains("Steuerliche Behandlung:") {
             let sections = text.components(separatedBy: "Steuerliche Behandlung:"); guard sections.count == 2 else { throw PortfolioIOError.invalid("Mehrere Steuerbehandlungen benötigen separate Zuordnung") }
             let compact = sections[1].replacingOccurrences(of: "[\\s_]", with: "", options: .regularExpression)
-            guard let tax = regexFirst(compact, "(abgef.hrteSteuern|erstatteteSteuern)([A-Z]{3})([+-]?[0-9.]+,[0-9]{2})"), tax[2] == currency else { throw PortfolioIOError.invalid("Zugehörige Steuerbehandlung nicht vollständig erkannt") }
-            var value = decimalValue(try pdfAmount(tax[3]))
+            guard let tax = regexFirst(compact, "(abgef.hrteSteuern|erstatteteSteuern)([A-Z]{3})([+-]?[0-9.]+,[0-9]{2})(?:([A-Z]{3})([+-]?[0-9.]+,[0-9]{2}))?"),
+                (tax[4].isEmpty ? tax[2] : tax[4]) == currency else { throw PortfolioIOError.invalid("Zugehörige Steuerbehandlung nicht vollständig erkannt") }
+            var value = decimalValue(try pdfAmount(tax[5].isEmpty ? tax[3] : tax[5]))
+            if !tax[4].isEmpty {
+                guard type == "SELL", currency == securityCurrency, !negativeSale else { throw PortfolioIOError.invalid("Mehrwährungssteuer nur für belegten Fremdwährungskonto-Verkauf unterstützt") }
+                try validateComdirectTradeTaxCurrencies(sections[1], tax: tax, beforeAmount: amount, currency: currency, date: date)
+            }
             if let credit = regexFirst(compact, "\\(angerechneteausl.ndischeQuellensteuer:\(currency)([0-9.]+,[0-9]{2})\\)") { value += decimalValue(try pdfAmount(credit[1])) }
             guard !negativeSale || value == 0 else { throw PortfolioIOError.invalid("Negativer Verkauf mit zusätzlicher Steuer benötigt separate Zuordnung") }
             if tax[1].hasPrefix("erstattete") {
@@ -214,6 +232,10 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
                 units[index] = try buildGrossValueUnit(transaction: tx, forexAmount: old.forexAmount!, forexCurrency: old.forexCurrency!, exchangeRate: old.exchangeRate!)
                 gross = decimalString(expected)
             }
+        }
+        if comdirectFXDiscount, let index = units.firstIndex(where: { $0.type == "GROSS_VALUE" }) {
+            let transaction = Transaction(id: "preview", ownerType: "portfolio", ownerId: context.portfolioId ?? "", type: type, date: date, amount: amount, currency: currency, shares: shares, units: units)
+            units[index] = try correctComdirectDiscountGross(transaction, original: units[index])
         }
         guard decimalValue(gross) + (type == "BUY" ? charges : -charges) == decimalValue(amount) else { throw PortfolioIOError.invalid("Brutto-/Nettoabgleich fehlgeschlagen; weitere Gebühren, Steuern oder Teilbuchungen") }
         let security = try importSecurity(&result, context, name: name, isin: isin, currency: securityCurrency)

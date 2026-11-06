@@ -316,5 +316,137 @@ for weights in [("2500", "7500"), ("7500", "2500")] {
   do { _ = try calculateSimpleRebalancing(unsupportedParent, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: "0.13", includedVehicleIds: ["a", "s", "rb-extra"]) } catch { rejected = true }
   try require(rejected, "unverified parent SVD weighting \(weights.0)/\(weights.1) is rejected")
 }
-return 211
+struct SVDGolden: Decodable {
+  struct Scenario: Decodable { var matrix: [[Double]]; var target: [Double]; var solution: [Double]; var rounded: [Int]; var rank: Int; var ambiguous: [Bool] }
+  var svdCases: [Scenario]
+}
+let svdGolden = try JSONDecoder().decode(SVDGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/svd-matrices.pp-0.90.0.json")))
+for (index, row) in svdGolden.svdCases.enumerated() {
+  let actual = try solvePortfolioLeastSquares(row.matrix, target: row.target)
+  let rounded = actual.values.map { Int(floor($0 + 0.5)) }
+  try require(actual.rank == row.rank && actual.ambiguous == row.ambiguous && rounded == row.rounded && zip(actual.values, row.solution).allSatisfy { abs($0 - $1) < 1e-8 }, "Commons Math SVD independent matrix \(index): actual \(actual.values), expected \(row.solution)")
+}
+struct LinearRebalancingGolden: Decodable {
+  struct Item: Decodable { var id: String; var cents: Int64; var exact: Bool; var ambiguous: Bool }
+  struct Scenario: Decodable { var matrix: [[Double]]; var target: [Int64]; var total: Int64; var items: [Item] }
+  var linearRebalancing: [Scenario]
+}
+let linearGolden = try JSONDecoder().decode(LinearRebalancingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/linear-rebalancing.pp-0.90.0.json")))
+for (index, row) in linearGolden.linearRebalancing.enumerated() {
+  let equations = zip(row.matrix, row.target).map { coefficients, target in LinearRebalancingConstraint(weights: Dictionary(uniqueKeysWithValues: coefficients.enumerated().filter { $0.element != 0 }.map { ("v\($0.offset)", $0.element) }), targetCents: target) }
+  let actual = try solvePortfolioRebalancing(equations, totalCents: row.total)
+  let flagsMatch = row.items.allSatisfy { actual[$0.id]?.exact == $0.exact && actual[$0.id]?.ambiguous == $0.ambiguous }
+  let amountsMatch = row.items.allSatisfy { actual[$0.id]?.cents == $0.cents }
+  func residual(_ values: [String: Int64]) -> Double {
+    sqrt(zip(row.matrix, row.target).reduce(0.0) { total, equation in
+      let predicted = equation.0.enumerated().reduce(0.0) { $0 + $1.element * Double(values["v\($1.offset)"] ?? 0) }
+      return total + pow(predicted - Double(equation.1), 2)
+    })
+  }
+  let originalValues = Dictionary(uniqueKeysWithValues: row.items.map { ($0.id, $0.cents) })
+  let actualValues = actual.mapValues(\.cents)
+  let roundingBound = sqrt(row.matrix.reduce(0.0) { $0 + pow($1.reduce(0.0) { $0 + abs($1) }, 2) })
+  let equivalent = row.items.contains(where: { !$0.exact }) && actual.values.reduce(Int64(0), { $0 + $1.cents }) == row.total && originalValues.values.reduce(Int64(0), +) == row.total && abs(residual(actualValues) - residual(originalValues)) <= roundingBound + 1e-8
+  try require(flagsMatch && (amountsMatch || equivalent), "PP fixed sum rebalancing matrix \(index): \(actual), expected \(row.items)")
+}
+for value in ["100", "2500", "5000", "7500", "9900"] {
+  var scenarioDoc = parentRebalanceDoc
+  scenarioDoc.taxonomies[0].root.children[0].weight = value
+  scenarioDoc.taxonomies[0].root.children[1].weight = String(10000 - Int(value)!)
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-parent-weight-\(value).pp-0.90.0.json")))
+  for scenario in golden.rebalance where ["-39", "0", "13"].contains(scenario.amount) {
+    let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+    let result = try calculateGeneralRebalancing(scenarioDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
+    for original in scenario.items {
+      let expected = NSDecimalNumber(decimal: Decimal(string: original.change)! / 100).stringValue
+      let actual = result.items.first { $0.vehicleId == parentIDMap[original.id] }
+      let difference = actual.flatMap { Decimal(string: $0.change) }.map { abs($0 - Decimal(string: expected)!) }
+      try require((difference ?? 1) <= Decimal(string: "0.01")! && actual?.ambiguous == original.ambiguous && actual?.exact == original.exact && result.warnings.contains(where: { $0.contains("Cent abweichen") }), "general PP SVD taxonomy \(value) \(scenario.amount): \(String(describing: actual)), expected \(expected)")
+    }
+  }
+}
+var overlapRebalance = rebalanceDoc
+overlapRebalance.taxonomies[0].root.children[0].assignments[0].weight = "7500"
+overlapRebalance.taxonomies[0].root.children[1].assignments.append(ClassificationAssignment(vehicleId: "s", weight: "2500"))
+let overlapGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-overlap.pp-0.90.0.json")))
+for scenario in overlapGolden.rebalance {
+  let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+  let result = try calculateGeneralRebalancing(overlapRebalance, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s"])
+  for original in scenario.items {
+    let expected = NSDecimalNumber(decimal: Decimal(string: original.change)! / 100).stringValue
+    let actual = result.items.first { $0.vehicleId == parentIDMap[original.id] }
+    try require(actual?.change == expected && actual?.exact == original.exact && actual?.ambiguous == original.ambiguous, "PP overlapping taxonomy \(scenario.amount) \(original.id)")
+  }
+}
+var inexactTaxonomy = rebalanceDoc
+inexactTaxonomy.taxonomies[0].root.children[0].weight = "2000"
+inexactTaxonomy.taxonomies[0].root.children[0].assignments[0].weight = "5000"
+inexactTaxonomy.taxonomies[0].root.children.append(Classification(id: "rbother", name: "Other", weight: "4000", assignments: [ClassificationAssignment(vehicleId: "s", weight: "5000")]))
+let inexactGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-inexact.pp-0.90.0.json")))
+for scenario in inexactGolden.rebalance {
+  let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+  let result = try calculateGeneralRebalancing(inexactTaxonomy, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s"])
+  for original in scenario.items {
+    let expected = NSDecimalNumber(decimal: Decimal(string: original.change)! / 100).stringValue
+    let actual = result.items.first { $0.vehicleId == parentIDMap[original.id] }
+    try require(actual?.change == expected && actual?.exact == original.exact && actual?.ambiguous == original.ambiguous && result.warnings.contains(where: { $0.contains("Cent abweichen") }), "PP inexact taxonomy \(scenario.amount) \(original.id)")
+  }
+}
+for (fixture, sample) in [("reference/rebalance-excluded.pp-0.90.0.json", rebalanceDoc), ("reference/rebalance-excluded-balanced.pp-0.90.0.json", balancedRebalance)] {
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: fixture)))
+  for scenario in golden.rebalance {
+    let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+    let result = try calculateGeneralRebalancing(sample, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a"])
+    for original in scenario.items {
+      let expected = NSDecimalNumber(decimal: Decimal(string: original.change)! / 100).stringValue
+      let actual = result.items.first { $0.vehicleId == parentIDMap[original.id] }
+      try require(actual?.change == expected && actual?.exact == original.exact && actual?.ambiguous == original.ambiguous, "PP general excluded taxonomy \(scenario.amount)")
+    }
+  }
+}
+var invalidLinearRejected = false
+do { _ = try solvePortfolioRebalancing([LinearRebalancingConstraint(weights: ["bad": .infinity], targetCents: 100)], totalCents: 100) } catch { invalidLinearRejected = true }
+try require(invalidLinearRejected, "general rebalancer rejects non-finite coefficients")
+for weightText in ["100", "2500", "5000", "7500", "9900"] {
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-parent-weight-\(weightText).pp-0.90.0.json")))
+  let weight = Double(weightText)! / 10000
+  let other = 1 - weight
+  for scenario in golden.rebalance {
+    let amount = Double(scenario.amount)!
+    let first = floor(136968 * weight + 0.5) - 106356 + floor(amount * weight + 0.5)
+    let second = floor(136968 * other + 0.5) - 30612 + floor(amount * other + 0.5)
+    let result = try solvePortfolioLeastSquares([[1, 0, weight], [0, 1, other]], target: [first, second])
+    let ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "77777777-7777-4777-8777-777777777777"]
+    let original = ids.map { id in Double(scenario.items.first { $0.id == id }!.change)! }
+    let centsAgree = zip(result.values, original).allSatisfy { abs(floor($0 + 0.5) - $1) <= 1 }
+    let residualsAgree = abs(result.values[0] + weight * result.values[2] - first) < 1e-7 && abs(result.values[1] + other * result.values[2] - second) < 1e-7
+    let minimumNorm = abs(result.values[2] - weight * result.values[0] - other * result.values[1]) < 1e-7
+    try require(centsAgree && residualsAgree && minimumNorm && result.rank == 2 && result.ambiguous == [true, true, true], "PP parent SVD matrix \(weightText)/\(scenario.amount)")
+  }
+}
+var excludedParentRejected = false
+do { _ = try calculateGeneralRebalancing(parentRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: "0", includedVehicleIds: ["a", "s"]) } catch { excludedParentRejected = true }
+try require(excludedParentRejected, "excluded ancestor is never silently included in rebalancing")
+let baselineRebalanceGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalancing.pp-0.90.0.json")))
+for scenario in baselineRebalanceGolden.rebalance {
+  let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+  let result = try calculateGeneralRebalancing(rebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s"])
+  for original in scenario.items {
+    let expected = NSDecimalNumber(decimal: Decimal(string: original.change)! / 100).stringValue
+    let actual = result.items.first { $0.vehicleId == parentIDMap[original.id] }
+    try require(actual?.change == expected && actual?.exact == original.exact && actual?.ambiguous == original.ambiguous, "PP general simple taxonomy \(scenario.amount) \(original.id)")
+  }
+}
+var oversizedSVDRejected = false
+do { _ = try solvePortfolioLeastSquares([Array(repeating: 1, count: 129)], target: [1]) } catch { oversizedSVDRejected = true }
+var oversizedMoneyRejected = false
+do { _ = try solvePortfolioRebalancing([], totalCents: Int64.max) } catch { oversizedMoneyRejected = true }
+try require(oversizedSVDRejected && oversizedMoneyRejected, "SVD and financial values have explicit safe bounds")
+var nonfiniteSVDResultRejected = false
+do { _ = try solvePortfolioLeastSquares([[1e-150]], target: [1e308]) } catch { nonfiniteSVDResultRejected = true }
+try require(nonfiniteSVDResultRejected, "finite SVD inputs with overflowing solution are rejected")
+var nonfiniteSVDToleranceRejected = false
+do { _ = try solvePortfolioLeastSquares([[1e308, 0], [0, 1e308]], target: [1, 1]) } catch { nonfiniteSVDToleranceRejected = true }
+try require(nonfiniteSVDToleranceRejected, "finite matrix producing overflow tolerance is rejected")
+return 809
 }

@@ -2,6 +2,15 @@ import PortfolioCore
 import PortfolioMarketData
 import SwiftUI
 
+let discontinuedPortfolioReportFeed = "PORTFOLIO-REPORT"
+
+func quoteProviderTitle(_ feed: String) -> String {
+  if feed == discontinuedPortfolioReportFeed {
+    return "Portfolio Report (seit 20.11.2025 eingestellt)"
+  }
+  return quoteProviders.first { $0.0 == feed }?.1 ?? "Importierte Quelle \(feed)"
+}
+
 func canUpdateHistoricalQuotes(_ security: Security) -> Bool {
   guard let feed = security.feed, feed != "MANUAL" else { return false }
   return quoteProviders.contains { $0.0 == feed }

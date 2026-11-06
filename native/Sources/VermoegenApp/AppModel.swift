@@ -326,24 +326,32 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       error = "Die Datenbank ist nicht verfügbar."
       return false
     }
+    let savedRevision: Int64
     do {
       try LedgerCommands.validate(updated)
       try validatePortfolioGroupReferences(updated)
-      let savedRevision = try store.save(
+      savedRevision = try store.save(
         updated, name: projectName, description: description, expectedRevision: revision)
-      document = updated
-      revision = savedRevision
-      history = try store.history()
-      redoAvailable = try store.canRedo()
-      error = nil
-      status = description
-      if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
-      refresh()
-      return true
     } catch {
       self.error = error.localizedDescription
       return false
     }
+    document = updated
+    revision = savedRevision
+    error = nil
+    status = description
+    do {
+      history = try store.history()
+      redoAvailable = try store.canRedo()
+    } catch {
+      // The transaction has committed. A later history read must not report the save as failed.
+      history = []
+      redoAvailable = false
+      self.error = "Die Änderung wurde gespeichert. Der Änderungsverlauf konnte nicht geladen werden: \(error.localizedDescription)"
+    }
+    if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
+    refresh()
+    return true
   }
   @discardableResult func updateDocument(
     _ description: String = "Änderung", _ edit: (inout PortfolioDocument) throws -> Void
@@ -369,6 +377,17 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   }
   @discardableResult func deleteTransaction(_ id: String) -> Bool {
     updateDocument("Buchung gelöscht") { LedgerCommands.deleteTransaction(id, in: &$0) }
+  }
+  @discardableResult func deleteTransactions(
+    _ ids: Set<String>, expectedIdentity: UUID, expectedRevision: Int64
+  ) -> Bool {
+    guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
+      error = "Das Portfolio wurde während der Auswahl geändert. Bitte die Buchungen erneut auswählen."
+      return false
+    }
+    return updateDocument("Ausgewählte Buchungen gelöscht") {
+      try LedgerCommands.deleteTransactions(ids, in: &$0)
+    }
   }
   func undo() {
     guard databaseReady, let store else {
