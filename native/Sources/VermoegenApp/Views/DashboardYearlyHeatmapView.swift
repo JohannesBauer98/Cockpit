@@ -46,13 +46,11 @@ struct DashboardYearlyHeatmapView: View {
         DashboardYearlyHeatmapConfiguration.ColorSchema.usesDarkText(on: code) ? .black : .white
       } ?? .secondary
     let label = WorkbenchFormat.percent(value, signed: true)
-    return Text(label)
-      .font(.caption2.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.75)
-      .frame(width: 102, height: 25)
-      .foregroundStyle(foreground)
-      .background(background, in: RoundedRectangle(cornerRadius: 4))
-      .accessibilityLabel("\(row), \(column)")
-      .accessibilityValue(value == nil ? "Offen" : label)
+    return ChartHeatmapCell(
+      title: "\(row) · \(column)", value: label, tint: background, foreground: foreground,
+      detail: value == nil ? "Kein bewertbarer Wert" : nil
+    )
+    .frame(width: 102, height: 25)
   }
 }
 
