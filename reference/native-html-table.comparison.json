@@ -1,0 +1,46 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T01:56:00.803566+00:00",
+  "implementation": "Native bounded original-style HTML quote tables",
+  "originalCases": 41,
+  "originalQuoteRows": 46,
+  "publicUpstreamHTMLFixtures": 3,
+  "newNativeChecks": 89,
+  "marketSuite": 912,
+  "originalMethod": "HTMLTableQuoteFeed.parseFromHTML in unchanged PP0.90.0 JAR, Locale.GERMAN, no network",
+  "originalProvenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "b464706b4c440480aba5fbbd1839440ab26061e0355ed212e0e79a81b3610fcb",
+    "harnessSha256": "fae3cd9481a0b42e424959b1920868af07020a4e8be2c0e58f7251a59db54651",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-06T01:54:37.801435+00:00"
+  },
+  "fixtureSha256": "b464706b4c440480aba5fbbd1839440ab26061e0355ed212e0e79a81b3610fcb",
+  "oracleSha256": "8d7af09405f2f1c5240b36a345736bd8bbcf8c522680be9de887017dd8171d33",
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/HTMLTableParser.swift": "b94be24b97d8d8a7dcfb6a7d8827a769f4a9f6272ef4b58e373f75351a7c21e5",
+    "native/Sources/PortfolioMarketData/HTMLQuotes.swift": "8a49445274bcb43b9bed1e1e648bbee29dadc75de2447d5f5b65212b1394818b",
+    "native/Checks/HTMLQuoteChecks.swift": "791d036127cdc6486a3d2d20f0c3e24b96dfae9a785180a9c5d2d63ff831df71"
+  },
+  "logSha256": "13b88bcdcdc9ded893213d3009fa35a98f7523f0f3d3e79e3a3d1042ce9cb29e",
+  "scope": [
+    "Header priority and expanded columns; German/French/English close/high/low headings; original lang=de/en hints and separator inference.",
+    "Numeric prefixes, uppercase E exponents including negative exponents, original floating-point quote rounding, absent versus unknown high/low/volume.",
+    "ISO, German, English, Hungarian, US/European numeric dates, original two-digit year window; time-only tables use local date.",
+    "First recognized table, descending intraday time choice, stable first duplicate per date, exact row width and invalid-row warnings.",
+    "41 independently executed original cases contain 46 quote rows. One SMART-normalized invalid-date row is deliberately excluded by native validation; zero-result cases reject. Latest OHLC/volume is compared per successful case.",
+    "20MiB document, 1000 tables, 200000 global rows and 512 expanded columns; cancellation before/after XML tidy and throughout both original and custom/legacy extraction."
+  ],
+  "limits": [
+    "Java SMART resolves 31.02.2025 to 28.02.2025; native rejects the impossible date and warns. This is a deliberate difference, not exact date-parser parity.",
+    "Native quotes are returned chronologically, while the original parser returns descending dates. The selected per-date price and latest metadata agree in the supported cases.",
+    "Custom-column/date-format and unrecognized-header fallback are existing native extensions, outside the original-style parser claim.",
+    "Nonpositive, nonfinite and oversized prices remain rejected rather than reproducing original invalid/saturated amounts. XML/HTML normalization differences outside the fixtures remain possible.",
+    "No scripts, external entities or private URLs were loaded. Variable URL expansion, paging, every original table shape and live web-page behavior are not claimed.",
+    "The GUI and personal feed configurations have not been visually verified."
+  ],
+  "primarySource": "https://github.com/portfolio-performance/portfolio/blob/789cbb149c2d891d9c353dbac467a15f91e5890b/name.abuchen.portfolio/src/name/abuchen/portfolio/online/impl/HTMLTableQuoteFeed.java"
+}

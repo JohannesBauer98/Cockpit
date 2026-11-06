@@ -15,13 +15,13 @@ Die primäre Anwendung ist eine **native macOS-App in Swift und SwiftUI**. Sie v
 
 ## Daten und XML
 
-Finanzwerte werden als Dezimalstrings gespeichert und mit Foundation `Decimal` berechnet. PP-Geldwerte haben Faktor 10², Stückzahlen und Kurse Faktor 10⁸. Binäre Fließkommazahlen sind ausschließlich für abgeleitete Renditen und Diagramme zulässig.
+Finanzwerte werden als Dezimalstrings gespeichert und mit Foundation `Decimal` berechnet. PP-Geldwerte haben Faktor 10², Stückzahlen und Kurse Faktor 10⁸. Binäre Fließkommazahlen werden für abgeleitete Renditen und Diagramme sowie an ausdrücklich originalverglichenen Provider-Grenzen verwendet: Manche PP-Anbieter skalieren einen Double-Kurs mit Faktor 10⁸. Diese Rundung wird dort nachgebildet; gespeichert wird anschließend wieder ein exakter Dezimalstring.
 
 SQLite bleibt autoritativ; XML ist das Austauschformat. Der native Import unterstützt Formatversion 70 aus PP 0.90.0. Relative und ID-basierte Referenzen werden auf Objekte aufgelöst. Beim Export werden Definitionen in Lesereihenfolge ausgegeben und Referenzen neu berechnet. Neue Käufe/Verkäufe erzeugen Konto-/Depotpaare; auf der Kontoseite sind Stückzahl und Einheiten null beziehungsweise leer.
 
 Unbekannte XML-Felder bleiben erhalten. Kommentare und Verarbeitungsanweisungen werden vor/nach der Wurzel, zwischen Elementen und in unveränderten Textfeldern erhalten. Ein Inventarvergleich verhindert stille Verluste bei Strukturänderungen. Mehrdeutige Änderungen kommentierter Textfelder sowie gemischter Text-/Elementinhalt werden gezielt abgewiesen. Unverändertes XML wird bytegleich zurückgegeben. Ein erneuter nativer Import prüft die modellierten Inhalte vor Ausgabe des Exports.
 
-Private Daten und Datenbanken bleiben unter `.local`; Scratch-Dateien unter `work`. Die frühere verschlüsselte Datei und ihr iCloud-Pfad werden weder gelesen noch benötigt. Referenzen im Repository sind eigens erstellte synthetische Daten oder ausdrücklich gekennzeichnete öffentliche PP-Test-Fixtures.
+Private Prüfdaten und Testdatenbanken bleiben unter `.local`; Scratch-Dateien unter `work`. Die reguläre lokale App-Datenbank liegt standardmäßig unter `~/Library/Application Support/Vermoegen/portfolio.sqlite`. Die frühere verschlüsselte Datei und ihr iCloud-Pfad werden weder gelesen noch benötigt. Referenzen im Repository sind eigens erstellte synthetische Daten oder ausdrücklich gekennzeichnete öffentliche PP-Test-Fixtures.
 
 Wertpapierattribute werden im Kernmodell als Definitionen und typisierte Werte geführt. Datum und Kurslimit verwenden ISO-Daten beziehungsweise exakte Dezimalstrings; PP-Operatoren bleiben unverändert. Andere Attributtypen und Einstellungen verbleiben im Originalgraphen. Die Oberfläche liest diese Modellwerte und benötigt keine eigene XML-Auswertung.
 
@@ -74,3 +74,11 @@ flowchart LR
 PDF-Dateien werden nacheinander mit einem gemeinsamen Wertpapierbestand eingelesen. Fehlgeschlagene Einzelvorschauen ergänzen diesen Bestand nicht. `ImportBatchPreview` hält die unveränderten Einzelvorschauen und den gemeinsamen Bestand; `assembleImportBatch` erzeugt daraus die aktuell ausgewählte Übernahme. Ein Wertpapier bleibt verfügbar, wenn eine ausgewählte Datei darauf verweist, auch wenn die zuerst einführende Datei inzwischen abgewählt wurde.
 
 Bankabhängige Nachbearbeitung erfolgt erst für die ausgewählten Dateien. Der bankgetrennte Commerzbank-/Comdirect-Abgleich ordnet genau eine Abrechnung und eine Steuerbehandlung nach Wertpapier und Tag zu und aktualisiert bei Käufen/Verkäufen beide Buchungsseiten. Mehrdeutige Zuordnungen verhindern die gesamte Übernahme. `transactionSourceFileIds` erhält beide Quelldateien; erneutes Auswählen beginnt immer bei den unveränderten Einzelvorschauen. Dublettenprüfung und ein gemeinsamer, revisionsgeschützter SQLite-Commit folgen danach.
+
+## Depotdetails und Importziele
+
+Die Depotdetailansicht materialisiert zuerst den originalen Depotfilter. Wert, historischer Einstand und Gewinn werden aus diesem Kontext in Berichtswährung abgeleitet. Ein Verrechnungskonto wird separat in seiner Kontowährung ausgewertet. Eine nicht definierte Gewinnquote bei Einstand null bleibt leer und wird erklärt.
+
+Ein Import aus der Konto-/Depotdetailansicht übergibt nur typisierte Ziel-IDs und die Projektidentität an ein frisches Formular. Konten und Depots werden vor der Analyse erneut aufgelöst; die Vorschau bleibt ein eigener, revisionsgeprüfter Übernahmeschritt. Gleichnamige Ziele erhalten eindeutige sichtbare Zusätze. Vorschauen lösen Konto-, Depot- und Wertpapiernamen getrennt auf, sodass gleiche IDs verschiedener Objekttypen keine falsche Beschriftung erzeugen.
+
+Die generische HTML-Kursauswertung verwendet zunächst die begrenzt originalverglichenen Spalten-, Zahlen-, Datums- und Intraday-Regeln. Explizite eigene Spaltenkonfigurationen verwenden einen getrennten bestehenden Pfad. Beide Pfade begrenzen Dokumentgröße, Tabellen und globale Zeilenanzahl und prüfen Abbruch. Die vollständige Abdeckung aller HTML-Seitenformen oder variabler URL-Makros ist damit nicht gegeben.

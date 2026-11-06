@@ -8,6 +8,7 @@ struct LedgerDetailPage: View {
   let onSecurity: (String) -> Void
   let openAccount: (LedgerDetailTarget) -> Void
   let openBookings: (String) -> Void
+  let importBookings: (LedgerDetailTarget, LedgerImportFormat) -> Void
   let edit: (NativeEditor) -> Void
   @State private var completed: Key?
   @State private var report: LedgerDetailReport?
@@ -67,6 +68,12 @@ struct LedgerDetailPage: View {
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
       Button("Stammdaten bearbeiten") { editOwner(from: stamp) }
+      Menu {
+        Button("CSV-Buchungen importieren …") { launchImport(.csv, from: stamp) }
+        Button("PDF-Abrechnungen importieren …") { launchImport(.pdf, from: stamp) }
+      } label: {
+        Label("Buchungen importieren", systemImage: "square.and.arrow.down")
+      }
       Button {
         openBookings(id)
       } label: {
@@ -81,6 +88,11 @@ struct LedgerDetailPage: View {
         }
       }
     }
+  }
+
+  private func launchImport(_ format: LedgerImportFormat, from stamp: DocumentStamp) {
+    guard model.databaseReady, stamp == DocumentStamp(model) else { return }
+    importBookings(owner.target, format)
   }
 
   private func editOwner(from stamp: DocumentStamp) {
@@ -164,10 +176,17 @@ private struct PortfolioDetailPanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
-          "Offene Positionen", "\(overview.holdings.count) Positionen zum Bewertungsstichtag"
+          "Offene Positionen",
+          "\(report.positions.count) Positionen zum Stichtag · Berichtswährung \(currency)"
         ).padding([.top, .horizontal], 14)
-        HoldingsTable(
-          holdings: overview.holdings, document: document, onSecurity: onSecurity)
+        if report.positions.isEmpty {
+          EmptyPanel(
+            "Keine offenen Positionen", "Zum Stichtag bestehen in diesem Depot keine Bestände.")
+        } else {
+          PortfolioPositionsTable(
+            positions: report.positions, currency: currency, document: document,
+            onSecurity: onSecurity)
+        }
       }
     }
     Panel {
@@ -191,6 +210,57 @@ private struct PortfolioDetailPanel: View {
               : "Das verknüpfte Konto ist nicht verfügbar")
         }
       }.padding(14)
+    }
+  }
+}
+
+private struct PortfolioPositionsTable: View {
+  let positions: [LedgerReportPosition]
+  let currency: String
+  let document: PortfolioDocument
+  let onSecurity: (String) -> Void
+
+  var body: some View {
+    let tickers = Dictionary(
+      document.securities.compactMap { security in security.ticker.map { (security.id, $0) } },
+      uniquingKeysWith: { first, _ in first })
+    Table(positions) {
+      TableColumn("Wertpapier") { position in
+        Button {
+          onSecurity(position.id)
+        } label: {
+          HStack {
+            SymbolTile(name: position.holding.name, code: tickers[position.id])
+            Text(position.holding.name).fontWeight(.medium).lineLimit(1)
+          }
+        }.buttonStyle(.plain)
+      }.width(min: 145, ideal: 205)
+      TableColumn("Stück") { position in
+        Text(WorkbenchFormat.number(position.holding.shares)).monospacedDigit()
+      }.width(min: 52, ideal: 68)
+      TableColumn("Marktwert (\(currency))") { position in
+        Text(WorkbenchFormat.money(position.metrics.value, currency)).monospacedDigit()
+      }.width(min: 96, ideal: 118)
+      TableColumn("Einstand (\(currency))") { position in
+        Text(WorkbenchFormat.money(position.metrics.costBasis, currency)).monospacedDigit()
+      }.width(min: 96, ideal: 118)
+      TableColumn("Gewinn (\(currency))") { position in
+        Text(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
+      }.width(min: 90, ideal: 112)
+      TableColumn("Gewinn (%)") { position in
+        if let help = position.gainPercentHelp {
+          Text(position.gainPercentText).foregroundStyle(.secondary)
+            .help(help).accessibilityLabel(help)
+        } else {
+          Text(position.gainPercentText).monospacedDigit()
+            .foregroundStyle(WorkbenchFormat.percentColor(position.metrics.gainPercent))
+        }
+      }.width(min: 104, ideal: 122)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true))
+      .frame(height: tableHeight(positions.count, maxHeight: 330))
+    if positions.contains(where: { WorkbenchFormat.decimal($0.metrics.costBasis) == 0 }) {
+      Text("Bei einem Einstand von 0 bleibt der prozentuale Gewinn offen.")
+        .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 14)
     }
   }
 }

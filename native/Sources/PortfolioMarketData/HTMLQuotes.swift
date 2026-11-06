@@ -43,8 +43,10 @@ private func htmlDate(_ source: String, format: String?) -> String? {
 
 /// Parse static HTML tables only. Scripts are neither loaded nor executed.
 public func parseHTMLQuotes(
-  _ data: Data, dateColumn: Int? = nil, priceColumn: Int? = nil, dateFormat: String? = nil
+  _ data: Data, dateColumn: Int? = nil, priceColumn: Int? = nil, dateFormat: String? = nil,
+  now: Date = Date()
 ) throws -> QuoteResult {
+  try Task.checkCancellation()
   guard data.count <= 20 * 1024 * 1024,
     var text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1),
     !text.uppercased().contains("<!ENTITY")
@@ -53,14 +55,23 @@ public func parseHTMLQuotes(
     of: #"<!DOCTYPE[^>]*>"#, with: "", options: [.regularExpression, .caseInsensitive])
   let document = try XMLDocument(
     xmlString: text, options: [.documentTidyHTML, .nodeLoadExternalEntitiesNever])
+  try Task.checkCancellation()
+  // Bound the whole document, including nested tables and custom-column mode.
   let tables = try document.nodes(forXPath: "//table")
+  guard tables.count <= 1000, try document.nodes(forXPath: "//tr").count <= 200_000 else {
+    throw MarketDataError.invalid("Die HTML-Kursdatei enthält zu viele Tabellen oder Zeilen.")
+  }
+  if dateColumn == nil, priceColumn == nil, dateFormat == nil,
+    let original = try parseOriginalHTMLTable(document, now: now) { return original }
   var candidates: [[Price]] = []
   for table in tables {
+    try Task.checkCancellation()
     let rows = try table.nodes(forXPath: ".//tr")
     var dateIndex = dateColumn
     var priceIndex = priceColumn
     var prices: [Price] = []
-    for row in rows {
+    for (rowIndex, row) in rows.enumerated() {
+      if rowIndex % 1024 == 0 { try Task.checkCancellation() }
       let cells = try row.nodes(forXPath: "./td|./th").map {
         $0.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
       }
@@ -102,6 +113,7 @@ public func parseHTMLQuotes(
   }
   let prices = Dictionary(candidates[0].map { ($0.date, $0) }, uniquingKeysWith: { _, new in new })
     .values.sorted { $0.date < $1.date }
+  try Task.checkCancellation()
   return QuoteResult(prices: prices, source: "HTML-Kurstabelle")
 }
 

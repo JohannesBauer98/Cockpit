@@ -29,8 +29,28 @@ enum LedgerDetailOwner: Sendable {
 
 struct LedgerDetailReport: Sendable {
   let overview: Overview
+  var positions: [LedgerReportPosition] = []
   var referenceBalance: AccountBalance? = nil
   var referenceWarnings: [String] = []
+}
+
+struct LedgerReportPosition: Identifiable, Sendable {
+  let holding: Holding
+  let metrics: HoldingReportMetrics
+  var id: String { holding.securityId }
+
+  var gainPercentText: String {
+    let digits = metrics.gainPercent.map { $0 != 0 && abs($0) < 0.01 } == true ? 2...10 : 2...2
+    return WorkbenchFormat.percent(metrics.gainPercent, signed: true, fractionDigits: digits)
+  }
+
+  var gainPercentHelp: String? {
+    guard metrics.gainPercent == nil else { return nil }
+    if WorkbenchFormat.decimal(metrics.costBasis) == 0 {
+      return "Bei einem Einstand von 0 ist kein prozentualer Gewinn berechenbar."
+    }
+    return "Für den prozentualen Gewinn fehlt der Marktwert oder der Einstand."
+  }
 }
 
 func calculateLedgerDetail(
@@ -38,6 +58,10 @@ func calculateLedgerDetail(
 ) throws -> LedgerDetailReport {
   guard let owner = target.resolve(in: document) else {
     throw PortfolioCalculationError.unsupported("Das Konto oder Depot ist nicht mehr vorhanden.")
+  }
+  guard options.accountId == nil, options.portfolioId == nil else {
+    throw PortfolioCalculationError.unsupported(
+      "Die Detailansicht verwendet ihren eigenen Bereich.")
   }
   try Task.checkCancellation()
   var options = options
@@ -49,9 +73,28 @@ func calculateLedgerDetail(
     return LedgerDetailReport(overview: try calculateScopedOverview(context))
   case .portfolio(let portfolio):
     options.from = options.date
-    let context = try preparePortfolioReport(
-      document, scope: .portfolio(portfolio.id, includeReferenceAccount: false), options: options)
-    var result = LedgerDetailReport(overview: try calculateScopedOverview(context))
+    let scoped = try materializePortfolioReport(
+      document, scope: .portfolio(portfolio.id, includeReferenceAccount: false))
+    var overview = try calculateOverview(scoped, options: options)
+    // All accounts in this materialized depot are internal balancing accounts.
+    overview.balances.removeAll()
+    let fx = try PortfolioFX(scoped)
+    let positions = try overview.holdings.map { holding in
+      try Task.checkCancellation()
+      return LedgerReportPosition(
+        holding: holding, metrics: try holdingReportMetrics(holding, overview: overview, fx: fx))
+    }.sorted { lhs, rhs in
+      switch (
+        WorkbenchFormat.decimal(lhs.metrics.value), WorkbenchFormat.decimal(rhs.metrics.value)
+      ) {
+      case (.some(let left), .some(let right)) where left != right: return left > right
+      case (.some, nil): return true
+      case (nil, .some): return false
+      default:
+        return lhs.holding.name.localizedStandardCompare(rhs.holding.name) == .orderedAscending
+      }
+    }
+    var result = LedgerDetailReport(overview: overview, positions: positions)
     if let reference = document.accounts.first(where: { $0.id == portfolio.referenceAccountId }) {
       try Task.checkCancellation()
       options.currency = reference.currency

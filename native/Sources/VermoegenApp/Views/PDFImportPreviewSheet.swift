@@ -128,10 +128,7 @@ struct PDFImportPreviewSheet: View {
   }
 
   private var transactionsTable: some View {
-    let names = ledgerNames(model.document).merging(
-      Dictionary(
-        source.securities.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    ) { first, _ in first }
+    let labels = BookingImportLabels(model.document, newSecurities: source.securities)
     return Table(source.transactions) {
       TableColumn("Datei") { row in
         let files = review.sourceFilenames(for: row.id, files: item.batch.files)
@@ -140,10 +137,12 @@ struct PDFImportPreviewSheet: View {
       }.width(min: 100, ideal: 135)
       TableColumn("Datum") { row in Text(WorkbenchFormat.dayLabel(row.date)) }.width(min: 74)
       TableColumn("Art") { row in Text(bookingLabel(row.type)).lineLimit(1) }.width(min: 77)
-      TableColumn("Konto / Depot") { row in Text(names[row.ownerId] ?? "—").lineLimit(1) }.width(
-        min: 80)
+      TableColumn("Konto / Depot") { row in
+        let owner = labels.owner(row)
+        Text(owner).lineLimit(1).truncationMode(.middle).help(owner)
+      }.width(min: 80, ideal: 140)
       TableColumn("Wertpapier") { row in
-        Text(row.securityId.flatMap { names[$0] } ?? "—").lineLimit(1)
+        Text(labels.security(row.securityId)).lineLimit(1)
       }.width(min: 95)
       TableColumn("Betrag") { row in
         Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()

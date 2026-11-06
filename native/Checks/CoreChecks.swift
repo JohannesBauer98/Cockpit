@@ -637,10 +637,54 @@ for (name, weights) in [("group", [String: Int]()), ("group-half", ["source": 50
   let usdLot = original.fifoLots.first { $0.currency == "USD" }!
   try require(result.holdings[0].costBasis == NSDecimalNumber(decimal: Decimal(string: usdLot.gross)! / 100).stringValue && result.holdings[0].costBasisInReportCurrency == NSDecimalNumber(decimal: Decimal(string: eurLot.gross)! / 100).stringValue && !result.holdings[0].warnings.contains(where: { $0.contains("noch nicht ausgebucht") }), "original PP group pre-outbound FIFO and reconstructed date \(name)")
 }
+struct DepotViewGolden: Decodable {
+  struct Record: Decodable { var shares: String; var fifoCost: String; var movingAverageCost: String; var fifoGain: String; var fifoGainRatio: String; var movingAverageGain: String; var movingAverageGainRatio: String }
+  struct OriginalHolding: Decodable { var shares: String; var value: String }
+  var securityPerformance: [Record]
+  var holdings: [OriginalHolding]
+}
+for (currency, document) in [("eur", nextDayTransfer), ("fx", beforeOutboundFXDoc)] {
+  for (stage, date) in [("before", "2024-07-01"), ("after", "2024-07-03")] {
+    for owner in ["source", "destination"] {
+      let path = "reference/transfer-depot-view-\(currency)-\(stage)-\(owner).pp-0.90.0.json"
+      let original = try JSONDecoder().decode(DepotViewGolden.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+      let scoped = try materializePortfolioReport(document, scope: .portfolio(owner, includeReferenceAccount: false))
+      for method in ["fifo", "movingAverage"] {
+        let result = try calculateOverview(scoped, options: OverviewOptions(date: date, from: "2023-12-31", currency: "EUR", costMethod: method))
+        let record = original.securityPerformance[0]
+        let expected = method == "fifo" ? record.fifoCost : record.movingAverageCost
+        try require(original.holdings.count == 1 && result.holdings.count == 1 && result.holdings[0].shares == NSDecimalNumber(decimal: Decimal(string: original.holdings[0].shares)! / 100_000_000).stringValue && result.holdings[0].costBasisInReportCurrency == NSDecimalNumber(decimal: Decimal(string: expected)! / 100).stringValue, "PP StatementOfAssets filtered portfolio \(currency) \(stage) \(owner) \(method)")
+        let fx = try PortfolioFX(scoped)
+        let report = try holdingReportMetrics(result.holdings[0], overview: result, fx: fx)
+        let ppGain = method == "fifo" ? record.fifoGain : record.movingAverageGain
+        let ppRatio = method == "fifo" ? record.fifoGainRatio : record.movingAverageGainRatio
+        let expectedGain = NSDecimalNumber(decimal: Decimal(string: ppGain)! / 100).stringValue
+        let reportRatioMatches = ppRatio == "Infinity" ? report.gainPercent == nil : close(report.gainPercent, Double(ppRatio)! * 100, 0.000000001)
+        try require(report.gain == expectedGain && reportRatioMatches, "PP report-currency holding gain \(currency) \(stage) \(owner) \(method)")
+        if currency == "eur" {
+          let originalGain = method == "fifo" ? record.fifoGain : record.movingAverageGain
+          let ratio = method == "fifo" ? record.fifoGainRatio : record.movingAverageGainRatio
+          let gain = NSDecimalNumber(decimal: Decimal(string: originalGain)! / 100).stringValue
+          let percentMatches = ratio == "Infinity" ? result.holdings[0].gainPercent == nil : close(result.holdings[0].gainPercent, Double(ratio)! * 100)
+          try require(result.holdings[0].gain == gain && percentMatches, "PP depot gain in same currency; non-finite ratio represented as nil \(stage) \(owner) \(method)")
+        }
+        if currency == "fx" && stage == "after" && owner == "source" && method == "fifo" {
+          try require(record.fifoGain == "1" && result.holdings[0].gain == "0" && result.holdings[0].gainPercent == 0, "PP report currency gain includes FX rounding while holding gain uses security currency")
+        }
+      }
+    }
+  }
+}
+let missingReport = try holdingReportMetrics(missingFXOverview.holdings[0], overview: missingFXOverview, fx: PortfolioFX(earlyInboundMissingFX))
+try require(missingReport.value == nil && missingReport.costBasis == nil && missingReport.gain == nil && missingReport.gainPercent == nil, "missing historical FX leaves report holding metrics unknown")
+var noBasisHolding = earlyFXOverview.holdings[0]
+noBasisHolding.costBasisInReportCurrency = nil
+let noBasisReport = try holdingReportMetrics(noBasisHolding, overview: earlyFXOverview, fx: PortfolioFX(earlyInboundFX))
+try require(noBasisReport.value != nil && noBasisReport.costBasis == nil && noBasisReport.gain == nil && noBasisReport.gainPercent == nil, "missing basis preserves converted market value but not gain")
 let originalConvertedLots = transferFXLotGolden.fifoLots.filter { $0.currency == "EUR" }
 try require(originalConvertedLots.count == 2 && Set(originalConvertedLots.map(\.gross)) == Set(["41666", "41667"]) && originalConvertedLots.compactMap { Int($0.gross) }.reduce(0,+) == 83333 && originalConvertedLots.allSatisfy { lot in
   let expected = NSDecimalNumber(decimal: Decimal(string: lot.gross)! / 100).stringValue
   return earlyFXOverview.holdings.first(where: { $0.portfolioId == transferOwnerIds[lot.portfolioId] })?.costBasisInReportCurrency == expected
 }, "native per-portfolio FX lots match PP 416.66/416.67 rounding")
-return 867
+return 910
 }

@@ -70,10 +70,12 @@ enum WorkbenchFormat {
     return value.formatted(.number.precision(.fractionLength(0...8)).locale(locale))
   }
 
-  static func percent(_ value: Double?, signed: Bool = false) -> String {
+  static func percent(
+    _ value: Double?, signed: Bool = false, fractionDigits: ClosedRange<Int> = 2...2
+  ) -> String {
     guard let value, value.isFinite else { return "—" }
     return (signed && value > 0 ? "+" : "")
-      + value.formatted(.number.precision(.fractionLength(2)).locale(locale)) + " %"
+      + value.formatted(.number.precision(.fractionLength(fractionDigits)).locale(locale)) + " %"
   }
 
   static func percentColor(_ value: Double?) -> Color {
