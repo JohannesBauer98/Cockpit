@@ -2201,9 +2201,11 @@ try checkHistoricalSecurityPositions()
     id: "detail-security", name: "Wertpapier", currency: "USD",
     prices: [Price(date: "2025-01-01", value: "12")])
   let usd = Account(id: "detail-usd", name: "Abrechnung", currency: "USD")
-  let eur = Account(id: "detail-eur", name: "Abrechnung", currency: "EUR")
+  let eur = Account(id: "detail-eur", name: "Abrechnung", currency: "EUR", retired: true)
   let first = Portfolio(id: "detail-depot", name: "Depot", referenceAccountId: usd.id)
-  let second = Portfolio(id: "detail-other", name: "Depot", referenceAccountId: eur.id)
+  let second = Portfolio(
+    id: "detail-other", name: "Depot", referenceAccountId: eur.id, retired: true)
+  let empty = Portfolio(id: "detail-empty", name: "Leeres Depot")
   let transactions = [
     Transaction(
       id: "detail-funding", ownerType: "account", ownerId: usd.id, type: "DEPOSIT",
@@ -2224,7 +2226,7 @@ try checkHistoricalSecurityPositions()
       date: "2025-01-03", amount: "20", currency: "EUR", shares: "0", crossEntryId: "detail-transfer"),
     Transaction(
       id: "detail-other-security", ownerType: "portfolio", ownerId: second.id,
-      type: "DELIVERY_INBOUND", date: "2025-01-01", amount: "20", currency: "USD", shares: "2",
+      type: "DELIVERY_INBOUND", date: "2025-01-01", amount: "28", currency: "USD", shares: "2",
       securityId: security.id),
     Transaction(
       id: "detail-future-funding", ownerType: "account", ownerId: usd.id, type: "DEPOSIT",
@@ -2232,7 +2234,7 @@ try checkHistoricalSecurityPositions()
   ]
   var document = PortfolioDocument(
     baseCurrency: "EUR", securities: [security], accounts: [eur, usd],
-    portfolios: [first, second], transactions: transactions,
+    portfolios: [first, second, empty], transactions: transactions,
     exchangeRates: [ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "2")])
   let options = OverviewOptions(date: "2025-01-04", from: "2025-01-02")
   let account = try calculateLedgerDetail(.account(usd.id), document: document, options: options)
@@ -2253,7 +2255,27 @@ try checkHistoricalSecurityPositions()
       && depot.referenceBalance?.balance == "860" && document.transactions == transactions,
     "Depotdetail bewertet nur das gewählte Depot und zeigt den unveränderten Verrechnungssaldo getrennt")
 
+  let balances = try calculateLedgerBalances(document: document, date: options.date)
+  try require(
+    balances.cashValue == "450" && balances.accountBalances == [usd.id: "860", eur.id: "20"]
+      && balances.portfolioValues == [first.id: "60", second.id: "12", empty.id: "0"]
+      && balances.portfolioTotal == "72",
+    "Listenwerte zum Stichtag: FX und beide Summen mit inaktiven Konten und Depots")
+
+  var withoutQuotes = document
+  withoutQuotes.securities[0].prices = []
+  let fallback = try calculateLedgerBalances(document: withoutQuotes, date: options.date)
+  try require(
+    fallback.portfolioValues[first.id] == "50" && fallback.portfolioValues[second.id] == "14"
+      && fallback.portfolioTotal == "64",
+    "Die Depotsumme addiert die getrennten Bewertungen aus den letzten Depotbuchungen")
+
   document.exchangeRates = []
+  let missingFX = try calculateLedgerBalances(document: document, date: options.date)
+  try require(
+    missingFX.cashValue == nil && missingFX.accountBalances == balances.accountBalances
+      && missingFX.portfolioValues == [empty.id: "0"] && missingFX.portfolioTotal == nil,
+    "Fehlende Wechselkurse lassen nur betroffene Werte offen")
   let unavailable = try calculateLedgerDetail(
     .portfolio(first.id), document: document, options: options)
   try require(
@@ -2345,6 +2367,12 @@ try checkLedgerDetailReports()
               && row.metrics.costBasis == decimalString(basis)
               && row.metrics.gain == decimalString(gain) && matchesPercentage,
             "Depotdetail folgt PP-Bestandswerten nach Übertrag \(name)/\(method)")
+          if method == "fifo" {
+            let balances = try calculateLedgerBalances(document: document, date: original.date)
+            try require(
+              balances.portfolioValues[ownerId] == decimalString(expected.endValue),
+              "Depotwert in der Liste folgt PP nach Übertrag \(name)")
+          }
           if name == "fx-after-source" && method == "fifo" {
             try require(
               row.holding.gain == "0" && row.metrics.gain == "0.01"
