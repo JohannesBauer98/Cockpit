@@ -120,7 +120,10 @@ struct GroupedAccountsPage: View {
 
   @ViewBuilder private func summary(_ value: Overview) -> some View {
     DataWarnings(title: L10n.text("Valuation Notes"), messages: valuationWarnings(value))
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10)], spacing: 10) {
+    LazyVGrid(
+      columns: Array(repeating: GridItem(.flexible(minimum: 140), spacing: 10), count: 4),
+      spacing: 10
+    ) {
       MetricCard(
         title: L10n.text("Group assets"),
         value: WorkbenchFormat.money(value.totalValue, value.baseCurrency),
