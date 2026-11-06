@@ -25,9 +25,11 @@ struct TransferPage: View {
       }.padding(WorkbenchStyle.panelInset)
     }
     BookingImportPanel(model: model, kind: .pdf)
-    Panel { PositionCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
-    Panel { SecurityCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
-      .id(model.documentIdentity)
+    FinancialContent {
+      Panel { PositionCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
+      Panel { SecurityCSVImportPanel(model: model).padding(WorkbenchStyle.panelInset) }
+        .id(model.documentIdentity)
+    }
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
@@ -265,12 +267,16 @@ private struct BookingImportPanel: View {
             Button("Zu Konten & Depots") { model.selection = .accounts }
           }
         } else {
-          importForm
+          FinancialContent { importForm }
         }
       }.padding(WorkbenchStyle.panelInset)
     }
-    .sheet(item: $preview) { item in BookingPreviewSheet(preview: item, model: model) }
-    .sheet(item: $pdfPreview) { item in PDFImportPreviewSheet(item: item, model: model) }
+    .sheet(item: $preview) { item in
+      FinancialPreview { BookingPreviewSheet(preview: item, model: model) }
+    }
+    .sheet(item: $pdfPreview) { item in
+      FinancialPreview { PDFImportPreviewSheet(item: item, model: model) }
+    }
     .task(id: request?.id) {
       if let request { await analyzePDF(request) }
     }

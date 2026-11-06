@@ -196,9 +196,9 @@ struct GroupedAccountsPage: View {
             }.width(min: 135, ideal: 230)
             TableColumn("Art", value: \.role).width(min: 67, ideal: 98)
             TableColumn("Anteil") { row in
-              Text(GroupWeightDraft.display(row.weight)).monospacedDigit()
+              FinancialValue(GroupWeightDraft.display(row.weight)).monospacedDigit()
             }.width(min: 64, ideal: 85)
-            TableColumn("Saldo oder Bestand") { row in Text(row.detail).monospacedDigit() }
+            TableColumn("Saldo oder Bestand") { row in FinancialValue(row.detail).monospacedDigit() }
               .width(min: 115, ideal: 165)
           }.tableStyle(.inset(alternatesRowBackgrounds: true))
             .frame(height: tableHeight(rows.count, rowHeight: 25, maxHeight: 250))

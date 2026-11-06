@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
   @ObservedObject var model: AppModel
+  @Binding var hidesFinancialValues: Bool
   @State private var editor: NativeEditorPresentation?
   @State private var focusedSecurity: String?
   @State private var ledgerDetail: LedgerDetailTarget?
@@ -111,6 +112,7 @@ struct RootView: View {
         searchDestination = destination
         searching = false
       }
+      .id(hidesFinancialValues)
     }
     .alert(
       "Aktion fehlgeschlagen",
@@ -118,10 +120,11 @@ struct RootView: View {
     ) {
       Button("OK", role: .cancel) { model.error = nil }
     } message: {
-      Text(model.error ?? "")
+      Text(hidesFinancialValues ? FinancialVisibility.hiddenLabel : model.error ?? "")
     }
     .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
     .environment(\.assetVisibility, assetVisibility)
+    .environment(\.hidesFinancialValues, hidesFinancialValues)
   }
 
   private var sidebarBrand: some View {
@@ -158,9 +161,24 @@ struct RootView: View {
         }
         .keyboardShortcut("k", modifiers: [.command])
         .help("Im Vermögen suchen (⌘K)")
+        Button {
+          hidesFinancialValues.toggle()
+        } label: {
+          Label(
+            financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye"
+          )
+          .labelStyle(.iconOnly)
+        }
+        .help(financialVisibilityAction)
+        .accessibilityIdentifier("financial-visibility-toggle")
+        .accessibilityValue(hidesFinancialValues ? FinancialVisibility.hiddenLabel : "Werte sichtbar")
         sectionToolbar
       }
     }
+  }
+
+  private var financialVisibilityAction: String {
+    hidesFinancialValues ? "Werte einblenden" : "Werte ausblenden"
   }
 
   @ViewBuilder private var sectionToolbar: some View {
@@ -215,7 +233,11 @@ struct RootView: View {
         Spacer(minLength: 8)
         if model.busy { ProgressView().controlSize(.mini) }
         if model.databaseReady {
-          Text(model.status.isEmpty ? "Lokal gespeichert" : model.status).lineLimit(1)
+          Text(
+            hidesFinancialValues
+              ? FinancialVisibility.hiddenLabel
+              : (model.status.isEmpty ? "Lokal gespeichert" : model.status)
+          ).lineLimit(1)
         }
       }.font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 13).padding(.vertical, 5)
     }.background(.bar)
