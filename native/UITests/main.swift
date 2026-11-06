@@ -1725,19 +1725,26 @@ if FileManager.default.fileExists(atPath: groupURL.path) {
 }
 
 var weightDraft = GroupWeightDraft()
-weightDraft["account"] = "12,34"
-weightDraft["portfolio"] = "100,00"
-weightDraft["removed"] = "50"
-let parsedWeights = try weightDraft.weights(for: ["account", "portfolio"], names: [:])
-let defaultWeights = try GroupWeightDraft().weights(for: ["account"], names: [:])
+weightDraft[.account("account")] = "12,34"
+weightDraft[.portfolio("portfolio")] = "100,00"
+weightDraft[.account("removed")] = "50"
+let weightDocument = PortfolioDocument(
+  accounts: [Account(id: "account", name: "Konto", currency: "EUR")],
+  portfolios: [Portfolio(id: "portfolio", name: "Depot")])
+var draftGroup = PortfolioGroup(id: "group", name: "Gruppe", portfolioIds: ["portfolio"], accountIds: ["account"])
+var defaultGroup = draftGroup
+try weightDraft.apply(to: &draftGroup, in: weightDocument)
+try GroupWeightDraft().apply(to: &defaultGroup, in: weightDocument)
 try require(
-  parsedWeights == ["account": 1234] && defaultWeights == nil
+  draftGroup.accountWeights == ["account": 1234] && draftGroup.portfolioWeights == nil
+    && defaultGroup.accountWeights == nil && defaultGroup.portfolioWeights == nil
     && GroupWeightDraft.display(1234) == "12,34\u{00a0}%"
     && GroupWeightDraft.display(nil) == "100\u{00a0}%",
   "Gruppenanteile haben Cent-Prozent-Präzision und entfernen abgewählte Mitglieder")
 for invalid in ["0", "100,01", "0,001", ""] {
-  weightDraft["account"] = invalid
-  let result = Result { try weightDraft.weights(for: ["account"], names: ["account": "Konto"]) }
+  weightDraft[.account("account")] = invalid
+  var invalidGroup = draftGroup
+  let result = Result { try weightDraft.apply(to: &invalidGroup, in: weightDocument) }
   if case .failure = result {
     try require(true, "Gruppenanteil \(invalid.debugDescription) wird abgewiesen")
   } else {
@@ -1793,8 +1800,7 @@ for (caseName, fixture, hasFX) in [
     id: caseName, name: caseName,
     portfolioIds: input.portfolios.split(separator: ",").map(String.init),
     accountIds: input.accounts.split(separator: ",").map(String.init), weights: expectedWeights)
-  group.weights = try GroupWeightDraft(group).weights(
-    for: group.accountIds + group.portfolioIds, names: ledgerNames(document))
+  try GroupWeightDraft(group).apply(to: &group, in: document)
   if hasFX {
     // ECB reference rate at the original valuation date. The full daily FX
     // archive used for the return golden is unavailable to the headless test.
@@ -1815,7 +1821,9 @@ for (caseName, fixture, hasFX) in [
   try require(
     WorkbenchFormat.decimal(result.totalValue)
       == WorkbenchFormat.decimal(golden.performance.endValue).map { $0 / 100 }
-      && actualBalances == expectedBalances && group.weights == expectedWeights,
+      && actualBalances == expectedBalances
+      && group.accountIds.allSatisfy { group.accountWeight($0) == expectedWeights[$0, default: 10_000] }
+      && group.portfolioIds.allSatisfy { group.portfolioWeight($0) == expectedWeights[$0, default: 10_000] },
     "Gewichteter Gruppenwert und Kontensalden entsprechen Original-PP (\(caseName))")
   if !hasFX, let irr = Double(golden.performance.irr), let twr = Double(golden.performance.twr) {
     try require(
@@ -2678,11 +2686,15 @@ try require(
   let affected = BookingJournal(initial).affectedRows(deleting: ids)
   let deletionCount = try LedgerCommands.deleteTransactions(ids, in: &deleted)
   let reparsed = try parsePortfolioXML(exportPortfolioXML(deleted))
+  let reparsedGroup = reparsed.portfolioGroups?.first
   try require(
     affected.count == 4 && deletionCount == affected.count
       && reparsed.transactions.map(\.id) == [deposit.id]
       && reparsed.plans.first?.transactionIds.isEmpty == true
-      && reparsed.portfolioGroups?.first?.weights == group.weights,
+      && reparsedGroup?.accountIds == group.accountIds
+      && reparsedGroup?.portfolioIds == group.portfolioIds
+      && group.accountIds.allSatisfy { reparsedGroup?.accountWeight($0) == group.accountWeight($0) }
+      && group.portfolioIds.allSatisfy { reparsedGroup?.portfolioWeight($0) == group.portfolioWeight($0) },
     "Bestätigte Sammellöschung entfernt ausgewählte Paare und Planlinks genau einmal im XML-Rundlauf"
   )
 }
@@ -2947,6 +2959,7 @@ count += try runPDFImportDetailChecks()
 count += try runAppModelTransferChecks()
 count += try runAppModelSecurityCSVChecks()
 count += try runAppModelPositionCSVChecks()
+count += try runAppModelTypedGroupChecks()
 count += try runAppModelDeliveryReversalChecks()
 try runTypedLedgerOwnerChecks { try require($0, $1) }
 try checkDashboardYearlyHeatmap()

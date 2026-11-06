@@ -32,7 +32,9 @@ func runTradeRepublicChecks() throws -> Int {
     for c in cases {
         let name = c["file"] as! String, result = try parsePDFText(input(name), context: context)
         if protected.contains(name) {
-            try require(!result.errors.isEmpty && result.transactions.isEmpty && result.securities.isEmpty && (result.skippedItems ?? []).isEmpty, "Trade Republic protected contradiction \(name)"); count += 1; continue
+            try require(!result.errors.isEmpty && result.transactions.isEmpty && result.securities.isEmpty
+                        && result.warnings.isEmpty && (result.skippedItems ?? []).isEmpty,
+                        "Trade Republic protected document \(name)"); count += 1; continue
         }
         let original = c["transactions"] as! [[String: Any]], originalSkips = c["skippedItems"] as! [[String: Any]]
         let txs = result.transactions.filter { $0.ownerType != "account" || $0.crossEntryId == nil }
@@ -85,6 +87,49 @@ func runTradeRepublicChecks() throws -> Int {
     }
     func change(_ text:String,_ before:String,_ after:String)throws->String{try require(text.contains(before),"TR mutation exists: "+before);return text.replacingOccurrences(of:before,with:after)}
     let english=try input("Dividend02.txt"),buy=try input("Kauf01.txt"),interest=try input("Zinsabrechnung08.txt"),advance=try input("Vorabpauschale03.txt")
+    let corrections = [
+        ("DividendeStorno01.txt", "Stornobeleg erkannt."),
+        ("DividendeStorno02.txt", "Stornobeleg erkannt."),
+        ("DividendeStorno03.txt", "Stornobeleg erkannt."),
+        ("StornoSteuerkorrektur01.txt", "Stornobeleg erkannt."),
+        ("Dividende32.txt", "Reklassifizierung erkannt."),
+        ("Verkauf11.txt", "Belegkorrektur erkannt."),
+        ("Zinsabrechnung11.txt", "Korrigierte Zinsabrechnung erkannt."),
+    ]
+    for (file, reason) in corrections {
+        let preview = try parsePDFText(input(file), context: context)
+        try require(preview.errors.count == 1 && preview.errors[0].contains(reason)
+                    && preview.errors[0].contains("ursprünglichen Buchung")
+                    && preview.errors[0].contains("Originalabrechnung")
+                    && preview.errors[0].contains("keine automatische Korrektur"),
+                    "Trade Republic correction names cause and review path \(file)"); count += 1
+    }
+    let conflicts = [
+        ("Dividende12.txt", "in EUR ab, die Kontobuchung nennt GBP", "tatsächlichen Zahlungseingang"),
+        ("Dividende19.txt", "Belastung und Erstattung", "gesonderte Steuerabrechnung"),
+        ("Dividende25.txt", "Belastung und Erstattung", "gesonderte Steuerabrechnung"),
+        ("AccountStatementSummary01.txt", "Der Saldo steigt", "Prüfe die Buchungsrichtung"),
+        ("AccountStatementSummary02.txt", "enthält Zinsen", "separate Zinsabrechnung"),
+        ("Vorabpauschale02.txt", "keine eindeutige Kontobelastung", "Prüfe im Kontoauszug"),
+    ]
+    for (file, reason, action) in conflicts {
+        let preview = try parsePDFText(input(file), context: context)
+        try require(preview.errors.count == 1 && preview.errors[0].contains(reason)
+                    && preview.errors[0].contains(action), "Trade Republic explains rejection \(file)"); count += 1
+    }
+    let reviewBatch = try parsePDFBatch([
+        PDFImportInput(id: "original", filename: "Anlage.pdf", text: buy),
+        PDFImportInput(id: "correction", filename: "Korrektur.pdf", text: input("DividendeStorno02.txt")),
+        PDFImportInput(id: "conflict", filename: "Auszug.pdf", text: input("AccountStatementSummary01.txt")),
+    ], context: context)
+    let reviewBlocked = assembleImportBatch(reviewBatch, including: ["original", "correction", "conflict"])
+    let reviewValid = assembleImportBatch(reviewBatch, including: ["original"])
+    try require(reviewBlocked.preview.errors.count == 2
+                && reviewBlocked.preview.errors.contains { $0.hasPrefix("Korrektur.pdf: Trade Republic: Stornobeleg") }
+                && reviewBlocked.preview.errors.contains { $0.hasPrefix("Auszug.pdf: Trade Republic: Der Saldo steigt") }
+                && reviewValid.preview.errors.isEmpty && reviewValid.preview.transactions.count == 2
+                && reviewValid.preview.securities.count == 1,
+                "Trade Republic batch surfaces distinct file messages, allows other files after exclusion"); count += 1
     try reject(change(english,"Withholding Tax for US issuer","Unknown withholding tax"),"unknown withholding cannot disappear into gross correction")
     try reject(change(english,"Withholding Tax for US issuer -0.13 USD","Withholding Tax for US issuer -0.13 USD\nWithholding Tax for US issuer -0.13 USD"),"duplicate withholding")
     try reject(change(english,"Withholding Tax for US issuer -0.13 USD","Withholding Tax for US issuer -0.13 CHF"),"third withholding currency")
@@ -112,6 +157,10 @@ func runTradeRepublicChecks() throws -> Int {
     try require(!included.preview.errors.isEmpty && excluded.preview.errors.isEmpty && excluded.preview.transactions.count==2,"TR failed selected file blocks batch, explicit exclusion rebuilds");count+=1
     try require(excluded.transactionSourceFileIds.values.allSatisfy{$0.count==1} && Set(excluded.transactionSourceFileIds.values.flatMap{$0})==Set(["good","tax"]),"TR exact selected source provenance");count+=1
     let crypto = try input("CryptoKauf01.txt"), sale = try input("CryptoVerkauf01.txt"), statement = try input("Kontoauszug41.txt")
+    let extendedCorrection = try change(crypto, "ABRECHNUNG CRYPTOGESCHÄFT", "ABRECHNUNG CRYPTOGESCHÄFT\nKorrektur des Belegs a1-b2")
+    try reject(extendedCorrection, "correction marker in an extended layout blocks before booking")
+    try require(parsePDFText(extendedCorrection, context: context).errors.first?.contains("Belegkorrektur erkannt") == true,
+                "Trade Republic uses the same correction advice in extended layouts"); count += 1
     let foreign = try input("Achat02.txt"), corporate = try input("Fusion02.txt"), advisory = try input("ExAnte01.txt")
     let transfer = try input("Ueberweisungsdetails02.txt")
     try reject(change(crypto, "um 12:32 Uhr", "um 12:xx Uhr"), "crypto execution must not silently drop a damaged time")

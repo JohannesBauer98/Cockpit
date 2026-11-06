@@ -1,5 +1,6 @@
 import Foundation
 import PortfolioCore
+import PortfolioIO
 import SwiftUI
 
 struct GroupedAccountsPage: View {
@@ -164,18 +165,22 @@ struct GroupedAccountsPage: View {
     let rows =
       document.accounts.filter { accounts.contains($0.id) }.map {
         Member(
-          id: .account($0.id), name: $0.name, role: "Konto", weight: group.weights?[$0.id],
+          id: .account($0.id), name: $0.name, role: "Konto", weight: group.accountWeight($0.id),
           detail: WorkbenchFormat.money(balances[$0.id]?.balance, $0.currency))
       }
       + document.portfolios.filter { portfolios.contains($0.id) }.map {
         Member(
-          id: .portfolio($0.id), name: $0.name, role: "Depot", weight: group.weights?[$0.id],
+          id: .portfolio($0.id), name: $0.name, role: "Depot", weight: group.portfolioWeight($0.id),
           detail: overview == nil ? "—" : "\(positions[$0.id]?.count ?? 0) offene Positionen")
       }
     return Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle("Mitglieder", "\(accounts.count) Konten · \(portfolios.count) Depots")
           .padding([.horizontal, .top], 14)
+        if portfolioGroupHasSharedOwnerID(group, in: document) {
+          Text("Konto und Depot teilen eine ID. Diese Gruppe kann nur in Vermögen gespeichert werden.")
+            .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
+        }
         Table(rows) {
           TableColumn("Name") { row in
             Button(row.name) { openBookings(row.id) }.buttonStyle(.link).lineLimit(1)

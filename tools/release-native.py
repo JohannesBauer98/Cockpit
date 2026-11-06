@@ -10,6 +10,7 @@ import subprocess
 import sys
 import uuid
 
+from example_fixture import example_xml_path
 from native_release import native_source_hash, parse_factory_tests, parse_native_checks, parse_view_checks, sha256, summarize_pdf_corpus, verification_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,13 @@ def main() -> None:
         environment.update(inherited)
     # Protocol verification uses a local loopback server and simulated identity responses.
     environment['PP_LOCAL_OAUTH_CHECK'] = '1'
+    example_override = environment.get('VERMOEGEN_EXAMPLE_XML')
+    example_path = example_xml_path(example_override)
+    if not example_path.is_file():
+        if example_override:
+            raise SystemExit('Die mit VERMOEGEN_EXAMPLE_XML gewählte Beispiel-XML fehlt.')
+        raise SystemExit('Beispiel-XML fehlt. Zuerst python3 tools/prepare-example.py ausführen.')
+    example_hash = sha256(example_path)
     started = datetime.datetime.now(datetime.timezone.utc)
     run_id = started.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8]
     log_directory = ROOT / '.local' / 'releases' / run_id
@@ -66,6 +74,8 @@ def main() -> None:
     run('signature', ['codesign', '--verify', '--strict', 'dist/Vermoegen.app'])
     if before != verification_inputs(ROOT) or source_hash != native_source_hash(ROOT):
         raise RuntimeError('Quellcode, Prüffälle oder Referenzen haben sich während des Laufs geändert. Kein neuer Checkpoint erstellt; mit stabilem Stand erneut starten.')
+    if sha256(example_path) != example_hash:
+        raise RuntimeError('Die Beispiel-XML hat sich während des Laufs geändert. Kein Checkpoint erstellt.')
     if private_path and sha256(private_path) != private_hash:
         raise RuntimeError('Die private Eingabedatei hat sich während des Laufs geändert. Kein Checkpoint erstellt.')
     if optional_hashes != {key: sha256(path) for key, path in optional_files.items()}:
@@ -85,6 +95,7 @@ def main() -> None:
         'optionalChecksEnabled': sorted(key for key in environment if key.startswith('PP_')),
         'logs': logs,
         'verificationInputsSha256': hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(),
+        'exampleXmlSha256': example_hash,
         'optionalInputSha256': optional_hashes,
         'limitations': prior.get('limitations', [
             'Full product parity is not established.',

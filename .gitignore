@@ -1,10 +1,7 @@
-node_modules/
 dist/
 .local/
 work/
 coverage/
-playwright-report/
-test-results/
 .env*
 !.env.example
 *.sqlite*
@@ -14,3 +11,4 @@ test-results/
 .swiftpm/
 __pycache__/
 *.pyc
+/design/macos-2026/*.app/

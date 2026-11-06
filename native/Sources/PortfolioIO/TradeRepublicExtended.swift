@@ -61,8 +61,7 @@ func parseTradeRepublicExtended(_ raw: String, context: ImportContext) throws ->
     guard formats == 1 else { throw trError("Mehrere Dokumentarten in einem Beleg") }
     guard trContains(text, "^TRADE REPUBLIC BANK GMBH(?:(?:, (?:BRANCH [A-Z]+|SUCURSAL EN ESPAÑA))? .+)?$")
         || (statement && trIsStatementLetterhead(text)) else { throw trError("Absenderkopf fehlt") }
-    guard regexFirst(text, "Storno|Stornierung|Reklassifizierung|Annulation|Annullamento|Cancelación", options: .caseInsensitive) == nil
-        else { throw trError("Storno/Reklassifizierung benötigt die ursprüngliche Buchung") }
+    try rejectTradeRepublicCorrections(text)
     var result = ImportPreview(source: "Trade Republic")
     if crypto || trade { try trAppendTrade(text, crypto: crypto, ipo: ipo, context: context, result: &result) }
     else if cash { try trAppendCashDocument(text, context: context, result: &result) }

@@ -7,11 +7,13 @@ Das Projekt ist ein Swift-Package mit einer nativen SwiftUI-App. Für Änderunge
 Öffne den Repository-Ordner in deinem Editor. `native/Package.swift` beschreibt die Module. Mit einer vollständigen Xcode-Installation kannst du dieses Package auch direkt öffnen; die mitgelieferten Skripte funktionieren mit den hier installierten Command Line Tools.
 
 ```sh
-python3 tools/build-native.py --debug --data-directory .local/meine-entwicklung
-open dist/Vermoegen.app
+python3 tools/prepare-example.py
+python3 tools/build-native.py --debug
+testdaten="$(mktemp -d "$PWD/.local/bedienprobe.XXXXXX")"
+open -n --env VERMOEGEN_DATA_DIR="$testdaten" "$PWD/dist/Vermoegen.app"
 ```
 
-Der gesonderte Datenordner hält Entwicklungsversuche von der normalen App-Datenbank getrennt. Importiere dort bei Bedarf eine Kopie deiner unverschlüsselten PP-XML-Datei. XML-Import liest die Quelle; gespeichert wird in SQLite. Öffne die reguläre Datenbank nur, wenn du tatsächlich mit deinem laufenden Datenbestand arbeiten möchtest.
+`prepare-example.py` kopiert `Vermoegen_Example.xml` aus Downloads nach `.local/fixtures/Vermoegen_Example.xml`. Bei einer Bedienprobe importierst du diese Datei über **Ablage → PP-XML importieren …** in die eigene Testdatenbank. Prüfe unter **Einstellungen → Im Finder zeigen**, dass die geöffnete Datenbank im neuen Testordner liegt. Danach prüfst du den geänderten Ablauf mit den Beispieldaten. Änderungen speichert die App in SQLite. Für Exporte verwendest du eine neue Datei im Testordner.
 
 ## Wo eine Änderung hingehört
 
@@ -36,18 +38,18 @@ SwiftUI beschreibt die Oberfläche aus ihrem Zustand. Die Views erzeugen zunäch
 5. Führe die zur Änderung passenden Prüfungen aus. Aktualisiere die Factory und ihren konkreten Nachweis, ohne einen begrenzten Vergleich als vollständige Funktionsparität zu kennzeichnen.
 
 ```sh
-PP_CHECK_MODULES=core python3 tools/check-native.py
-PP_CHECK_MODULES=io python3 tools/check-native.py
-PP_CHECK_MODULES=market python3 tools/check-native.py
+python3 tools/check-native.py
+# Für einen gezielten Lauf die passenden Module angeben.
+PP_CHECK_MODULES=io,persistence python3 tools/check-native.py
 python3 native/UITests/check.py
 python3 tools/factory.py check
 ```
 
-Ein Modulcheck prüft nur seinen Bereich. Reine Text-/Layoutänderungen brauchen keine Tests, die lediglich denselben Text wiederholen. Bei Finanzlogik zählen unabhängige Beträge, Daten, Währungen und Geschäftsregeln. Die Headless-Ansichtsprüfungen ersetzen keine sichtbare Prüfung der Fenster, Dialoge und Tastaturbedienung.
+Die IO- und SQLite-Checks laden standardmäßig das lokale Vermögen-Beispiel. Fehlt die Datei, bricht der betroffene Prüflauf mit einem Hinweis auf `prepare-example.py` ab. Die GitHub-Prüfungen setzen `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml` für ihren öffentlichen Testlauf. Ein Modulcheck prüft nur seinen Bereich. Bei Finanzlogik zählen unabhängige Beträge, Daten, Währungen und Geschäftsregeln. Prüfe Fenster, Dialoge und Tastaturbedienung zusätzlich in der laufenden App.
 
 ## Mit mehreren Agenten arbeiten
 
-`AGENTS.md` legt Modulzuständigkeiten fest. Gib jedem Auftrag einen klaren Dateibereich, den fachlichen Vertrag und einen prüfbaren Abschluss. Vereinbare gemeinsame Datentypen vor parallelen Änderungen. Änderungen verschiedener Agenten sind im gemeinsamen Checkout sofort sichtbar. Während eines Release-Laufs bleiben Quellcode und Prüfeingaben unverändert; Analysen können unter `work/` weiterlaufen.
+`AGENTS.md` legt die Modulzuständigkeiten fest. Gib jedem Auftrag einen klaren Dateibereich, den fachlichen Vertrag und einen prüfbaren Abschluss. Prüfe vor Änderungen den gemeinsamen Arbeitsstand mit `git status --short` und vereinbare gemeinsame Datentypen vor parallelen Änderungen. Melde bei der Übergabe geänderte Dateien, die ausgeführten Befehle mit Ergebnis und noch offene Befunde. Der Integrationsagent führt den abschließenden Build und die Bedienprobe durch. Während eines Release-Laufs bleiben Quellcode und Prüfeingaben unverändert. Analysen können unter `work/` weiterlaufen.
 
 Neue private Dateien gehören nach `.local`, temporäre Arbeiten nach `work`. Beide Verzeichnisse bleiben aus dem Quellarchiv ausgeschlossen. API-Schlüssel gehören in den macOS-Schlüsselbund. Der REA-Workflow ist in `REA.md` beschrieben und bleibt ein Entwicklungswerkzeug.
 
@@ -57,7 +59,7 @@ Neue private Dateien gehören nach `.local`, temporäre Arbeiten nach `work`. Be
 python3 tools/release-native.py
 ```
 
-Der Release prüft die öffentlichen Referenzen in Debug und Release, die Ansichtslogik, die Factory, den App-Build und dessen Signatur. Private Prüfdateien sind optional und müssen ausdrücklich über die dokumentierten `PP_*`-Variablen mit `--with-optional-checks` eingebunden werden. Die tatsächlichen Ergebnisse stehen anschließend in `reference/native-checkpoint.json`.
+Der Release prüft das Vermögen-Beispiel und die öffentlichen Referenzen in Debug und Release, die Ansichtslogik, die Factory, den App-Build und dessen Signatur. Für einen Release-Prüflauf mit dem öffentlichen Beispiel setze `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml`. Weitere private Prüfdateien werden bei Bedarf über die dokumentierten `PP_*`-Variablen mit `--with-optional-checks` eingebunden. Die tatsächlichen Ergebnisse einschließlich der Prüfsumme der Beispiel-XML stehen anschließend in `reference/native-checkpoint.json`.
 
 Committe den geprüften Stand lokal. `python3 tools/package-native.py <neuer-Ausgabeordner>` erzeugt App und Quellarchive aus genau diesem Stand und überprüft die Hashes. Das Paket enthält keine private Datenbank. Es wird dabei nichts hochgeladen oder veröffentlicht.
 

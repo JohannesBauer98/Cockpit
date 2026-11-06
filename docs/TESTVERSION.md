@@ -1,4 +1,4 @@
-# Vermögen 0.2 testen
+# Vermögen 0.2.1 testen
 
 Plane fünf bis zehn Minuten ein. Halte für den PDF-Test einen textbasierten Kauf-, Verkaufs- oder Dividendenbeleg von Trade Republic bereit.
 
@@ -42,11 +42,13 @@ Datum;Wertpapiername;Währung;Wert;Stück;Kursdatum;Kurs
 2026-10-15;Testwert Papierprobe;EUR;125,25;1;2026-10-15;125,25
 ```
 
-Öffne **Import & Export → Bestandsliste aus CSV**. Wähle die Datei, das EUR-Konto und das Testdepot. Prüfe in der Vorschau den Kaufbetrag und das Zielkonto. **Jede Zeile bucht einen Kauf und belastet das Konto.** Nach der Übernahme findest du beide Seiten im Journal. **Bearbeiten → Letzte Änderung rückgängig** nimmt den gesamten Import einschließlich neu angelegter Wertpapiere und gespeicherter Kurse zurück. Wenn du dieselbe Datei erneut einliest und übernimmst, entstehen weitere Käufe.
+Öffne **Import & Export → Bestandsliste aus CSV**. Wähle die Datei, das EUR-Konto und das Testdepot. Prüfe in der Vorschau den Kaufbetrag und das Zielkonto. **Jede übernommene Zeile bucht einen Kauf und belastet das Konto.** Nach der Übernahme findest du beide Seiten im Journal. Lies die Datei danach erneut ein und prüfe, dass der mögliche Doppelimport zunächst abgewählt ist. Eine ausdrücklich ausgewählte Dublette wird als weiterer Kauf gebucht. **Bearbeiten → Letzte Änderung rückgängig** nimmt einen Import einschließlich neu angelegter Wertpapiere und gespeicherter Kurse zurück.
 
 ## 5. Lieferrichtung ändern
 
 Wähle im Buchungsjournal eine einzelne Depot-Einlieferung oder Depot-Auslieferung ohne Gegenbuchung und öffne **Lieferung umkehren**. Vergleiche Richtung, alten und neuen Nettobetrag sowie das gleichbleibende Brutto. Bestätige in der Testdatei und nimm die Änderung anschließend über **Bearbeiten → Letzte Änderung rückgängig** zurück.
+
+Wähle eine Zeile im Journal. Mit ⌘Z und ⇧⌘Z kannst du jetzt die Portfolioänderung zurücknehmen und wiederholen. Solange ein Textfeld aktiv ist, gelten dieselben Tasten für die Texteingabe.
 
 ## 6. Investitionen und Sparpläne ansehen
 

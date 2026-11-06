@@ -1,6 +1,6 @@
 # Native Architektur
 
-Die primäre Anwendung ist eine **native macOS-App in Swift und SwiftUI**. Sie verwendet weder Browser noch WebView, Electron, Node-Server oder Node-Laufzeit. Der frühere Webprototyp ist ausschließlich als ignorierte Entwicklungsreferenz unter `work/web-prototype` archiviert.
+Vermögen ist eine **native macOS-App in Swift und SwiftUI**.
 
 ## Module
 
@@ -58,6 +58,8 @@ Die aktive SQLite-Datei verwendet WAL. Größere JSON-Snapshots ab 1 KiB werden 
 ## Berichtsbereiche und Belegstapel
 
 `ReportScopeSelection` speichert ausschließlich die ID des gewählten Kontos, Depots oder der Gruppe. `preparePortfolioReport` löst sie gegen den aktuellen Datenbestand auf. Gruppen werden vor der gemeinsamen Renditeberechnung gewichtet; einzelne Renditen werden nicht gemittelt. Dashboards verwenden ein materialisiertes Berechnungsdokument, sodass eigene Widget-Datenreihen innerhalb desselben Bereichs bleiben. Kurse außerhalb des Bereichs dürfen weiterhin als Benchmark dienen.
+
+Vermögen speichert Konto- und Depotgewichte getrennt. Bei vorhandenen SQLite-Gruppen mit einem alten gemeinsamen Gewicht gilt der gespeicherte Anteil für die bisher erfassten Mitglieder, bis die Gruppe bearbeitet wird. PP-XML speichert Gruppenziele als bloße IDs. Vermögen meldet unauflösbare Überschneidungen beim Export. SQLite-Sicherungen erhalten beide Gewichte.
 
 **Materialisierte und gewichtete Berichtsobjekte dürfen niemals gespeichert oder exportiert werden.** Ein Bearbeitungsdialog löst die Buchungs-ID immer wieder gegen `AppModel.document` auf. Der gemeinsame Scope ändert weder Buchungen noch Gruppenmitgliedschaften in SQLite. Ein Wechsel des Bereichs beendet die vorherige Berechnungsaufgabe; ihr Ergebnis wird anschließend nicht mehr veröffentlicht. Auch ein fehlgeschlagener Datenbank-Reload verwirft diese Aufgaben und die alte Übersicht.
 

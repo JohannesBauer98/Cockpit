@@ -50,12 +50,7 @@ public enum LedgerCommands {
           throw LedgerError.invalid(
             "Die Kontengruppe enthält fehlende oder doppelte Konten/Depots oder ist leer.")
         }
-        if let weights = group.weights,
-          weights.contains(where: {
-            !(accounts.contains($0.key) || portfolios.contains($0.key))
-              || !(1...10000).contains($0.value)
-          })
-        {
+        if !group.hasValidWeights {
           throw LedgerError.invalid(
             "Ein Gruppengewicht ist ungültig oder gehört nicht zu einem Mitglied.")
         }

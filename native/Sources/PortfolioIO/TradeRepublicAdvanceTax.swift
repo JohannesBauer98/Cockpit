@@ -9,7 +9,7 @@ func appendTradeRepublicAdvanceTax(_ text: String, context: ImportContext, resul
     let position = positions[0]
     guard try pdfISIN(text) == position[4] else { throw PortfolioIOError.invalid("Trade Republic: Vorabpauschale enthält widersprüchliche Wertpapierkennung") }
     let bookings = regexMatches(text, "^\\S+ (\(pdfDay)) (-[0-9.,]+) ([A-Z]{3})$", options: .anchorsMatchLines)
-    guard bookings.count == 1 else { throw PortfolioIOError.invalid("Trade Republic: Vorabpauschale ohne eindeutige Belastung; Original markiert steuerfreie Varianten als nicht benötigte Buchung") }
+    guard bookings.count == 1 else { throw trError("Die Vorabpauschale weist keine eindeutige Kontobelastung aus. Prüfe im Kontoauszug, ob und in welcher Höhe Steuer abgebucht wurde.") }
     let booking = bookings[0], currency = try importCurrency(booking[3])
     func amount(_ raw: String) throws -> Decimal {
         let locale = regexFirst(raw, "^-?[0-9]+\\.[0-9]{2}$") != nil ? "en" : "de"

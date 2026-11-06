@@ -34,7 +34,6 @@ func weightedPortfolioGroup(_ document: PortfolioDocument, group: PortfolioGroup
   let portfolioIds = Set(group.portfolioIds)
   let accountsById = Dictionary(uniqueKeysWithValues: document.accounts.map { ($0.id, $0) })
   let portfoliosById = Dictionary(uniqueKeysWithValues: document.portfolios.map { ($0.id, $0) })
-  func weight(_ id: String) -> Decimal { Decimal(group.weights?[id] ?? 10000) }
   var allocated = Set(document.transactions.map(\.id))
   func unique(_ id: String, _ suffix: String) -> String {
     var candidate = id + ":weighted-" + suffix
@@ -80,20 +79,20 @@ func weightedPortfolioGroup(_ document: PortfolioDocument, group: PortfolioGroup
   var securityWeight: [String: [String: Int]] = [:]
   let selectedPortfolios = group.portfolioIds.compactMap { portfoliosById[$0] }
   for portfolio in selectedPortfolios {
-    let pw = weight(portfolio.id)
+    let pw = Decimal(group.portfolioWeight(portfolio.id))
     for t in document.transactions where t.ownerType == "portfolio" && t.ownerId == portfolio.id {
       if let sid = t.securityId {
         used.insert(sid)
         if let ref = portfolio.referenceAccountId {
           securityWeight[ref, default: [:]][sid] = max(
-            securityWeight[ref]?[sid] ?? 0, group.weights?[portfolio.id] ?? 10000)
+            securityWeight[ref]?[sid] ?? 0, group.portfolioWeight(portfolio.id))
         }
       }
       let other = peer(t)
       if ["BUY", "SELL"].contains(t.type), let other, other.ownerType == "account",
         accountIds.contains(other.ownerId)
       {
-        let aw = weight(other.ownerId)
+        let aw = Decimal(group.accountWeight(other.ownerId))
         let pAmount = ppWeightedInteger((try decimal(t.amount)) * 100, pw)
         let aAmount = ppWeightedInteger((try decimal(t.amount)) * 100, aw)
         let common = min(pAmount, aAmount)
@@ -131,7 +130,7 @@ func weightedPortfolioGroup(_ document: PortfolioDocument, group: PortfolioGroup
       {
         guard t.type == "TRANSFER_IN" else { continue }
         let source = other
-        let sw = weight(source.ownerId)
+        let sw = Decimal(group.portfolioWeight(source.ownerId))
         let tw = pw
         let common = min(sw, tw)
         var out = try scaled(source, common)
@@ -187,7 +186,7 @@ func weightedPortfolioGroup(_ document: PortfolioDocument, group: PortfolioGroup
     }
   }
   for accountId in group.accountIds {
-    let aw = weight(accountId)
+    let aw = Decimal(group.accountWeight(accountId))
     for t in document.transactions where t.ownerType == "account" && t.ownerId == accountId {
       let other = peer(t)
       if ["BUY", "SELL"].contains(t.type), let other, other.ownerType == "portfolio",
@@ -200,7 +199,7 @@ func weightedPortfolioGroup(_ document: PortfolioDocument, group: PortfolioGroup
       {
         guard t.type == "TRANSFER_IN" else { continue }
         let source = other
-        let sw = weight(source.ownerId)
+        let sw = Decimal(group.accountWeight(source.ownerId))
         let tw = aw
         let common = min(sw, tw)
         var out = try scaled(source, common)
@@ -241,7 +240,7 @@ func weightedPortfolioGroup(_ document: PortfolioDocument, group: PortfolioGroup
           output.append(try single(t, aw, credit ? "DEPOSIT" : "REMOVAL"))
           continue
         }
-        let sw = Decimal(securityWeight[accountId]?[sid] ?? (group.weights?[accountId] ?? 10000))
+        let sw = Decimal(securityWeight[accountId]?[sid] ?? group.accountWeight(accountId))
         var securityPart = try scaled(t, sw)
         securityPart.crossEntryId = nil
         output.append(securityPart)

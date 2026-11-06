@@ -9,6 +9,6 @@ public func applyDeliveryReversal(
   }
   var updated = document
   updated.transactions[index] = preview.after
-  _ = try exportPortfolioXML(updated)
+  try validatePortfolioXMLMutation(updated)
   return updated
 }
