@@ -66,7 +66,6 @@ struct WorkbenchSearchSheet: View {
         Text(query.isEmpty ? "Ansichten" : "\(matches.count) angezeigte Treffer")
           .font(.caption).foregroundStyle(.secondary)
         Spacer()
-        AssetVisibilityToggle()
         Button("Schließen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button("Öffnen", action: openSelection).buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction).disabled(selected == nil)

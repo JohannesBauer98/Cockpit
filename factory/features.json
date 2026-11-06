@@ -416,7 +416,7 @@
       "area": "ui",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Beim Öffnen eines Portfolios sind inaktive Wertpapiere und Depots in Stammdaten, Bestandszeilen, Auswahlen und Suche standardmäßig ausgeblendet. Der gemeinsame Fensterfilter blendet sie wieder ein und gilt unter Konten & Depots für beide Listen. Bestehende Buchungen, gewählte Referenzen und berechnete Portfoliogesamtwerte bleiben erhalten. Einzelne Auswertungen wie die Marktwertverteilung beziehen sich auf die sichtbaren Zeilen. Der PP-Vergleich deckt aktive und vollständige Modelllisten ab.",
+      "scope": "Inaktive Wertpapiere und Depots sind in Stammdaten, Bestandszeilen, gefilterten Auswahlen und Suche standardmäßig ausgeblendet. Unter Konten & Depots gilt das für beide Listen. Die globale Anzeigeeinstellung unter Einstellungen → Allgemein blendet sie wieder ein und bleibt über Datenbankwechsel und Neustarts hinweg erhalten. Bestehende Buchungen, gewählte Referenzen und berechnete Portfoliogesamtwerte bleiben erhalten. Einzelne Auswertungen wie die Marktwertverteilung beziehen sich auf die sichtbaren Zeilen. Der PP-Vergleich deckt aktive und vollständige Modelllisten ab.",
       "evidence": [
         "native/UITests/AssetVisibilityChecks.swift",
         "reference/asset-visibility.pp-0.90.0.json",
