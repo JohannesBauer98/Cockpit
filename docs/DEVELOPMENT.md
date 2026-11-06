@@ -29,6 +29,8 @@ open -n --env VERMOEGEN_DATA_DIR="$testdaten" "$PWD/dist/Vermoegen.app"
 
 SwiftUI beschreibt die Oberfläche aus ihrem Zustand. Die Views erzeugen zunächst Entwürfe; die bestehende Speicherlogik prüft und übernimmt Änderungen. Finanzberechnungen bleiben außerhalb der Views. Geld, Anteile und Kurse bleiben Dezimalstrings beziehungsweise skalierte Ganzzahlen. Verwende für eine neue Geldberechnung die vorhandenen Decimal-Hilfen statt `Double`.
 
+Der Augen-Button neben dem Filter schaltet den Datenschutzmodus für alle Fenster um. Die Einstellung bleibt beim nächsten Start erhalten. Maskiere Finanzwerte in neuen Ansichten mit `FinancialValue` und verwende `FinancialContent` für Diagramme und andere Darstellungen, deren Form, Farbe oder Reihenfolge die Werte verrät. Vorschauen mit Finanzwerten lassen sich im Datenschutzmodus weiterhin schließen; der gemeinsame Editor unterbindet das Speichern aus einem ausgeblendeten Formular. Namen, Datumsangaben, Währungen und Filter bleiben sichtbar. Exporte enthalten weiterhin die Originalwerte.
+
 ## Eine fachliche Funktion erweitern
 
 1. Lies den zugehörigen Eintrag in `factory/features.json` und die Aufgabe in `factory/tasks.json`. Dort stehen nachgewiesener Umfang und offene Grenzen.

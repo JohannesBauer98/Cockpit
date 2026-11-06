@@ -145,7 +145,7 @@ private struct OverviewHistoryPanel: View {
       Text(showsReturn ? "Zeitgewichtete Rendite" : "Gesamtvermögen")
         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
-      Text(
+      FinancialValue(
         showsReturn
           ? WorkbenchFormat.percent(overview?.twr, signed: true)
           : WorkbenchFormat.money(overview?.totalValue, currency)
@@ -177,6 +177,7 @@ private struct OverviewHistoryPanel: View {
 }
 
 private struct OverviewAssetMix: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let overview: Overview
   let onAllocation: () -> Void
 
@@ -200,7 +201,7 @@ private struct OverviewAssetMix: View {
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle("Vermögensmix", "Wertpapiere und Kontensalden")
-        if showChart {
+        if showChart || hidesFinancialValues {
           AllocationRingChart(
             slices: slices.compactMap { slice in
               guard let amount = slice.amount, amount > 0 else { return nil }
@@ -215,7 +216,7 @@ private struct OverviewAssetMix: View {
               Circle().fill(slice.color).frame(width: 8, height: 8).accessibilityHidden(true)
               Text(slice.label)
               Spacer(minLength: 4)
-              Text(WorkbenchFormat.money(slice.value, overview.baseCurrency))
+              FinancialValue(WorkbenchFormat.money(slice.value, overview.baseCurrency))
                 .monospacedDigit().fontWeight(.medium)
             }
             .font(.subheadline)
@@ -316,7 +317,9 @@ func valuationWarnings(_ overview: Overview?) -> [String] {
 
 struct HoldingsTable: View {
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var sortOrder: [KeyPathComparator<Item>]?
+  @State private var privateNameOrder: SortOrder = .forward
   let holdings: [Holding]
   let document: PortfolioDocument
   let onSecurity: (String) -> Void
@@ -360,8 +363,20 @@ struct HoldingsTable: View {
         ? KeyPathComparator(\Item.value, order: .reverse)
         : nameSort
       let sorting = Binding(
-        get: { sortOrder ?? [defaultSort] },
-        set: { sortOrder = $0 })
+        get: {
+          guard hidesFinancialValues else { return sortOrder ?? [defaultSort] }
+          return [KeyPathComparator(
+            \Item.holding.name, comparator: .localizedStandard, order: privateNameOrder)]
+        },
+        set: { comparators in
+          if hidesFinancialValues {
+            if let name = comparators.first(where: { $0.keyPath == \Item.holding.name }) {
+              privateNameOrder = name.order
+            }
+          } else {
+            sortOrder = comparators
+          }
+        })
       let sortedRows = rows(visible).sorted(using: sorting.wrappedValue + [nameSort])
       Table(sortedRows, sortOrder: sorting) {
         TableColumn("Wertpapier", sortUsing: nameSort) { row in
@@ -375,21 +390,27 @@ struct HoldingsTable: View {
           }.buttonStyle(.plain)
         }.width(min: 170)
         TableColumn("Stück", sortUsing: KeyPathComparator(\Item.shares)) { row in
-          Text(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
+          FinancialValue(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
         TableColumn("Kurs", sortUsing: KeyPathComparator(\Item.price)) { row in
-          Text(WorkbenchFormat.money(row.holding.price, row.holding.currency)).monospacedDigit()
+          FinancialValue(
+            WorkbenchFormat.money(row.holding.price, row.holding.currency)
+          ).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
         TableColumn("Marktwert", sortUsing: KeyPathComparator(\Item.value)) { row in
-          Text(WorkbenchFormat.money(row.holding.value, row.holding.currency)).monospacedDigit()
+          FinancialValue(
+            WorkbenchFormat.money(row.holding.value, row.holding.currency)
+          ).monospacedDigit()
             .fontWeight(.medium)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 90, ideal: 115)
         TableColumn("Kursgewinn", sortUsing: KeyPathComparator(\Item.holding.gainPercent)) { row in
-          Text(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
-            .foregroundStyle(WorkbenchFormat.percentColor(row.holding.gainPercent))
+          FinancialValue(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
+            .foregroundStyle(
+              hidesFinancialValues ? Color.secondary
+                : WorkbenchFormat.percentColor(row.holding.gainPercent))
             .monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 80, ideal: 92)

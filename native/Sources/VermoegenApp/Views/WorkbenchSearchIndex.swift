@@ -47,7 +47,9 @@ struct WorkbenchSearchIndex: Sendable {
   private let entries: [Entry]
   private let sections: [WorkbenchSearchResult]
 
-  init(document: PortfolioDocument, sections: [WorkbenchSearchSection]) {
+  init(
+    document: PortfolioDocument, sections: [WorkbenchSearchSection], hidesFinancialValues: Bool = false
+  ) {
     let sectionEntries = sections.map { section in
       Entry(
         WorkbenchSearchResult(
@@ -58,6 +60,9 @@ struct WorkbenchSearchIndex: Sendable {
     let owners = LedgerOwnerNames(document)
     let securities = Dictionary(
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    func notes(_ note: String?) -> [String] {
+      if !hidesFinancialValues, let note { [note] } else { [] }
+    }
     let securityEntries = document.securities.map { security in
       let identifiers = [security.isin, security.wkn, security.ticker].compactMap { $0 }
       let kind = security.retired == true ? "Wertpapier (inaktiv)" : "Wertpapier"
@@ -66,7 +71,7 @@ struct WorkbenchSearchIndex: Sendable {
           id: .security(security.id), title: security.name,
           subtitle: ([kind] + identifiers).joined(separator: " · "),
           icon: "chart.line.uptrend.xyaxis"),
-        keys: identifiers, context: [security.currency, security.note ?? ""],
+        keys: identifiers, context: [security.currency] + notes(security.note),
         assetRetired: security.retired ?? false)
     }
     let accountEntries = document.accounts.map { account in
@@ -74,7 +79,7 @@ struct WorkbenchSearchIndex: Sendable {
         WorkbenchSearchResult(
           id: .account(account.id), title: account.name, subtitle: "Konto · \(account.currency)",
           icon: "building.columns"),
-        context: [account.note ?? ""])
+        context: notes(account.note))
     }
     let portfolioEntries = document.portfolios.map { portfolio in
       Entry(
@@ -82,8 +87,8 @@ struct WorkbenchSearchIndex: Sendable {
           id: .portfolio(portfolio.id), title: portfolio.name,
           subtitle: portfolio.retired == true ? "Depot (inaktiv)" : "Depot",
           icon: "tray.full"),
-        context: [
-          portfolio.note ?? "", portfolio.referenceAccountId.flatMap { owners[.account($0)] } ?? "",
+        context: notes(portfolio.note) + [
+          portfolio.referenceAccountId.flatMap { owners[.account($0)] } ?? ""
         ], assetRetired: portfolio.retired ?? false)
     }
     let transactionEntries = document.transactions.sorted { $0.date > $1.date }.map { transaction in
@@ -91,8 +96,9 @@ struct WorkbenchSearchIndex: Sendable {
       let owner = owners[transaction] ?? "Konto oder Depot"
       let type = bookingLabel(transaction.type)
       let day = WorkbenchFormat.dayLabel(transaction.date)
-      let amount = WorkbenchFormat.money(transaction.amount, transaction.currency)
-      let subtitle = ["Buchung", day, owner, amount, transaction.note].compactMap { $0 }
+      let values = hidesFinancialValues
+        ? [] : [WorkbenchFormat.money(transaction.amount, transaction.currency)]
+      let subtitle = (["Buchung", day, owner] + values + notes(transaction.note))
         .joined(separator: " · ")
       let title = security.map { "\(type) · \($0.name)" } ?? type
       let related = [security?.isin, security?.wkn, security?.ticker].compactMap { $0 }
@@ -101,8 +107,8 @@ struct WorkbenchSearchIndex: Sendable {
           id: .transaction(transaction.id), title: title, subtitle: subtitle,
           icon: "list.bullet.rectangle"),
         keys: [transaction.id],
-        context: [transaction.date, transaction.type, transaction.amount, transaction.currency]
-          + related)
+        context: [transaction.date, transaction.type, transaction.currency] + related
+          + (hidesFinancialValues ? [] : [transaction.amount]))
     }
     entries =
       sectionEntries + securityEntries + accountEntries + portfolioEntries + transactionEntries

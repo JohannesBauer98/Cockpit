@@ -307,13 +307,18 @@ struct DataWarnings: View {
   let title: String
   let messages: [String]
   @State private var expanded = false
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   var body: some View {
     let distinct = Array(NSOrderedSet(array: messages)).compactMap { $0 as? String }
     if !distinct.isEmpty {
       DisclosureGroup(isExpanded: $expanded) {
         VStack(alignment: .leading, spacing: 4) {
-          ForEach(distinct, id: \.self) { message in Text(message).textSelection(.enabled) }
+          if hidesFinancialValues {
+            FinancialValue("")
+          } else {
+            ForEach(distinct, id: \.self) { message in Text(message).textSelection(.enabled) }
+          }
         }.font(.caption).padding(.top, 4).frame(maxWidth: .infinity, alignment: .leading)
       } label: {
         Label("\(title) (\(distinct.count))", systemImage: "exclamationmark.triangle.fill")
@@ -333,6 +338,7 @@ struct MetricCard: View {
   let symbol: String
   var featured = false
   var detailColor: Color = .secondary
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   var body: some View {
     VStack(alignment: .leading, spacing: 7) {
@@ -346,9 +352,13 @@ struct MetricCard: View {
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
           .accessibilityHidden(true)
       }
-      Text(value).font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
+      FinancialValue(value).font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
         .minimumScaleFactor(0.60)
-      Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
+      if hidesFinancialValues {
+        FinancialValue("").font(.caption)
+      } else {
+        Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
+      }
     }
     .padding(14)
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -401,18 +411,24 @@ struct SheetLayout<Content: View>: View {
   var submitting = false
   @ViewBuilder var content: () -> Content
 
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 4) {
         Text(title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-        if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+        if !hidesFinancialValues, let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
       }.padding(WorkbenchStyle.panelInset)
       Divider()
-      Form { content() }
-        .formStyle(.grouped)
-        .frame(minHeight: 160, idealHeight: 345, maxHeight: 520)
-        .disabled(submitting)
-      if let error {
+      if hidesFinancialValues {
+        FinancialPrivacyNotice(minHeight: 160)
+      } else {
+        Form { content() }
+          .formStyle(.grouped)
+          .frame(minHeight: 160, idealHeight: 345, maxHeight: 520)
+          .disabled(submitting)
+      }
+      if !hidesFinancialValues, let error {
         Label(error, systemImage: "exclamationmark.circle").foregroundStyle(WorkbenchStyle.negative)
           .font(.subheadline).padding([.horizontal, .bottom], 15)
       }
@@ -423,7 +439,7 @@ struct SheetLayout<Content: View>: View {
         Button("Abbrechen", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction).buttonStyle(
           .borderedProminent
-        ).disabled(submitting)
+        ).disabled(submitting || hidesFinancialValues)
       }.padding(14)
     }
     .frame(width: 470)
@@ -441,6 +457,10 @@ struct WealthChart: View {
   @State private var selection = ChartSelection<Date>()
 
   var body: some View {
+    FinancialContent(minHeight: chartHeight) { chart }
+  }
+
+  @ViewBuilder private var chart: some View {
     let plottedPoints = returnSeries ? points.filter { $0.returnPercent?.isFinite == true } : points
     let dates = plottedPoints.compactMap { WorkbenchFormat.day($0.date) }
     let selectedPoint = selection.value.map(WorkbenchFormat.iso).flatMap { day in

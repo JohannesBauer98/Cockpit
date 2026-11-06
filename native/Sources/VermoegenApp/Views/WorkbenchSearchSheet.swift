@@ -8,6 +8,7 @@ struct WorkbenchSearchSheet: View {
   let open: (WorkbenchSearchDestination) -> Void
   @Environment(\.dismiss) private var dismiss
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @FocusState private var searchFocused: Bool
   @State private var query = ""
   @State private var index: WorkbenchSearchIndex?
@@ -33,7 +34,10 @@ struct WorkbenchSearchSheet: View {
         ProgressView("Suche wird vorbereitet").frame(maxWidth: .infinity, maxHeight: .infinity)
       } else if matches.isEmpty {
         EmptyPanel(
-          "Keine Treffer", "Suche nach einem Namen, einem Kürzel oder einem Buchungstext.",
+          "Keine Treffer",
+          hidesFinancialValues
+            ? "Suche nach einem Namen, einem Kürzel oder einer Buchungsart."
+            : "Suche nach einem Namen, einem Kürzel oder einem Buchungstext.",
           symbol: "magnifyingglass"
         )
         .frame(maxHeight: .infinity)
@@ -75,8 +79,10 @@ struct WorkbenchSearchSheet: View {
     .task(id: stamp) {
       let document = document
       let sections = sections
+      let hidesFinancialValues = hidesFinancialValues
       let result = await Task.detached(priority: .userInitiated) {
-        WorkbenchSearchIndex(document: document, sections: sections)
+        WorkbenchSearchIndex(
+          document: document, sections: sections, hidesFinancialValues: hidesFinancialValues)
       }.value
       guard !Task.isCancelled else { return }
       index = result

@@ -3,6 +3,7 @@ import Foundation
 import SwiftUI
 
 struct PaymentsChart: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let matrix: PaymentMatrix
   let grouping: PaymentGrouping
   let currency: String
@@ -39,6 +40,11 @@ struct PaymentsChart: View {
   }
 
   var body: some View {
+    FinancialContent(minHeight: cumulative ? 263 : 253) { chartBody }
+      .onChange(of: hidesFinancialValues) { _, _ in resetSelection() }
+  }
+
+  @ViewBuilder private var chartBody: some View {
     let points = points
     let unknown = matrix.totals.values.filter { $0 == .unknown }.count
     VStack(alignment: .leading, spacing: 9) {
