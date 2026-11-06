@@ -52,7 +52,7 @@ private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
   private weak var model: AppModel?
   private var pendingDatabaseURL: URL?
 
-  func attach(_ model: AppModel) {
+  @MainActor func attach(_ model: AppModel) {
     self.model = model
     guard let url = pendingDatabaseURL else { return }
     pendingDatabaseURL = nil
