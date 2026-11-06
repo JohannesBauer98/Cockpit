@@ -612,17 +612,58 @@ struct AccountsPage: View {
   let edit: (NativeEditor) -> Void
   let openDetail: (LedgerDetailTarget) -> Void
   let openBookings: (LedgerDetailTarget) -> Void
+  @State private var completed: Key?
+  @State private var report: LedgerBalancesReport?
+  @State private var error: String?
+
+  private struct Key: Equatable {
+    let document: DocumentStamp
+    let date: String
+  }
+
+  private enum LedgerRow<Entry: Identifiable>: Identifiable {
+    case entry(Entry)
+    case total
+
+    enum ID: Hashable {
+      case entry(Entry.ID)
+      case total
+    }
+
+    var id: ID {
+      switch self {
+      case .entry(let entry): .entry(entry.id)
+      case .total: .total
+      }
+    }
+
+    var value: Entry? {
+      if case .entry(let entry) = self { return entry }
+      return nil
+    }
+  }
+
+  private var key: Key {
+    Key(document: DocumentStamp(model), date: AppModel.day(model.valuationDate))
+  }
 
   var body: some View {
+    let key = key
+    let report = completed == key ? report : nil
+    let currency = model.document.baseCurrency
     let accounts = visibility.accounts(in: model.document)
     let portfolios = visibility.portfolios(in: model.document)
     PageTitle(
       L10n.text("Konten & Depots"),
-      L10n.text("Kontostände und Wertpapierbestände je Konto oder Depot."))
+      L10n.text("Kontosalden und Depotwerte zum gewählten Stichtag."))
+    if completed == key, let error {
+      DataWarnings(title: L10n.text("Salden konnten nicht berechnet werden"), messages: [error])
+    }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
-          title: L10n.text("Konten"), subtitle: L10n.text("Salden in der jeweiligen Kontowährung")
+          title: L10n.text("Konten"),
+          subtitle: L10n.text("Salden in Kontowährung · Gesamtsaldo inklusive inaktiver Konten")
         ) {
           Button {
             edit(.account(nil))
@@ -635,20 +676,26 @@ struct AccountsPage: View {
             L10n.text("Keine Konten"),
             L10n.text("Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an."),
             symbol: "building.columns")
-        } else if accounts.isEmpty {
-          EmptyPanel(
-            L10n.text("Keine aktiven Konten"),
-            L10n.text("Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden."),
-            symbol: "building.columns")
         } else {
-          accountTable(accounts)
+          if accounts.isEmpty {
+            EmptyPanel(
+              L10n.text("Keine aktiven Konten"),
+              L10n.text("Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden."),
+              symbol: "building.columns")
+          }
+          if let report, report.cashValue == nil {
+            balanceNotice(L10n.text("Für den Gesamtsaldo fehlen Wechselkurse zum Stichtag."))
+          }
+          accountTable(accounts, report: report, currency: currency, loading: completed != key)
         }
       }
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
-          title: L10n.text("Depots"), subtitle: L10n.text("Verwahrung und Verrechnungskonten")
+          title: L10n.text("Depots"),
+          subtitle: L10n.text(
+            "Wertpapierbestand ohne Verrechnungskonto · Gesamtsaldo inklusive inaktiver Depots")
         ) {
           Button {
             edit(.portfolio(nil))
@@ -661,78 +708,141 @@ struct AccountsPage: View {
             L10n.text("Keine Depots"),
             L10n.text("Lege ein Depot an, um Wertpapierpositionen zu verwalten."),
             symbol: "tray.full")
-        } else if portfolios.isEmpty {
-          EmptyPanel(
-            L10n.text("Keine aktiven Depots"),
-            L10n.text("Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden."),
-            symbol: "tray.full")
         } else {
-          portfolioTable(portfolios)
+          if portfolios.isEmpty {
+            EmptyPanel(
+              L10n.text("Keine aktiven Depots"),
+              L10n.text("Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden."),
+              symbol: "tray.full")
+          }
+          if let report, report.portfolioTotal == nil {
+            balanceNotice(
+              L10n.text("Für den Gesamtsaldo fehlen Kurse oder Wechselkurse zum Stichtag."))
+          }
+          portfolioTable(portfolios, report: report, currency: currency, loading: completed != key)
         }
       }
     }
+    .task(id: key) { await load(key) }
   }
 
-  private func accountTable(_ accounts: [Account]) -> some View {
-    let date = WorkbenchFormat.iso(model.valuationDate)
-    let plus = Set([
-      "DEPOSIT", "SELL", "DIVIDENDS", "INTEREST", "TAX_REFUND", "FEES_REFUND", "TRANSFER_IN",
-    ])
-    let minus = Set(["REMOVAL", "BUY", "INTEREST_CHARGE", "TAXES", "FEES", "TRANSFER_OUT"])
-    let balances = model.document.transactions.reduce(into: [String: Decimal]()) { result, row in
-      guard row.ownerType == "account", String(row.date.prefix(10)) <= date,
-        accounts.first(where: { $0.id == row.ownerId })?.currency == row.currency,
-        let amount = WorkbenchFormat.decimal(row.amount)
-      else { return }
-      if plus.contains(row.type) { result[row.ownerId, default: 0] += amount }
-      if minus.contains(row.type) { result[row.ownerId, default: 0] -= amount }
-    }
-    return Table(accounts) {
+  private func accountTable(
+    _ accounts: [Account], report: LedgerBalancesReport?, currency: String, loading: Bool
+  ) -> some View {
+    let rows = accounts.map(LedgerRow<Account>.entry) + [.total]
+    return Table(rows) {
       TableColumn(L10n.text("Konto")) { row in
-        Button {
-          openDetail(.account(row.id))
-        } label: {
-          Label(row.name, systemImage: "building.columns")
-        }.buttonStyle(.plain)
+        if let account = row.value {
+          Button {
+            openDetail(.account(account.id))
+          } label: {
+            Label(account.name, systemImage: "building.columns")
+          }.buttonStyle(.plain)
+        } else {
+          Text(L10n.text("Gesamtsaldo")).fontWeight(.semibold)
+        }
       }.width(min: 130, ideal: 220)
-      TableColumn(L10n.text("Währung"), value: \.currency).width(min: 62, ideal: 82)
+      TableColumn(L10n.text("Währung")) { row in
+        Text(row.value?.currency ?? currency).fontWeight(row.value == nil ? .semibold : .regular)
+      }.width(min: 62, ideal: 82)
       TableColumn(L10n.text("Saldo")) { row in
-        FinancialValue(
-          WorkbenchFormat.money(
-            NSDecimalNumber(decimal: balances[row.id] ?? 0).stringValue, row.currency)
-        ).monospacedDigit()
+        if let account = row.value {
+          FinancialValue(WorkbenchFormat.money(report?.accountBalances[account.id], account.currency))
+            .monospacedDigit()
+        } else {
+          totalBalance(report?.cashValue, currency: currency, loading: loading)
+        }
       }.width(min: 90, ideal: 125)
-      TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
-        min: 65, ideal: 76)
+      TableColumn(L10n.text("Status")) { row in
+        if let account = row.value { StatusPill(active: account.retired != true) }
+      }.width(min: 65, ideal: 76)
       TableColumn(" ") { row in
-        ledgerActions(.account(row.id), name: row.name, editor: .account(row))
-      }
-        .width(min: 51, ideal: 62)
-    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
+        if let account = row.value {
+          ledgerActions(.account(account.id), name: account.name, editor: .account(account))
+        }
+      }.width(min: 51, ideal: 62)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: balanceTableHeight(rows.count))
   }
 
-  private func portfolioTable(_ portfolios: [Portfolio]) -> some View {
+  private func portfolioTable(
+    _ portfolios: [Portfolio], report: LedgerBalancesReport?, currency: String, loading: Bool
+  ) -> some View {
     let names = Dictionary(
       model.document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    return Table(portfolios) {
+    let rows = portfolios.map(LedgerRow<Portfolio>.entry) + [.total]
+    return Table(rows) {
       TableColumn(L10n.text("Depot")) { row in
-        Button {
-          openDetail(.portfolio(row.id))
-        } label: {
-          Label(row.name, systemImage: "tray.full")
-        }.buttonStyle(.plain)
+        if let portfolio = row.value {
+          Button {
+            openDetail(.portfolio(portfolio.id))
+          } label: {
+            Label(portfolio.name, systemImage: "tray.full")
+          }.buttonStyle(.plain)
+        } else {
+          Text(L10n.text("Gesamtsaldo")).fontWeight(.semibold)
+        }
       }.width(min: 130, ideal: 220)
+      TableColumn(L10n.text("Währung")) { row in
+        Text(currency).fontWeight(row.value == nil ? .semibold : .regular)
+      }.width(min: 62, ideal: 82)
+      TableColumn(L10n.text("Saldo")) { row in
+        if let portfolio = row.value {
+          FinancialValue(WorkbenchFormat.money(report?.portfolioValues[portfolio.id], currency))
+            .monospacedDigit()
+        } else {
+          totalBalance(report?.portfolioTotal, currency: currency, loading: loading)
+        }
+      }.width(min: 90, ideal: 125)
       TableColumn(L10n.text("Verrechnungskonto")) { row in
-        Text(row.referenceAccountId.flatMap { names[$0] } ?? "—")
+        if let portfolio = row.value {
+          Text(portfolio.referenceAccountId.flatMap { names[$0] } ?? "—")
+        }
       }.width(min: 112, ideal: 174)
-      TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
-        min: 65, ideal: 76)
+      TableColumn(L10n.text("Status")) { row in
+        if let portfolio = row.value { StatusPill(active: portfolio.retired != true) }
+      }.width(min: 65, ideal: 76)
       TableColumn(" ") { row in
-        ledgerActions(.portfolio(row.id), name: row.name, editor: .portfolio(row))
+        if let portfolio = row.value {
+          ledgerActions(.portfolio(portfolio.id), name: portfolio.name, editor: .portfolio(portfolio))
+        }
+      }.width(min: 51, ideal: 62)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: balanceTableHeight(rows.count))
+  }
+
+  @ViewBuilder private func totalBalance(_ value: String?, currency: String, loading: Bool)
+    -> some View
+  {
+    if loading {
+      ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Gesamtsaldo wird berechnet"))
+    } else {
+      FinancialValue(WorkbenchFormat.money(value, currency)).monospacedDigit().fontWeight(.semibold)
+    }
+  }
+
+  private func balanceNotice(_ message: String) -> some View {
+    Text(message).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
+  }
+
+  private func balanceTableHeight(_ rowCount: Int) -> CGFloat {
+    // Match the compact rows so the table doesn't draw stripes below the total.
+    tableHeight(rowCount, rowHeight: 25)
+  }
+
+  private func load(_ key: Key) async {
+    let document = model.document
+    do {
+      let result = try await calculateReport {
+        try calculateLedgerBalances(document: document, date: key.date)
       }
-        .width(min: 51, ideal: 62)
-    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-      height: tableHeight(portfolios.count))
+      guard !Task.isCancelled, key == self.key else { return }
+      report = result
+      error = nil
+    } catch {
+      guard !Task.isCancelled, key == self.key else { return }
+      report = nil
+      self.error = error.localizedDescription
+    }
+    completed = key
   }
 
   private func ledgerActions(
