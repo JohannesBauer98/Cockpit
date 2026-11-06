@@ -18,7 +18,7 @@ import name.abuchen.portfolio.ui.views.dataseries.DataSeriesCache;
 import name.abuchen.portfolio.ui.views.dataseries.DataSeriesSet;
 import org.eclipse.swt.graphics.RGB;
 
-/** Führt das unveränderte Heatmap-Widget aus, ohne SWT-Display oder Kontodaten zu laden. */
+/** Run the original heatmap widget without loading an SWT display or account data. */
 public class DashboardMonthlyHeatmapOracle
 {
     private static DataSeriesSet registry(Client client) throws ReflectiveOperationException
@@ -56,8 +56,8 @@ public class DashboardMonthlyHeatmapOracle
 
     private static DashboardData dashboardData(Client client, Client seriesClient) throws ReflectiveOperationException
     {
-        // Der Testkonstruktor initialisiert den Core, überspringt aber das an SWT
-        // gebundene Registry-Setup. Cache und Widget bleiben Originalklassen.
+        // The test constructor initializes the core and bypasses the SWT-dependent
+        // registry setup. The cache and widget use the original classes.
         var data = new DashboardData(client);
         var registry = DashboardData.class.getDeclaredField("dataSeriesSet");
         registry.setAccessible(true);

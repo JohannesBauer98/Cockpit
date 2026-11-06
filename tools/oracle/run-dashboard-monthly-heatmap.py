@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Liest die Heatmap-Tabelle aus dem unveränderten Widget von PP 0.90.0."""
+"""Read the heatmap table from the original PP 0.90.0 widget."""
 
 import hashlib
 import json
@@ -48,9 +48,9 @@ def sha256(path):
 
 for jar, expected in JARS.items():
     if sha256(PLUGINS / jar) != expected:
-        raise SystemExit(f"Unerwartete SHA256-Prüfsumme: {jar}")
+        raise SystemExit(f"Unexpected SHA-256 checksum: {jar}")
 if sha256(ECJ) != COMPILER_SHA:
-    raise SystemExit("Unerwartete SHA256-Prüfsumme des Compilers.")
+    raise SystemExit("Unexpected compiler SHA-256 checksum.")
 
 classpath = os.pathsep.join(map(str, [PLUGINS / jar for jar in JARS] + sorted(
     path for path in PLUGINS.glob("*.jar")
@@ -83,6 +83,6 @@ print(json.dumps({
         "jarSha256": JARS, "compilerSha256": COMPILER_SHA,
         "harnessSha256": sha256(HARNESS), "runnerSha256": sha256(Path(__file__)),
     },
-    "representation": "Originale HeatmapModel-Zellen als Renditequotienten, ohne SWT-Ansicht. Registry aus synthetischen öffentlichen Fixtures. Im Gruppenfall liefert der Original-PortfolioClientFilter den gewichteten Berechnungsmandanten; die Benchmarkauswahl stammt weiterhin aus der Registry des Ursprungsmandanten.",
+    "representation": "Original HeatmapModel cells contain return ratios. The registry uses public synthetic fixtures. The SWT view is outside this check. For groups, the original PortfolioClientFilter supplies the weighted calculation client. The benchmark selection still comes from the source client registry.",
     "cases": results,
 }, ensure_ascii=False, indent=2))

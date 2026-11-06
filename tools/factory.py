@@ -18,60 +18,60 @@ def validate(matrix, tasks):
     for item in matrix["features"]:
         key = item["id"]
         if key in features:
-            errors.append(f"Doppelte Funktion: {key}")
+            errors.append(f"Duplicate feature: {key}")
         features[key] = item
         if item["status"] not in {"planned", "partial", "implemented", "verified"} or not item.get("scope") or not item.get("source"):
-            errors.append(f"Status, Quelle oder Geltungsbereich fehlt: {key}")
+            errors.append(f"Missing status, source, or scope: {key}")
         if item["status"] != "verified":
             continue
         if not item.get("evidence"):
-            errors.append(f"Referenznachweis fehlt: {key}")
+            errors.append(f"Missing reference evidence: {key}")
         for filename in item.get("evidence", []):
             try:
                 path = (ROOT / filename).resolve()
                 if not path.is_relative_to(ROOT):
-                    raise ValueError("Pfad liegt außerhalb des Projekts")
+                    raise ValueError("Path is outside the repository")
                 evidence = json.loads(path.read_text())
                 provenance = evidence["provenance"]
                 if not (evidence["passed"] is True and evidence["differences"] == [] and provenance["engine"] == matrix["baseline"]["name"] and provenance["version"] == matrix["baseline"]["version"] and all(re.fullmatch(r"[a-f0-9]{64}", provenance[field]) for field in ["inputSha256", "coreJarSha256"]) and provenance["executedAt"] and evidence["checkedAt"] and evidence["checked"]["fields"]):
-                    raise ValueError("Referenznachweis ist unvollständig oder fehlgeschlagen")
+                    raise ValueError("Reference evidence is incomplete or failed")
             except (OSError, ValueError, KeyError) as error:
                 errors.append(f"{key}: {filename}: {error}")
     if sum(key.startswith("pdf.") for key in features) != matrix["baseline"]["pdfImporterCount"]:
-        errors.append("PDF-Inventar stimmt nicht mit der PP-Registrierung überein")
+        errors.append("PDF inventory does not match the PP importer registry")
     if matrix.get("fullParity"):
-        errors.append("Das begrenzte Startinventar belegt keine vollständige Produktparität")
+        errors.append("The current inventory does not establish full product parity")
     by_id = {task["id"]: task for task in tasks}
     if len(by_id) != len(tasks):
-        errors.append("Doppelte Aufgaben-ID")
+        errors.append("Duplicate task ID")
     visited, active = set(), set()
     def visit(key):
         if key in active:
-            errors.append(f"Abhängigkeitszyklus: {key}")
+            errors.append(f"Dependency cycle: {key}")
             return
         if key in visited:
             return
         if key not in by_id:
-            errors.append(f"Unbekannte Abhängigkeit: {key}")
+            errors.append(f"Unknown dependency: {key}")
             return
         task = by_id[key]
         if task.get("status") not in {"planned", "active", "done"}:
-            errors.append(f"Ungültiger Aufgabenstatus: {key}")
+            errors.append(f"Invalid task status: {key}")
         if not task.get("scope"):
-            errors.append(f"Aufgabengeltungsbereich fehlt: {key}")
+            errors.append(f"Missing task scope: {key}")
         if task.get("status") == "done":
             if not task.get("evidence"):
-                errors.append(f"Erledigungsnachweis fehlt: {key}")
+                errors.append(f"Missing task completion evidence: {key}")
             for filename in task.get("evidence", []):
                 try:
                     if not isinstance(filename, str):
-                        raise ValueError("Nachweispfad muss Text sein")
+                        raise ValueError("Evidence path must be a string")
                     path = (ROOT / filename).resolve()
                     if not path.is_relative_to((ROOT / "reference").resolve()):
-                        raise ValueError("Erledigungsnachweis muss im öffentlichen Referenzverzeichnis liegen")
+                        raise ValueError("Task completion evidence must be in the public reference directory")
                     evidence = json.loads(path.read_text())
                     if not isinstance(evidence, dict):
-                        raise ValueError("Nachweis muss ein JSON-Objekt sein")
+                        raise ValueError("Evidence must be a JSON object")
                     comparison_passed = evidence.get("passed") is True
                     checkpoint_passed = (
                         evidence.get("target") == "native macOS Swift/SwiftUI"
@@ -83,19 +83,19 @@ def validate(matrix, tasks):
                         and bool(evidence.get("checkedAt"))
                     )
                     if not (comparison_passed or checkpoint_passed):
-                        raise ValueError("Kein bestandener nativer Vergleich oder Release-Checkpoint")
+                        raise ValueError("Expected a passing native comparison or release checkpoint")
                 except (OSError, ValueError, TypeError, AttributeError) as error:
-                    errors.append(f"Erledigungsnachweis {key}: {filename}: {error}")
+                    errors.append(f"Task completion evidence for {key}: {filename}: {error}")
         if not task.get("acceptance"):
-            errors.append(f"Abnahmekriterien fehlen: {key}")
+            errors.append(f"Missing acceptance criteria: {key}")
         for feature in task["features"]:
             if feature not in features:
-                errors.append(f"Unbekannte Funktion {feature} in {key}")
+                errors.append(f"Unknown feature {feature} in {key}")
         active.add(key)
         for dependency in task["dependsOn"]:
             visit(dependency)
             if task["status"] == "done" and by_id.get(dependency, {}).get("status") != "done":
-                errors.append(f"Erledigte Aufgabe {key} hängt von offener Aufgabe ab")
+                errors.append(f"Completed task {key} depends on an open task")
         active.remove(key)
         visited.add(key)
     for key in by_id:
@@ -110,19 +110,19 @@ def main():
     matrix, tasks = load()
     if args.command == "check":
         errors = validate(matrix, tasks)
-        print("\n".join(errors) if errors else "Factory-Struktur und Referenznachweise sind konsistent.")
+        print("\n".join(errors) if errors else "Factory structure and reference evidence are consistent.")
         return bool(errors)
     if args.command == "status":
-        print(f"Ziel: native macOS-App · Referenz: PP {matrix['baseline']['version']}")
+        print(f"Target: native macOS app · Baseline: PP {matrix['baseline']['version']}")
         print(json.dumps(dict(collections.Counter(item["status"] for item in matrix["features"])), ensure_ascii=False, indent=2))
-        print("Vollständige Produktparität: nicht nachgewiesen")
+        print("Full product parity remains unverified.")
     elif args.command == "next":
         done = {task["id"] for task in tasks if task["status"] == "done"}
         print(json.dumps([task for task in tasks if task["status"] != "done" and set(task["dependsOn"]) <= done], ensure_ascii=False, indent=2))
     else:
         task = next((item for item in tasks if item["id"] == args.task), None)
         if task is None:
-            parser.error("Aufgabe nicht gefunden")
+            parser.error("Task not found")
         print(json.dumps(task, ensure_ascii=False, indent=2))
     return 0
 

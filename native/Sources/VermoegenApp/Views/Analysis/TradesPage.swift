@@ -1,0 +1,151 @@
+import PortfolioCore
+import SwiftUI
+
+struct TradesPage: View {
+  @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
+  let onSecurity: (String) -> Void
+  @State private var report: TradeCollection?
+  @State private var status: TradeStatusFilter = .all
+  @State private var outcome: TradeOutcomeFilter = .all
+  @State private var search = ""
+  @State private var completed: AnalysisKey?
+  @State private var error: String?
+
+  private var key: AnalysisKey { AnalysisKey(model) }
+  private var pending: Bool { completed != key }
+
+  var body: some View {
+    let document = model.document
+    let names = Dictionary(
+      document.securities.map { ($0.id, $0.name) } + document.portfolios.map { ($0.id, $0.name) },
+      uniquingKeysWith: { first, _ in first })
+    let securities = visibility.visibleSecurityIDs(in: document)
+    let portfolios = visibility.visiblePortfolioIDs(in: document)
+    let all = (pending ? [] : report.map(TradeReportRow.rows) ?? []).filter {
+      securities.contains($0.securityId) && portfolios.contains($0.portfolioId)
+    }
+    let rows = all.filter {
+      $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
+    }
+    PageTitle(
+      title: "Trades",
+      subtitle: L10n.text("Open positions and completed trades by portfolio.")
+    ) {
+      ReportScopePicker(model: model)
+    }
+    HStack {
+      Picker(L10n.text("Trade Status"), selection: $status) {
+        ForEach(TradeStatusFilter.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+      }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 248)
+      Spacer()
+      PeriodPicker(model: model)
+    }
+    if !pending {
+      if let error {
+        DataWarnings(title: L10n.text("Report Failed"), messages: [error])
+      }
+      DataWarnings(title: L10n.text("Trade Notes"), messages: report?.warnings ?? [])
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 8) {
+        PanelTitle(
+          L10n.text("Trade Positions"),
+          L10n.text(
+            "%@ of %@ in the selected report", String(rows.count),
+            String(describing: all.count))
+        ).padding([.horizontal, .top], 14)
+        HStack {
+          SearchField(placeholder: L10n.text("Search Securities or Portfolios"), value: $search)
+          Picker(L10n.text("Result"), selection: $outcome) {
+            ForEach(TradeOutcomeFilter.allCases) { Text(L10n.legacyText($0.rawValue)).tag($0) }
+          }.frame(maxWidth: 210)
+          Spacer(minLength: 0)
+        }.padding(.horizontal, 14)
+        if pending {
+          ProgressView().frame(maxWidth: .infinity, minHeight: 135)
+        } else if !rows.isEmpty {
+          table(rows, names: names)
+        } else {
+          EmptyPanel(
+            L10n.text("No Matching Trades"),
+            L10n.text("Change the period, reporting scope or filters."))
+        }
+      }
+    }.task(id: key) { await load() }
+  }
+
+  private func load() async {
+    let key = key
+    let request = ReportAnalysisRequest(model)
+    error = nil
+    do {
+      report = try await calculateReport {
+        let context = try request.prepare()
+        return try collectClosedTrades(context.document, options: context.options)
+      }
+    } catch let failure {
+      if !Task.isCancelled {
+        error = failure.localizedDescription
+        report = nil
+      }
+    }
+    if !Task.isCancelled { completed = key }
+  }
+
+  private func table(_ rows: [TradeReportRow], names: [String: String]) -> some View {
+    Table(rows) {
+      TableColumn(L10n.text("Security / Portfolio")) { trade in
+        VStack(alignment: .leading, spacing: 2) {
+          Button(names[trade.securityId] ?? L10n.text("Security")) {
+            onSecurity(trade.securityId)
+          }
+          .buttonStyle(.link).lineLimit(1)
+          Text(names[trade.portfolioId] ?? L10n.text("Portfolio"))
+            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        }
+      }.width(min: 111, ideal: 152)
+      TableColumn(L10n.text("Direction")) { Text($0.isLong ? "Long" : "Short") }.width(
+        min: 49, ideal: 62)
+      TableColumn(L10n.text("Start date")) { trade in
+        Text(WorkbenchFormat.dayLabel(trade.start)).monospacedDigit()
+      }.width(min: 70)
+      TableColumn(L10n.text("End")) { trade in
+        if let end = trade.end {
+          Text(WorkbenchFormat.dayLabel(end)).monospacedDigit()
+        } else {
+          Text(L10n.text("Open", key: "trade.open")).foregroundStyle(WorkbenchStyle.teal)
+        }
+      }.width(min: 70)
+      TableColumn(L10n.text("Shares")) { trade in
+        Text(WorkbenchFormat.number(trade.shares)).monospacedDigit()
+      }.width(min: 46)
+      TableColumn(L10n.text("Entry")) { trade in
+        FinancialValue(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
+      }.width(min: 70, ideal: 90)
+      TableColumn(L10n.text("Current / Exit")) { trade in
+        FinancialValue(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
+      }.width(min: 81, ideal: 106)
+      TableColumn(L10n.text("Result")) { trade in
+        Text(WorkbenchFormat.money(trade.profitLoss, trade.currency)).monospacedDigit()
+      }.width(min: 69, ideal: 93)
+      TableColumn(L10n.text("Return")) { trade in
+        VStack(alignment: .leading, spacing: 2) {
+          Text(WorkbenchFormat.percent(trade.returnPercent, signed: true))
+            .foregroundStyle(WorkbenchFormat.percentColor(trade.returnPercent))
+          if let irr = trade.irr {
+            Text(
+              L10n.text("IRR %@", String(describing: WorkbenchFormat.percent(irr, signed: true)))
+            )
+            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+          }
+        }.monospacedDigit()
+      }.width(min: 71, ideal: 94)
+      TableColumn(L10n.text("Duration")) { trade in
+        Text(L10n.text("%@ days", String(trade.holdingDays)))
+      }.width(min: 53)
+    }
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(rows.count, rowHeight: 36))
+  }
+}

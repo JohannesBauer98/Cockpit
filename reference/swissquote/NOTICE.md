@@ -1,44 +1,41 @@
-# Swissquote und Yuh
+# Swissquote and Yuh
 
-Die 44 öffentlichen Textauszüge stammen bytegleich aus Portfolio Performance
-0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
+The 44 public text statements are byte-for-byte copies from Portfolio Performance
+0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) under
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/swissquote/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+They were authored by Andreas Buchen and the Portfolio Performance contributors.
+The applicable [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) is included.
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`SwissquotePDFExtractor` für den vollständigen öffentlichen Korpus. Die
-Prüfsummen der Eingaben, des JARs und der Oracle stehen in der Ergebnisdatei.
-Für Bitcoin erhält der Originalextraktor die CoinGecko-Stammdaten lokal.
+`original.pp-0.90.0.json` contains output from the installed
+`SwissquotePDFExtractor` for the complete public corpus. The results contain
+checksums for the inputs, JAR, and oracle. The original extractor receives
+local CoinGecko metadata for Bitcoin.
 
-- 38 Belege mit 44 Buchungen sind vollständig verglichen. Geprüft sind
-  Schweizer und englische Wertpapierabrechnungen, Bruchstücke, Optionen
-  mit Kontraktmultiplikator, Bitcoin-Kauf, Dividenden, Kapitalgewinne,
-  Optionsprämien, Zahlungsverkehr und Kontoauszüge. NKNs bleiben im
-  WKN-Feld erhalten. Wechselkurse aus den beiden DKK-Abrechnungen werden
-  beim Vergleich auf die zwölf Dezimalstellen des nativen Modells gerundet.
-- Die beiden Kontoauszüge übernehmen die im Original unterstützten
-  Gebühren, Sollzinsen und Eingänge. Eine Warnung weist auf zusätzlich
-  enthaltene Zusammenfassungen von Handel, Ertrag und Umbuchung hin. Für
-  diese Buchungen werden Einzelbelege benötigt. Konten für alle
-  übernommenen Währungen müssen eindeutig zugeordnet sein.
-- Sechs Belege bleiben vollständig gesperrt. Titelumbuchung und
-  Optionsverfall sind im Original als nicht importierbar markiert.
-  `Kauf05.txt` enthält einen Trading Credit, den das Original bei der
-  Provision unberücksichtigt lässt. `Sell01.txt` enthält eine ausgewiesene
-  Provision von 2,75 CHF, die im Original fehlt. `Dividende14.txt` weist
-  23,29 USD Quellensteuer aus. Das Original errechnet aus der gerundeten
-  CHF-Angabe 23,30 USD. `Zinsabrechnung01.txt` enthält mehrere
-  Währungsspalten. Das Original ordnet die ausgewiesenen CHF-Gegenwerte
-  den USD- und EUR-Buchungen zu.
+- The full comparison covers 38 statements with 44 transactions. It checks Swiss
+  and English securities confirmations, fractional shares, options with a
+  contract multiplier, a Bitcoin purchase, dividends, capital gains, option
+  premiums, payments, and account statements. NKNs remain in the WKN field.
+  Exchange rates from the two DKK confirmations are rounded to the native
+  model's twelve decimal places for comparison.
+- The two account statements import the fees, debit interest, and incoming
+  funds the original supports. A warning identifies additional summaries of
+  trades, income, and transfers. Those transactions require individual
+  confirmations. Every imported currency needs an unambiguous account mapping.
+- Six statements remain fully blocked. The original marks a security transfer
+  and an option expiry as unimportable. `Kauf05.txt` contains a Trading Credit
+  the original omits when calculating commission. `Sell01.txt` shows a CHF 2.75
+  commission missing from the original output. `Dividende14.txt` shows USD 23.29
+  in withholding tax. The original calculates USD 23.30 from the rounded CHF
+  amount. `Zinsabrechnung01.txt` contains multiple currency columns. The
+  original assigns the stated CHF equivalents to the USD and EUR transactions.
 
-`coverage.json` führt die geprüften und gesperrten Belege einzeln auf.
-`probes/ZinsabrechnungCHF.txt` ist der erste, unveränderte Abschnitt
-aus `Zinsabrechnung01.txt` bis einschließlich der Absenderzeile und
-belegt die Zinsregel für eine einzelne Währung. Die weiteren Originalproben
-prüfen vorhandene CHF-Wertpapiere in Handel und Ertrag. Die automatisierten
-Prüfungen verwenden extrahierten Text und umfassen auch XML-Rundreisen,
-Gegenbuchungen und Sperren bei widersprüchlichen Beträgen oder Konten.
+`coverage.json` lists each verified and blocked statement.
+`probes/ZinsabrechnungCHF.txt` is the unchanged first section of
+`Zinsabrechnung01.txt` through the sender line. It verifies the
+single-currency interest rule. The other original probes check existing CHF
+securities in trade and income documents. Automated checks use extracted text
+and also cover XML round trips, paired transactions, and rejection of
+contradictory amounts or accounts.
 
 ```sh
 python3 tools/oracle/run-pdf.py swissquote reference/swissquote/*.txt

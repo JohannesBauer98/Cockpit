@@ -1,26 +1,12 @@
 # Bank SLM AG
 
-Die sieben öffentlichen Belegtexte stammen bytegleich aus dem Snapshot
-von Portfolio Performance 0.90.0 unter
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/bankslm/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0. [Lizenz](../importers/LICENSE-PP.txt)
+The seven public statement texts were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/bankslm/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`BankSLMPDFExtractor`. Die sieben Buchungen umfassen drei Käufe,
-zwei Verkäufe und zwei Dividenden. Der Vergleich deckt die älteren
-Abrechnungen der Spar + Leihkasse Münsingen, Schweizer Zahlenformate,
-Teilausführungen, die Handelsumrechnung von EUR nach CHF sowie
-Schweizer und ausländische Steuern ab.
+`original.pp-0.90.0.json` records the installed `BankSLMPDFExtractor` output. The seven transactions comprise three purchases, two sales, and two dividends. The comparison covers older Spar + Leihkasse Münsingen statements, Swiss numeric formats, partial fills, EUR-to-CHF trade conversion, and Swiss and foreign taxes.
 
-`variants.pp-0.90.0.json` enthält zwei Originalvergleiche für die
-Wiederverwendung des Valor aus der Dividendenabrechnung bei einem
-anschließenden Kauf oder Verkauf. Ein dritter Vergleich prüft eine
-EUR-Dividende mit bestehendem CHF-Wertpapier. Der ausgewiesene
-CHF-Gegenwert ändert die Buchungswährung der EUR-Dividende nicht.
+`variants.pp-0.90.0.json` contains two original comparisons for reusing the Valor number from the dividend statement in a subsequent purchase or sale. A third comparison checks a EUR dividend for an existing CHF security. The printed CHF equivalent leaves the EUR booking currency unchanged.
 
-Die Prüfungen verwenden extrahierten Text. Weitere Beleglayouts sind
-durch diese Referenzen nicht belegt.
+The references use extracted text and cover the compared layouts.
 
 ```sh
 python3 tools/oracle/run-pdf.py bankslm reference/bankslm/*.txt

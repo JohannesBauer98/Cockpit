@@ -1,36 +1,14 @@
 # Alpian
 
-Die neun öffentlichen Textauszüge stammen bytegleich aus Portfolio
-Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/alpian/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The nine public statement texts were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/alpian/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`AlpianPDFExtractor`. Die Prüfsummen der Eingaben, des JARs und der
-Oracle stehen in der Ergebnisdatei. `coverage.json` führt die
-geprüften und gesperrten Belege einzeln auf.
+`original.pp-0.90.0.json` records the output of the installed `AlpianPDFExtractor`. It includes checksums for the inputs, JAR, and oracle. `coverage.json` lists the verified and blocked statements individually.
 
-- Sieben öffentliche Belege mit neun Buchungen stimmen mit dem Original
-  überein. Geprüft sind Käufe und Verkäufe, Dividende mit Quellensteuer
-  und Ex-Tag, Gebühren und Kontoein- und -ausgänge. Bei EUR-Handel mit
-  CHF-Verrechnung wird der Wechselkurs aus den beiden Nettobeträgen
-  abgeleitet. Ausführungszeit, Steuern und Bruttobeträge sind Teil des
-  Vergleichs.
-- Beide Portfolioübersichten mit 13 im Original nicht importierbaren
-  Positionen bleiben vollständig gesperrt. Für die darin aufgeführten
-  Buchungen verweist das Original auf die jeweiligen Einzelbelege.
-- Vier zusätzliche Originalproben prüfen sechs Buchungen. Die
-  Gebührengutschrift kehrt den Wortlaut des öffentlichen Gebührenbelegs
-  um und ergänzt ein Minuszeichen. Der Kontoauszug über den Jahreswechsel
-  übernimmt die Beträge des öffentlichen Kontoauszugs und passt
-  Auszugszeitraum, Buchungs- und Valutadaten an. Zwei Originalbelege
-  prüfen die Wiederverwendung eines bereits in CHF geführten Wertpapiers.
+- Seven public statements with nine transactions match the original. They cover purchases, sales, a dividend with withholding tax and an ex-dividend date, fees, and cash inflows and outflows. For EUR trades settled in CHF, the exchange rate is derived from the two net amounts. Execution times, taxes, and gross amounts are compared.
+- Both portfolio summaries contain 13 positions the original treats as unimportable and remain blocked in full. The original directs users to the individual statements for the listed transactions.
+- Four additional oracle probes cover six transactions. The fee refund reverses the wording of the public fee statement and adds a minus sign. The year-crossing account statement keeps the public amounts and adjusts the statement period, booking dates, and value dates. Two original statements test reuse of a security already denominated in CHF.
 
-Die automatisierten Prüfungen verwenden extrahierten Text. Sie prüfen
-Buchungen, XML-Rundreisen, Gegenbuchungen und Sperren bei widersprüchlichen
-Beträgen, Daten oder Konten. Für die geprüften Belege wird ein CHF-Konto
-verwendet, für Handelsbuchungen zusätzlich ein Depot.
+The automated checks use extracted text and cover transactions, XML round trips, linked entries, and rejection of contradictory amounts, dates, or accounts. The verified documents use a CHF account and require a securities portfolio for trades.
 
 ```sh
 python3 tools/oracle/run-pdf.py alpian reference/alpian/*.txt

@@ -1,3 +1,4 @@
+@testable import VermoegenApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -28,7 +29,7 @@ import PortfolioIO
   let rows = review.selection.preview.transactions
   try expect(
     review.canImport && rows.count == 5 && review.count == 3,
-    "Die echten Verkaufs- und Dividendenbelege liefern fünf Zeilen, davon zwei abgewählte Dubletten."
+    "The original sale and dividend statements yield five rows, with two duplicates deselected."
   )
 
   guard
@@ -37,19 +38,19 @@ import PortfolioIO
     let depot = review.bookingDetail(for: trade.id),
     let income = review.bookingDetail(for: rows.first(where: { $0.type == "DIVIDENDS" })?.id)
   else {
-    throw CheckFailure(description: "Die Buchungsdetails fehlen in der geprüften PDF-Vorschau.")
+    throw CheckFailure(description: "The verified PDF preview is missing transaction details.")
   }
 
   try expect(
     cash.transaction == account && cash.counterparts == [trade] && depot.counterparts == [account]
       && depot.trade == nil && account.amount == "1792.29" && trade.shares == "80",
-    "Beide Verkaufsbeine zeigen Originalwerte. Die Kontoseite erhält Stücke aus ihrem Depotbein.")
+    "Both sale legs show the original values. The account leg takes its quantity from the portfolio leg.")
   try expect(
     depot.transaction.units == trade.units && account.units.isEmpty
       && trade.units.filter { $0.type == "TAX" }.map(\.amount).sorted() == ["1.68", "30.63"]
       && trade.units.filter { $0.type == "FEE" }.map(\.amount) == ["1"]
       && trade.units.count == 3,
-    "Die Detailansicht nutzt die separaten Originaleinheiten und leitet kein Brutto aus Netto ab.")
+    "Details preserve separate original units and use the recorded gross amount.")
   let labels = BookingImportLabels(
     PortfolioDocument(
       accounts: [Account(id: account.ownerId, name: "Verrechnung", currency: "EUR")],
@@ -59,28 +60,28 @@ import PortfolioIO
     labels.owner(cash.transaction) == "Konto · Verrechnung · EUR"
       && labels.owner(trade) == "Depot · Anlagen"
       && review.sourceFilenames(for: trade.id, files: batch.files) == ["Verkauf.pdf"],
-    "Ziele und Quelldatei bleiben bei typübergreifend gleicher ID eindeutig.")
+    "Targets and the source file remain distinguishable when different types share an ID.")
 
   let gross = income.transaction.units.first(where: { $0.type == "GROSS_VALUE" })
   try expect(
     income.counterparts.isEmpty && income.transaction.shares == "10"
       && gross?.amount == "4.16" && gross?.forexAmount == "4.6" && gross?.forexCurrency == "USD"
       && gross.flatMap(PDFImportBookingDetail.exchangeRateLabel) == "1 USD = 0,904159132 EUR",
-    "Fremdwährungsbrutto und gespeicherte Kursrichtung stammen aus dem echten Dividendenbeleg.")
+    "Foreign gross and exchange rate direction come from the original dividend statement.")
   try expect(
     income.transaction.units.filter { $0.type == "TAX" }.map(\.amount) == ["0.62", "0.42", "0.02"]
       && income.transaction.units.filter { $0.type == "TAX" }.first?.forexAmount == "0.69",
-    "Die Quellsteuer bleibt separat mit dem ausländischen Ursprungsbetrag sichtbar.")
+    "Withholding tax remains separate and shows its original foreign amount.")
 
   review.setDuplicate(account.id, included: true)
   try expect(
     review.count == 3 && review.bookingDetail(for: account.id)?.trade == trade,
-    "Das Prüfen einer Buchung und unzulässige Dublettenänderungen verändern den Stapel nicht.")
+    "Inspecting a transaction or attempting an invalid duplicate edit leaves the batch unchanged.")
   let reduced = PDFImportReview(batch, including: ["sale-copy", "dividend"]) { _ in [] }
   try expect(
     reduced.bookingDetail(for: account.id) == nil
       && reduced.bookingDetail(for: income.transaction.id)?.transaction == income.transaction,
-    "Nach Dateiausschluss bleiben ausschließlich Details der aktuellen Vorschau erreichbar.")
+    "Excluding a file restricts details to the current preview.")
 
   let preciseRate = TransactionUnit(
     type: "GROSS_VALUE", amount: "9.12", currency: "EUR",
@@ -90,6 +91,6 @@ import PortfolioIO
       && PDFImportBookingDetail.exchangeRateLabel(
         TransactionUnit(
           type: "FEE", amount: "1", currency: "EUR")) == nil,
-    "Die Anzeige bewahrt zwölf belegte Dezimalstellen und erfindet keinen fehlenden Kurs.")
+    "The display preserves twelve documented decimal places and leaves a missing rate blank.")
   return count
 }

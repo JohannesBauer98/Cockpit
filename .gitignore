@@ -11,4 +11,3 @@ coverage/
 .swiftpm/
 __pycache__/
 *.pyc
-/design/macos-2026/*.app/

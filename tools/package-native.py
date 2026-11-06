@@ -15,19 +15,21 @@ parser.add_argument('destination', type=Path)
 args = parser.parse_args()
 destination = args.destination.resolve()
 if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=ROOT):
-    raise SystemExit('Bitte den geprüften Quellstand zuerst lokal committen.')
+    raise SystemExit('Commit the verified source tree before packaging.')
 checkpoint = json.loads((ROOT / 'reference/native-checkpoint.json').read_text())
 bundle = ROOT / 'dist/Vermoegen.app'
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 if checkpoint.get('releaseBuild') != 'passed' or sha(bundle / 'Contents/MacOS/Vermoegen') != checkpoint['releaseBinarySha256']:
-    raise SystemExit('Der Release-Build entspricht nicht dem geprüften Checkpoint.')
+    raise SystemExit('The release build differs from the verified checkpoint.')
+if checkpoint.get('releaseInfoPlistSha256') and sha(bundle / 'Contents/Info.plist') != checkpoint['releaseInfoPlistSha256']:
+    raise SystemExit('The app bundle metadata differs from the verified checkpoint.')
 if native_source_hash(ROOT) != checkpoint['sourceTreeSha256']:
-    raise SystemExit('Der native Quellcode hat sich seit dem Checkpoint geändert.')
+    raise SystemExit('Native source files have changed since verification.')
 if checkpoint.get('verificationInputsSha256') and hashlib.sha256(json.dumps(verification_inputs(ROOT), sort_keys=True).encode()).hexdigest() != checkpoint['verificationInputsSha256']:
-    raise SystemExit('Prüfprogramme oder Referenzen haben sich seit dem Checkpoint geändert.')
+    raise SystemExit('Checks or references have changed since verification.')
 subprocess.run(['codesign', '--verify', '--strict', str(bundle)], check=True)
 if destination.exists():
-    raise SystemExit('Das Ausgabeverzeichnis existiert bereits. Für einen neuen Stand einen neuen Namen verwenden.')
+    raise SystemExit('The output directory already exists. Choose a new path for this build.')
 destination.mkdir(parents=True)
 try:
     subprocess.run(['ditto', str(bundle), str(destination / bundle.name)], check=True)
@@ -37,22 +39,24 @@ try:
         for relative in sorted(filter(None, paths)):
             path = Path(relative)
             if path.parts[0] in {'.local', 'work', 'dist', '.git'} or path.suffix in {'.sqlite', '.db'} or path.name.startswith('.env'):
-                raise RuntimeError('Private oder generierte Datei im Quellinventar: ' + relative)
+                raise RuntimeError('Private or generated file in the source inventory: ' + relative)
             source = ROOT / path
             if source.is_symlink() or not source.is_file():
-                raise RuntimeError('Unerwarteter Quellpfad: ' + relative)
+                raise RuntimeError('Unexpected source path: ' + relative)
             archive.write(source, 'Vermoegen-Quellcode/' + relative)
-    shutil.copy2(ROOT / 'reference/native-checkpoint.json', destination / 'Pruefstand.json')
-    shutil.copy2(ROOT / 'docs/TESTVERSION.md', destination / 'Testanleitung.md')
+    shutil.copy2(ROOT / 'reference/native-checkpoint.json', destination / 'Verification.json')
+    shutil.copy2(ROOT / 'docs/QUICKSTART.md', destination / 'Quickstart.md')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    (destination / 'Start.txt').write_text(
-        'Vermögen für macOS\n\n'
-        'Vermoegen.app öffnen. Unter Ablage → PP-XML importieren lässt sich eine unverschlüsselte Portfolio-Performance-Datei übernehmen. Die Quelldatei bleibt erhalten.\n\n'
-        'Beim Start ein Vermögen auswählen. Vorgeschlagener Ordner für neue Dateien: ~/Library/Application Support/Vermoegen/Portfolios/\n'
-        'Ablage → Vermögen schließen führt zurück zur Auswahl. Sicherung und XML-Export stehen im Menü Ablage.\n\n'
-        'Vermoegen-Mac.zip enthält dieselbe Mac-App. Vermoegen-Quellcode.zip enthält den Swift-/SwiftUI-Quellcode, die Factory und die Entwicklungsanleitung README.md. Kein Node-Server erforderlich.\n\n'
-        'Testanleitung.md beschreibt die Einrichtung einer separaten Testdatei und die Testabläufe. Pruefstand.json dokumentiert die ausgeführten Prüfungen und ihren Umfang.\n\n'
-        'Lokaler Quellstand: ' + commit + '\n', encoding='utf-8')
+    (destination / 'Start Here.txt').write_text(
+        'Vermögen for macOS\n\n'
+        'Open Vermoegen.app and choose a portfolio. The suggested directory for new files is '
+        '~/Library/Application Support/Vermoegen/Portfolios/\n\n'
+        'Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. '
+        'The source XML stays intact. Backups and XML export are available in the same menu.\n\n'
+        'Choose File → Close Portfolio File to return to the picker.\n\n'
+        'Vermoegen-Mac.zip contains the same app. Vermoegen-Quellcode.zip contains the Swift source, Factory evidence inventory, and developer documentation.\n\n'
+        'Quickstart.md covers setup and test workflows. Verification.json records the completed checks and their scope.\n\n'
+        'Source commit: ' + commit + '\n', encoding='utf-8')
     subprocess.run(['codesign', '--verify', '--strict', str(destination / bundle.name)], check=True)
     manifest = {path.name: sha(path) for path in destination.iterdir() if path.is_file()}
     (destination / 'SHA256.json').write_text(json.dumps(manifest, indent=2) + '\n')

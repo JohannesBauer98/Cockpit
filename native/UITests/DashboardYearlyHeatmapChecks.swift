@@ -1,3 +1,4 @@
+@testable import VermoegenApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -62,7 +63,7 @@ func checkDashboardYearlyHeatmap() throws {
     let expectedRows = sample.rows.map {
       $0.label == "Σ" ? "sum" : $0.label == "s" ? "sd" : $0.label
     }
-    try require(matrix.rows.map(\.id) == expectedRows, "Originalkalender und Zusätze: \(sample.id)")
+    try require(matrix.rows.map(\.id) == expectedRows, "Original calendar and additions for \(sample.id)")
     for (row, expected) in zip(matrix.rows, sample.rows) {
       try require(
         row.values.count == expected.values.count, "Spaltenanzahl: \(sample.id)/\(row.id)")
@@ -70,7 +71,7 @@ func checkDashboardYearlyHeatmap() throws {
         if sample.id == "benchmark-no-history" {
           try require(
             values.1 == 0 && values.0 == nil && !result.warnings.isEmpty,
-            "Benchmark ohne verfügbare Kurse bleibt im nativen Bericht offen und erklärt")
+            "A benchmark with unavailable prices remains blank and shows an explanation")
           continue
         }
         try require(
@@ -98,9 +99,9 @@ func checkDashboardYearlyHeatmap() throws {
   let ordered = Config.series(saved[Config.seriesKey])
   try require(
     ordered.map(\.id) == ["Account" + account.id, "Client-totals"] && ordered[1].raw == clientRaw,
-    "Reihenänderung erhält den originalen Stildatensatz")
+    "Editing a series preserves its original style")
   try require(
-    saved[Config.layoutKey] == "SUM,STANDARD_DEVIATION", "Zusätze in Original-Enumreihenfolge")
+    saved[Config.layoutKey] == "SUM,STANDARD_DEVIATION", "Additional columns retain the original enum order")
   document.dashboards = [
     Dashboard(id: UUID().uuidString, name: "Kalenderjahre", columns: [.init(widgets: [widget])])
   ]
@@ -110,13 +111,13 @@ func checkDashboardYearlyHeatmap() throws {
     throw CheckFailure(description: "Heatmap-Widget ging im XML-Rundlauf verloren")
   }
   try require(
-    restored.configuration == saved, "XML erhält Reihen, Zusätze, Farbschema und fremde Optionen")
+    restored.configuration == saved, "XML preserves series, additional columns, color scheme, and unrelated options")
   var repeated = widget
   repeated.configuration[Config.seriesKey] = clientRaw + "," + clientRaw
   let repeatedBefore = repeated
   Config.remove(1, from: &repeated, document: document)
   try require(
-    repeated == repeatedBefore, "Importierte wiederholte Reihen bleiben im Editor geschützt")
+    repeated == repeatedBefore, "Imported duplicate series remain protected in the editor")
   var unknown = widget
   unknown.configuration[Config.seriesKey] = clientRaw + ",[custom]nicht-unterstützt"
   unknown.configuration[Config.layoutKey] = "SUM,UNKNOWN,GEOMETRIC_MEAN"
@@ -125,7 +126,7 @@ func checkDashboardYearlyHeatmap() throws {
   Config.set(.standardDeviation, enabled: true, in: &unknown)
   try require(
     unknown == before,
-    "Unbekannte Reihen und Zusätze sind gegen verlustbehaftete Änderungen geschützt")
+    "Unknown series and additions are protected against lossy edits")
 
   let scope = PortfolioReportScope.account(account.id)
   var scoped = DashboardReportCache(
@@ -141,34 +142,34 @@ func checkDashboardYearlyHeatmap() throws {
       ]),
     kind: kind, interval: .init(start: "2024-12-31", end: "2025-06-15"))
   guard case .yearlyHeatmap(let matrix) = result.report, let year = matrix.rows.first else {
-    throw CheckFailure(description: "Teilantwort für begrenzten Berichtsbereich fehlt")
+    throw CheckFailure(description: "Missing partial result for the limited reporting scope")
   }
   try require(
     year.values[0] == nil && year.values[1] != nil && year.values[2] == nil,
-    "Ausgeschlossene Depotreihe bleibt offen, auch im geometrischen Mittel")
+    "An excluded portfolio series stays blank in the geometric mean")
   try require(
     matrix.columns[0].title.contains(portfolio.name) && !result.warnings.isEmpty,
-    "Begrenzte Datenreihe behält ihren Namen und erklärt fehlende Werte")
+    "A scoped series keeps its name and explains missing values")
   try require(matrix.schema == .blueGrayOrange, "Farbschema gelangt bis zum Renderer")
   try require(
     Config.ColorSchema.blueGrayOrange.rgb(-7, background: 0xffffff) == 0xb36e3a
       && Config.ColorSchema.blueGrayOrange.rgb(0, background: 0xffffff) == 0xdddddd
       && Config.ColorSchema.blueGrayOrange.rgb(7, background: 0xffffff) == 0x2a6999,
-    "Blau-Grau-Orange verwendet Originalanker und ±7-Prozentpunkte")
+    "Blue, gray, and orange use the original anchors and a ±7 percentage point range")
 
   typealias Schema = Config.ColorSchema
   try require(
     Schema.usesDarkText(on: Schema.greenWhiteRed.rgb(-10, background: 0xffffff)),
-    "Schwarz erreicht auf dem kräftigen Rot mehr Kontrast als Weiß")
+    "Black has higher contrast than white on saturated red")
   try require(
     Schema.usesDarkText(on: Schema.greenYellowRed.rgb(-10, background: 0x292929)),
-    "Auch das Rot des Standardfarbschemas verwendet dunklen Text")
+    "The default red also uses dark text")
   try require(
     Schema.usesDarkText(on: 0xffffff) && !Schema.usesDarkText(on: 0x000000),
-    "Auf weißer und schwarzer Fläche wird die kontrastierende Textfarbe gewählt")
+    "White and black surfaces use contrasting text colors")
   try require(
     !Schema.usesDarkText(on: 0x757575) && Schema.usesDarkText(on: 0x767676),
-    "Graustufen an der sRGB-Kontrastgrenze wechseln zwischen Weiß und Schwarz")
+    "Grays at the sRGB contrast threshold switch between white and black")
 
   document.securities[0].currency = "USD"
   document.exchangeRates = []
@@ -182,14 +183,14 @@ func checkDashboardYearlyHeatmap() throws {
       ]),
     kind: kind, interval: .init(start: "2024-12-31", end: "2025-06-15"))
   guard case .yearlyHeatmap(let fxMatrix) = noRate.report else {
-    throw CheckFailure(description: "Fehlender Wechselkurs darf die ganze Heatmap nicht ausblenden")
+    throw CheckFailure(description: "A missing exchange rate must leave the heatmap visible")
   }
   try require(
     fxMatrix.rows.allSatisfy { $0.values[0] == nil && $0.values[1] != nil && $0.values[2] == nil },
-    "Fehlender Wechselkurs bleibt auch in Gesamtwert, Streuung und Mittel offen")
+    "A missing exchange rate leaves the total, dispersion, and mean blank")
   try require(
     noRate.warnings.contains {
       $0.contains("USD") || $0.localizedCaseInsensitiveContains("Wechselkurs")
     },
-    "Fehlende Währungsdaten sind erklärt")
+    "Missing currency data has an explanation")
 }

@@ -1,36 +1,14 @@
 # DekaBank
 
-Die 53 öffentlichen Textauszüge stammen bytegleich aus Portfolio Performance
-0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/dekabank/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The 53 public statement texts were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/dekabank/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`DekaBankPDFExtractor`. Die Prüfsummen der Eingaben, des JARs und der
-Oracle stehen in der Ergebnisdatei. `coverage.json` unterscheidet
-vollständig verglichene Belege von atomar gesperrten Belegen.
+`original.pp-0.90.0.json` records the output of the installed `DekaBankPDFExtractor`. It includes checksums for the inputs, JAR, and oracle. `coverage.json` distinguishes fully matched statements from statements blocked in full.
 
-- 26 Tagesauszüge mit 105 Buchungen stimmen mit dem Original überein.
-  Geprüft sind Kauf und Verkauf, Lastschrift, Tausch, Ausschüttung,
-  Wiederanlage, Steuern, der aus dem ausgewiesenen Anteilpreis berechnete
-  Ausgabeaufschlag und ein Fremdwährungstausch mit belegtem Bruttobetrag.
-  Tagesauszug 26 enthält sieben Auslieferungen ohne bewerteten Einstand,
-  die das Original als nicht importierbar meldet. Der gesamte Beleg bleibt
-  gesperrt.
-- Acht Quartals- und Jahresberichte mit 91 Buchungen stimmen mit dem
-  Original überein. Geprüft sind Kauf und Verkauf, Lastschrift,
-  Zulagenzahlung und -rückforderung, Steuererstattung als bewertete
-  Einlieferung, Depotpreis mit und ohne Anteilsverkauf und
-  Ausschüttung mit Wiederanlage im Einzeldepot bei abgeglichenem Bestand.
-- 18 weitere Quartals- und Jahresberichte bleiben gesperrt. Dazu gehören
-  Stornos, historische Thesaurierungen und Steuerzeilen, abweichende
-  Depotpreisangaben, komplexe Vorsorgeverträge und Belege, bei denen
-  Anteilbewegungen, Wertpapier oder Buchungstyp nicht eindeutig belegt sind.
+- Twenty-six daily statements with 105 transactions match the original. They cover purchases, sales, direct debits, exchanges, distributions, reinvestments, taxes, the front-end load calculated from the printed unit price, and a foreign-currency exchange with a documented gross amount. Daily statement 26 contains seven outbound deliveries without a valued cost basis that the original reports as unimportable. The entire statement remains blocked.
+- Eight quarterly and annual reports with 91 transactions match the original. They cover purchases, sales, direct debits, subsidy payments and clawbacks, tax refunds as valued inbound deliveries, custody fees with and without sales of shares, and distributions with reinvestment in a single portfolio when the holdings reconcile.
+- Eighteen other quarterly and annual reports remain blocked. They include reversals, historical retained earnings and tax rows, inconsistent custody fee information, complex pension contracts, and documents where share movements, security, or transaction type cannot be resolved.
 
-Für die geprüften Belege wird ein EUR-Konto verwendet, für Depotbuchungen
-zusätzlich ein Depot. Der Vergleich verwendet extrahierten Text und prüft
-die Buchungen, ihre XML-Rundreise sowie die Sperren im Fehlerfall.
+Verified documents use a EUR account and, for securities transactions, a securities portfolio. The comparison uses extracted text and checks transactions, XML round trips, and rejection on error.
 
 ```sh
 python3 tools/oracle/run-pdf.py dekabank reference/dekabank/*.txt

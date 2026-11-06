@@ -1,91 +1,41 @@
 #!/usr/bin/env python3
-"""Prüft die nativen Berichts- und CSV-Ansichtsdaten ohne App-Fenster."""
+"""Run the view and application-model checks against the same SwiftPM module as the app."""
 
-import os
-from pathlib import Path
-import platform
 import re
-import shutil
 import subprocess
-from tempfile import TemporaryDirectory
+import sys
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-SOURCES = ROOT / "native" / "Sources"
-VIEWS = SOURCES / "VermoegenApp" / "Views"
-PP_SOURCE = ROOT / "work" / "pp-0.90.0"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 
-widget_factory = PP_SOURCE / "name.abuchen.portfolio.ui/src/name/abuchen/portfolio/ui/views/dashboard/WidgetFactory.java"
-if widget_factory.exists():
-    original = set(re.findall(r"^    ([A-Z][A-Z_0-9]+)\(", widget_factory.read_text(), re.MULTILINE))
-    catalog = (VIEWS / "DashboardCatalog.swift").read_text()
-    section = catalog.split("enum DashboardDataSeriesKind", 1)[0]
+
+def check_upstream_dashboard_catalog() -> None:
+    source = ROOT / "work/pp-0.90.0/name.abuchen.portfolio.ui/src/name/abuchen/portfolio/ui/views/dashboard/WidgetFactory.java"
+    if not source.is_file():
+        return
+    upstream = set(re.findall(r"^    ([A-Z][A-Z_0-9]+)\(", source.read_text(), re.MULTILINE))
+    catalog = ROOT / "native/Sources/VermoegenApp/Views/Dashboards/DashboardCatalog.swift"
+    section = catalog.read_text().split("enum DashboardDataSeriesKind", 1)[0]
     native = set(re.findall(r'^\s*case \w+ = "([A-Z][A-Z_0-9]+)"', section, re.MULTILINE))
-    if original != native:
-        raise SystemExit(f"Widget-Katalog stimmt nicht überein. Fehlend={original-native}, zusätzlich={native-original}.")
-    print(f"Widget-Katalog stimmt mit {len(original)} PP-Kennungen überein.", flush=True)
+    if upstream != native:
+        raise SystemExit(
+            f"Dashboard widget catalog differs. Missing: {upstream - native}. Extra: {native - upstream}."
+        )
+    print(f"Dashboard widget catalog matches {len(upstream)} upstream identifiers.", flush=True)
 
-sdk = Path("/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk")
-if not sdk.exists():
-    sdk = Path(subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip())
 
-architecture = platform.machine()
-if architecture not in {"arm64", "x86_64"}:
-    raise SystemExit(f"Nicht unterstützte macOS-Architektur: {architecture}")
+def main() -> None:
+    check_upstream_dashboard_catalog()
+    command = swiftpm_command("run", macos_sdk()) + ["-c", "debug", "PortfolioViewChecks"]
+    environment = swift_environment()
+    for arguments in (
+        ["--check-fresh-language"],
+        ["-interfaceLanguage", "de"],
+        ["-interfaceLanguage", "en", "--check-english"],
+    ):
+        subprocess.run(command + arguments, check=True, env=environment, cwd=ROOT)
 
-with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
-    temp = Path(temporary)
-    snapshot = temp / "Sources"
-    for folder in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence", "CSQLite", "VermoegenApp"):
-        shutil.copytree(SOURCES / folder, snapshot / folder)
-    snapshot_views = snapshot / "VermoegenApp" / "Views"
-    checks_dir = Path(__file__).resolve().parent
-    test_sources = sorted(checks_dir.glob("*Checks.swift")) + [checks_dir / "main.swift"]
-    for test in test_sources:
-        shutil.copy2(test, temp / test.name)
-    environment = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(temp / "clang"))
-    base = ["swiftc", "-swift-version", "6", "-sdk", str(sdk), "-target", f"{architecture}-apple-macos14.0", "-I", str(temp), "-L", str(temp), "-I", str(snapshot / "CSQLite")]
 
-    def compile_swift(arguments: list[str]) -> None:
-        subprocess.run(base + arguments, check=True, env=environment, cwd=ROOT)
-
-    for module in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"):
-        files = [str(path) for path in sorted((snapshot / module).glob("*.swift"))]
-        compile_swift([
-            "-emit-library", "-static", "-emit-module", "-module-name", module,
-            "-emit-module-path", str(temp / f"{module}.swiftmodule"),
-            "-o", str(temp / f"lib{module}.a"),
-        ] + files)
-
-    files = (
-        "Design.swift", "ChartInteraction.swift", "FinancialVisibility.swift", "AssetVisibility.swift", "EditorDrafts.swift", "BookingContext.swift", "WorkbenchSearchIndex.swift", "SecurityDiscoveryRules.swift",
-        "GroupWeightDraft.swift", "PlanPreviewSnapshot.swift", "PortfolioDraftTracking.swift",
-        "BookingImportLaunch.swift", "BookingImportLabels.swift", "SecurityCSVImportPanel.swift", "PDFImportLoader.swift", "PDFImportReview.swift",
-        "ReportAnalysisRequest.swift", "BookingJournal.swift", "RebalancingDraft.swift",
-        "SecuritySelectionOperations.swift",
-        "SecurityLedgerReport.swift", "LedgerDetailReport.swift", "SecurityNoteOperations.swift",
-        "DividendPresentation.swift",
-        "CurrencyHistory.swift", "TradeReportRows.swift", "RiskReturnSeries.swift",
-        "TransactionMoneyDraft.swift", "PaymentsPresentation.swift",
-        "DashboardCatalog.swift", "DashboardReports.swift", "DashboardClientSeriesSelection.swift",
-        "DashboardProfileStyle.swift", "DashboardYearlyHeatmap.swift",
-        "DashboardMonthlyHeatmap.swift", "DashboardMonthlyHeatmapReport.swift",
-        "ChartProfileDraft.swift",
-        "DashboardLayoutOperations.swift",
-        "DashboardAdditionalReports.swift", "DashboardAttributesReports.swift",
-        "DashboardCharts.swift", "PriceCSVOperations.swift", "PriceEditOperations.swift", "LatestQuoteDraft.swift",
-        "SecurityAttributeEditor.swift",
-    )
-    executable = temp / "view-checks"
-    compile_swift([str(snapshot_views / name) for name in files] + [
-        str(snapshot / "VermoegenApp" / "PortfolioCatalog.swift"),
-        str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
-        str(snapshot / "VermoegenApp" / "AppModel.swift"),
-        str(snapshot / "VermoegenApp" / "AppLanguage.swift"),
-    ] + [str(temp / test.name) for test in test_sources] + [
-        "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-lPortfolioPersistence",
-        "-o", str(executable),
-    ])
-    shutil.copytree(snapshot / "VermoegenApp" / "Resources" / "en.lproj", temp / "en.lproj")
-    subprocess.run([str(executable), "-interfaceLanguage", "de"], check=True, cwd=ROOT)
-    subprocess.run(
-        [str(executable), "-interfaceLanguage", "en", "--check-english"], check=True, cwd=ROOT)
+if __name__ == "__main__":
+    main()

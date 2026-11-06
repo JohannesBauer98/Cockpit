@@ -10,13 +10,16 @@ import subprocess
 
 from native_toolchain import CACHE, ROOT, macos_sdk, swift_environment, swiftpm_command
 
+DEFAULT_VERSION = "0.3.0"
+DEFAULT_BUILD_NUMBER = "4"
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--debug", action="store_true")
 parser.add_argument("--data-directory", type=Path, help="Use an isolated development database directory")
 parser.add_argument("--output", type=Path, default=ROOT / "dist" / "Vermoegen.app", help="Write the app bundle to this path")
-parser.add_argument("--version", help="Set the bundle version from a release tag (MAJOR.MINOR.PATCH)")
+parser.add_argument("--version", default=DEFAULT_VERSION, help="Set the bundle version from a release tag (MAJOR.MINOR.PATCH)")
 args = parser.parse_args()
-if args.version is not None and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version):
+if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version):
     parser.error("--version requires MAJOR.MINOR.PATCH")
 configuration = "debug" if args.debug else "release"
 sdk = macos_sdk()
@@ -48,16 +51,16 @@ shutil.copy2(icon, contents / "Resources" / "Vermoegen.icns")
 info = {
     "CFBundleName": "Vermögen", "CFBundleDisplayName": "Vermögen",
     "CFBundleIdentifier": "de.johannes.vermoegen", "CFBundleExecutable": "Vermoegen",
-    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": args.version or "0.2.1",
-    "CFBundleVersion": args.version or "3",
+    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": args.version,
+    "CFBundleVersion": DEFAULT_BUILD_NUMBER if args.version == DEFAULT_VERSION else args.version,
     "CFBundleIconFile": "Vermoegen.icns",
     "LSMinimumSystemVersion": "14.0", "LSApplicationCategoryType": "public.app-category.finance",
     "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication",
     "CFBundleDocumentTypes": [{
-        "CFBundleTypeName": "Vermögen-Datenbank", "CFBundleTypeRole": "Editor",
+        "CFBundleTypeName": "Vermögen database", "CFBundleTypeRole": "Editor",
         "CFBundleTypeExtensions": ["sqlite"], "LSHandlerRank": "Alternate",
     }],
-    "NSHumanReadableCopyright": "Vermögen – lokales Portfolio. Enthält unter EPL-1.0 abgeleitete Portfolio-Performance-Komponenten.",
+    "NSHumanReadableCopyright": "Vermögen includes components derived from Portfolio Performance under EPL-1.0.",
 }
 for notice in ["LICENSE", "NOTICE"]:
     shutil.copy2(ROOT / notice, contents / "Resources" / notice)
@@ -70,4 +73,4 @@ with (contents / "Info.plist").open("wb") as handle:
     plistlib.dump(info, handle)
 subprocess.run(["codesign", "--force", "--sign", "-", str(bundle)], check=True)
 subprocess.run(["codesign", "--verify", "--strict", str(bundle)], check=True)
-print(f"Native Mac-App erstellt: {bundle}")
+print(f"Built native macOS app: {bundle}")

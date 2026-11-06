@@ -6,6 +6,7 @@ import datetime
 import hashlib
 import json
 import os
+import plistlib
 import subprocess
 import sys
 import uuid
@@ -18,11 +19,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--with-optional-checks', action='store_true', help='Zusätzlich ausdrücklich gesetzte PP_*-Prüfvariablen verwenden, etwa private XML-/Originalreferenzen.')
+    parser.add_argument('--with-optional-checks', action='store_true', help='Use explicitly configured PP_* checks, such as private XML and original reference comparisons.')
     args = parser.parse_args()
     inherited = {key: value for key, value in os.environ.items() if key.startswith('PP_')}
     if 'PP_CHECK_MODULES' in inherited:
-        raise SystemExit('PP_CHECK_MODULES vor dem Release entfernen. Ein Release benötigt alle Prüfmodule.')
+        raise SystemExit('Unset PP_CHECK_MODULES before building a release. A release requires the full suite.')
     environment = {key: value for key, value in os.environ.items() if not key.startswith('PP_')}
     if args.with_optional_checks:
         environment.update(inherited)
@@ -32,8 +33,8 @@ def main() -> None:
     example_path = example_xml_path(example_override)
     if not example_path.is_file():
         if example_override:
-            raise SystemExit('Die mit VERMOEGEN_EXAMPLE_XML gewählte Beispiel-XML fehlt.')
-        raise SystemExit('Beispiel-XML fehlt. Zuerst python3 tools/prepare-example.py ausführen.')
+            raise SystemExit('The example XML selected by VERMOEGEN_EXAMPLE_XML is missing.')
+        raise SystemExit('Example XML is missing. Run python3 tools/prepare-example.py first.')
     example_hash = sha256(example_path)
     started = datetime.datetime.now(datetime.timezone.utc)
     run_id = started.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8]
@@ -59,7 +60,7 @@ def main() -> None:
         logs[name] = {'path': str(path.relative_to(ROOT)), 'sha256': sha256(path), 'exitCode': result.returncode}
         if result.returncode:
             print('\n'.join(log.splitlines()[-35:]), file=sys.stderr)
-            raise RuntimeError(name + ' fehlgeschlagen; kein neuer Checkpoint erstellt. Protokoll: ' + str(path))
+            raise RuntimeError(f"{name} failed before the checkpoint could be updated. See {path}.")
         return log
 
     py = sys.executable
@@ -68,26 +69,32 @@ def main() -> None:
     checks = parse_native_checks(run('native-checks', [py, 'tools/check-native.py']))
     optimized = parse_native_checks(run('optimized-native-checks', [py, 'tools/check-native.py', '--configuration', 'release']))
     if optimized != checks:
-        raise RuntimeError('Debug- und optimierte Gesamtsuite führen unterschiedliche Prüfumfänge aus.')
+        raise RuntimeError('Debug and optimized runs covered different checks.')
     views = parse_view_checks(run('view-checks', [py, 'native/UITests/check.py']))
     run('release-build', [py, 'tools/build-native.py'])
     run('signature', ['codesign', '--verify', '--strict', 'dist/Vermoegen.app'])
+    bundle_contents = ROOT / 'dist/Vermoegen.app/Contents'
+    plist_path = bundle_contents / 'Info.plist'
+    bundle_info = plistlib.loads(plist_path.read_bytes())
     if before != verification_inputs(ROOT) or source_hash != native_source_hash(ROOT):
-        raise RuntimeError('Quellcode, Prüffälle oder Referenzen haben sich während des Laufs geändert. Kein neuer Checkpoint erstellt; mit stabilem Stand erneut starten.')
+        raise RuntimeError('Source, checks, or references changed during verification. Rerun verification from a stable workspace.')
     if sha256(example_path) != example_hash:
-        raise RuntimeError('Die Beispiel-XML hat sich während des Laufs geändert. Kein Checkpoint erstellt.')
+        raise RuntimeError('The example XML changed during verification.')
     if private_path and sha256(private_path) != private_hash:
-        raise RuntimeError('Die private Eingabedatei hat sich während des Laufs geändert. Kein Checkpoint erstellt.')
+        raise RuntimeError('The private input changed during verification.')
     if optional_hashes != {key: sha256(path) for key, path in optional_files.items()}:
-        raise RuntimeError('Eine optionale Prüfdatei hat sich während des Laufs geändert. Kein Checkpoint erstellt.')
+        raise RuntimeError('An optional input changed during verification.')
     checkpoint_path = ROOT / 'reference/native-checkpoint.json'
     prior = json.loads(checkpoint_path.read_text()) if checkpoint_path.exists() else {}
     checkpoint = {
         'checkedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'runId': run_id, 'target': 'native macOS Swift/SwiftUI', 'baseline': 'Portfolio Performance 0.90.0',
         'fullParity': False, 'sourceTreeSha256': source_hash,
-        'sourceTreeHashAlgorithm': 'SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded',
-        'releaseBinarySha256': sha256(ROOT / 'dist/Vermoegen.app/Contents/MacOS/Vermoegen'),
+        'sourceTreeHashAlgorithm': 'SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded',
+        'appVersion': bundle_info['CFBundleShortVersionString'],
+        'appBuildNumber': bundle_info['CFBundleVersion'],
+        'releaseBinarySha256': sha256(bundle_contents / 'MacOS/Vermoegen'),
+        'releaseInfoPlistSha256': sha256(plist_path),
         'releaseBuild': 'passed', 'adHocSignatureVerification': 'passed',
         'nativeChecks': checks, 'nativeViewAssertions': views,
         'optimizedNativeChecks': optimized,
@@ -118,17 +125,17 @@ def main() -> None:
         corpus_path = ROOT / '.local/oracle/native-pdf-corpus.comparison.json'
         corpus = json.loads(corpus_path.read_text())
         if not corpus['passed'] or corpus['mismatches'] or corpus.get('regressions'):
-            raise RuntimeError('Der ausgeführte PDF-Korpus enthält Abweichungen.')
+            raise RuntimeError('The PDF corpus comparison found mismatches.')
         if datetime.datetime.fromisoformat(corpus['checkedAt'].replace('Z', '+00:00')) < started.replace(microsecond=0):
-            raise RuntimeError('Der PDF-Korpusbericht wurde nicht in diesem Lauf erneuert.')
+            raise RuntimeError('The PDF corpus report was not generated by this run.')
         checkpoint['pdfOriginalCorpus'] = summarize_pdf_corpus(corpus, sha256(corpus_path))
-    elif prior.get('pdfOriginalCorpus'):
-        checkpoint['historicalPDFCorpus'] = prior['pdfOriginalCorpus']
+    elif historical_pdf := prior.get('pdfOriginalCorpus') or prior.get('historicalPDFCorpus'):
+        checkpoint['historicalPDFCorpus'] = historical_pdf
     temporary = checkpoint_path.with_suffix('.json.tmp')
     temporary.write_text(json.dumps(checkpoint, ensure_ascii=False, indent=2) + '\n')
     os.replace(temporary, checkpoint_path)
-    print(f"Release geprüft: {checks['total']} native Prüfungen, {views} Ansichtsprüfungen; {checkpoint_path}")
-    print('Danach den geprüften Stand lokal committen und tools/package-native.py mit einem neuen Ausgabeordner ausführen.')
+    print(f"Verified release with {checks['total']} native checks and {views} view checks. Checkpoint: {checkpoint_path}")
+    print('Commit the verified workspace, then run tools/package-native.py with a new output directory.')
 
 
 if __name__ == '__main__':

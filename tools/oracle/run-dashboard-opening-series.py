@@ -35,7 +35,7 @@ def sha256(path):
 
 for path, expected in EXPECTED.items():
     if sha256(path) != expected:
-        raise SystemExit(f"Prüfsumme stimmt nicht: {path}")
+        raise SystemExit(f"Checksum mismatch: {path}")
 classpath = os.pathsep.join(map(str, [CORE] + sorted(p for p in PLUGINS.glob("*.jar") if not p.name.startswith("name.abuchen.portfolio_"))))
 java = str(JAVA_HOME / "bin/java")
 cases = []

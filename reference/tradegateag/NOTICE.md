@@ -1,29 +1,28 @@
 # Tradegate AG
 
-Die 19 Textdateien stammen bytegleich aus dem PP-0.90.0-Tag
-(`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
+The 19 text files are byte-for-byte copies from the PP 0.90.0 tag
+(`789cbb149c2d891d9c353dbac467a15f91e5890b`) under
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/tradegateag/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0, siehe
-[`../importers/LICENSE-PP.txt`](../importers/LICENSE-PP.txt).
+They were authored by Andreas Buchen and the Portfolio Performance contributors.
+The applicable [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) is included.
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`TradegateAGPDFExtractor`. Eingabe-, JAR- und Oracle-Prüfsummen
-stehen im JSON. Mit registriertem Extractor:
+`original.pp-0.90.0.json` contains output from the installed
+`TradegateAGPDFExtractor`. The JSON includes checksums for the inputs,
+JAR, and oracle. Register the extractor to reproduce the output.
 
 ```sh
 python3 tools/oracle/run-pdf.py tradegateag reference/tradegateag/*.txt
 ```
 
-Der Korpus belegt sechs EUR-Handelsabrechnungen einschließlich einer
-Teilausführung zum Mischkurs und eines Sparplans, fünf Dividendenbelege
-mit EUR- und USD-Ausschüttungen, drei Steuerausgleiche, zwei
-Kontobewegungen und zwei belastete Vorabpauschalen. Die steuerfreie
-Vorabpauschale erzeugt einen Hinweis. Die nativen Prüfungen vergleichen
-Stückzahlen, Zeitpunkte, Wertpapierkennungen, Notizen und geordnete
-Steuer- und Deviseneinheiten. Das gedruckte Dividenden-Ex-Datum
-wird wie im Original hier nicht als Buchungsmetadatum übernommen.
+The corpus covers six EUR trade confirmations, including a partial execution
+at a blended price and an investment plan, five dividend statements with
+EUR and USD distributions, three tax adjustments, two account movements,
+and two charged advance lump-sum tax statements. The tax-free advance
+lump-sum case produces a notice. The native checks compare share quantities,
+timestamps, security identifiers, notes, and ordered tax and FX units.
+As in the original, the printed dividend ex-date is excluded from the
+transaction metadata in this layout.
 
-Nicht belegte FX-Handelsabrechnungen, nichtnullige Handelsgebühren,
-unbekannte Kontoauszugszeilen und nichtnullige Rechnungsabschlüsse
-werden abgewiesen. Die Referenzen enthalten extrahierten Text.
+The importer rejects unverified FX trade confirmations, nonzero trading fees,
+unknown account statement rows, and nonzero closing settlements.
+The references contain extracted text.

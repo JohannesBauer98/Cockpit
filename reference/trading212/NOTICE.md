@@ -1,18 +1,18 @@
 # Trading 212
 
-Die drei Aktivitätsauszüge sind bytegleiche Kopien der öffentlichen
-Textbelege von Portfolio Performance 0.90.0 (Commit
-`789cbb149c2d891d9c353dbac467a15f91e5890b`) aus
+The three activity statements are byte-for-byte copies of public text
+statements from Portfolio Performance 0.90.0 (commit
+`789cbb149c2d891d9c353dbac467a15f91e5890b`) under
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/trading212/`.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The applicable [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) is included.
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`Trading212PDFExtractor`. Verglichen werden alle 50 Buchungen, darunter
-Ausführungen, einbehaltene Steuern, eigenständige Steuererstattungen,
-Zinsen, Einzahlungen und Kartenkäufe. Der dritte Auszug enthält außerdem
-sechs Zeilen für Währungsumtausch und Nullgebühren. Die Vorschau weist
-auf die separate Abstimmung dieser Zeilen hin.
+`original.pp-0.90.0.json` contains output from the installed
+`Trading212PDFExtractor`. The comparison checks all 50 transactions,
+including executions, withholding taxes, standalone tax refunds, interest,
+deposits, and card purchases. The third statement also contains six rows for
+currency conversions and zero fees. The preview flags those rows for separate
+reconciliation.
 
-Der geprüfte Handel verwendet dieselbe Währung für Instrument und
-Abrechnung, einen Devisenkurs von eins sowie leere Gebührenspalten.
-Für Dividenden und CFD-Buchungen fehlt ein öffentlicher Buchungsbeleg.
+The verified trades use the same currency for the instrument and settlement,
+an exchange rate of one, and empty fee columns. There are no public
+transaction fixtures for dividends or CFD bookings.

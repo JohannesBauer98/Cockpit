@@ -63,4 +63,4 @@ for bank in ('traderepublic', *selected_layouts, *all_layouts[1:]):
 output = root / '.local/oracle/native-pdf-corpus-values.json'
 output.parent.mkdir(parents=True, exist_ok=True)
 output.write_text(json.dumps(reports, ensure_ascii=False, indent=2) + '\n')
-print(f'Originalwerte für {sum(len(r["cases"]) for r in reports)} öffentliche Fixtures erzeugt: {output}')
+print(f'Generated original values for {sum(len(r["cases"]) for r in reports)} public fixtures in {output}')

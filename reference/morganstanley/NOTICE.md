@@ -1,36 +1,35 @@
 # Morgan Stanley
 
-Die acht öffentlichen Textauszüge stammen bytegleich aus Portfolio
-Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
+The eight public statement texts are byte-for-byte copies from Portfolio
+Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) at
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/morganstanley/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The authors are Andreas Buchen and the Portfolio Performance contributors.
+The [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) applies.
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`MorganStanleyPDFExtractor`. Die Prüfsummen der Eingaben, des JARs und
-der Oracle stehen in der Ergebnisdatei. `coverage.json` führt die
-geprüften und gesperrten Belege einzeln auf.
+`original.pp-0.90.0.json` contains the output of the installed
+`MorganStanleyPDFExtractor`. The result file includes checksums for the
+inputs, JAR, and oracle. `coverage.json` lists the verified and blocked
+statements individually.
 
-- Sieben Belege mit 17 Buchungen und drei dokumentierten Auslassungen
-  stimmen mit dem Original überein. Geprüft sind Dividendenwiederanlage,
-  die Freigabe von Mitarbeiteraktien mit Einlieferung zum Fair Market
-  Value, der Verkauf einbehaltener Anteile und die Entnahme der
-  ausgewiesenen Gesamtsteuer. Der Abgleich toleriert bei der
-  ausgewiesenen Rundung des Restbetrags höchstens einen Cent. Neunstellige
-  CUSIPs bleiben im WKN-Feld erhalten.
-- Der Quartalsauszug importiert Bardividenden, Auszahlungen und
-  Quellensteuerkorrekturen. Ausschüttungen mit zugeordneter Wiederanlage
-  werden über den Einzelbeleg erfasst. Quellensteuern zur Bardividende
-  werden als Einheit der Ausschüttung übernommen. Für Freigaben gilt
-  der jeweilige Release Detail Report. Die Quartalsauszüge enthalten
-  den Namen des Emittenten ohne Ticker oder CUSIP.
-- `AccountSummary01.txt` bleibt wie im Original gesperrt. Für die
-  vier ausgewiesenen Dividenden sind Einzelbelege erforderlich.
+- Seven statements with 17 bookings and three documented omissions match
+  the original. The checks cover dividend reinvestment, employee stock
+  releases with deliveries at fair market value, sales of withheld shares,
+  and withdrawals of the total reported tax. The comparison allows a
+  maximum difference of one cent when reconciling the reported rounded
+  residual. Nine-character CUSIPs remain in the WKN field.
+- The quarterly statement imports cash dividends, withdrawals, and
+  withholding tax corrections. Distributions with corresponding
+  reinvestments come from the individual confirmation. The importer
+  assigns withholding tax on a cash dividend as a unit of the
+  distribution. Releases use the corresponding Release Detail Report.
+  The quarterly statements contain the issuer name without a ticker
+  or CUSIP.
+- `AccountSummary01.txt` remains blocked, as in the original. The four
+  listed dividends require individual confirmations.
 
-Die Prüfungen verwenden extrahierten Text und vergleichen die
-Gegenbuchungen, XML-Rundreisen und Sperren bei widersprüchlichen
-Angaben. Die geprüften Belege verwenden ein USD-Konto und für
-Wertpapierbewegungen ein Depot.
+The checks use extracted text and compare counterpart bookings, XML round
+trips, and rejection of conflicting details. The verified statements use
+a USD account, and securities movements require a portfolio.
 
 ```sh
 python3 tools/oracle/run-pdf.py morganstanley reference/morganstanley/*.txt
