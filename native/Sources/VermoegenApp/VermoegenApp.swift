@@ -1,6 +1,10 @@
 import SwiftUI
 
-@main struct VermoegenApp: App {
+@MainActor public func runVermoegenApp() {
+  VermoegenApp.main()
+}
+
+private struct VermoegenApp: App {
   @StateObject private var model = AppModel()
   @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
@@ -17,35 +21,35 @@ import SwiftUI
     .defaultSize(width: 1360, height: 900)
     .commands {
       CommandGroup(replacing: .newItem) {
-        Button(L10n.text("Neues Vermögen …"), action: model.chooseNewDatabase).keyboardShortcut("n")
-        Button(L10n.text("Vermögen öffnen …"), action: model.chooseOpenDatabase).keyboardShortcut(
+        Button(L10n.text("New Portfolio File …"), action: model.chooseNewDatabase).keyboardShortcut("n")
+        Button(L10n.text("Open Portfolio File …"), action: model.chooseOpenDatabase).keyboardShortcut(
           "o")
-        Button(L10n.text("Vermögen schließen"), action: model.closeDatabase).disabled(
+        Button(L10n.text("Close Portfolio File"), action: model.closeDatabase).disabled(
           !model.databaseReady)
         Divider()
-        Button(L10n.text("PP-XML importieren …"), action: model.chooseImport).keyboardShortcut(
+        Button(L10n.text("Import PP XML …"), action: model.chooseImport).keyboardShortcut(
           "i", modifiers: [.command, .shift]
         ).disabled(!model.databaseReady)
-        Button(L10n.text("PP-XML exportieren …"), action: model.chooseExport).keyboardShortcut(
+        Button(L10n.text("Export PP XML …"), action: model.chooseExport).keyboardShortcut(
           "e", modifiers: [.command, .shift]
         ).disabled(!model.databaseReady)
-        Button(L10n.text("Datenbank sichern …"), action: model.chooseBackup).disabled(
+        Button(L10n.text("Back Up Database …"), action: model.chooseBackup).disabled(
           !model.databaseReady)
       }
       CommandGroup(after: .undoRedo) {
-        Button(L10n.text("Letzte Änderung rückgängig"), action: model.undo).disabled(
+        Button(L10n.text("Undo Last Change"), action: model.undo).disabled(
           !model.databaseReady || model.history.isEmpty)
-        Button(L10n.text("Änderung wiederholen"), action: model.redo).disabled(
+        Button(L10n.text("Redo Change"), action: model.redo).disabled(
           !model.databaseReady || !model.redoAvailable)
       }
       CommandGroup(after: .toolbar) {
-        Button(hidesFinancialValues ? L10n.text("Werte einblenden") : L10n.text("Werte ausblenden"))
+        Button(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values"))
         {
           hidesFinancialValues.toggle()
         }
         .keyboardShortcut("h", modifiers: [.command, .shift])
         Divider()
-        Button(L10n.text("Neu berechnen"), action: model.refresh).keyboardShortcut("r").disabled(
+        Button(L10n.text("Recalculate"), action: model.refresh).keyboardShortcut("r").disabled(
           !model.databaseReady)
       }
     }

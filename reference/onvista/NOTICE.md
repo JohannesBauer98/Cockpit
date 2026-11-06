@@ -1,10 +1,9 @@
-# Onvista-Originalbelege und native Regeln
+# Onvista original statements and native rules
 
-Die 86 Textbelege in `fixtures/` sind bytegetreue Kopien der öffentlich veröffentlichten Tests von Portfolio Performance, Tag 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`:
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/onvista/`.
+The 86 statement texts in `fixtures/` are byte-for-byte copies of public Portfolio Performance tests from tag 0.90.0, commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/onvista/`.
 
-Die native Implementierung leitet ihre Regeln aus `name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/OnvistaPDFExtractor.java` und `ExtrExchangeRate` ab. Originalprojekt: https://github.com/portfolio-performance/portfolio . Copyright der ursprünglichen Autoren; Lizenz EPL-1.0 (beiliegende `LICENSE`). Keine privaten Nutzerbelege enthalten.
+The native implementation derives its rules from `name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/OnvistaPDFExtractor.java` and `ExtrExchangeRate`. Copyright remains with the original authors. EPL-1.0 applies under the accompanying `LICENSE`. The fixtures are public test data. [Original project](https://github.com/portfolio-performance/portfolio)
 
-Die JSON-Goldens wurden mit dem unveränderten installierten `name.abuchen.portfolio_0.90.0.jar` ausgeführt. Der reine Entwicklungsharness setzt die Originalklassen ein; keine Java-Laufzeitabhängigkeit der nativen App. Bytehashes, UTF-8-Ersatzdecodierung und Ausführungszeit sind jeweils enthalten. Der Originalharness dieser Ausführung wird als Quellsnapshot mitgeliefert.
+The reference JSON values were generated using the unmodified installed `name.abuchen.portfolio_0.90.0.jar`. The development harness uses the original classes. The native app runs without Java. Each reference includes byte hashes, UTF-8 replacement decoding details, and the execution time. The original harness for this run is included as a source snapshot.
 
-Das Inventar zählt 67 Belege mit exakt verglichenen Buchungen, drei Belege mit Originalhinweisen ohne Buchung und 16 vollständig abgewiesene Belege. Portfolio Performance markiert 14 dieser 16 Belege als nicht importierbar. Zwei Kontoauszüge enthalten jeweils eine unbeschriftete Geldzeile, die Portfolio Performance auslässt. Vermögen weist diese Auszüge vollständig ab. Der Vergleich verwendet Textbelege und deckt die im Korpus enthaltenen Layouts ab.
+The inventory includes 67 statements with exact booking matches, three statements with original skip messages and no bookings, and 16 rejected statements. Portfolio Performance marks 14 of the 16 as non-importable. The other two account statements each contain an unlabeled cash row that Portfolio Performance omits. Vermögen rejects these statements in full. The comparison uses extracted text and covers the layouts in this corpus.

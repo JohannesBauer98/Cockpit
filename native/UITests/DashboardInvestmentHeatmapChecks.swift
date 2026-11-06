@@ -1,3 +1,4 @@
+@testable import VermoegenApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -20,34 +21,34 @@ func runInvestmentHeatmapViewChecks() throws -> Int {
   guard let imported = restored.dashboards.first?.columns.first?.widgets.first,
     let period = imported.configuration["REPORTING_PERIOD"],
     let interval = DashboardInterval.parse(period, relativeTo: Date.now)
-  else { throw CheckFailure(description: "Investitionswidget und Zeitraum fehlen nach XML-Rundlauf") }
+  else { throw CheckFailure(description: "An XML round trip lost the investment widget and reporting period") }
   try require(imported.configuration == configuration && kind.unsupportedKeys(configuration).isEmpty,
-    "Investitionswidget erhält PP-Filter, Rechenoptionen und Durchschnitt")
+    "The investment widget preserves PP filters, calculation options, and the average setting")
   try require(interval.start == "2024-06-30" && interval.end == "2024-08-01",
-    "Die Dashboardroute reicht den importierten Zeitraum an die Monatsberechnung durch")
+    "The dashboard passes the imported period to the monthly calculation")
   var cache = DashboardReportCache(document: restored, costMethod: "fifo")
   let result = cache.evaluate(imported, kind: kind, interval: interval)
   guard case .investmentHeatmap(let rows, let currency, let average) = result.report else {
-    throw CheckFailure(description: "Investitionsmatrix fehlt nach XML-Rundlauf")
+    throw CheckFailure(description: "The investment matrix is missing after an XML round trip")
   }
   try require(currency == "EUR" && average && rows.count == 1 && rows[0].months.count == 12,
-    "Investitionsbericht liefert Jahreszeile mit 12 Monaten und aktiviertem Durchschnitt")
+    "The investment report shows a year row with 12 months and an average")
   try require(rows[0].year == 2024 && rows[0].months[5] == nil && rows[0].months[6] == 12345
     && rows[0].months[7] == 0 && rows[0].total == 12345 && rows[0].average == 6173,
-    "PP-Depotfilter behandelt externen Übertrag als Einlieferung; Monatsende, Null und Durchschnitt")
+    "The PP portfolio filter treats an external transfer as a delivery and preserves month-end, zero, and average values")
   var full = imported
   full.configuration.removeValue(forKey: "CLIENT_FILTER")
   full.configuration.removeValue(forKey: "LAYOUT")
   guard case .investmentHeatmap(let fullRows, _, false) =
     cache.evaluate(full, kind: kind, interval: interval).report
-  else { throw CheckFailure(description: "Vollständiger Investitionsbericht fehlt") }
+  else { throw CheckFailure(description: "The complete investment report is missing") }
   try require(fullRows.first?.total == 0 && fullRows.first?.average == nil,
-    "Mandantenweite Investitionsübersicht ignoriert internen Depotübertrag und deaktivierten Durchschnitt")
+    "The client-wide report excludes internal transfers and respects the disabled average")
 
   var unknown = imported
   unknown.configuration["LAYOUT"] = "AVERAGE,UNBEKANNT"
   guard case .unavailable = cache.evaluate(unknown, kind: kind, interval: interval).report else {
-    throw CheckFailure(description: "Unbekanntes Investitionslayout darf keine scheinbar gültigen Werte anzeigen")
+    throw CheckFailure(description: "An unknown investment layout must leave values unavailable")
   }
   let hidden = PortfolioReportScope.portfolio(restored.portfolios[1].id, includeReferenceAccount: false)
   var scoped = DashboardReportCache(
@@ -55,9 +56,9 @@ func runInvestmentHeatmapViewChecks() throws -> Int {
     costMethod: "fifo", original: restored, reportScope: hidden)
   let excluded = scoped.evaluate(imported, kind: kind, interval: interval)
   guard case .unavailable(let reason) = excluded.report else {
-    throw CheckFailure(description: "Investitionswidget darf gefiltertes Depot nicht erneut einbeziehen")
+    throw CheckFailure(description: "The investment widget must exclude a filtered portfolio")
   }
   try require(reason.contains("Berichtsbereich"),
-    "Außerhalb des Berichtsbereichs liegendes Depot wird erklärt")
+    "An explanation identifies a portfolio outside the reporting scope")
   return 11
 }

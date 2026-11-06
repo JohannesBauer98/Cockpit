@@ -1,40 +1,38 @@
 # Tiger Brokers (Singapore)
 
-Die elf öffentlichen Textauszüge stammen bytegleich aus Portfolio
-Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
+The eleven public text statements are byte-for-byte copies from Portfolio
+Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) under
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/tigerbrokerspteltd/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+They were authored by Andreas Buchen and the Portfolio Performance contributors.
+The applicable [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) is included.
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`TigerBrokersPteLtdPDFExtractor` für alle elf Belege. Die Prüfsummen
-der Eingaben, des JARs und der Oracle stehen in der Ergebnisdatei.
-`coverage.json` führt die geprüften und gesperrten Belege einzeln auf.
+`original.pp-0.90.0.json` contains output from the installed
+`TigerBrokersPteLtdPDFExtractor` for all eleven statements. The results
+contain checksums for the inputs, JAR, and oracle. `coverage.json` lists
+each verified and blocked statement.
 
-- Vier öffentliche Auszüge mit acht Buchungen stimmen mit dem Original
-  überein. Geprüft sind Käufe mit Gebühren und bezahlte Dividenden mit
-  Quellensteuer, einschließlich der umgebrochenen Tabellen ab Ende 2024.
-  Bei diesen Tabellen werden Ausschüttungsabgrenzungen anhand ihrer
-  ausgewiesenen Phase von Zahlungen unterschieden.
-- Sieben öffentliche Auszüge bleiben vollständig gesperrt. Bei den
-  älteren Formaten 01, 04, 05, 06, 07 und 08 berechnet das Original
-  Dividendenstückzahlen aus einem zuvor auf Cent gerundeten Betrag
-  je Anteil. Dadurch entstehen Abweichungen zu den ausgewiesenen
-  Angaben. In 01 und 04 fehlt außerdem die separat ausgewiesene
-  Abwicklungsgebühr im Originalzahlbetrag. In 04 überspringt das
-  Original zwei Einzahlungen. In 11 fehlt im Original der sichtbare
-  zweite Kauf vom 8. April 2025.
-- Fünf abgeleitete Proben mit sieben Buchungen belegen zusätzliche
-  Varianten. Die Probe aus Auszug 01 übernimmt die beiden Einzahlungen
-  und den ersten Kauf. Sie setzt die Abwicklungsgebühr für den positiven
-  Vergleich auf null. Die Proben aus 05, 07 und 08 isolieren die jeweilige
-  Handelstabelle. Die Probe aus 06 übernimmt die einzeln ausgewiesene
-  Quellensteuererstattung. Alle fünf Proben wurden im Original-JAR
-  ausgeführt. Sie befinden sich unter `probes/`.
+- Four public statements with eight transactions match the original. The
+  comparison covers purchases with fees and paid dividends with withholding
+  tax, including the wrapped tables introduced in late 2024. For those
+  tables, the parser uses the stated phase to distinguish dividend accruals
+  from payments.
+- Seven public statements remain fully blocked. In older formats 01, 04, 05,
+  06, 07, and 08 the original calculates dividend share counts from a
+  per-share amount already rounded to cents. The results differ from the
+  stated quantities. In 01 and 04 the original payable amount also omits
+  the separately stated settlement fee. In 04 the original skips two
+  deposits. In 11 the original omits the visible second purchase dated
+  April 8, 2025.
+- Five derived probes with seven transactions verify additional variants.
+  The probe from statement 01 imports the two deposits and the first
+  purchase. It sets the settlement fee to zero for the positive comparison.
+  The probes from 05, 07, and 08 isolate each trade table. The probe from 06
+  imports the separately stated withholding tax refund. All five ran
+  against the original JAR and are under `probes/`.
 
-Die automatisierten Prüfungen verwenden extrahierten Text und prüfen
-Gegenbuchungen, XML-Rundreisen und Sperren bei widersprüchlichen
-Angaben. Die Belege verwenden ein USD-Konto und für Käufe ein Depot.
+Automated checks use extracted text and cover paired transactions, XML
+round trips, and rejection of contradictory information. Statements use
+a USD account and a securities portfolio for purchases.
 
 ```sh
 python3 tools/oracle/run-pdf.py tigerbrokerspteltd reference/tigerbrokerspteltd/*.txt

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prüft aktive und inaktive Stammdaten im gepinnten PP-0.90.0-JAR."""
+"""Check active and inactive assets using the pinned PP 0.90.0 JAR."""
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,7 +27,7 @@ for path, expected in [
     (compiler, "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948"),
 ]:
     if sha(path) != expected:
-        raise SystemExit(f"Unerwartete Prüfsumme: {path}")
+        raise SystemExit(f"Unexpected checksum: {path}")
 
 dependencies = sorted(path for path in plugins.glob("*.jar") if not path.name.startswith("name.abuchen.portfolio_"))
 classpath = os.pathsep.join(map(str, [core, *dependencies]))
@@ -40,12 +40,12 @@ print(json.dumps({
     "cases": cases,
     "provenance": {
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-        "engine": "PP 0.90.0 Client.getActiveSecurities, getActiveAccounts, getActivePortfolios, getSecurities, getAccounts und getPortfolios",
+        "engine": "PP 0.90.0 Client.getActiveSecurities, getActiveAccounts, getActivePortfolios, getSecurities, getAccounts and getPortfolios",
         "coreJarSha256": sha(core),
         "compilerSha256": sha(compiler),
         "harnessSha256": sha(harness),
         "runnerSha256": sha(Path(__file__)),
         "executedAtUTC": datetime.now(timezone.utc).isoformat(),
-        "limits": "Synthetische Stammdaten mit aktiven und inaktiven Wertpapieren, Konten und Depots. Der Lauf prüft die PP-Modelllisten ohne PP-Oberfläche."
+        "limits": "Synthetic active and inactive securities, accounts, and portfolios. The check reads the PP model lists without opening the UI."
     },
 }, indent=2, ensure_ascii=False))

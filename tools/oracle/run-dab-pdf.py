@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Liest öffentliche DAB-Textbelege mit dem unveränderten PP-0.90.0-Originalparser."""
+"""Read public DAB statement text with the original PP 0.90.0 parser."""
 import hashlib
 import json
 import os
@@ -22,14 +22,14 @@ COMPILER_SHA256 = "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982
 folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "reference" / "dab"
 fixtures = sorted(folder.glob("*.txt"))
 if not fixtures:
-    raise SystemExit("Keine DAB-Textbelege gefunden.")
+    raise SystemExit("No DAB statement text fixtures found.")
 
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 for path, expected in ((CORE, CORE_SHA256), (COMPILER, COMPILER_SHA256)):
     if sha256(path) != expected:
-        raise SystemExit(f"Unerwartete SHA-256-Prüfsumme für {path.name}")
+        raise SystemExit(f"Unexpected SHA-256 checksum for {path.name}")
 
 classpath = os.pathsep.join(map(str, [CORE] + sorted(
     p for p in PLUGINS.glob("*.jar") if not p.name.startswith("name.abuchen.portfolio_")
@@ -59,7 +59,7 @@ print(json.dumps({
         "harnessSha256": sha256(HARNESS),
         "runnerSha256": sha256(HERE),
         "fixtureLicense": "EPL-1.0",
-        "textDecoding": "UTF-8 mit Ersetzungszeichen wie PP-Testparser; SHA-256 über Originalbytes",
+        "textDecoding": "UTF-8 with replacement characters as in the PP test parser. SHA-256 covers the original bytes.",
         "fixtures": [{"file": path.name, "sha256": sha256(path)} for path in fixtures],
     },
 }, ensure_ascii=False, indent=2, sort_keys=True))

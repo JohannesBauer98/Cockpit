@@ -1,19 +1,11 @@
-Die 42 Originaltexte stammen bytegleich aus
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/dzbankgruppe/`
-von Portfolio Performance 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
-Sie stehen unter Eclipse Public License 1.0. Der Lizenztext steht in
-`../importers/LICENSE-PP.txt`. Die Autoren sind Andreas Buchen und die
-Mitwirkenden von Portfolio Performance.
+# DZ BANK Group
 
-Drei getrennt ausgewiesene Testvarianten wurden aus den öffentlichen
-Originaltexten abgeleitet.
+The 42 original texts were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/dzbankgruppe/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-- `synthetic-kauf-ausgeglichen.txt` korrigiert Kurswert und Nettobetrag
-  aus `Kauf05.txt` auf die Beträge aus Ausführungskurs, Stückzahl und Kosten.
-- `synthetic-verkauf-ein-konto.txt` verwendet in beiden Buchungsabschnitten
-  von `Verkauf01.txt` dieselbe fiktive Kontonummer.
-- `synthetic-union-ein-konto.txt` ergänzt für die zwei vorhandenen Seiten
-  aus `Umsatzuebersicht17.txt` eine Abschlussgrenze und verwendet dieselbe
-  fiktive IBAN für alle Auszahlungen.
+Three separately identified probes were derived from the public original texts.
 
-Die abgeleiteten Fälle zählen gesondert in der JAR-Referenz.
+- `synthetic-kauf-ausgeglichen.txt` adjusts the trade value and net amount in `Kauf05.txt` to match the execution price, share count, and costs.
+- `synthetic-verkauf-ein-konto.txt` uses the same fictional account number in both booking sections of `Verkauf01.txt`.
+- `synthetic-union-ein-konto.txt` adds an end marker to the two available pages of `Umsatzuebersicht17.txt` and uses the same fictional IBAN for all withdrawals.
+
+The derived cases are counted separately in the JAR reference.

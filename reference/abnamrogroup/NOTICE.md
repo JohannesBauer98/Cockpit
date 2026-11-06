@@ -1,12 +1,5 @@
-Die drei Originaltexte stammen bytegleich aus
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/abnamrogroup/`
-von Portfolio Performance 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
-Sie stehen unter Eclipse Public License 1.0. Der Lizenztext steht in
-`../importers/LICENSE-PP.txt`. Die Autoren sind Andreas Buchen und die
-Mitwirkenden von Portfolio Performance.
+# ABN AMRO Group
 
-`synthetic-before-tax-page.txt` begrenzt `Kontoauszug02.txt` auf die ersten
-20 vollständigen Seiten, markiert Seite 20 als letzte Seite und aktualisiert
-den zusammenfassenden Endsaldo auf den dort gedruckten Stand. Der abgeleitete
-Beleg prüft die vor der widersprüchlichen Steuerseite liegenden Layouts.
-Er zählt nicht zum Originalinventar.
+The three original texts were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/abnamrogroup/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+
+`synthetic-before-tax-page.txt` keeps the first 20 complete pages of `Kontoauszug02.txt`, marks page 20 as the last page, and sets the summary closing balance to the amount printed on that page. This separate derived fixture tests the layouts before the contradictory tax page.

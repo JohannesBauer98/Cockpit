@@ -1,25 +1,13 @@
-# Portfolio Workbench
+# Vermögen repository guide
 
-Vermögen ist eine eigenständige macOS-App in Swift und SwiftUI. SQLite ist die maßgebliche Datenquelle. Portfolio Performance 0.90.0 XML dient zum Import und Export. Die frühere verschlüsselte Portfoliodatei und der iCloud-Pfad sind vom Projekt ausgeschlossen.
+Vermögen is a native Swift and SwiftUI application for macOS. Each portfolio lives in a local SQLite database. Portfolio Performance (PP) 0.90.0 XML is an interchange format.
 
-## Zuständigkeiten
+## Workflow
 
-| Rolle | Zuständig für |
-| --- | --- |
-| Integration | `native/Package.swift`, `PortfolioPersistence`, `PortfolioMarketData`, `AppModel.swift`, App-Einstieg, Build-Werkzeuge und Zusammenführung |
-| Domäne | `native/Sources/PortfolioCore`, zugehörige Tests sowie `native/Checks/CoreChecks.swift` und `native/Checks/PrivateCoreChecks.swift` |
-| Oberfläche | `native/Sources/VermoegenApp/Views` |
-| Verifikation | `native/Sources/PortfolioIO`, zugehörige Checks, `factory`, `docs`, `reference` und `tools/oracle` |
-
-Der Nutzer hat eigenständige Umsetzung, lokale Computerbedienung, das Starten von Portfolio Performance und parallele Agentenarbeit im verfügbaren Umfang freigegeben. Führe freigegebene Routinearbeit selbstständig aus. Arbeite bei unabhängigen Aufgaben parallel. Prüfe zu Beginn `git status --short`, verteile Dateibereiche und stimme Änderungen an gemeinsamen Schnittstellen vorab ab. Respektiere vorhandene Änderungen im gemeinsamen Checkout. Jede Übergabe nennt geänderte Dateien, ausgeführte Prüfungen und offene Befunde.
-
-## Arbeitsablauf
-
-1. Ordne die Aufgabe dem Modul und den vorhandenen Prüfungen zu. Die Einstiegspunkte stehen in [Entwicklung](docs/DEVELOPMENT.md). Für den nachgewiesenen Funktionsumfang und offene Fälle prüfe `factory/features.json` und `factory/tasks.json`.
-2. Prüfe vor einer fachlichen Änderung die gepinnte Quelle `work/pp-0.90.0` (Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`) und verwende das installierte PP-0.90.0-JAR für unabhängige Referenzwerte.
-3. Führe die passenden nativen Checks aus und schließe die Integration mit einem tatsächlichen App-Build und einer sichtbaren Bedienprobe ab. Halte den geprüften Umfang und offene Funktionen konkret fest. Vollständige Parität setzt dokumentierte Vergleiche voraus.
-
-Die Befehle starten im Repository-Stamm.
+1. Run `git status --short` and preserve existing work in the checkout. Divide independent work by module when using multiple agents. Agree on shared interfaces before changing them.
+2. Read the scoped `AGENTS.md`, the [development guide](docs/DEVELOPMENT.md), and the relevant entries in [features](factory/features.json) and [tasks](factory/tasks.json).
+3. Before changing financial rules or import behavior, consult the pinned PP source under `work/pp-0.90.0` (commit `789cbb149c2d891d9c353dbac467a15f91e5890b`). Use the installed PP 0.90.0 JAR to obtain independent reference values.
+4. Run the relevant checks, build the app, and exercise the affected workflow in the running app. Report the changed areas, checks and results, and outstanding findings. Record only the scope actually verified.
 
 ```sh
 python3 tools/prepare-example.py
@@ -29,18 +17,19 @@ python3 tools/factory.py check
 python3 tools/build-native.py
 ```
 
-`native/Checks` enthält die ausführbare Testsuite für das lokale macOS-26.5-SDK. Die installierten Command Line Tools liefern weder XCTest noch das neuere SwiftUI-Plugin für das State-Makro. Die vorhandenen XCTest-Quellen sind für eine vollständige Xcode-Installation vorgesehen.
+## Ownership
 
-## Standard-Testeingabe
+- [native](native/AGENTS.md) owns the Swift package, app, CLI and checks.
+- [tools](tools/AGENTS.md) owns build, packaging, and reference runners.
+- [factory](factory/AGENTS.md) owns feature status, tasks, and evidence validation.
+- [docs](docs/AGENTS.md) owns maintained contributor and user guides.
+- [reference](reference/AGENTS.md) owns public fixtures and comparison evidence.
+- [.github](.github/AGENTS.md) owns hosted checks and tagged releases.
 
-Verwende bei lokalen Portfolio-Prüfungen und sichtbaren Bedienproben immer `.local/fixtures/Vermoegen_Example.xml` als Ausgangspunkt. `python3 tools/prepare-example.py` kopiert die Beispieldatei aus Downloads in den Checkout. Die nativen IO- und SQLite-Checks verwenden sie automatisch. Importiere sie für die Bedienprobe in eine separate SQLite-Testdatenbank unter `.local`. Speichere Exporte getrennt von der Eingabedatei.
+## Data and language
 
-Die Beispiel-XML liegt im ignorierten Bereich `.local`. Die GitHub-Prüfungen verwenden mit `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml` den öffentlichen synthetischen Prüffall. Ergänzende Referenzfälle und unabhängige Originalvergleiche bleiben Teil des Prüfablaufs.
-
-## Fachliche Regeln und lokale Daten
-
-- Schreibe Bezeichner auf Englisch sowie Oberfläche und Entwicklerdokumentation auf Deutsch.
-- Speichere alle Finanzwerte als Dezimalstrings oder skalierte Ganzzahlen.
-- Erhalte PP-Metadaten und Referenzen beim XML-Austausch. Melde oder verweigere Transformationen, die sich im Zielformat nicht zuverlässig abbilden lassen.
-- Prüfe Geschäftsregeln mit unabhängigen PP-Referenzwerten. Kennzeichne unvollständige Funktionen als solche und halte die Factory-Nachweise auf dem tatsächlich geprüften Stand.
-- Lege echte XML-Dateien, Datenbanken und private Prüfarbeitsdaten unter `.local` ab. Nutze `work` für temporäre Analysen.
+- Write identifiers, source copy, and maintained documentation in English. Put German translations in localization resources. Preserve upstream identifiers, source document text, and persisted values.
+- Represent financial values as decimal strings or scaled integers. Preserve PP metadata and references during XML interchange. Surface transformations the destination format cannot represent reliably.
+- Keep private XML, databases, and test inputs under `.local/`. Use `work/` for temporary analysis. Never put either in a release archive or commit.
+- Run local portfolio checks and UI smoke tests with `.local/fixtures/Vermoegen_Example.xml`. Prepare it with `python3 tools/prepare-example.py` and import it into a separate database under `.local/`. Export to a distinct path.
+- Public CI uses `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml`. The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.

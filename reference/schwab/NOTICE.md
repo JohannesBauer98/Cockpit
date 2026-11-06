@@ -1,25 +1,23 @@
 # Charles Schwab & Co., Inc.
 
-Der öffentliche Textbeleg stammt bytegleich aus Portfolio Performance 0.90.0
-(`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
+The public text statement is a byte-for-byte copy from Portfolio Performance
+0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) under
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/schwab/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0.
-Die Lizenz liegt unter [`../importers/LICENSE-PP.txt`](../importers/LICENSE-PP.txt).
+It was authored by Andreas Buchen and the Portfolio Performance contributors.
+The applicable [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) is included.
 
-Die Originaldateien mit Endung `.pp-0.90.0.json` stammen aus Läufen mit dem
-installierten JAR und `SchwabPDFExtractor`. Der künstliche Auszug unter
-`probes/` belegt mehrere ADR-Gebühren bei gleichem Buchungstag und Ticker.
+The original files ending in `.pp-0.90.0.json` come from runs with the installed
+JAR and `SchwabPDFExtractor`. The synthetic statement under `probes/` verifies
+multiple ADR fees on the same booking date for the same ticker.
 
-Verglichen sind USD-Käufe einschließlich einer Wiederanlage, Dividenden,
-Buchungstage aus mehrseitigen Auszügen und Gebühren für ADR-Dividenden.
-Die nativen Buchungen werden mit der Abschlusssumme des Auszugs abgestimmt.
-Anteile werden für Käufe übernommen. Dividenden weisen in diesem Layout
-keine Stückzahl aus. Das Wertpapier wird über Ticker und Name zugeordnet.
-Die Referenzen verwenden extrahierten Text.
+The comparison covers USD purchases including a reinvestment, dividends, booking
+dates from multipage statements, and ADR dividend fees. The native transactions
+are reconciled against the statement's closing total. Purchases record the share
+count. Dividends in this layout have no share count. The security is matched by
+ticker and name. The references use extracted text.
 
-Mit registriertem Adapter und Ticker-Ausgabe der Oracle sind die
-Originalausgaben erneut ausführbar.
+Register the adapter and enable ticker output in the oracle to reproduce the
+original output.
 
 ```sh
 python3 tools/oracle/run-pdf.py schwab reference/schwab/*.txt

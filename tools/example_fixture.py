@@ -1,4 +1,4 @@
-"""Pfadvertrag für die lokale Beispiel-XML und die öffentliche CI-Eingabe."""
+"""Resolve the local example XML and public CI fixture."""
 from pathlib import Path
 from typing import Optional
 

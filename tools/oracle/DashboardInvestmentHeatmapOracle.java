@@ -12,7 +12,7 @@ import name.abuchen.portfolio.ui.views.dashboard.DashboardData;
 import name.abuchen.portfolio.ui.views.dashboard.heatmap.HeatmapModel;
 import name.abuchen.portfolio.ui.views.dashboard.heatmap.InvestmentHeatmapWidget;
 
-/** Liest das originale Investitionswidget ohne SWT-Anzeige. */
+/** Read the original investment widget without starting SWT. */
 public class DashboardInvestmentHeatmapOracle
 {
     public static void main(String[] args) throws Exception

@@ -1,4 +1,4 @@
-"""Gemeinsame Swift-Toolchain für App, Prüfungen und CLI."""
+"""Shared Swift toolchain for the app, checks, and CLI."""
 from pathlib import Path
 import os
 import subprocess
