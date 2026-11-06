@@ -589,6 +589,7 @@ struct AccountsPage: View {
   let openBookings: (LedgerDetailTarget) -> Void
 
   var body: some View {
+    let accounts = visibility.accounts(in: model.document)
     let portfolios = visibility.portfolios(in: model.document)
     PageTitle("Konten & Depots", "Kontostände und Wertpapierbestände je Konto oder Depot.")
     Panel {
@@ -604,8 +605,13 @@ struct AccountsPage: View {
           EmptyPanel(
             "Keine Konten", "Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an.",
             symbol: "building.columns")
+        } else if accounts.isEmpty {
+          EmptyPanel(
+            "Keine aktiven Konten",
+            "Wähle im Filter „Inaktive anzeigen“, um die Konten einzublenden.",
+            symbol: "building.columns")
         } else {
-          accountTable
+          accountTable(accounts)
         }
       }
     }
@@ -634,13 +640,12 @@ struct AccountsPage: View {
     }
   }
 
-  private var accountTable: some View {
+  private func accountTable(_ accounts: [Account]) -> some View {
     let date = WorkbenchFormat.iso(model.valuationDate)
     let plus = Set([
       "DEPOSIT", "SELL", "DIVIDENDS", "INTEREST", "TAX_REFUND", "FEES_REFUND", "TRANSFER_IN",
     ])
     let minus = Set(["REMOVAL", "BUY", "INTEREST_CHARGE", "TAXES", "FEES", "TRANSFER_OUT"])
-    let accounts = model.document.accounts
     let balances = model.document.transactions.reduce(into: [String: Decimal]()) { result, row in
       guard row.ownerType == "account", String(row.date.prefix(10)) <= date,
         accounts.first(where: { $0.id == row.ownerId })?.currency == row.currency,
