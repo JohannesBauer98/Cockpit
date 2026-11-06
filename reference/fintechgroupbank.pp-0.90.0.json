@@ -102,6 +102,59 @@
     },
     {
       "errors": [],
+      "file": "fintechgroupbank-FinTechDividende04.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2017-08-25T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FinTechDividende04.txt",
+          "note": null,
+          "exDate": "2017-08-08T00:00",
+          "amount": "1445",
+          "shares": "10500000000",
+          "fees": "0",
+          "taxes": "778",
+          "isin": "US8552441094",
+          "wkn": "884437",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2223",
+              "forexCurrency": "USD",
+              "forexAmount": "2625",
+              "exchangeRate": "0.8468834688"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "667",
+              "forexCurrency": "USD",
+              "forexAmount": "788",
+              "exchangeRate": "0.8468834688"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "111",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2223",
+          "forexGrossValue": "2625",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8468834688",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
       "file": "fintechgroupbank-FinTechDividende05.txt",
       "transactions": [
         {
@@ -620,6 +673,173 @@
     },
     {
       "errors": [],
+      "file": "fintechgroupbank-FlatExDegiroDividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-06-17T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDegiroDividende03.txt",
+          "note": "Transaktion-Nr. : 2877924522",
+          "exDate": "2022-06-02T00:00",
+          "amount": "737",
+          "shares": "500000000",
+          "fees": "10",
+          "taxes": "267",
+          "isin": "US09075V1026",
+          "wkn": "A2PSR2",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1014",
+              "forexCurrency": "USD",
+              "forexAmount": "1066",
+              "exchangeRate": "0.9508414947"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "267",
+              "forexCurrency": "USD",
+              "forexAmount": "281",
+              "exchangeRate": "0.9508414947"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": "USD",
+              "forexAmount": "10",
+              "exchangeRate": "0.9508414947"
+            }
+          ],
+          "grossValue": "1014",
+          "forexGrossValue": "1066",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9508414947",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "fintechgroupbank-FlatExDegiroDividende12.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-12-01T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDegiroDividende12.txt",
+          "note": "Transaktion-Nr. : 4620331518",
+          "exDate": "2025-11-12T00:00",
+          "amount": "431",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "148",
+          "isin": "US92826C8394",
+          "wkn": "A0NC7B",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "579",
+              "forexCurrency": "USD",
+              "forexAmount": "670",
+              "exchangeRate": "0.8646031472"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "87",
+              "forexCurrency": "USD",
+              "forexAmount": "101",
+              "exchangeRate": "0.8646031472"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "61",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "579",
+          "forexGrossValue": "670",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8646031472",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "fintechgroupbank-FlatExDegiroDividende14.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-01-23T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDegiroDividende14.txt",
+          "note": "Transaktion-Nr. : 4741404453",
+          "exDate": "2026-01-02T00:00",
+          "amount": "1268",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "435",
+          "isin": "US0341641035",
+          "wkn": "920678",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1703",
+              "forexCurrency": "USD",
+              "forexAmount": "2000",
+              "exchangeRate": "0.8516436723"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "255",
+              "forexCurrency": "USD",
+              "forexAmount": "299",
+              "exchangeRate": "0.8516436723"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "180",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1703",
+          "forexGrossValue": "2000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8516436723",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
       "file": "fintechgroupbank-FlatExDegiroKauf04.txt",
       "transactions": [
         {
@@ -1019,6 +1239,67 @@
     },
     {
       "errors": [],
+      "file": "fintechgroupbank-FlatExDegiroVerkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-05-12T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDegiroVerkauf01.txt",
+          "note": "Transaktion-Nr.: 2831966689",
+          "exDate": null,
+          "amount": "419973",
+          "shares": "8000000000",
+          "fees": "0",
+          "taxes": "1688",
+          "isin": "IE00BQ3D6V05",
+          "wkn": "A12GPB",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "421661",
+              "forexCurrency": "USD",
+              "forexAmount": "440640",
+              "exchangeRate": "0.9569286418"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1688",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "421661",
+          "forexGrossValue": "440640",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9569286418",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
       "file": "fintechgroupbank-FlatExDegiroVerkauf07.txt",
       "transactions": [
         {
@@ -1102,6 +1383,210 @@
               "exchangeRate": null
             }
           ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "fintechgroupbank-FlatExDividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2019-12-12T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDividende02.txt",
+          "note": "Transaktion-Nr.: 1757281127",
+          "exDate": "2019-11-20T00:00",
+          "amount": "498",
+          "shares": "1500000000",
+          "fees": "0",
+          "taxes": "189",
+          "isin": "US5949181045",
+          "wkn": "870747",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "687",
+              "forexCurrency": "USD",
+              "forexAmount": "765",
+              "exchangeRate": "0.8979078747"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "103",
+              "forexCurrency": "USD",
+              "forexAmount": "115",
+              "exchangeRate": "0.8979078747"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "86",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "687",
+          "forexGrossValue": "765",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8979078747",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "fintechgroupbank-FlatExDividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-06-24T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDividende03.txt",
+          "note": "Transaktion-Nr.: 2222222222",
+          "exDate": "2020-06-11T00:00",
+          "amount": "1142",
+          "shares": "3189000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B8GKDB10",
+          "wkn": "A1T8FV",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1142",
+              "forexCurrency": "USD",
+              "forexAmount": "1288",
+              "exchangeRate": "0.8865248227"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1142",
+          "forexGrossValue": "1288",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8865248227",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "fintechgroupbank-FlatExDividende04.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-10-02T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDividende04.txt",
+          "note": "Transaktion-Nr.: 2041157988",
+          "exDate": "2020-09-14T00:00",
+          "amount": "7530",
+          "shares": "19700000000",
+          "fees": "0",
+          "taxes": "2857",
+          "isin": "US46284V1017",
+          "wkn": "A14MS9",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10387",
+              "forexCurrency": "USD",
+              "forexAmount": "12184",
+              "exchangeRate": "0.8525149190"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1558",
+              "forexCurrency": "USD",
+              "forexAmount": "1828",
+              "exchangeRate": "0.8525149190"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1299",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10387",
+          "forexGrossValue": "12184",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8525149190",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "fintechgroupbank-FlatExDividende05.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-06-11T00:00",
+          "currency": "EUR",
+          "source": "fintechgroupbank-FlatExDividende05.txt",
+          "note": "Transaktion-Nr. : 1111111111",
+          "exDate": "2020-05-20T00:00",
+          "amount": "1673",
+          "shares": "5000000000",
+          "fees": "0",
+          "taxes": "574",
+          "isin": "US5949181045",
+          "wkn": "870747",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2247",
+              "forexCurrency": "USD",
+              "forexAmount": "2550",
+              "exchangeRate": "0.8812125485"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "337",
+              "forexCurrency": "USD",
+              "forexAmount": "382",
+              "exchangeRate": "0.8812125485"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "237",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2247",
+          "forexGrossValue": "2550",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8812125485",
           "failure": null
         }
       ],
@@ -1321,11 +1806,15 @@
     }
   ],
   "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
     "engine": "Portfolio Performance",
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+    "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
     "fixtures": [
@@ -1340,6 +1829,10 @@
       {
         "file": "fintechgroupbank-FinTechDividende03.txt",
         "sha256": "e51a5762660ba3cc7c7cd3e6914a16e846f13daa5f48587ff719982cbc55d72c"
+      },
+      {
+        "file": "fintechgroupbank-FinTechDividende04.txt",
+        "sha256": "03a076e70a893c7fac80bf0d258f1b26ce4e13f5bb17e1c2f2bfac07064dc74d"
       },
       {
         "file": "fintechgroupbank-FinTechDividende05.txt",
@@ -1398,6 +1891,18 @@
         "sha256": "5fc823c13f392f169f170a0d83e5f7d9750c022d709968f8b9ff7365c475fc81"
       },
       {
+        "file": "fintechgroupbank-FlatExDegiroDividende03.txt",
+        "sha256": "c695b37f17648a02884fb15caf3cbe3fa56640551f9a6d1661ed0ff4047bbeb4"
+      },
+      {
+        "file": "fintechgroupbank-FlatExDegiroDividende12.txt",
+        "sha256": "a36e60ea560b048c2c13c108ce288f057780eee73539d9c68812364866fea590"
+      },
+      {
+        "file": "fintechgroupbank-FlatExDegiroDividende14.txt",
+        "sha256": "5d78de142b386e9ad30ceb6c428e3c08dddbd004a4e4b897a1d93df717d9c568"
+      },
+      {
         "file": "fintechgroupbank-FlatExDegiroKauf04.txt",
         "sha256": "e176ee6e3e6e3d630b99bc6f5cb68b50d0a7a70a604717f1f22d19a29fb88cbe"
       },
@@ -1426,12 +1931,32 @@
         "sha256": "8df6fadb93a5ffd5fbf71ba0287a774ae66d56727fc212dd2e608bf23913bf96"
       },
       {
+        "file": "fintechgroupbank-FlatExDegiroVerkauf01.txt",
+        "sha256": "c3eae58dc6813a14daa65e749302ad44bf189ecb3f5a90def4e58383e45c07bc"
+      },
+      {
         "file": "fintechgroupbank-FlatExDegiroVerkauf07.txt",
         "sha256": "6755e829a3c3fb908e0a445c023692b795725cd690495881ac06e1c5c0a7093f"
       },
       {
         "file": "fintechgroupbank-FlatExDividende01.txt",
         "sha256": "c00ec08bdabcf873dbfad57745577d77a50606ebadf0e37705bec245a17ca27f"
+      },
+      {
+        "file": "fintechgroupbank-FlatExDividende02.txt",
+        "sha256": "8e1f90461168d264c917f75188ff2545fbadbf03235e7ea3b66044c6a26e5e0b"
+      },
+      {
+        "file": "fintechgroupbank-FlatExDividende03.txt",
+        "sha256": "65982b67d0ee91cfde6bfdbe2cf7ba2548c107b6f4c050a6622681dbe572502f"
+      },
+      {
+        "file": "fintechgroupbank-FlatExDividende04.txt",
+        "sha256": "3e68411bc88f33563c54099cd95c57e093ee76086aee24c3876229e41a4f843a"
+      },
+      {
+        "file": "fintechgroupbank-FlatExDividende05.txt",
+        "sha256": "46141f63e0953749bf530105165bb9c52bc910bbdfb1545dd3500d9b339d55c1"
       },
       {
         "file": "fintechgroupbank-FlatExKauf01.txt",
@@ -1450,6 +1975,6 @@
         "sha256": "db497b885e37caff651ababdcd855826f8a571e99f2ff39eb22f2ef6b079dfca"
       }
     ],
-    "executedAt": "2026-11-06T03:20:34.814862+00:00"
+    "executedAt": "2026-11-06T03:57:46.316607+00:00"
   }
 }

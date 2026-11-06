@@ -1,0 +1,965 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T04:09:54.185061+00:00",
+  "implementation": "Native Swift PortfolioIO",
+  "checks": {
+    "isolatedIO": 1365,
+    "fintechBoundaryMetadataAndRounding": 56,
+    "additionalFintechChecks": 30,
+    "financialMatched": 39,
+    "familyTotal": 147,
+    "familyProtected": 108,
+    "corpusFinancialMatched": 588,
+    "corpusSkipped": 1,
+    "corpusTotal": 741,
+    "corpusProtected": 152,
+    "publicBankTexts": 293,
+    "newPublicOriginalCases": 9,
+    "syntheticRoundingCases": 3,
+    "existingSecurityCurrencyScenarios": 3,
+    "syntheticOriginalFeeOmission": 1
+  },
+  "scope": "Eight positive USD-dividend/fund-income documents credited in EUR and one USD-priced stock sale credited in EUR; previous30 FinTech and549 older financial cases plus1skip preserved.",
+  "limits": [
+    "Not full bank/FX parity. FX buys, nominal/accrued-interest trades, foreign coupons, aggregate statements, negative income, tax refunds and original skips remain protected.",
+    "Existing security must match printed USD/EUR currency; existing EUR/GBP versus printed USD is intentionally rejected although original behaviors are recorded.",
+    "EUR base/USD term only; one explicit positive quoted rate, max10 decimal places and range0.000001...1000000. Converted amount range0...1e12.",
+    "Original leading *Fremde Spesen without preceding space or space after star omits a zero unit. Native warns for that proven zero case; nonzero omission rejects atomically.",
+    "Financial notes retain original punctuation; security names still normalize PDF whitespace.",
+    "Isolated IO count includes current shared IO checks; it is not a new integrated/release count."
+  ],
+  "rounding": "Unit inverse =1/originalRate, scale10 HALF_DOWN. USD minor division uses original rate with MathContext10 HALF_UP then minor HALF_UP. EUR→USD multiplies original rate then rounds cents HALF_UP.",
+  "originalReferences": {
+    "reference/fintechgroupbank.pp-0.90.0.json": "96ed5dcdb69252e0462698e110e68669942f86ccb8e3cb61db9901a0f0811869",
+    "reference/fintechgroupbank-corpus.pp-0.90.0.json": "2a8c6a620d3c3ad489a2006ea5a11261b11810888f6975267883790fed538ea5",
+    "reference/fintechgroupbank-fx-rounding.pp-0.90.0.json": "50b4a17b399ef1bc98d8a9ddec745e79b7cc33df4c37f0dd7416911e289f64f3",
+    "reference/fintechgroupbank-existing-fx.pp-0.90.0.json": "2b178231d81c370c28709499b686a7bf02719f222acc1713f8d663b59b5ca0f7",
+    "reference/fintechgroupbank-fx-omission.pp-0.90.0.json": "b257a6c133d1ef4de10e7e0fb25fd4ab23e1254a9dac682c1b270c863510f416"
+  },
+  "inventory": [
+    {
+      "file": "FinTechDividende01.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechDividende02.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechDividende03.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechDividende04.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechDividende05.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechDividende06.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf01.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf02.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf03.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf04.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf05.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf06.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf07.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf08.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechKauf09.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: Steuererstattung benötigt eigene Regeln"
+      ],
+      "file": "FinTechKauf10.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex-Storno benötigt die ursprüngliche Buchung"
+      ],
+      "file": "FinTechKaufStorno01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechKontoauszug01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechKontoauszug02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechKontoauszug03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechKontoauszug04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechKontoauszug05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechKontoauszug06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechSammelabrechnung01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechSammelabrechnung02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechSammelabrechnung03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechSammelabrechnung04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechSammelabrechnung05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechSammelabrechnung06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FinTechSammelabrechnung07.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Geldzeile ohne bekannte Brutto-/Kosten-/Informationszuordnung"
+      ],
+      "file": "FinTechVerkauf01.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FinTechVerkauf02.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechVerkauf03.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FinTechVerkauf04.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FinTechWertpapierAusgang01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FinTechWertpapierAusgang02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FinTechWertpapierAusgang03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FinTechWertpapierAusgang04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FinTechWertpapierAusgang05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FinTechWertpapierAusgang06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FinTechWertpapierEingang01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDeGiroDepotServiceGebuehr01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDeGiroSammelabrechnung01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDeGiroSammelabrechnung02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDeGiroSammelabrechnung03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDeGiroSammelabrechnung04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDeGiroSammelabrechnung05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDeGiroSammelabrechnung06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDeGiroSammelabrechnung07.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroCryptoKauf01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroCryptoVerkauf01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroDividende01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: negative/steuerfreie Erträge oder Thesaurierung benötigen eigene Regeln"
+      ],
+      "file": "FlatExDegiroDividende02.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroDividende03.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+      ],
+      "file": "FlatExDegiroDividende04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroDividende05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroDividende06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroDividende07.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+      ],
+      "file": "FlatExDegiroDividende08.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+      ],
+      "file": "FlatExDegiroDividende09.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroDividende10.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex-Storno benötigt die ursprüngliche Buchung"
+      ],
+      "file": "FlatExDegiroDividende11.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroDividende12.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+      ],
+      "file": "FlatExDegiroDividende13.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroDividende14.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroDividende15.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+      ],
+      "file": "FlatExDegiroDividende16.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroDividendeReinvestGebuehren01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex-Storno benötigt die ursprüngliche Buchung"
+      ],
+      "file": "FlatExDegiroDividendeStorno01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroFusion01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroKapitalerhoehung01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroKapitalherabsetzung01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine Stückausführung erwartet; Nominalabrechnung bleibt geschützt"
+      ],
+      "file": "FlatExDegiroKauf01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine Stückausführung erwartet; Nominalabrechnung bleibt geschützt"
+      ],
+      "file": "FlatExDegiroKauf02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Steuererstattung benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKauf03.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroKauf04.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDegiroKauf05.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDegiroKauf06.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine Stückausführung erwartet; Nominalabrechnung bleibt geschützt"
+      ],
+      "file": "FlatExDegiroKauf07.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroKauf08.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDegiroKauf09.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKauf10.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroKauf11.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDegiroKauf12.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex-Storno benötigt die ursprüngliche Buchung"
+      ],
+      "file": "FlatExDegiroKontoauszug03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex-Storno benötigt die ursprüngliche Buchung"
+      ],
+      "file": "FlatExDegiroKontoauszug04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex-Storno benötigt die ursprüngliche Buchung"
+      ],
+      "file": "FlatExDegiroKontoauszug06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug07.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug08.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug09.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug10.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroKontoauszug11.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroRechnungsabschluss01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroSammelabrechnung08.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroSammelabrechnung09.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroSammelabrechnung10.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroSammelabrechnung11.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroSammelabrechnung12.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroSammelabrechnungCrypto01.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroVerkauf01.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: negativer Verkaufserlös oder Kaufgutschrift bleibt geschützt"
+      ],
+      "file": "FlatExDegiroVerkauf02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroVerkauf03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Steuererstattung benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroVerkauf04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroVerkauf05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Steuererstattung benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroVerkauf06.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDegiroVerkauf07.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroVerkauf08.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroVerkauf09.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExDegiroVerkauf10.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroVorabpauschale01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroWertpapiertausch01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDegiroWertpapiertausch02.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExDividende01.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDividende02.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDividende03.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDividende04.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExDividende05.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+      ],
+      "file": "FlatExDividende06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExDividende07.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExKauf01.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExKauf02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExKontoauszug01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExKontoauszug02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExKontoauszug03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExKontoauszug04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExSammelabrechnung01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExSammelabrechnung02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExSammelabrechnung03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "FlatExSammelabrechnungDevisen01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExStockDividende01.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "FlatExVerkauf01.txt",
+      "status": "matched"
+    },
+    {
+      "file": "FlatExVerkauf02.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: Steuererstattung benötigt eigene Regeln"
+      ],
+      "file": "FlatExVerkauf03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExVerkauf04.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExVorabpauschale01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "FlatExVorabpauschale02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Brutto, Kosten/Steuern und Nettobetrag stimmen nicht überein"
+      ],
+      "file": "biwAGKauf01.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "biwAGKauf02.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "biwAGKontoauszug01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "biwAGKontoauszug02.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+      ],
+      "file": "biwAGKontoauszug03.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "biwAGWertpapierAusgang01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+      ],
+      "file": "biwAGWertpapierEingang01.txt",
+      "status": "unsupported"
+    }
+  ],
+  "nativeSourcesSha256": {
+    "native/Sources/PortfolioIO/FinTechPDFImport.swift": "0fd784e1db3fd53df5826556c2b8e40231fd1f6816042fe7053a6d5b17db079f",
+    "native/Sources/PortfolioIO/FinTechFX.swift": "090ac12aed70cae4fc59344e077f40de60d650d028e355e5279b8bcb1ed2da00",
+    "native/Checks/FinTechChecks.swift": "05d321a967c006fb6061a2c2d1fb5e193c13304e3665a0664c254ad3b2999c26",
+    "native/Checks/ImportChecks.swift": "059ddc55f509806019c869827d91f41a569fe18d8bcc54401c295fa42de69c56",
+    "native/Checks/PDFCorpusChecks.swift": "85d017f6b5e5c4e99c2d02b2364ef3dd77cf64abdf750fba518966f515cf3a7d"
+  },
+  "logs": {
+    ".local/native-fintech-fx-full.log": "da701da456c716e923872e64ccc4f55a9e570e7d7d0e41d16b48dea51effd335",
+    ".local/native-fintech-fx-boundaries.log": "f0fa96d93fc93b63d8b10c71b4964124da29d6dc493ac7921aaaa4e8690725eb",
+    ".local/fintech-fx-corpus-original.log": "61154846bca2cf875779a4ff136c62d7bacf121971194ca490465a9fcaf02e30"
+  }
+}

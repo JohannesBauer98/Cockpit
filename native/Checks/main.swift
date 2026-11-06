@@ -22,7 +22,7 @@ do {
     print("Ausgewählte Prüfmodule: " + modules.sorted().joined(separator: ", "))
   }
   let core = modules.contains("core") ? try runCoreChecks() : 0
-  let io = modules.contains("io") ? try runIOChecks() + runImportBatchChecks() : 0
+  let io = modules.contains("io") ? try runIOChecks() + runImportBatchChecks() + runChartProfileChecks() : 0
   let persistence =
     modules.contains("persistence")
     ? try runPersistenceChecks() + runBatchDeletionChecks() + runExDatePersistenceChecks() : 0
@@ -37,7 +37,7 @@ do {
       + (try await runHTMLQuoteChecks()) + (try runVariableQuoteURLChecks())
       + (try await runGenericQuoteDownloadChecks()) + (try runJSONFilterChecks())
       + (try await runJSONFilterCancellationChecks()) + (try runJSONValueChecks())
-      + (try runProviderSeparationChecks()) : 0
+      + (try runProviderSeparationChecks()) + (try runJSONUnicodeChecks()) : 0
   let authentication = modules.contains("authentication") ? try await runAuthenticationChecks() : 0
   print(
     "Native Prüfungen bestanden: \(core + io + persistence + privateChecks + market + authentication) (Kern \(core), XML \(io), Datenbank \(persistence), Kurse \(market), Anmeldung \(authentication), private Referenz \(privateChecks))"

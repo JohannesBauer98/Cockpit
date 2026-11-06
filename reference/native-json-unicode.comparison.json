@@ -1,0 +1,56 @@
+{
+  "generatedAtUTC": "2026-11-06T04:18:52.204915+00:00",
+  "passed": true,
+  "unicodeChecks": 38,
+  "filterChecks": 89,
+  "cancellationChecks": 1,
+  "valueChecks": 69,
+  "scope": "Unicode string comparison and key lookup use exact UTF-16; JSON input keys screened before Foundation canonical collapse.",
+  "original": "36 original GenericJSONQuoteFeed.parse cases: 24 Unicode/key cases plus 12 direct and wildcard prefix/error cases; safely supported values/errors match, 3 canonical/duplicate collision cases explicitly rejected.",
+  "limits": [
+    "Any duplicate key within one object is rejected during filtered JSON parsing: installed Foundation keeps the first value while PP/Jayway keeps the last.",
+    "Distinct canonically equivalent keys in one object are rejected; same keys in separate objects remain supported.",
+    "Predicate Unicode/control escapes and unsupported filter operators remain rejected; JSON data escapes are supported.",
+    "All existing number/factor precision limits remain in force.",
+    "Key preflight bounds input length, depth, token count and key count, and checks cancellation."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONUnicodeGuard.swift",
+      "sha256": "8c58d88be639d1e482c67e7cbc1329cd537c1c4c28952ff4517c54bc1319656f"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONQuoteFilter.swift",
+      "sha256": "64c8e025df45286a07e17fcb60835eb48013009c9e512417ac91710de446891a"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONQuotePath.swift",
+      "sha256": "f6a68bafa50ecd5d7457d0d08c1b66fcbeb0aea3fae044c4c4b4b191d56c44ee"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONQuotes.swift",
+      "sha256": "2604abb09e5ab1998b23f8227f2ccef8589e742f1c26b72d40719a97efb22128"
+    },
+    {
+      "path": "native/Checks/JSONUnicodeChecks.swift",
+      "sha256": "cd96df68b2f38a851162a4fca522733570e4e4d8a813b3f52c2d72e132899500"
+    },
+    {
+      "path": "native/Checks/JSONFilterChecks.swift",
+      "sha256": "7a957f28d61ef55fab73469d5c786277f574835d626e4f9665d5f8efc835f208"
+    },
+    {
+      "path": "tools/oracle/JsonUnicodeOracle.java",
+      "sha256": "7d3f280e32002af3c63af634e398872782478fbcfaaa6da9cbdba6030e158308"
+    },
+    {
+      "path": "tools/oracle/run-json-unicode.py",
+      "sha256": "2171e44ff40bdee02c9dbfcdaac2b08f7729b2ef8eec3c3cce0c5ec1d0e9bd32"
+    },
+    {
+      "path": "reference/json-unicode.pp-0.90.0.json",
+      "sha256": "ce8c99df0f0db827dc3eb60efce3f7d56c8bd2808a1fb379c95740585686bb03"
+    }
+  ],
+  "prefixSemantics": "Definite property/index/filter applied to scalar/null signals an error; an out-of-range definite index yields empty. After wildcard, inapplicable or missing children yield empty as in tested PP cases."
+}

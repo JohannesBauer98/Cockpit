@@ -235,11 +235,14 @@
     ],
     "acceptance": [
       "Berichtsintervalle und Filter persistieren.",
-      "Widgets zeigen ausschließlich verifizierte Kennzahlen."
+      "Widgets zeigen ausschließlich verifizierte Kennzahlen.",
+      "Unbekannte Profilreihen, Stile und XML-Metadaten erhalten; Originalkompatibilität getrennt vom nativen Metadatenerhalt ausweisen.",
+      "Referenzierte und mehrdeutige Profile sowie neue hängende CONFIG_UUID-Verweise vor Speicherung abweisen; Legacy-Hydrierung ersetzt keine autoritativen Änderungen."
     ],
-    "scope": "Native Widget-/Filter-/Profilgrundlage vorhanden. Unbekannte Widgets bleiben sichtbar unsupported; vollständige Typ-/Konfigurationsmatrix offen.",
+    "scope": "Native Widget-/Filter-/Profilgrundlage und begrenzt bearbeitbare typisierte ChartProfiles vorhanden. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Weitere Originalserien, Styles, Typ-/Konfigurationsmatrix und sichtbare Bedienabnahme bleiben offen.",
     "evidence": [
-      "reference/native-checkpoint.json"
+      "reference/native-checkpoint.json",
+      "reference/native-chart-profiles.comparison.json"
     ]
   },
   {
@@ -1450,10 +1453,11 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "30 finanzielle Originalmatches bei vollständig inventarisierten 147 Flatex-/FinTech-/biw-Belegen. EUR-Einzelkäufe/-verkäufe, positive EUR-Erträge und EUR-Nominalzins; 26 Grenz-/Metadatenprüfungen. Null-FEE/TAX-Units, Notizen und Ex-Datum strikt erhalten. FX, Storno, Erstattung, negative Einnahmen, Sammel-/Konto-/Krypto-/Kapitalmaßnahmen und Original-Skips bleiben geschützt. Keine vollständige Bankparität.",
+    "scope": "39 finanzielle Originalmatches bei vollständig inventarisierten 147 Flatex-/FinTech-/biw-Belegen. EUR-Einzeltrades/-erträge und EUR-Nominalzins plus acht USD-Dividenden/Fondsausschüttungen→EUR und ein USD-Stückverkauf→EUR. 56 gezielte Prüfungen einschließlich drei Original-Rundungsfällen; Null-Units, Reihenfolge, Notizen und Ex-Datum erhalten. Originale Nullgebühren-Auslassung sichtbar, nichtnullige Auslassung abgewiesen. Vorhandene abweichende Security-Währungen, weitere FX-/Nominal-/Stückzins-/Sammel-/Storno-/Erstattungs-/Negativ-/Skipfälle geschützt. Keine vollständige Bankparität.",
     "evidence": [
       "reference/native-fintechgroupbank.comparison.json",
-      "reference/native-pdf-corpus.comparison.json"
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/native-fintechgroupbank-fx.comparison.json"
     ]
   },
   {
@@ -3283,12 +3287,13 @@
     "features": [
       "quotes.providers"
     ],
-    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Begrenzte ASCII-Filter sind originalgeprüft; weitere Filteroperatoren, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen. HTML-Tabellen sind begrenzt originalgeprüft; weitere Tabellenkonfigurationen bleiben offen. Variablen-URL-Basis ist belegt; zusätzliche Java-Datumsformate, Locales, persistenter Antwortcache und echte Anbieterseiten bleiben gesonderte Arbeit.",
+    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Begrenzte Unicode-Filter mit exaktem UTF-16-Vergleich sind originalgeprüft; doppelte/kanonisch kollidierende Schlüssel im selben Objekt werden geschützt abgewiesen; weitere Filteroperatoren, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen. HTML-Tabellen sind begrenzt originalgeprüft; weitere Tabellenkonfigurationen bleiben offen. Variablen-URL-Basis ist belegt; zusätzliche Java-Datumsformate, Locales, persistenter Antwortcache und echte Anbieterseiten bleiben gesonderte Arbeit.",
     "acceptance": [
       "Aktiven nativen Providerumfang gegen PP-Registry abgleichen; stillgelegtes PortfolioReport nicht als funktionsfähigen Provider darstellen.",
       "Bestehende Finnhub-/Quandl-Originalwerte sowie Paging/Fehler/Schlüssel-/Cache-Grenzen erhalten.",
       "Authentifizierte Livepfade ohne echten Schlüssel ausdrücklich ungeprüft lassen.",
-      "Weitere JSONPath-Operationen nur mit eigenständigen Originalfällen und begrenzter Auswertung freigeben; vorhandene Slice-/Indexlisten-Nachweise erhalten."
+      "Weitere JSONPath-Operationen nur mit eigenständigen Originalfällen und begrenzter Auswertung freigeben; vorhandene Slice-/Indexlisten-Nachweise erhalten.",
+      "Unicode-/Duplicate-Key-Originalfälle und Ressourcen-/Cancellation-Grenzen erhalten; Prädikat-Escapes und weitere Syntax erst mit eigener unabhängiger Evidenz erweitern."
     ],
     "evidence": [
       "reference/native-finnhub-quandl.comparison.json",
@@ -3297,7 +3302,8 @@
       "reference/native-variable-urls.comparison.json",
       "reference/native-generic-download.comparison.json",
       "reference/native-json-filters.comparison.json",
-      "reference/native-json-values.comparison.json"
+      "reference/native-json-values.comparison.json",
+      "reference/native-json-unicode.comparison.json"
     ]
   },
   {

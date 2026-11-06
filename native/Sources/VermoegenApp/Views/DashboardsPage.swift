@@ -66,6 +66,7 @@ struct DashboardsPage: View {
   var body: some View {
     PageTitle(title: "Dashboards", subtitle: "Individuelle Ansichten für Kennzahlen und Diagramme.")
     {
+      ChartProfileManagerButton(model: model, initialSet: .assets)
       Button {
         editor = EditableItem(row: nil)
       } label: {
@@ -504,7 +505,6 @@ private struct DashboardSheet: View {
   let row: Dashboard?
   @ObservedObject var model: AppModel
   let onSave: (String) -> Void
-  private let chartCatalog: DashboardChartCatalog
   @Environment(\.dismiss) private var dismiss
   @State private var identity: UUID
   @State private var name: String
@@ -527,7 +527,6 @@ private struct DashboardSheet: View {
     self.row = row
     self.model = model
     self.onSave = onSave
-    chartCatalog = DashboardChartCatalog(rawXML: model.document.rawXml)
     _identity = State(initialValue: model.documentIdentity)
     _name = State(initialValue: row?.name ?? "")
     _columns = State(
@@ -679,8 +678,9 @@ private struct DashboardSheet: View {
         }
         if let kind = DashboardWidgetKind(rawValue: widget.type) {
           if kind == .returnChart || kind == .assetChart {
-            chartProfilePicker(
-              chartCatalog.profiles(isReturn: kind == .returnChart),
+            ChartProfilePicker(
+              profiles: DashboardChartCatalog(model.document.chartProfiles)
+                .profiles(isReturn: kind == .returnChart),
               selection: widgetSetting(index, position, "CONFIG_UUID"))
           }
           DashboardWidgetOptions(
@@ -750,24 +750,6 @@ private struct DashboardSheet: View {
     if moveDashboardWidget(from: source, to: destination, in: &columns) {
       selected = destination.column
       movedLayout = true
-    }
-  }
-
-  @ViewBuilder private func chartProfilePicker(
-    _ profiles: [DashboardChartProfile], selection: Binding<String>
-  ) -> some View {
-    let selected = selection.wrappedValue
-    if profiles.isEmpty && selected.isEmpty {
-      LabeledContent("Diagrammprofil", value: "Standard")
-    } else {
-      Picker("Diagrammprofil", selection: selection) {
-        Text(profiles.first.map { "Automatisch (\($0.name))" } ?? "Standard").tag("")
-        if !selected.isEmpty && !profiles.contains(where: { $0.id == selected }) {
-          Text("Importiertes Profil fehlt").tag(selected)
-        }
-        ForEach(profiles) { profile in Text(profile.name).tag(profile.id) }
-      }
-      .help("Wählt ein vorhandenes Diagrammprofil aus der Portfolio-Performance-Datei.")
     }
   }
 

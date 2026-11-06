@@ -33,6 +33,7 @@ func validateFilterJSON(_ data: Data) throws {
   guard let text = String(data: data, encoding: .utf8), text.utf8.count <= 20 * 1024 * 1024 else {
     throw filterError("Ungültige JSON-Eingabe.")
   }
+  try validateJSONUnicodeKeys(data)
   let chars = Array(text.utf8)
   var i = 0
   var quoted = false
@@ -40,16 +41,8 @@ func validateFilterJSON(_ data: Data) throws {
   while i < chars.count {
     if i % 4096 == 0 { try Task.checkCancellation() }
     let b = chars[i]
-    guard b < 128 else {
-      throw filterError("Unicode in gefilterten JSON-Daten wird noch nicht unterstützt.")
-    }
     if quoted {
       if escaped {
-        if [98, 102, 110, 114, 116, 117].contains(b) {
-          throw filterError(
-            "Unicode- und Steuerzeichen-Escapes in gefilterten JSON-Daten werden noch nicht unterstützt."
-          )
-        }
         escaped = false
       } else if b == 92 {
         escaped = true
@@ -112,8 +105,8 @@ private struct FilterParser {
         s.append(chars[i])
         i += 1
       } else {
-        guard let byte = c.asciiValue, byte >= 32 else {
-          throw filterError("Unicode und Steuerzeichen im Filter werden nicht unterstützt.")
+        guard c.unicodeScalars.allSatisfy({ $0.value >= 32 }) else {
+          throw filterError("Steuerzeichen im Filter werden nicht unterstützt.")
         }
         s.append(c)
       }
@@ -127,8 +120,7 @@ private struct FilterParser {
       if accept(".") {
         let start = i
         while i < chars.count
-          && (chars[i].asciiValue != nil
-            && (chars[i].isLetter || chars[i].isNumber || chars[i] == "_" || chars[i] == "-"))
+          && (chars[i].isLetter || chars[i].isNumber || chars[i] == "_" || chars[i] == "-")
         { i += 1 }
         guard i > start else { throw filterError("Feldname erwartet.") }
         result.append(String(chars[start..<i]))
@@ -189,9 +181,6 @@ private struct FilterParser {
   }
 }
 func parseQuoteFilter(_ text: String) throws -> QuoteFilter {
-  guard text.utf8.allSatisfy({ $0 < 128 && ($0 >= 32 || [9, 10, 13].contains($0)) }) else {
-    throw filterError("Unicode oder Steuerzeichen im Ausdruck werden nicht unterstützt.")
-  }
   guard text.utf8.count <= 2048 else { throw filterError("Ausdruck zu lang.") }
   var p = FilterParser(chars: Array(text))
   let result = try p.or()
@@ -204,7 +193,9 @@ func parseQuoteFilter(_ text: String) throws -> QuoteFilter {
 private func filterValue(_ item: Any, _ path: [String]) throws -> FilterValue {
   var value: Any = item
   for key in path {
-    guard let dict = value as? [String: Any], let next = dict[key] else { return .missing }
+    guard let dict = value as? [String: Any], let next = exactJSONKeyValue(dict, key: key) else {
+      return .missing
+    }
     value = next
   }
   if value is NSNull { return .null }
@@ -239,8 +230,10 @@ func matchQuoteFilter(_ filter: QuoteFilter, item: Any, budget: inout Int) throw
       equal = a == b
       comparison = a < b ? -1 : a > b ? 1 : 0
     case (.string(let a), .string(let b)):
-      equal = a == b
-      comparison = a < b ? -1 : a > b ? 1 : 0
+      equal = a.utf16.elementsEqual(b.utf16)
+      comparison =
+        a.utf16.lexicographicallyPrecedes(b.utf16)
+        ? -1 : b.utf16.lexicographicallyPrecedes(a.utf16) ? 1 : 0
     case (.number(let a, _), .string(let b)):
       if b.range(of: #"^-?[0-9]+(?:\.[0-9]+)?$"#, options: .regularExpression) != nil {
         let significant = b.filter(\.isNumber).drop(while: { $0 == "0" })
@@ -257,7 +250,7 @@ func matchQuoteFilter(_ filter: QuoteFilter, item: Any, budget: inout Int) throw
       }
     case (.string(let a), .number(let value, let b)):
       let originalNumberText = value == 0 && b.hasPrefix("-") ? String(b.dropFirst()) : b
-      equal = a == originalNumberText
+      equal = a.utf16.elementsEqual(originalNumberText.utf16)
     default: break
     }
     switch op {

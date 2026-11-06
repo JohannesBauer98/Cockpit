@@ -1,24 +1,24 @@
 {
-  "generatedAtUTC": "2026-11-06T03:39:33.422698+00:00",
+  "generatedAtUTC": "2026-11-06T04:18:52.204915+00:00",
   "passed": true,
-  "independentChecks": 92,
+  "independentChecks": 90,
   "originalProviderCases": 13,
   "scope": "Begrenzte JsonPath-Filter: Vergleiche, Existenz, Null/fehlend, AND/OR, Klammern, quotierte Felder und Objekt-Selbstfilter. Original-Engine und vollständiger GenericJSONQuoteFeed.parse offline verglichen.",
   "limitations": [
-    "Gefiltertes JSON wird vor Foundation deserialisation auf ASCII ohne Unicode- oder Steuerzeichen-Escapes und numerische Werte mit maximal 15 signifikanten und 30 Nachkommastellen ohne Exponent begrenzt; andere Fälle werden sichtbar abgewiesen.",
+    "Gefiltertes JSON unterstützt Unicode und Daten-Escapes; doppelte oder kanonisch kollidierende Schlüssel werden vor Foundation-Deserialisierung sichtbar abgewiesen. Die bestehenden Zahlengrenzen bleiben unverändert.",
     "Regex, in, strikte Gleichheit, komplexe Filterpfade und weitere nicht verifizierte Syntax werden ausdrücklich abgewiesen.",
-    "Original-Edgefixture enthält lossy-relevante Werte und wird für alle 16 Filterausdrücke sicher abgewiesen statt einzelne Auswahl als PP-paritätisch zu behaupten.",
+    "Original-Edgefixture enthält lossy-relevante Zahlen und wird für alle 16 Filterausdrücke sicher abgewiesen statt einzelne Auswahl als PP-paritätisch zu behaupten.",
     "Filteroperationen und JSON-Auswahl begrenzt; Netzwerk und Downloader-Verhalten außerhalb dieses Vergleichs.",
     "Ungefiltertes JSON unterliegt zusätzlich sicheren numerischen Präzisions-/Exponentenlimits durch den gemeinsamen Kurseingang."
   ],
   "files": [
     {
       "path": "native/Sources/PortfolioMarketData/JSONQuoteFilter.swift",
-      "sha256": "8b19178277eaa1c4874d71ceb123cdf76003eebaa6be52cab2c053e60d05dceb"
+      "sha256": "64c8e025df45286a07e17fcb60835eb48013009c9e512417ac91710de446891a"
     },
     {
       "path": "native/Sources/PortfolioMarketData/JSONQuotePath.swift",
-      "sha256": "cf97c59b6ff46f5b60c223b6e9e3f2d61cc78b60a79b8069c66188128ec4b5ac"
+      "sha256": "f6a68bafa50ecd5d7457d0d08c1b66fcbeb0aea3fae044c4c4b4b191d56c44ee"
     },
     {
       "path": "native/Sources/PortfolioMarketData/JSONQuotes.swift",
@@ -26,7 +26,7 @@
     },
     {
       "path": "native/Checks/JSONFilterChecks.swift",
-      "sha256": "656a510165b6fbda93f750374aca600381f1996f82d718c10f3d4d50af64e84c"
+      "sha256": "7a957f28d61ef55fab73469d5c786277f574835d626e4f9665d5f8efc835f208"
     },
     {
       "path": "tools/oracle/JsonFilterOracle.java",
@@ -67,6 +67,10 @@
     {
       "path": "native/Sources/PortfolioMarketData/JSONQuoteValue.swift",
       "sha256": "63184eea1815f475f5aaa396d4a545f00a09c0897b43a854606d00ef319ab33d"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONUnicodeGuard.swift",
+      "sha256": "8c58d88be639d1e482c67e7cbc1329cd537c1c4c28952ff4517c54bc1319656f"
     }
   ],
   "limitsVerified": [

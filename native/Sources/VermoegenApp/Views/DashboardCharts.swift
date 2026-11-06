@@ -3,10 +3,6 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
-#if canImport(FoundationXML)
-  import FoundationXML
-#endif
-
 struct DashboardChartRequest: Hashable, Sendable {
   let isReturn: Bool
   let configurationId: String?
@@ -50,82 +46,48 @@ struct DashboardScopedLine {
   let warnings: [String]
 }
 
-struct DashboardChartProfile: Identifiable, Equatable {
-  let id: String
-  let name: String
-}
-
 struct DashboardChartCatalog {
-  private struct Configuration {
-    let profile: DashboardChartProfile
-    let data: String
-  }
-  private var sets: [String: [Configuration]] = [:]
+  let profiles: [ChartProfile]
 
-  init(rawXML: String?) {
-    guard let rawXML, let start = rawXML.range(of: "<configurationSets>"),
-      let end = rawXML.range(of: "</configurationSets>", range: start.upperBound..<rawXML.endIndex),
-      let document = try? XMLDocument(
-        xmlString: String(rawXML[start.lowerBound..<end.upperBound]),
-        options: [.nodeLoadExternalEntitiesNever]),
-      let entries = document.rootElement()?.elements(forName: "entry")
-    else { return }
-    for entry in entries {
-      guard let key = entry.elements(forName: "string").first?.stringValue,
-        ["PerformanceChartView-PICKER", "StatementOfAssetsHistoryView-PICKER"].contains(key),
-        let configurations = entry.elements(forName: "config-set").first?.elements(
-          forName: "configurations"
-        ).first
-      else { continue }
-      var seen = Set<String>()
-      sets[key] = configurations.elements(forName: "config").compactMap { config in
-        guard let id = config.elements(forName: "uuid").first?.stringValue,
-          !id.isEmpty, seen.insert(id).inserted
-        else { return nil }
-        let name = config.elements(forName: "name").first?.stringValue ?? ""
-        let data = config.elements(forName: "data").first?.stringValue ?? ""
-        return Configuration(
-          profile: DashboardChartProfile(id: id, name: name.isEmpty ? "Unbenannt" : name),
-          data: data)
-      }
-    }
+  init(_ profiles: [ChartProfile]?) {
+    self.profiles = profiles ?? []
   }
 
-  func profiles(isReturn: Bool) -> [DashboardChartProfile] {
-    configurations(isReturn: isReturn).map(\.profile)
+  func profiles(isReturn: Bool) -> [ChartProfile] {
+    profiles.filter { $0.set == (isReturn ? .performance : .assets) }
   }
 
-  private func configurations(isReturn: Bool) -> [Configuration] {
-    let key = isReturn ? "PerformanceChartView-PICKER" : "StatementOfAssetsHistoryView-PICKER"
-    return sets[key] ?? []
+  func selectedProfile(isReturn: Bool, id: String?) -> ChartProfile? {
+    let available = profiles(isReturn: isReturn)
+    return available.first { $0.id == id } ?? available.first
   }
 
   func render(
     _ request: DashboardChartRequest, document: PortfolioDocument, overview: Overview,
     openingPayments: (() throws -> [TimelinePoint])? = nil,
+    benchmark: ((String) throws -> BenchmarkResult)? = nil,
     scopedLine: (String) throws -> DashboardScopedLine? = { _ in nil }
   ) -> DashboardChartOutput {
-    let available = configurations(isReturn: request.isReturn)
-    let configuration =
-      available.first { $0.profile.id == request.configurationId } ?? available.first
-    let setting = configuration?.data ?? ""
-    let specs =
-      setting.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      ? (request.isReturn ? ["Client-totals"] : ["Client-totals", "Client-transferals"])
-      : setting.split(separator: ",").map(String.init)
+    let configuration = selectedProfile(isReturn: request.isReturn, id: request.configurationId)
+    let profile =
+      configuration.flatMap {
+        $0.seriesWire.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0
+      } ?? ChartProfileDraft.create(request.isReturn ? .performance : .assets, name: "", id: "")
     var warnings: [String] = []
     var series: [DashboardChartOutput.Series] = []
     var clientSeries = ClientChartSeries(
       timeline: overview.timeline, openingPayments: openingPayments)
-    if let id = request.configurationId, configuration?.profile.id != id {
+    if let id = request.configurationId, configuration?.id != id {
       warnings.append(
         "Die referenzierte Diagrammkonfiguration wurde nicht gefunden. Es wird die verfügbare Standardansicht angezeigt."
       )
     }
     var unsupported = 0
-    for spec in specs {
-      let fields = spec.split(separator: ";", omittingEmptySubsequences: false).map(String.init)
-      guard let id = fields.first, !id.isEmpty, !series.contains(where: { $0.id == id }) else {
+    for row in chartProfileSeries(profile) {
+      if Task.isCancelled { break }
+      let id = row.id
+      let fields = row.fields
+      guard !id.isEmpty, !series.contains(where: { $0.id == id }) else {
         continue
       }
       if fields.indices.contains(5), fields[5].lowercased() == "false" { continue }
@@ -140,20 +102,22 @@ struct DashboardChartCatalog {
         let aspect = DashboardClientSeries(rawValue: identifier.value),
         let client = clientSeries.points(for: aspect, isReturn: request.isReturn)
       {
-        label = client.label
+        label = request.isReturn ? client.label : aspect.selectionLabel
         points = client.points
         bar = client.bar
       } else if let identifier = DashboardDataSeriesKind.parse(id),
         identifier.kind == .securityBenchmark, request.isReturn,
         let security = document.securities.first(where: { $0.id == identifier.value })
       {
-        label = security.name
+        label = "\(security.name) · Benchmark"
         do {
-          let benchmark = try calculateBenchmark(
-            document, securityId: security.id, from: request.from, date: overview.date,
-            currency: overview.baseCurrency)
-          warnings.append(contentsOf: benchmark.warnings.map { "\(label): \($0)" })
-          points = benchmark.timeline.map { ($0.date, $0.returnPercent) }
+          let result =
+            try benchmark?(security.id)
+            ?? calculateBenchmark(
+              document, securityId: security.id, from: request.from, date: overview.date,
+              currency: overview.baseCurrency)
+          warnings.append(contentsOf: result.warnings.map { "\(label): \($0)" })
+          points = result.timeline.map { ($0.date, $0.returnPercent) }
         } catch {
           warnings.append("\(label): \(error.localizedDescription)")
           continue

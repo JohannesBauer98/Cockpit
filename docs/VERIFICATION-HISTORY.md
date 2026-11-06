@@ -173,3 +173,7 @@ Release `20261106T015837Z-0b9ff562`: 3639 native Prüfungen in Debug und Release
 ## Historischer Stand c814c38
 
 Release `20261106T025052Z-cfb714a1`: 3817 native Prüfungen in Debug und Release (930 Core, 1199 IO, 77 SQLite, 1533 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 600 Ansichtsprüfungen und 19 Factorytests. Der Korpus enthielt 549 finanzielle Matches plus einen expliziten Skip bei 594 Belegen. Variable Kurs-URLs, generische Abrufzyklen und die originalverglichenen Nettozins-/Starttagkorrekturen waren enthalten. Der folgende Erweiterungslauf wurde vor der Verpackung wegen einer Eurostat-Regression abgebrochen; erst nach getrennter Anbieterbehandlung wurde ein neuer vollständiger Checkpoint erstellt.
+
+## Historischer Stand 7d2cc80
+
+Release `20261106T034330Z-4b18d291`: 4071 native Prüfungen in Debug und Release (930 Core, 1285 IO, 77 SQLite, 1701 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 620 Ansichtsprüfungen und 19 Factorytests. Der Korpus enthielt 579 finanzielle Matches plus einen Skip bei 741 Belegen. Enthalten waren Flatex-EUR-Einzelbelege, begrenzte generische JSON-Filter und Zahlenwerte sowie die Auswahl der 19 Client-Diagrammreihen. Der vorherige Eurostat-Fehler wurde durch getrennte Anbieterregeln behoben, bevor dieser Stand verpackt wurde.

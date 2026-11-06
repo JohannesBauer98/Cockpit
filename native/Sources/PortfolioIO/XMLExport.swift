@@ -104,6 +104,14 @@ private final class ExportGraph {
     }
 }
 
+/// Run profile edits through the same alias and XML-trivia checks as the final export.
+/// Unchanged profiles still validate dashboard references without emitting the whole graph.
+func preflightChartProfileXML(_ document: PortfolioDocument, original: PortfolioDocument, source: String) throws {
+    let graph = try ExportGraph(source)
+    try exportChartProfiles(graph.graph.root, document: document, original: original)
+    if document.chartProfiles != original.chartProfiles { _ = try graph.emit() }
+}
+
 /// Ändert den Originalgraphen und schreibt Referenzen in XStream-Lesereihenfolge.
 public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
     guard document.version == 70 else { throw PortfolioIOError.invalid("Nur PP-XML-Version 70 kann exportiert werden") }
@@ -116,6 +124,7 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
     try g.reconcile("accounts", "account", document.accounts.map(\.id), &g.accounts)
     try g.reconcile("portfolios", "portfolio", document.portfolios.map(\.id), &g.portfolios)
     try exportPortfolioGroups(root, document: document, original: original)
+    try exportChartProfiles(root, document: document, original: original)
     root.set("baseCurrency", document.baseCurrency)
     if let properties = document.properties {
         let parent = root.container("properties")
@@ -288,6 +297,9 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
 
 private func normalized(_ original: PortfolioDocument) -> PortfolioDocument {
     var d = original; d.transactionMetadataVersion = nil; d.portfolioGroupsMetadataVersion = nil; d.portfolioGroups = d.portfolioGroups?.map { var group = $0; let weights = (group.weights ?? [:]).filter { $0.value != 10000 }; group.weights = weights.isEmpty ? nil : weights; return group }; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
+    d.chartProfilesMetadataVersion = nil
+    if d.chartProfiles?.isEmpty == true { d.chartProfiles = nil }
+    d.chartProfiles = d.chartProfiles?.map { var profile = $0; profile.sourcePath = nil; return profile }
     d.securityAttributeDefinitions = d.securityAttributeDefinitions?.isEmpty == true ? nil : d.securityAttributeDefinitions?.map { var value = $0; value.sourcePath = nil; return value }.sorted { $0.id < $1.id }
     for i in d.securities.indices {
         if d.securities[i].latest == nil { d.securities[i].latestDetails = nil }

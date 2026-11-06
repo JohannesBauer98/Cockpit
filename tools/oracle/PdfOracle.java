@@ -13,6 +13,12 @@ public class PdfOracle {
         boolean combined = args.length > 1 && args[1].equals("--combine");
         for (int n = combined ? 2 : 1; n < args.length; n++) {
             var client = new Client();
+            String existingIsin = System.getenv("PP_PDF_SECURITY_ISIN");
+            if (existingIsin != null) {
+                var security = new Security(); security.setName("Existing reference security");
+                security.setIsin(existingIsin); security.setCurrencyCode(Objects.requireNonNull(System.getenv("PP_PDF_SECURITY_CURRENCY")));
+                client.addSecurity(security);
+            }
             Extractor extractor = switch(args[0]) {
                 case "traderepublic" -> new TradeRepublicPDFExtractor(client);
                 case "scalablecapital" -> new ScalableCapitalPDFExtractor(client);

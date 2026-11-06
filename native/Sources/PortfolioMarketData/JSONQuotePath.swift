@@ -156,7 +156,9 @@ private func jsonSteps(_ path: String) throws -> [JSONStep] {
 
 func jsonValues(_ value: Any, path: String) throws -> [Any] {
   var current: [Any] = [value]
+  let exactKeys = path.contains("[?(")
   var filterBudget = 2_000_000
+  var indefinite = false
   for step in try jsonSteps(path) {
     try Task.checkCancellation()
     var next: [Any] = []
@@ -175,12 +177,31 @@ func jsonValues(_ value: Any, path: String) throws -> [Any] {
     for (position, item) in current.enumerated() {
       if position % 1024 == 0 { try Task.checkCancellation() }
       switch step {
-      case .key(let key): try append((item as? [String: Any])?[key] ?? NSNull())
+      case .key(let key):
+        if let dictionary = item as? [String: Any] {
+          let found = exactKeys ? exactJSONKeyValue(dictionary, key: key) : dictionary[key]
+          if exactKeys && !indefinite && found == nil {
+            throw MarketDataError.invalid("Ein JSON-Feld vor dem Filter fehlt.")
+          }
+          try append(found ?? NSNull())
+        } else {
+          if exactKeys && !indefinite {
+            throw MarketDataError.invalid("JSON-Feldzugriff benötigt ein Objekt.")
+          }
+          try append(NSNull())
+        }
       case .index(let index):
         if let array = item as? [Any] {
           let actual = index < 0 ? array.count + index : index
-          try append(array.indices.contains(actual) ? array[actual] : NSNull())
+          if array.indices.contains(actual) {
+            try append(array[actual])
+          } else if !exactKeys || indefinite {
+            try append(NSNull())
+          }
         } else {
+          if exactKeys && !indefinite {
+            throw MarketDataError.invalid("JSON-Indexzugriff benötigt ein Array.")
+          }
           try append(NSNull())
         }
       case .indices(let indices):
@@ -222,6 +243,8 @@ func jsonValues(_ value: Any, path: String) throws -> [Any] {
           }
         } else if item is [String: Any] {
           if try matchQuoteFilter(predicate, item: item, budget: &filterBudget) { try append(item) }
+        } else if !indefinite {
+          throw MarketDataError.invalid("JSON-Filter benötigt ein Objekt oder Array.")
         }
       case .wildcard:
         if let array = item as? [Any] {
@@ -233,6 +256,10 @@ func jsonValues(_ value: Any, path: String) throws -> [Any] {
           try appendArray(dictionary.keys.sorted().compactMap { dictionary[$0] })
         }
       }
+    }
+    switch step {
+    case .indices, .slice, .filter, .wildcard: indefinite = true
+    default: break
     }
     guard next.count <= 200_000 else {
       throw MarketDataError.invalid("Zu viele Ergebnisse im JSON-Kurspfad.")

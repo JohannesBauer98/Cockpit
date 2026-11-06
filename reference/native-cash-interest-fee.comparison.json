@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "implementation": "Daily timeline excludes FEE units on INTEREST as PP ClientIndex does; dividend fees and interest taxes remain unchanged. Payments and attribution unchanged.",
+  "cases": [
+    "client following day",
+    "client opening day",
+    "account following day",
+    "USD interest converted to EUR"
+  ],
+  "assertions": 8,
+  "coreChecks": 938,
+  "test": "Isolated PortfolioCore module build and CoreChecks executable using public module boundaries",
+  "comparison": "Fees, taxes, and net interest compared to original ClientIndex; IRR, TWR, and invested timeline unchanged when interest fee unit removed. Floating timeline values compared at tolerance 1e-8.",
+  "scope": "Four synthetic cases; no general parity claim.",
+  "sha256": {
+    "native/Sources/PortfolioCore/Performance.swift": "a77ac90e42ed7c60a80728e7cbcfccb3bded4486e396e3706ffc4ab66817d4f6",
+    "native/Sources/PortfolioCore/DashboardTimeline.swift": "15310f3ce275d42d64301fbc474ce400fb9ee27cf722194f6a47b4cc577657d0",
+    "native/Checks/CoreChecks.swift": "2d09a910698c42e96ad4fc6c6a0c44fefeea079330469cf2092497c1e22c93db",
+    "tools/oracle/DashboardClientSeriesOracle.java": "34088b02322b141322cb4ebf1e866f815eb943cddd6611e452fc895d00548f3b",
+    "tools/oracle/run-cash-interest-fee.py": "c5ea86a53e4983a72011cc9f7e9072b9dfeb29147276fcc97ab733c430fb7975",
+    "reference/cash-interest-fee.xml": "778d68f4998fef0582fdc9f5978d81195c683188db1035ce18305c83af793b77",
+    "reference/cash-interest-fee-fx.xml": "c2fec60f0f630f4b8691797caf24d6b8051225128dd39437cb21b4c335ef042e",
+    "reference/cash-interest-fee-rates.xml": "28c84c895fbb32c7c776726fe6db99e16762eb0e605952669f57e904d662e54f",
+    "reference/cash-interest-fee.pp-0.90.0.json": "47a68e00c6f6b1d7151e57b2336e84067ad3e851a5c62b34834dc17f472b81e7"
+  }
+}

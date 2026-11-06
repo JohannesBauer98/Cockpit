@@ -1,0 +1,56 @@
+{
+  "method": "ClientFactory + DataSeriesSerializer.fromString with explicit headless original series registry",
+  "profiles": [
+    {
+      "set": "PerformanceChartView-PICKER",
+      "id": "11111111-aaaa-4aaa-8aaa-111111111111",
+      "name": "Original",
+      "data": "Client-totals;#112233;SOLID;false;2;true;#112233,Future-unknown;#abcdef;SOLID;false;1;true;#abcdef",
+      "loadedSeries": [
+        {
+          "id": "Client-totals",
+          "visible": true,
+          "style": "SOLID",
+          "width": 2
+        }
+      ]
+    },
+    {
+      "set": "PerformanceChartView-PICKER",
+      "id": "22222222-aaaa-4aaa-8aaa-222222222222",
+      "name": "Vergleich",
+      "data": "[b]Security11111111-1111-4111-8111-111111111111;#445566;DASH;false;1;true;#445566",
+      "loadedSeries": [
+        {
+          "id": "[b]Security11111111-1111-4111-8111-111111111111",
+          "visible": true,
+          "style": "DASH",
+          "width": 1
+        }
+      ]
+    },
+    {
+      "set": "StatementOfAssetsHistoryView-PICKER",
+      "id": "33333333-aaaa-4aaa-8aaa-333333333333",
+      "name": "Vermögen",
+      "data": "Client-totals;#112233;SOLID;false;2;true;#112233",
+      "loadedSeries": [
+        {
+          "id": "Client-totals",
+          "visible": true,
+          "style": "SOLID",
+          "width": 2
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "coreSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "uiSha256": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "a5b126ffecba87bd0237ac78c229c3f14d82199c8de70e605135155985ccc5a2",
+    "runnerSha256": "143f49ab2aa421cd9790d8ed2235b21879b79d1c256963c9bee5f3f7da7fcd37",
+    "inputSha256": "f49576f36d23ffa0ec59ff76dbd2b40b1f6c1b03f713cf9f80d49438a5d7c872",
+    "executedAtUTC": "2026-11-06T03:57:37.046961+00:00"
+  }
+}

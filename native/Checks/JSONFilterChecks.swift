@@ -107,8 +107,6 @@ func runJSONFilterChecks() throws -> Int {
     ("[{\"date\":\"2025-01-01\",\"close\":9007199254740993}]", "$[?(@.close == 1)]"),
     ("[{\"date\":\"2025-01-01\",\"close\":0.12345678901234567890123456789}]", "$[?(@.close == 1)]"),
     ("[{\"date\":\"2025-01-01\",\"close\":1e3}]", "$[?(@.close == 1)]"),
-    ("[{\"date\":\"2025-01-01\",\"close\":1,\"name\":\"é\"}]", "$[?(@.close == 1)]"),
-    ("[{\"date\":\"2025-01-01\",\"close\":1,\"name\":\"\\u00e9\"}]", "$[?(@.close == 1)]"),
     ("[{\"date\":\"2025-01-01\",\"close\":1}]", "$[?(@.close === 1)]"),
     ("[{\"date\":\"2025-01-01\",\"close\":1}]", "$[?(@.close =~ /1/)]"),
   ]
@@ -155,13 +153,12 @@ func runJSONFilterChecks() throws -> Int {
     count += 1
   }
   let control = "[{\"date\":\"2025-01-01\",\"close\":1,\"name\":\"a\\tb\"}]"
-  var rejectedControl = false
-  do {
-    _ = try parseJSONQuotes(
-      Data(control.utf8),
-      properties: ["GENERIC-JSON-DATE": prefix + ".date", "GENERIC-JSON-CLOSE": prefix + ".close"])
-  } catch { rejectedControl = true }
-  try require(rejectedControl, "escaped ASCII control is rejected before JSON filtering")
+  let controlResult = try parseJSONQuotes(
+    Data(control.utf8),
+    properties: ["GENERIC-JSON-DATE": prefix + ".date", "GENERIC-JSON-CLOSE": prefix + ".close"])
+  try require(
+    controlResult.prices.first?.value == "1",
+    "escaped data control character does not prevent safe selection")
   count += 1
   let terms = Array(repeating: "@.close == 2", count: 30).joined(separator: " || ")
   let budgetPath = "$[?(" + terms + ")]"

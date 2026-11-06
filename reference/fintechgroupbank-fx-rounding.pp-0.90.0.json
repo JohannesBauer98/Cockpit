@@ -1,0 +1,192 @@
+{
+  "bank": "fintechgroupbank",
+  "cases": [
+    {
+      "file": "synthetic-fintech-fx-inverse-tie.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2017-08-25T00:00",
+          "currency": "EUR",
+          "source": "synthetic-fintech-fx-inverse-tie.txt",
+          "note": null,
+          "exDate": "2017-08-08T00:00",
+          "amount": "100",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8552441094",
+          "wkn": "884437",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": "USD",
+              "forexAmount": "204800",
+              "exchangeRate": "0.0004882812"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": "USD",
+              "forexAmount": "0",
+              "exchangeRate": "0.0004882812"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "100",
+          "forexGrossValue": "204800",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.0004882812",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "synthetic-fintech-fx-cent-tie.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2017-08-25T00:00",
+          "currency": "EUR",
+          "source": "synthetic-fintech-fx-cent-tie.txt",
+          "note": null,
+          "exDate": "2017-08-08T00:00",
+          "amount": "1",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8552441094",
+          "wkn": "884437",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": "USD",
+              "forexAmount": "1",
+              "exchangeRate": "0.5000000000"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": "USD",
+              "forexAmount": "0",
+              "exchangeRate": "0.5000000000"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1",
+          "forexGrossValue": "1",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.5000000000",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "synthetic-fintech-fx-mc10.txt",
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2017-08-25T00:00",
+          "currency": "EUR",
+          "source": "synthetic-fintech-fx-mc10.txt",
+          "note": null,
+          "exDate": "2017-08-08T00:00",
+          "amount": "100000072100",
+          "shares": "100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US8552441094",
+          "wkn": "884437",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "100000072100",
+              "forexCurrency": "USD",
+              "forexAmount": "123456789012",
+              "exchangeRate": "0.8100005913"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": "USD",
+              "forexAmount": "0",
+              "exchangeRate": "0.8100005913"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "100000072100",
+          "forexGrossValue": "123456789012",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8100005913",
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-fintech-fx-inverse-tie.txt",
+        "sha256": "d475e1bc1722423df38222a1ccae20fc14d901d5caaea3a875714fcba7400273"
+      },
+      {
+        "file": "synthetic-fintech-fx-cent-tie.txt",
+        "sha256": "6180f8044d34057456894d1ac24194008e7b376aca4a76b6c13bf4c2df59096e"
+      },
+      {
+        "file": "synthetic-fintech-fx-mc10.txt",
+        "sha256": "387be08f4258b0bfc5f7dfdd2fa67854ea972ad90560068ac18e47ccb3f6e87b"
+      }
+    ],
+    "executedAt": "2026-11-06T04:02:15.435229+00:00"
+  }
+}

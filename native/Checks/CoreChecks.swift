@@ -727,5 +727,33 @@ let chartAnchor = try JSONDecoder().decode(TimelinePoint.self,
   from: Data(#"{"date":"2025-01-02","value":0,"invested":0,"returnPercent":0}"#.utf8))
 let missingChart = try dashboardTimelineWithOpeningDay(missingChartDoc, options: missingChartOptions, timeline: [chartAnchor])
 try require(missingChart[0].inbound == nil, "missing start-day FX does not fabricate chart flow")
-return 930
+struct InterestFeeGolden: Decodable {
+  struct Case: Decodable { var scope: String; var start: String; var dates: [String]; var series: [String: [Int]] }
+  var cases: [Case]
+}
+let interestFeeGolden = try JSONDecoder().decode(InterestFeeGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/cash-interest-fee.pp-0.90.0.json")))
+var feeCreditEUR = chargePaymentsDoc
+let feeCreditIndex = feeCreditEUR.transactions.firstIndex { $0.id == "charge-interest" }!
+feeCreditEUR.transactions[feeCreditIndex].units.append(TransactionUnit(type: "FEE", amount: "0.25", currency: "EUR"))
+let feeCreditFX = PortfolioDocument(accounts: [Account(id: "usd-interest", name: "USD", currency: "USD")], transactions: [
+  Transaction(id: "usd-deposit", ownerType: "account", ownerId: "usd-interest", type: "DEPOSIT", date: "2025-01-01T00:00", amount: "120", currency: "USD", shares: "0"),
+  Transaction(id: "usd-interest-credit", ownerType: "account", ownerId: "usd-interest", type: "INTEREST", date: "2025-06-03T10:00", amount: "3", currency: "USD", shares: "0", units: [TransactionUnit(type: "TAX", amount: "0.5", currency: "USD"), TransactionUnit(type: "FEE", amount: "0.25", currency: "USD")])
+], exchangeRates: [ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "1.2")])
+for golden in interestFeeGolden.cases {
+  let document = golden.scope == "fx" ? feeCreditFX : feeCreditEUR
+  var options = OverviewOptions(date: "2025-06-04", from: golden.start, currency: "EUR")
+  if golden.scope == "account" { options.accountId = "a" }
+  let result = try calculateOverview(document, options: options)
+  let chart = try dashboardTimelineWithOpeningDay(document, options: options, timeline: result.timeline)
+  let index = golden.dates.firstIndex(of: "2025-06-03")!
+  let point = chart.first { $0.date == "2025-06-03" }!
+  func original(_ key: String) -> Double { Double(golden.series[key]![index]) / 100 }
+  try require(close(point.fees, original("FEES")) && close(point.taxes, original("TAXES")) && close(point.interestNet, original("INTEREST")), "PP ClientIndex interest fee/FX/scope \(golden.scope)")
+  var withoutFee = document
+  let transactionIndex = withoutFee.transactions.firstIndex { $0.id == (golden.scope == "fx" ? "usd-interest-credit" : "charge-interest") }!
+  withoutFee.transactions[transactionIndex].units.removeAll { $0.type == "FEE" }
+  let baseline = try calculateOverview(withoutFee, options: options)
+  try require(result.irr == baseline.irr && result.twr == baseline.twr && result.timeline.map(\.invested) == baseline.timeline.map(\.invested), "interest fee chart fix preserves performance/IRR/TWR \(golden.scope)")
+}
+return 938
 }
