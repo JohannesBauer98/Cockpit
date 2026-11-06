@@ -1,0 +1,125 @@
+{
+  "checkedAt": "2026-11-06T12:43:02.627239+00:00",
+  "checks": {
+    "exactOriginalBookings": 19,
+    "guardedOriginalDocuments": 7,
+    "matchedOriginalBookings": 19,
+    "matchedOriginalDocuments": 13,
+    "matchedOriginalSkipOnlyDocuments": 1,
+    "matchedSyntheticBookings": 4,
+    "matchedSyntheticDocuments": 4,
+    "matchedTradeCounterparts": 8,
+    "nativeAssertions": 175,
+    "nativeXMLRoundTrips": 18,
+    "originalDocuments": 21
+  },
+  "guardedOriginals": {
+    "Dividende01.txt": "71,851808 Stück zum gedruckten Stückbetrag von 8,895903 EUR ergeben 639,19 EUR. Ausgewiesen sind 7,44 EUR Brutto und Netto.",
+    "Fusion01.txt": "PP meldet einen Fehler für die Fondsfusion. Eine automatische Fusion benötigt die Zuordnung der Positionen und der Anschaffungsdaten.",
+    "Kauf01.txt": "0,033037 Stück zum gedruckten Kurs von 10,0350 EUR ergeben 0,33 EUR. Ausgewiesen sind 1,47 EUR Brutto und 1,48 EUR Belastung.",
+    "Kauf02.txt": "3,320171 Stück zum gedruckten Kurs von 98,7321 EUR ergeben 327,81 EUR. Ausgewiesen sind 931,87 EUR Brutto und 643,40 EUR Belastung bei 4,87 EUR Gebühr.",
+    "Kauf03.txt": "9,727757 Stück zum gedruckten Kurs von 93,4642 EUR ergeben 909,20 EUR. Ausgewiesen sind 982,07 EUR Brutto und 911,48 EUR Belastung bei 7,41 EUR Gebühr.",
+    "StornoDividende01.txt": "PP gibt ein Fehleritem für die Stornierung aus. Der Beleg erfordert die Zuordnung zur ursprünglichen Dividende.",
+    "StornoKauf01.txt": "PP gibt ein Fehleritem für die Stornierung aus. Der Beleg erfordert die Zuordnung zum ursprünglichen Kauf."
+  },
+  "implementation": "Nativer Swift-PDF-Import für Oldenburgische Landesbank",
+  "limits": [
+    "Ein ausgewähltes EUR-Konto. Handelsbuchungen benötigen zusätzlich ein Depot.",
+    "Fondsfusionen, Stornierungen und nicht abgestimmte Beträge werden vollständig gesperrt. Weitere Kontoumsatzarten sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "8202146d0fc7ea34f46b501f4ca53ecfd80a0e6d0fb181efcf04a613be99d7a8",
+  "nativeSources": {
+    "native/Checks/OldenburgischeLandesbankChecks.swift": "195b0c3fa261434089a4d23721eb4d31fcd9f03b10cd92c0eb25ea8a3908bc81",
+    "native/Sources/PortfolioIO/OldenburgischeLandesbankPDFCash.swift": "e1845ba89be29332c79d5c5ce2f1272dfc3557c1c869568e808a092449083d38",
+    "native/Sources/PortfolioIO/OldenburgischeLandesbankPDFImport.swift": "f1aa592c4db27536558018ba045440c9ecce4701d3a6207f6fcffb5949411ba6"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Dividende01.txt": "1fa8399face2570929f430ba89003cad6e5c2bdf027f48a499a3bfc38ff5b70e",
+          "Dividende02.txt": "bd1401a11647f34c184fff30873eb445d11d3620d85838f25e1ef4d7953b0d5c",
+          "Dividende03.txt": "f33bc4baec31d75df7a12a4f3b81437d71b1f51231f5965e3c5de88013548b29",
+          "Dividende04.txt": "ecb0f03de8b16fb233231dc69dad32f4e44a0e6d1aa198a43d7f08947e5f4b28",
+          "Fusion01.txt": "09846e476e68f0829625244f50517cd04a68df903f5907f112bd6578af9c32e9",
+          "Kauf01.txt": "f074fb92b609e06e40fbceb9d18668a4e8a9be2369bf1de4dfda5f3b19e31fd2",
+          "Kauf02.txt": "02dadd6c450c78461a16983566ae693625be681d3e7b10ab43a01babfc6a38b5",
+          "Kauf03.txt": "2dd78c06dfd4a03921e1a53cc726ca1ee08e4f8f51f1c744376e362c657a87da",
+          "Kauf04.txt": "0e755a0e747b06c6983f46c827e163f178396ffa0c79d57dd63ac7d4235a38f4",
+          "Kauf05.txt": "080a22ac10ca721402521042ed06cc179e1785f3e0355c45b772bbd57fbadc75",
+          "Kontoauszug01.txt": "82ff980fd9bd99ffb68504bdb7d98e9cf5fb93cc00cd0d2a77b3faae0a79b56f",
+          "Kontoauszug02.txt": "089c2f10db9ae813142425f71f007844dc3c10a449ecf62d1c2f9df267e4ecd3",
+          "Kontoauszug03.txt": "23ff21399e18a80bafc2dc294cbbb1be8d1c745b666a29890746237982608710",
+          "StornoDividende01.txt": "0338f16b251e314d3c4798ddf3305436ab330d3ce202553607b2112153a4055f",
+          "StornoKauf01.txt": "b8e33b5079169d61f2ccf949ca0d0468917b6a085cb965ffa129450ef1e71e91",
+          "Verkauf01.txt": "ffe7721a270274aa8e7c55092d13ce338b2c97c556889d013037d3a07a07dfaf",
+          "Verkauf02.txt": "e6391a6779a1a211144455d36e398ed6d473b84577ea8b3f34d60c40a23be6ef",
+          "Verkauf03.txt": "4edd297f6fb00905f41c6b36f558a7d9e4cd01aecf99b9a62618709211e31e4c",
+          "Vorabpauschale01.txt": "c5f870a2ed1f873416f510ca8b7d6df1981d418c65aabbe32874743fcd42cd2d",
+          "Vorabpauschale02.txt": "3f23e5658cfbe500010047af35162a011e38fdb189fa252bf341697f94506a14",
+          "Vorabpauschale03.txt": "4c82767f574c2a6780824de0e81fba4a86519fa2531c6ca6e8a4a8166c4198ff"
+        },
+        "matchedBookings": 19,
+        "matchedBookingsByType": {
+          "BUY": 2,
+          "DEPOSIT": 9,
+          "DIVIDENDS": 3,
+          "SELL": 3,
+          "TAXES": 2
+        },
+        "matchedDocuments": [
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Dividende04.txt",
+          "Kauf04.txt",
+          "Kauf05.txt",
+          "Kontoauszug01.txt",
+          "Kontoauszug02.txt",
+          "Kontoauszug03.txt",
+          "Verkauf01.txt",
+          "Verkauf02.txt",
+          "Verkauf03.txt",
+          "Vorabpauschale01.txt",
+          "Vorabpauschale02.txt"
+        ],
+        "matchedSkipOnlyDocuments": [
+          "Vorabpauschale03.txt"
+        ],
+        "report": "reference/oldenburgischelandesbankag/original.pp-0.90.0.json",
+        "reportSha256": "33a167c229b68e69e423ff2530e12bae30b81225b30ce1bc8e4afe33160b3f7b"
+      },
+      "synthetic.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "synthetic-dividende01-abgestimmt.txt": "76e18c95fc4f66f1004768fb8bc5ab030ebb086e8e4df08370f5d287241d6eaf",
+          "synthetic-kauf01-abgestimmt.txt": "414793be6e45ae6afc9c3e0d3fcdee39b66ffa48be483da88dac9dcc54714259",
+          "synthetic-kauf02-abgestimmt.txt": "d0ac6f1ce94d49ddfb8f9b8c071870ce8a7598eea2f7faf5c896b39c3b0aa504",
+          "synthetic-kauf03-abgestimmt.txt": "9102f0b40c93b9c959a356b4a042f565a0c9f51dc32b0841c472f6af91ebb109"
+        },
+        "matchedBookings": 4,
+        "matchedBookingsByType": {
+          "BUY": 3,
+          "DIVIDENDS": 1
+        },
+        "matchedDocuments": [
+          "synthetic-dividende01-abgestimmt.txt",
+          "synthetic-kauf01-abgestimmt.txt",
+          "synthetic-kauf02-abgestimmt.txt",
+          "synthetic-kauf03-abgestimmt.txt"
+        ],
+        "matchedSkipOnlyDocuments": [],
+        "report": "reference/oldenburgischelandesbankag/synthetic.pp-0.90.0.json",
+        "reportSha256": "9501c71699d31c356b8ca584a99ce46d3f2c8bb7138934d40907f1ffbae84040"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR- und USD-Wertpapierkäufe und -verkäufe mit EUR-Verrechnungskonto, Dividenden mit belegtem Bruttobetrag und Vorabpauschalen mit ausgewiesener Belastung oder sichtbarem Nullsteuerhinweis.",
+    "Mehrseitige EUR-Kontoauszüge mit Einzahlungen und Abstimmung von Anfangssaldo, Seitenüberträgen und Endsaldo. Wertpapierzeilen zählen zum Auszugssaldo und werden über eigene Belege gebucht.",
+    "Geprüft sind Buchungsart, Datum, Ausführungszeit, Beträge, Stückzahl, Wertpapier, Währung, Referenz, Ex-Datum, geordnete Betragskomponenten, sichtbare Skips, Depot-/Kontogegenbuchung und XML-Rundlauf."
+  ]
+}

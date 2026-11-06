@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Banque Pictet & Cie SA",
+  "checks": {
+    "nativeChecks": 50,
+    "originalDocuments": 6,
+    "financialMatchedDocuments": 6,
+    "originalFinancialRows": 6,
+    "xmlRoundTrips": 6,
+    "syntheticOracleCases": 2,
+    "protectedMutations": 11
+  },
+  "rowsByType": {
+    "BUY": 4,
+    "DIVIDENDS": 1,
+    "SELL": 1
+  },
+  "syntheticOrderTimes": [
+    {
+      "source": "Kauf02.txt",
+      "orderTime": "12:40:10 am",
+      "originalDate": "2022-03-02T00:40:10",
+      "fixtureSha256": "e6d201c77f98ebd4bd0821f6b8103c9c9033d1636e5f85d00ee9930a46c8888f"
+    },
+    {
+      "source": "Kauf02.txt",
+      "orderTime": "12:40:10 pm",
+      "originalDate": "2022-03-02T12:40:10",
+      "fixtureSha256": "5b88dd9fbc74ecddb4b74b3f0c21e2b6f7795294503c92a2280ace99885e0990"
+    }
+  ],
+  "scope": [
+    "Aktien-, ETF- und Fondshandel, prozentual notierte Zeichnung und ordentliche Dividende.",
+    "GBP und USD, Schweizer Zahlenformat, Auftragszeit, Ex-Tag und Transaktionsreferenz.",
+    "Steuern, Courtage, Ausführungs- und Abwicklungsgebühren."
+  ],
+  "limits": [
+    "Sechs öffentliche extrahierte Belegtexte. Weitere PDF-Layouts, Währungsumrechnungen und Stückzinsen sind dadurch nicht belegt."
+  ],
+  "provenance": {
+    "original": "reference/pictetciegruppesa/original.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PictetCieGruppeSAPDFExtractor.java",
+    "sourceSha256": "e6df4efc77c12d4b628b9fe59f93702ce50ba7e16ae0cabeb2ae20092935562a",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/pictetciegruppesa/original.pp-0.90.0.json": "9886662c883e0b297c205ceb29696544a76ab44db2206a554dd9a3622f334ec3",
+      "native/Sources/PortfolioIO/PictetPDFImport.swift": "cda87fd28b3ff6dbeba2de9794ef6380c63c3abfba840819ecc20fed1d1b6038",
+      "native/Checks/PictetChecks.swift": "0417bd38386ba3fc30ee004763415a367bb30d6003c0082d5dbc4aae7d05546e"
+    },
+    "nativeLogSha256": "d59fe8cff8afc19258bd982915aa0d79ddf0d07ab9f7635ee88042302325208c"
+  }
+}

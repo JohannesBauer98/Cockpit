@@ -1,0 +1,443 @@
+{
+  "bank": "weberbank",
+  "cases": [
+    {
+      "file": "Dividende01.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-08-13T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Quartalsdividende",
+          "exDate": "2020-08-07T00:00",
+          "amount": "5514",
+          "shares": "10700000000",
+          "fees": "0",
+          "taxes": "1891",
+          "isin": "US0378331005",
+          "wkn": "865985",
+          "securityCurrency": "USD",
+          "securityName": "APPLE INC. REGISTERED SHARES O.N.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "7405",
+              "forexCurrency": "USD",
+              "forexAmount": "8774",
+              "exchangeRate": "0.8440243079"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "740",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "40",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1111",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "7405",
+          "forexGrossValue": "8774",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8440243079",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende02.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-02-18T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "Abrechnungsnr. 54861333620 | Schlussdividende",
+          "exDate": "2026-02-09T00:00",
+          "amount": "7743",
+          "shares": "6500000000",
+          "fees": "0",
+          "taxes": "2657",
+          "isin": "NL0010273215",
+          "wkn": "A1J4U4",
+          "securityCurrency": "EUR",
+          "securityName": "ASML HOLDING N.V. AANDELEN OP NAAM EO -,09",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1040",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "57",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1560",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-04-01T00:00",
+          "currency": "EUR",
+          "source": "Dividende03.txt",
+          "note": "Abrechnungsnr. 59465024890",
+          "exDate": "2025-03-28T00:00",
+          "amount": "36267",
+          "shares": "55000000000",
+          "fees": "0",
+          "taxes": "21806",
+          "isin": "DK0062498333",
+          "wkn": "A3EU6F",
+          "securityCurrency": "DKK",
+          "securityName": "NOVO-NORDISK AS NAVNE-AKTIER B DK 0,1",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "58073",
+              "forexCurrency": "DKK",
+              "forexAmount": "434500",
+              "exchangeRate": "0.1336541032"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5807",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "319",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "15680",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "58073",
+          "forexGrossValue": "434500",
+          "forexCurrency": "DKK",
+          "exchangeRate": "0.1336541032",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Dividende04.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-08-19T00:00",
+          "currency": "EUR",
+          "source": "Dividende04.txt",
+          "note": "Abrechnungsnr. 73164322720",
+          "exDate": null,
+          "amount": "131935",
+          "shares": "1425000000000",
+          "fees": "0",
+          "taxes": "47264",
+          "isin": "NO0010875230",
+          "wkn": "A28TXS",
+          "securityCurrency": "NOK",
+          "securityName": "NORWEGEN, KÖNIGREICH NK-ANL. 2020(30)",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "179199",
+              "forexCurrency": "NOK",
+              "forexAmount": "1959375",
+              "exchangeRate": "0.0914570015"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "44800",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2464",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "179199",
+          "forexGrossValue": "1959375",
+          "forexCurrency": "NOK",
+          "exchangeRate": "0.0914570015",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-03-26T15:14:29",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Limit billigst",
+          "exDate": null,
+          "amount": "965700",
+          "shares": "444000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NO0010081235",
+          "wkn": "A0B733",
+          "securityCurrency": "EUR",
+          "securityName": "NEL ASA NAVNE-AKSJER NK -,20",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-04-02T10:48:46",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Auftragsnummer 505279/90.00 | Limit 88,50 % | Stückzinsen für 232 Tage: 1.111,28 EUR",
+          "exDate": null,
+          "amount": "11329554",
+          "shares": "1425000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NO0010875230",
+          "wkn": "A28TXS",
+          "securityCurrency": "NOK",
+          "securityName": "1,375 % NORWEGEN, KÖNIGREICH NK-ANL. 2020(30)",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "11329554",
+              "forexCurrency": "NOK",
+              "forexAmount": "126970312",
+              "exchangeRate": "0.0892299456"
+            }
+          ],
+          "grossValue": "11329554",
+          "forexGrossValue": "126970312",
+          "forexCurrency": "NOK",
+          "exchangeRate": "0.0892299456",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-04-02T10:48:46",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Auftragsnummer 505279/90.00 | Limit 88,50 % | Stückzinsen für 232 Tage: 1.111,28 EUR",
+          "exDate": null,
+          "amount": "29310",
+          "shares": "1425000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "NO0010875230",
+          "wkn": "A28TXS",
+          "securityCurrency": "NOK",
+          "securityName": "1,375 % NORWEGEN, KÖNIGREICH NK-ANL. 2020(30)",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "29310",
+              "forexCurrency": "NOK",
+              "forexAmount": "328477",
+              "exchangeRate": "0.0892299456"
+            }
+          ],
+          "grossValue": "29310",
+          "forexGrossValue": "328477",
+          "forexCurrency": "NOK",
+          "exchangeRate": "0.0892299456",
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-03-26T15:12:58",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Auftragsnummer 742198/43.00 | Limit bestens",
+          "exDate": null,
+          "amount": "233530",
+          "shares": "19300000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US92556V1061",
+          "wkn": "A2QAME",
+          "securityCurrency": "EUR",
+          "securityName": "VIATRIS INC. REGISTERED SHARES O.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Verkauf02.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2026-06-18T17:43:22",
+          "currency": "EUR",
+          "source": "Verkauf02.txt",
+          "note": "Auftragsnummer 673747/44.00 | Limit bestens",
+          "exDate": null,
+          "amount": "2271990",
+          "shares": "46500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US9024941034",
+          "wkn": "870625",
+          "securityCurrency": "EUR",
+          "securityName": "TYSON FOODS INC. REG. SHARES CL.A DL -,10",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-06-18T17:43:22",
+          "currency": "EUR",
+          "source": "Verkauf02.txt",
+          "note": "Auftragsnummer 673747/44.00 | Limit bestens",
+          "exDate": null,
+          "amount": "55803",
+          "shares": "46500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US9024941034",
+          "wkn": "870625",
+          "securityCurrency": "EUR",
+          "securityName": "TYSON FOODS INC. REG. SHARES CL.A DL -,10",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "64318850d8a795f922abf67e9dda1d8caa5e2f3b7b71497789b322f0376e5ef6",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "5b44bfb87d3f23410fa34596d2788c930be83fc2556fe8dbccbe13bdd0e80735"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "be3902930bdcafb29be4da53db9aee73984a289e2af57259b026867d6c1ee416"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "a4ffacfe16b3cb0e624b97537b1e30e3f86ae0f0562c0f71c71387c391f81774"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "217fff0b40dabf9c2955f6909c8a5005293e76dff49aea805ee84dde1faa6c6e"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "9657f3d9991d42b543996559cfba68ca89c14e7a2e892e2c12c04f04bb1aace4"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "858fe6d170897d141dad258c3175f2fb66e89a7d8a7fc8fc276f3ebc3102e4a5"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "0cf073bc640dc79a062f835b4b4ea43e0167ff57b9c1434228197b473ff8c81a"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "affd3c4fd607156c0ebabf6fa7388880df71745a1efda3ebc8204cc9ffcac35a"
+      }
+    ],
+    "executedAt": "2026-11-06T12:49:19.270240+00:00"
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "bank": "pictetciegruppesa",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-08-04T00:00",
+          "currency": "USD",
+          "source": "Dividende01.txt",
+          "note": "Transaction no.: 797075451",
+          "exDate": "2022-08-01T00:00",
+          "amount": "230481",
+          "shares": "242000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0629459743",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "UBS(LUX)-MSCI WOR.SOC.RES.A USD-INC",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-05-20T17:06:32",
+          "currency": "USD",
+          "source": "Kauf01.txt",
+          "note": "Transaction no.: 781327840",
+          "exDate": null,
+          "amount": "29659818",
+          "shares": "2472800000000",
+          "fees": "16003",
+          "taxes": "44399",
+          "isin": "IE00BHZKQ946",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "PIMCO GIS-GL.LO.DUR.R/R INS.USD-ACC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "44399",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "16003",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-03-02T14:40:10",
+          "currency": "GBP",
+          "source": "Kauf02.txt",
+          "note": "Transaction no.: 761800293",
+          "exDate": null,
+          "amount": "13708854",
+          "shares": "483400000000",
+          "fees": "23550",
+          "taxes": "20601",
+          "isin": "IE00B4ND3602",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "GOLD(ISHARES PH.MET.)-ETC-11/PERP S",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "GBP",
+              "amount": "20497",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "GBP",
+              "amount": "104",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "GBP",
+              "amount": "13665",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "GBP",
+              "amount": "9565",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "GBP",
+              "amount": "320",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-03-02T14:39:22",
+          "currency": "GBP",
+          "source": "Kauf03.txt",
+          "note": "Transaction no.: 761800107",
+          "exDate": null,
+          "amount": "19685538",
+          "shares": "149700000000",
+          "fees": "15712",
+          "taxes": "29560",
+          "isin": "LU0419741177",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "LYXOR-BL.EQ.WEI.COM EX-AG I ETF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "GBP",
+              "amount": "29460",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "GBP",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "GBP",
+              "amount": "15712",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-03-22T17:45:26",
+          "currency": "GBP",
+          "source": "Kauf04.txt",
+          "note": "Transaction no.: 766962817",
+          "exDate": null,
+          "amount": "18018000",
+          "shares": "180000000000",
+          "fees": "18000",
+          "taxes": "0",
+          "isin": "XS2425022303",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "6.516% MS (SX5E/SPX) 22/23",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "GBP",
+              "amount": "18000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf04.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-07-14T10:31:43",
+          "currency": "GBP",
+          "source": "Verkauf01.txt",
+          "note": "Transaction no.: 794448726",
+          "exDate": null,
+          "amount": "11672692",
+          "shares": "7462000000",
+          "fees": "12725",
+          "taxes": "0",
+          "isin": "LU2093580772",
+          "wkn": null,
+          "securityCurrency": "GBP",
+          "securityName": "AGIF-CHINA A-SHARES PT GBP-ACC.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "GBP",
+              "amount": "12725",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": [],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "3912c9dea5d9cc697e8bd655632be4d887b069d442660872177266c32c4aa460",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "207bf731e12f6fa306ac0f9469bfbe30d14414468b92319110517898bac39797"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "a7e04a5e73ba283a2bed4ef961e0d816753080c9ba7260fee47aefc76280c005"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "1197f8207b0d4d1276a4df7720a37f1f2ee95724a6b11e4e06c5844e30b92195"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "f665e541be31704ce4ee013dbd740a6df0a4c0362d5ec228ea1ed86c9185f183"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "e60b465879c9aa175b2df0fd6d861c187180ddfea38b3eec88e7b12e1bb50cd4"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "575e0a349f118648d49c3fdfa459fbc10ee0e944cb40a826ab4a31d5682d887d"
+      }
+    ],
+    "executedAt": "2026-11-06T12:37:04.350456+00:00"
+  }
+}

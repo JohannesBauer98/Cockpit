@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für LGT Bank AG",
+  "checks": {
+    "nativeChecks": 105,
+    "originalDocuments": 13,
+    "financialMatchedDocuments": 13,
+    "originalFinancialRows": 13,
+    "xmlRoundTrips": 13,
+    "additionalOriginalVariants": 2,
+    "variantFinancialRows": 4,
+    "protectedMutations": 11
+  },
+  "rowsByType": {
+    "BUY": 5,
+    "DIVIDENDS": 5,
+    "SELL": 3
+  },
+  "scope": [
+    "Käufe, Verkäufe, NAV-Zeichnung und Barausschüttungen in CHF, DKK, EUR und USD.",
+    "Schweizer Zahlenformat, schriftliche deutsche Datumsangaben, Referenzen, Courtage, Kommission, Steuer und Börsengebühren.",
+    "Kauf und Dividende zur gleichen ISIN in beiden Reihenfolgen, mit Beibehaltung der ursprünglichen Kennung."
+  ],
+  "limits": [
+    "13 öffentliche extrahierte Belegtexte. Weitere PDF-Layouts und Währungsumrechnungen sind durch den Vergleich nicht belegt."
+  ],
+  "provenance": {
+    "original": "reference/lgtbank/original.pp-0.90.0.json",
+    "variantOriginal": "reference/lgtbank/variants.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/LGTBankPDFExtractor.java",
+    "sourceSha256": "7ed862a1aabedf5cf74257db9472874bd41709eb51b05af3e4e5ecb9def661f6",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher, die Stapelauswahl und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/lgtbank/original.pp-0.90.0.json": "1d5a16a8f9eaf779c6df4dbdbe546067a872e3cf8e6405159036e28ab8a56047",
+      "reference/lgtbank/variants.pp-0.90.0.json": "012f08550860dfc4e5bb5f3cdb49bf6c07de3880a65d950bc6cf072df01ef2ba",
+      "native/Sources/PortfolioIO/LGTBankPDFImport.swift": "1358ac1aebbfe952639c384c10aa20a59d95597a1df84e7197be65a0a48ba7e0",
+      "native/Checks/LGTBankChecks.swift": "048c9c1adb9e957e16d62611acec8a6cec3dd7837c23cee29cae2a0a1d683c9c"
+    },
+    "nativeLogSha256": "576edf02a08b0f9e3be8ffe9b32d911131a7b8a4d67cd96bee22b05150da2ff7"
+  }
+}

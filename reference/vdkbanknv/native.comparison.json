@@ -1,0 +1,139 @@
+{
+  "passed": true,
+  "scope": "VDK Bank. Niederländische Kauf-, Verkaufs- und Ausschüttungsbelege.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "dfeffb8b3f25989ad7089ebcd263208620e6d52572af9e0fda41193a785e0cb1",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Aankoop01.txt",
+        "sha256": "487e6a9312193c5efd3a6d42154108cb574f502f1e6b96f86dadd04f60bdf138"
+      },
+      {
+        "file": "Dividend01.txt",
+        "sha256": "d6287e28cae57690244a31ab65794c85ec7ce1c77d1bafd0202d7b11cb485498"
+      },
+      {
+        "file": "Verkoop01.txt",
+        "sha256": "99365d0ab51e3189d289a3e9e035f9eba29612a4e0b385de3500b3bb8af8e229"
+      },
+      {
+        "file": "Verkoop02.txt",
+        "sha256": "34aef870e224d935878540cd088d7a25945fc74373e0a86c5738dd86943b390d"
+      }
+    ],
+    "executedAt": "2026-11-06T12:46:13.377547+00:00"
+  },
+  "syntheticProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "dfeffb8b3f25989ad7089ebcd263208620e6d52572af9e0fda41193a785e0cb1",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-dividend-fx.txt",
+        "sha256": "3032903fe13ac34b4620c035884403a3760f15c099b00a966b7b160fc5532211"
+      }
+    ],
+    "executedAt": "2026-11-06T12:48:02.586746+00:00"
+  },
+  "originalExtractorSha256": "6f09e5297ba343a10fb9e3975776a2092fb05123759e0352a7e2947392c6de41",
+  "corpusFiles": 4,
+  "nativeMatchedFiles": 4,
+  "exactOriginalBookingsByType": {
+    "BUY": 1,
+    "DIVIDENDS": 1,
+    "SELL": 2
+  },
+  "exactOriginalUnitsByType": {
+    "GROSS_VALUE": 2,
+    "TAX": 3,
+    "FEE": 6
+  },
+  "syntheticExactBookingsByType": {
+    "DIVIDENDS": 1
+  },
+  "syntheticExactUnitsByType": {
+    "GROSS_VALUE": 1,
+    "TAX": 1
+  },
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "assertionsPerConfiguration": 28,
+    "debugLogSha256": "ded827f864d839fe7a71fc7e699807654b49189b028341f6871162feb8987285",
+    "releaseLogSha256": "ded827f864d839fe7a71fc7e699807654b49189b028341f6871162feb8987285",
+    "coverage": [
+      "Alle vier öffentlichen Originalbelege und eine künstliche Fremdwährungsdividende im unveränderten PP-0.90.0-Core-JAR ausgeführt.",
+      "Identische Buchungsarten, Beträge, Stückzahlen, Daten, Ex-Tage, Ausführungszeiten, Notizen, Wertpapierdaten und geordnete Buchungseinheiten.",
+      "Aktien, Anleihe mit Prozentnotierung und Stückzinsen sowie Ausschüttung mit Quellensteuer.",
+      "EUR-Verrechnung, Wertpapierwährungen EUR, USD und NOK und zugehörige Gebühren- und Steuereinheiten.",
+      "Manipulierte Kurse, Verrechnungsrichtungen und Stückzinsen sperren den Beleg atomar."
+    ]
+  },
+  "limitations": [
+    "Der öffentliche Korpus belegt EUR-Verrechnungskonten.",
+    "Die automatisierten Prüfungen nutzen extrahierten öffentlichen beziehungsweise synthetischen Belegtext."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/VDKBankPDFImport.swift",
+      "sha256": "3152c12588dda9a4e3d125a3a93eaba575da7499f294ae826ad5eb75267d4c50"
+    },
+    {
+      "path": "native/Checks/VDKBankChecks.swift",
+      "sha256": "24997c6bcb417fa93e7900f185180d96f4bdbd4954c45334141672885cda1ac4"
+    },
+    {
+      "path": "reference/vdkbanknv/original.pp-0.90.0.json",
+      "sha256": "298f71573530058e3689a47e8c2d293ecf0e989826720e5db7dbb35faeba9564"
+    },
+    {
+      "path": "reference/vdkbanknv/synthetic.pp-0.90.0.json",
+      "sha256": "701ed1f18ce189cc5a361bacdc5cc83602603c248d42aa2c6d9b8faae224a918"
+    },
+    {
+      "path": "reference/vdkbanknv/Aankoop01.txt",
+      "sha256": "487e6a9312193c5efd3a6d42154108cb574f502f1e6b96f86dadd04f60bdf138"
+    },
+    {
+      "path": "reference/vdkbanknv/Dividend01.txt",
+      "sha256": "d6287e28cae57690244a31ab65794c85ec7ce1c77d1bafd0202d7b11cb485498"
+    },
+    {
+      "path": "reference/vdkbanknv/Verkoop01.txt",
+      "sha256": "99365d0ab51e3189d289a3e9e035f9eba29612a4e0b385de3500b3bb8af8e229"
+    },
+    {
+      "path": "reference/vdkbanknv/Verkoop02.txt",
+      "sha256": "34aef870e224d935878540cd088d7a25945fc74373e0a86c5738dd86943b390d"
+    },
+    {
+      "path": "reference/vdkbanknv/synthetic-dividend-fx.txt",
+      "sha256": "3032903fe13ac34b4620c035884403a3760f15c099b00a966b7b160fc5532211"
+    },
+    {
+      "path": "reference/vdkbanknv/NOTICE.md",
+      "sha256": "7a4aef1fd4d4213d1faacb18364d361781c851d1af305133f1de81c4eaa452e3"
+    },
+    {
+      "path": "reference/vdkbanknv/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

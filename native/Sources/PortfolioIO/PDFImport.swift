@@ -51,6 +51,9 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isDekaBankDocument(raw) { return parseDekaBankPDF(raw, context: context) }
     if isRaiffeisenDocument(raw) { return parseRaiffeisenPDF(raw, context: context) }
     if isDirekt1822BankDocument(raw) { return parseDirekt1822BankPDF(raw, context: context) }
+    if isGenoBrokerDocument(raw) { return parseGenoBrokerPDF(raw, context: context) }
+    if isOldenburgischeLandesbankDocument(raw) { return parseOldenburgischeLandesbankPDF(raw, context: context) }
+    if isUnicreditDocument(raw) { return parseUnicreditPDF(raw, context: context) }
     if isDZBankGroupDocument(raw) { return parseDZBankGroupPDF(raw, context: context) }
     if isEbaseDocument(raw) { return parseEbasePDF(raw, context: context) }
     if let bank = CryptoStatementBank.identify(raw) {
@@ -79,6 +82,20 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isTargobankDocument(raw) { return parseTargobankPDF(raw, context: context) }
     if isSaxoBankDocument(raw) { return parseSaxoBankPDF(raw, context: context) }
     if isArkeaDirectBankDocument(raw) { return parseArkeaDirectBankPDF(raw, context: context) }
+    if isFindependentDocument(raw) { return parseFindependentPDF(raw, context: context) }
+    if isMorganStanleyDocument(raw) { return parseMorganStanleyPDF(raw, context: context) }
+    if isPictetDocument(raw) { return parsePictetPDF(raw, context: context) }
+    if isLGTBankDocument(raw) { return parseLGTBankPDF(raw, context: context) }
+    if isQuestradeDocument(raw) { return parseQuestradePDF(raw, context: context) }
+    if isTrading212Document(raw) { return parseTrading212PDF(raw, context: context) }
+    if isWirBankDocument(raw) { return parseWirBankPDF(raw, context: context) }
+    if isRevolutDocument(raw) { return parseRevolutPDF(raw, context: context) }
+    if isLimeTradingDocument(raw) { return parseLimeTradingPDF(raw, context: context) }
+    if isLibertyVorsorgeDocument(raw) { return parseLibertyVorsorgePDF(raw, context: context) }
+    if isWeberbankDocument(raw) { return parseWeberbankPDF(raw, context: context) }
+    if isMerkurPrivatBankDocument(raw) { return parseMerkurPrivatBankPDF(raw, context: context) }
+    if isVDKBankDocument(raw) { return parseVDKBankPDF(raw, context: context) }
+    if isStGallerKantonalbankDocument(raw) { return parseStGallerKantonalbankPDF(raw, context: context) }
     if isAlpianDocument(raw) { return parseAlpianPDF(raw, context: context) }
     if let bank = ContractNoteBank.identify(raw) {
         return parseContractNotePDF(raw, bank: bank, context: context)

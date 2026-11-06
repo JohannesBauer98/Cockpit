@@ -161,6 +161,25 @@ public class PdfOracle {
                 case "stgallerkantonalbank" -> new StGallerKantonalbankPDFExtractor(client);
                 case "genobroker" -> new GenoBrokerPDFExtractor(client);
                 case "morganstanley" -> new MorganStanleyPDFExtractor(client);
+                case "trading212" -> new Trading212PDFExtractor(client);
+                case "revolutltd" -> new RevolutLtdPDFExtractor(client);
+                case "oldenburgischelandesbankag" -> new OldenburgischeLandesbankAGPDFExtractor(client);
+                case "lgtbank" -> new LGTBankPDFExtractor(client);
+                case "unicredit" -> new UnicreditPDFExtractor(client);
+                case "questradegroup" -> new QuestradeGroupPDFExtractor(client);
+                case "findependentag" -> new FindependentAGPDFExtractor(client);
+                case "wirbank" -> new WirBankPDFExtractor(client);
+                case "weberbank" -> new WeberbankPDFExtractor(client);
+                case "merkurprivatbank" -> new MerkurPrivatBankPDFExtractor(client);
+                case "vdkbanknv" -> new VDKBankNVPDFExtractor(client);
+                case "limetradingcorp" -> new LimeTradingCorpPDFExtractor(client);
+                case "libertyvorsorgeag" -> new LibertyVorsorgeAGPDFExtractor(client);
+                case "dreibankenedv" -> new DreiBankenEDVPDFExtractor(client);
+                case "scorepriorityinc" -> new ScorePriorityIncPDFExtractor(client);
+                case "sunrise" -> new SunrisePDFExtractor(client);
+                case "apobank" -> new ApoBankPDFExtractor(client);
+                case "vanguardgroupeurope" -> new VanguardGroupEuropePDFExtractor(client);
+                case "cetesdirecto" -> new CetesDirectoPDFExtractor(client);
                 case "swissquote" -> new SwissquotePDFExtractor(client) {
                     @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
                         return List.of(new SecuritySearchProvider() {
@@ -237,7 +256,8 @@ public class PdfOracle {
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
                 if (args[0].endsWith("-csv") || Set.of("robinhood", "schwab", "hargreaveslansdownplc",
                         "stakeshopptyltd", "selfwealth", "computershare", "sutorbankgmbh", "swissquote",
-                        "bison", "bsdex", "postfinance", "tigerbrokerspteltd", "morganstanley").contains(args[0])) {
+                        "bison", "bsdex", "postfinance", "tigerbrokerspteltd", "morganstanley",
+                        "trading212", "revolutltd", "questradegroup").contains(args[0])) {
                     row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
                 }
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());

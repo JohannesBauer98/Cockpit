@@ -1,0 +1,164 @@
+{
+  "bank": "oldenburgischelandesbankag",
+  "cases": [
+    {
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-05-15T00:00",
+          "currency": "EUR",
+          "source": "synthetic-dividende01-abgestimmt.txt",
+          "note": null,
+          "exDate": "2023-05-15T00:00",
+          "amount": "744",
+          "shares": "7185180800",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0H0785",
+          "wkn": "A0H078",
+          "securityCurrency": "EUR",
+          "securityName": "iS.EO G.B.C.1.5-10.5y.U.ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "synthetic-dividende01-abgestimmt.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-05-17T00:00",
+          "currency": "EUR",
+          "source": "synthetic-kauf01-abgestimmt.txt",
+          "note": "Ord.-Ref.: 100000 | Handels.-Ref.: 200000",
+          "exDate": null,
+          "amount": "148",
+          "shares": "3303700",
+          "fees": "1",
+          "taxes": "0",
+          "isin": "DE000A0H0785",
+          "wkn": "A0H078",
+          "securityCurrency": "EUR",
+          "securityName": "iS.EO G.B.C.1.5-10.5y.U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "synthetic-kauf01-abgestimmt.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-10-17T18:11:56",
+          "currency": "EUR",
+          "source": "synthetic-kauf02-abgestimmt.txt",
+          "note": "Ord.-Ref.: 0980298 | Handels.-Ref.: 029816",
+          "exDate": null,
+          "amount": "33268",
+          "shares": "332017100",
+          "fees": "487",
+          "taxes": "0",
+          "isin": "LU1861134382",
+          "wkn": "A2JSDA",
+          "securityCurrency": "EUR",
+          "securityName": "AIS-AM.WORLD SRI PAB Act.Nom. UCITS ETF DR (C)o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "487",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "synthetic-kauf02-abgestimmt.txt",
+      "errors": [],
+      "skippedItems": []
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-11-02T05:21:03",
+          "currency": "EUR",
+          "source": "synthetic-kauf03-abgestimmt.txt",
+          "note": "Ord.-Ref.: 8774105 | Handels.-Ref.: 1143326",
+          "exDate": null,
+          "amount": "91661",
+          "shares": "972775700",
+          "fees": "741",
+          "taxes": "0",
+          "isin": "LU1861134382",
+          "wkn": "A2JSDA",
+          "securityCurrency": "EUR",
+          "securityName": "AIS-AM.WORLD SRI PAB Act.Nom. UCITS ETF DR (C)o.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "741",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "synthetic-kauf03-abgestimmt.txt",
+      "errors": [],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "5ba110ae425b13bfdc5e4e6503756cf7180f226bbb1efc6503c226b4043e7605",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "synthetic-dividende01-abgestimmt.txt",
+        "sha256": "76e18c95fc4f66f1004768fb8bc5ab030ebb086e8e4df08370f5d287241d6eaf"
+      },
+      {
+        "file": "synthetic-kauf01-abgestimmt.txt",
+        "sha256": "414793be6e45ae6afc9c3e0d3fcdee39b66ffa48be483da88dac9dcc54714259"
+      },
+      {
+        "file": "synthetic-kauf02-abgestimmt.txt",
+        "sha256": "d0ac6f1ce94d49ddfb8f9b8c071870ce8a7598eea2f7faf5c896b39c3b0aa504"
+      },
+      {
+        "file": "synthetic-kauf03-abgestimmt.txt",
+        "sha256": "9102f0b40c93b9c959a356b4a042f565a0c9f51dc32b0841c472f6af91ebb109"
+      }
+    ],
+    "executedAt": "2026-11-06T12:41:14.021649+00:00"
+  }
+}

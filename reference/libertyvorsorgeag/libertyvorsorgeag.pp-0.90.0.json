@@ -1,0 +1,513 @@
+{
+  "bank": "libertyvorsorgeag",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-06-20T00:00",
+          "currency": "CHF",
+          "source": "Dividende01.txt",
+          "note": "Ref.-Nr.: CA20250624/95977",
+          "exDate": "2025-06-17T00:00",
+          "amount": "130",
+          "shares": "173900000",
+          "fees": "0",
+          "taxes": "70",
+          "isin": "CH1117196001",
+          "wkn": "111719600",
+          "securityCurrency": "CHF",
+          "securityName": "Swisscanto(CH)Index FundV - Index Bond Fu nd Corp.CH F Responsible",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "70",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-13T00:00",
+          "currency": "CHF",
+          "source": "Dividende02.txt",
+          "note": "Ref.-Nr.: CA20230914/18685",
+          "exDate": "2023-09-08T00:00",
+          "amount": "1010",
+          "shares": "600000000",
+          "fees": "0",
+          "taxes": "544",
+          "isin": "CH0130595124",
+          "wkn": "13059512",
+          "securityCurrency": "CHF",
+          "securityName": "UBS ETF (CH) - SPI (R) Mid",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "544",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-09-13T00:00",
+          "currency": "CHF",
+          "source": "Kapitalgewinn01.txt",
+          "note": "Ref.-Nr.: CA20230914/18862",
+          "exDate": "2023-09-08T00:00",
+          "amount": "186",
+          "shares": "600000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0130595124",
+          "wkn": "13059512",
+          "securityCurrency": "CHF",
+          "securityName": "UBS ETF (CH) - SPI (R) Mid",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kapitalgewinn01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-06-05T00:00",
+          "currency": "CHF",
+          "source": "Kauf01.txt",
+          "note": "Auftragsnummer AUF230609-4926966",
+          "exDate": null,
+          "amount": "28612",
+          "shares": "20100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0352765397",
+          "wkn": "35276539",
+          "securityCurrency": "CHF",
+          "securityName": "Credit Suisse Index Fund (CH) II Umbrella - CSIF (CH) II Gold Blue",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-06-05T00:00",
+          "currency": "CHF",
+          "source": "Kauf02.txt",
+          "note": "Auftragsnummer AUF230609-4926595",
+          "exDate": null,
+          "amount": "13012",
+          "shares": "100000000",
+          "fees": "2",
+          "taxes": "10",
+          "isin": "CH0002782263",
+          "wkn": "278226",
+          "securityCurrency": "CHF",
+          "securityName": "LA FONCIERE",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-07-26T00:00",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Auftragsnummer AUF230803-5149443",
+          "exDate": null,
+          "amount": "11581",
+          "shares": "100000000",
+          "fees": "2",
+          "taxes": "9",
+          "isin": "CH0130595124",
+          "wkn": "13059512",
+          "securityCurrency": "CHF",
+          "securityName": "UBS ETF (CH) - SPI (R) Mid",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "9",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-03-06T00:00",
+          "currency": "CHF",
+          "source": "Verkauf01.txt",
+          "note": "Auftragsnummer AUF250312-8240903",
+          "exDate": null,
+          "amount": "28380",
+          "shares": "800000000",
+          "fees": "4",
+          "taxes": "42",
+          "isin": "IE00BHZRQZ17",
+          "wkn": "46325074",
+          "securityCurrency": "USD",
+          "securityName": "FranklinTempletonICAV -FranklinFTSEIndia UCITS",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "28427",
+              "forexCurrency": "USD",
+              "forexAmount": "32119",
+              "exchangeRate": "0.88505"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "42",
+              "forexCurrency": "USD",
+              "forexAmount": "48",
+              "exchangeRate": "0.88505"
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "4",
+              "forexCurrency": "USD",
+              "forexAmount": "5",
+              "exchangeRate": "0.88505"
+            }
+          ],
+          "grossValue": "28427",
+          "forexGrossValue": "32119",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.88505",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-09-29T00:00",
+          "currency": "CHF",
+          "source": "Verkauf02.txt",
+          "note": "Auftragsnummer AUF231005-5396675",
+          "exDate": null,
+          "amount": "64316",
+          "shares": "600000000",
+          "fees": "10",
+          "taxes": "48",
+          "isin": "CH0130595124",
+          "wkn": "13059512",
+          "securityCurrency": "CHF",
+          "securityName": "UBS ETF (CH) - SPI (R) Mid",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "48",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-12-18T00:00",
+          "currency": "CHF",
+          "source": "Verkauf03.txt",
+          "note": "Auftragsnummer AUF231221-5762573",
+          "exDate": null,
+          "amount": "1454",
+          "shares": "1100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0384998453",
+          "wkn": "38499845",
+          "securityCurrency": "CHF",
+          "securityName": "Credit Suisse Index Fund (CH) Umbrella - CSIF (CH) Equity Switzerland Large Cap Classic Blue",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-11-16T00:00",
+          "currency": "CHF",
+          "source": "Verkauf04.txt",
+          "note": "Auftragsnummer AUF231123-5614285",
+          "exDate": null,
+          "amount": "27167",
+          "shares": "4300000000",
+          "fees": "0",
+          "taxes": "41",
+          "isin": "LU2056739464",
+          "wkn": "53154391",
+          "securityCurrency": "USD",
+          "securityName": "Multi Units Luxembourg SICAV - Lyxor MSCI World Climate Change (DR) UCITS ETF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "CHF",
+              "amount": "27208",
+              "forexCurrency": "USD",
+              "forexAmount": "30629",
+              "exchangeRate": "0.8883"
+            },
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "41",
+              "forexCurrency": "USD",
+              "forexAmount": "46",
+              "exchangeRate": "0.8883"
+            }
+          ],
+          "grossValue": "27208",
+          "forexGrossValue": "30629",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8883",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf04.txt",
+      "errors": []
+    }
+  ],
+  "existingSecurityCases": [
+    {
+      "existingISIN": "IE00BHZRQZ17",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Verkauf01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2025-03-06T00:00",
+            "currency": "CHF",
+            "source": "Verkauf01.txt",
+            "note": "Auftragsnummer AUF250312-8240903",
+            "exDate": null,
+            "amount": "28380",
+            "shares": "800000000",
+            "fees": "4",
+            "taxes": "42",
+            "isin": "IE00BHZRQZ17",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "42",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "4",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    },
+    {
+      "existingISIN": "LU2056739464",
+      "existingCurrency": "CHF",
+      "result": {
+        "errors": [],
+        "file": "Verkauf04.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2023-11-16T00:00",
+            "currency": "CHF",
+            "source": "Verkauf04.txt",
+            "note": "Auftragsnummer AUF231123-5614285",
+            "exDate": null,
+            "amount": "27167",
+            "shares": "4300000000",
+            "fees": "0",
+            "taxes": "41",
+            "isin": "LU2056739464",
+            "wkn": null,
+            "securityCurrency": "CHF",
+            "securityName": "Existing reference security",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "41",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "58ab4907a04827a4ea3b6e480db53b32a8ccdc742cad962dde90d810ff4a52b6",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/LibertyVorsorgeAGPDFExtractor.java",
+    "sourceSha256": "a932a6ab35c581e3d014389e2e8fead796c08b5e9a529f4fce53e8a5d5d6ce52",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "cabcb097bee0d7fcb9bbd67750223324d0ae33a24725bf9c4761c469236446a5"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "c58bd8f2f385977cb180a350dc690373a29aa242075ddbecd6786191f8055211"
+      },
+      {
+        "file": "Kapitalgewinn01.txt",
+        "sha256": "125e4979d384b38f155dd51f4d0ecaf0819f9553a9fa94922c0c33312ea6e55b"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "700416b397c1e32bfe68fbea2997a0d0bef4cb7143508e33f92e31e5be80ab93"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "58512e3a300f8d221493557c78159bbc28b30b61404e0a35d5171999882479b6"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "e0894f44037251389f05b4d4f58578f838cc468c18128a49b57e71327537f2ae"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "abc26b736f21057894ef7bd2547d32683ac682b855bf3eb8db437cf37524b915"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "58da66ce9b02566808146609d8fe38ec9c78d23a978591a0a96a8b25b7d5ffab"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "ccba9b0b0bf58970cd0bc468abc0ff5fd55aefb8eb113828f8cad1aa529b7982"
+      },
+      {
+        "file": "Verkauf04.txt",
+        "sha256": "93738fc56ee2564976362c3444af226ebb0bb31a39d7909024d7019b648230b9"
+      }
+    ],
+    "executedAt": "2026-11-06T12:47:08.348438+00:00"
+  }
+}

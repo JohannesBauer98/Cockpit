@@ -1,0 +1,603 @@
+{
+  "bank": "lgtbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-05-14T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Auftragsnummer: 256401138 | Ordentliche Dividende",
+          "exDate": "2020-05-12T00:00",
+          "amount": "19836",
+          "shares": "55100000000",
+          "fees": "0",
+          "taxes": "7714",
+          "isin": "FR0000124141",
+          "wkn": "1098758",
+          "securityCurrency": "EUR",
+          "securityName": "Veolia Environnement SA Namen- und Inhaber-Aktien",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7714",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-03-13T00:00",
+          "currency": "CHF",
+          "source": "Dividende02.txt",
+          "note": "Auftragsnummer: 200738771 | Ordentliche Dividende",
+          "exDate": "2023-03-09T00:00",
+          "amount": "158080",
+          "shares": "76000000000",
+          "fees": "0",
+          "taxes": "85120",
+          "isin": "CH0012005267",
+          "wkn": "1200526",
+          "securityCurrency": "CHF",
+          "securityName": "Novartis AG Namen-Aktien",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "85120",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-04-03T00:00",
+          "currency": "CHF",
+          "source": "Dividende03.txt",
+          "note": "Auftragsnummer: 330401346 | Ordentliche Dividende",
+          "exDate": "2023-03-30T00:00",
+          "amount": "33800",
+          "shares": "13000000000",
+          "fees": "0",
+          "taxes": "18200",
+          "isin": "CH0024638196",
+          "wkn": "2463819",
+          "securityCurrency": "CHF",
+          "securityName": "Schindler Holding AG Inhaber-Partizipationsschein",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "18200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-04-03T00:00",
+          "currency": "CHF",
+          "source": "Dividende04.txt",
+          "note": "Auftragsnummer: 303105603 | Ordentliche Dividende",
+          "exDate": "2023-03-30T00:00",
+          "amount": "62400",
+          "shares": "1200000000",
+          "fees": "0",
+          "taxes": "33600",
+          "isin": "CH0002497458",
+          "wkn": "249745",
+          "securityCurrency": "CHF",
+          "securityName": "SGS Ltd Namen-Aktien",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "33600",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-04-03T00:00",
+          "currency": "CHF",
+          "source": "Dividende05.txt",
+          "note": "Auftragsnummer: 303107922 | Ordentliche Dividende",
+          "exDate": "2023-03-30T00:00",
+          "amount": "12740",
+          "shares": "49000000000",
+          "fees": "0",
+          "taxes": "6860",
+          "isin": "CH0031768937",
+          "wkn": "3176893",
+          "securityCurrency": "CHF",
+          "securityName": "iShares ETF (CH) - iShares SLI(R) ETF (CH) Inhaber-Anteile -A-",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "6860",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-04-14T09:00:02",
+          "currency": "DKK",
+          "source": "Kauf01.txt",
+          "note": "Auftragsnummer: 262697612 | Valorennummer 906020",
+          "exDate": null,
+          "amount": "8245221",
+          "shares": "1200000000",
+          "fees": "154702",
+          "taxes": "12119",
+          "isin": "DK0010244508",
+          "wkn": "861837",
+          "securityCurrency": "DKK",
+          "securityName": "A.P. Moeller - Maersk A/S Namen- und Inhaber-Aktien -B-",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "DKK",
+              "amount": "12119",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "DKK",
+              "amount": "153490",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "DKK",
+              "amount": "1212",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-04-14T09:00",
+          "currency": "DKK",
+          "source": "Kauf02.txt",
+          "note": "Auftragsnummer: 323232609 | Valorennummer 23159222",
+          "exDate": null,
+          "amount": "7281175",
+          "shares": "18000000000",
+          "fees": "142485",
+          "taxes": "10690",
+          "isin": "DK0060534915",
+          "wkn": "A1XA8R",
+          "securityCurrency": "DKK",
+          "securityName": "Novo Nordisk A/S Namen-Aktien -B-",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "DKK",
+              "amount": "10690",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "DKK",
+              "amount": "141416",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "DKK",
+              "amount": "1069",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-06-29T14:54:02",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Auftragsnummer: 210796978 | Valorennummer 3176893",
+          "exDate": null,
+          "amount": "4850201",
+          "shares": "26000000000",
+          "fees": "20",
+          "taxes": "3635",
+          "isin": "CH0031768937",
+          "wkn": "A0MW4N",
+          "securityCurrency": "CHF",
+          "securityName": "iShares ETF (CH) - iShares SLI(R) ETF (CH) Inhaber-Anteile -A-",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "3635",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-06-08T00:00",
+          "currency": "USD",
+          "source": "Kauf04.txt",
+          "note": "Auftragsnummer: 209174085 | Valorennummer 50139326",
+          "exDate": null,
+          "amount": "5059578",
+          "shares": "48000000000",
+          "fees": "0",
+          "taxes": "7578",
+          "isin": "LU2051469208",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "JPMorgan Funds SICAV - Emerging Markets Sustainable Equity Fund",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "7578",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-07-26T00:00",
+          "currency": "CHF",
+          "source": "Kauf05.txt",
+          "note": "Auftragsnummer: 212706117 | Valorennummer 1203204",
+          "exDate": null,
+          "amount": "1093163",
+          "shares": "4000000000",
+          "fees": "144",
+          "taxes": "819",
+          "isin": "CH0012032048",
+          "wkn": "855167",
+          "securityCurrency": "CHF",
+          "securityName": "Roche Holding AG Inhaber-Genussschein",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "819",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "124",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-06-08T11:22:14",
+          "currency": "USD",
+          "source": "Verkauf01.txt",
+          "note": "Auftragsnummer: 209179086 | Valorennummer 41359963",
+          "exDate": null,
+          "amount": "833219",
+          "shares": "26000000000",
+          "fees": "0",
+          "taxes": "1251",
+          "isin": "IE00BZ02LR44",
+          "wkn": "A2AQST",
+          "securityCurrency": "USD",
+          "securityName": "Xtrackers(IE)PLC - Xtrackers MSCI World ESG UCITS ETF Namen-Anteile -1C- / Class USD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1251",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-07-04T00:00",
+          "currency": "CHF",
+          "source": "Verkauf02.txt",
+          "note": "Auftragsnummer: 123295456 | Valorennummer 3176893",
+          "exDate": null,
+          "amount": "4859142",
+          "shares": "26000000000",
+          "fees": "900",
+          "taxes": "3648",
+          "isin": "CH0031768937",
+          "wkn": "A0MW4N",
+          "securityCurrency": "CHF",
+          "securityName": "iShares ETF (CH) - iShares SLI(R) ETF (CH) Inhaber-Anteile -A-",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "3648",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "880",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-11-02T00:00",
+          "currency": "CHF",
+          "source": "Verkauf03.txt",
+          "note": "Auftragsnummer: 219764567 | Valorennummer 1200526",
+          "exDate": null,
+          "amount": "2195431",
+          "shares": "26000000000",
+          "fees": "163",
+          "taxes": "1648",
+          "isin": "CH0012005267",
+          "wkn": "904278",
+          "securityCurrency": "CHF",
+          "securityName": "Novartis AG Namen-Aktien",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "1648",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "143",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf03.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "28d047423f0b70e68edf156765282fed8a24e74625ec2872ac97cf7dd4b2492c",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "d77449551b5e1487bdff56f3561b4cc21992337ca838684bcd2a5afb2ff1d3f8"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "2f9517c6abae675d88b6de28207939b42d598c1d2846c0e7f4b07df1d25890f4"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "1ee85a95efde1263b9cc4f2c3d07c7cf1e3f99e440e78efe6f59ab3c29919431"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "c93ed67083d9f4970d1cf44e1daace88f93a2633209de7f70cd74ce70463e6e0"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "3d1710efae834d265fd1d295dde8f650691ae8185aa8ae8978b4bdd5242a1818"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "cee04a534f15be484e6b0d91145625b9fec769ffd9f21777672b11b99f91b2e9"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "ac631cb2c76783e0099bc280e426b4f85e065650350c590b463b8fd7ec3ceb0d"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "8e26cc90ed44ca83dcd74dd2184bc1b3473f9f670783027f29e92afc5ea1f8d5"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "498a01cac51870e57be4bff39e38e88fc8627c3d11744a1a0a58b329dfa4042f"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "a5b7a36427f1c2fffb3e2d72d92df25db505c481be727461953dc908658c5f63"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "6bf3af71dda89d60cbd3765bb35c34cca4e25e6a7d3d87081edad6e5f2532243"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "132dfb8da3bd03841bf5c888270a83ad86a10efe4ddc3ecffa2cd1eb18c1cd64"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "8ebbb97dd427d31438bdf9339091899eb80f1ceef6404c12141d65ba25d8d156"
+      }
+    ],
+    "executedAt": "2026-11-06T12:41:19.460394+00:00"
+  }
+}

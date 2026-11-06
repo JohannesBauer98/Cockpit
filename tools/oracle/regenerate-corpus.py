@@ -36,6 +36,11 @@ all_layouts = (
     'neonswitzerlandag', 'liechtensteinischelb', 'ubsag', 'zuercherkantonalbank', 'dadatbankenhaus',
     'keytradebank', 'filfondbank', 'fondsdepotbank', 'kbcgroupnv', 'creditsuisseag', 'hypothekarbanklenzburgag',
     'bankslm', 'tigerbrokerspteltd', 'santanderconsumerbank', 'mlpbank',
+    'genobroker', 'findependentag', 'morganstanley', 'pictetciegruppesa', 'stgallerkantonalbank',
+    'lgtbank', 'oldenburgischelandesbankag', 'unicredit',
+    'questradegroup',
+    'trading212', 'wirbank',
+    'revolutltd', 'limetradingcorp', 'libertyvorsorgeag', 'weberbank', 'merkurprivatbank', 'vdkbanknv',
 )
 extractor_names = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
 reports = []
