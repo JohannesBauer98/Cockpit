@@ -1,4 +1,3 @@
-import Charts
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -548,36 +547,27 @@ private struct SecurityDetail: View {
     }
   }
 
-  @ViewBuilder private var quoteChart: some View {
+  private var quoteChart: some View {
     let quotes = historicalQuotes
-    if quotes.isEmpty {
-      EmptyPanel(
-        "Kein Kursverlauf", "Bewertbare Kurse erscheinen hier.", symbol: "chart.xyaxis.line")
-    } else {
-      let end = WorkbenchFormat.day(quotes.first?.price.date) ?? Date()
-      let from =
-        WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso)
-        ?? ""
-      let values = quotes.reversed().filter { interval == "all" || $0.price.date >= from }
-      Chart(values) { quote in
-        if let date = WorkbenchFormat.day(quote.price.date),
-          let value = WorkbenchFormat.decimal(quote.price.value)
-        {
-          LineMark(
-            x: .value("Datum", date), y: .value("Kurs", NSDecimalNumber(decimal: value).doubleValue)
-          )
-          .foregroundStyle(WorkbenchStyle.teal)
-          if values.count == 1 {
-            PointMark(
-              x: .value("Datum", date),
-              y: .value("Kurs", NSDecimalNumber(decimal: value).doubleValue)
-            )
-            .foregroundStyle(WorkbenchStyle.teal)
-          }
-        }
-      }.chartYScale(domain: .automatic(includesZero: false)).frame(height: 215).accessibilityLabel(
-        "Historischer Kursverlauf")
+    let end = WorkbenchFormat.day(quotes.first?.price.date) ?? Date()
+    let from =
+      WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso)
+      ?? ""
+    let points: [PriceHistoryChart.Point] = quotes.reversed().compactMap { quote in
+      guard interval == "all" || quote.price.date >= from,
+        let day = WorkbenchFormat.day(quote.price.date),
+        let decimal = WorkbenchFormat.decimal(quote.price.value)
+      else { return nil }
+      let value = NSDecimalNumber(decimal: decimal).doubleValue
+      guard value.isFinite else { return nil }
+      return PriceHistoryChart.Point(
+        date: day, value: value, detail: WorkbenchFormat.quote(quote.price.value, security.currency))
     }
+    return PriceHistoryChart(
+      points: points, valueLabel: "Kurs", chartLabel: "Historischer Kursverlauf", height: 215
+    )
+    .id(security.id)
+    .id(interval)
   }
 }
 

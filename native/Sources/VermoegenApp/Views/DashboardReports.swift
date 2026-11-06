@@ -1011,7 +1011,9 @@ struct DashboardReportCache {
         warnings: warnings)
     }
     return DashboardReportResult(
-      report: .chart(DashboardChartOutput(series: chartSeries, warnings: warnings), isReturn: false)
+      report: .chart(
+        DashboardChartOutput(series: chartSeries, warnings: warnings, usesCountValues: !asSum),
+        isReturn: false)
     )
   }
 
