@@ -92,7 +92,10 @@ struct PerformancePage: View {
   private var returnsPanel: some View {
     let overview = model.overview
     return Group {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: 10)], spacing: 10) {
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(minimum: 145), spacing: 10), count: 3),
+        spacing: 10
+      ) {
         MetricCard(
           title: "Interner Zinsfuß", value: WorkbenchFormat.percent(overview?.irr, signed: true),
           detail: "Geldgewichtete Rendite", symbol: "chart.xyaxis.line", featured: true)
