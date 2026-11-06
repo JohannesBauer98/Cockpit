@@ -2180,9 +2180,10 @@ try checkHistoricalSecurityPositions()
     id: "detail-security", name: "Wertpapier", currency: "USD",
     prices: [Price(date: "2025-01-01", value: "12")])
   let usd = Account(id: "detail-usd", name: "Abrechnung", currency: "USD")
-  let eur = Account(id: "detail-eur", name: "Abrechnung", currency: "EUR")
+  let eur = Account(id: "detail-eur", name: "Abrechnung", currency: "EUR", retired: true)
   let first = Portfolio(id: "detail-depot", name: "Depot", referenceAccountId: usd.id)
   let second = Portfolio(id: "detail-other", name: "Depot", referenceAccountId: eur.id)
+  let empty = Portfolio(id: "detail-empty", name: "Leeres Depot")
   let transactions = [
     Transaction(
       id: "detail-funding", ownerType: "account", ownerId: usd.id, type: "DEPOSIT",
@@ -2211,7 +2212,7 @@ try checkHistoricalSecurityPositions()
   ]
   var document = PortfolioDocument(
     baseCurrency: "EUR", securities: [security], accounts: [eur, usd],
-    portfolios: [first, second], transactions: transactions,
+    portfolios: [first, second, empty], transactions: transactions,
     exchangeRates: [ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "2")])
   let options = OverviewOptions(date: "2025-01-04", from: "2025-01-02")
   let account = try calculateLedgerDetail(.account(usd.id), document: document, options: options)
@@ -2232,7 +2233,18 @@ try checkHistoricalSecurityPositions()
       && depot.referenceBalance?.balance == "860" && document.transactions == transactions,
     "Depotdetail bewertet nur das gewählte Depot und zeigt den unveränderten Verrechnungssaldo getrennt")
 
+  let balances = try calculateLedgerBalances(document: document, date: options.date)
+  try require(
+    balances.cashValue == "450" && balances.accountBalances == [usd.id: "860", eur.id: "20"]
+      && balances.portfolioValues == [first.id: "60", second.id: "12", empty.id: "0"],
+    "Listenwerte zum Stichtag: alle Konten, FX, getrennte Depotwerte ohne Verrechnungskonto")
+
   document.exchangeRates = []
+  let missingFX = try calculateLedgerBalances(document: document, date: options.date)
+  try require(
+    missingFX.cashValue == nil && missingFX.accountBalances == balances.accountBalances
+      && missingFX.portfolioValues == [empty.id: "0"],
+    "Fehlende Wechselkurse lassen nur betroffene Werte offen")
   let unavailable = try calculateLedgerDetail(
     .portfolio(first.id), document: document, options: options)
   try require(
@@ -2324,6 +2336,12 @@ try checkLedgerDetailReports()
               && row.metrics.costBasis == decimalString(basis)
               && row.metrics.gain == decimalString(gain) && matchesPercentage,
             "Depotdetail folgt PP-Bestandswerten nach Übertrag \(name)/\(method)")
+          if method == "fifo" {
+            let balances = try calculateLedgerBalances(document: document, date: original.date)
+            try require(
+              balances.portfolioValues[ownerId] == decimalString(expected.endValue),
+              "Depotwert in der Liste folgt PP nach Übertrag \(name)")
+          }
           if name == "fx-after-source" && method == "fifo" {
             try require(
               row.holding.gain == "0" && row.metrics.gain == "0.01"
