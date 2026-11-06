@@ -7,6 +7,13 @@ enum LedgerImportFormat: Sendable {
   case pdf
 }
 
+enum BookingCSVTransferMode: String, CaseIterable, Identifiable, Sendable {
+  case none = "Keine Überträge"
+  case account = "Kontoumbuchungen"
+  case portfolio = "Depotüberträge"
+  var id: Self { self }
+}
+
 struct BookingImportLaunch: Identifiable, Sendable {
   let id = UUID()
   let project: UUID
@@ -28,6 +35,27 @@ struct BookingImportLaunch: Identifiable, Sendable {
 struct BookingImportTargets: Equatable, Sendable {
   let accountId: String?
   let portfolioId: String?
+
+  func csvTransfers(
+    in document: PortfolioDocument, mode: BookingCSVTransferMode,
+    secondaryAccountId: String?, secondaryPortfolioId: String?
+  ) throws -> CSVTransferTargets? {
+    switch mode {
+    case .none: return nil
+    case .account:
+      guard let accountId, let secondaryAccountId, accountId != secondaryAccountId,
+        let primary = document.accounts.first(where: { $0.id == accountId }),
+        let secondary = document.accounts.first(where: { $0.id == secondaryAccountId })
+      else { throw ViewInputError("Wähle zwei verschiedene vorhandene Konten für die Umbuchung.") }
+      return .accounts(primary: primary, secondary: secondary)
+    case .portfolio:
+      guard let portfolioId, let secondaryPortfolioId, portfolioId != secondaryPortfolioId,
+        let primary = document.portfolios.first(where: { $0.id == portfolioId }),
+        let secondary = document.portfolios.first(where: { $0.id == secondaryPortfolioId })
+      else { throw ViewInputError("Wähle zwei verschiedene vorhandene Depots für den Übertrag.") }
+      return .portfolios(primary: primary, secondary: secondary)
+    }
+  }
 
   func context(
     in document: PortfolioDocument, currencyAccounts: [String: String] = [:],

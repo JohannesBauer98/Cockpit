@@ -185,3 +185,7 @@ Release `20261106T042547Z-b1ce900b`: 4200 native Prüfungen in Debug und Release
 ## Historischer Stand 4f2de53
 
 Release `20261106T045953Z-713aab62`: 4597 native Prüfungen in Debug und Release (1286 Core, 1419 IO, 77 SQLite, 1737 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 744 Headless-Ansichts-/Anwendungsprüfungen und 19 Factorytests. PDF588 plus ein Skip bei741. Enthalten waren die originale Kreuzwährungsrundung, explizite USD/EUR-CSV-Käufe, Profilstile und der erste tatsächliche AppModel-/SQLite-Importnachweis.
+
+## Historischer Stand da073ed
+
+Release `20261106T053920Z-bdc27e20`: 4998 native Prüfungen in Debug und Release (1286 Core, 1820 IO, 77 SQLite, 1737 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 847 Headless-Ansichts-/Anwendungsprüfungen und 19 Factorytests. PDF: 596 finanzielle Matches plus ein reiner Skip bei 749 Fällen. Enthalten waren erweiterte CSV-FX-Modi, N26, zusätzliche IB-Flex-Anlageklassen, Jahres-Heatmap und echte AppModel-Importprüfungen.

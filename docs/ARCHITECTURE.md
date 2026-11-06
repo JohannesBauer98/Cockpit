@@ -125,3 +125,9 @@ Kreuzkurse verwenden die originale Reihenfolge: inverse Teilreihe auf zehn Nachk
 Gespeicherte Chartprofile werden ohne Änderung ihrer Wirewerte interpretiert. Strichart, Fläche, Linienbreite und Vorzeichenfarbe sind getrennte Werte. Der Profilrenderer ordnet Balken vor Linien und innerhalb eines Typs in umgekehrter Wire-Reihenfolge an; die Legende bleibt in gespeicherter Reihenfolge. Zahlungsbalken werden nicht gestapelt. Die übrigen Diagramme behalten ihren eigenen Darstellungsvertrag.
 
 Die Headless-Ansichtsprüfung baut jetzt auch PortfolioPersistence als echtes Swift-Modul und verwendet für Commit-Prüfungen AppModel mit einem ausdrücklich übergebenen temporären Store. Der normale App-Start bleibt für gespeicherte Projektpfade, Anmeldung und Hintergrundaufgaben zuständig.
+
+## Typisierte CSV-Übertragsziele
+
+`CSVTransferTargets` kapselt zwei konkrete `Account`- oder `Portfolio`-Objekte. `CSVMapping` transportiert außerdem das tatsächlich ausgewählte Hauptkonto/-depot, sodass befüllte Zielspalten aller Zeilen vor der Vorschau geprüft werden. `BookingImportTargets.csvTransfers` löst aktuelle IDs in der geöffneten Datei auf und verweigert fehlende/identische Ziele. Der Parser erzeugt atomare Gegenbuchungen; der bestehende revisionsgebundene AppModel-Commit speichert die gesamte Vorschau als einen rückgängig machbaren SQLite-Schritt.
+
+`DashboardMonthlyHeatmapReport` nutzt den vorhandenen Dashboard-Cache und kumulative Renditeindizes für Monats-/Jahresfaktoren. Vergleichsreihe und Berichtsgrenzen werden vor der Tabellenbildung aufgelöst. Nicht belegte Renditen bleiben optionale Werte und verhindern falsche Folgekennzahlen; Darstellung und Berechnung bleiben getrennt.

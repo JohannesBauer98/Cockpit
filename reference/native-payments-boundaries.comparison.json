@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "status": "passed",
+  "assertions": 35,
+  "originalCases": 4,
+  "checks": "Three portfolio scopes × TRADES/ALL × FIFO/MovingAverage × gross/net, plus long-then-short for eight variants. Original monthly EUR cents compared with native public APIs.",
+  "corrections": [
+    "Re-sort open lots by original date before consuming transferred holdings, following PP TradeCollector.createNewTrades/moveOpenTransaction.",
+    "MovingAverage processes each security only through its final relevant long closing; a later separate short no longer invalidates already calculated long payments."
+  ],
+  "unresolved": "Short transfers, complex mixed short/long phases, unsupported transfer ordering, missing FX and other existing guards remain protected. Four synthetic fixtures do not establish general parity.",
+  "sha256": {
+    "native/Sources/PortfolioCore/Payments.swift": "e1fb9d910b1edf135340cc6b34846ccce032746c68053fd22305986c0933c114",
+    "native/Sources/PortfolioCore/Trades.swift": "01d0f0729eaa82e70bcb3b081e58317849589181e071083e832f3592ac80565a",
+    "native/Checks/PaymentsBoundaryChecks.swift": "0fc2907645cf015d770e2ca7fd78dbe375084665d2eb7fb1f2e6a648153e38bf",
+    "reference/payments-multidepot-transfer.xml": "c70d991af9a171ae55ef1162b8e58a06a20630e30e611a9719e9940dce02fc7c",
+    "reference/payments-multidepot-transfer.pp-0.90.0.json": "7f0be9645bd87b45fd08c12515d482235a4a09cd2d603853421bae96a2af44bc",
+    "reference/payments-multidepot-source.pp-0.90.0.json": "127b44880daf72d24348cc99fcc1939c51c1880078caefc84d8c3696202b7f44",
+    "reference/payments-multidepot-destination.pp-0.90.0.json": "1ecce20822f645abf8f837f334a4f36ce7494549a937519c383134b672347b4f",
+    "reference/payments-long-then-short.xml": "386aaa1c93b107bcc70902490dad65925677148abf953862b6d726ca25bd0a5a",
+    "reference/payments-long-then-short.pp-0.90.0.json": "9ba76c9a40fa8b928dc4a2f0efab1e774ad0559df002bb410f15a5872e778545",
+    "tools/oracle/PortfolioOracle.java": "efd35b01d09dcdd8af7579fbe8e26a97665e3c5dcdc924b1429db19a95250a06",
+    "tools/oracle/run.py": "22dffbcceb9123c21a3da2b22e0356f5f3284ab0711fc112e7e0e643a50f9a09",
+    "reference/payments-sameday-lot-0.xml": "5cb853d81f94570e5a474c40d82d3dcfe97b940cdc254613920c9e8e158fda52",
+    "reference/payments-sameday-lot-0.pp-0.90.0.json": "207c504584d7d585f12cbbbf7c8dbf823df9fd7c7f37ea2fe45b3e8e8f2a5f51",
+    "reference/payments-sameday-lot-1.xml": "59eb9fb201d0d0016a753d8c6cec432e6305f10a09f2ce61a5b11b8b4e7fadeb",
+    "reference/payments-sameday-lot-1.pp-0.90.0.json": "108786be7cf0b1e8a45a047a6cf576700a47a931d7142ce539471011c4d7bcd9",
+    "reference/payments-sameday-lot-2.xml": "bb94d6903c172210868bbcff3f7e4c02342cd6e2b2e2e80c18cf5f169be14e28",
+    "reference/payments-sameday-lot-2.pp-0.90.0.json": "ea1a6f286293d5a422f4f668ee8b619806632ce5b3bc3e83ec20ed3136bb00e9"
+  },
+  "sameDayMixedTimeCases": {
+    "count": 3,
+    "times": [
+      "10:00",
+      "00:00",
+      "09:00"
+    ],
+    "scope": "Three choices of transferred source lot; each closes one share from target. Original FIFO profits EUR 300, 200, 400 and native matches.",
+    "limitation": "Original comparator is nontransitive for some same-day mixed-time orderings; these three tested permutations do not establish general parity."
+  }
+}

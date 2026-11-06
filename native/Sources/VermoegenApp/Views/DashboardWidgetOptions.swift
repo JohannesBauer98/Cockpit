@@ -42,6 +42,9 @@ struct DashboardWidgetOptions: View {
     if kind == .yearlyReturnHeatmap {
       DashboardYearlyHeatmapOptions(widget: $widget, document: document)
     }
+    if kind == .monthlyReturnHeatmap {
+      monthlyHeatmapOptions
+    }
     if kind == .tradeHoldingPeriod {
       optionPicker("Zeiteinheit", key: "METRIC", options: [("DAY", "Tage"), ("YEAR", "Jahre")])
     }
@@ -181,6 +184,48 @@ struct DashboardWidgetOptions: View {
         result.append((row.id + "," + account, row.name + " + Verrechnungskonto"))
       }
       return result
+    }
+  }
+
+  private var monthlyHeatmapOptions: some View {
+    typealias Config = DashboardMonthlyHeatmapConfiguration
+    typealias Shared = DashboardYearlyHeatmapConfiguration
+    let rows = Shared.options(document).map { ($0.id, $0.title) }
+    let layout = Shared.ornaments(widget.configuration[Shared.layoutKey])
+    let calculation = Config.calculation(widget.configuration[Config.operatorKey])
+    return Group {
+      optionPicker(
+        "Datenreihe", key: Config.primaryKey, options: rows,
+        defaultLabel: "Standard · Gesamtes Portfolio")
+      optionPicker(
+        "Vergleichsreihe", key: Config.baselineKey, options: rows, defaultLabel: "Ohne Vergleich")
+      if widget.configuration[Config.baselineKey]?.isEmpty == false {
+        optionPicker(
+          "Vergleichsmethode", key: Config.operatorKey,
+          options: Config.Operator.allCases.map { ($0.rawValue, $0.title) },
+          defaultLabel: "Standard · Differenz in Prozentpunkten"
+        ).disabled(!calculation.valid)
+      }
+      DisclosureGroup("Monatszusätze") {
+        ForEach(Shared.Ornament.allCases, id: \.self) { ornament in
+          Toggle(
+            ornament.title,
+            isOn: Binding(
+              get: { layout.values.contains(ornament) },
+              set: { Shared.set(ornament, enabled: $0, in: &widget) }))
+        }.disabled(!layout.valid)
+        if !layout.valid {
+          Text("Ein unbekannter importierter Zusatz bleibt erhalten.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+      }
+      optionPicker(
+        "Farbschema", key: Shared.schemaKey,
+        options: Shared.ColorSchema.allCases.map { ($0.rawValue, $0.title) }
+      ).disabled(
+        widget.configuration[Shared.schemaKey].map {
+          !$0.isEmpty && Shared.ColorSchema(rawValue: $0) == nil
+        } ?? false)
     }
   }
 

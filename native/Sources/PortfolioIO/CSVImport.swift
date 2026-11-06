@@ -7,7 +7,10 @@ public struct CSVMapping: Sendable {
     public var columns: [String: String]
     public var delimiter: Character?
     public var decimalSeparator: Character?
-    public init(columns: [String: String] = [:], delimiter: Character? = nil, decimalSeparator: Character? = nil) { self.columns = columns; self.delimiter = delimiter; self.decimalSeparator = decimalSeparator }
+    public var transferTargets: CSVTransferTargets?
+    public var accountTarget: Account?
+    public var portfolioTarget: Portfolio?
+    public init(columns: [String: String] = [:], delimiter: Character? = nil, decimalSeparator: Character? = nil, transferTargets: CSVTransferTargets? = nil, accountTarget: Account? = nil, portfolioTarget: Portfolio? = nil) { self.columns = columns; self.delimiter = delimiter; self.decimalSeparator = decimalSeparator; self.transferTargets = transferTargets; self.accountTarget = accountTarget; self.portfolioTarget = portfolioTarget }
 }
 public func readCSV(_ text: String, delimiter: Character) throws -> [[String]] {
     let input = Array(text.trimmingPrefix("\u{feff}")); var rows: [[String]] = [], row: [String] = [], cell = "", quoted = false, afterQuote = false, index = 0
@@ -28,9 +31,10 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
         var rows = try readCSV(text, delimiter: delimiter); guard rows.count > 1 else { throw PortfolioIOError.invalid("CSV enthält keine Buchungen") }
         let headers = rows.removeFirst().map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard Set(headers).count == headers.count else { throw PortfolioIOError.invalid("Doppelte Spaltenüberschrift") }
-        var columns = ["date": "Datum", "type": "Typ", "owner": "Konto/Depot", "security": "Wertpapier", "isin": "ISIN", "ticker": "Ticker", "amount": "Betrag", "currency": "Währung", "shares": "Stück", "note": "Notiz", "fee": "Gebühren", "tax": "Steuern", "gross": "Bruttobetrag", "currencyGross": "Bruttowährung", "exchangeRate": "Wechselkurs"].merging(mapping.columns) { _, new in new }
+        var columns = ["date": "Datum", "type": "Typ", "owner": "Konto/Depot", "security": "Wertpapier", "isin": "ISIN", "ticker": "Ticker", "amount": "Betrag", "currency": "Währung", "shares": "Stück", "note": "Notiz", "fee": "Gebühren", "tax": "Steuern", "gross": "Bruttobetrag", "currencyGross": "Bruttowährung", "exchangeRate": "Wechselkurs", "account": "Konto", "account2nd": "Gegenkonto", "portfolio": "Depot", "portfolio2nd": "Gegendepot"].merging(mapping.columns) { _, new in new }
         let fxLabels = [("gross", ["Bruttobetrag"]), ("currencyGross", ["Bruttowährung", "Währung Bruttobetrag"]), ("exchangeRate", ["Wechselkurs"])]
-        for (field, labels) in fxLabels where (mapping.columns[field] == nil || mapping.columns[field] == labels.first) && !headers.contains(columns[field]!) {
+        let targetLabels = [("account", ["Konto", "Cash Account"]), ("account2nd", ["Gegenkonto", "Offset Account"]), ("portfolio", ["Depot", "Securities Account"]), ("portfolio2nd", ["Gegendepot", "Offset securities account"])]
+        for (field, labels) in fxLabels + targetLabels where (mapping.columns[field] == nil || mapping.columns[field] == labels.first) && !headers.contains(columns[field]!) {
             let available = labels.filter { headers.contains($0) }
             if available.count == 1 { columns[field] = available[0] }
         }
@@ -39,7 +43,7 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
         let owners = Set(rows.map { get($0, "owner") }.filter { !$0.isEmpty }); guard owners.count <= 1 else { throw PortfolioIOError.invalid("CSV enthält mehrere Konten/Depots. Vor dem Import nach Ziel trennen, um doppelte Gegenbuchungen zu vermeiden.") }
         if !owners.isEmpty { result.warnings.append("Kontoname wird dem ausgewählten Zielkonto/Depot zugeordnet.") }
         let aliases = ["KAUF": "BUY", "VERKAUF": "SELL", "EINZAHLUNG": "DEPOSIT", "AUSZAHLUNG": "REMOVAL", "ENTNAHME": "REMOVAL", "DIVIDENDE": "DIVIDENDS", "DIVIDENDEN": "DIVIDENDS", "ZINSEN": "INTEREST", "GEBÜHREN": "FEES", "STEUERN": "TAXES", "STEUERERSTATTUNG": "TAX_REFUND", "EINLIEFERUNG": "DELIVERY_INBOUND", "AUSLIEFERUNG": "DELIVERY_OUTBOUND"]
-        let supported: Set<String> = ["BUY", "SELL", "DEPOSIT", "REMOVAL", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "FEES", "FEES_REFUND", "TAXES", "TAX_REFUND", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"]
+        let supported: Set<String> = ["BUY", "SELL", "DEPOSIT", "REMOVAL", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "FEES", "FEES_REFUND", "TAXES", "TAX_REFUND", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND", "TRANSFER_IN", "TRANSFER_OUT"]
         for (index, row) in rows.enumerated() {
             do {
                 var candidate = result
@@ -58,7 +62,68 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     }
                     }
                 }
+                for (field, labels) in targetLabels {
+                    for label in labels {
+                        if let index = headers.firstIndex(of: label), columns[field] != label,
+                           !row[index].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            throw PortfolioIOError.invalid("Gefüllte bekannte Zielspalte ist nicht zugeordnet: \(label)")
+                        }
+                    }
+                }
+                if ["TRANSFER_IN", "TRANSFER_OUT"].contains(type) {
+                    if case let .accounts(primary, _) = mapping.transferTargets,
+                       let selected = mapping.accountTarget, selected.id != primary.id {
+                        throw PortfolioIOError.invalid("Ausgewähltes Konto widerspricht dem primären Übertragskonto")
+                    }
+                    if case let .portfolios(primary, _) = mapping.transferTargets,
+                       let selected = mapping.portfolioTarget, selected.id != primary.id {
+                        throw PortfolioIOError.invalid("Ausgewähltes Depot widerspricht dem primären Übertragsdepot")
+                    }
+                    try appendCSVTransfer(&candidate, context: context, targets: mapping.transferTargets, type: type, date: date, amount: amount, currency: code, shares: shares,
+                        name: get(row, "security"), isin: get(row, "isin"), ticker: get(row, "ticker"), note: get(row, "note"), hasCostFields: !get(row, "fee").isEmpty || !get(row, "tax").isEmpty,
+                        gross: get(row, "gross"), grossCurrency: get(row, "currencyGross"), exchangeRate: get(row, "exchangeRate"), locale: locale, ownerName: get(row, "owner"),
+                        primaryAccountName: get(row, "account"), secondaryAccountName: get(row, "account2nd"), primaryPortfolioName: get(row, "portfolio"), secondaryPortfolioName: get(row, "portfolio2nd"))
+                    result = candidate
+                    continue
+                }
                 let isPortfolio = ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
+                let selectedAccount: Account? = mapping.accountTarget ?? {
+                    if case let .accounts(primary, _) = mapping.transferTargets { return primary }
+                    return nil
+                }()
+                let selectedPortfolio: Portfolio? = mapping.portfolioTarget ?? {
+                    if case let .portfolios(primary, _) = mapping.transferTargets { return primary }
+                    return nil
+                }()
+                if let account = selectedAccount, account.id != context.accountId || account.id.isEmpty {
+                    throw PortfolioIOError.invalid("Ausgewähltes Konto stimmt nicht mit dem Importziel überein")
+                }
+                if let portfolio = selectedPortfolio, portfolio.id != context.portfolioId || portfolio.id.isEmpty {
+                    throw PortfolioIOError.invalid("Ausgewähltes Depot stimmt nicht mit dem Importziel überein")
+                }
+                func validateTarget(_ value: String, expected: String?, field: String) throws {
+                    let name = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !name.isEmpty else { return }
+                    guard let expected, name == expected else { throw PortfolioIOError.invalid("CSV-\(field) stimmt nicht mit dem ausgewählten Ziel überein") }
+                }
+                if case let .accounts(primary, secondary) = mapping.transferTargets,
+                   primary.id != secondary.id, primary.name == secondary.name,
+                   !get(row, "account").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    throw PortfolioIOError.invalid("CSV-Kontoname ist bei gleichnamigen ausgewählten Konten mehrdeutig")
+                }
+                if case let .portfolios(primary, secondary) = mapping.transferTargets,
+                   primary.id != secondary.id, primary.name == secondary.name,
+                   !get(row, "portfolio").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    throw PortfolioIOError.invalid("CSV-Depotname ist bei gleichnamigen ausgewählten Depots mehrdeutig")
+                }
+                try validateTarget(get(row, "account"), expected: selectedAccount?.name, field: "Konto")
+                try validateTarget(get(row, "portfolio"), expected: selectedPortfolio?.name, field: "Depot")
+                if !get(row, "account2nd").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !get(row, "portfolio2nd").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    throw PortfolioIOError.invalid("Gegenkonto oder Gegendepot ist für diese Buchung nicht zugeordnet")
+                }
+                if let selectedName = isPortfolio ? selectedPortfolio?.name : selectedAccount?.name {
+                    try validateTarget(get(row, "owner"), expected: selectedName, field: "Zielname")
+                }
                 let hasFXFields = ["gross", "currencyGross", "exchangeRate"].contains { !get(row, $0).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
                 if hasFXFields {
                     let rawCurrency = get(row, "currency").isEmpty ? context.baseCurrency : get(row, "currency").trimmingCharacters(in: .whitespacesAndNewlines)

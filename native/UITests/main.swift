@@ -2938,6 +2938,8 @@ try checkDividendPresentation()
 
 try checkDashboardLayoutEditing()
 count += try runAppModelChecks()
+count += try runAppModelTransferChecks()
 try checkDashboardYearlyHeatmap()
+try checkDashboardMonthlyHeatmap()
 
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

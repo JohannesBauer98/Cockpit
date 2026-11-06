@@ -93,6 +93,18 @@ public func collectClosedTrades(_ doc: PortfolioDocument, options: OverviewOptio
     return p == q ? a.offset < b.offset : p < q
   }.map(\.element)
   func consume(_ list: inout [TradeLot], _ amount: Decimal) -> [TradeLot]? {
+    // PP re-sorts open lots by their original purchase date before closing or
+    // transferring them; a transferred old lot may precede destination lots.
+    list = list.enumerated().sorted { a, b in
+      let left = a.element.start, right = b.element.start
+      let leftDay = localDay(left), rightDay = localDay(right)
+      if leftDay != rightDay { return leftDay < rightDay }
+      let leftKey = transactionTimeKey(left), rightKey = transactionTimeKey(right)
+      let leftTimed = !leftKey.hasPrefix(leftDay + "T00:00:")
+      let rightTimed = !rightKey.hasPrefix(rightDay + "T00:00:")
+      if leftTimed && rightTimed && leftKey != rightKey { return leftKey < rightKey }
+      return a.offset < b.offset
+    }.map(\.element)
     if list.reduce(Decimal(0), { $0 + $1.shares }) < amount { return nil }
     var left = amount
     var result: [TradeLot] = []

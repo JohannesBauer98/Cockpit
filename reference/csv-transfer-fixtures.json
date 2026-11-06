@@ -1,0 +1,498 @@
+[
+  {
+    "id": "account-transfer_out-same",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    }
+  },
+  {
+    "id": "account-transfer_out-fx",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "account-transfer_out-zero",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "0.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    }
+  },
+  {
+    "id": "account-transfer_out-filled",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "fees": "1.00",
+      "taxes": "2.00",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "account-transfer_in-same",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    }
+  },
+  {
+    "id": "account-transfer_in-fx",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "account-transfer_in-zero",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "0.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    }
+  },
+  {
+    "id": "account-transfer_in-filled",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "fees": "1.00",
+      "taxes": "2.00",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "portfolio-transfer_out-existing",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    },
+    "existingCurrency": "EUR"
+  },
+  {
+    "id": "portfolio-transfer_out-new",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    }
+  },
+  {
+    "id": "portfolio-transfer_out-zero",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "0.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    },
+    "existingCurrency": "EUR"
+  },
+  {
+    "id": "portfolio-transfer_out-filled",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "fees": "1.00",
+      "taxes": "2.00",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "portfolio-transfer_in-existing",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    },
+    "existingCurrency": "EUR"
+  },
+  {
+    "id": "portfolio-transfer_in-new",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    }
+  },
+  {
+    "id": "portfolio-transfer_in-zero",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "0.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    },
+    "existingCurrency": "EUR"
+  },
+  {
+    "id": "portfolio-transfer_in-filled",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "fees": "1.00",
+      "taxes": "2.00",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "account-transfer_in-fx-aligned",
+    "extractor": "account",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "account-transfer_in-filled-aligned",
+    "extractor": "account",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "fees": "1.00",
+      "taxes": "2.00",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "account-transfer_out-fx-target-mismatch",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "account-transfer_out-fx-reconciled",
+    "extractor": "account",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "99.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "account-transfer_in-fx-aligned-reconciled",
+    "extractor": "account",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_IN",
+      "value": "99.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "portfolio-transfer-out-new-fx",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  },
+  {
+    "id": "portfolio-transfer-out-existing-fx",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "portfolio-transfer-out-existing-no-fx",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "portfolio-transfer-out-new-gross-only",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "currencyGross": "USD"
+    }
+  },
+  {
+    "id": "portfolio-transfer-out-new-invalid-rate",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "110.00",
+      "currencyGross": "USD",
+      "exchangeRate": "bad"
+    }
+  },
+  {
+    "id": "portfolio-transfer-out-new-invalid-gross",
+    "extractor": "portfolio",
+    "primaryCurrency": "EUR",
+    "secondaryCurrency": "EUR",
+    "values": {
+      "date": "2025-01-15",
+      "type": "TRANSFER_OUT",
+      "value": "102.00",
+      "currency": "EUR",
+      "note": "synthetic note",
+      "shares": "5",
+      "isin": "US0378331005",
+      "name": "Test",
+      "gross": "bad",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9"
+    }
+  }
+]

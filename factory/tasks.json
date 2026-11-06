@@ -239,12 +239,13 @@
       "Unbekannte Profilreihen, Stile und XML-Metadaten erhalten; Originalkompatibilität getrennt vom nativen Metadatenerhalt ausweisen.",
       "Referenzierte und mehrdeutige Profile sowie neue hängende CONFIG_UUID-Verweise vor Speicherung abweisen; Legacy-Hydrierung ersetzt keine autoritativen Änderungen."
     ],
-    "scope": "Native Widget-/Filter-/Profilgrundlage und begrenzt bearbeitbare typisierte ChartProfiles vorhanden. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Weitere Originalserien, Styles, Typ-/Konfigurationsmatrix und sichtbare Bedienabnahme bleiben offen. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme.",
+    "scope": "Native Widget-/Filter-/Profilgrundlage und begrenzt bearbeitbare typisierte ChartProfiles vorhanden. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Weitere Originalserien, Styles, Typ-/Konfigurationsmatrix und sichtbare Bedienabnahme bleiben offen. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme. Monats-Heatmap: vollständige Kalendermonate, aktivierungsabhängige Vergleichsreihe, ALPHA/RELATIVE und Jahres-/Streuungs-/Mittelzusätze. Neun tatsächliche Original-Widgetfälle mit 250 Zellen (117 Zahlen, 133 leere Periodenzellen) und 302 Headless-Prüfungen. Fehlendes FX und nichtendliche Werte bleiben offen. Vorsteuer, Klassifizierung, komplexe freie Reihen und interaktive Bedienung weiterhin ungeprüft.",
     "evidence": [
       "reference/native-checkpoint.json",
       "reference/native-chart-profiles.comparison.json",
       "reference/native-chart-profile-style.comparison.json",
-      "reference/native-dashboard-yearly-heatmap.comparison.json"
+      "reference/native-dashboard-yearly-heatmap.comparison.json",
+      "reference/native-dashboard-monthly-heatmap.comparison.json"
     ]
   },
   {
@@ -1175,7 +1176,7 @@
     "id": "pdf.DeutscheBankPDFExtractor",
     "title": "PDF-Adapter DeutscheBank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1187,8 +1188,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "50 originale Deutsche-Bank-Belege vollständig inventarisiert: 36 finanzielle Matches, fünf reine Skip-Belege und neun geschützte Widersprüche. 170 finanzielle Zeilen und 14 Skips sowie 41 XML-Rundläufe mit 73 gezielten Prüfungen. Belegte EUR/USD/CAD-Trades, Erträge, Vorabpauschalen und Girobewegungen; keine allgemeine Adapter- oder Saldenparität.",
+    "evidence": [
+      "reference/native-deutschebank.comparison.json"
+    ]
   },
   {
     "id": "pdf.DirectaSimPDFExtractor",
@@ -3173,14 +3176,15 @@
       "import.csv",
       "export.csv"
     ],
-    "scope": "Explizite BUY/SELL/DELIVERY_INBOUND/OUTBOUND mit vollständigem Brutto/Währung/Kurs und gültigen PP-Währungspaaren; Delivery ohne Konto. 331 neue Originalfälle: 298 exakte Matches (20 mit sichtbarer Original-Auslassungswarnung), 33 geschützte Modi; 388 gezielte native CSV-Prüfungen. Typabhängige Kostenformeln, geordnete Units, 184 originale Währungscodes, passende vorhandene FX-Ertrags-/Steuer-/Gebührenwertpapiere und alle 298 XML-Rundläufe geprüft. Originalheader-Alias und atomare Zeilen bleiben erhalten. Implizite Kurse, Bruttoumschreibung, Gegenkonto-/Depotüberträge und allgemeine CSV-Parität bleiben offen; Tabellenexport nicht verlustfrei.",
+    "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei.",
     "acceptance": [
-      "Explizite Depot-/Kontocashflow-Modi und PP-Währungscodes gegen Originalmatrix vergleichen (begrenzte Teilmenge belegt).",
-      "Offene implizite Kursmodi und explizite Gegenkonto-/Depotüberträge separat inventarisieren und originalbelegt erweitern.",
+      "Explizite Depot-/Kontocashflow-Modi und PP-Währungscodes sowie ausgewählte Überträge gegen Originalmatrix vergleichen.",
+      "Offene implizite Kursmodi und Zuordnung beliebiger unterschiedlicher Ziele je Zeile separat inventarisieren und originalbelegt erweitern.",
       "Fehlerhafte Vorschauen atomar sperren; Tabellenexport nicht als verlustfrei ausgeben."
     ],
     "evidence": [
-      "reference/native-csv-explicit.comparison.json"
+      "reference/native-csv-explicit.comparison.json",
+      "reference/native-csv-transfers.comparison.json"
     ]
   },
   {
@@ -3229,7 +3233,7 @@
     "id": "report-payments-boundaries",
     "title": "Payments: eingeschränkte Transfers und Short-Durchschnittskosten",
     "owner": "domain",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "returns",
       "fx"
@@ -3238,13 +3242,15 @@
       "returns.attribution",
       "trades.analysis"
     ],
-    "scope": "Aktuelle begrenzte Payments-Goldens bleiben maßgeblich; keine allgemeine Abdeckung.",
+    "scope": "35 Originalvergleiche belegen FIFO-Reihenfolge übertragener älterer Lose und MovingAverage-Berichte abgeschlossener Long-Phasen vor späterem Short. Full-/Quell-/Zieldepot, TRADES/ALL, Brutto/Netto sowie drei gleichdatierte 10:00/00:00/09:00-Loskonstellationen. Komplexe Shortüberträge und allgemeine Reihenfolgeparität bei nichttransitivem Originalkomparator bleiben offen.",
     "acceptance": [
       "Depotgefilterte Transfers, mehrere Depots pro Wertpapier und Short-Überträge gegen PP prüfen.",
       "Gleitenden Durchschnitt bei Shortpositionen unabhängig prüfen.",
       "Bestehende explizite Fehlermeldungen erst bei belegter Ergebnisgleichheit entfernen."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-payments-boundaries.comparison.json"
+    ]
   },
   {
     "id": "report-rebalance-general",
@@ -3279,7 +3285,7 @@
       "risk",
       "benchmark"
     ],
-    "scope": "Alle 63 Original-Registrykennungen sind tatsächlichen nativen Rendererpfaden zugeordnet; offene Konfigurationen werden einzeln ausgewiesen. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme.",
+    "scope": "Alle 63 Original-Registrykennungen sind tatsächlichen nativen Rendererpfaden zugeordnet; offene Konfigurationen werden einzeln ausgewiesen. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme. Monats-Heatmap: vollständige Kalendermonate, aktivierungsabhängige Vergleichsreihe, ALPHA/RELATIVE und Jahres-/Streuungs-/Mittelzusätze. Neun tatsächliche Original-Widgetfälle mit 250 Zellen (117 Zahlen, 133 leere Periodenzellen) und 302 Headless-Prüfungen. Fehlendes FX und nichtendliche Werte bleiben offen. Vorsteuer, Klassifizierung, komplexe freie Reihen und interaktive Bedienung weiterhin ungeprüft.",
     "acceptance": [
       "PP-Widgetregistry gegen nativen Katalog mit expliziten Lücken abgleichen.",
       "Jedes neue Widget benötigt Kennzahl-, Perioden-, Gruppen- und XML-Konfigurationstest.",
@@ -3287,7 +3293,8 @@
     ],
     "evidence": [
       "reference/native-dashboard-widget-matrix.json",
-      "reference/native-dashboard-yearly-heatmap.comparison.json"
+      "reference/native-dashboard-yearly-heatmap.comparison.json",
+      "reference/native-dashboard-monthly-heatmap.comparison.json"
     ]
   },
   {

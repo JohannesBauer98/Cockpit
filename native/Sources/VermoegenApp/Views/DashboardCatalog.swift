@@ -186,6 +186,9 @@ enum DashboardWidgetKind: String, CaseIterable, Identifiable, Sendable {
     }
     if self == .ratio { keys.insert("SECONDARY_DATA_SERIES") }
     if self == .yearlyReturnHeatmap { keys.formUnion(["LAYOUT", "COLOR_SCHEMA"]) }
+    if self == .monthlyReturnHeatmap {
+      keys.formUnion(["LAYOUT", "COLOR_SCHEMA", "SECONDARY_DATA_SERIES", "CALCULATION_METHOD"])
+    }
     if self == .exchangeRate { keys.insert("EXCHANGE_RATE_SERIES") }
     if self == .website { keys.insert("URL") }
     if self == .fire { keys.formUnion(["FIRE_NUMBER", "FIRE_MONTHLY_SAVINGS", "FIRE_RETURNS"]) }

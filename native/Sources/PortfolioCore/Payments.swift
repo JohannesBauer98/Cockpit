@@ -154,9 +154,15 @@ public func calculatePayments(
         let longTrades = collection.trades.filter(\.isLong)
         let longTradeSecurities = Set(longTrades.map(\.securityId))
         let longClosingIds = Set(longTrades.compactMap { $0.transactionIds.last })
-        for row in orderedPortfolioTransactions(portfolioRows) {
+        let ordered = orderedPortfolioTransactions(portfolioRows)
+        var lastClosingIndex: [String: Int] = [:]
+        for (index, row) in ordered.enumerated() where longClosingIds.contains(row.id) {
+          if let sid = row.securityId { lastClosingIndex[sid] = index }
+        }
+        for (index, row) in ordered.enumerated() {
           if row.type.hasPrefix("TRANSFER_") { continue }
-          guard let sid = row.securityId, longTradeSecurities.contains(sid) else { continue }
+          guard let sid = row.securityId, longTradeSecurities.contains(sid),
+            let last = lastClosingIndex[sid], index <= last else { continue }
           var average = averages[sid] ?? (shares: 0, actualShares: 0, cost: 0)
           let shares = try decimal(row.shares)
           guard shares > 0, let charges = try unitSum(row, types: ["FEE", "TAX"]) else {

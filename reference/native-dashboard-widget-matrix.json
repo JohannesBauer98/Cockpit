@@ -160,7 +160,7 @@
     {
       "id": "HEATMAP",
       "nativeCase": "monthlyReturnHeatmap",
-      "nativePath": "DashboardReportCache.periodicReport"
+      "nativePath": "DashboardReportCache.monthlyHeatmapReport"
     },
     {
       "id": "HEATMAP_YEARLY",
@@ -324,7 +324,7 @@
         "HEATMAP"
       ],
       "original": "PerformanceHeatmapWidget mit ExcessReturnDataSeriesConfig, ExcessReturnOperatorConfig, HeatmapOrnamentConfig, ColorSchemaConfig",
-      "native": "periodicReport berechnet einzelne Monatswerte; zusätzliche Vergleichsreihe, Rechenoperator, Ornamente und Farben fehlen."
+      "native": "Monatsmatrix, Vergleichsreihe (Differenz oder relativ), Originalzusätze und Farben sind umgesetzt. Unbekannte und noch ungestützte Vorsteuer-, Klassifizierungs- oder freie Vergleichsreihen bleiben offen; fehlende FX werden nicht als Null gewertet."
     },
     {
       "widgets": [
@@ -351,5 +351,6 @@
       "native": "Jahresmatrix und Originalzusätze unterstützt; zusätzliche Vorsteuer-, Klassifizierungs- und frei konfigurierte Datenreihen bleiben geschützt. Fehlende Kurse und nicht bewertbare Bereiche bleiben offen; die Mittelwertspalte bleibt bei unvollständigen Reihen ebenfalls offen."
     }
   ],
-  "yearlyReference": "reference/dashboard-yearly-heatmap.pp-0.90.0.json"
+  "yearlyReference": "reference/dashboard-yearly-heatmap.pp-0.90.0.json",
+  "monthlyReference": "reference/dashboard-monthly-heatmap.pp-0.90.0.json"
 }

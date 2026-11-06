@@ -1,0 +1,123 @@
+{
+  "passed": true,
+  "scope": "Portfolio Performance 0.90.0 HEATMAP. Originales PerformanceHeatmapWidget und DataSeriesCache im Vergleich mit DashboardReportCache.evaluate.",
+  "original": {
+    "fixture": {
+      "path": "reference/dashboard-monthly-heatmap.pp-0.90.0.json",
+      "sha256": "a5694760aa5988bc24c8bb61cbc4e2f86fa91bf23fe0b3ac28b0ae4f036fe8df"
+    },
+    "provenance": {
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "jarSha256": {
+        "name.abuchen.portfolio_0.90.0.jar": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "name.abuchen.portfolio.ui_0.90.0.jar": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587"
+      },
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "harnessSha256": "9f5df315f748f20488beac604aeb268df6d269bda67ecaa733259fb9e30b084b",
+      "runnerSha256": "8ced8ffa65dfa91c532c35a48682b539618b510eaca048ea1e5f8d2e81df99c5"
+    },
+    "cases": 9,
+    "matchingCells": 250,
+    "matchingNumericCells": 117,
+    "matchingOutsidePeriodCells": 133,
+    "reproduction": "python3 tools/oracle/run-dashboard-monthly-heatmap.py",
+    "byteIdenticalRuns": 2,
+    "groupMethod": "PP PortfolioClientFilter 50 % / 75 % für Konten; Registry des Ursprungsmandanten liefert den ungehaltenen Benchmark."
+  },
+  "nativeChecks": {
+    "targetedAssertions": 302,
+    "fullUIAssertions": 1149,
+    "logs": [
+      {
+        "path": "work/ui-check-monthly-heatmap-verified-targeted.log",
+        "sha256": "91492f71e120d978ff60437441685f575294cf6e56688fa1006afda6de1e6f65"
+      },
+      {
+        "path": "work/ui-check-monthly-heatmap-final.log",
+        "sha256": "1cd921a42a216e89f965a9e5dbc16e83e390f916e5cf854390712c439043cd51"
+      }
+    ],
+    "coverage": [
+      "PP-Periodencode, Monatsende als exklusiver Beginn, Schalttag, volle berührte Monate, Jahreswechsel",
+      "Vergleich erst ab erstem Bestand, Differenz und relative Rendite, Jahresrendite, Populationsstreuung und geometrische Mittel",
+      "Konto, Depot mit Verrechnungskonto, Benchmark als Primär- und Vergleichsreihe, gewichtete Kontengruppe",
+      "Leeres Konto, ausgeschlossene Vergleichsreihe, fehlende Benchmark-FX, unbekannte Importoptionen",
+      "XML-Rundlauf mit Primär-/Vergleichs-ID, RELATIVE, LAYOUT, COLOR_SCHEMA und REPORTING_PERIOD bis zum Renderer"
+    ]
+  },
+  "appTarget": {
+    "target": "VermoegenApp",
+    "sdk": "MacOSX26.5.sdk",
+    "isolatedScratchBuild": true,
+    "log": {
+      "path": "work/ui-build-monthly-heatmap-final.log",
+      "sha256": "0ec17f8c7a8254123b9df23d5862f97b2daa4fd6796977eb86ab0ad5cad117d9"
+    }
+  },
+  "sourceFiles": [
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardCatalog.swift",
+      "sha256": "e27af690e423ea15a3abaf95bf88cba905ba6fe424a2eb30f3ebdeb82a760c3f"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardReports.swift",
+      "sha256": "3c92ce81929030008c895c7622d6d858912d9350d6e090f3a936c21b85d4a6a2"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardWidgetOptions.swift",
+      "sha256": "46b5c14285c2d1d78f6747d96d0643b34eb45684303c71b63fad98b5ed759984"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardsPage.swift",
+      "sha256": "57c71d4d1f6cab22cef22c8805d041ab5103b44a1cc30f75fda070c294ae99d1"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardMonthlyHeatmap.swift",
+      "sha256": "f003a6302ed1c72fd9363572152e6f8bf36ec6019986c5ed5f55dee4d5261741"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardMonthlyHeatmapReport.swift",
+      "sha256": "1ca3a97990631419466181f6573205e808dc59cc3767d96ad4c89ca3aae7697d"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardMonthlyHeatmapView.swift",
+      "sha256": "8adf2dc8b0b9762987f9d13b3d881c9029a1ed0d1798a755eb105cc760ff7536"
+    },
+    {
+      "path": "native/UITests/DashboardMonthlyHeatmapChecks.swift",
+      "sha256": "95995499c9153abc4cc40174f353c485e88e43e858f55343a76cc94f76d27608"
+    },
+    {
+      "path": "native/UITests/check.py",
+      "sha256": "ac828c8e69fd5a788b6a317744154f3af4b62bfd7135a1d2bcf7a0466adc44d4"
+    },
+    {
+      "path": "native/UITests/main.swift",
+      "sha256": "6cef38c2df38f1627643f69aec786ef4292fef6d68f8afdd773923b4a20fc650"
+    },
+    {
+      "path": "tools/oracle/DashboardMonthlyHeatmapOracle.java",
+      "sha256": "9f5df315f748f20488beac604aeb268df6d269bda67ecaa733259fb9e30b084b"
+    },
+    {
+      "path": "tools/oracle/run-dashboard-monthly-heatmap.py",
+      "sha256": "8ced8ffa65dfa91c532c35a48682b539618b510eaca048ea1e5f8d2e81df99c5"
+    },
+    {
+      "path": "reference/dashboard-monthly-heatmap.xml",
+      "sha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14"
+    },
+    {
+      "path": "reference/payments-charges.xml",
+      "sha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59"
+    }
+  ],
+  "limitations": [
+    "Unterstützte ausgewählte Reihen sind Portfolio gesamt, Konto, Depot mit und ohne Verrechnungskonto, Wertpapier, Benchmark und einfache vorhandene Konto-/Depotfilter. Vorsteuer, Klassifizierung und komplexe frei konfigurierte Filter bleiben geschützt.",
+    "Bei vollständig fehlenden Benchmark-Kursen oder FX sowie außerhalb des gewählten Berichtsbereichs bleibt die Rendite offen; eine unbekannte Vergleichsreihe wird nicht still als Einzelrendite dargestellt.",
+    "Unbelegte Zellen innerhalb des Berichtszeitraums lassen auch abhängige Streuung und Mittel offen. Kalenderzellen außerhalb des Zeitraums bleiben leer und gehen nicht in Mittelwerte ein.",
+    "Das Oracle vergleicht die Tabellenwerte der unveränderten Originalklassen. Native macOS-Interaktion und SWT-Pixel sind nicht geprüft."
+  ]
+}
