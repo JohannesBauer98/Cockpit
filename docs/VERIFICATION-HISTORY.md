@@ -160,3 +160,7 @@ Der neue native Adapter wurde mit 30 unveränderten öffentlichen Commerzbank-Be
 Der große Korpus besteht nun mit 463/562 ausgewählten Fällen; sämtliche bisherigen 443 akzeptierten Dateien bleiben erhalten, keine Mismatches. Die kleine öffentliche Regression umfasst 144 Banktexte plus drei synthetische Flex-Statements. 13 zusätzliche Grenzprüfungen decken Ablehnungen, Absender, Netto-Cent, Vorsteuerwarnung und vorhandene Wertpapierkennungen ab. Der SecurityCache-Quellvertrag wird nativ als ISIN-/Tickerpräfix-/WKN-Fallback mit Mehrdeutigkeitsprüfung umgesetzt; bestehende Metadaten werden dabei nicht ergänzt.
 
 Ausgeführter eigener Integrationslauf: 1129 Prüfungen (126 Core, 791 XML/Import einschließlich großem PDF-Korpus, 59 Datenbank, 148 Marktdaten, fünf Anmeldeprüfungen; private Matrix nicht aktiviert). Log `.local/native-commerzbank-check.log`. Release/Signatur/UI und private Referenz werden im nachfolgenden Root-Checkpoint getrennt geprüft.
+
+## Historischer Stand f72c2ac
+
+Der vorangehende native Release `20261106T012909Z-33c1fd6d` bestand 3480 Prüfungen in Debug und Release (867 Core, 1136 IO, 77 SQLite, 1322 Marktdaten, 7 Anmeldung, 71 private Vergleiche), 181 Ansichtsprüfungen und 18 Factorytests. Der damals akzeptierte Bankkorpus umfasste 542/594 Fälle. Der Stand enthielt Konto-/Depotdetails, begrenzte JSON-Arraybereiche und Indexlisten sowie zusätzliche Postbank-Basisbelege. Spätere Depotdetail-, HTML- und Ertragsnachweise gehören zu ihren eigenen Ausführungszeitpunkten.

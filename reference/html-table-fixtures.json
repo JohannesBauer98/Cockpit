@@ -1,0 +1,227 @@
+{
+  "originalPublicFixtures": [
+    {
+      "name": "HTMLTableQuoteFeedHistoricalSample.html",
+      "originalSha256": "a01307cd940428f94979adfd87fa14ab73859817d6a8a45a82f6885dca077603",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b"
+    },
+    {
+      "name": "HTMLTableQuoteFeedHistoricalSample2.html",
+      "originalSha256": "23f72e2d482dc13dfc9d146075b24b86e1adf5f12432e9351e7828038bcb617d",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b"
+    },
+    {
+      "name": "HTMLTableQuoteFeedNonHistoricalSample.html",
+      "originalSha256": "32d47288a3d33b0f42f3f82fcd02a6d55fe37249493d47cd9d8c6b0351565fb5",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b"
+    }
+  ],
+  "oracleDate": "2026-11-06",
+  "cases": [
+    {
+      "id": "HTMLTableQuoteFeedHistoricalSample",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!DOCTYPE html>\n<html>\n\n<head>\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n    <title>Druckansicht - Titel</title>\n</head>\n\n<body>\n    <div class=\"container\">\n        <header>\n            <h1>Historische Kurse zu DNB Fund - Technology - A EUR ACC (LU0302296495)</h1>\n        </header>\n        <main role=\"main\">\n            <table>\n                <thead>\n                    <tr>\n                        <th class=\"text-left\" width=\"64px\">Datum</th>\n                        <th>Eröffnung</th>\n                        <th>Hoch</th>\n                        <th>Tief</th>\n                        <th>Schluss</th>\n                        <th>Volumen</th>\n                    </tr>\n                </thead>\n                <tfoot>\n                    <tr>\n                        <th class=\"text-left\" width=\"64px\">Datum</th>\n                        <th>Eröffnung</th>\n                        <th>Hoch</th>\n                        <th>Tief</th>\n                        <th>Schluss</th>\n                        <th>Volumen</th>\n                    </tr>\n                </tfoot>\n                <tbody>\n                    <tr>\n                        <td class=\"text-left\" width=\"64px\">03.12.2020</td>\n                        <td>665,89</td>\n                        <td>675,00</td>\n                        <td>665,89</td>\n                        <td>675,00</td>\n                        <td>0</td>\n                    </tr>\n                    <tr>\n                        <td class=\"text-left\" width=\"64px\">04.12.2020</td>\n                        <td>675,00</td>\n                        <td>675,37</td>\n                        <td>667,46</td>\n                        <td>675,37</td>\n                        <td>3</td>\n                    </tr>\n                    <tr>\n                        <td class=\"text-left\" width=\"64px\">07.12.2020</td>\n                        <td>678,24</td>\n                        <td>680,31</td>\n                        <td>677,13</td>\n                        <td>677,13</td>\n                        <td>8</td>\n                    </tr>\n                </tbody>\n            </table>\n        </main>\n    </div>\n</body>\n\n</html>"
+    },
+    {
+      "id": "HTMLTableQuoteFeedHistoricalSample2",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!DOCTYPE html lang=\"en\">\n<html>\n\n<head>\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n    <title>Feed Sample</title>\n</head>\n\n<body>\n    <div class=\"container\">\n        <header>\n            <h1>Some random header</h1>\n        </header>\n        <div>\n            <table>\n            \t<thead>\n\t            \t<tr>\n\t            \t\t<th><div><button><span>Date</span></button></div></th>\n\t            \t\t<th><div><button><span>Price</span></button></div></th>\n\t            \t\t<th><div><button><span>Open</span></button></div></th>\n\t            \t\t<th><div><button><span>High</span></button></div></th>\n\t            \t\t<th><div><button><span>Low</span></button></div></th>\n\t            \t\t<th><div><button><span>Vol.</span></button></div></th>\n\t            \t\t<th><div><button><span>Change %</span></button></div></th>\n\t            \t</tr>\n            \t</thead>\n            \t<tbody>\n            \t\t<tr>\n            \t\t\t<td><time datetime=\"08/24/2022\">08/24/2022</time></td>\n            \t\t\t<td>1.55</td>\n            \t\t\t<td>1.73</td>\n            \t\t\t<td>1.78</td>\n            \t\t\t<td>1.54</td>\n            \t\t\t<td>1.10M</td>\n            \t\t\t<td>-0.30%</td>\n            \t\t</tr>\n            \t\t<tr>\n            \t\t\t<td><time datetime=\"08/23/2022\">08/23/2022</time></td>\n            \t\t\t<td>1.73</td>\n            \t\t\t<td>1.68</td>\n            \t\t\t<td>1.89</td>\n            \t\t\t<td>1.73</td>\n            \t\t\t<td>1.50M</td>\n            \t\t\t<td>+0.50%</td>\n            \t\t</tr>\n            \t</tbody>\n        \t</table>\n    \t</div>\n    </div>\n</body>\n\n</html>"
+    },
+    {
+      "id": "HTMLTableQuoteFeedNonHistoricalSample",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!DOCTYPE html>\n<html>\n\n<head>\n    <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n    <title>Druckansicht - Titel</title>\n</head>\n\n<body>\n    <div class=\"container\">\n        <header>\n            <h1>Times &amp; Sales zu DNB Fund - Technology - A EUR ACC (LU0302296495)</h1>\n        </header>\n        <main role=\"main\">\n            <table>\n                <thead>\n                    <tr>\n                        <th class=\"text-left\" width=\"64px\">Zeit</th>\n                        <th>Kurs</th>\n                        <th>Stück</th>\n                        <th>Kumuliert</th>\n                    </tr>\n                </thead>\n                <tfoot>\n                    <tr>\n                        <th class=\"text-left\" width=\"64px\">Zeit</th>\n                        <th>Kurs</th>\n                        <th>Stück</th>\n                        <th>Kumuliert</th>\n                    </tr>\n                </tfoot>\n                <tbody>\n                    <tr>\n                        <td class=\"text-left\" width=\"64px\">11:15:19</td>\n                        <td>671,75</td>\n                        <td>0</td>\n                        <td>15</td>\n                    </tr>\n                    <tr>\n                        <td class=\"text-left\" width=\"64px\">08:01:58</td>\n                        <td>669,00</td>\n                        <td>0</td>\n                        <td>0</td>\n                    </tr>\n                    <tr>\n                        <td class=\"text-left\" width=\"64px\">14:30:23</td>\n                        <td>671,40</td>\n                        <td>0</td>\n                        <td>19</td>\n                    </tr>\n                </tbody>\n            </table>\n        </main>\n    </div>\n</body>\n\n</html>"
+    },
+    {
+      "id": "german-nav-high-low",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum (MEZ)</th><th>Rücknahmepreis EUR</th><th>Tageshoch</th><th>Tagestief</th></tr></thead><tbody><tr><td>03.11.2025</td><td>1.234,56</td><td>1.250,12</td><td>1.220,01</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "french-columns",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"fr\"><body><table><thead><tr><th>Date</th><th>Valeur liquidative</th><th>plus haut</th><th>plus bas</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1 234,56</td><td>1 250,12</td><td>1 220,01</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "single-comma-en",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"en\"><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1,234</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "single-comma-de",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1,234</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "single-comma-en-US",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"en-US\"><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1,234</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "single-comma-unknown",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1,234</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "apostrophe-en",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"en\"><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1'234.56</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "apostrophe-de",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1'234.56</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "apostrophe-unknown",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1'234.56</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-0",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>3. Nov. 2025</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-1",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>3. November 2025</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-2",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>Nov 3, 2025</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-3",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>Nov 03 2025</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-4",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>3 Nov 2025</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-5",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>2025.11.03.</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-6",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>11/3/2025</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-7",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>13/11/2025</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-8",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>03.11.25</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "date-format-9",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"de\"><body><table><thead><tr><th>Datum</th><th>Schlußkurs</th></tr></thead><tbody><tr><td>11/3/25</td><td>123,45</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "intraday-descending-time",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Datum</th><th>Zeit</th><th>Zuletzt</th><th>Hoch</th><th>Tief</th></tr></thead><tbody><tr><td>2025-11-03</td><td>09:00:00</td><td>10</td><td>11</td><td>9</td></tr><tr><td>2025-11-03</td><td>17:30:00</td><td>12</td><td>13</td><td>10</td></tr><tr><td>2025-11-02</td><td>20:00:00</td><td>8</td><td>9</td><td>7</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "time-only-today",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Zeit</th><th>Close</th></tr></thead><tbody><tr><td>09:00:00</td><td>10</td></tr><tr><td>17:30:00</td><td>12</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "duplicate-without-time-first",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>10</td></tr><tr><td>2025-11-03</td><td>12</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "first-valid-table",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>10</td></tr></tbody></table><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>99</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "ignore-nonquote-table",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Name</th><th>Number</th></tr></thead><tbody><tr><td>A</td><td>42</td></tr></tbody></table><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>10</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "missing-high-low",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th><th>High</th><th>Low</th></tr></thead><tbody><tr><td>2025-11-03</td><td>10</td><td>-</td><td>-</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "bad-row-followed-valid",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>not-date</td><td>12</td></tr><tr><td>2025-11-03</td><td>10</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "last-column-shape-mismatch",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>10</td><td>99</td></tr><tr><td>2025-11-04</td><td>12</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "german-smart-invalid-date",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Datum</th><th>Schlusskurs</th></tr></thead><tbody><tr><td>31.02.2025</td><td>10</td></tr><tr><td>03.11.2025</td><td>12</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "invalid-first-valid-second",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>not-date</td><td>10</td></tr></tbody></table><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>99</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "prefix-suffix-numbers",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<!doctype html><html lang=\"en\"><body><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>12.34 USD</td></tr><tr><td>2025-11-04</td><td>$12.34</td></tr><tr><td>2025-11-05</td><td>1.000000005</td></tr></tbody></table></body></html>"
+    },
+    {
+      "id": "scientific-number-0",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1E3</td></tr></tbody></table></html>"
+    },
+    {
+      "id": "scientific-number-1",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1E-3</td></tr></tbody></table></html>"
+    },
+    {
+      "id": "scientific-number-2",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1E+3</td></tr></tbody></table></html>"
+    },
+    {
+      "id": "scientific-number-3",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1e3</td></tr></tbody></table></html>"
+    },
+    {
+      "id": "scientific-number-4",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1E</td></tr></tbody></table></html>"
+    },
+    {
+      "id": "scientific-number-5",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1.25E2 USD</td></tr></tbody></table></html>"
+    },
+    {
+      "id": "scientific-number-6",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1,25E2</td></tr></tbody></table></html>"
+    },
+    {
+      "id": "scientific-number-7",
+      "provider": "GENERIC_HTML_TABLE",
+      "body": "<html><table><thead><tr><th>Date</th><th>Close</th></tr></thead><tbody><tr><td>2025-11-03</td><td>1E3.5</td></tr></tbody></table></html>"
+    }
+  ]
+}

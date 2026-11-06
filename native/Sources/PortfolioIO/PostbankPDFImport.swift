@@ -13,20 +13,24 @@ func parsePostbankSinglePDF(_ source: String, context: ImportContext) -> ImportP
     var result = ImportPreview(source: "Postbank")
     do {
         guard regexFirst(text, "(?im)^.*(?:Storno|Korrekturabrechnung)") == nil else { throw PortfolioIOError.invalid("Postbank-Storno benötigt Originalzuordnung") }
-        guard regexFirst(text, "^Anteilige Berechnungsgrundlage", options: .anchorsMatchLines) == nil else { throw PortfolioIOError.invalid("Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung") }
+        let joint = regexFirst(text, "^Anteilige Berechnungsgrundlage", options: .anchorsMatchLines) != nil
+        if joint { try validatePostbankJointIncome(text) }
+        if regexFirst(text, "^Kupongutschrift$", options: .anchorsMatchLines) != nil { try appendPostbankCoupon(text, context: context, result: &result); return result }
         if regexFirst(text, "^Abrechnung:", options: .anchorsMatchLines) != nil { try appendPostbankModernTrade(text, context: context, result: &result); return result }
         for (pattern, reason) in [
             ("^Kontoauszug", "Postbank-Kontoauszug benötigt eigene Buchungs-/Jahreszuordnung"),
             ("^Vorabpauschale$", "Postbank-Vorabpauschale benötigt eigene Steuer-/Nullbetragsregeln"),
-            ("^Kupongutschrift$", "Postbank-Kuponlayout benötigt eigene Nominal-/Steuerzuordnung"),
             ("^Gutschrift von Investmentertr.gen$", "Postbank-Investmentertrag mit anrechenbarer Quellensteuer benötigt eigene Bruttozuordnung")
         ] { if regexFirst(text, pattern, options: .anchorsMatchLines) != nil { throw PortfolioIOError.invalid(reason) } }
         let tradeHeadings = regexMatches(text, "^Wertpapier Abrechnung (Kauf|Verkauf(?:-Festpreisgesch.ft)?|Ausgabe Investmentfonds|R.cknahme Investmentfonds)$", options: .anchorsMatchLines)
-        let dividendHeadings = regexMatches(text, "^(Dividendengutschrift|Ertragsgutschrift(?: nach . 27 KStG)?|Aussch.ttung Investmentfonds)$", options: .anchorsMatchLines)
+        let dividendHeadings = regexMatches(text, "^(Dividendengutschrift|Ertragsgutschrift(?: nach . 27 KStG)?|Aussch.ttung Investmentfonds|Zinsgutschrift)$", options: .anchorsMatchLines)
         guard tradeHeadings.count + dividendHeadings.count == 1 else { throw PortfolioIOError.invalid("Postbank: genau eine unterstützte Einzelabrechnung erwartet; Sammel-/Kupon-/Steuer-/Kontoauszugsformat noch offen") }
-        let positions = regexMatches(text, "^St.ck (\(pdfNumber)) (.+?) ([A-Z]{2}[A-Z0-9]{9}[0-9]) \\(([A-Z0-9]{6})\\)$", options: .anchorsMatchLines)
+        let positions = regexMatches(text, "^(St.ck|[A-Z]{3}) (\(pdfNumber)) (.+?) ([A-Z]{2}[A-Z0-9]{9}[0-9]) \\(([A-Z0-9]{6})\\)$", options: .anchorsMatchLines)
         guard positions.count == 1 else { throw PortfolioIOError.invalid("Postbank: genau eine Stückposition mit ISIN/WKN erwartet") }
-        let p = positions[0], shares = try importNumber(p[1], locale: "de")
+        let position = positions[0], bond = !position[1].hasPrefix("St")
+        guard !bond || (joint && dividendHeadings.first?[1] == "Zinsgutschrift") else { throw PortfolioIOError.invalid("Postbank: Nominalposition außerhalb der geprüften Zinsabrechnung") }
+        let p = [position[0], position[2], position[3], position[4], position[5]]
+        let shares = decimalString(decimalValue(try importNumber(p[1], locale: "de")) / (bond ? 100 : 1))
         let nets = regexMatches(text, "^Ausmachender Betrag (\(pdfNumber))([+-]?) ([A-Z]{3})$", options: .anchorsMatchLines)
         guard nets.count == 1 else { throw PortfolioIOError.invalid("Postbank: Nettobetrag nicht eindeutig") }
         let currency = try importCurrency(nets[0][3]), amount = try pdfAmount(nets[0][1])
@@ -48,9 +52,14 @@ func parsePostbankSinglePDF(_ source: String, context: ImportContext) -> ImportP
         } else {
             type = "DIVIDENDS"
             guard nets[0][2] == "+" else { throw PortfolioIOError.invalid("Postbank-Ertrag ist keine eindeutige Gutschrift") }
-            let payment = try pdfMatch(text, "^Zahlbarkeitstag (\(pdfDay)) .+? \(pdfNumber) ([A-Z]{3})$", "Postbank-Zahlbarkeit")
-            date = try importDate(payment[1]); securityCurrency = try importCurrency(payment[2])
-            let label = "(?:Dividendengutschrift(?: nach . 27 KStG)?|Aussch.ttung)"
+            if bond {
+                let payment = try pdfMatch(text, "^Zahlbarkeitstag (\(pdfDay)) Zinssatz p\\. a\\. \(pdfNumber) %$", "Postbank-Zinszahlbarkeit")
+                date = try importDate(payment[1]); securityCurrency = try importCurrency(position[1])
+            } else {
+                let payment = try pdfMatch(text, "^Zahlbarkeitstag (\(pdfDay)) .+? \(pdfNumber) ([A-Z]{3})$", "Postbank-Zahlbarkeit")
+                date = try importDate(payment[1]); securityCurrency = try importCurrency(payment[2])
+            }
+            let label = "(?:Dividendengutschrift(?: nach . 27 KStG)?|Aussch.ttung|Zinsertrag)"
             if securityCurrency == currency {
                 gross = try pdfAmount(pdfMatch(text, "^\(label) (\(pdfNumber))\\+ \(currency)$", "Postbank-Bruttoertrag")[1])
             } else {
@@ -59,6 +68,11 @@ func parsePostbankSinglePDF(_ source: String, context: ImportContext) -> ImportP
                 guard quoted > 0 else { throw PortfolioIOError.invalid("Postbank-Devisenkurs muss positiv sein") }
                 gross = try pdfAmount(values[2])
                 units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: try pdfAmount(values[1]), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quoted, scale: 10))))
+            }
+        }
+        if !joint {
+            for label in ["Kapitalertrags?steuer", "Solidarit.tszuschlag", "Kirchensteuer"] {
+                guard regexMatches(text, "^\(label) .+", options: .anchorsMatchLines).count <= 1 else { throw PortfolioIOError.invalid("Postbank: mehrere Steuerzeilen ohne ausgewiesene Halterzuordnung") }
             }
         }
         for line in text.components(separatedBy: "\n") {

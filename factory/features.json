@@ -78,14 +78,15 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/security/CostCalculation.java",
-      "scope": "Native FIFO-/Durchschnittsbewertung, transaktionsspezifisches FX und PP-All-History-Short-Einstand gegen Original geprüft (offen, teilweise gedeckt, Richtungswechsel, Wiedereröffnung). Wirtschaftliche Trade-Kosten sind davon getrennt; vollständige Geschäftsvorfallabdeckung offen.",
+      "scope": "Native FIFO-/Durchschnittsbewertung, transaktionsspezifisches FX und PP-All-History-Short-Einstand gegen Original geprüft (offen, teilweise gedeckt, Richtungswechsel, Wiedereröffnung). Wirtschaftliche Trade-Kosten sind davon getrennt; vollständige Geschäftsvorfallabdeckung offen. Materialisierte PP-Einzeldepotansichten: acht synthetische Originalfälle × FIFO/gleitender Durchschnitt, vor/nach Transferausgang und EUR/USD→EUR; interne Lotkosten sind davon getrennt. Gewinn in Berichtswährung geprüft; Original-Infinity bei Nullbasis wird nativ als fehlender Prozentsatz angezeigt. Weitere Filter-/Transferkonstellationen bleiben offen.",
       "evidence": [
         "reference/fx-security.pp-0.90.0.json",
         "reference/short-open.pp-0.90.0.json",
         "reference/short-partial-all-history.pp-0.90.0.json",
         "reference/crossing-attribution.pp-0.90.0.json",
         "reference/short-reopened.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift"
+        "native/Checks/CoreChecks.swift",
+        "reference/native-transfer-in-before-out.comparison.json"
       ]
     },
     {
@@ -241,7 +242,7 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
-      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Filter, Rekursion und Funktionen bleiben offen.",
+      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Filter, Rekursion und Funktionen bleiben offen. HTML-Kurstabellen: 41 Originalfälle/46 Originalkurszeilen, 89 neue Prüfungen; Original-Spalten-/Zahlen-/Datums-/Tagesauswahl und Latest-Metadaten begrenzt belegt. Unmögliche Kalenderdaten werden bewusst ausgelassen; Variablen-URLs und ungeprüfte Seiten bleiben offen.",
       "evidence": [
         "reference/native-public-indices.comparison.json",
         "reference/latest-provider-fixtures.pp-0.90.0.json",
@@ -251,7 +252,8 @@
         "reference/native-cs-sifting.comparison.json",
         "reference/native-leeway-cache.comparison.json",
         "reference/native-finnhub-quandl.comparison.json",
-        "reference/native-json-array-selectors.comparison.json"
+        "reference/native-json-array-selectors.comparison.json",
+        "reference/native-html-table.comparison.json"
       ]
     },
     {
@@ -368,7 +370,7 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. 151 Headless-Prüfungen; grafische Bedienprüfung am gesperrten Mac weiterhin offen.",
+      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen.",
       "evidence": [
         "native/UITests/main.swift",
         "reference/native-checkpoint.json"
@@ -1231,10 +1233,11 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:125",
-      "scope": "20/32 vollständig inventarisierte Originalbelege mit allen Buchungs-/Unit-Feldern verglichen; moderne Stückkäufe, Prozentnominale und atomare Mehrhandelsblöcke ergänzt. 28 Postbank-Grenzprüfungen; zwölf Varianten bleiben geschützt/offen, insbesondere Kauf05 mit ungeklärter 0,27-EUR-Differenz. Gesamtkorpus 542/594 ohne Regression.",
+      "scope": "25/32 vollständig inventarisierte Originalbelege mit allen Buchungs-/Unit-Feldern verglichen; zusätzlich EUR-/USD-Kupons und drei Erträge mit genau zwei ausgewiesenen 50-Prozent-Steueranteilen. 45 Postbank-Grenzprüfungen; sieben Varianten bleiben geschützt/offen. Gesamtkorpus 547/594 ohne Regression. Isolierter IO-Lauf 1163; neue Wertpapiere im Originalvergleich, keine allgemeine Währungsüberschreibung vorhandener Wertpapiere belegt.",
       "evidence": [
         "reference/native-postbank.comparison.json",
         "reference/native-postbank-expanded.comparison.json",
+        "reference/native-postbank-income.comparison.json",
         "reference/native-pdf-corpus.comparison.json"
       ]
     },

@@ -1,9 +1,9 @@
 {
   "formatVersion": 1,
-  "generatedAtUTC": "2026-11-06T01:27:06.003403+00:00",
+  "generatedAtUTC": "2026-11-06T01:43:18.372599+00:00",
   "scope": "PP FIFO-Kosten bei paarigem Depottransfer mit IN vor OUT: gleiche und verschiedene Kalendertage, zwischenliegender Kauf oder Verkauf, EUR und USD/EUR. Auch Stichtag nach IN vor OUT, FIFO EUR und USD/EUR im Gesamtmandanten.",
   "execution": {
-    "isolatedCoreChecks": 867,
+    "isolatedCoreChecks": 910,
     "engine": "Portfolio Performance 0.90.0"
   },
   "originalValues": {
@@ -66,7 +66,7 @@
   "qualification": "Depot-FIFO-Lose wurden über die Originalklasse CostCalculation je Eigentümer direkt ausgelesen. Native Holdings stimmen sowohl in Wertpapierwährung als auch je Depot in Berichtswährung exakt überein (416,66 / 416,67 EUR); fehlende historische Wechselkurse ergeben ausdrücklich nil. FIFO und Moving Average Attribution stimmen in den geprüften PP-Kategorien.",
   "limits": [
     "Ein vorzeitiger Losübertrag benötigt ein eindeutiges Paar gleicher Stückzahl und ausreichend vorhandene Lose.",
-    "Stichtage vor dem OUT sind für FIFO im Gesamtmandanten sowie den geprüften Gruppenfilter mit beiden Depots zu 100 % bzw. 50 % belegt; Moving Average und andere Filter-/Gewichtungskonstellationen sind nicht unabhängig belegt.",
+    "Stichtage vor dem OUT sind für FIFO im Gesamtmandanten sowie den geprüften Gruppenfilter mit beiden Depots zu 100 % bzw. 50 % belegt; Die gefilterten Einzeldepotansichten sind zusätzlich vor und nach OUT für FIFO und Moving Average mit EUR und USD/EUR belegt; andere Filter-/Gewichtungskonstellationen und ungefilterte Depotzeilen sind nicht unabhängig belegt.",
     "Andere zwischenliegende Buchungsarten und zeitgleiche Wertpapierbuchungen bleiben ausdrücklich unbestimmt.",
     "Die Folgetag-/Zwischenbuchungsfälle prüfen FIFO-Lose je Depot; weitergehende FX- oder Attribution-Parität dieser Varianten ist nicht behauptet.",
     "Während der ausstehenden Ausgangsbuchung warnen beide Positionen, dass PP-Lose und datierte Stückbestände getrennt behandelt."
@@ -143,6 +143,38 @@
     {
       "path": "reference/transfer-in-before-out-group-half-fx.pp-0.90.0.json",
       "sha256": "d0abb869d4296c8913d7cfe82af8e419be93d6da501a87c83482f30a41756fa6"
+    },
+    {
+      "path": "reference/transfer-depot-view-eur-after-destination.pp-0.90.0.json",
+      "sha256": "f0dba774d9d14be8f1620b010dd4b8787d97920918a8a494770a6d30b70cd53e"
+    },
+    {
+      "path": "reference/transfer-depot-view-eur-after-source.pp-0.90.0.json",
+      "sha256": "fb996002a566169e5686036e022bea75b7a9b38bd046c7c7b1e53a0b8bca45b1"
+    },
+    {
+      "path": "reference/transfer-depot-view-eur-before-destination.pp-0.90.0.json",
+      "sha256": "76b9f01a0c138c1615d6654d4cf494be6a7de0ad81ff3105ce5c17326b962518"
+    },
+    {
+      "path": "reference/transfer-depot-view-eur-before-source.pp-0.90.0.json",
+      "sha256": "9414e7923148f855d8b9ed1e7fe7da1dd22b4af431dd9656d139135841e22f48"
+    },
+    {
+      "path": "reference/transfer-depot-view-fx-after-destination.pp-0.90.0.json",
+      "sha256": "8ed12c1e6a680d3282aeb1d98b563a720eb2caf4962368a7dc6248be6c66217e"
+    },
+    {
+      "path": "reference/transfer-depot-view-fx-after-source.pp-0.90.0.json",
+      "sha256": "5dbe922d6f90adaf10501c178c085f5da31174ed3b54ceb6bb0fbcd4769ece95"
+    },
+    {
+      "path": "reference/transfer-depot-view-fx-before-destination.pp-0.90.0.json",
+      "sha256": "3ce040d6e45f9e3a2cef94816c291514794f0e98a88d76190f3ef29c8e15ba0b"
+    },
+    {
+      "path": "reference/transfer-depot-view-fx-before-source.pp-0.90.0.json",
+      "sha256": "d4a96c8a6347add747f9c5d68e1e7ba57d7e93a4715a4073e4c892c62ac78086"
     }
   ],
   "sourceHashes": [
@@ -152,19 +184,46 @@
     },
     {
       "path": "native/Checks/CoreChecks.swift",
-      "sha256": "1cb9e71c91044050d3ea22cd0f6445522ef2669806f82641c21c3542b95d777d"
+      "sha256": "0efde593a102dafff39c4aa171a05f7a1a11ce613fadee0bbade2dfa32c1f93a"
     },
     {
       "path": "tools/oracle/PortfolioOracle.java",
-      "sha256": "2f27eaa1e21c26ad6c3e4729caca5c64324891f12af7f1d874d835248cf356dc"
+      "sha256": "efd35b01d09dcdd8af7579fbe8e26a97665e3c5dcdc924b1429db19a95250a06"
     },
     {
       "path": "tools/oracle/run.py",
-      "sha256": "286ea22608ce053ac6b794fd952fe7b153b3283352b5a24c555092b29b372bd8"
+      "sha256": "22dffbcceb9123c21a3da2b22e0356f5f3284ab0711fc112e7e0e643a50f9a09"
     },
     {
       "path": "native/Sources/PortfolioCore/Models.swift",
       "sha256": "7ca5868fcfa7e60553f7d1b4cdece0f7baaa7770714d2a286ca411a092942aa4"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/HoldingReportMetrics.swift",
+      "sha256": "e0d549905f6972cb25b7380fae6a2ec4cad9f4f44b806860c7e093436eb18131"
     }
-  ]
+  ],
+  "depotViewEvidence": {
+    "source": "StatementOfAssetsViewer.Model erstellt den ClientSnapshot und LazySecurityPerformanceSnapshot aus dem gefilterten Client; PortfolioSnapshot/SecurityPosition liefern Stücke und Marktwert, keine eigenständigen FIFO- oder Durchschnittskosten.",
+    "beforeOut": {
+      "sourceShares": "10",
+      "destinationShares": "5",
+      "sourceFIFOandAverageEUR": "1000",
+      "destinationFIFOandAverageEUR": "0",
+      "sourceFIFOandAverageFXtoEUR": "833.33",
+      "destinationFIFOandAverageFXtoEUR": "0"
+    },
+    "afterOut": {
+      "sourceShares": "5",
+      "destinationShares": "5",
+      "sourceFIFOandAverageEUR": "500",
+      "destinationFIFOandAverageEUR": "0",
+      "sourceFIFOFXtoEUR": "416.66",
+      "sourceMovingAverageFXtoEUR": "416.67",
+      "destinationFIFOandAverageFXtoEUR": "0"
+    },
+    "qualification": "Die gefilterte Einzeldepot-Vermögensansicht stimmt in diesen synthetischen Fällen mit den Originalwerten. Ungefilterte native Depotzeilen sind eine eigene Darstellung und keine separat belegte PP-Vermögensübersicht.",
+    "scopeContract": "preparePortfolioReport(.portfolio) mit vollständigem Dokument bildet die PP-Depotfilter-Semantik bei Überträgen nicht nach; für die PP-Depotansicht materializePortfolioReport(.portfolio) und filterfreie OverviewOptions verwenden.",
+    "gainCurrency": "Holding.gain/gainPercent beziehen sich auf Wertpapierwährung. holdingReportMetrics berechnet Wert und Gewinn separat in Berichtswährung; alle 16 Kombinationen aus 8 Originalgoldens und beiden Kostenmethoden sind geprüft. Bei USD/EUR nach OUT FIFO entspricht dies 0,01 EUR/0,0024000384 %. Original-Infinity bei Einstand 0 wird nativ als nil-Prozentsatz dargestellt."
+  }
 }

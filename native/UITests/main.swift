@@ -1382,6 +1382,7 @@ try checkHistoricalSecurityPositions()
     depot.overview.securitiesValue == "60" && depot.overview.totalValue == "60"
       && depot.overview.balances.isEmpty && depot.overview.holdings.map(\.portfolioId) == [first.id]
       && depot.overview.holdings.map(\.shares) == ["10"]
+      && depot.positions.first?.metrics.value == "60"
       && depot.referenceBalance?.accountId == usd.id && depot.referenceBalance?.currency == "USD"
       && depot.referenceBalance?.balance == "860" && document.transactions == transactions,
     "Depotdetail bewertet nur das gewählte Depot und zeigt den unveränderten Verrechnungssaldo getrennt")
@@ -1392,6 +1393,8 @@ try checkHistoricalSecurityPositions()
   try require(
     unavailable.overview.securitiesValue == nil && unavailable.overview.holdings.first?.value == "120"
       && unavailable.overview.warnings.contains { $0.contains("Wechselkurs USD/EUR") }
+      && unavailable.positions.count == 1 && unavailable.positions.first?.metrics.value == nil
+      && unavailable.positions.first?.metrics.gain == nil
       && unavailable.referenceBalance?.balance == "860",
     "Fehlender Wechselkurs lässt Depotwert offen und erhält die Werte in Originalwährungen")
 
@@ -1404,6 +1407,208 @@ try checkHistoricalSecurityPositions()
 }
 
 try checkLedgerDetailReports()
+
+@MainActor func checkDepotDetailsAgainstOriginal() throws {
+  struct Original: Decodable {
+    struct Record: Decodable {
+      let shares: String
+      let endValue: String
+      let fifoCost: String
+      let fifoGain: String
+      let fifoGainRatio: String
+      let movingAverageCost: String
+      let movingAverageGain: String
+      let movingAverageGainRatio: String
+    }
+    struct Provenance: Decodable {
+      struct Options: Decodable { let portfolio: String }
+      let options: Options
+    }
+    let date: String
+    let baseCurrency: String
+    let securityPerformance: [Record]
+    let provenance: Provenance
+  }
+
+  func decimalString(_ scaled: String, divisor: Decimal = 100) -> String {
+    NSDecimalNumber(decimal: Decimal(string: scaled)! / divisor).stringValue
+  }
+
+  for currency in ["eur", "fx"] {
+    let suffix = currency == "fx" ? "-fx" : ""
+    var document = try parsePortfolioXML(
+      String(
+        contentsOfFile: "reference/transfer-in-before-out-next-day\(suffix).xml",
+        encoding: .utf8))
+    if currency == "fx" {
+      document.exchangeRates = try parseECBRates(
+        Data(contentsOf: URL(fileURLWithPath: "reference/payment-short-long-fx-rates.xml")))
+    }
+    for stage in ["before", "after"] {
+      for owner in ["source", "destination"] {
+        let name = "\(currency)-\(stage)-\(owner)"
+        let original = try JSONDecoder().decode(
+          Original.self,
+          from: Data(
+            contentsOf: URL(fileURLWithPath: "reference/transfer-depot-view-\(name).pp-0.90.0.json")))
+        let ownerId = original.provenance.options.portfolio
+        for method in ["fifo", "movingAverage"] {
+          let report = try calculateLedgerDetail(
+            .portfolio(ownerId), document: document,
+            options: OverviewOptions(date: original.date, costMethod: method))
+          guard report.positions.count == 1, let row = report.positions.first,
+            let expected = original.securityPerformance.first
+          else {
+            throw CheckFailure(description: "Position fehlt im Originalvergleich \(name)/\(method)")
+          }
+          let basis = method == "fifo" ? expected.fifoCost : expected.movingAverageCost
+          let gain = method == "fifo" ? expected.fifoGain : expected.movingAverageGain
+          let ratio = method == "fifo" ? expected.fifoGainRatio : expected.movingAverageGainRatio
+          let percent = Double(ratio)! * 100
+          let matchesPercentage =
+            percent.isFinite
+            ? row.metrics.gainPercent.map { abs($0 - percent) < 1e-9 } == true
+            : row.metrics.gainPercent == nil && row.gainPercentText == "—"
+              && row.gainPercentHelp?.contains("Einstand von 0") == true
+          try require(
+            report.overview.baseCurrency == original.baseCurrency
+              && report.overview.securitiesValue == decimalString(expected.endValue)
+              && row.holding.portfolioId == ownerId
+              && row.holding.shares == decimalString(expected.shares, divisor: 100_000_000)
+              && row.metrics.value == decimalString(expected.endValue)
+              && row.metrics.costBasis == decimalString(basis)
+              && row.metrics.gain == decimalString(gain) && matchesPercentage,
+            "Depotdetail folgt PP-Bestandswerten nach Übertrag \(name)/\(method)")
+          if name == "fx-after-source" && method == "fifo" {
+            try require(
+              row.holding.gain == "0" && row.metrics.gain == "0.01"
+                && row.gainPercentText.contains("0,0024000384"),
+              "Der EUR-Centgewinn erscheint trotz null USD-Gewinn mit sichtbarem Prozentwert")
+          }
+        }
+      }
+    }
+  }
+}
+
+try checkDepotDetailsAgainstOriginal()
+
+@MainActor func checkContextualBookingImport() throws {
+  let account = Account(id: "import-account", name: "Verrechnung", currency: "EUR")
+  let otherAccount = Account(id: "import-other-account", name: account.name, currency: "EUR")
+  let depot = Portfolio(id: "import-depot", name: "Depot", referenceAccountId: account.id)
+  let otherDepot = Portfolio(
+    id: "import-other-depot", name: depot.name, referenceAccountId: otherAccount.id)
+  let document = PortfolioDocument(
+    accounts: [otherAccount, account], portfolios: [otherDepot, depot])
+  let project = UUID()
+  let accountLaunch = BookingImportLaunch(project: project, target: .account(account.id), format: .csv)
+  let depotLaunch = BookingImportLaunch(project: project, target: .portfolio(depot.id), format: .pdf)
+  guard let cashTargets = accountLaunch.initialTargets(in: document, project: project),
+    let depotTargets = depotLaunch.initialTargets(in: document, project: project)
+  else {
+    throw CheckFailure(description: "Konten und Depots wurden im Importkontext nicht aufgelöst")
+  }
+  try require(
+    cashTargets == BookingImportTargets(accountId: account.id, portfolioId: nil)
+      && depotTargets == BookingImportTargets(accountId: account.id, portfolioId: depot.id)
+      && depotLaunch.initialTargets(in: document, project: UUID()) == nil,
+    "Importvorauswahl nutzt IDs im geöffneten Projekt auch bei gleichen Konten- und Depotnamen")
+
+  var changed = document
+  changed.accounts.removeLast()
+  let noReference = depotLaunch.initialTargets(in: changed, project: project)
+  try require(
+    noReference == BookingImportTargets(accountId: nil, portfolioId: depot.id)
+      && accountLaunch.initialTargets(in: changed, project: project) == nil
+      && (try? noReference?.context(in: changed)) == nil
+      && (try? depotTargets.context(in: changed)) == nil,
+    "Fehlendes Verrechnungskonto bleibt offen und gelöschtes Konto sperrt die Vorschau")
+
+  changed = document
+  changed.portfolios.removeLast()
+  try require(
+    depotLaunch.initialTargets(in: changed, project: project) == nil
+      && (try? depotTargets.context(in: changed)) == nil,
+    "Ein inzwischen gelöschtes Depot wird vor der Vorschau abgewiesen")
+
+  let cash = parseCSV(
+    "Datum;Typ;Betrag;Währung\n2025-01-01;DEPOSIT;50,00;EUR",
+    context: try cashTargets.context(in: document))
+  try require(
+    cash.errors.isEmpty && cash.transactions.count == 1
+      && cash.transactions.first?.ownerType == "account"
+      && cash.transactions.first?.ownerId == account.id,
+    "Die CSV-Vorschau bucht eine Einlage für das ausgewählte Konto")
+
+  let input = PDFImportInput(
+    id: "postbank-buy", filename: "Kauf02.pdf",
+    text: try String(contentsOfFile: "reference/importers/postbank-Kauf02.txt", encoding: .utf8))
+  let batch = parsePDFBatch([input], context: try depotTargets.context(in: document))
+  let preview = assembleImportBatch(batch, including: [input.id]).preview
+  try require(
+    preview.errors.isEmpty && preview.transactions.count == 2
+      && preview.transactions.first { $0.ownerType == "portfolio" }?.ownerId == depot.id
+      && preview.transactions.first { $0.ownerType == "account" }?.ownerId == account.id
+      && preview.transactions.first?.crossEntryId != nil
+      && preview.transactions.first?.crossEntryId == preview.transactions.last?.crossEntryId
+      && document.transactions.isEmpty && document.securities.isEmpty,
+    "Die Postbank-Vorschau verbindet das gewählte Depot und Verrechnungskonto ohne Übernahme")
+}
+
+try checkContextualBookingImport()
+
+@MainActor func checkBookingImportLabels() throws {
+  let sharedId = "konto-123456"
+  let otherId = "zweites-123456"
+  let accounts = [
+    Account(id: sharedId, name: "Abrechnung", currency: "EUR"),
+    Account(id: otherId, name: "Abrechnung", currency: "EUR"),
+    Account(id: "usd", name: "Abrechnung", currency: "USD"),
+  ]
+  let portfolios = [
+    Portfolio(id: sharedId, name: "Depot"),
+    Portfolio(id: otherId, name: "Depot"),
+    Portfolio(id: "similar", name: "Depot · ID 123456"),
+    Portfolio(id: "empty", name: BookingImportLabels.noPortfolio),
+  ]
+  let security = Security(id: sharedId, name: "Wertpapier", currency: "EUR")
+  let document = PortfolioDocument(securities: [security], accounts: accounts, portfolios: portfolios)
+  let labels = BookingImportLabels(document)
+  try require(
+    Set(accounts.map { labels.account($0.id) }).count == accounts.count
+      && labels.account(sharedId).hasPrefix("Abrechnung · EUR · ID ")
+      && labels.account(otherId).hasPrefix("Abrechnung · EUR · ID ")
+      && labels.account("usd") == "Abrechnung · USD",
+    "Gleichnamige Konten gleicher Währung mit gleichem ID-Ende bleiben eindeutig")
+  try require(
+    Set(portfolios.map { labels.portfolio($0.id) }).count == portfolios.count
+      && labels.portfolio("similar") == portfolios[2].name
+      && labels.portfolio("empty") != BookingImportLabels.noPortfolio,
+    "Depotbeschriftungen kollidieren weder mit anderen Anzeigenamen noch mit der leeren Auswahl")
+  let reordered = BookingImportLabels(
+    PortfolioDocument(accounts: Array(accounts.reversed()), portfolios: Array(portfolios.reversed())))
+  try require(
+    accounts.allSatisfy { labels.account($0.id) == reordered.account($0.id) }
+      && portfolios.allSatisfy { labels.portfolio($0.id) == reordered.portfolio($0.id) },
+    "Importbeschriftungen bleiben bei geänderter Reihenfolge stabil")
+
+  let accountRow = Transaction(
+    id: "cash", ownerType: "account", ownerId: sharedId, type: "DIVIDENDS",
+    date: "2025-01-01", amount: "50", currency: "EUR", shares: "0", securityId: sharedId)
+  var depotRow = accountRow
+  depotRow.ownerType = "portfolio"
+  let fromPreview = Security(id: "new", name: "Aus Beleg", currency: "EUR")
+  let previewLabels = BookingImportLabels(document, newSecurities: [fromPreview])
+  try require(
+    previewLabels.owner(accountRow) == "Konto · " + labels.account(sharedId)
+      && previewLabels.owner(depotRow) == "Depot · " + labels.portfolio(sharedId)
+      && previewLabels.security(accountRow.securityId) == security.name
+      && previewLabels.security(fromPreview.id) == fromPreview.name,
+    "CSV- und PDF-Vorschau lösen Konto, Depot und Wertpapier bei gemeinsamer ID typisiert auf")
+}
+
+try checkBookingImportLabels()
 
 var noteDocument = try parsePortfolioXML(
   String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))

@@ -16,6 +16,7 @@ struct RootView: View {
   @State private var editor: NativeEditor?
   @State private var focusedSecurity: String?
   @State private var ledgerDetail: LedgerDetailTarget?
+  @State private var contextualImport: BookingImportLaunch?
   @State private var bookingScope = BookingJournalScope.all
   @State private var bookingType = ""
   @State private var searching = false
@@ -67,6 +68,7 @@ struct RootView: View {
       editor = nil
       focusedSecurity = nil
       ledgerDetail = nil
+      contextualImport = nil
       bookingScope = .all
       bookingType = ""
       searchDestination = nil
@@ -76,12 +78,16 @@ struct RootView: View {
       if !ready {
         editor = nil
         ledgerDetail = nil
+        contextualImport = nil
         searchDestination = nil
         searching = false
       }
     }
     .onChange(of: ledgerDetail?.resolve(in: model.document) != nil) { _, exists in
       if !exists { ledgerDetail = nil }
+    }
+    .onChange(of: model.selection) { _, section in
+      if section != .transfer { contextualImport = nil }
     }
     .sheet(item: $editor) { value in
       NativeEditorSheet(editor: value, model: model)
@@ -205,7 +211,7 @@ struct RootView: View {
     switch model.selection {
     case .overview:
       OverviewPage(
-        model: model, onSecurity: openSecurity, onImport: { model.selection = .transfer },
+        model: model, onSecurity: openSecurity, onImport: openGeneralImport,
         onAllPositions: {
           focusedSecurity = nil
           model.selection = .securities
@@ -217,7 +223,7 @@ struct RootView: View {
         LedgerDetailPage(
           model: model, owner: owner, back: { ledgerDetail = nil },
           onSecurity: openSecurity, openAccount: openLedgerDetail, openBookings: openBookings,
-          edit: { editor = $0 })
+          importBookings: openContextImport, edit: { editor = $0 })
       } else {
         AccountsPage(
           model: model, edit: { editor = $0 }, openDetail: openLedgerDetail,
@@ -246,7 +252,13 @@ struct RootView: View {
     case .currencies:
       CurrenciesPage(model: model)
     case .transfer:
-      TransferPage(model: model)
+      if let launch = contextualImport {
+        ContextualBookingImportPage(
+          model: model, launch: launch, back: { closeContextImport(launch) },
+          openGeneralImport: openGeneralImport)
+      } else {
+        TransferPage(model: model)
+      }
     case .settings:
       SettingsPage(model: model)
     }
@@ -271,6 +283,26 @@ struct RootView: View {
     guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
     ledgerDetail = target
     model.selection = .accounts
+  }
+
+  private func openContextImport(_ target: LedgerDetailTarget, format: LedgerImportFormat) {
+    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    contextualImport = BookingImportLaunch(
+      project: model.documentIdentity, target: target, format: format)
+    model.selection = .transfer
+  }
+
+  private func closeContextImport(_ launch: BookingImportLaunch) {
+    guard contextualImport?.id == launch.id else { return }
+    contextualImport = nil
+    guard model.databaseReady, model.documentIdentity == launch.project else { return }
+    ledgerDetail = launch.target.resolve(in: model.document) == nil ? nil : launch.target
+    model.selection = .accounts
+  }
+
+  private func openGeneralImport() {
+    contextualImport = nil
+    model.selection = .transfer
   }
 
   private func createBooking(_ context: BookingContext) {
@@ -307,6 +339,7 @@ struct RootView: View {
       guard let section = AppSection(rawValue: key) else { return }
       if section == .securities { focusedSecurity = nil }
       if section == .accounts { ledgerDetail = nil }
+      if section == .transfer { contextualImport = nil }
       if section == .transactions {
         bookingScope = .all
         bookingType = ""

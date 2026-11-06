@@ -2,6 +2,8 @@
   "bank": "postbank",
   "cases": [
     {
+      "errors": [],
+      "file": "postbank-Dividende01.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -39,11 +41,11 @@
           "exchangeRate": "0.8389261745",
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Dividende01.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Dividende02.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -60,11 +62,11 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Dividende02.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Dividende03.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -81,11 +83,11 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Dividende03.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Dividende05.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -115,11 +117,11 @@
           "exchangeRate": "0.8155276464",
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Dividende05.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Dividende06.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -157,11 +159,77 @@
           "exchangeRate": "0.8747375787",
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Dividende06.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Dividende07.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-08-16T00:00",
+          "currency": "EUR",
+          "source": "postbank-Dividende07.txt",
+          "amount": "7438",
+          "shares": "143000000000",
+          "fees": "0",
+          "taxes": "2664",
+          "isin": "LU0029871042",
+          "wkn": "971663",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "10102",
+              "forexCurrency": "USD",
+              "forexAmount": "10296",
+              "exchangeRate": "0.9811616954"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1263",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1263",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "69",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "69",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "10102",
+          "forexGrossValue": "10296",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9811616954",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "postbank-Dividende08.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -199,11 +267,131 @@
           "exchangeRate": "1.1457378552",
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Dividende08.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Dividende09.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-09-29T00:00",
+          "currency": "EUR",
+          "source": "postbank-Dividende09.txt",
+          "amount": "57980",
+          "shares": "15000000000",
+          "fees": "0",
+          "taxes": "20770",
+          "isin": "XS0177089298",
+          "wkn": "908043",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "9844",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "9844",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "541",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "541",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "postbank-Dividende10.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-09-14T00:00",
+          "currency": "EUR",
+          "source": "postbank-Dividende10.txt",
+          "amount": "12244",
+          "shares": "19000000000",
+          "fees": "0",
+          "taxes": "4386",
+          "isin": "US500769JD71",
+          "wkn": "A2YNRB",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "16630",
+              "forexCurrency": "USD",
+              "forexAmount": "16625",
+              "exchangeRate": "1.0003000900"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2079",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2079",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "114",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "114",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "16630",
+          "forexGrossValue": "16625",
+          "forexCurrency": "USD",
+          "exchangeRate": "1.0003000900",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "postbank-Dividende11.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -233,11 +421,99 @@
           "exchangeRate": "0.8984725966",
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Dividende11.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Dividende12.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-01-16T00:00",
+          "currency": "EUR",
+          "source": "postbank-Dividende12.txt",
+          "amount": "30923",
+          "shares": "16000000000",
+          "fees": "0",
+          "taxes": "11077",
+          "isin": "XS1014610254",
+          "wkn": "A0JCCZ",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "577",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "postbank-Dividende13.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-01-25T00:00",
+          "currency": "EUR",
+          "source": "postbank-Dividende13.txt",
+          "amount": "21044",
+          "shares": "20000000000",
+          "fees": "0",
+          "taxes": "7539",
+          "isin": "US46625HKC33",
+          "wkn": "JPM4DQ",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "28583",
+              "forexCurrency": "USD",
+              "forexAmount": "31250",
+              "exchangeRate": "0.9146620324"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7146",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "393",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "28583",
+          "forexGrossValue": "31250",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9146620324",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "postbank-Kauf01.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -335,11 +611,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf01.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Kauf02.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -365,11 +641,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf02.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Kauf03.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -395,11 +671,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf03.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Kauf04.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -453,11 +729,11 @@
           "exchangeRate": "1.2007684918",
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf04.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Kauf06.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -491,11 +767,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf06.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Kauf07.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -512,11 +788,11 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf07.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Kauf08.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -550,11 +826,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf08.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Kauf09.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -571,11 +847,11 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Kauf09.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-SammelabrechnungKaufVerkauf01.txt",
       "transactions": [
         {
           "type": "BUY",
@@ -697,11 +973,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-SammelabrechnungKaufVerkauf01.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Verkauf01.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -735,11 +1011,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Verkauf01.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Verkauf02.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -797,11 +1073,11 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Verkauf02.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Verkauf03.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -839,11 +1115,11 @@
           "exchangeRate": "0.9399733048",
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Verkauf03.txt"
+      ]
     },
     {
+      "errors": [],
+      "file": "postbank-Verkauf04.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -877,9 +1153,7 @@
           ],
           "failure": null
         }
-      ],
-      "errors": [],
-      "file": "postbank-Verkauf04.txt"
+      ]
     }
   ],
   "provenance": {
@@ -911,12 +1185,32 @@
         "sha256": "6e29f07747ca24fad75b1642f49a00bb90a024257a521018186cae399d2a6190"
       },
       {
+        "file": "postbank-Dividende07.txt",
+        "sha256": "e14c4b2a8dee61be3daeae8cda544b486d99bead0be446860466e1482b12855e"
+      },
+      {
         "file": "postbank-Dividende08.txt",
         "sha256": "52f0609f911f0eb3fbbf828b16a85b2cedb35a4527112f03448f451a4f5e12e5"
       },
       {
+        "file": "postbank-Dividende09.txt",
+        "sha256": "d0598fa0649c293554844478a649c93fbca604f3a432226ca5961904b2dbe0e8"
+      },
+      {
+        "file": "postbank-Dividende10.txt",
+        "sha256": "e256c9b393b6d5ff9768a17e179f746d7aec7200a8c21d6ee5c3a33f43ef678e"
+      },
+      {
         "file": "postbank-Dividende11.txt",
         "sha256": "df78aaf4dddb42ccfafa6bb8df5c25c3fba3919562b411dd033459e8eb9cfc26"
+      },
+      {
+        "file": "postbank-Dividende12.txt",
+        "sha256": "5110372da61b263c758de0f43eabbe17b45a5932ebe1d065b66a09e5340d08a6"
+      },
+      {
+        "file": "postbank-Dividende13.txt",
+        "sha256": "b399005cab3813dbceba1e85150219d827711667c6454bb52078947ba45e5b9f"
       },
       {
         "file": "postbank-Kauf01.txt",
@@ -971,6 +1265,6 @@
         "sha256": "b4aabe0ec8b68e208e27f021248611c0af2d9230df2bf7783c17376d0754efc7"
       }
     ],
-    "executedAt": "2026-11-06T01:24:24.510258+00:00"
+    "executedAt": "2026-11-06T01:40:49.391631+00:00"
   }
 }

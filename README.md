@@ -19,6 +19,8 @@ Die lokale Anwendung speichert standardmäßig unter `~/Library/Application Supp
 
 ## Prüfen und weiterentwickeln
 
+Der praktische Einstieg für eigene Änderungen steht in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
 ```sh
 python3 tools/check-native.py
 python3 native/UITests/check.py

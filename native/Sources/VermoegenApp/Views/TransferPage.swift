@@ -77,6 +77,41 @@ struct TransferPage: View {
   }
 }
 
+struct ContextualBookingImportPage: View {
+  @ObservedObject var model: AppModel
+  let launch: BookingImportLaunch
+  let back: () -> Void
+  let openGeneralImport: () -> Void
+
+  var body: some View {
+    Button(action: back) {
+      Label("Zurück zu Konto oder Depot", systemImage: "chevron.left")
+    }.buttonStyle(.borderless)
+    PageTitle(
+      title: "Buchungen importieren",
+      subtitle: "Prüfe die vorausgewählten Ziele und bestätige die Buchungen in der Vorschau."
+    ) {
+      Button("Alle Importfunktionen", action: openGeneralImport)
+    }
+    if model.databaseReady,
+      let targets = launch.initialTargets(in: model.document, project: model.documentIdentity)
+    {
+      let kind: ImportKind =
+        switch launch.format {
+        case .csv: .csv
+        case .pdf: .pdf
+        }
+      BookingImportPanel(
+        model: model, kind: kind, initialTargets: targets, project: launch.project
+      ).id(launch.id)
+    } else {
+      DataWarnings(
+        title: "Importziel nicht verfügbar",
+        messages: ["Öffne ein vorhandenes Konto oder Depot und starte den Import erneut."])
+    }
+  }
+}
+
 struct ActionLine<Action: View>: View {
   let symbol: String
   let title: String
@@ -145,9 +180,11 @@ private struct BookingPreview: Identifiable {
 
 private struct BookingImportPanel: View {
   @ObservedObject var model: AppModel
-  @State private var kind: ImportKind = .csv
-  @State private var account = ""
-  @State private var portfolio = ""
+  private let initialTargets: BookingImportTargets?
+  private let project: UUID
+  @State private var kind: ImportKind
+  @State private var account: String
+  @State private var portfolio: String
   @State private var currencyAccounts: [String: String] = [:]
   @State private var columns: [String: String] = [:]
   @State private var delimiter = ""
@@ -158,6 +195,22 @@ private struct BookingImportPanel: View {
   @State private var preview: BookingPreview?
   @State private var pdfRequest: PDFImportRequest?
   @State private var pdfPreview: PDFImportSheetItem?
+
+  init(
+    model: AppModel, kind: ImportKind = .csv, initialTargets: BookingImportTargets? = nil,
+    project: UUID? = nil
+  ) {
+    self.model = model
+    self.initialTargets = initialTargets
+    self.project = project ?? model.documentIdentity
+    _kind = State(initialValue: kind)
+    _account = State(initialValue: initialTargets?.accountId ?? "")
+    _portfolio = State(initialValue: initialTargets?.portfolioId ?? "")
+  }
+
+  private var hasCurrentProject: Bool {
+    model.databaseReady && model.documentIdentity == project
+  }
 
   var body: some View {
     let request = pdfRequest
@@ -186,10 +239,13 @@ private struct BookingImportPanel: View {
   }
 
   private var importForm: some View {
-    VStack(alignment: .leading, spacing: 9) {
+    let labels = BookingImportLabels(model.document)
+    return VStack(alignment: .leading, spacing: 9) {
       HStack {
         Picker("Dateiformat", selection: $kind) {
-          ForEach(ImportKind.allCases) { Text($0.rawValue).tag($0) }
+          ForEach(initialTargets == nil ? ImportKind.allCases : [.csv, .pdf]) {
+            Text($0.rawValue).tag($0)
+          }
         }.frame(maxWidth: 285)
         Button(action: pickFile) {
           Label(kind == .pdf ? "PDF-Dateien wählen …" : "Datei wählen …", systemImage: "folder")
@@ -204,14 +260,21 @@ private struct BookingImportPanel: View {
       HStack(spacing: 13) {
         Picker("Zielkonto", selection: $account) {
           Text("Bitte wählen").tag("")
-          ForEach(model.document.accounts) { Text("\($0.name) · \($0.currency)").tag($0.id) }
+          ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
         }
         Picker("Zieldepot", selection: $portfolio) {
-          Text("Kein Depot ausgewählt").tag("")
-          ForEach(model.document.portfolios) { Text($0.name).tag($0.id) }
+          Text(BookingImportLabels.noPortfolio).tag("")
+          ForEach(model.document.portfolios) { Text(labels.portfolio($0.id)).tag($0.id) }
         }
       }.disabled(loading || pdfRequest != nil)
-      if kind == .flex { flexAccountMapping.disabled(loading) }
+      if let initialTargets, initialTargets.portfolioId == portfolio,
+        initialTargets.accountId == nil,
+        account.isEmpty
+      {
+        Text("Für dieses Depot ist kein Verrechnungskonto verfügbar. Wähle ein Zielkonto.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
+      if kind == .flex { flexAccountMapping(labels).disabled(loading) }
       if kind == .csv {
         DisclosureGroup("CSV-Spalten und Trennzeichen") {
           Text("Leere Felder verwenden die angezeigten Standardüberschriften.").font(.caption)
@@ -259,7 +322,7 @@ private struct BookingImportPanel: View {
     }
   }
 
-  private var flexAccountMapping: some View {
+  private func flexAccountMapping(_ labels: BookingImportLabels) -> some View {
     let accounts = model.document.accounts
     let base = accounts.first { $0.id == account }?.currency
     let alternatives = Dictionary(grouping: accounts.filter { $0.currency != base }, by: \.currency)
@@ -281,7 +344,7 @@ private struct BookingImportPanel: View {
             ) {
               Text("Bitte wählen").tag("")
               ForEach(alternatives[currency, default: []]) { target in
-                Text(target.name).tag(target.id)
+                Text(labels.account(target.id)).tag(target.id)
               }
             }.frame(maxWidth: 365, alignment: .leading)
           }
@@ -291,11 +354,12 @@ private struct BookingImportPanel: View {
   }
 
   private func pickFile() {
+    guard hasCurrentProject else { return }
     let panel = NSOpenPanel()
     panel.allowedContentTypes = kind.formats
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = kind == .pdf
-    if panel.runModal() == .OK {
+    if panel.runModal() == .OK, hasCurrentProject {
       if kind == .pdf && panel.urls.count > PDFImportLoader.maxFiles {
         urls = []
         error = "Wähle höchstens \(PDFImportLoader.maxFiles) PDF-Dateien pro Import."
@@ -307,20 +371,17 @@ private struct BookingImportPanel: View {
   }
 
   private func analyze() {
-    let document = model.document
-    guard let url = urls.first, let target = document.accounts.first(where: { $0.id == account })
-    else { return }
-    let mappedAccounts =
-      kind == .flex
-      ? currencyAccounts.filter { currency, id in
-        currency != target.currency
-          && document.accounts.contains { $0.id == id && $0.currency == currency }
-      }
-      : [:]
-    let context = ImportContext(
-      accountId: target.id, portfolioId: optional(portfolio), baseCurrency: document.baseCurrency,
-      existingSecurities: document.securities, accountCurrency: target.currency,
-      currencyAccountIds: mappedAccounts)
+    guard hasCurrentProject, !loading, pdfRequest == nil, let url = urls.first else { return }
+    let targets = BookingImportTargets(
+      accountId: optional(account), portfolioId: optional(portfolio))
+    let context: ImportContext
+    do {
+      context = try targets.context(
+        in: model.document, currencyAccounts: kind == .flex ? currencyAccounts : [:])
+    } catch {
+      self.error = error.localizedDescription
+      return
+    }
     let stamp = DocumentStamp(model)
     if kind == .pdf {
       error = nil
@@ -340,7 +401,7 @@ private struct BookingImportPanel: View {
         let source = try await Task.detached {
           try loadBookingImport(url: url, context: context, mapping: mapping)
         }.value
-        guard DocumentStamp(model) == stamp else {
+        guard model.databaseReady, DocumentStamp(model) == stamp else {
           throw ViewInputError(
             "Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau.")
         }
@@ -363,7 +424,7 @@ private struct BookingImportPanel: View {
       }
       try Task.checkCancellation()
       guard pdfRequest?.id == request.id else { return }
-      guard DocumentStamp(model) == request.document else {
+      guard model.databaseReady, DocumentStamp(model) == request.document else {
         throw ViewInputError(
           "Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau.")
       }
@@ -440,17 +501,16 @@ private struct BookingPreviewSheet: View {
   }
 
   private var table: some View {
-    let names = ledgerNames(model.document).merging(
-      Dictionary(
-        preview.source.securities.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    ) { first, _ in first }
+    let labels = BookingImportLabels(model.document, newSecurities: preview.source.securities)
     return Table(preview.source.transactions) {
       TableColumn("Datum") { row in Text(WorkbenchFormat.dayLabel(row.date)) }.width(min: 75)
       TableColumn("Art") { row in Text(bookingLabel(row.type)) }.width(min: 77)
-      TableColumn("Konto / Depot") { row in Text(names[row.ownerId] ?? "—").lineLimit(1) }.width(
-        min: 85)
+      TableColumn("Konto / Depot") { row in
+        let owner = labels.owner(row)
+        Text(owner).lineLimit(1).truncationMode(.middle).help(owner)
+      }.width(min: 85, ideal: 145)
       TableColumn("Wertpapier") { row in
-        Text(row.securityId.flatMap { names[$0] } ?? "—").lineLimit(1)
+        Text(labels.security(row.securityId)).lineLimit(1)
       }.width(min: 100)
       TableColumn("Betrag") { row in
         Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()

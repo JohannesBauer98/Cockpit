@@ -175,6 +175,13 @@ public class PortfolioOracle {
                 r.put("shares", Long.toString(record.getSharesHeld())); r.put("startValue", Long.toString(record.getOpeningValue().getAmount()));
                 r.put("endValue", Long.toString(record.getMarketValue().getAmount())); r.put("dividends", Long.toString(record.getSumOfDividends().getAmount()));
                 r.put("irr", Double.toString(record.getIrr())); r.put("twr", Double.toString(record.getTrueTimeWeightedRateOfReturn()));
+                if ("1".equals(System.getenv("PP_ORACLE_DEPOT_GAINS"))) {
+                    for (var method:List.of(CostMethod.FIFO,CostMethod.MOVING_AVERAGE)) {
+                        String key=method==CostMethod.FIFO ? "fifo" : "movingAverage";
+                        r.put(key+"Gain",Long.toString(record.getCapitalGainsOnHoldings(method).getAmount()));
+                        r.put(key+"GainRatio",Double.toString(record.getCapitalGainsOnHoldingsPercent(method)));
+                    }
+                }
                 r.put("fifoCost",Long.toString(record.getCost(CostMethod.FIFO,TaxesAndFees.INCLUDED).getAmount())); r.put("movingAverageCost",Long.toString(record.getCost(CostMethod.MOVING_AVERAGE,TaxesAndFees.INCLUDED).getAmount())); r.put("fees", Long.toString(record.getFees().getAmount())); r.put("taxes", Long.toString(record.getTaxes().getAmount())); records.add(r);
             }
             result.put("securityPerformance", records);

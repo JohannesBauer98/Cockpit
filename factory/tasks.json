@@ -121,11 +121,13 @@
     ],
     "acceptance": [
       "Teilüberträge und Käufe am gleichen Tag gegen PP prüfen.",
-      "Fremdwährungs-, Steuer- und Gebührenkomponenten getrennt nachvollziehen."
+      "Fremdwährungs-, Steuer- und Gebührenkomponenten getrennt nachvollziehen.",
+      "Gefilterte PP-Depotansicht und interne Loskosten getrennt vergleichen; weitere Konstellationen erst mit eigenen Originalgoldens freigeben."
     ],
-    "scope": "Long/Short-Basis, Teilverkäufe und aufgezeichnete Transfers sind implementiert; allgemeine Derivate-/Transfermatrix bleibt offen.",
+    "scope": "Long/Short-Basis, Teilverkäufe und aufgezeichnete Transfers sind implementiert. Acht materialisierte PP-Einzeldepotfälle × zwei Kostenmethoden prüfen Berichtswährungswert, Einstand und Gewinn; interne FIFO-Lose sind ein getrennter Nachweis. Nullbasis-Prozentwert nativ nil statt Original-Infinity. Allgemeine Filter-/Gewichtungs-/Derivate-/Transfermatrix bleibt offen.",
     "evidence": [
-      "reference/native-checkpoint.json"
+      "reference/native-checkpoint.json",
+      "reference/native-transfer-in-before-out.comparison.json"
     ]
   },
   {
@@ -2115,10 +2117,11 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "20/32 vollständig inventarisierte Originalbelege mit allen Buchungs-/Unit-Feldern verglichen; moderne Stückkäufe, Prozentnominale und atomare Mehrhandelsblöcke ergänzt. 28 Postbank-Grenzprüfungen; zwölf Varianten bleiben geschützt/offen, insbesondere Kauf05 mit ungeklärter 0,27-EUR-Differenz. Gesamtkorpus 542/594 ohne Regression.",
+    "scope": "25/32 vollständig inventarisierte Originalbelege mit allen Buchungs-/Unit-Feldern verglichen; zusätzlich EUR-/USD-Kupons und drei Erträge mit genau zwei ausgewiesenen 50-Prozent-Steueranteilen. 45 Postbank-Grenzprüfungen; sieben Varianten bleiben geschützt/offen. Gesamtkorpus 547/594 ohne Regression. Isolierter IO-Lauf 1163; keine neue integrierte Releasezahl. Vorhandene Wertpapier-Währungsüberschreibungen separat offen.",
     "evidence": [
       "reference/native-postbank.comparison.json",
       "reference/native-postbank-expanded.comparison.json",
+      "reference/native-postbank-income.comparison.json",
       "reference/native-pdf-corpus.comparison.json"
     ]
   },
@@ -3276,7 +3279,7 @@
     "features": [
       "quotes.providers"
     ],
-    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Filter, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen.",
+    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Filter, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen. HTML-Tabellen sind begrenzt originalgeprüft; variable Kurs-URLs und weitere Tabellenkonfigurationen bleiben offen.",
     "acceptance": [
       "Aktiven nativen Providerumfang gegen PP-Registry abgleichen; stillgelegtes PortfolioReport nicht als funktionsfähigen Provider darstellen.",
       "Bestehende Finnhub-/Quandl-Originalwerte sowie Paging/Fehler/Schlüssel-/Cache-Grenzen erhalten.",
@@ -3285,7 +3288,8 @@
     ],
     "evidence": [
       "reference/native-finnhub-quandl.comparison.json",
-      "reference/native-json-array-selectors.comparison.json"
+      "reference/native-json-array-selectors.comparison.json",
+      "reference/native-html-table.comparison.json"
     ]
   },
   {
@@ -3458,6 +3462,27 @@
     ],
     "evidence": [
       "reference/native-yahoo-aggregation.comparison.json"
+    ]
+  },
+  {
+    "id": "quotes-html-table-baseline",
+    "title": "HTML-Kurstabellen mit begrenztem Originalvergleich",
+    "owner": "root",
+    "status": "done",
+    "dependsOn": [
+      "local-baseline"
+    ],
+    "features": [
+      "quotes.providers"
+    ],
+    "scope": "Drei öffentliche PP-HTML-Beispiele und 38 synthetische Originalfälle; native Kurse und Latest-Metadaten mit ausdrücklich qualifizierter ungültiger Kalenderzeile und globalen Größen-/Abbruchgrenzen. Keine vollständige HTML-/Netzwerkparität.",
+    "acceptance": [
+      "Original-Spalten, Sprachhinweise, Zahlen/Exponenten, Datums-/Zeitformate und Intraday-/Tabellenauswahl unabhängig vergleichen.",
+      "Unmögliche Daten sichtbar auslassen; exponentielle Werte korrekt übernehmen statt am E abzuschneiden.",
+      "Beide native Auswertungspfade vor Verarbeitung begrenzen und bei Abbruch stoppen."
+    ],
+    "evidence": [
+      "reference/native-html-table.comparison.json"
     ]
   }
 ]

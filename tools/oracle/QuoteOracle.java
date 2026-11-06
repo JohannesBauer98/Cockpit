@@ -108,6 +108,12 @@ public class QuoteOracle {
                     String className="name.abuchen.portfolio.online.impl."+(provider.equals("BITFINEX")?"BitfinexQuoteFeed":"MEXCQuoteFeed");
                     var klass=Class.forName(className);var parser=klass.getDeclaredMethod("fromArray",org.json.simple.JSONArray.class);parser.setAccessible(true);var feed=klass.getConstructor().newInstance();
                     for(Object row:(org.json.simple.JSONArray)org.json.simple.JSONValue.parse(body))prices.add((LatestSecurityPrice)parser.invoke(feed,row));method=klass.getSimpleName()+".fromArray";
+                }else if(provider.equals("GENERIC_HTML_TABLE")){
+                    java.util.Locale.setDefault(java.util.Locale.GERMAN);
+                    var feed=new name.abuchen.portfolio.online.impl.HTMLTableQuoteFeed();
+                    var parser=feed.getClass().getDeclaredMethod("parseFromHTML",String.class,QuoteFeedData.class);parser.setAccessible(true);
+                    for(Object value:(java.util.List<?>)parser.invoke(feed,body,data))prices.add((LatestSecurityPrice)value);
+                    method="HTMLTableQuoteFeed.parseFromHTML (original parser; Locale.GERMAN)";
                 }else if(provider.equals("LEEWAY")){
                     var feed=new name.abuchen.portfolio.online.impl.LeewayQuoteFeed();feed.setApiKey("offline-fixture-no-network");
                     var responseClass=Class.forName("name.abuchen.portfolio.online.impl.LeewayQuoteFeed$ResponseData");var constructor=responseClass.getDeclaredConstructor();constructor.setAccessible(true);Object response=constructor.newInstance();
