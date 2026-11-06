@@ -8,14 +8,14 @@ func isPostbankDocument(_ text: String) -> Bool {
     regexFirst(text, "^\\s*Postbank(?:\\s|$)", options: .anchorsMatchLines) != nil
 }
 
-func parsePostbankPDF(_ source: String, context: ImportContext) -> ImportPreview {
+func parsePostbankSinglePDF(_ source: String, context: ImportContext) -> ImportPreview {
     let text = source.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression) }.joined(separator: "\n")
     var result = ImportPreview(source: "Postbank")
     do {
         guard regexFirst(text, "(?im)^.*(?:Storno|Korrekturabrechnung)") == nil else { throw PortfolioIOError.invalid("Postbank-Storno benötigt Originalzuordnung") }
         guard regexFirst(text, "^Anteilige Berechnungsgrundlage", options: .anchorsMatchLines) == nil else { throw PortfolioIOError.invalid("Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung") }
+        if regexFirst(text, "^Abrechnung:", options: .anchorsMatchLines) != nil { try appendPostbankModernTrade(text, context: context, result: &result); return result }
         for (pattern, reason) in [
-            ("^Abrechnung:", "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"),
             ("^Kontoauszug", "Postbank-Kontoauszug benötigt eigene Buchungs-/Jahreszuordnung"),
             ("^Vorabpauschale$", "Postbank-Vorabpauschale benötigt eigene Steuer-/Nullbetragsregeln"),
             ("^Kupongutschrift$", "Postbank-Kuponlayout benötigt eigene Nominal-/Steuerzuordnung"),

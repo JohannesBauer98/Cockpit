@@ -560,7 +560,7 @@ nextDayTransfer.transactions[1].date = "2024-07-02T10:00"
 let nextDayOverview = try calculateOverview(nextDayTransfer, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31"))
 try require(nextDayOverview.holdings.count == 2 && nextDayOverview.holdings.allSatisfy { $0.costBasis == "500" && $0.shares == "5" }, "PP inbound transfer before outbound on a later day retains both lots")
 let beforeOutbound = try calculateOverview(nextDayTransfer, options: OverviewOptions(date: "2024-07-01", from: "2023-12-31"))
-try require(beforeOutbound.holdings.first(where: { $0.portfolioId == "destination" })?.costBasis == nil, "a future outbound does not invent report-date transfer basis")
+try require(beforeOutbound.holdings.first(where: { $0.portfolioId == "source" })?.shares == "10" && beforeOutbound.holdings.first(where: { $0.portfolioId == "destination" })?.shares == "5" && beforeOutbound.holdings.allSatisfy { $0.costBasis == "500" && $0.warnings.contains(where: { $0.contains("noch nicht ausgebucht") }) }, "PP moves lots on inbound date while retaining dated share balances and warning both owners")
 var earlyInboundFX = earlyInbound
 earlyInboundFX.securities[0].currency = "USD"
 for index in earlyInboundFX.transactions.indices { earlyInboundFX.transactions[index].currency = "USD" }
@@ -608,10 +608,39 @@ for (name, result) in [("next-day", nextDayOverview), ("intervening-buy", interv
     try require(!originalLots.isEmpty && holding.costBasis == NSDecimalNumber(decimal: Decimal(cents) / 100).stringValue && holding.shares == NSDecimalNumber(decimal: Decimal(shares) / 100_000_000).stringValue, "original PP per-owner lots for \(name) \(holding.portfolioId ?? "unknown")")
   }
 }
+var beforeOutboundFXDoc = earlyInboundFX
+beforeOutboundFXDoc.transactions[1].date = "2024-07-02T10:00"
+let beforeOutboundFX = try calculateOverview(beforeOutboundFXDoc, options: OverviewOptions(date: "2024-07-01", from: "2023-12-31", currency: "EUR"))
+for (filename, result, nativeCurrency) in [("reference/transfer-in-before-out-next-day-before-out.pp-0.90.0.json", beforeOutbound, "EUR"), ("reference/transfer-in-before-out-next-day-fx-before-out.pp-0.90.0.json", beforeOutboundFX, "USD")] {
+  let original = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: filename)))
+  for lot in original.fifoLots {
+    let cost = NSDecimalNumber(decimal: Decimal(string: lot.gross)! / 100).stringValue
+    let holding = result.holdings.first { $0.portfolioId == transferOwnerIds[lot.portfolioId] }
+    let actual = lot.currency == nativeCurrency ? holding?.costBasis : holding?.costBasisInReportCurrency
+    try require(actual == cost, "original PP pre-outbound FIFO owner and currency \(lot.portfolioId) \(lot.currency)")
+  }
+}
+try require(beforeOutboundFX.holdings.allSatisfy { $0.warnings.contains(where: { $0.contains("noch nicht ausgebucht") }) } && beforeOutboundFX.invested == "833.33", "pending FX transfer warnings and original aggregate cost")
+struct TransferGroupGolden: Decodable {
+  struct OriginalHolding: Decodable { var shares: String; var value: String }
+  struct OriginalLot: Decodable { var currency: String; var gross: String }
+  var holdings: [OriginalHolding]
+  var fifoLots: [OriginalLot]
+}
+for (name, weights) in [("group", [String: Int]()), ("group-half", ["source": 5000, "destination": 5000])] {
+  let group = PortfolioGroup(id: name, name: name, portfolioIds: ["source", "destination"], accountIds: [], weights: weights)
+  let scoped = try materializePortfolioReport(beforeOutboundFXDoc, scope: .group(group))
+  let result = try calculateOverview(scoped, options: OverviewOptions(date: "2024-07-01", from: "2023-12-31", currency: "EUR"))
+  let original = try JSONDecoder().decode(TransferGroupGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/transfer-in-before-out-\(name)-fx.pp-0.90.0.json")))
+  try require(original.holdings.count == 1 && result.holdings.count == 1 && result.holdings[0].shares == NSDecimalNumber(decimal: Decimal(string: original.holdings[0].shares)! / 100_000_000).stringValue && result.holdings[0].value == NSDecimalNumber(decimal: Decimal(string: original.holdings[0].value)! / 100).stringValue, "original PP group pre-outbound shares and market value \(name)")
+  let eurLot = original.fifoLots.first { $0.currency == "EUR" }!
+  let usdLot = original.fifoLots.first { $0.currency == "USD" }!
+  try require(result.holdings[0].costBasis == NSDecimalNumber(decimal: Decimal(string: usdLot.gross)! / 100).stringValue && result.holdings[0].costBasisInReportCurrency == NSDecimalNumber(decimal: Decimal(string: eurLot.gross)! / 100).stringValue && !result.holdings[0].warnings.contains(where: { $0.contains("noch nicht ausgebucht") }), "original PP group pre-outbound FIFO and reconstructed date \(name)")
+}
 let originalConvertedLots = transferFXLotGolden.fifoLots.filter { $0.currency == "EUR" }
 try require(originalConvertedLots.count == 2 && Set(originalConvertedLots.map(\.gross)) == Set(["41666", "41667"]) && originalConvertedLots.compactMap { Int($0.gross) }.reduce(0,+) == 83333 && originalConvertedLots.allSatisfy { lot in
   let expected = NSDecimalNumber(decimal: Decimal(string: lot.gross)! / 100).stringValue
   return earlyFXOverview.holdings.first(where: { $0.portfolioId == transferOwnerIds[lot.portfolioId] })?.costBasisInReportCurrency == expected
 }, "native per-portfolio FX lots match PP 416.66/416.67 rounding")
-return 856
+return 867
 }

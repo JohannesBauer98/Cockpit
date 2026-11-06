@@ -10,6 +10,7 @@ struct BookingPage: View {
   @Binding var type: String
   let create: (BookingContext) -> Void
   let edit: (PortfolioCore.Transaction) -> Void
+  let openDetail: (LedgerDetailTarget) -> Void
   @State private var search = ""
   @State private var filterDates = false
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
@@ -34,6 +35,13 @@ struct BookingPage: View {
     let ordered = rows.sorted(using: order)
     let selected = visibleBookingSelection(selection, rows: ordered)
     PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
+      if let id = scope.ownerId {
+        if LedgerDetailTarget.account(id).resolve(in: document) != nil {
+          Button("Kontodetails") { openDetail(.account(id)) }
+        } else if LedgerDetailTarget.portfolio(id).resolve(in: document) != nil {
+          Button("Depotdetails") { openDetail(.portfolio(id)) }
+        }
+      }
       Button {
         create(BookingContext(ownerId: scope.ownerId, type: bookingCreationType(type)))
       } label: {

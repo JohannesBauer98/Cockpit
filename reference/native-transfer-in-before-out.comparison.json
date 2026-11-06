@@ -1,9 +1,9 @@
 {
   "formatVersion": 1,
-  "generatedAtUTC": "2026-11-06T01:11:08.115413+00:00",
-  "scope": "PP FIFO-Kosten bei paarigem Depottransfer mit IN vor OUT: gleiche und verschiedene Kalendertage, zwischenliegender Kauf oder Verkauf, EUR und USD/EUR.",
+  "generatedAtUTC": "2026-11-06T01:27:06.003403+00:00",
+  "scope": "PP FIFO-Kosten bei paarigem Depottransfer mit IN vor OUT: gleiche und verschiedene Kalendertage, zwischenliegender Kauf oder Verkauf, EUR und USD/EUR. Auch Stichtag nach IN vor OUT, FIFO EUR und USD/EUR im Gesamtmandanten.",
   "execution": {
-    "isolatedCoreChecks": 856,
+    "isolatedCoreChecks": 867,
     "engine": "Portfolio Performance 0.90.0"
   },
   "originalValues": {
@@ -38,14 +38,38 @@
         "source": "300",
         "target": "500"
       }
+    },
+    "beforeOutbound": {
+      "sourceShares": "10",
+      "targetShares": "5",
+      "sourceFifoCostEUR": "500",
+      "targetFifoCostEUR": "500",
+      "sourceFifoCostUSD": "500",
+      "targetFifoCostUSD": "500",
+      "sourceFXCostEUR": "416.66",
+      "targetFXCostEUR": "416.67"
+    },
+    "groupBeforeOutbound": {
+      "100Percent": {
+        "sourceShares": "10",
+        "sourceFifoCostUSD": "1000",
+        "sourceFifoCostEUR": "833.33"
+      },
+      "50Percent": {
+        "sourceShares": "5",
+        "sourceFifoCostUSD": "500",
+        "sourceFifoCostEUR": "416.67"
+      },
+      "target": "keine Position; PP-Filter rekonstruiert beide Seiten mit OUT-Datum"
     }
   },
   "qualification": "Depot-FIFO-Lose wurden über die Originalklasse CostCalculation je Eigentümer direkt ausgelesen. Native Holdings stimmen sowohl in Wertpapierwährung als auch je Depot in Berichtswährung exakt überein (416,66 / 416,67 EUR); fehlende historische Wechselkurse ergeben ausdrücklich nil. FIFO und Moving Average Attribution stimmen in den geprüften PP-Kategorien.",
   "limits": [
-    "Ein vorzeitiger Losübertrag benötigt ein eindeutiges Paar gleicher Stückzahl, dessen beide Buchungen im Bericht liegen.",
-    "Andere zwischenliegende Buchungsarten und zeitgleiche Wertpapierbuchungen bleiben ausdrücklich unbestimmt; ein Stichtag vor dem Ausgang ist nicht freigegeben.",
-    "Die zusätzlichen Folgetag-/Zwischenbuchungsfälle prüfen FIFO-Lose je Depot; weitergehende FX- oder Attribution-Parität dieser Varianten ist nicht behauptet.",
-    "Original vor dem OUT: FIFO-Lose bereits 500/500 EUR, Bestände aber noch 10/5 Stück; native Zielkosten bleiben für diesen Stichtag unbekannt. Diese PP-Abweichung ist nicht implementiert."
+    "Ein vorzeitiger Losübertrag benötigt ein eindeutiges Paar gleicher Stückzahl und ausreichend vorhandene Lose.",
+    "Stichtage vor dem OUT sind für FIFO im Gesamtmandanten sowie den geprüften Gruppenfilter mit beiden Depots zu 100 % bzw. 50 % belegt; Moving Average und andere Filter-/Gewichtungskonstellationen sind nicht unabhängig belegt.",
+    "Andere zwischenliegende Buchungsarten und zeitgleiche Wertpapierbuchungen bleiben ausdrücklich unbestimmt.",
+    "Die Folgetag-/Zwischenbuchungsfälle prüfen FIFO-Lose je Depot; weitergehende FX- oder Attribution-Parität dieser Varianten ist nicht behauptet.",
+    "Während der ausstehenden Ausgangsbuchung warnen beide Positionen, dass PP-Lose und datierte Stückbestände getrennt behandelt."
   ],
   "goldens": [
     {
@@ -103,16 +127,32 @@
     {
       "path": "reference/transfer-in-before-out-next-day-before-out.pp-0.90.0.json",
       "sha256": "eefcb00779673cebfd3020adad62275a5b62560e8045b49a8634fecfb62e3756"
+    },
+    {
+      "path": "reference/transfer-in-before-out-next-day-fx.xml",
+      "sha256": "a4c13ae5caac26c07b595ff1b4c971a321f9d5e47d02ef10eedad96162d96c8f"
+    },
+    {
+      "path": "reference/transfer-in-before-out-next-day-fx-before-out.pp-0.90.0.json",
+      "sha256": "25a9fb1828a81d7b794e04deed890923be40e70aef3802fd44678c5997077a47"
+    },
+    {
+      "path": "reference/transfer-in-before-out-group-fx.pp-0.90.0.json",
+      "sha256": "aedb65df1a8fb821b5d8586eaf8b9bc1b063b0d35b7ee49e8db4f4925a55e77c"
+    },
+    {
+      "path": "reference/transfer-in-before-out-group-half-fx.pp-0.90.0.json",
+      "sha256": "d0abb869d4296c8913d7cfe82af8e419be93d6da501a87c83482f30a41756fa6"
     }
   ],
   "sourceHashes": [
     {
       "path": "native/Sources/PortfolioCore/Overview.swift",
-      "sha256": "d2fcb45e26395719328f95391ba21085f45e79d1463036b924d86d52614ff844"
+      "sha256": "8630438bfcdcac5df8be7e00c9317f78fc14cd611bee887dbc785af754567afc"
     },
     {
       "path": "native/Checks/CoreChecks.swift",
-      "sha256": "89521c93d4a097bcd75f00649e47567c489267e50be84eb6f08634087cf89153"
+      "sha256": "1cb9e71c91044050d3ea22cd0f6445522ef2669806f82641c21c3542b95d777d"
     },
     {
       "path": "tools/oracle/PortfolioOracle.java",
