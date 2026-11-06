@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T07:42:23.723538+00:00",
+  "scope": "Actual AppModel/SQLite checks for security master CSV and document replacement, editor session guards, first-entry guidance and reviewable PDF transaction details. Final full test totals are recorded by native-checkpoint.json.",
+  "checks": {
+    "securityCSVAppModel": 21,
+    "documentReplacement": 8,
+    "editorSessionAndFirstEntry": 12,
+    "pdfImportDetails": 9
+  },
+  "verification": {
+    "integratedLog": "work/ui-tr-testable-final.log",
+    "logSha256": "27df5083ce92a9e1f8113919187e74add383e9734a2b4099cf13ba5a2fe39ec0",
+    "integratedUIAssertions": 1509,
+    "executedChecksPassed": true,
+    "note": "Final UI count uses each assertion once; final release reruns both native configurations and UI checks."
+  },
+  "limits": [
+    "No interactive verification of new dialogs yet.",
+    "PDF-detail evidence uses public original text fixtures; not all binary PDF layouts.",
+    "SQLite backup is a consistent copy of the actual database at copy time; it may include another connection’s committed edits.",
+    "Portfolio-position CSV and other bank stages are intentionally excluded from this test version."
+  ],
+  "sha256": {
+    "native/Sources/VermoegenApp/AppModel.swift": "785b6f6cd2d78de37e8fab79b1d9a8c4879439379c8a6267b06a10c48b72024e",
+    "native/Sources/VermoegenApp/Views/SecurityCSVImportPanel.swift": "86b068a88da654905770ebd124de5c5450b112a96d84131748059e38ebd42e00",
+    "native/Sources/VermoegenApp/Views/EditorDrafts.swift": "2d9c34a206f46af150bc9edf30d63042f081f78cea5d2a7bd881bc3710e3469f",
+    "native/Sources/VermoegenApp/Views/Editors.swift": "0a27001a1a7bff562d5604056b0a5dc28f7c2430fe2aff015b4c569861dd7227",
+    "native/Sources/VermoegenApp/Views/RootView.swift": "1450728d0a532807ef36b3abce1ec9812a3cda1e4c1ed75a2d4cf5fbcdf8303d",
+    "native/Sources/VermoegenApp/Views/OverviewPage.swift": "0a4837e0eb7358e7a3242467f141ed7bee79f8f9fe897550d8ddf001af628fa4",
+    "native/Sources/VermoegenApp/Views/BookingPage.swift": "2098ce6aa4d8a9fe7acc0dc4e26fdec44c9c0d9887d89bd78feba36716fbcd49",
+    "native/Sources/VermoegenApp/Views/PDFImportPreviewSheet.swift": "aa6db9bbd9a87f087584262ab62b07380e6a4384cd04412c90806a51faed0f05",
+    "native/Sources/VermoegenApp/Views/PDFImportReview.swift": "04aaacc46f416fe3c731b538e907b9db73fc935c4d20adb8b004d70eba1fc00b",
+    "native/Sources/VermoegenApp/Views/TransferPage.swift": "0b97b6c6aa0b241d40c1606c22e9c95d010af9c013f1d115a8f7f14cfafc62f2",
+    "native/UITests/AppModelSecurityCSVChecks.swift": "cf395a41f6611b21d8217cfc92beb9455118946eac7e49660c653c815d7b4d6c",
+    "native/UITests/DocumentReplacementChecks.swift": "ff32145fe001b5ad025fb459234bc501c1973e68149562067d1f99b8dd447b1a",
+    "native/UITests/EditorSessionChecks.swift": "391e5f706b87e065ed6c3f5987eacd357df9bd90db52e0027617c66bbae3750d",
+    "native/UITests/PDFImportDetailChecks.swift": "b3279413a3fa578b4721bc080375f39cedbefdb507e841c03694f692884c1c20"
+  }
+}

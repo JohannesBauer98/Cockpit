@@ -13,7 +13,7 @@ struct SecurityDiscoverySheet: View {
   @State private var query = ""
   @State private var answer: SecurityDiscoveryAnswer?
   @State private var selectedId: String?
-  @State private var suggested: Security?
+  @State private var suggested: NativeEditorPresentation?
   @State private var error: String?
   @State private var task: Task<Void, Never>?
   @State private var generation = UUID()
@@ -27,7 +27,7 @@ struct SecurityDiscoverySheet: View {
   var body: some View {
     Group {
       if let suggested {
-        NativeEditorSheet(editor: .security(nil, suggested: suggested), model: model)
+        NativeEditorSheet(presentation: suggested, model: model)
       } else {
         searchContent
       }
@@ -216,7 +216,8 @@ struct SecurityDiscoverySheet: View {
     guard sameProject, request == requestStamp,
       let result = answer?.result(id: id, matching: request)
     else { return }
-    suggested = discoveredSecurity(result)
+    suggested = NativeEditorPresentation(
+      .security(nil, suggested: discoveredSecurity(result)), model: model)
   }
 
   private func open(_ id: String) {

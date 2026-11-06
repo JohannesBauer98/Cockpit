@@ -1,28 +1,28 @@
 {
-  "checkedAt": "2026-11-06T06:29:56.875268+00:00",
-  "runId": "20261106T062237Z-77675ce7",
+  "checkedAt": "2026-11-06T07:53:08.680020+00:00",
+  "runId": "20261106T074644Z-41a6d300",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "baf9851d359fb1e4639203dca37d9153c076fee44888bb130e918833d8d80db9",
+  "sourceTreeSha256": "45ee1c3691a8538c0ad8d817c88a1e8d7ab94dcbdf862223c083e62bbee08e84",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "90fcab0d5b2731f930a12655150771de984bbca7cdf8b77d708b505663d8b0c3",
+  "releaseBinarySha256": "3667b620011c79b45c573aaf35f7be0670e50cebae79ab44c069d6e12dde6ab4",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 5276,
+    "total": 5637,
     "core": 1321,
-    "xmlAndImports": 2063,
+    "xmlAndImports": 2424,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 1167,
+  "nativeViewAssertions": 1509,
   "optimizedNativeChecks": {
-    "total": 5276,
+    "total": 5637,
     "core": 1321,
-    "xmlAndImports": 2063,
+    "xmlAndImports": 2424,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
@@ -58,42 +58,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T062237Z-77675ce7/factory.log",
+      "path": ".local/releases/20261106T074644Z-41a6d300/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T062237Z-77675ce7/factory-tests.log",
-      "sha256": "9f85c99ded38905e60c30eff9228482736aeb277b91c5fc827e4e476389066e9",
+      "path": ".local/releases/20261106T074644Z-41a6d300/factory-tests.log",
+      "sha256": "6d5e07a1b0b3f1bdde73abe27873dc658393bdc384fd858a7ca6b773c6e09595",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T062237Z-77675ce7/native-checks.log",
-      "sha256": "69ace6413cfa73ca3197115254972fc922287db6f33b430bea29627afe9e8df3",
+      "path": ".local/releases/20261106T074644Z-41a6d300/native-checks.log",
+      "sha256": "84db631ee3ea2016e1a424b50b4ae65345e4ed7f7db6b8d4b780588b3b1a307f",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T062237Z-77675ce7/optimized-native-checks.log",
-      "sha256": "b8f1613ab08a73c2cd9921ed652fc0cd2a97efe028f71b62e3864c3d02a33b74",
+      "path": ".local/releases/20261106T074644Z-41a6d300/optimized-native-checks.log",
+      "sha256": "4809ee5e14dd8bc39872ba5ba83c41a67ac68601a7acec966bd6d67a69ca8ec7",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T062237Z-77675ce7/view-checks.log",
-      "sha256": "c9a5b37e3bdd6db516b8f63d40feb5317491b1dc29ff3cd4b35d30f653599b2d",
+      "path": ".local/releases/20261106T074644Z-41a6d300/view-checks.log",
+      "sha256": "27df5083ce92a9e1f8113919187e74add383e9734a2b4099cf13ba5a2fe39ec0",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T062237Z-77675ce7/release-build.log",
-      "sha256": "f832ceb8380d97ff9a45dfb1b5102469298c115b386408093ec2dd001a139090",
+      "path": ".local/releases/20261106T074644Z-41a6d300/release-build.log",
+      "sha256": "6cc79e8e51969784cb05a3f2578386e29c8314a9044b4efe3a557d694d220f34",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T062237Z-77675ce7/signature.log",
+      "path": ".local/releases/20261106T074644Z-41a6d300/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "6237be1d86e2bc476994ccf10c0d4f92d8995cd105d967ff3ca15836d826378a",
+  "verificationInputsSha256": "ae1d322152cf5ea830d4d95c1362a7962e36d1de232322456782578dfcb2bec1",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -120,7 +120,7 @@
   },
   "limitations": [
     "Full product parity is not established.",
-    "Interactive app appearance and workflows await an unlocked Mac.",
+    "Limited visible smoke test of prior build7e5cfd0 confirmed startup, overview and isolated new file. New test-version dialogs and full interactive workflow coverage remain pending.",
     "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
     "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
     "PDF support covers 13 bank families partially; 129 registered PP importers remain pending.",
@@ -448,6 +448,18 @@
     "scratchGrid": "Root inspected light-wide PNG: aligned duplicate headings, values and nil cells, long headings shortened. Scratch snapshot predates contrast correction. Current contrast helper has native checks.",
     "interactiveGUIVerified": false
   },
+  "transfersMonthlyDeutscheBankEvidence": {
+    "status": "passed",
+    "releaseRunId": "20261106T062237Z-77675ce7",
+    "reports": [
+      "reference/native-csv-transfers.comparison.json",
+      "reference/native-app-transfers.comparison.json",
+      "reference/native-payments-boundaries.comparison.json",
+      "reference/native-dashboard-monthly-heatmap.comparison.json",
+      "reference/native-deutschebank.comparison.json"
+    ],
+    "scope": "Explicit two-target CSV transfers, actual AppModel/SQLite transfer commit, bounded payment lots/phases, monthly heatmap and Deutsche Bank subset. See per-report limits; no full product parity or interactive GUI claim."
+  },
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -482,23 +494,28 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 632,
+    "matched": 672,
     "skipped": 6,
-    "unsupported": 161,
-    "total": 799,
+    "unsupported": 282,
+    "total": 960,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "7d99d244cfbc409dbd583a809571b9dbb14b1dd24d17589e6ac0d099a7409721"
+    "reportSha256": "ec69a88eb1ac407f65360ca9382250d5533971639bc24d2df3d03c05a87b0004"
   },
-  "transfersMonthlyDeutscheBankEvidence": {
+  "tradeRepublicTestVersionEvidence": {
     "status": "passed",
-    "releaseRunId": "20261106T062237Z-77675ce7",
+    "releaseRunId": "20261106T074644Z-41a6d300",
     "reports": [
-      "reference/native-csv-transfers.comparison.json",
-      "reference/native-app-transfers.comparison.json",
-      "reference/native-payments-boundaries.comparison.json",
-      "reference/native-dashboard-monthly-heatmap.comparison.json",
-      "reference/native-deutschebank.comparison.json"
+      "reference/native-traderepublic-complete.comparison.json",
+      "reference/native-security-csv.comparison.json",
+      "reference/native-plan-preview.comparison.json",
+      "reference/native-testable-workflows.comparison.json"
     ],
-    "scope": "Explicit two-target CSV transfers, actual AppModel/SQLite transfer commit, bounded payment lots/phases, monthly heatmap and Deutsche Bank subset. See per-report limits; no full product parity or interactive GUI claim."
+    "scope": "Trade Republic119/248 with129 blocked/unimplemented variants; security master CSV; PDF details, editor/document stamps and matching plan calendar. Other new bank ports deferred by user."
+  },
+  "priorBuildGUISmokeEvidence": {
+    "status": "passed",
+    "report": "reference/native-gui-smoke-7e5cfd0.comparison.json",
+    "releaseCommit": "7e5cfd0",
+    "scope": "Historical prior build only; no GUI parity claim for this source checkpoint."
   }
 }

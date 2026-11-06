@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "SecurityCSV pure preview: created securities, updates, historical prices, note, date/limit attributes and identity matching. Original CSVSecurityExtractor and actual InsertAction; de-DE locale.",
+  "originalCases": 22,
+  "assertions": 51,
+  "verification": "Isolated public Swift modules with macOS SDK 26.5; XML roundtrip preserves existing feed, typed and unknown attributes.",
+  "limits": "Unsupported or unassigned populated columns rejected; same-day conflicting quotes rejected although PP takes last; unsupported attribute converter types rejected. Original malformed rows can create partial items, while native blocks whole commit. GUI/AppModel integration separately verified by root. Unknown and removed mapping keys are rejected even if their target CSV column is absent.",
+  "sha256": {
+    "native/Sources/PortfolioIO/SecurityCSV.swift": "8e21ee5dc8d55fc82d3ae1437b5992fd64ea4a3f8bf2370ad5966b4704687ec6",
+    "native/Checks/SecurityCSVChecks.swift": "aee3790b1e71737abe1729076d91e7be83504e5ee9448df39c3cb2e743aed8ae",
+    "tools/oracle/CSVSecurityOracle.java": "9ee6f127b7252df0e6cdc042d3d15635c12aa31fd083315f936d4b23c4c190a1",
+    "tools/oracle/run-csv-security.py": "8f855a413af007ef8aa9a7849b3059950fb76bf9147a16bdf6e596ecff78f2d0",
+    "reference/csv-security-fixtures.json": "cd1413139c0d69fbafc2fcad4ee36fbb6de391b3b533d27d481b379839bfef2d",
+    "reference/csv-security.pp-0.90.0.json": "3642b4dad56203f44d4900c55fb1e09519cff9badc45d69ee684092dfeff96a9",
+    "reference/security-attributes.xml": "5f9c834b69848aae23ef0f4c62be19696fc4cc4a0ce89854990ba047d9f8f786"
+  }
+}

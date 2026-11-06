@@ -3,7 +3,7 @@ import PortfolioCore
 import PortfolioMarketData
 import SwiftUI
 
-enum NativeEditor: Identifiable {
+enum NativeEditor {
   case security(Security?, suggested: Security? = nil)
   case account(Account?)
   case portfolio(Portfolio?)
@@ -12,32 +12,42 @@ enum NativeEditor: Identifiable {
   case securityPlan(SecurityPlanLaunch)
   case price(Security, Price?, target: PriceEditTarget)
 
-  var id: String {
+  func hasCurrentTarget(in document: PortfolioDocument) -> Bool {
     switch self {
-    case .security(let row, let suggested): "security/\(row?.id ?? suggested?.id ?? "new")"
-    case .account(let row): "account/\(row?.id ?? "new")"
-    case .portfolio(let row): "portfolio/\(row?.id ?? "new")"
-    case .transaction(let row, let context):
-      "transaction/\(row?.id ?? "new")/\(context?.ownerId ?? "")/\(context?.type ?? "")"
-    case .bookingCopy(let draft): "booking-copy/\(draft.id)"
-    case .securityPlan(let launch): "security-plan/\(launch.id)"
-    case .price(let row, let price, let target):
-      "price/\(row.id)/\(target.rawValue)/\(price?.date ?? "new")"
+    case .security(let row?, _): document.securities.contains(row)
+    case .account(let row?): document.accounts.contains(row)
+    case .portfolio(let row?): document.portfolios.contains(row)
+    case .transaction(let row?, _): document.transactions.contains(row)
+    default: true
     }
   }
 }
 
-struct NativeEditorSheet: View {
+struct NativeEditorPresentation: Identifiable {
+  let id = UUID()
   let editor: NativeEditor
+  let session: EditorSession
+
+  @MainActor init(_ editor: NativeEditor, model: AppModel) {
+    self.editor = editor
+    self.session = EditorSession(document: DocumentStamp(model))
+  }
+}
+
+struct NativeEditorSheet: View {
+  let presentation: NativeEditorPresentation
   @ObservedObject var model: AppModel
 
   var body: some View {
+    let editor = presentation.editor
+    let session = presentation.session
     switch editor {
-    case .security, .account, .portfolio: EntityEditor(editor: editor, model: model)
+    case .security, .account, .portfolio:
+      EntityEditor(editor: editor, session: session, model: model)
     case .transaction(let row, let context):
-      TransactionEditor(row: row, context: context, model: model)
+      TransactionEditor(row: row, context: context, session: session, model: model)
     case .bookingCopy(let draft):
-      TransactionEditor(row: nil, context: nil, model: model, copyDraft: draft)
+      TransactionEditor(row: nil, context: nil, session: session, model: model, copyDraft: draft)
     case .securityPlan(let launch):
       PlanSheet(row: nil, model: model, launch: launch)
     case .price(let row, let price, let target):
@@ -48,6 +58,7 @@ struct NativeEditorSheet: View {
 
 private struct EntityEditor: View {
   let editor: NativeEditor
+  let session: EditorSession
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
   @State private var name = ""
@@ -74,8 +85,9 @@ private struct EntityEditor: View {
   @State private var error: String?
   @State private var deleting = false
 
-  init(editor: NativeEditor, model: AppModel) {
+  init(editor: NativeEditor, session: EditorSession, model: AppModel) {
     self.editor = editor
+    self.session = session
     self.model = model
     switch editor {
     case .security(let existing, let suggested):
@@ -365,7 +377,7 @@ private struct EntityEditor: View {
   }
 
   private func save() {
-    let success = model.updateDocument("\(entity.0) gespeichert") { document in
+    let success = updateDocument("\(entity.0) gespeichert") { document in
       let name = try WorkbenchFormat.validatedName(name)
       switch editor {
       case .security(let original, let suggested):
@@ -531,7 +543,7 @@ private struct EntityEditor: View {
 
   private func remove() {
     guard let id = entity.1 else { return }
-    let success = model.updateDocument("\(entity.0) gelöscht") { document in
+    let success = updateDocument("\(entity.0) gelöscht") { document in
       switch editor {
       case .security:
         guard !document.transactions.contains(where: { $0.securityId == id }),
@@ -577,6 +589,12 @@ private struct EntityEditor: View {
       }
     }
     complete(success)
+  }
+
+  private func updateDocument(
+    _ description: String, _ edit: (inout PortfolioDocument) throws -> Void
+  ) -> Bool {
+    session.commit(in: model) { model.updateDocument(description, edit) }
   }
 
   private func complete(_ saved: Bool) {
@@ -721,6 +739,7 @@ private struct TransactionEditor: View {
   private let copyDraft: BookingCopyDraft?
   private let linkedTransfer: PortfolioCore.Transaction?
   @ObservedObject var model: AppModel
+  let session: EditorSession
   @Environment(\.dismiss) private var dismiss
   @State private var ownerType: String
   @State private var ownerId: String
@@ -743,11 +762,13 @@ private struct TransactionEditor: View {
   @State private var deleting = false
 
   init(
-    row: PortfolioCore.Transaction?, context: BookingContext?, model: AppModel,
+    row: PortfolioCore.Transaction?, context: BookingContext?, session: EditorSession,
+    model: AppModel,
     copyDraft: BookingCopyDraft? = nil
   ) {
     self.row = row
     self.model = model
+    self.session = session
     self.copyDraft = copyDraft
     let linkedTransfer: PortfolioCore.Transaction? =
       if let row, row.ownerType == "account", let group = row.crossEntryId,
@@ -1040,9 +1061,13 @@ private struct TransactionEditor: View {
     _ transaction: PortfolioCore.Transaction, peerAccountId: String? = nil,
     targetOwnerId: String? = nil, targetAmount: String? = nil
   ) {
-    if model.saveTransaction(
-      transaction, peerAccountId: peerAccountId, targetOwnerId: targetOwnerId,
-      targetAmount: targetAmount)
+    if session.commit(
+      in: model,
+      {
+        model.saveTransaction(
+          transaction, peerAccountId: peerAccountId, targetOwnerId: targetOwnerId,
+          targetAmount: targetAmount)
+      })
     {
       dismiss()
     } else {
@@ -1053,7 +1078,7 @@ private struct TransactionEditor: View {
 
   private func remove() {
     guard let id = row?.id else { return }
-    if model.deleteTransaction(id) {
+    if session.commit(in: model, { model.deleteTransaction(id) }) {
       dismiss()
     } else {
       error = model.error

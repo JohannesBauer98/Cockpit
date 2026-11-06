@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "checks": 291,
+  "originalScheduleCases": 280,
+  "originalCalendarCase": "NYSE 2025-07-04 → 2025-07-07",
+  "scope": "Preview helper dates and stale project/revision/plan/security cases; actual PP InvestmentPlan scheduling and original transaction generation for date confirmed.",
+  "verification": "Isolated SDK26.5 public Core module and actual PlanPreviewSnapshot.swift; full UI integration build performed separately by root.",
+  "limitations": "No claim of universal calendar or frequency parity; UI running/physical interaction not tested.",
+  "sha256": {
+    "native/Sources/VermoegenApp/Views/PlanningPages.swift": "6f14792b278317333c2739b9da043b2281047100722561a0d8483b6c22bf1864",
+    "native/UITests/PlanPreviewChecks.swift": "0450a43f39ed072dcf08e8c0f3bf0c08b3c005c6514f0282f0412a08cb97cc09",
+    "tools/oracle/PlanCalendarOracle.java": "364081ab738afa00652536d7334ecf1a13bef2a8292ac0cecd8f63e96a0bc6e9",
+    "tools/oracle/run-plan-calendar.py": "6d88f3dc80baefa53073a62087662d6d73a24a89d20312538050f4fa351d9e64",
+    "tools/oracle/PlanNextOracle.java": "6511ec48cb2948a73c6112cb5528bef04315709c9c5bc1fd9d63fd97d01ea6f1",
+    "tools/oracle/run-plan-next.py": "48589cdecf71751086ad85638e71a724c893027e1514e42b0d84885ff450aea4",
+    "reference/plan-preview-calendar.pp-0.90.0.json": "fa43e50dad76eff54102d4f413073e477326dfbdf00e72a130e4d0d7c73afcef",
+    "reference/plan-preview-schedule.pp-0.90.0.json": "376ae9e1cdf50298bde62d8743c5106b8786927b31140a8fcd23bbbacf142412",
+    "native/Sources/VermoegenApp/Views/PlanPreviewSnapshot.swift": "50a7d94d097fdd6ffedcf207a22c1e7586083be4e782a50f4f574b33334e8ab7"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T07:43:42.539231+00:00",
+  "releaseCommit": "7e5cfd0",
+  "scope": "Limited interactive smoke test of already packaged 7e5cfd0, before the next source changes.",
+  "observed": [
+    "Packaged Vermoegen.app launched and displayed populated overview, chart and positions.",
+    "File menu opened; New portfolio save dialog selected an isolated .local path.",
+    "New empty portfolio opened and showed zero holdings and disabled booking command."
+  ],
+  "limitations": [
+    "Not a GUI check of subsequent TR, SecurityCSV, editor-session, PDF-detail or plan-preview changes.",
+    "Further interaction stopped after another user/session interaction changed the visible screen to a security-search dialog. No search selection or user data was submitted by this smoke test.",
+    "Original Portfolio Performance window was visible but blank; no original GUI parity established."
+  ],
+  "dataProtection": "New test database created separately; existing main portfolio was not replaced or reseeded."
+}

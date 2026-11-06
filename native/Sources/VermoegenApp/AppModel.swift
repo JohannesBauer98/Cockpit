@@ -433,11 +433,36 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       status = "Änderung wiederholt"
     } catch { self.error = error.localizedDescription }
   }
+  func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
+    guard databaseReady, stamp == DocumentStamp(self) else {
+      error = "Das Portfolio wurde während der Dateiauswahl oder Bestätigung geändert. Bitte erneut starten."
+      return false
+    }
+    return true
+  }
+  @discardableResult func commitReplacement(
+    _ replacement: PortfolioDocument, name: String, description: String,
+    expected: DocumentStamp
+  ) -> Bool {
+    guard requireCurrentDocument(expected), let store else { return false }
+    do {
+      try LedgerCommands.validate(replacement)
+      try validatePortfolioGroupReferences(replacement)
+      try validateChartProfileReferences(replacement)
+      try store.save(replacement, name: name, description: description, expectedRevision: expected.revision)
+      cancelDocumentWork()
+      guard reload() else { return false }
+      error = nil
+      status = description
+      return true
+    } catch { self.error = error.localizedDescription; return false }
+  }
   func importXML(_ url: URL) {
-    guard databaseReady, let store else {
+    guard databaseReady else {
       error = "Die Datenbank ist nicht verfügbar."
       return
     }
+    let stamp = DocumentStamp(self)
     do {
       guard (try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 64 * 1024 * 1024
       else { throw LedgerError.invalid("Die Importdatei ist größer als 64 MB.") }
@@ -458,12 +483,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
         alert.addButton(withTitle: "Portfolio ersetzen")
         guard alert.runModal() == .alertSecondButtonReturn else { return }
       }
-      try store.save(
-        imported, name: url.deletingPathExtension().lastPathComponent,
-        description: "PP-XML importiert", expectedRevision: revision)
-      cancelDocumentWork()
-      guard reload() else { return }
-      error = nil
+      guard commitReplacement(imported, name: url.deletingPathExtension().lastPathComponent,
+        description: "PP-XML importiert", expected: stamp) else { return }
       status = "\(imported.transactions.count) Buchungen importiert"
       if imported.exchangeRates?.isEmpty != false
         && (imported.securities.contains { $0.currency != imported.baseCurrency }
@@ -488,27 +509,30 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       error = "Die Datenbank ist nicht verfügbar."
       return
     }
+    let stamp = DocumentStamp(self)
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.xml]
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
     panel.message = "Portfolio-Performance-XML auswählen"
-    if panel.runModal() == .OK, let url = panel.url { importXML(url) }
+    if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) { importXML(url) }
   }
   func chooseExport() {
+    let stamp = DocumentStamp(self)
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.xml]
     panel.nameFieldStringValue = "Vermoegen.xml"
-    if panel.runModal() == .OK, let url = panel.url { exportXML(url) }
+    if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) { exportXML(url) }
   }
   func chooseBackup() {
     guard databaseReady, let store else {
       error = "Die Datenbank ist nicht verfügbar."
       return
     }
+    let stamp = DocumentStamp(self)
     let panel = NSSavePanel()
     panel.nameFieldStringValue = "Vermoegen-\(Self.day(Date())).sqlite"
-    if panel.runModal() == .OK, let url = panel.url {
+    if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
       do {
         try store.backup(to: url)
         error = nil
@@ -517,10 +541,14 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
   }
   func chooseRestore() {
-    guard databaseReady, let store else {
+    chooseRestore(expected: DocumentStamp(self))
+  }
+  func chooseRestore(expected stamp: DocumentStamp) {
+    guard databaseReady else {
       error = "Die Datenbank ist nicht verfügbar."
       return
     }
+    guard requireCurrentDocument(stamp) else { return }
     let panel = NSOpenPanel()
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
@@ -530,11 +558,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     if panel.runModal() == .OK, let url = panel.url {
       do {
         let restored = try PortfolioStore.readBackup(url)
-        try store.save(
-          restored.document, name: restored.name,
-          description: "Datenbanksicherung wiederhergestellt", expectedRevision: revision)
-        cancelDocumentWork()
-        guard reload() else { return }
+        guard commitReplacement(restored.document, name: restored.name,
+          description: "Datenbanksicherung wiederhergestellt", expected: stamp) else { return }
         status = "Sicherung wiederhergestellt"
       } catch { self.error = error.localizedDescription }
     }
@@ -890,6 +915,62 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
     return duplicates
   }
+  @discardableResult func commitSecurityCSV(
+    _ preview: SecurityCSVPreview, expectedRevision: Int64, expectedIdentity: UUID
+  ) -> Bool {
+    guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
+      error = "Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen."
+      return false
+    }
+    guard preview.errors.isEmpty else {
+      error = "Der Wertpapierimport enthält Fehler. Bitte zuerst alle Fehler beheben."
+      return false
+    }
+    guard !preview.created.isEmpty || !preview.updates.isEmpty else {
+      error = "Keine Änderungen zur Übernahme vorhanden."
+      return false
+    }
+    var updated = document
+    var seen = Set(document.securities.map(\.id))
+    var changed = Set<String>()
+    for item in preview.updates {
+      guard item.before.id == item.after.id, changed.insert(item.before.id).inserted,
+        let index = updated.securities.firstIndex(where: { $0.id == item.before.id }),
+        updated.securities[index] == item.before else {
+        error = "Ein Wertpapier wurde seit der Vorschau geändert oder ist mehrfach enthalten."
+        return false
+      }
+      // Master-data CSV only changes notes, prices and supported typed attributes
+      // of existing securities; identity, feeds and opaque XML metadata stay intact.
+      var permitted = item.before
+      permitted.note = item.after.note
+      permitted.prices = item.after.prices
+      permitted.typedAttributes = item.after.typedAttributes
+      guard permitted == item.after else {
+        error = "Die Vorschau enthält eine nicht unterstützte Stammdatenänderung."
+        return false
+      }
+      updated.securities[index] = item.after
+    }
+    for security in preview.created {
+      guard !security.id.isEmpty, seen.insert(security.id).inserted else {
+        error = "Die Vorschau enthält eine bereits vorhandene oder doppelte Wertpapier-ID."
+        return false
+      }
+      updated.securities.append(security)
+    }
+    do {
+      // Preserve round-trip safety before writing SQLite, including unknown XML
+      // aliases/comments and attribute source paths.
+      _ = try exportPortfolioXML(updated)
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
+    return saveDocument(updated,
+      description: "Wertpapier-CSV: \(preview.created.count) neu, \(preview.updates.count) geändert")
+  }
+
   @discardableResult func commitImport(
     _ preview: ImportPreview, includingDuplicates: Set<String> = [], expectedRevision: Int64,
     expectedIdentity: UUID

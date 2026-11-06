@@ -1,15 +1,9 @@
 import PortfolioCore
 import SwiftUI
 
-extension DocumentStamp {
-  @MainActor init(_ model: AppModel) {
-    self.init(identity: model.documentIdentity, revision: model.documentRevision)
-  }
-}
-
 struct RootView: View {
   @ObservedObject var model: AppModel
-  @State private var editor: NativeEditor?
+  @State private var editor: NativeEditorPresentation?
   @State private var focusedSecurity: String?
   @State private var ledgerDetail: LedgerDetailTarget?
   @State private var contextualImport: BookingImportLaunch?
@@ -86,7 +80,7 @@ struct RootView: View {
       if section != .transfer { contextualImport = nil }
     }
     .sheet(item: $editor) { value in
-      NativeEditorSheet(editor: value, model: model)
+      NativeEditorSheet(presentation: value, model: model)
     }
     .sheet(isPresented: $searching, onDismiss: finishSearch) {
       WorkbenchSearchSheet(
@@ -179,7 +173,7 @@ struct RootView: View {
     }
     if model.selection == .securities {
       Button {
-        editor = .security(nil)
+        presentEditor(.security(nil))
       } label: {
         Label("Wertpapier hinzufügen", systemImage: "plus")
       }
@@ -208,21 +202,22 @@ struct RootView: View {
     case .overview:
       OverviewPage(
         model: model, onSecurity: openSecurity, onImport: openGeneralImport,
+        onFirstBooking: openFirstBooking, onAddPortfolio: { presentEditor(.portfolio(nil)) },
         onAllPositions: {
           focusedSecurity = nil
           model.selection = .securities
         })
     case .securities:
-      SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: { editor = $0 })
+      SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: presentEditor)
     case .accounts:
       if let owner = ledgerDetail?.resolve(in: model.document) {
         LedgerDetailPage(
           model: model, owner: owner, back: { ledgerDetail = nil },
           onSecurity: openSecurity, openAccount: openLedgerDetail, openBookings: openBookings,
-          importBookings: openContextImport, edit: { editor = $0 })
+          importBookings: openContextImport, edit: presentEditor)
       } else {
         AccountsPage(
-          model: model, edit: { editor = $0 }, openDetail: openLedgerDetail,
+          model: model, edit: presentEditor, openDetail: openLedgerDetail,
           openBookings: openBookings)
       }
     case .groups:
@@ -231,7 +226,7 @@ struct RootView: View {
       BookingPage(
         model: model, scope: $bookingScope, type: $bookingType,
         create: createBooking, edit: editBooking, openDetail: openLedgerDetail,
-        duplicate: openBookingCopy)
+        duplicate: openBookingCopy, onFirstBooking: openFirstBooking, onImport: openGeneralImport)
     case .performance:
       PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
     case .allocation:
@@ -302,12 +297,29 @@ struct RootView: View {
     model.selection = .transfer
   }
 
+  private func openFirstBooking() {
+    switch FirstBookingAction(model.document) {
+    case .addAccount: presentEditor(.account(nil))
+    case .recordDeposit: createBooking(BookingContext(type: "DEPOSIT"))
+    case nil: break
+    }
+  }
+
+  private func presentEditor(_ value: NativeEditor) {
+    guard model.databaseReady else { return }
+    guard value.hasCurrentTarget(in: model.document) else {
+      model.error = "Der Eintrag wurde geändert. Bitte wähle ihn erneut aus."
+      return
+    }
+    editor = NativeEditorPresentation(value, model: model)
+  }
+
   private func createBooking(_ context: BookingContext) {
-    editor = .transaction(nil, context: context)
+    presentEditor(.transaction(nil, context: context))
   }
 
   private func editBooking(_ row: PortfolioCore.Transaction) {
-    editor = .transaction(editableTransaction(row, in: model.document))
+    presentEditor(.transaction(editableTransaction(row, in: model.document)))
   }
 
   private func openBookingCopy(_ id: String, stamp: DocumentStamp) {
@@ -317,7 +329,7 @@ struct RootView: View {
       model.error = "Die Buchung wurde geändert. Wähle sie erneut aus."
       return
     }
-    editor = .bookingCopy(draft)
+    presentEditor(.bookingCopy(draft))
   }
 
   private var searchSections: [WorkbenchSearchSection] {

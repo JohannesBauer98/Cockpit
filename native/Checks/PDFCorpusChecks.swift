@@ -20,7 +20,12 @@ func runNativePDFCorpusChecks() throws -> Int {
             value["note"] = row["note"] as? String ?? ""
             let ex = row["exDate"] as? String ?? ""; value["exDate"] = ex.count == 16 ? ex + ":00" : ex
             if let units = row["units"] as? [[String: Any]] {
-                value["units"] = units.map { unit in ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"].map { unit[$0] as? String ?? "" }.joined(separator: "|") }.joined(separator: "/")
+                value["units"] = units.map { unit in
+                    ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"].map { key in
+                        let raw = unit[key] as? String ?? ""
+                        return key == "exchangeRate" && !raw.isEmpty ? str(decimal(raw)) : raw
+                    }.joined(separator: "|")
+                }.joined(separator: "/")
             }
         }
         let date = row["date"] as? String ?? ""; value["date"] = date.count == 16 ? date + ":00" : date
@@ -33,7 +38,7 @@ func runNativePDFCorpusChecks() throws -> Int {
             let file = item["file"] as! String, input = String(decoding: try Data(contentsOf: root.appendingPathComponent("work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/\(bank)/\(file)")), as: UTF8.self)
             let result = parsePDFText(input, context: context)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
-            let strict = ["fintechgroupbank", "deutschebank"].contains(bank)
+            let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)
             let expected = (item["transactions"] as! [[String: Any]]).map { normalized($0, strict: strict) }
             let actual = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }.map { tx -> [String: String] in
                 let sec = result.securities.first { $0.id == tx.securityId }, gross = tx.units.first { $0.type == "GROSS_VALUE" }

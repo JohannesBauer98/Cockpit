@@ -12,6 +12,8 @@ struct BookingPage: View {
   let edit: (PortfolioCore.Transaction) -> Void
   let openDetail: (LedgerDetailTarget) -> Void
   let duplicate: (String, DocumentStamp) -> Void
+  let onFirstBooking: () -> Void
+  let onImport: () -> Void
   @State private var search = ""
   @State private var filterDates = false
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
@@ -44,12 +46,17 @@ struct BookingPage: View {
           Button("Depotdetails") { openDetail(.portfolio(id)) }
         }
       }
-      Button {
-        create(BookingContext(ownerId: scope.ownerId, type: bookingCreationType(type)))
-      } label: {
-        Label("Buchung erfassen", systemImage: "plus")
-      }.buttonStyle(.borderedProminent)
-        .disabled(document.accounts.isEmpty && document.portfolios.isEmpty)
+      if document.accounts.isEmpty && document.portfolios.isEmpty {
+        Button(action: onFirstBooking) {
+          Label("Konto anlegen", systemImage: "building.columns")
+        }.buttonStyle(.borderedProminent)
+      } else {
+        Button {
+          create(BookingContext(ownerId: scope.ownerId, type: bookingCreationType(type)))
+        } label: {
+          Label("Buchung erfassen", systemImage: "plus")
+        }.buttonStyle(.borderedProminent)
+      }
     }
     Panel {
       VStack(alignment: .leading, spacing: 9) {
@@ -79,10 +86,23 @@ struct BookingPage: View {
           selectionBar(selected, journal: journal, stamp: stamp).padding(.horizontal, 14)
         }
         if rows.isEmpty {
-          EmptyPanel(
-            "Keine passenden Buchungen",
-            "Erfasse eine Buchung, importiere Daten oder ändere die Filter.",
-            symbol: "list.bullet.rectangle")
+          if document.transactions.isEmpty {
+            EmptyPanel(
+              title: "Noch keine Buchungen",
+              message: "Erfasse eine Buchung oder prüfe deine Abrechnungen im Import.",
+              symbol: "list.bullet.rectangle"
+            ) {
+              Button("Daten importieren", action: onImport)
+            }
+          } else {
+            EmptyPanel(
+              title: "Keine passenden Buchungen",
+              message: "Ändere die Suche oder setze die Filter zurück.",
+              symbol: "list.bullet.rectangle"
+            ) {
+              Button("Filter zurücksetzen", action: resetFilters)
+            }
+          }
         } else {
           BookingTable(
             rows: rows, document: document, selection: $selection, order: $order,
@@ -114,6 +134,13 @@ struct BookingPage: View {
     } message: { pending in
       Text(deletionMessage(pending))
     }
+  }
+
+  private func resetFilters() {
+    search = ""
+    scope = .all
+    type = ""
+    filterDates = false
   }
 
   @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
