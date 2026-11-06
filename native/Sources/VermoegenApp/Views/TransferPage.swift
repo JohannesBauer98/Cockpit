@@ -122,8 +122,9 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
       """
       Textbasierte Belege von Baader Bank, Scalable Capital, Trade Republic, ING, DKB, comdirect, \
       Consorsbank, S Broker/Sparkasse, Commerzbank (belegte Abrechnungs- und Steuerpaare) und Postbank \
-      (ausgewählte Einzelkäufe, Einzelverkäufe und Dividenden). Die unterstützten Belege \
-      unterscheiden sich je Anbieter.
+      (ausgewählte Käufe, Verkäufe und Dividenden, darunter moderne Stückkäufe, Käufe mit \
+      Prozentnominalen und Belege mit mehreren erkennbaren Handelsabrechnungen). Die unterstützten \
+      Belege unterscheiden sich je Anbieter.
       """
     }
   }

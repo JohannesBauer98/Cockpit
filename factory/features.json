@@ -241,7 +241,7 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
-      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt.",
+      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Filter, Rekursion und Funktionen bleiben offen.",
       "evidence": [
         "reference/native-public-indices.comparison.json",
         "reference/latest-provider-fixtures.pp-0.90.0.json",
@@ -250,7 +250,8 @@
         "native/Checks/MarketDataChecks.swift",
         "reference/native-cs-sifting.comparison.json",
         "reference/native-leeway-cache.comparison.json",
-        "reference/native-finnhub-quandl.comparison.json"
+        "reference/native-finnhub-quandl.comparison.json",
+        "reference/native-json-array-selectors.comparison.json"
       ]
     },
     {
@@ -1230,9 +1231,10 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:125",
-      "scope": "14/32 vollständig inventarisierte Original-Postbank-Belege in Buchungen und sämtlichen Unit-Feldern verglichen; zehn Fehlergrenzen. 18 Varianten mit konkretem Grund offen/gesperrt. Bisheriger Korpus mit neun Banken: 522/562 unverändert; gesamt 536/594.",
+      "scope": "20/32 vollständig inventarisierte Originalbelege mit allen Buchungs-/Unit-Feldern verglichen; moderne Stückkäufe, Prozentnominale und atomare Mehrhandelsblöcke ergänzt. 28 Postbank-Grenzprüfungen; zwölf Varianten bleiben geschützt/offen, insbesondere Kauf05 mit ungeklärter 0,27-EUR-Differenz. Gesamtkorpus 542/594 ohne Regression.",
       "evidence": [
         "reference/native-postbank.comparison.json",
+        "reference/native-postbank-expanded.comparison.json",
         "reference/native-pdf-corpus.comparison.json"
       ]
     },

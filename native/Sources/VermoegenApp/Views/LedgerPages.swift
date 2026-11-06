@@ -557,10 +557,11 @@ private struct SecurityDetail: View {
 struct AccountsPage: View {
   @ObservedObject var model: AppModel
   let edit: (NativeEditor) -> Void
+  let openDetail: (LedgerDetailTarget) -> Void
   let openBookings: (String) -> Void
 
   var body: some View {
-    PageTitle("Konten & Depots", "Verrechnungskonten und Depotverbindungen im Überblick.")
+    PageTitle("Konten & Depots", "Kontostände und Wertpapierbestände je Konto oder Depot.")
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(title: "Konten", subtitle: "Salden in der jeweiligen Kontowährung") {
@@ -617,7 +618,7 @@ struct AccountsPage: View {
     return Table(accounts) {
       TableColumn("Konto") { row in
         Button {
-          openBookings(row.id)
+          openDetail(.account(row.id))
         } label: {
           Label(row.name, systemImage: "building.columns")
         }.buttonStyle(.plain)
@@ -631,8 +632,8 @@ struct AccountsPage: View {
       }.width(min: 90, ideal: 125)
       TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
         min: 65, ideal: 76)
-      TableColumn(" ") { row in EditButton(label: "\(row.name) bearbeiten") { edit(.account(row)) }
-      }.width(35)
+      TableColumn(" ") { row in ledgerActions(row.id, name: row.name, editor: .account(row)) }
+        .width(min: 51, ideal: 62)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
   }
 
@@ -642,7 +643,7 @@ struct AccountsPage: View {
     return Table(model.document.portfolios) {
       TableColumn("Depot") { row in
         Button {
-          openBookings(row.id)
+          openDetail(.portfolio(row.id))
         } label: {
           Label(row.name, systemImage: "tray.full")
         }.buttonStyle(.plain)
@@ -652,11 +653,23 @@ struct AccountsPage: View {
       }.width(min: 112, ideal: 174)
       TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
         min: 65, ideal: 76)
-      TableColumn(" ") { row in
-        EditButton(label: "\(row.name) bearbeiten") { edit(.portfolio(row)) }
-      }.width(35)
+      TableColumn(" ") { row in ledgerActions(row.id, name: row.name, editor: .portfolio(row)) }
+        .width(min: 51, ideal: 62)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
       height: tableHeight(model.document.portfolios.count))
+  }
+
+  private func ledgerActions(_ id: String, name: String, editor: NativeEditor) -> some View {
+    HStack(spacing: 9) {
+      Button {
+        openBookings(id)
+      } label: {
+        Image(systemName: "list.bullet.rectangle")
+      }.buttonStyle(.borderless)
+        .help("Buchungen öffnen")
+        .accessibilityLabel("Buchungen für \(name) öffnen")
+      EditButton(label: "\(name) bearbeiten") { edit(editor) }
+    }
   }
 }
 

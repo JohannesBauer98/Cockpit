@@ -390,6 +390,8 @@ struct WealthChart: View {
   let currency: String
   var returnSeries = false
   var showCapital = true
+  var valueLabel = "Vermögen"
+  var chartLabel = "Vermögensentwicklung"
   @State private var selectedDate: Date?
 
   private var selectedPoint: TimelinePoint? {
@@ -414,8 +416,8 @@ struct WealthChart: View {
                   .foregroundStyle(WorkbenchStyle.teal)
               } else if !returnSeries {
                 AreaMark(
-                  x: .value("Datum", day), y: .value("Vermögen", point.value),
-                  series: .value("Reihe", "Vermögen")
+                  x: .value("Datum", day), y: .value(valueLabel, point.value),
+                  series: .value("Reihe", valueLabel)
                 )
                 .foregroundStyle(
                   .linearGradient(
@@ -423,8 +425,8 @@ struct WealthChart: View {
                       WorkbenchStyle.teal.opacity(0.25), WorkbenchStyle.teal.opacity(0.015),
                     ], startPoint: .top, endPoint: .bottom))
                 LineMark(
-                  x: .value("Datum", day), y: .value("Vermögen", point.value),
-                  series: .value("Reihe", "Vermögen")
+                  x: .value("Datum", day), y: .value(valueLabel, point.value),
+                  series: .value("Reihe", valueLabel)
                 )
                 .foregroundStyle(WorkbenchStyle.teal)
                 .lineStyle(StrokeStyle(lineWidth: 2))
@@ -470,7 +472,7 @@ struct WealthChart: View {
           }
         }
         .frame(height: 225)
-        .accessibilityLabel(returnSeries ? "Zeitgewichtete Rendite" : "Vermögensentwicklung")
+        .accessibilityLabel(returnSeries ? "Zeitgewichtete Rendite" : chartLabel)
         if let point = selectedPoint {
           HStack {
             Text(WorkbenchFormat.dayLabel(point.date)).fontWeight(.semibold)

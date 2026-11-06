@@ -40,8 +40,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Dividende01.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Dividende01.txt"
     },
     {
       "transactions": [
@@ -61,8 +61,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Dividende02.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Dividende02.txt"
     },
     {
       "transactions": [
@@ -82,8 +82,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Dividende03.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Dividende03.txt"
     },
     {
       "transactions": [
@@ -116,8 +116,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Dividende05.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Dividende05.txt"
     },
     {
       "transactions": [
@@ -158,8 +158,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Dividende06.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Dividende06.txt"
     },
     {
       "transactions": [
@@ -200,8 +200,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Dividende08.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Dividende08.txt"
     },
     {
       "transactions": [
@@ -234,8 +234,110 @@
           "failure": null
         }
       ],
-      "file": "postbank-Dividende11.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Dividende11.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-02-04T08:00:04",
+          "currency": "EUR",
+          "source": "postbank-Kauf01.txt",
+          "amount": "997818",
+          "shares": "15800000000",
+          "fees": "5246",
+          "taxes": "0",
+          "isin": "IE00BJ0KDQ92",
+          "wkn": "A1XB5U",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1182",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "65",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2020-02-04T08:00:04",
+          "currency": "EUR",
+          "source": "postbank-Kauf01.txt",
+          "amount": "606219",
+          "shares": "14000000000",
+          "fees": "4779",
+          "taxes": "0",
+          "isin": "LU0635178014",
+          "wkn": "ETF127",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "715",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "65",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "postbank-Kauf01.txt"
     },
     {
       "transactions": [
@@ -264,8 +366,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Kauf02.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Kauf02.txt"
     },
     {
       "transactions": [
@@ -294,8 +396,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Kauf03.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Kauf03.txt"
     },
     {
       "transactions": [
@@ -352,8 +454,252 @@
           "failure": null
         }
       ],
-      "file": "postbank-Kauf04.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Kauf04.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-07-23T09:04",
+          "currency": "EUR",
+          "source": "postbank-Kauf06.txt",
+          "amount": "744135",
+          "shares": "2200000000",
+          "fees": "4055",
+          "taxes": "0",
+          "isin": "LU1681042609",
+          "wkn": "A2H567",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "3995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "60",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "postbank-Kauf06.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-04-07T08:00:50",
+          "currency": "EUR",
+          "source": "postbank-Kauf07.txt",
+          "amount": "10000",
+          "shares": "65260000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0328475792",
+          "wkn": "DBX1A7",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "postbank-Kauf07.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-06-01T15:34:02",
+          "currency": "EUR",
+          "source": "postbank-Kauf08.txt",
+          "amount": "172095",
+          "shares": "1400000000",
+          "fees": "2107",
+          "taxes": "0",
+          "isin": "US7427181091",
+          "wkn": "852062",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1795",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "312",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "postbank-Kauf08.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-10-06T00:00",
+          "currency": "EUR",
+          "source": "postbank-Kauf09.txt",
+          "amount": "301500",
+          "shares": "3000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000DB9WSZ7",
+          "wkn": "DB9WSZ",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "postbank-Kauf09.txt"
+    },
+    {
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2019-12-05T00:00",
+          "currency": "EUR",
+          "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "amount": "18090",
+          "shares": "360270000",
+          "fees": "90",
+          "taxes": "0",
+          "isin": "IE00BZ163K21",
+          "wkn": "A143JM",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "90",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-12-05T00:00",
+          "currency": "EUR",
+          "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "amount": "52590",
+          "shares": "868920000",
+          "fees": "90",
+          "taxes": "0",
+          "isin": "IE00BKX55T58",
+          "wkn": "A12CX1",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "90",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-12-05T00:00",
+          "currency": "EUR",
+          "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "amount": "48090",
+          "shares": "923080000",
+          "fees": "90",
+          "taxes": "0",
+          "isin": "IE00B3VVMM84",
+          "wkn": "A1JX51",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "90",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-12-05T00:00",
+          "currency": "EUR",
+          "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "amount": "18090",
+          "shares": "566930000",
+          "fees": "90",
+          "taxes": "0",
+          "isin": "IE00B945VV12",
+          "wkn": "A1T8FS",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "90",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-12-05T00:00",
+          "currency": "EUR",
+          "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "amount": "14590",
+          "shares": "2998970000",
+          "fees": "90",
+          "taxes": "0",
+          "isin": "IE00BF4RFH31",
+          "wkn": "A2DWBY",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "90",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": [],
+      "file": "postbank-SammelabrechnungKaufVerkauf01.txt"
     },
     {
       "transactions": [
@@ -390,8 +736,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Verkauf01.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Verkauf01.txt"
     },
     {
       "transactions": [
@@ -452,8 +798,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Verkauf02.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Verkauf02.txt"
     },
     {
       "transactions": [
@@ -494,8 +840,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Verkauf03.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Verkauf03.txt"
     },
     {
       "transactions": [
@@ -532,8 +878,8 @@
           "failure": null
         }
       ],
-      "file": "postbank-Verkauf04.txt",
-      "errors": []
+      "errors": [],
+      "file": "postbank-Verkauf04.txt"
     }
   ],
   "provenance": {
@@ -573,6 +919,10 @@
         "sha256": "df78aaf4dddb42ccfafa6bb8df5c25c3fba3919562b411dd033459e8eb9cfc26"
       },
       {
+        "file": "postbank-Kauf01.txt",
+        "sha256": "3ac9139ab404869df641820019507a0cf9b9f1514c2418a6911e93801a216367"
+      },
+      {
         "file": "postbank-Kauf02.txt",
         "sha256": "88164ad2c20c720e0206a7dbeacf006a76385e8351e736acca9c294c802502a6"
       },
@@ -583,6 +933,26 @@
       {
         "file": "postbank-Kauf04.txt",
         "sha256": "df445460d89a792c35c2b21b4db37edd00ed8d6c183f2e55a0693e0b4b281a0c"
+      },
+      {
+        "file": "postbank-Kauf06.txt",
+        "sha256": "7e1ca0f9a42993d5af72da2a18cea39624cbfb08862cd81e8a0cce7ec71251a1"
+      },
+      {
+        "file": "postbank-Kauf07.txt",
+        "sha256": "e37e86755ed7dba0a019128d60517ef9eb5f8de7a5b09761bada52d8dedc29ad"
+      },
+      {
+        "file": "postbank-Kauf08.txt",
+        "sha256": "31a48e90fa0614e265c446718f4bd92a39f2b365ef83982956bf62e5daf40c82"
+      },
+      {
+        "file": "postbank-Kauf09.txt",
+        "sha256": "b1620759c7d3f6ce7256d1ce767b288c8ffd2248d3689be63c957ac0b45e7b90"
+      },
+      {
+        "file": "postbank-SammelabrechnungKaufVerkauf01.txt",
+        "sha256": "6e57bc57d44c93512b9c5b586bed54f11e597d7fb2b6b27e4a8e93329125de84"
       },
       {
         "file": "postbank-Verkauf01.txt",
@@ -601,6 +971,6 @@
         "sha256": "b4aabe0ec8b68e208e27f021248611c0af2d9230df2bf7783c17376d0754efc7"
       }
     ],
-    "executedAt": "2026-11-06T01:08:47.662557+00:00"
+    "executedAt": "2026-11-06T01:24:24.510258+00:00"
   }
 }

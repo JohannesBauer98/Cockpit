@@ -1,127 +1,6 @@
 import Foundation
 import PortfolioCore
 
-private enum JSONStep {
-  case key(String)
-  case index(Int)
-  case wildcard
-}
-
-/// The supported JSONPath subset is explicit: root, fields, array indices and
-/// wildcards. Unsupported expressions fail before any prices are changed.
-private func jsonSteps(_ path: String) throws -> [JSONStep] {
-  let characters = Array(path)
-  guard characters.first == "$", characters.count <= 2048 else {
-    throw MarketDataError.invalid("JSON-Pfade müssen mit $ beginnen.")
-  }
-  var cursor = 1
-  var result: [JSONStep] = []
-  while cursor < characters.count {
-    if characters[cursor] == "." {
-      cursor += 1
-      if cursor < characters.count, characters[cursor] == "*" {
-        result.append(.wildcard)
-        cursor += 1
-        continue
-      }
-      let start = cursor
-      while cursor < characters.count,
-        characters[cursor].isLetter || characters[cursor].isNumber || characters[cursor] == "_"
-          || characters[cursor] == "-"
-      { cursor += 1 }
-      guard cursor > start else {
-        throw MarketDataError.invalid(
-          "Dieser JSON-Pfad benötigt eine noch nicht unterstützte Suchoperation.")
-      }
-      result.append(.key(String(characters[start..<cursor])))
-    } else if characters[cursor] == "[" {
-      cursor += 1
-      guard cursor < characters.count else {
-        throw MarketDataError.invalid("Unvollständiger JSON-Pfad.")
-      }
-      if characters[cursor] == "'" || characters[cursor] == "\"" {
-        let quote = characters[cursor]
-        cursor += 1
-        var key = ""
-        var closed = false
-        while cursor < characters.count {
-          let character = characters[cursor]
-          cursor += 1
-          if character == quote {
-            closed = true
-            break
-          }
-          if character == "\\" {
-            guard cursor < characters.count,
-              characters[cursor] == quote || characters[cursor] == "\\"
-            else {
-              throw MarketDataError.invalid("Nicht unterstützte Escape-Sequenz im JSON-Pfad.")
-            }
-            key.append(characters[cursor])
-            cursor += 1
-          } else {
-            key.append(character)
-          }
-        }
-        guard closed else { throw MarketDataError.invalid("Unvollständiger JSON-Feldname.") }
-        result.append(.key(key))
-      } else {
-        let start = cursor
-        while cursor < characters.count, characters[cursor] != "]" { cursor += 1 }
-        let token = String(characters[start..<cursor])
-        if token == "*" {
-          result.append(.wildcard)
-        } else if let index = Int(token) {
-          result.append(.index(index))
-        } else {
-          throw MarketDataError.invalid(
-            "JSON-Filter, Slices und Funktionen werden noch nicht unterstützt.")
-        }
-      }
-      guard cursor < characters.count, characters[cursor] == "]" else {
-        throw MarketDataError.invalid("Unvollständiger JSON-Pfad.")
-      }
-      cursor += 1
-    } else {
-      throw MarketDataError.invalid("Nicht unterstützte JSON-Pfadsyntax.")
-    }
-    guard result.count <= 64 else {
-      throw MarketDataError.invalid("Der JSON-Pfad ist zu tief verschachtelt.")
-    }
-  }
-  return result
-}
-
-private func jsonValues(_ value: Any, path: String) throws -> [Any] {
-  var current: [Any] = [value]
-  for step in try jsonSteps(path) {
-    var next: [Any] = []
-    for item in current {
-      switch step {
-      case .key(let key): next.append((item as? [String: Any])?[key] ?? NSNull())
-      case .index(let index):
-        if let array = item as? [Any] {
-          let actual = index < 0 ? array.count + index : index
-          next.append(array.indices.contains(actual) ? array[actual] : NSNull())
-        } else {
-          next.append(NSNull())
-        }
-      case .wildcard:
-        if let array = item as? [Any] {
-          next.append(contentsOf: array)
-        } else if let dictionary = item as? [String: Any] {
-          next.append(contentsOf: dictionary.keys.sorted().compactMap { dictionary[$0] })
-        }
-      }
-    }
-    guard next.count <= 200_000 else {
-      throw MarketDataError.invalid("Zu viele Ergebnisse im JSON-Kurspfad.")
-    }
-    current = next
-  }
-  return current
-}
-
 private func jsonQuoteDate(
   _ value: Any, format: String?, timezone: TimeZone, locale: String, now: Date
 ) -> String? {
@@ -217,6 +96,7 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
   var details: [String: LatestQuoteDetails] = [:]
   var skipped = 0
   for index in dates.indices {
+    if index % 1024 == 0 { try Task.checkCancellation() }
     let rawDate = dates[index]
     let close = closes[index]
     if let close = close as? NSNumber, CFGetTypeID(close) == CFBooleanGetTypeID() {
@@ -274,6 +154,7 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
     details[date] = try .init(
       high: auxiliaryPrice(highs), low: auxiliaryPrice(lows), volume: volume)
   }
+  try Task.checkCancellation()
   guard !prices.isEmpty else {
     throw MarketDataError.invalid("Die JSON-Pfade liefern keine gültigen Kurse.")
   }

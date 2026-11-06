@@ -128,7 +128,7 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   var moved: [String: [Lot]] = [:]
   var movedEarly: Set<String> = []
   var transferGroups: [String: [Transaction]] = [:]
-  for transaction in transactions {
+  for transaction in doc.transactions {
     if let group = transaction.crossEntryId {
       transferGroups[group, default: []].append(transaction)
     }
@@ -180,7 +180,9 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
         let peer = pair.first(where: {
           $0.id != t.id && $0.ownerType == "portfolio" && $0.type == "TRANSFER_OUT"
         }),
-        peer.ownerId != t.ownerId, peer.securityId == sid,
+        peer.ownerId != t.ownerId, peer.securityId == sid, validDay(localDay(peer.date)),
+        (localDay(peer.date) <= options.date
+          || (options.portfolioId == nil && options.costMethod == "fifo")),
         transactionTimeKey(peer.date) > transactionTimeKey(t.date),
         try decimal(peer.shares) == shares, shares > 0,
         !portfolioTransactions.contains(where: { other in
@@ -255,6 +257,11 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
       averages[sid] = a
     }
   }
+  let pendingTransferPositions: Set<String> = Set(movedEarly.flatMap { id in
+    (transferGroups[id] ?? []).compactMap { transaction in
+      transaction.securityId.map { positionKey(transaction.ownerId, $0) }
+    }
+  })
   var holdings: [Holding] = []
   for p in positions.values.sorted(by: {
     ($0.portfolioId, $0.securityId) < ($1.portfolioId, $1.securityId)
@@ -264,6 +271,9 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   {
     guard let security = securities[p.securityId] else { continue }
     var hw = p.warnings
+    if pendingTransferPositions.contains(positionKey(p.portfolioId, p.securityId)) {
+      hw.append("Der Depotübertrag ist am Stichtag noch nicht ausgebucht: PP ordnet Einstandslose bereits dem Zieldepot zu, während die Stückbestände noch beide Buchungszeitpunkte widerspiegeln.")
+    }
     if p.hadShort {
       hw.append(
         "PP-Einstandsmethode nach Leerverkauf: Deckungskäufe zählen zum Einstand; wirtschaftliche Eröffnungskosten stehen separat in der Handelsauswertung."

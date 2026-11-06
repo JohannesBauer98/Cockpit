@@ -15,6 +15,7 @@ struct RootView: View {
   @ObservedObject var model: AppModel
   @State private var editor: NativeEditor?
   @State private var focusedSecurity: String?
+  @State private var ledgerDetail: LedgerDetailTarget?
   @State private var bookingScope = BookingJournalScope.all
   @State private var bookingType = ""
   @State private var searching = false
@@ -54,6 +55,7 @@ struct RootView: View {
         .padding(.bottom, 30)
         .frame(maxWidth: .infinity, alignment: .center)
       }
+      .id(model.selection == .accounts ? ledgerDetail : nil)
       .background(WorkbenchStyle.background)
       .toolbar { toolbar }
       .navigationTitle(model.databaseReady ? model.selection.title : "Vermögen öffnen")
@@ -64,6 +66,7 @@ struct RootView: View {
     .onChange(of: model.documentIdentity) { _, _ in
       editor = nil
       focusedSecurity = nil
+      ledgerDetail = nil
       bookingScope = .all
       bookingType = ""
       searchDestination = nil
@@ -72,9 +75,13 @@ struct RootView: View {
     .onChange(of: model.databaseReady) { _, ready in
       if !ready {
         editor = nil
+        ledgerDetail = nil
         searchDestination = nil
         searching = false
       }
+    }
+    .onChange(of: ledgerDetail?.resolve(in: model.document) != nil) { _, exists in
+      if !exists { ledgerDetail = nil }
     }
     .sheet(item: $editor) { value in
       NativeEditorSheet(editor: value, model: model)
@@ -206,13 +213,22 @@ struct RootView: View {
     case .securities:
       SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: { editor = $0 })
     case .accounts:
-      AccountsPage(model: model, edit: { editor = $0 }, openBookings: openBookings)
+      if let owner = ledgerDetail?.resolve(in: model.document) {
+        LedgerDetailPage(
+          model: model, owner: owner, back: { ledgerDetail = nil },
+          onSecurity: openSecurity, openAccount: openLedgerDetail, openBookings: openBookings,
+          edit: { editor = $0 })
+      } else {
+        AccountsPage(
+          model: model, edit: { editor = $0 }, openDetail: openLedgerDetail,
+          openBookings: openBookings)
+      }
     case .groups:
       GroupedAccountsPage(model: model, onSecurity: openSecurity, openBookings: openBookings)
     case .transactions:
       BookingPage(
         model: model, scope: $bookingScope, type: $bookingType,
-        create: createBooking, edit: editBooking)
+        create: createBooking, edit: editBooking, openDetail: openLedgerDetail)
     case .performance:
       PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
     case .allocation:
@@ -242,9 +258,19 @@ struct RootView: View {
   }
 
   private func openBookings(_ id: String) {
+    guard model.databaseReady,
+      model.document.accounts.contains(where: { $0.id == id })
+        || model.document.portfolios.contains(where: { $0.id == id })
+    else { return }
     bookingScope = .owner(id)
     bookingType = ""
     model.selection = .transactions
+  }
+
+  private func openLedgerDetail(_ target: LedgerDetailTarget) {
+    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    ledgerDetail = target
+    model.selection = .accounts
   }
 
   private func createBooking(_ context: BookingContext) {
@@ -261,6 +287,7 @@ struct RootView: View {
       switch section {
       case .overview: keywords = ["Vermögen", "Bestände"]
       case .securities: keywords = ["Kurse", "Stammdaten"]
+      case .accounts: keywords = ["Kontostand", "Depotbestand", "Saldoverlauf"]
       case .transactions: keywords = ["Journal", "Transaktionen"]
       case .transfer: keywords = ["Sicherung", "Backup", "XML", "CSV", "PDF", "Flex"]
       case .currencies: keywords = ["Wechselkurse", "Umrechner"]
@@ -279,6 +306,7 @@ struct RootView: View {
     case .section(let key):
       guard let section = AppSection(rawValue: key) else { return }
       if section == .securities { focusedSecurity = nil }
+      if section == .accounts { ledgerDetail = nil }
       if section == .transactions {
         bookingScope = .all
         bookingType = ""
@@ -286,8 +314,10 @@ struct RootView: View {
       model.selection = section
     case .security(let id):
       openSecurity(id)
-    case .account(let id), .portfolio(let id):
-      openBookings(id)
+    case .account(let id):
+      openLedgerDetail(.account(id))
+    case .portfolio(let id):
+      openLedgerDetail(.portfolio(id))
     case .transaction(let id):
       guard let row = model.document.transactions.first(where: { $0.id == id }) else { return }
       openBookings(row.ownerId)

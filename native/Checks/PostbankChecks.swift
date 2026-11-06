@@ -21,8 +21,8 @@ func runPostbankChecks() throws -> Int {
     try rejects(fx.replacingOccurrences(of: "(EUR/GBP)", with: "(EUR/USD)"), "Postbank FX pair must match account and security")
     let dividend = try input("Dividende01")
     try rejects(dividend.replacingOccurrences(of: "Einbehaltene Quellensteuer", with: "Unbekannte Quellensteuer"), "Postbank creditable tax is not double counted or guessed when withheld line disappears")
-    for name in ["Kauf01", "Kauf05", "DividendeStorno01"] {
+    for name in ["Kauf05", "DividendeStorno01"] {
         try rejects(input(name, rejected: true), "Postbank combined, modern or cancellation layout cannot partially commit: " + name)
     }
-    return 10
+    return 9 + (try runPostbankModernChecks())
 }

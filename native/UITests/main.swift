@@ -1330,6 +1330,81 @@ try require(
 
 try checkHistoricalSecurityPositions()
 
+@MainActor func checkLedgerDetailReports() throws {
+  let security = Security(
+    id: "detail-security", name: "Wertpapier", currency: "USD",
+    prices: [Price(date: "2025-01-01", value: "12")])
+  let usd = Account(id: "detail-usd", name: "Abrechnung", currency: "USD")
+  let eur = Account(id: "detail-eur", name: "Abrechnung", currency: "EUR")
+  let first = Portfolio(id: "detail-depot", name: "Depot", referenceAccountId: usd.id)
+  let second = Portfolio(id: "detail-other", name: "Depot", referenceAccountId: eur.id)
+  let transactions = [
+    Transaction(
+      id: "detail-funding", ownerType: "account", ownerId: usd.id, type: "DEPOSIT",
+      date: "2025-01-01", amount: "1000", currency: "USD", shares: "0"),
+    Transaction(
+      id: "detail-buy-cash", ownerType: "account", ownerId: usd.id, type: "BUY",
+      date: "2025-01-02T09:00", amount: "100", currency: "USD", shares: "0", securityId: security.id,
+      crossEntryId: "detail-buy"),
+    Transaction(
+      id: "detail-buy-security", ownerType: "portfolio", ownerId: first.id, type: "BUY",
+      date: "2025-01-02T09:00", amount: "100", currency: "USD", shares: "10", securityId: security.id,
+      crossEntryId: "detail-buy"),
+    Transaction(
+      id: "detail-transfer-out", ownerType: "account", ownerId: usd.id, type: "TRANSFER_OUT",
+      date: "2025-01-03", amount: "40", currency: "USD", shares: "0", crossEntryId: "detail-transfer"),
+    Transaction(
+      id: "detail-transfer-in", ownerType: "account", ownerId: eur.id, type: "TRANSFER_IN",
+      date: "2025-01-03", amount: "20", currency: "EUR", shares: "0", crossEntryId: "detail-transfer"),
+    Transaction(
+      id: "detail-other-security", ownerType: "portfolio", ownerId: second.id,
+      type: "DELIVERY_INBOUND", date: "2025-01-01", amount: "20", currency: "USD", shares: "2",
+      securityId: security.id),
+    Transaction(
+      id: "detail-future-funding", ownerType: "account", ownerId: usd.id, type: "DEPOSIT",
+      date: "2025-01-07", amount: "99", currency: "USD", shares: "0"),
+  ]
+  var document = PortfolioDocument(
+    baseCurrency: "EUR", securities: [security], accounts: [eur, usd],
+    portfolios: [first, second], transactions: transactions,
+    exchangeRates: [ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "2")])
+  let options = OverviewOptions(date: "2025-01-04", from: "2025-01-02")
+  let account = try calculateLedgerDetail(.account(usd.id), document: document, options: options)
+  try require(
+    account.overview.baseCurrency == "USD" && account.overview.balances.map(\.accountId) == [usd.id]
+      && account.overview.balances.first?.balance == "860" && account.overview.holdings.isEmpty
+      && account.overview.timeline.map(\.date) == ["2025-01-02", "2025-01-03", "2025-01-04"]
+      && account.overview.timeline.map(\.value) == [900, 860, 860],
+    "Kontodetail berechnet Tagessalden in Kontowährung im gewählten Zeitraum ohne andere Konten")
+
+  let depot = try calculateLedgerDetail(.portfolio(first.id), document: document, options: options)
+  try require(
+    depot.overview.securitiesValue == "60" && depot.overview.totalValue == "60"
+      && depot.overview.balances.isEmpty && depot.overview.holdings.map(\.portfolioId) == [first.id]
+      && depot.overview.holdings.map(\.shares) == ["10"]
+      && depot.referenceBalance?.accountId == usd.id && depot.referenceBalance?.currency == "USD"
+      && depot.referenceBalance?.balance == "860" && document.transactions == transactions,
+    "Depotdetail bewertet nur das gewählte Depot und zeigt den unveränderten Verrechnungssaldo getrennt")
+
+  document.exchangeRates = []
+  let unavailable = try calculateLedgerDetail(
+    .portfolio(first.id), document: document, options: options)
+  try require(
+    unavailable.overview.securitiesValue == nil && unavailable.overview.holdings.first?.value == "120"
+      && unavailable.overview.warnings.contains { $0.contains("Wechselkurs USD/EUR") }
+      && unavailable.referenceBalance?.balance == "860",
+    "Fehlender Wechselkurs lässt Depotwert offen und erhält die Werte in Originalwährungen")
+
+  document.portfolios.removeFirst()
+  let stale = try? calculateLedgerDetail(.portfolio(first.id), document: document, options: options)
+  try require(
+    stale == nil && LedgerDetailTarget.account(first.id).resolve(in: document) == nil
+      && LedgerDetailTarget.portfolio(second.id).resolve(in: document) != nil,
+    "Entferntes Depot fällt trotz gleichem Namen nicht auf ein anderes Objekt zurück")
+}
+
+try checkLedgerDetailReports()
+
 var noteDocument = try parsePortfolioXML(
   String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
 let noteSecurityId = noteDocument.securities[0].id
