@@ -1,0 +1,3 @@
+`FinTechKauf10.txt` is an unchanged public Portfolio Performance fixture from `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/fintechgroupbank/` at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Copyright remains with Andreas Buchen and the Portfolio Performance contributors; see the [EPL-1.0 license](../importers/LICENSE-PP.txt).
+
+`original.pp-0.90.0.json` records the EUR 400 purchase and EUR 0.01 tax refund from the installed original JAR. Their combined cash effect equals the printed EUR 399.99 debit. The app requires the printed EUR tax components to reconcile with the refund and keeps the purchase, offsetting cash booking, and refund together in the preview and undo history.

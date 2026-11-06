@@ -1623,3 +1623,7 @@
 "trade.open" = "Offen";
 "unknown line style" = "unbekannte Linienart";
 "“%@” will be removed when you save." = "„%@“ wird beim Speichern entfernt.";
+"Use account and portfolio names from each CSV row" = "Konto- und Depotnamen aus jeder CSV-Zeile verwenden";
+"Name each destination in its own CSV column. For transfers, also name the counterpart. Verify the resolved destinations in the preview." = "Gib jedes Ziel in einer eigenen CSV-Spalte an. Bei Überträgen gib auch das Gegenkonto oder Gegendepot an. Prüfe die erkannten Ziele in der Vorschau.";
+"Choose separate destinations for every account in the Flex report." = "Wähle für jedes Konto im Flex-Bericht eigene Ziele.";
+"Source account %@" = "Quellkonto %@";

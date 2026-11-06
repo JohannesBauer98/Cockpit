@@ -62,16 +62,8 @@ struct PDFImportReview {
   }
 
   mutating func setDuplicate(_ id: String, included: Bool) {
-    guard duplicates.contains(id),
-      let row = selection.preview.transactions.first(where: { $0.id == id })
-    else { return }
-    let ids: Set<String>
-    if let cross = row.crossEntryId {
-      ids = Set(selection.preview.transactions.filter { $0.crossEntryId == cross }.map(\.id))
-        .intersection(duplicates)
-    } else {
-      ids = [id]
-    }
+    guard duplicates.contains(id) else { return }
+    let ids = selection.preview.linkedBookingIds(including: [id]).intersection(duplicates)
     if included { includedDuplicates.formUnion(ids) } else { includedDuplicates.subtract(ids) }
   }
 }

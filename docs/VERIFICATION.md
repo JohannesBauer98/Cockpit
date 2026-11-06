@@ -31,6 +31,24 @@ For the large PDF comparison, run `python3 tools/oracle/regenerate-corpus.py` af
 
 Keep private portfolios, provider credentials, raw logs with private data, and generated SQLite files outside Git. Store local material under `.local` and temporary analysis under `work`.
 
+## Compare a new Portfolio Performance release
+
+Keep the pinned source and JAR. Place the source checkout or verified archive for the candidate release under `work/`, and its installed plug-ins in a separate location. Record the full release commit and SHA-256 of its core JAR. Use the candidate's Java runtime via `JAVA_HOME` if it differs from the pinned app's runtime.
+
+```sh
+python3 tools/oracle/regenerate-corpus.py
+python3 tools/oracle/compare-import-release.py \
+  --candidate-source "$pp_candidate_source" \
+  --candidate-version "$pp_candidate_version" \
+  --candidate-commit "$pp_candidate_commit" \
+  --candidate-plugins "$pp_candidate_plugins" \
+  --candidate-jar-sha256 "$pp_candidate_sha256"
+```
+
+The command writes `.local/oracle/import-release-delta.json`. It reruns the candidate PDF extractors on the exact pinned corpus bytes and records changed transactions, skips and errors. It also inventories new, removed and changed upstream PDF fixtures, registry entries, and PDF, CSV, Flex and XML import source files. New fixture bytes and new adapters require separate qualification. Use `--bank` to narrow the candidate run while working on one parser. A failed extractor run makes the command fail and remains visible in the report.
+
+The comparison does not modify the baseline or enable an importer. Review each changed booking against the printed document, add independent reference data and native checks for accepted variants, and keep changes to the baseline explicit. CSV, Flex and XML changes still require the matching oracle runs before being accepted.
+
 ## Read the recorded evidence
 
 [The native checkpoint](../reference/native-checkpoint.json) records the inputs, counts, source and binary hashes, and signature result for a particular release run. Each linked comparison preserves its own execution date, source, and scope. Live-provider and visible checks retained from earlier builds are historical evidence.

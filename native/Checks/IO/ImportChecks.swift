@@ -24,6 +24,36 @@ func runNativeImportChecks() throws -> Int {
     }
     let mixedAccounts = parseIBFlexXML("<FlexStatement><CashTransaction accountId=\"A\" type=\"Deposits\" amount=\"100\" currency=\"EUR\" reportDate=\"20250101\"/><CorporateAction accountId=\"B\" assetCategory=\"STK\" quantity=\"1\" proceeds=\"0\" currency=\"EUR\" reportDate=\"20250101\" symbol=\"X\"/></FlexStatement>", context: context)
     try require(!mixedAccounts.errors.isEmpty && mixedAccounts.transactions.isEmpty, "Corporate action from a second IB account cannot be assigned silently")
+    let flexDeposit = #"<CashTransaction type="Deposits" amount="100" currency="EUR" reportDate="20250101"/>"#
+    let accountA = #"<FlexStatement accountId="A"><AccountInformation accountId="A"/>"# + flexDeposit + "</FlexStatement>"
+    let multiAccountFlex = try String(contentsOf: root.appendingPathComponent("reference/importers/synthetic-flex-multiple-accounts.xml"), encoding: .utf8)
+    let mixedStatements = parseIBFlexXML(multiAccountFlex, context: context)
+    try require(!mixedStatements.errors.isEmpty && mixedStatements.transactions.isEmpty, "IB statements with different header accounts cannot be flattened into one destination")
+    let sources = try inspectIBFlexSourceAccounts(multiAccountFlex)
+    try require(sources.map(\.id) == ["TEST-A", "TEST-B"] && sources.map(\.currencies) == [["EUR"], ["EUR"]], "Flex inspection reads source IDs even when rows omit them")
+    let destinations = ["TEST-A": IBFlexStatementDestination(accounts: ["EUR": Account(id: "a", name: "First", currency: "EUR")]),
+                        "TEST-B": IBFlexStatementDestination(accounts: ["EUR": Account(id: "b", name: "Second", currency: "EUR")])]
+    let multiple = parseIBFlexXML(multiAccountFlex, context: context, statementDestinations: destinations)
+    let multiOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/ibflex-multiple-accounts.pp-0.90.0.json"))) as! [String: Any]
+    let originalDeposits = (multiOracle["cases"] as! [[String: Any]])[0]["transactions"] as! [[String: Any]]
+    try require(multiple.errors.isEmpty && multiple.transactions.map(\.ownerId) == ["a", "b"]
+        && multiple.transactions.map(\.type) == originalDeposits.compactMap { $0["type"] as? String }
+        && multiple.transactions.map { NSDecimalNumber(decimal: Decimal(string: $0.amount)! * 100).stringValue } == originalDeposits.compactMap { $0["amount"] as? String }, "Explicit Flex mapping preserves original deposits under separate owners: \(multiple.errors)")
+    let reused = parseIBFlexXML(multiAccountFlex, context: context, statementDestinations: ["TEST-A": destinations["TEST-A"]!, "TEST-B": destinations["TEST-A"]!])
+    let partial = parseIBFlexXML(multiAccountFlex, context: context, statementDestinations: ["TEST-A": destinations["TEST-A"]!])
+    try require([reused, partial].allSatisfy { !$0.errors.isEmpty && $0.transactions.isEmpty }, "IB Flex never guesses or shares destination accounts")
+    let invalidSecond = parseIBFlexXML(multiAccountFlex.replacingOccurrences(of: "amount=\"200\"", with: "amount=\"invalid\""), context: context, statementDestinations: destinations)
+    try require(!invalidSecond.errors.isEmpty && invalidSecond.transactions.isEmpty, "An invalid second statement blocks all mapped Flex bookings")
+    let independentTax = multiAccountFlex
+        .replacingOccurrences(of: "amount=\"100\" type=\"Deposits &amp; Withdrawals\"", with: "amount=\"100\" type=\"Dividends\" symbol=\"TEST\" isin=\"US0378331005\"")
+        .replacingOccurrences(of: "amount=\"200\" type=\"Deposits &amp; Withdrawals\"", with: "amount=\"-25\" type=\"Withholding Tax\" symbol=\"TEST\" isin=\"US0378331005\"")
+    let separate = parseIBFlexXML(independentTax, context: context, statementDestinations: destinations)
+    try require(separate.errors.isEmpty && separate.transactions.map(\.type) == ["DIVIDENDS", "TAXES"]
+        && separate.transactions.map(\.amount) == ["100", "25"] && separate.securities.count == 1, "Tax and dividend matching stays within each statement")
+    let conflictingAccountInfo = parseIBFlexXML(accountA.replacingOccurrences(of: #"AccountInformation accountId="A""#, with: #"AccountInformation accountId="B""#), context: context)
+    try require(!conflictingAccountInfo.errors.isEmpty && conflictingAccountInfo.transactions.isEmpty, "Conflicting IB account information blocks all bookings")
+    let singleStatement = parseIBFlexXML(accountA, context: context)
+    try require(singleStatement.errors.isEmpty && singleStatement.transactions.count == 1 && singleStatement.transactions[0].ownerId == "a", "A single IB header account can supply identity for a row without accountId")
     let negativeAction = parseIBFlexXML("<FlexStatement><CorporateAction assetCategory=\"STK\" quantity=\"-1\" proceeds=\"-10\" currency=\"EUR\" reportDate=\"20250101\" symbol=\"X\"/></FlexStatement>", context: context)
     try require(!negativeAction.errors.isEmpty && negativeAction.transactions.isEmpty, "Negative corporate proceeds need explicit semantics")
     let invalidSalesTax = parseIBFlexXML("<FlexStatement><SalesTax salesTax=\"bad\" currency=\"EUR\" date=\"20250101\"/></FlexStatement>", context: context)
@@ -54,7 +84,7 @@ func runNativeImportChecks() throws -> Int {
     try require(!parsePriceCSV("Datum;Kurs\n2025-01-01;1\n2025-01-01;2").errors.isEmpty, "Conflicting duplicate price blocks import")
     let mapped = parsePriceCSV("Date,Close\n2025-01-01,\"1,234.50\"", mapping: PriceCSVMapping(dateColumn: "Date", closeColumn: "Close", decimalSeparator: "."))
     try require(mapped.errors.isEmpty && mapped.prices.first?.value == "1234.5", "Mapped English price CSV")
-    var count = 26
+    var count = 34
     for bank in ["traderepublic", "scalablecapital", "baaderbank", "ingdiba", "dkb", "comdirect", "consorsbank", "sbroker", "commerzbank", "postbank", "fintechgroupbank", "ibflex"] {
         let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/\(bank).pp-0.90.0.json"))) as! [String: Any]
         for item in oracle["cases"] as! [[String: Any]] {

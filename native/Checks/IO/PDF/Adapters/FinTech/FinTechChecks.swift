@@ -97,5 +97,80 @@ func runFinTechChecks() throws -> Int {
     count += 4
     let batch = parsePDFBatch([PDFImportInput(id: "buy", filename: "buy.pdf", text: buy), PDFImportInput(id: "bad", filename: "bad.pdf", text: try changed(buy, "760,09", "760,10"))], context: context)
     try require(!assembleImportBatch(batch, including: ["buy", "bad"]).preview.errors.isEmpty && assembleImportBatch(batch, including: ["buy"]).preview.transactions.count == 2, "FinTech batch failure blocks selected document; explicit exclusion rebuilds valid pair"); count += 1
-    return count
+    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund())
+}
+
+private func checkFinTechPurchaseRefund() throws -> Int {
+    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-refund")
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
+    let raw = try String(contentsOf: folder.appendingPathComponent("FinTechKauf10.txt"), encoding: .utf8)
+    let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
+    let batch = parsePDFBatch([PDFImportInput(id: "refund", filename: "purchase.pdf", text: raw)], context: context)
+    let preview = assembleImportBatch(batch, including: ["refund"]).preview
+    let original = (oracle["cases"] as! [[String: Any]])[0]["transactions"] as! [[String: Any]]
+    let rows = preview.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }
+    try require(preview.errors.isEmpty && rows.count == original.count && preview.transactions.count == 3, "Flatex purchase and tax refund import together: \(preview.errors)")
+    for (tx, expected) in zip(rows, original) {
+        try require(tx.type == expected["type"] as? String && tx.date == (expected["date"] as! String) + ":00"
+            && tx.currency == expected["currency"] as? String && tx.note == expected["note"] as? String
+            && Decimal(string: tx.amount).map { $0 * 100 } == Decimal(string: expected["amount"] as! String)
+            && Decimal(string: tx.shares).map { $0 * 100_000_000 } == Decimal(string: expected["shares"] as! String)
+            && preview.securities.first(where: { $0.id == tx.securityId })?.isin == expected["isin"] as? String
+            && tx.units.isEmpty, "Flatex purchase refund matches original financial and security fields")
+    }
+    let refund = rows[1]
+    try require(preview.linkedBookingIds(including: [refund.id]) == Set(preview.transactions.map(\.id)), "Flatex refund, purchase and cash counterpart are selected as one group")
+    let malformed = raw.replacingOccurrences(of: "-399,99", with: "-399,98")
+    let bad = parsePDFText(malformed, context: context)
+    try require(malformed != raw && !bad.errors.isEmpty && bad.transactions.isEmpty, "Flatex rejects refund with inconsistent settlement")
+    let wrongComponent = raw.replacingOccurrences(of: "Kapitalertragsteuer  EUR                -0,01", with: "Kapitalertragsteuer  EUR                -0,02")
+    let badTax = parsePDFText(wrongComponent, context: context)
+    try require(wrongComponent != raw && !badTax.errors.isEmpty && badTax.transactions.isEmpty, "Flatex rejects refund whose tax components disagree")
+    return 4 + rows.count
+}
+
+private func checkFinTechCashStatements() throws -> Int {
+    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-cash")
+    let original = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
+    let context = ImportContext(accountId: "cash", accountCurrency: "EUR")
+    let reconciled: Set<String> = ["FinTechKontoauszug02.txt", "FinTechKontoauszug04.txt", "FinTechKontoauszug05.txt", "FinTechKontoauszug06.txt"]
+    var count = 0
+    for item in original["cases"] as! [[String: Any]] {
+        let name = item["file"] as! String
+        let raw = String(decoding: try Data(contentsOf: folder.appendingPathComponent(name)), as: UTF8.self)
+        let preview = parsePDFText(raw, context: context)
+        if !reconciled.contains(name) {
+            try require(preview.transactions.isEmpty && preview.errors.contains(where: { $0.contains("do not reconcile") }), "Flatex rejects contradictory statement balances: \(name) \(preview.errors)")
+            count += 1; continue
+        }
+        let rows = item["transactions"] as! [[String: Any]], skips = item["skippedItems"] as! [[String: Any]]
+        try require(preview.errors.isEmpty && preview.transactions.count == rows.count && (preview.skippedItems?.count ?? 0) == skips.count, "Flatex cash statement count: \(name) \(preview.errors)")
+        for (tx, reference) in zip(preview.transactions, rows) {
+            try require(tx.ownerId == "cash" && tx.ownerType == "account" && tx.securityId == nil && tx.units.isEmpty && tx.shares == "0"
+                && tx.type == reference["type"] as? String && tx.currency == reference["currency"] as? String
+                && tx.date == (reference["date"] as! String) + ":00" && tx.note == reference["note"] as? String
+                && Decimal(string: tx.amount).map { $0 * 100 } == Decimal(string: reference["amount"] as! String), "Flatex cash booking equals independent PP result: \(name)")
+            count += 1
+        }
+        for (skip, reference) in zip(preview.skippedItems ?? [], skips) {
+            try require(skip.amount == "0" && skip.currency == reference["currency"] as? String
+                && skip.date == (reference["date"] as! String) + ":00", "Flatex cash skip retains original values: \(name)")
+            count += 1
+        }
+        try require(preview.warnings.contains(where: { $0.contains("separate securities documents") }), "Flatex cash previews disclose separate trade documents")
+        count += 2
+    }
+    let raw = try String(contentsOf: folder.appendingPathComponent("FinTechKontoauszug02.txt"), encoding: .utf8)
+    let variants = [raw.replacingOccurrences(of: "Überweisung", with: "Unknown booking"),
+                    raw.replacingOccurrences(of: "15.000,00-", with: "15.000,01-"),
+                    raw.replacingOccurrences(of: "15.000,00-", with: "15.000,00+"),
+                    raw.replacingOccurrences(of: "Seite 2 von 2", with: "Seite 1 von 2")]
+    for broken in variants {
+        let p = parsePDFText(broken, context: context)
+        try require(broken != raw && !p.errors.isEmpty && p.transactions.isEmpty, "Flatex cash rejects an unknown row, an inconsistent balance/sign, or a repeated page")
+        count += 1
+    }
+    let wrongCurrency = parsePDFText(raw, context: ImportContext(accountId: "cash", accountCurrency: "USD"))
+    try require(!wrongCurrency.errors.isEmpty && wrongCurrency.transactions.isEmpty, "Flatex cash rejects a non-EUR destination")
+    return count + 1
 }
