@@ -465,6 +465,7 @@ private func formatDashboardNumber(_ number: DashboardNumber) -> String {
   }
 }
 
+@MainActor
 private func dashboardRingLegend(
   _ slices: [AllocationRingChart.Slice], currency: String
 ) -> some View {
