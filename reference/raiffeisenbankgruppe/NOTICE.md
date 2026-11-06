@@ -1,15 +1,15 @@
 # Raiffeisenbank Bankgruppe
 
-Die 49 Textbelege in `fixtures/` sind bytegetreue Kopien der öffentlichen Tests von Portfolio Performance 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Sie stammen aus `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/raiffeisenbankgruppe/` und stehen unter der beiliegenden EPL-1.0. Die Sollwerte stammen aus dem installierten Original-JAR.
+The 49 text statements in `fixtures/` are byte-for-byte copies of public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. They come from `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/raiffeisenbankgruppe/` and are covered by the accompanying EPL-1.0. The expected values come from the installed original JAR.
 
-Die native Prüfung vergleicht 41 öffentliche Belege mit 58 Originalbuchungen. Geprüft sind 16 Kauf- und Verkaufsabrechnungen einschließlich Fondszeichnungen und Rücknahmen, 17 Ertragsabrechnungen einschließlich Fondssteuerbelastungen, eine Schweizer Depotgebühr, zwei Depotauszüge und fünf saldierte EUR-Kontoauszüge. Bei Fremdwährung vergleicht sie den Bruttowert sowie die geordneten Gebühren- und Steuereinheiten. Bei Wertpapier- und Steuerbuchungen, die im Depotauszug nur als Sammelzeilen erscheinen, verweist die Vorschau wie beim Original auf die Einzelabrechnung.
+The native check compares 41 public statements containing 58 original transactions. It covers 16 purchase and sale confirmations, including fund subscriptions and redemptions, 17 income statements, including fund tax debits, one Swiss custody fee, two securities portfolio statements, and five reconciled EUR account statements. For foreign currency it compares the gross value and the ordered fee and tax units. For security and tax transactions shown only as summary rows in a securities portfolio statement, the preview refers to the individual confirmation, as does the original.
 
-Acht öffentliche Belege sind atomar gesperrt.
+Eight public statements are rejected in full.
 
-- `FreierErhalt01.txt`, `FreierErhalt02.txt` und `Umtausch01.txt` enthalten Storno, eine vom Original abgelehnte Depotbewegung oder einen Split. PP 0.90.0 gibt für diese Belege Fehler- beziehungsweise Überspringelemente aus.
-- `Kontoauszug01.txt` enthält eine Dividende ohne eindeutig zuordenbares Wertpapier und einen gemischten Überziehungsabschluss.
-- `Kontoauszug02.txt` und `Kontoauszug07.txt` lassen sich mit ihren gedruckten Anfangs- und Endsalden nicht vollständig abstimmen.
-- `Kontoauszug08.txt` enthält die Seiten 1 und 4 eines vierseitigen Auszugs.
-- `Kontoauszug09.txt` weist auf den zwei Seiten unterschiedliche Kontonummern aus.
+- `FreierErhalt01.txt`, `FreierErhalt02.txt`, and `Umtausch01.txt` contain a reversal, a securities movement rejected by the original, or a split. PP 0.90.0 reports errors or skipped items for these statements.
+- `Kontoauszug01.txt` contains a dividend without an unambiguous security and a mixed overdraft closing entry.
+- `Kontoauszug02.txt` and `Kontoauszug07.txt` cannot be fully reconciled with their printed opening and closing balances.
+- `Kontoauszug08.txt` contains pages 1 and 4 of a four-page statement.
+- `Kontoauszug09.txt` shows different account numbers on its two pages.
 
-Zusätzlich vergleichen zwei synthetische Varianten die Kartenumsätze und Steuererstattungen mit dem Original-JAR. Die Prüfung vereinheitlicht dafür die Seitenzählung beziehungsweise Kontonummer und lässt die Buchungszeilen unverändert.
+Two synthetic variants also compare card transactions and tax refunds with the original JAR. The check standardizes page numbering or the account number and preserves the transaction rows.

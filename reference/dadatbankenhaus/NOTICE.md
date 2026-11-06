@@ -1,40 +1,14 @@
 # DADAT
 
-Die 37 öffentlichen Textauszüge stammen bytegleich aus Portfolio
-Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/dadatbankenhaus/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The 37 public statement texts were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/dadatbankenhaus/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`DADATBankenhausPDFExtractor`. Die Prüfsummen der Eingaben, des JARs
-und der Oracle stehen in der Ergebnisdatei. `coverage.json` führt
-die geprüften und gesperrten Belege einzeln auf.
+`original.pp-0.90.0.json` records the output of the installed `DADATBankenhausPDFExtractor`. It includes checksums for the inputs, JAR, and oracle. `coverage.json` lists the verified and blocked statements individually.
 
-- 29 öffentliche Belege mit 46 Buchungszeilen stimmen mit dem Original
-  überein. Geprüft sind Einzelabrechnungen, Sparplankäufe, Verkäufe,
-  Dividenden, Fremdwährungen, Gebühren, ausschüttungsgleiche Steuern,
-  KESt-Verlustausgleich, Ein- und Auszahlungen, Umbuchung sowie
-  Anleihen mit Prozentnotierung und Stückzinsen. Die Kontoauszüge
-  werden anhand der Buchungszeilen ausgewertet.
-- Acht Belege bleiben vollständig gesperrt. Der Storno enthält sieben
-  vom Original abgewiesene Positionen. Kontoauszüge 09 und 20
-  enthalten Sollzinsbelastungen, die das Original als Gutschrift
-  einordnet. Kontoauszüge 18 und 19 ordnen eine eingehende Zahlung
-  außerhalb der Buchungsperiode ein. Kontoauszug 28 weist eine
-  Umbuchung im Januar 2025 aus, während das Original 2024 verwendet.
-  Bei Dividenden 02 und 04 weicht das aus gerundeten EUR-Beträgen
-  zurückgerechnete Fremdwährungsbrutto des Originals vom Beleg ab.
-- Drei zusätzliche Originalproben prüfen fünf Buchungszeilen. Der
-  abgeleitete Beleg `probes/UmbuchungEingang.txt` setzt den
-  Eröffnungssaldo von Kontoauszug 28 in dasselbe Jahr wie die
-  ausgewiesene Umbuchung. Zwei Originalbelege prüfen ein bereits
-  in EUR geführtes Wertpapier bei Handel in Fremdwährung.
+- Twenty-nine public statements with 46 transaction rows match the original. They cover individual trade confirmations, investment plan purchases, sales, dividends, foreign currencies, fees, tax on deemed distributions, KESt loss offsets, deposits, withdrawals, account transfers, and percentage-quoted bonds with accrued interest. Account statements are parsed from transaction rows.
+- Eight documents remain blocked in full. The reversal contains seven positions rejected by the original. Account statements 09 and 20 show debit interest charges that the original treats as credits. Account statements 18 and 19 place an incoming payment outside the booking period. Statement 28 shows a transfer in January 2025, while the original uses 2024. For dividends 02 and 04, the original's foreign gross reconstructed from rounded EUR amounts differs from the statement.
+- Three additional oracle probes verify five transaction rows. The derived `probes/UmbuchungEingang.txt` puts the opening balance from statement 28 in the same year as the printed transfer. Two original statements test an existing EUR security traded in foreign currency.
 
-Die Tests verwenden extrahierten Text und prüfen unter anderem
-XML-Rundreisen und Gegenbuchungen. Für die geprüften Belege wird
-ein EUR-Konto verwendet, für Handel zusätzlich ein Depot. Umbuchungen
-benötigen ein ausdrücklich gewähltes zweites EUR-Konto.
+The tests use extracted text and include XML round trips and linked entries. The verified statements use a EUR account, and trades also require a securities portfolio. Account transfers require an explicitly selected second EUR account.
 
 ```sh
 python3 tools/oracle/run-pdf.py dadatbankenhaus reference/dadatbankenhaus/*.txt

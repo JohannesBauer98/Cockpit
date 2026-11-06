@@ -1,3 +1,4 @@
+@testable import VermoegenApp
 import PortfolioCore
 
 @MainActor
@@ -28,11 +29,11 @@ func checkAssetVisibility() throws {
   try require(
     holdings.count == 1 && holdings.first?.portfolioId == depot.id
       && holdings.first?.securityId == active.id,
-    "Bestandszeilen filtern inaktive Wertpapiere und inaktive Depots unabhängig voneinander")
+    "Holding rows filter inactive securities and portfolios independently")
   try require(
     AssetVisibility.all.visibleHoldings(overview.holdings, in: document).count == 4
       && overview.totalValue == "40",
-    "Alle Bestände sind einblendbar und in der Gesamtsumme enthalten")
+    "All holdings can be shown and are included in the total")
 
   let payments = [
     PaymentSample(vehicleId: active.id, date: date, amount: "10", transactionId: "paid"),
@@ -49,7 +50,7 @@ func checkAssetVisibility() throws {
       && allPayments.rows.count == 2 && !allPayments.hasHiddenRows
       && visiblePayments.total == .known(15) && visiblePayments.total == allPayments.total
       && visiblePayments.transactionIds == ["paid", "archived"],
-    "Zahlungsmatrix filtert einzelne Anlagen und erhält Gesamtsummen sowie Buchungsreferenzen")
+    "The payments matrix filters individual investments and preserves totals and transaction references")
 
   var earningsDocument = document
   earningsDocument.transactions.append(
@@ -66,9 +67,9 @@ func checkAssetVisibility() throws {
     try require(
       months.count == 1 && months.first?.rows.isEmpty == true && months.first?.total == 5
         && months.first?.hasHiddenRows == true && total == 5,
-      "Dashboard erhält Monats- und Gesamtsumme, wenn alle Ertragszeilen ausgeblendet sind")
+      "The dashboard preserves monthly and overall totals when all income rows are hidden")
   } else {
-    try require(false, "Dashboard berechnet die gefilterte Ertragsliste")
+    try require(false, "The dashboard failed to calculate the filtered income list")
   }
 
   let search = WorkbenchSearchIndex(document: document, sections: [])
@@ -78,7 +79,7 @@ func checkAssetVisibility() throws {
     !securityResults.contains(.security(inactive.id)) && !portfolioResults.contains(.portfolio(archive.id))
       && securityResults.contains(.transaction("archive-inactive"))
       && search.results(matching: cash.name).map(\.id).contains(.account(cash.id)),
-    "Suche blendet inaktive Stammdaten aus; Buchungen und Konten bleiben auffindbar")
+    "Search hides inactive assets and keeps transactions and accounts discoverable")
   try require(
     search.results(matching: inactive.name, visibility: .all).first?.id == .security(inactive.id)
       && search.results(matching: archive.name, visibility: .all).first?.id == .portfolio(archive.id),
@@ -93,12 +94,12 @@ func checkAssetVisibility() throws {
     AssetVisibility.active.accounts(in: accounts).map(\.id) == [activeAccount.id, legacyAccount.id]
       && AssetVisibility.active.accounts(in: archiveDocument).isEmpty
       && AssetVisibility.all.accounts(in: accounts).map(\.id) == [cash.id, activeAccount.id, legacyAccount.id],
-    "Kontenliste blendet inaktive Konten aus und beim Einschalten vollständig wieder ein")
+    "Inactive accounts disappear and return when the filter is toggled")
   let newBooking = BookingDefaults(archiveDocument, context: BookingContext(type: "SELL"))
   let explicitBooking = BookingDefaults(
     archiveDocument, context: BookingContext(owner: .portfolio(archive.id), type: "SELL"))
   try require(
     newBooking.ownerType == "portfolio" && newBooking.ownerId.isEmpty && newBooking.type == "SELL"
       && explicitBooking.ownerId == archive.id,
-    "Neubuchung wählt kein inaktives Depot vor; ein expliziter Buchungskontext bleibt erhalten")
+    "New transactions skip inactive portfolio defaults and honor an explicit booking context")
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt die Tagesreihen-Goldens mit dem unveränderten PP-0.90.0-Core."""
+"""Generate daily series reference results using the original PP 0.90.0 core."""
 
 from datetime import date, timedelta
 import hashlib
@@ -46,9 +46,9 @@ def runs(values):
 core_hash = sha256(CORE)
 compiler_hash = sha256(ECJ)
 if core_hash != "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8":
-    raise SystemExit("Die SHA256-Prüfsumme des Original-PP-Core stimmt nicht.")
+    raise SystemExit("Unexpected original PP core SHA-256 checksum.")
 if compiler_hash != "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948":
-    raise SystemExit("Die SHA256-Prüfsumme des Original-Oracle-Compilers stimmt nicht.")
+    raise SystemExit("Unexpected reference compiler SHA-256 checksum.")
 
 classpath = os.pathsep.join(map(str, [CORE] + sorted(
     path for path in PLUGINS.glob("*.jar") if not path.name.startswith("name.abuchen.portfolio_")
@@ -70,9 +70,9 @@ with TemporaryDirectory(prefix="pp-dashboard-client-series-") as classes:
         dates = original["dates"]
         first = date.fromisoformat(dates[0])
         if dates != [(first + timedelta(days=index)).isoformat() for index in range(len(dates))]:
-            raise SystemExit(f"Original-Tagesdaten sind in {case_id} nicht lückenlos.")
+            raise SystemExit(f"The original daily series has gaps in {case_id}.")
         if any(len(values) != len(dates) for values in original["series"].values()):
-            raise SystemExit(f"Original-Tagesreihen haben in {case_id} unterschiedliche Längen.")
+            raise SystemExit(f"The original daily series have different lengths in {case_id}.")
         results.append({
             "id": case_id, "input": filename, "inputSha256": sha256(source),
             "rates": rates_filename, "ratesSha256": sha256(rates) if rates else None,
@@ -88,6 +88,6 @@ print(json.dumps({
         "coreJarSha256": core_hash, "compilerSha256": compiler_hash,
         "harnessSha256": sha256(HARNESS), "runnerSha256": sha256(Path(__file__)),
     },
-    "representation": "Nullbasierte Tagesindizes ab firstDate. Jeder Wert in minorUnits gilt ab dem angegebenen Offset bis zur nächsten Änderung.",
+    "representation": "Zero-based day indices start at firstDate. Each minorUnits value applies from its offset until the next change.",
     "cases": results,
 }, ensure_ascii=False, indent=2))

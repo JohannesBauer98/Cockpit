@@ -18,17 +18,17 @@ harness = root / 'tools/oracle/PdfOracle.java'
 sha256 = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 expected = '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
 if len(sys.argv) < 3:
-    sys.exit('Aufruf: python3 tools/oracle/run-pdf.py <Bank> <Textdateien...>')
+    sys.exit('Usage: python3 tools/oracle/run-pdf.py <bank> <text files...>')
 bank = sys.argv[1]
 combined = '--combine' in sys.argv[2:]
 files = [Path(p).resolve() for p in sys.argv[2:] if p != '--combine']
 if not files:
-    sys.exit('Mindestens eine Textdatei erforderlich.')
+    sys.exit('Provide at least one text file.')
 if not compiler.exists() or sha256(compiler) != expected:
-    sys.exit('Der geprüfte ECJ-Compiler3.39.0 fehlt oder die SHA256-Prüfsumme stimmt nicht.')
+    sys.exit('The pinned ECJ 3.39.0 compiler is missing or has a different SHA-256 checksum.')
 expected_core = json.loads((root / 'reference/fintechgroupbank.pp-0.90.0.json').read_text())['provenance']['coreJarSha256']
 if not core.is_file() or sha256(core) != expected_core:
-    sys.exit('Das installierte PP-0.90.0-Core-JAR stimmt nicht mit der gepinnten Referenz überein.')
+    sys.exit('The installed PP 0.90.0 core JAR has a different checksum from the pinned reference.')
 classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
 java = str(java_home / 'bin/java')
 harness_hash = sha256(harness)

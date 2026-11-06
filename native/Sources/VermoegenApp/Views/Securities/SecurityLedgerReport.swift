@@ -1,0 +1,38 @@
+import PortfolioCore
+
+func securityLedgerBookings(_ securityId: String, document: PortfolioDocument) -> [Transaction] {
+  let rows = document.transactions.filter { $0.securityId == securityId }
+  let tradePairs = Set(
+    rows.filter {
+      $0.ownerType == "portfolio" && ["BUY", "SELL"].contains($0.type)
+    }.compactMap(\.crossEntryId))
+  return rows.filter { row in
+    !(row.ownerType == "account" && ["BUY", "SELL"].contains(row.type)
+      && row.crossEntryId.map(tradePairs.contains) == true)
+  }
+}
+
+struct SecurityLedgerPositions: Sendable {
+  let holdings: [Holding]
+  let reportCurrency: String
+
+  var showsHistoricalCost: Bool {
+    holdings.contains { $0.currency != reportCurrency }
+  }
+
+  func historicalCostText(_ holding: Holding) -> String {
+    guard holding.currency != reportCurrency else { return "" }
+    guard let amount = holding.costBasisInReportCurrency else { return L10n.text("Unknown", key: "report.unknown") }
+    return WorkbenchFormat.money(amount, reportCurrency)
+  }
+}
+
+func securityLedgerPositions(
+  _ securityId: String, document: PortfolioDocument, date: String, costMethod: String
+) throws -> SecurityLedgerPositions {
+  let overview = try calculateOverview(
+    document, options: OverviewOptions(date: date, from: date, costMethod: costMethod))
+  return SecurityLedgerPositions(
+    holdings: overview.holdings.filter { $0.securityId == securityId },
+    reportCurrency: overview.baseCurrency)
+}

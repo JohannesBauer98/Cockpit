@@ -1,10 +1,10 @@
-# Deutsche-Bank-Originalbelege
+# Deutsche Bank source statements
 
-Die 50 `.txt`-Dateien wurden bytegetreu aus den öffentlichen Portfolio-Performance-Tests übernommen:
+The 50 `.txt` files are byte-for-byte copies of public Portfolio Performance test statements. The original project is licensed under the Eclipse Public License 1.0.
 
-- Version 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
-- Quellpfad `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/deutschebank`.
-- Projekt: https://github.com/portfolio-performance/portfolio
-- Lizenz des Ursprungsprojekts: Eclipse Public License 1.0, https://www.eclipse.org/legal/epl-v10.html
+- Version 0.90.0, commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
+- Source path `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/deutschebank`.
+- [Upstream project](https://github.com/portfolio-performance/portfolio)
+- [Upstream license](https://www.eclipse.org/legal/epl-v10.html)
 
-Es handelt sich um öffentliche Testbelege, nicht um persönliche Daten des Benutzers. Bytehashes und die tatsächlich ausgeführten Original-JAR-Ergebnisse stehen in `../deutschebank.pp-0.90.0.json`. Native Grenzen und fallweise Widersprüche stehen in `../native-deutschebank.comparison.json`. Der originale Parser wird nur zur Entwicklungsprüfung ausgeführt und ist keine Laufzeitabhängigkeit der App.
+These are public test statements. The byte hashes and results from the executed original JAR are in `../deutschebank.pp-0.90.0.json`. Native limits and individual document conflicts are in `../native-deutschebank.comparison.json`. The original parser runs only for development checks.

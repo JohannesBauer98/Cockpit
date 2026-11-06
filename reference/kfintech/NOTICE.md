@@ -1,27 +1,27 @@
 # KFintech
 
-Die drei öffentlichen Textauszüge stammen bytegleich aus Portfolio
-Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
+The three public statement texts are byte-for-byte copies from Portfolio
+Performance 0.90.0 (`789cbb149c2d891d9c353dbac467a15f91e5890b`) at
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/kfintech/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0.
-Die Lizenz liegt unter [`../importers/LICENSE-PP.txt`](../importers/LICENSE-PP.txt).
+The authors are Andreas Buchen and the Portfolio Performance contributors.
+The Eclipse Public License 1.0 applies.
+The license is at [`../importers/LICENSE-PP.txt`](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`KFintechPDFExtractor` für alle drei Auszüge. Die Prüfsummen der Eingaben,
-des JARs und der Oracle stehen in der Ergebnisdatei.
+`original.pp-0.90.0.json` contains the output of the installed
+`KFintechPDFExtractor` for all three statements. The result file includes
+checksums for the inputs, JAR, and oracle.
 
-Verglichen sind Käufe und Sparpläne, Rückgaben, Fondswechsel, Ausschüttungen,
-Steuer- und Gebührenzuordnungen, umgebrochene ISINs sowie die ursprünglichen
-Buchungsnotizen. Die Vorschau weist auf ausgelassene SIP-Kaufstornos,
-Folio-Zeilen ohne ISIN, fehlgeschlagene Käufe, Bestandskonsolidierungen
-und nicht zu einem Fondswechsel zugeordnete STT-Zeilen hin. Zwei
-Bestandseröffnungen erhalten wie im Original den symbolischen Wert
-von 1 INR. Ein Konto in INR und für Handelsbuchungen ein Depot sind
-erforderlich. Neue unbekannte finanzielle Zeilen werden abgewiesen.
+The comparison covers purchases and investment plans, redemptions,
+fund switches, distributions, tax and fee assignments, ISINs split
+across lines, and original booking notes. The preview flags omitted SIP
+purchase reversals, folio rows without an ISIN, failed purchases, holdings
+consolidations, and STT rows without a matching fund switch. Two opening
+positions receive a nominal value of INR 1, as in the original.
+An INR account is required, and trade bookings also require a securities
+portfolio. The importer rejects unrecognized financial rows.
 
-Die Referenzen verwenden extrahierten Text. Mit registriertem Adapter
-sind die Originalausgaben erneut ausführbar.
+The references use extracted text. You can reproduce the original
+output with the registered adapter.
 
 ```sh
 python3 tools/oracle/run-pdf.py kfintech reference/kfintech/*.txt

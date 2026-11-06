@@ -13,7 +13,9 @@ def native_source_hash(root: Path) -> str:
     for path in sorted((root / 'native').rglob('*')):
         relative = path.relative_to(root)
         if path.is_file() and not any(part.startswith('.') for part in relative.parts) and (
-            path.suffix == '.swift' or path.name in ('module.modulemap', 'shim.h')
+            path.suffix == '.swift'
+            or path.name in ('module.modulemap', 'shim.h')
+            or 'Resources' in relative.parts
         ):
             digest.update(str(relative).encode() + b'\0' + path.read_bytes() + b'\0')
     return digest.hexdigest()
@@ -21,8 +23,8 @@ def native_source_hash(root: Path) -> str:
 
 def verification_inputs(root: Path) -> dict[str, str]:
     """Track tests and fixtures too, so changing evidence during a run invalidates it."""
-    paths = [root / 'LICENSE', root / 'NOTICE']
-    for directory in ('native', 'reference', 'factory', 'tools'):
+    paths = [root / 'LICENSE', root / 'NOTICE', root / 'README.md']
+    for directory in ('native', 'reference', 'factory', 'tools', 'docs'):
         paths.extend((root / directory).rglob('*'))
     result = {}
     for path in sorted(paths):
@@ -32,35 +34,35 @@ def verification_inputs(root: Path) -> dict[str, str]:
         if relative.as_posix() == 'reference/native-checkpoint.json' or path.suffix == '.pyc':
             continue
         if path.is_symlink():
-            raise ValueError('Verknüpfter Prüfeingang ist nicht zulässig: ' + str(relative))
+            raise ValueError('Verification input cannot be a symbolic link: ' + str(relative))
         result[str(relative)] = sha256(path)
     return result
 
 
 def parse_native_checks(log: str) -> dict[str, int]:
-    if 'Ausgewählte Prüfmodule:' in log:
-        raise ValueError('Ein Teiltest darf keinen vollständigen Release bestätigen.')
+    if 'Selected check modules:' in log:
+        raise ValueError('A release requires a full check run.')
     matches = re.findall(
-        r'Native Prüfungen bestanden: (\d+) \(Kern (\d+), XML (\d+), Datenbank (\d+), Kurse (\d+), Anmeldung (\d+), private Referenz (\d+)\)', log)
+        r'Native checks passed: (\d+) \(Core (\d+), IO (\d+), Persistence (\d+), Market data (\d+), Authentication (\d+), Private reference (\d+)\)', log)
     if len(matches) != 1:
-        raise ValueError('Eindeutiges Ergebnis der nativen Gesamtsuite fehlt.')
+        raise ValueError('Expected one summary from the full native check suite.')
     values = list(map(int, matches[0]))
     if values[0] != sum(values[1:]) or any(value <= 0 for value in values[1:6]):
-        raise ValueError('Native Prüfzahlen sind unvollständig oder inkonsistent.')
+        raise ValueError('Native check counts are incomplete or inconsistent.')
     return dict(zip(('total', 'core', 'xmlAndImports', 'sqlite', 'marketData', 'authentication', 'privateOriginalComparisons'), values))
 
 
 def parse_view_checks(log: str) -> int:
-    matches = re.findall(r'(\d+) native Ansichts- und CSV-Prüfungen bestanden\.', log)
+    matches = re.findall(r'(\d+) native view and CSV checks passed\.', log)
     if len(matches) != 1 or int(matches[0]) <= 0:
-        raise ValueError('Eindeutiges Ergebnis der Ansichtsprüfungen fehlt.')
+        raise ValueError('Expected one summary from the view check suite.')
     return int(matches[0])
 
 
 def parse_factory_tests(log: str) -> int:
     matches = re.findall(r'Ran (\d+) tests? in ', log)
     if len(matches) != 1 or int(matches[0]) <= 0 or not re.search(r'^OK$', log, re.MULTILINE):
-        raise ValueError('Erfolgreiches Ergebnis der Factory-Tests fehlt.')
+        raise ValueError('Expected a successful Factory test summary.')
     return int(matches[0])
 
 
@@ -71,10 +73,10 @@ def summarize_pdf_corpus(corpus: dict, report_hash: str) -> dict:
     corrected = corpus.get('corrected', 0)
     counts = (matched, skipped, corrected, total)
     if any(type(value) is not int or value < 0 for value in counts):
-        raise ValueError('PDF-Prüfzahlen sind inkonsistent.')
+        raise ValueError('PDF check counts are inconsistent.')
     supported = matched + skipped + corrected
     unsupported = corpus.get('unsupported', total - supported)
     if type(unsupported) is not int or unsupported < 0 or supported + unsupported != total:
-        raise ValueError('PDF-Prüfzahlen sind inkonsistent.')
+        raise ValueError('PDF check counts are inconsistent.')
     return {'matched': matched, 'skipped': skipped, 'corrected': corrected, 'unsupported': unsupported, 'total': total,
             'mismatchesAmongAccepted': 0, 'reportSha256': report_hash}

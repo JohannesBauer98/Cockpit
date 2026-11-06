@@ -26,7 +26,7 @@ sha256 = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 compiler_hash = '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
 core_hash = '0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8'
 if not compiler.exists() or sha256(compiler) != compiler_hash or not core.exists() or sha256(core) != core_hash:
-    sys.exit('Das gepinnte Original-JAR oder der geprüfte ECJ-Compiler fehlt oder ist verändert.')
+    sys.exit('The pinned Portfolio Performance JAR or ECJ compiler is missing or has a different checksum.')
 classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
 java = str(java_home / 'bin/java')
 with tempfile.TemporaryDirectory(prefix='pp-provider-fixture-') as classes:

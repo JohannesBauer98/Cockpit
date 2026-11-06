@@ -1,29 +1,32 @@
 {
-  "checkedAt": "2026-11-06T09:38:12.521921+00:00",
-  "runId": "20261106T093212Z-98856007",
+  "checkedAt": "2026-11-06T14:44:13.846616+00:00",
+  "runId": "20261106T142810Z-a39e120f",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "2854e581840d618d152525f7b91027adc234e4900d860a0c5b5784e96adaa5f1",
-  "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "9b4c87e7f110230b6c3c38643d6ed4c94bd325bc61278eef72c15f5ab1e3958d",
+  "sourceTreeSha256": "8f894a71e510bf552c59cc97771fb24ef7dd1922abacae112dd3a47bf079623d",
+  "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded",
+  "appVersion": "0.3.0",
+  "appBuildNumber": "4",
+  "releaseBinarySha256": "e4d022d21382b0bd2a2b755a63207f22430cb1153556ee5c97760739a93644de",
+  "releaseInfoPlistSha256": "ac3d70d7c5c031747bf837edc0c0b6e3bf61b835143ff060f898dc2761d20dc7",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 5430,
+    "total": 29598,
     "core": 1321,
-    "xmlAndImports": 2788,
-    "sqlite": 76,
+    "xmlAndImports": 26945,
+    "sqlite": 87,
     "marketData": 1238,
     "authentication": 7,
     "privateOriginalComparisons": 0
   },
-  "nativeViewAssertions": 1570,
+  "nativeViewAssertions": 1635,
   "optimizedNativeChecks": {
-    "total": 5430,
+    "total": 29598,
     "core": 1321,
-    "xmlAndImports": 2788,
-    "sqlite": 76,
+    "xmlAndImports": 26945,
+    "sqlite": 87,
     "marketData": 1238,
     "authentication": 7,
     "privateOriginalComparisons": 0
@@ -31,57 +34,56 @@
   "factoryChecks": "passed",
   "factoryUnitTests": 19,
   "optionalChecksEnabled": [
-    "PP_LOCAL_OAUTH_CHECK",
-    "PP_PDF_CORPUS"
+    "PP_LOCAL_OAUTH_CHECK"
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T093212Z-98856007/factory.log",
-      "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
+      "path": ".local/releases/20261106T142810Z-a39e120f/factory.log",
+      "sha256": "96c5c008fe46f5590b71a4c84053c1ec218c084c71a60d2e5a02511b9d9907c5",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T093212Z-98856007/factory-tests.log",
-      "sha256": "4e70362759f64997e27aef34d83428f6d3a54839fa308384312da38a5e4a0aa0",
+      "path": ".local/releases/20261106T142810Z-a39e120f/factory-tests.log",
+      "sha256": "efeacb4652b3c5f2342bb341a79730bcc604d2e7b7bac9af9dcf49bce7bbad46",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T093212Z-98856007/native-checks.log",
-      "sha256": "88fbdba72a2fe52ee12b3b9ced4219fd64810be0f827de4b2f4f804f06377a80",
+      "path": ".local/releases/20261106T142810Z-a39e120f/native-checks.log",
+      "sha256": "80e3f73161fad41f86f8e8e4e3d6836ddb551b3f38bfd9a2306da52632ea5486",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T093212Z-98856007/optimized-native-checks.log",
-      "sha256": "9a706c4dea7db12da0e65f090739c5f7271d6ac8218309f84a415144a3f66033",
+      "path": ".local/releases/20261106T142810Z-a39e120f/optimized-native-checks.log",
+      "sha256": "45cd10fa55a141666ed03404aac27e243079d612a11e38050a49124326181c94",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T093212Z-98856007/view-checks.log",
-      "sha256": "898744599ae2c77031244af0106a660d0ab12daaddb61adc226ebf32ceb79eeb",
+      "path": ".local/releases/20261106T142810Z-a39e120f/view-checks.log",
+      "sha256": "98220f93520f062669831eeb37d394279d70ae2103421093af2596eab5215d49",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T093212Z-98856007/release-build.log",
-      "sha256": "a9768b3b7e817d878380e5ac50d6725cd2df03a39c593ec953399c7549fe7089",
+      "path": ".local/releases/20261106T142810Z-a39e120f/release-build.log",
+      "sha256": "396fe5c6a2d00eb7fad4e755b98646d444477961fd9ec245d503d0fcf560b504",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T093212Z-98856007/signature.log",
+      "path": ".local/releases/20261106T142810Z-a39e120f/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "5c5dff71ed3ed74a7596c65e8e6c49585d2ad009b68d0613fad0c97310cb75ea",
+  "verificationInputsSha256": "24109879f8735f5116c32afcf89045a8cfabfb72470f8b8dd39c78b34895cfe9",
+  "exampleXmlSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
   "optionalInputSha256": {},
   "limitations": [
     "Full product parity is not established.",
-    "Sichtbare Bedienproben mit synthetischen Daten belegen getrenntes Text- und Portfolio-Undo, Neuanlage, Import, Sicherung, Wiederherstellung und Wiederöffnen im dokumentierten Umfang. macOS 14, Mehrfensterbetrieb und alle weiteren Ansichten wurden nicht vollständig abgenommen.",
-    "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
+    "Earlier synthetic smoke tests covered separate text and portfolio undo, file creation, import, backup, restore and reopening. The full set of views, multi-window behavior and macOS 14 still require interactive verification.",
+    "The OAuth checks use real loopback callbacks with simulated identity responses. Interactive sign-in and the live Keychain flow still require verification.",
     "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
-    "PDF support covers 13 bank families partially; 129 registered PP importers remain pending.",
+    "The recorded PDF comparison exercises all 142 registered adapter families within the verified corpus. Additional statement variants and PDF extraction remain separately scoped.",
     "Commerzbank and Comdirect multi-file reconciliation are tested; ambiguous matches, same-PDF combined documents and automatic tax-refund reconciliation remain restricted.",
     "Payments additionally support one fully covered Short phase followed by Long transactions under FIFO/PP moving average, with an explicit historical-cost warning. Short transfers, unverified mixed phases and direction changes within one booking remain restricted. Selected multi-portfolio Long lots and later separate Short phases are now original-compared.",
-    "GitHub Actions workflow is configured but has not run remotely.",
     "General rebalancing uses the ported original SVD/fixed-sum logic. Underdetermined cent allocations can differ because original PP hash order is unstable; warnings and rounded totals remain visible. Excluded ancestor assignments are rejected rather than suggesting an excluded asset.",
     "Provider configuration variants and authenticated premium feeds remain partially verified. Finnhub, Nasdaq Data Link, Leeway and Sifting authenticated live requests await user keys; Credit Suisse public endpoint failed DNS. Portfolio Report is retired as in PP.",
     "DivvyDiary public endpoint and 93 current dividend rows were compared with the original parser; real authenticated Keychain/UI flow remains unverified. Duplicate dividend identities are deliberately rejected.",
@@ -471,47 +473,6 @@
     ],
     "keyboardTestCorrection": "Die Bedienautomation verwendete US-Tastenpositionen bei deutscher Eingabequelle. Im unveränderten Build 0.2.0 funktionierten ⌘Z und ⇧⌘Z im Journal mit der richtigen physischen Taste."
   },
-  "historicalProviderChecks": {
-    "checkedAt": "2026-11-05T23:52:54.099639+00:00",
-    "livePublicFeeds": {
-      "PP": "NVD.F:29 prices",
-      "Yahoo": "AAPL:26 prices",
-      "Kraken": "XBTEUR:36 prices",
-      "CoinGecko": "BTC/EUR:36 prices",
-      "EODHistoricalData": "MCD.US with public demo key:26 prices",
-      "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified",
-      "BinanceSpot": "BTCEUR:36 prices",
-      "BinanceUSDSMFutures": "BTCUSDT:36 prices",
-      "MFAPI": "119551:3344 prices",
-      "TwelveData": "AAPL with public demo key:26 prices",
-      "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
-      "EurostatHICP": "DE:370 monthly prices, all matched to original",
-      "Bitfinex": "BTCUSD:36 daily prices",
-      "MEXC": "BTCUSDT:500 daily prices; requested shorter range ignored by service, limitation reported",
-      "AMFIIndia": "INF846K01WO1 INR:one current NAV;39 sampled fund ISINs exact to original parser"
-    },
-    "liveLatestFeeds": {
-      "Yahoo": "AAPL USD: price and OHLC/volume received",
-      "PP": "AMZN USD: price and high/low received",
-      "CoinGecko": "BTC EUR: current price received",
-      "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
-      "TwelveData": "AAPL public demo: current price received",
-      "MFAPI": "119551 INR: latest NAV received",
-      "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified",
-      "Bitfinex": "BTCUSD:close/high/low/volume received",
-      "MEXC": "BTCUSDT:close/high/low/volume received",
-      "AMFIIndia": "INF846K01WO1 INR:one current NAV received"
-    }
-  },
-  "pdfOriginalCorpus": {
-    "matched": 741,
-    "skipped": 11,
-    "unsupported": 208,
-    "total": 960,
-    "mismatchesAmongAccepted": 0,
-    "reportSha256": "ebeeedbd4eb01aa8bb0a3e1341afb39903ebf54f138d68122f6e7c8926604805"
-  },
-  "appVersion": "0.2.1",
   "iteration3Evidence": {
     "tradeRepublic": "reference/native-traderepublic-complete.comparison.json",
     "sourceRegressionChecks": [
@@ -569,5 +530,68 @@
     "limitations": [
       "Ein lokaler Mac mit macOS 27.0.1. Die Mindestversion 14 wurde nicht ausgeführt."
     ]
-  }
+  },
+  "historicalProviderChecks": {
+    "checkedAt": "2026-11-05T23:52:54.099639+00:00",
+    "livePublicFeeds": {
+      "PP": "NVD.F:29 prices",
+      "Yahoo": "AAPL:26 prices",
+      "Kraken": "XBTEUR:36 prices",
+      "CoinGecko": "BTC/EUR:36 prices",
+      "EODHistoricalData": "MCD.US with public demo key:26 prices",
+      "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified",
+      "BinanceSpot": "BTCEUR:36 prices",
+      "BinanceUSDSMFutures": "BTCUSDT:36 prices",
+      "MFAPI": "119551:3344 prices",
+      "TwelveData": "AAPL with public demo key:26 prices",
+      "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
+      "EurostatHICP": "DE:370 monthly prices, all matched to original",
+      "Bitfinex": "BTCUSD:36 daily prices",
+      "MEXC": "BTCUSDT:500 daily prices; requested shorter range ignored by service, limitation reported",
+      "AMFIIndia": "INF846K01WO1 INR:one current NAV;39 sampled fund ISINs exact to original parser"
+    },
+    "liveLatestFeeds": {
+      "Yahoo": "AAPL USD: price and OHLC/volume received",
+      "PP": "AMZN USD: price and high/low received",
+      "CoinGecko": "BTC EUR: current price received",
+      "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
+      "TwelveData": "AAPL public demo: current price received",
+      "MFAPI": "119551 INR: latest NAV received",
+      "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified",
+      "Bitfinex": "BTCUSD:close/high/low/volume received",
+      "MEXC": "BTCUSDT:close/high/low/volume received",
+      "AMFIIndia": "INF846K01WO1 INR:one current NAV received"
+    }
+  },
+  "historicalPDFCorpus": {
+    "matched": 741,
+    "skipped": 11,
+    "unsupported": 208,
+    "total": 960,
+    "mismatchesAmongAccepted": 0,
+    "reportSha256": "ebeeedbd4eb01aa8bb0a3e1341afb39903ebf54f138d68122f6e7c8926604805"
+  },
+  "release030GUISmokeEvidence": {
+    "checkedAt": "2026-11-06T14:34:48.051563+00:00",
+    "appVersion": "0.3.0",
+    "appBuildNumber": "4",
+    "platform": "macOS 27.0.1 arm64",
+    "fixture": "Vermoegen_Example.xml",
+    "scope": [
+      "Created a portfolio in a separate SQLite test directory and imported the example through the File menu.",
+      "Observed the imported portfolio in Overview and confirmed SQLite quick_check returned ok.",
+      "Confirmed English startup copy and English selected in the language picker on a fresh instance after the picker fix."
+    ]
+  },
+  "release030DiskImageEvidence": {
+    "file": "Vermoegen-0.3.0-macOS-arm64.dmg",
+    "sha256": "769eb195811c35e9c59a626821e40c3a30dbc45f1bc94148c690c7fb4971d3be",
+    "embeddedBinarySha256": "e4d022d21382b0bd2a2b755a63207f22430cb1153556ee5c97760739a93644de",
+    "appVersion": "0.3.0",
+    "appBuildNumber": "4",
+    "architecture": "arm64",
+    "diskImageVerification": "passed",
+    "adHocSignatureVerification": "passed"
+  },
+  "checkpointFinalization": "Recorded from the completed verification logs after restoring README.md to its original bytes. The snapshot guard reported the documentation edit after the build and signature commands had passed. All other tracked verification inputs retained their pre-run contents."
 }

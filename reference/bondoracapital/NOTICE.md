@@ -1,29 +1,13 @@
 # Bondora Capital
 
-Die 18 öffentlichen Textdateien stammen bytegleich aus dem PP-0.90.0-Tag
-(`789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
-`name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/bondoracapital/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0, siehe
-[`../importers/LICENSE-PP.txt`](../importers/LICENSE-PP.txt).
+The 18 public text files were copied byte for byte from the public Portfolio Performance 0.90.0 tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`, under `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/bondoracapital/`. Andreas Buchen and the Portfolio Performance contributors hold copyright. The fixtures are covered by the [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`BondoraCapitalPDFExtractor`. Eingabe-, JAR- und Oracle-Prüfsummen
-stehen im JSON. Mit registriertem Extractor:
+`original.pp-0.90.0.json` records the output of the installed `BondoraCapitalPDFExtractor`. It includes checksums for the inputs, JAR, and oracle. Run with the registered extractor:
 
 ```sh
 python3 tools/oracle/run-pdf.py bondoracapital reference/bondoracapital/Kontoauszug*.txt
 ```
 
-Verglichen wurden 307 Buchungen mit deutsch- und englischsprachigen
-Zahlungsarten, verschiedenen Datumsformaten und Euro-Beträgen mit Punkt,
-Komma, Apostroph oder Leerraum. Schrägstriche im Datum folgen wie im
-Original der Reihenfolge Monat, Tag, Jahr. Rendite-Unterzeilen und
-bekannte interne Bewegungen erzeugen keine zusätzliche Buchung.
+The comparison covers 307 transactions with German and English payment types, several date formats, and EUR amounts using periods, commas, apostrophes, or spaces. Slash-delimited dates follow month, day, year order, as in the original. Return subrows and known internal movements produce no separate transactions.
 
-Wenn jede sichtbare Buchungszeile und die Tabellen-Endsumme lesbar sind,
-bleiben Teilbelege trotz widersprüchlicher Salden importierbar. Vermögen
-zeigt die Saldenabweichung und ausgelassene interne Bewegungen in der
-Vorschau an. Unbekannte oder abgeschnittene Tabellenzeilen, fehlende
-Endsumme und Fremdwährungen sperren den Beleg. Die Referenzen enthalten
-extrahierten Text.
+Partial statements remain importable despite conflicting balances when every visible transaction row and the table total can be read. Vermögen reports balance differences and omitted internal movements in the preview. Unknown or truncated rows, a missing closing total, and foreign currencies block the document. The references use extracted text.

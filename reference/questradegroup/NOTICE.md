@@ -1,36 +1,34 @@
 # Questrade
 
-Die 13 öffentlichen Textauszüge stammen bytegleich aus Portfolio
-Performance 0.90.0 (Commit 789cbb149c2d891d9c353dbac467a15f91e5890b)
-unter name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/questradegroup/.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die [Eclipse Public License 1.0](../importers/LICENSE-PP.txt).
+The 13 public statement texts are byte-for-byte copies from Portfolio
+Performance 0.90.0 (commit 789cbb149c2d891d9c353dbac467a15f91e5890b)
+at name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/questradegroup/.
+The authors are Andreas Buchen and the Portfolio Performance contributors.
+The [Eclipse Public License 1.0](../importers/LICENSE-PP.txt) applies.
 
-Die Ausgabe des installierten QuestradeGroupPDFExtractor mit Prüfsummen
-steht in original.pp-0.90.0.json. coverage.json erfasst jeden der 13 Belege.
+The output of the installed QuestradeGroupPDFExtractor, including checksums,
+is in original.pp-0.90.0.json. coverage.json covers each of the 13 statements.
 
-- Zehn Belege liefern je eine mit dem Original abgeglichene Buchung.
-  Geprüft sind CAD-Monatsauszüge mit Einzahlungen, Käufen und Dividenden
-  sowie Einzelbestätigungen für einen USD-Kauf und einen CAD-Verkauf.
-  Die Gegenbuchung verwendet das gewählte Verrechnungskonto in derselben
-  Währung. Handelsnummern und Ausschüttungsstichtage bleiben als Notiz
-  erhalten. Wenn das Original nur den Ticker ausweist, dient dieser als
-  Anzeigename für das neu angelegte Wertpapier.
-- Buy03.txt und Buy06.txt werden vollständig zurückgehalten. Stückzahl
-  und Kurs ergeben gegenüber dem gedruckten Bruttobetrag CAD 1,00
-  beziehungsweise CAD 0,10 Differenz. Der Originalparser übernimmt
-  jeweils den ausgewiesenen Nettobetrag.
-- Buy07.txt bleibt wie im Original vollständig zurückgehalten.
-  Der offene Kauf außerhalb der eigentlichen Transaktionstabelle
-  enthält keine eindeutige Währungszuordnung.
-- Weitere Monatsauszugsbuchungen, belegte USD-Buchungen in der
-  Monatstabelle, offene Geschäfte und Bestätigungen mit Zinsen
-  bleiben geschützt. Für aktive Bestätigungsseiten muss das
-  Brokerkonto eindeutig sein und die ausgewiesenen Summen müssen
-  zu den Detailzeilen passen.
+- Ten statements each yield one booking that matches the original.
+  The checks cover CAD monthly statements with deposits, purchases, and
+  dividends, as well as individual confirmations for a USD purchase and a
+  CAD sale. The counterpart uses the selected settlement account in the
+  same currency. Trade numbers and distribution record dates are retained
+  as notes. When the original provides only a ticker, the ticker serves as
+  the display name for the new security.
+- Buy03.txt and Buy06.txt are blocked in full. Multiplying quantity by
+  price gives a difference of CAD 1.00 and CAD 0.10, respectively, from the
+  printed gross amount. The original parser takes the printed net amount
+  in both cases.
+- Buy07.txt remains blocked in full, as in the original. The open purchase
+  outside the transaction table has no unambiguous currency assignment.
+- Other monthly statement bookings, USD bookings listed in the monthly
+  table, open trades, and confirmations with interest remain protected.
+  Active confirmation pages require an unambiguous broker account, and the
+  printed totals must reconcile with the detail rows.
 
-Der Abgleich prüft extrahierten Text, Finanzwerte, Gegenbuchungen,
-XML-Rundreisen und Sperren bei widersprüchlichen Angaben.
+The comparison checks extracted text, financial values, counterpart
+bookings, XML round trips, and rejection of conflicting details.
 
 ~~~sh
 python3 tools/oracle/run-pdf.py questradegroup reference/questradegroup/*.txt

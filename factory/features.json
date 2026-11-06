@@ -11,14 +11,14 @@
   "features": [
     {
       "id": "xml.import",
-      "title": "XML-Import und Referenzen",
+      "title": "XML import and references",
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten.",
+      "scope": "Format 70 supports relative references, IDs, typed security date and limit attributes, and unknown metadata. Universal migration remains outside the verified scope. Named PP groups with validated weights are read and stored as typed data. Invalid or ambiguous groups are preserved under protection. Version 2 legacy hydration and pre-save reference protection are tested. Reading and writing LatestDetails, including -1 and 0, volumes, and shared references, was compared against PP. Account exDate including time and DividendEvent with absent ex-dates or payment dates were round-tripped through PP. Versioned legacy hydration preserves intentional deletions and existing metadata.",
       "evidence": [
         "reference/security-attributes.pp-0.90.0.json",
-        "native/Checks/SecurityAttributeChecks.swift",
+        "native/Checks/IO/XML/SecurityAttributeChecks.swift",
         "reference/portfolio-groups.pp-0.90.0.json",
         "reference/native-latest-groups.comparison.json",
         "reference/native-dividend-metadata.comparison.json"
@@ -26,16 +26,16 @@
     },
     {
       "id": "xml.export",
-      "title": "XML-Export mit Metadatenerhalt",
+      "title": "XML export with metadata preservation",
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten. Separate Konto- und Depotgewichte bleiben in SQLite erhalten. PP-XML-Export weist native Gruppen mit überschnittenen Konto- und Depot-IDs ausdrücklich ab.",
+      "scope": "The native reference graph preserves metadata. PP loaded new objects, offsetting entries, comments and processing instructions, and typed date and limit attributes. Ambiguous text edits and changes that would lose XML trivia are rejected. Universal XML transformation remains outside the verified scope. Named PP groups with validated weights are read and stored as typed data. Invalid or ambiguous groups are preserved under protection. Version 2 legacy hydration and pre-save reference protection are tested. Reading and writing LatestDetails, including -1 and 0, volumes, and shared references, was compared against PP. Account exDate including time and DividendEvent with absent ex-dates or payment dates were round-tripped through PP. Versioned legacy hydration preserves intentional deletions and existing metadata. SQLite retains separate cash account and securities account weights. PP XML export rejects native groups with overlapping account IDs.",
       "evidence": [
         "reference/xml-trivia.pp-0.90.0.json",
         "reference/security-attributes-edited.pp-0.90.0.json",
-        "native/Checks/XMLTriviaChecks.swift",
-        "native/Checks/SecurityAttributeChecks.swift",
+        "native/Checks/IO/XML/XMLTriviaChecks.swift",
+        "native/Checks/IO/XML/SecurityAttributeChecks.swift",
         "reference/portfolio-groups.pp-0.90.0.json",
         "reference/native-latest-groups.comparison.json",
         "reference/native-dividend-metadata.comparison.json"
@@ -43,87 +43,87 @@
     },
     {
       "id": "cash.native",
-      "title": "Kontostände in Kontowährung",
+      "title": "Cash balances in account currency",
       "area": "core",
       "status": "verified",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/AccountSnapshot.java",
-      "scope": "Synthetisches Fixture: Einzahlung, Kauf, Verkauf, Dividende, Gebühr und Stichtagsfilter.",
+      "scope": "The synthetic fixture covers deposits, purchases, sales, dividends, fees, and valuation date filtering.",
       "evidence": [
         "reference/synthetic.native.comparison.json"
       ]
     },
     {
       "id": "holdings.native",
-      "title": "Bestände in Wertpapierwährung",
+      "title": "Holdings in security currency",
       "area": "core",
       "status": "verified",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/PortfolioSnapshot.java",
-      "scope": "Synthetisches Fixture: Kauf, Teilverkauf, historischer Kurs, Stückzahl und Cent-Rundung.",
+      "scope": "The synthetic fixture covers a purchase, partial sale, historical quote, share quantity, and cent rounding.",
       "evidence": [
         "reference/synthetic.native.comparison.json"
       ]
     },
     {
       "id": "valuation.fx",
-      "title": "Mehrwährungsbewertung",
+      "title": "Multi-currency valuation",
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/money/CurrencyConverterImpl.java",
-      "scope": "Datierte EZB-Kurse und PP-Rundung; privater EUR/USD-Gesamtwert und Jahresrenditen verglichen. EUR/USD/CHF-Matrix mit 36 Originalfällen und 348 nativen Prüfungen: inverse Teilreihe zuerst HALF_DOWN auf zehn Stellen, anschließend Multiplikation ohne zusätzliche Kreuzkursrundung. Zehn Fälle vor dem ersten notwendigen Kurstag bleiben bewusst ohne Wert statt einen Zukunftskurs zu verwenden. Weitere Währungen, Anbietergraphen und allgemeine Präzisionsgrenzen sind nicht pauschal belegt.",
+      "scope": "Dated ECB rates and PP rounding are tested, with private EUR and USD comparisons for total value and annual returns. The EUR/USD/CHF matrix includes 36 PP cases and 348 native checks. The inverse leg is rounded HALF_DOWN to ten decimal places before multiplication, with no additional rounding of the cross rate. Ten cases before the first required quote intentionally return no value and ignore future quotes. The comparison covers the specified currencies, provider graphs, and precision boundaries.",
       "evidence": [
         "reference/native-cross-currency.comparison.json"
       ]
     },
     {
       "id": "cost.fifo",
-      "title": "FIFO-Einstandswerte",
+      "title": "FIFO cost basis",
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/security/CostCalculation.java",
-      "scope": "Native FIFO-/Durchschnittsbewertung, transaktionsspezifisches FX und PP-All-History-Short-Einstand gegen Original geprüft (offen, teilweise gedeckt, Richtungswechsel, Wiedereröffnung). Wirtschaftliche Trade-Kosten sind davon getrennt; vollständige Geschäftsvorfallabdeckung offen. Materialisierte PP-Einzeldepotansichten: acht synthetische Originalfälle × FIFO/gleitender Durchschnitt, vor/nach Transferausgang und EUR/USD→EUR; interne Lotkosten sind davon getrennt. Gewinn in Berichtswährung geprüft; Original-Infinity bei Nullbasis wird nativ als fehlender Prozentsatz angezeigt. Weitere Filter-/Transferkonstellationen bleiben offen. 35 Originalvergleiche belegen FIFO-Reihenfolge übertragener älterer Lose und MovingAverage-Berichte abgeschlossener Long-Phasen vor späterem Short. Full-/Quell-/Zieldepot, TRADES/ALL, Brutto/Netto sowie drei gleichdatierte 10:00/00:00/09:00-Loskonstellationen. Komplexe Shortüberträge und allgemeine Reihenfolgeparität bei nichttransitivem Originalkomparator bleiben offen.",
+      "scope": "PP comparisons cover native FIFO and average cost, transaction-specific FX, and all-history short cost basis for open positions, partial covers, direction changes, and reopened positions. Economic trade costs are verified separately, and full transaction coverage is pending. Eight materialized synthetic single-depot cases cover FIFO and moving average, before and after outgoing transfers and conversion from EUR or USD into EUR. Internal lot costs are verified separately. Gains in report currency are verified. The native app displays no percentage where PP reports infinity for zero cost basis. Additional filter and transfer scenarios are pending. A further 35 PP comparisons cover FIFO ordering of older transferred lots and moving-average reporting for completed long phases preceding a later short. These span full, source, and destination depots, TRADES and ALL, gross and net, and three same-day lot scenarios at 10:00, 00:00, and 09:00. Complex short transfers and general ordering parity with PP's non-transitive comparator remain open.",
       "evidence": [
         "reference/fx-security.pp-0.90.0.json",
         "reference/short-open.pp-0.90.0.json",
         "reference/short-partial-all-history.pp-0.90.0.json",
         "reference/crossing-attribution.pp-0.90.0.json",
         "reference/short-reopened.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift",
+        "native/Checks/Core/CoreChecks.swift",
         "reference/native-transfer-in-before-out.comparison.json",
         "reference/native-payments-boundaries.comparison.json"
       ]
     },
     {
       "id": "returns.irr",
-      "title": "Interner Zinsfuß",
+      "title": "Internal rate of return",
       "area": "core",
       "status": "verified",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/math/IRR.java",
-      "scope": "Synthetische Periode 2024-12-31 bis 2025-06-30; Original-IRR mit Toleranz 0,00000001 Prozentpunkten.",
+      "scope": "The synthetic period runs from 2024-12-31 to 2025-06-30. The tolerance against PP IRR is 0.00000001 percentage points.",
       "evidence": [
         "reference/synthetic.native.comparison.json"
       ]
     },
     {
       "id": "returns.twr",
-      "title": "Zeitgewichtete Rendite",
+      "title": "Time-weighted return",
       "area": "core",
       "status": "verified",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
-      "scope": "Synthetische Periode 2024-12-31 bis 2025-06-30; Original-TWR mit Toleranz 0,00000001 Prozentpunkten.",
+      "scope": "The synthetic period runs from 2024-12-31 to 2025-06-30. The tolerance against PP TWR is 0.00000001 percentage points.",
       "evidence": [
         "reference/synthetic.native.comparison.json"
       ]
     },
     {
       "id": "returns.attribution",
-      "title": "Performance-Zerlegung",
+      "title": "Performance attribution",
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
-      "scope": "Native FIFO-/Durchschnitts-Erfolgszuordnung, pro Wertpapier und Short-Überträge; synthetische Originalwerte und privater Jahresvergleich geprüft. FIFO- und Moving-Average-Richtungswechsel in den aufgezeichneten Beispielen unabhängig verglichen. 35 Originalvergleiche belegen FIFO-Reihenfolge übertragener älterer Lose und MovingAverage-Berichte abgeschlossener Long-Phasen vor späterem Short. Full-/Quell-/Zieldepot, TRADES/ALL, Brutto/Netto sowie drei gleichdatierte 10:00/00:00/09:00-Loskonstellationen. Komplexe Shortüberträge und allgemeine Reihenfolgeparität bei nichttransitivem Originalkomparator bleiben offen.",
+      "scope": "Synthetic PP values and a private annual comparison verify native FIFO and average-cost attribution per security, including short transfers. FIFO and moving-average direction changes were independently compared in the recorded examples. A further 35 PP comparisons cover FIFO ordering of older transferred lots and moving-average reporting for completed long phases preceding a later short. These span full, source, and destination depots, TRADES and ALL, gross and net, and three same-day lot scenarios at 10:00, 00:00, and 09:00. Complex short transfers and general ordering parity with PP's non-transitive comparator remain open.",
       "evidence": [
         "reference/synthetic-extended.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift",
+        "native/Checks/Core/CoreChecks.swift",
         "reference/security-contributions.pp-0.90.0.json",
         "reference/short-transfer.pp-0.90.0.json",
         "reference/short-open.pp-0.90.0.json",
@@ -133,14 +133,14 @@
     },
     {
       "id": "trades.analysis",
-      "title": "Abgeschlossene Trades",
+      "title": "Closed trades",
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/trades/TradeCollector.java",
-      "scope": "Native Long-/Short-Trades mit Einstieg, Ausstieg, Ergebnis, Haltedauer und IRR; synthetische Originalfälle geprüft, vollständige Transfer-/Derivateabdeckung offen. Richtungswechsel über Null werden nativ anteilig aufgeteilt; PP weist diese zwei Referenzfälle mit TradeCollectorException ab (bewusste Erweiterung, keine Parität). Short-Übertragung erhält nativ die Positionen; das konkrete Originalfixture wird ebenfalls von PP abgewiesen (Erweiterung, keine Parität). 35 Originalvergleiche belegen FIFO-Reihenfolge übertragener älterer Lose und MovingAverage-Berichte abgeschlossener Long-Phasen vor späterem Short. Full-/Quell-/Zieldepot, TRADES/ALL, Brutto/Netto sowie drei gleichdatierte 10:00/00:00/09:00-Loskonstellationen. Komplexe Shortüberträge und allgemeine Reihenfolgeparität bei nichttransitivem Originalkomparator bleiben offen.",
+      "scope": "Synthetic PP cases verify native long and short trades with entry, exit, profit, holding period, and IRR. Full transfer and derivative coverage is pending. The native app prorates reversals through zero. PP raises TradeCollectorException in the two reference cases, so this is a documented extension. The native app retains positions during a short transfer in a fixture that PP rejects. A further 35 PP comparisons cover FIFO ordering of older transferred lots and moving-average reporting for completed long phases preceding a later short. These span full, source, and destination depots, TRADES and ALL, gross and net, and three same-day lot scenarios at 10:00, 00:00, and 09:00. Complex short transfers and general ordering parity with PP's non-transitive comparator remain open.",
       "evidence": [
         "reference/short-trade.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift",
+        "native/Checks/Core/CoreChecks.swift",
         "reference/crossing-trade.pp-0.90.0.json",
         "reference/crossing-long-trade.pp-0.90.0.json",
         "reference/short-transfer-trades.pp-0.90.0.json",
@@ -149,52 +149,52 @@
     },
     {
       "id": "taxonomies.read",
-      "title": "Klassifikationen lesen",
+      "title": "Read classifications",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Taxonomy.java",
-      "scope": "Hierarchie und gewichtete Zuordnungen aus XML; Soll/Ist mit Teilzuordnung und direkter Elternzuordnung gegen originales TaxonomyModel geprüft.",
+      "scope": "Reads XML hierarchy and weighted allocations. Target and actual allocations with partial assignment and direct parent assignment were compared against the PP TaxonomyModel.",
       "evidence": [
         "reference/taxonomy-allocation.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift"
+        "native/Checks/Core/CoreChecks.swift"
       ]
     },
     {
       "id": "taxonomies.edit",
-      "title": "Klassifikationen bearbeiten",
+      "title": "Edit classifications",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Taxonomy.java",
-      "scope": "Klassifikationen und Zuordnungen editierbar; bearbeitetes XML vom Original geladen. Allgemeine native SVD-/Fixed-Sum-Umschichtung mit begrenzter Matrixgröße, Ausschlüssen und qualifizierten Centabweichungen unabhängig geprüft; keine vollständige numerische/visuelle Paritätsbehauptung.",
+      "scope": "Classifications and allocations can be edited, and PP loaded the modified XML. The native general SVD and fixed-sum rebalancing were independently checked with bounded matrix sizes, exclusions, and documented cent deviations. Full numerical and visual parity remains unverified.",
       "evidence": [
         "reference/native-general-rebalancing.comparison.json"
       ]
     },
     {
       "id": "watchlists.read",
-      "title": "Watchlists lesen",
+      "title": "Read watchlists",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Watchlist.java",
-      "scope": "Namen und Wertpapierreferenzen aus XML.",
+      "scope": "Reads names and security references from XML.",
       "evidence": []
     },
     {
       "id": "watchlists.edit",
-      "title": "Watchlists bearbeiten",
+      "title": "Edit watchlists",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Watchlist.java",
-      "scope": "Listen und Zuordnungen editierbar; Original-PP-UI-Vergleich offen.",
+      "scope": "Watchlists and their assignments can be edited. Comparison with the PP interface is pending.",
       "evidence": []
     },
     {
       "id": "plans.execute",
-      "title": "Sparpläne ausführen",
+      "title": "Run investment plans",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/InvestmentPlan.java",
-      "scope": "Native Terminplanung und Buchungserzeugung;13 Handelskalender über384.605 Tage im Zeitraum1950–2030 gegen Original geprüft. Weitere Kalender und vollständige Planvarianten offen. Vorschau und Ausführung verwenden denselben Wertpapierkalender. 280 Originalterminfälle plus NYSE-Feiertag und veraltete Plan-/Kurs-/Kalenderstände sind in 291 gezielten Prüfungen abgesichert.",
+      "scope": "Native scheduling and transaction generation were checked against PP for 13 exchange calendars across 384,605 dates from 1950 to 2030. More calendars and complete plan variants are pending. Preview and execution share the security's exchange calendar. A total of 291 targeted checks cover 280 PP scheduling cases, an NYSE holiday, and stale plan, quote, and calendar states.",
       "evidence": [
         "reference/calendars.native.comparison.json",
         "reference/native-plan-preview.comparison.json"
@@ -202,11 +202,11 @@
     },
     {
       "id": "dashboards.edit",
-      "title": "Dashboards bearbeiten",
+      "title": "Edit dashboards",
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
-      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme. Monats-Heatmap: vollständige Kalendermonate, aktivierungsabhängige Vergleichsreihe, ALPHA/RELATIVE und Jahres-/Streuungs-/Mittelzusätze. Neun tatsächliche Original-Widgetfälle mit 250 Zellen (117 Zahlen, 133 leere Periodenzellen) und 302 Headless-Prüfungen. Fehlendes FX und nichtendliche Werte bleiben offen. Vorsteuer, Klassifizierung, komplexe freie Reihen und interaktive Bedienung weiterhin ungeprüft. Die Investitions-Heatmap ergänzt ganze Monate, Zugänge allein oder saldiert, Brutto oder Netto, Jahressumme und optionalen Monatsdurchschnitt. Acht Fälle des Originalwidgets geprüft.",
+      "scope": "Configurations can be preserved and edited. Thirteen XML reordering and boundary checks cover new and imported columns and widgets, moves between columns, source path identity, and unknown metadata and links. PP loaded a separate schema-valid export with three columns and five widgets. Full widget parity and interactive verification are pending. Thirteen bounded PP cases with 19 series each and 50,939 daily values verify client and payment series. Negative interest and inclusive opening-day payments were corrected. Separate chart enrichment preserves the return and risk contexts. Typed ChartProfiles for PerformanceChartView-PICKER and StatementOfAssetsHistoryView-PICKER support creation, renaming, ordering, visibility, and protected deletion, with 37 XML, legacy, and reference checks. Profile edits run the same ExportGraph.emit comment and alias check before SQLite persistence as they do during XML export. The PP ClientFactory and DataSeriesSerializer read a native export of four profiles, including a benchmark and a hidden PP series. Users can edit recognized aggregate performance and benchmark series and the 19 client asset series. Unknown series and styles remain protected and preserved. Profiles with references are protected from deletion, including during simultaneous reference removal. Preservation of unknown XML children is verified in the native app. PP rejects them, so general series and calculation parity remains open. Saved profile styles include six line types, width, area fill, visibility, and return sign colors, verified with 21 PP serializer cases and 89 additional headless checks. A synthetic offscreen render verifies overlaid line order and side-by-side bars including edges. Native axes, tooltips, and bounded extreme widths are tracked separately from SWT pixel equivalence. Interactive acceptance remains open. The yearly heatmap supports ordered series including duplicates, whole calendar years, total return, geometric mean, population standard deviation, and color schemes. Six PP cases verify 46 matching cells and one documented case where PP returns zero and the native app returns no value, with 88 headless checks. Unknown series are protected and missing FX or component values remain empty. Visible GUI acceptance is pending. The monthly heatmap supports whole calendar months, a comparison series that depends on activation, ALPHA and RELATIVE, and yearly, deviation, and mean summaries. Nine PP widget cases cover 250 cells (117 numeric and 133 blank period cells) and 302 headless checks. Missing FX and non-finite values remain blank. Before-tax, classification, complex custom series, and interactive operation remain unverified. The investment heatmap adds whole months, inflows alone or net flows, gross or net amounts, yearly totals, and an optional monthly average. Eight PP widget cases were verified.",
       "evidence": [
         "reference/native-dashboard-reorder.comparison.json",
         "reference/native-dashboard-series.comparison.json",
@@ -220,48 +220,48 @@
     },
     {
       "id": "transactions.edit",
-      "title": "Buchungen bearbeiten",
+      "title": "Edit transactions",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Transaction.java",
-      "scope": "Bestehende skalare Buchungsdaten; neue verknüpfte Buchungen separat. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten.",
+      "scope": "Covers existing scalar transaction data. Creation of linked transactions is verified separately. Account exDate including time and DividendEvent with absent ex-dates or payment dates were round-tripped through PP. Versioned legacy hydration preserves intentional deletions and existing metadata.",
       "evidence": [
         "reference/native-dividend-metadata.comparison.json"
       ]
     },
     {
       "id": "transactions.create",
-      "title": "Verknüpfte Buchungen anlegen",
+      "title": "Create linked transactions",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/BuySellEntry.java",
-      "scope": "Atomare Konto-/Depotpaare; Original-PP lädt neue und bearbeitete XML-Dateien.",
+      "scope": "Cash account and securities account pairs are written atomically. PP loads new and modified XML files.",
       "evidence": []
     },
     {
       "id": "quotes.manual",
-      "title": "Kurse manuell bearbeiten",
+      "title": "Edit quotes manually",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/SecurityPrice.java",
-      "scope": "Native manuelle Kurse und Kurs-CSV mit exakter Skalierung, Datum-/Konfliktprüfung und Export.",
+      "scope": "Manual quotes and quote CSV support exact scaling, date and conflict checks, and export.",
       "evidence": [
-        "native/Checks/ImportChecks.swift"
+        "native/Checks/IO/ImportChecks.swift"
       ]
     },
     {
       "id": "quotes.providers",
-      "title": "Online-Kursquellen",
+      "title": "Online quote sources",
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
-      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Rekursion und Funktionen bleiben offen; der begrenzte Filterumfang ist gesondert belegt. HTML-Kurstabellen: 41 Originalfälle/46 Originalkurszeilen, 89 neue Prüfungen; Original-Spalten-/Zahlen-/Datums-/Tagesauswahl und Latest-Metadaten begrenzt belegt. Unmögliche Kalenderdaten werden bewusst ausgelassen; Ungeprüfte Seiten bleiben offen; Variablen-URLs sind im gesonderten folgenden Nachweis begrenzt unterstützt. Variable HTML-/JSON-URLs: 43 reine Plannerprüfungen sowie 19 vollständige Original-Anbieterszenarien mit 221 Kurszeilen/43 Abrufen und 79 Consumerprüfungen. PAGE/DATE/TODAY und Wertpapiermakros mit begrenzter Formatmenge; erster gültiger Kurs pro Datum und sichtbare Teilfehler. Weitere Formate/Locales und echte Seiten bleiben offen. Begrenzte JSONPath-Filter: Vergleiche, Existenz, null/fehlend, AND/OR, Klammern, quotierte Felder und Objekt-Selbstfilter; 13 vollständige Original-GenericJSONQuoteFeed.parse-Basisfälle; der aktuelle Unicode-/Filterumfang ist unten gesondert belegt. Filterzahlen ohne Exponenten, höchstens 15 signifikante Stellen und 30 Nachkommastellen. Regex, in, strict und weitere Syntax bleiben ausdrücklich abgewiesen; keine universelle JSONPath-Parität. JSON-Zahlenwerte: 69 zusätzliche Originalprovider-Prüfungen für Zahlenstrings, Skalierung/Faktoren, numerische Zeitstempel und OHLC/Volumen. DecimalFormat-Präfixsemantik mit Warnung bei ignoriertem Suffix; unquotierte gebrochene/Exponentenzahlen auf 15 signifikante und 15 Nachkommastellen begrenzt, Über-/Unterlauf und unsichere Präzision abgewiesen. Anbieterregeln sind getrennt: Alpha/EOD/Twelve/Binance/MFAPI behalten ihren zuvor geprüften nativen Pfad. Eurostat verwendet originale Double-Skalierung, belegt mit sechs Zahlen-/String-Rundungswerten und 370 öffentlichen Monatswerten; sieben Trennungs-/Datumsgrenzprüfungen. Keine neue Originalparität der anderen Provider daraus abgeleitet. Unicode-Filterdaten verwenden exakten UTF-16-Vergleich und Schlüsselzugriff. 36 Original-GenericJSON-Fälle: 24 Unicode-/Schlüsselfälle plus zwölf direkte beziehungsweise Wildcard-Präfix-/Fehlerfälle. Drei Duplicate-/kanonische Schlüsselkollisionen werden vor Foundation ausdrücklich abgewiesen. 38 Unicode-/Präfixprüfungen, aktuell 89 Filterprüfungen plus Cancellation. JSON-Datenescapes sind unterstützt; Unicode-/Steuerzeichen-Escapes im Filterprädikat und unbekannte Operatoren bleiben geschützt. Gleiche Schlüssel in getrennten Objekten sind erlaubt. Zahlen-/Faktorgrenzen bleiben bestehen; keine universelle JSONPath-Parität.",
+      "scope": "Independent parser comparisons for public feeds cover 15,604 ECB, Combined, and Eurostat values, 19 latest quote rows, 20 CoinGecko time-zone cases, eight Bitfinex or MEXC rows, and 39 public AMFI NAV samples. Live fetches are documented separately. MEXC is limited to 500 days and AMFI returns the latest NAV only. Interactive PP ID login and authenticated live fetches remain unverified. Full provider parity is pending. Eight PP CS and Sifting quotes and 29 checks cover CSV NAV and Sifting date windows. Live success for CS and Sifting remains unverified. Three PP Leeway quotes and 31 checks cover parsing, transport, and a bounded response cache shared with Sifting. Authenticated live Leeway fetches remain unverified. Finnhub and Quandl have 13 PP quotes in 11 transport fixture cases and 47 additional native checks. Authenticated live fetches with real keys remain unverified. Only WebAccess is replaced on the isolated oracle classpath, preserving provider bytecode. JSON array slices and index lists have 38 PP cases, including 21 non-empty supported cases and 86 raw quote rows, and 69 additional checks. Three-part slices are rejected. Recursion and functions are pending, and the bounded filter scope is verified separately. HTML quote tables have 41 PP cases, 46 PP rows, and 89 new checks for column, number, date, and intraday selection and latest quote metadata. Impossible calendar dates are skipped. Other pages and URL substitutions have separate coverage. Variable HTML and JSON URLs have 43 planner checks, 19 full PP provider scenarios with 221 quote rows and 43 requests, and 79 consumer checks. PAGE, DATE, TODAY, and security macros support a bounded set of formats, keep the first valid quote per date, and expose partial failures. Additional formats, locales, and live pages remain pending. Bounded JSONPath filters support comparisons, existence, null and missing values, AND and OR, parentheses, quoted fields, and object self-filters. Thirteen full PP GenericJSONQuoteFeed.parse baseline cases are verified. Unicode and filter scope is verified separately. Filter numbers exclude exponents and allow at most 15 significant digits and 30 decimal places. Regex, in, strict, and further syntax are rejected. Full JSONPath parity is pending. JSON numeric values have 69 additional PP provider checks for numeric strings, scaling and factors, numeric timestamps, OHLC, and volume. DecimalFormat prefix behavior warns when it ignores a suffix. Unquoted fractions and exponents are limited to 15 significant digits and 15 decimal places, rejecting overflow, underflow, and unsafe precision. Alpha, EOD, Twelve, Binance, and MFAPI keep their previously verified native paths. Eurostat uses PP Double scaling, verified with six numeric and string rounding values and 370 public monthly values. Seven checks cover provider separation and date boundaries. Other provider parity is verified separately. Unicode filter values and key lookup compare exact UTF-16 code units. Thirty-six PP GenericJSON cases include 24 Unicode and key cases and twelve direct or wildcard prefix and error cases. Three duplicate or canonically equivalent key collisions are rejected before Foundation. There are 38 Unicode and prefix checks and 89 current filter checks plus cancellation. JSON data escapes are supported. Unicode and control-character escapes in predicates and unknown operators are rejected. Separate objects can use identical keys. Numeric and factor limits still apply, and full JSONPath parity is pending.",
       "evidence": [
         "reference/native-public-indices.comparison.json",
         "reference/latest-provider-fixtures.pp-0.90.0.json",
         "reference/coingecko-dates.pp-0.90.0.json",
         "reference/native-additional-public-feeds.comparison.json",
-        "native/Checks/MarketDataChecks.swift",
+        "native/Checks/MarketData/MarketDataChecks.swift",
         "reference/native-cs-sifting.comparison.json",
         "reference/native-leeway-cache.comparison.json",
         "reference/native-finnhub-quandl.comparison.json",
@@ -277,11 +277,11 @@
     },
     {
       "id": "search.providers",
-      "title": "Online-Wertpapiersuche",
+      "title": "Online security search",
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/SecuritySearchProvider.java",
-      "scope": "Alle acht registrierten PP-Suchanbieter haben native Behandlung: Yahoo/PP sowie TwelveData, Finnhub, EODHD, Leeway, CoinGecko und DivvyDiary. Sechs ergänzte Anbieter: 77 Originalfälle/83 synthetische Treffer, 175 öffentliche Treffer, 304 Offline- und 353 optionale Assertions. Native HTTP-Proben für TwelveData-Demo und CoinGecko bestanden. Übernehmbare Feed-Konfiguration und fehlende Währung explizit; Yahoo-Lookup-/Symbolaggregation zusätzlich mit 13 Originalfällen/57 synthetischen + 25 öffentlichen Treffern geprüft; weitere Konfigurationen, persönliche authentifizierte Schlüssel und sichtbare UI-Bedienung bleiben ungeprüft/teilweise offen.",
+      "scope": "The native app handles all eight registered PP search providers, including Yahoo, PP, TwelveData, Finnhub, EODHD, Leeway, CoinGecko, and DivvyDiary. The six added providers cover 77 PP cases with 83 synthetic matches, 175 public matches, 304 offline checks, and 353 optional checks. Native HTTP probes passed for the TwelveData demo and CoinGecko. Importable feed settings and missing currencies are explicit. Yahoo lookup and symbol aggregation have 13 PP cases with 57 synthetic and 25 public matches. Additional configurations, personal authenticated keys, and visible UI operation are pending or partly unverified.",
       "evidence": [
         "reference/security-search-fixtures.pp-0.90.0.json",
         "reference/native-security-search.comparison.json",
@@ -291,11 +291,11 @@
     },
     {
       "id": "import.csv",
-      "title": "CSV-Import",
+      "title": "CSV import",
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Weitere implizite Kursmodi, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei. Zusätzlich Wertpapierstammdaten mit Neuanlagen, begrenzten Notiz-/Datum-/Limitänderungen und historischen Kursen: 22 Original-Extractor-/InsertAction-Fälle, 51 Importprüfungen und atomarer AppModel-Commit. Unbekannte Spaltenkonverter und veraltete Mappings werden abgewiesen. Bestandslisten-CSV erzeugt Depotkäufe mit Kontobelastung und optionalen historischen Kursen. Zehn erfolgreiche Originalvergleiche und vier Schutzfälle. Projekt-/Revisionsbindung, XML-Vorprüfung und ein SQLite-/Undo-Schritt. Die Bestandslistenvorschau markiert mögliche Doppelkäufe und lässt sie zunächst abgewählt. Käufe, Kontobuchungen und zugehörige Kurse folgen derselben Auswahl. Gemischte Ziele und abweichende Wertpapierwährungen bleiben offen. Ein allein angegebener Kurs für Dividenden, Steuern und Gebühren mit bekannter Fremdwährungswertpapierwährung ist in sieben Originalfällen belegt. Generische Spaltenzuordnungen lassen sich lokal wiederverwenden. XTB und Trade Republic haben eigene CSV-Importe.",
+      "scope": "Native CSV supports quoting and multiline values, column mapping, German and English numbers, a selected primary destination, and an optional offsetting destination per file. Explicit BUY, SELL, inbound or outbound deliveries, and bounded account FX modes have 331 PP cases, 298 matches, 33 rejected modes, and 388 targeted checks. Account and depot transfers add 27 PP extractor and InsertAction cases and 129 transfer and destination checks covering two explicit destinations, type-specific direction, money, units, security data, and XML. Populated destination names are checked against the selected IDs in every row. Further implicit quote modes, arbitrary destinations per row, PP gross-value rewriting, and general CSV parity are pending. Spreadsheet export is lossy. Security master data supports creation, limited note, date, and limit changes, and historical quotes, with 22 PP extractor and InsertAction cases, 51 import checks, and atomic AppModel commits. Unknown column converters and stale mappings are rejected. Position CSV creates depot purchases with cash debits and optional historical quotes. Ten successful PP comparisons and four rejection cases verify project and revision binding, XML preflight, and one SQLite commit and undo step. The preview flags and initially deselects possible duplicate purchases. Purchases, cash entries, and related prices share the selection. Mixed destinations and differing security currencies are pending. Rate-only imports for dividends, taxes, and fees with a known foreign security currency are verified in seven PP cases. Generic mappings can be reused locally. XTB and Trade Republic have dedicated CSV importers.",
       "evidence": [
         "reference/native-csv-explicit.comparison.json",
         "reference/native-csv-transfers.comparison.json",
@@ -309,20 +309,20 @@
     },
     {
       "id": "export.csv",
-      "title": "CSV-Export",
+      "title": "CSV export",
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/Extractor.java",
-      "scope": "Nativer Buchungsexport mit quotierten Feldern und expliziten Dezimalstrings. Lesbare Tabelle, kein verlustfreier Wiederimportvertrag; vollständiger Austausch erfolgt über XML.",
+      "scope": "Native transaction export uses quoted fields and exact decimal strings. CSV is a readable table format with lossy reimport. Use XML for full interchange.",
       "evidence": []
     },
     {
       "id": "import.pdf",
-      "title": "PDF-Import-Framework",
+      "title": "PDF import framework",
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "142 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. Der Originalkorpus vergleicht 2137 finanzielle Belege und 18 reine Hinweise aus 2535 Originaltexten. Ein weiterer Beleg stimmt mit einer separat geprüften Upstream-Korrektur überein. 379 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
+      "scope": "All 142 PDF adapter families are implemented to their recorded scope. The PP corpus compares 2,137 financial documents and 18 notice-only cases from 2,535 PP texts. One additional document matches an independently verified upstream correction. A total of 379 variants are rejected. All previously accepted documents remained supported in the comparison. File-level errors prevent importing the affected file.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-fintechgroupbank.comparison.json",
@@ -333,28 +333,28 @@
     },
     {
       "id": "import.ib",
-      "title": "Interactive-Brokers-Import",
+      "title": "Interactive Brokers import",
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/ibflex/IBFlexStatementExtractor.java",
-      "scope": "Native STK/ETF/BOND/OPT-Trades, Cashflows, Stornos, CorporateAction-Ein/Auslieferungen bzwKauf/Verkauf, SalesTax und CASH-Währungstrades mit expliziten Kontozielen. Drei synthetische Original-Goldens, beide FX-Gegenbuchungen und Export geprüft. Transfer/FxTransaction/OptionEAE/SLBActivity bleiben abgewiesen; keine volle Adapterparität. FUND/WAR/IOPT/FOP-Trades zusätzlich mit fünf Originalfällen und 17 Prüfungen belegt; vorzeichenabhängige originale Double-Centrundung für Netto/Provision/Steuer. Transfer/OptionEAE/SLBActivity/FxTransaction werden im Original nicht verarbeitet; native sichtbare Ablehnung bleibt dokumentierte Schutzabweichung.",
+      "scope": "Supports STK, ETF, BOND, and OPT trades, cash flows, reversals, CorporateAction deliveries or purchases and sales, SalesTax, and CASH currency trades with explicit cash account destinations. Three synthetic PP goldens, both FX offsetting entries, and export are verified. Further FUND, WAR, IOPT, and FOP trades have five PP cases and 17 checks, including sign-dependent PP Double cent rounding for net amounts, commissions, and taxes. PP does not process Transfer, OptionEAE, SLBActivity, or FxTransaction. The native app visibly rejects those sections as a documented protective difference. Full adapter parity remains pending.",
       "evidence": [
         "reference/ibflex.pp-0.90.0.json",
         "reference/ibflex-transfer-export.pp-0.90.0.json",
         "docs/IMPORT_GAPS.md",
-        "native/Checks/ImportChecks.swift",
+        "native/Checks/IO/ImportChecks.swift",
         "reference/native-ibflex-categories.comparison.json"
       ]
     },
     {
       "id": "events",
-      "title": "Wertpapierereignisse",
+      "title": "Security events",
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/SecurityEvent.java",
-      "scope": "Native Splitvorschau mit PP-MathContext-10-Rundung gegen zwölf Originalfälle; NOTE anlegen/bearbeiten/löschen mit XML-Escaping, Referenz- und Metadatenerhalt geprüft. Split-Überlauf wird abgewiesen; keine vollständige Corporate-Action-Parität. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten. Die Richtung einzelner unverbundener Ein- und Auslieferungen ist umkehrbar. Sieben Originalaktionsfälle vergleichen Brutto, neuen Nettobetrag und vollständige Units. Fusionen und Abspaltungen bleiben offen.",
+      "scope": "A native split preview uses PP MathContext 10 rounding and was compared against twelve PP cases. NOTE creation, editing, deletion, XML escaping, reference preservation, and metadata preservation are verified. Split overflow is rejected. Account exDate including time and DividendEvent with absent ex-dates or payment dates were round-tripped through PP. Versioned legacy hydration preserves intentional deletions and existing metadata. Individual unlinked inbound and outbound deliveries can be reversed. Seven PP action cases compare gross, new net, and complete units. Mergers, spin-offs, and full corporate-action parity remain pending.",
       "evidence": [
-        "native/Checks/IOChecks.swift",
+        "native/Checks/IO/IOChecks.swift",
         "reference/stock-split-precision.pp-0.90.0.json",
         "native/UITests/main.swift",
         "reference/native-security-events.comparison.json",
@@ -364,49 +364,49 @@
     },
     {
       "id": "benchmark",
-      "title": "Benchmarkvergleich",
+      "title": "Benchmark comparison",
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
-      "scope": "Native Wertpapierbenchmarks und Periodenvergleich gegen synthetische Originalwerte; vollständige Provider-/Indexabdeckung offen. Risiko (Volatilität, annualisierte Volatilität, Downside) gegen eigene Originalreferenz geprüft.",
+      "scope": "Native security benchmarks and period comparisons were checked against synthetic PP values. Volatility, annualized volatility, and downside risk use a separate PP reference. Full provider and index coverage is pending.",
       "evidence": [
         "reference/synthetic-extended.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift",
+        "native/Checks/Core/CoreChecks.swift",
         "reference/benchmark-risk.pp-0.90.0.json"
       ]
     },
     {
       "id": "risk",
-      "title": "Risiko und Drawdown",
+      "title": "Risk and drawdown",
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
-      "scope": "Volatilität, Drawdown und Erholungsdauer gegen synthetische Original-PP-Referenz geprüft.",
+      "scope": "Volatility, drawdown, and recovery time were compared against a synthetic PP reference.",
       "evidence": [
         "reference/synthetic-extended.pp-0.90.0.json",
-        "native/Checks/CoreChecks.swift"
+        "native/Checks/Core/CoreChecks.swift"
       ]
     },
     {
       "id": "storage.sqlite",
-      "title": "SQLite-Persistenz",
+      "title": "SQLite persistence",
       "area": "storage",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Pro Vermögen eine autoritative lokale SQLite-Datei. Startauswahl mit getrennten Dateien und Umstieg vom alten Speicherpfad. Modellprüfungen decken den Wechsel mit eigenem Undo/Redo, ungültige und verschobene Pfade sowie eine unabhängig bearbeitete Sicherung ab. Der frühere XML/SQLite/XML-Rundlauf stimmt in allen sieben geprüften Sektionen mit dem Originalbericht überein.",
+      "scope": "Each portfolio has one authoritative local SQLite file. The startup chooser supports separate files and migration from the old storage path. Model checks cover switching with independent undo and redo, invalid or moved paths, and editing a standalone backup. The earlier XML to SQLite to XML round trip matches PP in all seven report sections.",
       "evidence": [
         "reference/native-compressed-roundtrip.comparison.json",
-        "native/Checks/PersistenceChecks.swift",
+        "native/Checks/Persistence/PersistenceChecks.swift",
         "native/UITests/AppModelPortfolioLifecycleChecks.swift"
       ]
     },
     {
       "id": "ui.workbench",
-      "title": "Native Arbeitsoberfläche auf Deutsch und Englisch",
+      "title": "Native workspace in German and English",
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; der Checkpoint führt die sichtbare Bedienprobe separat. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten. Prüfbarer Testumfang: PDF-Buchungsdetails mit einzelnen Gebühren/Steuern/FX und Gegenbuchungen; direkte Konto-/Einzahlungsaktionen für neue Dateien; Projekt-/Revisionsbindung für Bearbeitungsdialoge, CSV und Dateiersatz. Neu gruppierte Seitenleiste, native Vermögens-/Renditeübersicht, Kennzahlen, Positionen und Aufteilung. Die Übersicht zeigt das Gesamtvermögen und dessen offene Bestände gemäß dem Sichtbarkeitsfilter. Berichte behalten ihren gewählten Berichtsbereich beim Wechsel zur Übersicht. Bei eingeblendeten Werten wechseln alle fünf Spaltenköpfe zwischen aufsteigender und absteigender Sortierung. Import- und Vorschaupfade überarbeitet. Journal, Suche und Detailnavigation behandeln Konto und Depot typisiert. Unter Konten & Depots: Summenzeilen für alle Konten und für alle Depots einschließlich inaktiver Einträge in Basiswährung. Einzelne Depotwerte und ihre Summe berücksichtigen nur den Wertpapierbestand zum Stichtag. Native Prüfungen decken Fremdwährungsumrechnung, fehlende Kurse und PP-Referenzwerte bei Depotüberträgen ab. Der native Datenschutzmodus maskiert absolute Vermögens-, Markt- und Buchungswerte und nimmt Beträge aus der Suche. Stückzahlen, Kurse, Kursgewinne und Renditen bleiben in Übersicht und Detailansichten sichtbar. Vermögens- und Saldoverläufe zeigen relative Kurven ohne Betragsachse oder Beträge zur Zeigerauswahl. Finanzvorschauen und andere vertrauliche Diagramme bleiben ausgeblendet. Native Prüfungen decken den Suchindex und den Buchungsfilter im ausgeblendeten Zustand ab. Die Anwendung speichert die Wahl Deutsch oder Englisch global und lädt die Sprache beim Neustart. Die Ansichtsprüfungen laden den englischen Katalog, prüfen einen formatierten Text und den deutschen Rückfall.",
+      "scope": "The SwiftUI workspace has shared report filters, security multiselect, an extended transaction journal with IDs, counterpart owners, numbers, and type groups, CSV export for the view or selection, and atomic confirmed batch deletion. General rebalancing simulation provides selection, totals, ambiguity and deviation flags, and visible warnings. The native checkpoint records headless coverage and visible interaction separately. The native editor for 19 client chart series was loaded in PP with a saved subset, an empty value, an unknown token, and a reset. Imported JSON quote factors survive unrelated edits. Seventeen AppModel and SQLite checks cover rejecting erroneous and stale CSV previews, committing a valid FX purchase in one revision, reopening, XML, duplicates, and shared undo and redo. The test workspace is injected explicitly without starting credentials or the scheduler. Verified workflows include PDF transaction details with individual fees, taxes, FX, and offsetting entries, direct account and deposit actions for new files, and project and revision binding for editors, CSV, and file replacement. The reorganized sidebar groups the native asset and return overview, metrics, positions, and allocation. Overview displays total assets and open holdings according to the visibility filter. Reports retain the selected scope when switching to Overview. All five column headers toggle ascending and descending sort when values are visible. Import and preview paths were updated. The journal, search, and navigation distinguish cash and securities account types. Accounts & Depots shows totals in base currency including inactive accounts and depots. Individual depot values and their sum include only holdings on the valuation date. Native checks cover FX conversion, missing quotes, and PP values for depot transfers. Privacy mode masks absolute portfolio, market, and transaction amounts and excludes amounts from search. Quantities, quotes, price gains, and returns stay visible in Overview and details. Portfolio and balance histories show relative curves with no amount axis or pointer-selected amounts. Financial previews and other confidential charts are hidden. Checks cover the search index and journal filter when amounts are hidden. The app stores the German or English choice globally and applies it after restart. View checks load the English catalog, exercise formatted text, and verify the German fallback.",
       "evidence": [
         "native/UITests/main.swift",
         "reference/native-checkpoint.json",
@@ -417,11 +417,11 @@
     },
     {
       "id": "ui.asset-visibility",
-      "title": "Inaktive Wertpapiere, Konten und Depots einblenden",
+      "title": "Show inactive securities, cash accounts, and depots",
       "area": "ui",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Inaktive Wertpapiere und Depots sind in Stammdaten, Bestandszeilen, gefilterten Auswahlen und Suche standardmäßig ausgeblendet. Unter Konten & Depots und in der Auswahl des Berichtsbereichs gilt das für Konten und Depots. Die globale Anzeigeeinstellung unter Einstellungen → Allgemein blendet sie wieder ein und bleibt über Datenbankwechsel und Neustarts hinweg erhalten. Bestehende Buchungen, gewählte Referenzen und berechnete Portfoliogesamtwerte bleiben erhalten. Einzelne Auswertungen wie die Marktwertverteilung beziehen sich auf die sichtbaren Zeilen. Der PP-Vergleich deckt aktive und vollständige Modelllisten ab.",
+      "scope": "Inactive securities and depots are hidden by default in master data, holdings rows, filtered selectors, and search. Accounts & Depots and the report scope selector also hide inactive accounts and depots. The global Settings → General display option reveals them and persists across database changes and restarts. Existing transactions, selected references, and calculated portfolio totals are preserved. Reports such as market value allocation use visible rows. The PP comparison covers both active-only and complete model lists.",
       "evidence": [
         "native/UITests/AssetVisibilityChecks.swift",
         "reference/asset-visibility.pp-0.90.0.json",
@@ -434,7 +434,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:33",
-      "scope": "2 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Tagesgeld und Zinsen mit Saldenprüfung. Ein Original mit widersprüchlicher Steuerverbuchung bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 2 of 3 public PP documents. EUR instant-access savings and interest with balance validation. One PP document with inconsistent tax entries is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/abnamrogroup/native.comparison.json"
       ]
@@ -445,7 +445,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:34",
-      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. Tagesgeld und Mastercard-Abrechnungen mit Buchungstag, Soll- und Habenzinsen und Abgleich des gedruckten Saldos. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 5 public PP documents. Instant-access savings and Mastercard statements with posting dates, debit and credit interest, and reconciliation of printed balances. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -456,7 +456,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:35",
-      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. GBP-Kauf und -Verkauf mit SEDOL, Handelszeit und Sekundenformat, Referenz und Ordergebühr. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 5 public PP documents. GBP purchases and sales with SEDOL, trade times including seconds, references, and order fees. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -467,7 +467,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:36",
-      "scope": "13 von 13 öffentlichen Originalbelegen finanziell verglichen. EUR-Kontoauszüge mit Valuta, Überweisungen, Festgeld, Gebühren und geordneten Steuerabzügen je Zinsblock. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 13 of 13 public PP documents. EUR account statements with value dates, transfers, fixed-term deposits, fees, and ordered tax deductions per interest block. Other layouts remain unverified.",
       "evidence": [
         "reference/akfbank/native.comparison.json"
       ]
@@ -478,7 +478,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:37",
-      "scope": "17 von 17 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge, PEA-Liquidität und Finanztransaktionssteuern mit dateiübergreifendem Abgleich. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 17 of 17 public PP documents. Securities trades, income, PEA cash activity, and financial transaction taxes with reconciliation across files. Other layouts remain unverified.",
       "evidence": [
         "reference/arkeadirectbank/native.comparison.json"
       ]
@@ -489,7 +489,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:38",
-      "scope": "3 öffentliche Originalbelege geprüft. EUR-Auszüge mit Wertstellung, Saldoabgleich und geordneten Steuern einschließlich Original-Nullwerten. Weitere Layouts bleiben offen.",
+      "scope": "3 public PP documents were checked. EUR statements with value dates, balance reconciliation, and ordered taxes including PP zero values. Other layouts remain unverified.",
       "evidence": [
         "reference/audibank/native.comparison.json"
       ]
@@ -500,7 +500,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:39",
-      "scope": "2 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Tages- und Festgeld, Ein- und Auszahlungen, Zinsertrag und KESt. Widersprüchlicher Originalsaldo geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 2 of 3 public PP documents. EUR instant-access and fixed-term deposits, deposits and withdrawals, interest income, and withholding tax (KESt). A conflicting balance in one PP case is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/austriananadibank/native.comparison.json"
       ]
@@ -511,7 +511,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:40",
-      "scope": "Zwei Originalbelege mit fünf USD-Handelsbuchungen und einem Provisionsbetrag. Der native Wertpapiername verwendet das Symbol bei leerem Originalnamen. Weitere Layouts bleiben offen.",
+      "scope": "Two PP documents with five USD trade entries and one commission amount. The native security name uses the symbol when the PP name is empty. Other layouts remain unverified.",
       "evidence": [
         "reference/native-alpaccapital.comparison.json"
       ]
@@ -522,7 +522,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:41",
-      "scope": "7 von 9 öffentlichen Originalbelegen finanziell verglichen. CHF-Einzelbelege für Handel, Dividenden, Gebühren und Zahlungen, einschließlich belegter EUR-Devisenabrechnungen. Zwei verwaltete Portfolioauszüge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 7 of 9 public PP documents. Individual CHF documents for trades, dividends, fees, and payments, including the verified EUR FX statements. Two managed portfolio statements are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -533,7 +533,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:42",
-      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, Verkauf mit Fremdwährung und Dividende. Bestandswertpapier und belegte FX-Rundung separat geprüft. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 3 public PP documents. EUR purchase, sale involving foreign currency, and dividend. An existing security and the documented FX rounding were checked separately. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -544,7 +544,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:43",
-      "scope": "4 öffentliche Originalbelege geprüft. GBP-Fondsabrechnungen für Kauf und Verkauf mit Orderreferenz und belegten Kennungen. Weitere Layouts bleiben offen.",
+      "scope": "4 public PP documents were checked. GBP fund purchase and sale confirmations with order references and verified identifiers. Other layouts remain unverified.",
       "evidence": [
         "reference/native-avivaplc.comparison.json"
       ]
@@ -555,7 +555,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:44",
-      "scope": "2 öffentliche Originalbelege geprüft. EUR-Auszüge mit Zinsen und Überweisungen. Der Parser gleicht die Zu- und Abgangssummen ab. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. EUR statements with interest and transfers. The parser reconciles inflow and outflow totals. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -566,7 +566,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:45",
-      "scope": "Native Swift-Regeln: 89 von 94 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zeichnung mit ausdrücklich gekennzeichnetem Zielpapier trotz mehrerer ISINs unterstützt.",
+      "scope": "Native Swift rules match PP transaction fields and aggregated units in 89 of 94 purchase, sale, savings-plan, and dividend fixtures. The remaining variants are rejected. Subscriptions with an explicitly identified target security are supported even when multiple ISINs appear.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -577,7 +577,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:46",
-      "scope": "Zwei Originalauszüge mit 34 Buchungen sowie nativer Kontrolle des Anfangs- und Endsaldos. Weitere Layouts bleiben offen.",
+      "scope": "Two PP statements with 34 entries and native validation of opening and closing balances. Other layouts remain unverified.",
       "evidence": [
         "reference/bank11/native.comparison.json"
       ]
@@ -588,7 +588,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:47",
-      "scope": "2 öffentliche Originalbelege geprüft. EUR-Kontoauszüge mit getrenntem Buchungstag und Valuta, Zinsen, Bonus und Steuer. Anfangs- und Endsaldo werden abgeglichen. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. EUR account statements with separate posting and value dates, interest, bonus, and tax. Opening and closing balances are reconciled. Other layouts remain unverified.",
       "evidence": [
         "reference/bank99/native.comparison.json"
       ]
@@ -599,7 +599,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:48",
-      "scope": "5 von 7 öffentlichen Originalbelegen finanziell verglichen. Fonds, Dividenden mit Fremdwährungsabrechnung und Depotgebühren. Zwei widersprüchliche Aktienabrechnungen bleiben gesperrt, die abgestimmten Varianten sind separat geprüft. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 7 public PP documents. Funds, dividends with FX settlement, and custody fees. Two inconsistent equity confirmations are rejected. The reconciled variants were checked separately. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -610,7 +610,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:49",
-      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. CHF- und EUR-Wertpapierhandel und Dividenden mit Valor, ISIN, Quellensteuer und Bestandswertpapieren. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 7 of 7 public PP documents. CHF and EUR securities trades and dividends with Valor, ISIN, withholding tax, and existing securities. Other layouts remain unverified.",
       "evidence": [
         "reference/bankslm/native.comparison.json"
       ]
@@ -621,7 +621,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:50",
-      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. EUR-Kreditkartenauszüge mit Wertstellung, Soll- und Habenzinsen, Abgeltungsteuer und Soli. Saldenlücken werden angezeigt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 6 of 6 public PP documents. EUR credit card statements with value dates, debit and credit interest, German capital gains withholding tax, and solidarity surcharge. Balance discrepancies are shown. Other layouts remain unverified.",
       "evidence": [
         "reference/barclaysbankirelandplc/native.comparison.json"
       ]
@@ -632,7 +632,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:51",
-      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. CHF-Einzelabrechnungen von Radicant für Kauf, Zeichnung, Verkauf und Rücknahme mit ISIN und Valor ohne FX. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 4 of 4 public PP documents. Individual CHF Radicant confirmations for purchases, subscriptions, sales, and redemptions with ISIN and Valor, without FX. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -643,7 +643,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:52",
-      "scope": "1 öffentliche Originalbelege geprüft. Kreditkartenumsätze mit Valuta und Notiz, öffentliche EUR- und synthetische CHF-Fälle. Steuerzeilen sperren den Auszug. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. Credit card entries with value dates and notes, with public EUR and synthetic CHF cases. Tax rows block importing the statement. Other layouts remain unverified.",
       "evidence": [
         "reference/bawagag/native.comparison.json"
       ]
@@ -654,7 +654,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:53",
-      "scope": "3 öffentliche Originalbelege geprüft. EUR-Ein- und Auszahlungen, interne Belastungen und Zinsen. Zu- und Abflusssummen werden geprüft. Weitere Layouts bleiben offen.",
+      "scope": "3 public PP documents were checked. EUR deposits, withdrawals, internal debits, and interest. Inflow and outflow totals are verified. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -665,7 +665,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:54",
-      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. EUR-Kryptohandel, Gutscheine, Staking-Einlieferungen und Fiatbewegungen aus Info-Reports sowie Vorabpauschalen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 7 of 7 public PP documents. EUR crypto trades, vouchers, staking deliveries, fiat movements in information reports, and advance lump-sum taxes. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -676,7 +676,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:55",
-      "scope": "18 von 18 öffentlichen Originalbelegen finanziell verglichen. EUR-Go-&-Grow-Auszüge mit deutschen und englischen Betrags- und Datumsformaten, Zinsen und Saldenwarnung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 18 of 18 public PP documents. EUR Go & Grow statements with German and English number and date formats, interest, and balance warnings. Other layouts remain unverified.",
       "evidence": [
         "reference/bondoracapital/native.comparison.json"
       ]
@@ -687,7 +687,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:56",
-      "scope": "5 von 7 öffentlichen Originalbelegen finanziell verglichen. Französische Auszüge mit Dividenden, Einzahlung, Fremdwährungsverkauf und Depotgebühr. Zwei Originale mit weiteren Bargeldbewegungen oder widersprüchlicher Transaktionssteuer bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 7 public PP documents. French statements with dividends, deposits, sales involving foreign currency, and custody fees. Two PP documents with additional cash movements or inconsistent transaction tax are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -698,7 +698,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:57",
-      "scope": "15 von 15 öffentlichen Originalbelegen finanziell verglichen. Börsenhandel, Fondszeichnungen und -rücknahmen, Fremdwährungsorders sowie Couponübersichten mit Steuer und Sammelsaldo. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 15 of 15 public PP documents. Exchange trades, fund subscriptions and redemptions, foreign currency orders, and coupon summaries with tax and aggregate balances. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -709,7 +709,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:58",
-      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, Verkauf sowie Ein- und Auszahlungen aus der Transaktionshistorie mit Gebühren, Ausführungszeit und stabiler Dokumentkennung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 5 public PP documents. EUR purchases, sales, deposits, and withdrawals from transaction history with fees, execution times, and stable document IDs. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -720,7 +720,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:59",
-      "scope": "Drei einseitige Original-EUR-Belege mit fünf Buchungen und zwei Steuer-Units. Weitere Layouts bleiben offen.",
+      "scope": "Three single-page PP EUR documents with five entries and two tax units. Other layouts remain unverified.",
       "evidence": [
         "reference/bundesschatz/native.comparison.json"
       ]
@@ -731,7 +731,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:60",
-      "scope": "Acht EUR-Auszüge mit 67 Originalbuchungen. Nicht eindeutige Steuerzeilen und andere Währungen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Eight EUR statements with 67 PP entries. Ambiguous tax rows and other currencies are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/c24/native.comparison.json"
       ]
@@ -742,7 +742,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:61",
-      "scope": "1 öffentlicher Originalbeleg gegen dokumentierte Upstream-Korrektur geprüft. MXN-Auszug mit Käufen, Rückzahlungen, zugehöriger Quellensteuer und BONDDIA-Käufen. Der Saldenabgleich stimmt mit der separat ausgeführten Upstream-Korrektur #6175 überein. Weitere Layouts bleiben offen.",
+      "scope": "One public PP document was checked against a documented upstream correction. Covers an MXN statement with purchases, repayments, related withholding tax, and BONDDIA purchases. Balance reconciliation agrees with the independently executed upstream correction #6175. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -753,7 +753,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:62",
-      "scope": "2 öffentliche Originalbelege geprüft. Deutsche EUR-Tagesgeldauszüge mit laufendem Saldenabgleich und geordneten Zinssteuern. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. German EUR instant-access savings statements with running balance reconciliation and ordered interest taxes. Other layouts remain unverified.",
       "evidence": [
         "reference/chase/native.comparison.json"
       ]
@@ -764,7 +764,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:63",
-      "scope": "89/96 ausgewählte Original-Korpusfälle, 79 öffentliche Einzelbelege und 19 Original-Mehrdateiszenarien verglichen. Courtage/Börsenspesen, FX-Teilausführungen, Fondsrabatte, USD-Kontosteuer/-erstattung und negative Nettoverkäufe belegt. Ertrags-/Steuerpaare werden bankgetrennt neu aufgebaut; 61 native Batch-/Grenzprüfungen. Sieben Handels-/Nullsteuer-/Widerspruchsfälle bleiben offen; erhöhte Fremdwährungs-Steuerbasis mit zusätzlicher Bruttokorrektur wird abgewiesen. Prozentnotierte Nominalabrechnung ist als eigener Originalfall geprüft.",
+      "scope": "Compared 89 of 96 selected PP corpus cases, 79 public individual documents, and 19 PP scenarios across multiple files. Covers brokerage and exchange fees, FX partial fills, fund rebates, USD account tax and refunds, and negative net sales. Income and tax pairs are rebuilt separately per bank, with 61 native batch and boundary checks. Seven trade, zero-tax, or inconsistent cases remain open. An increased foreign currency tax base with an additional gross adjustment is rejected. A percentage-quoted nominal settlement has a separate PP comparison.",
       "evidence": [
         "reference/comdirect.pp-0.90.0.json",
         "reference/comdirect-batches.pp-0.90.0.json",
@@ -781,7 +781,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:64",
-      "scope": "20/23 ausgewählte Kauf-/Verkauf-/Dividendenfälle und zehn separate Steuerbelege originalverglichen. Eindeutige Abrechnungs-/TAXES-Paare werden aus ausgewählten Dateien neu zusammengeführt, mit beiden Herkunftsdateien und Ausschlussregression. Fünf Original-Mehrdateiszenarien, 21 native Batchprüfungen. Mehrdeutigkeit, Erstattungspaare, zusammengesetzte Einzel-PDFs, Nullsteuer-Korrekturbelege und nicht belegte FX-Anpassungen bleiben gesperrt.",
+      "scope": "Compared 20 of 23 selected purchase, sale, and dividend cases and ten separate tax documents against PP. Unambiguous settlement and TAXES pairs are rebuilt from selected files, retaining both source files and testing exclusion. Five PP multi-file scenarios and 21 native batch checks are recorded. Ambiguous and refund pairs, composite single PDFs, zero-tax corrections, and unsupported FX adjustments are rejected.",
       "evidence": [
         "reference/commerzbank.pp-0.90.0.json",
         "reference/native-pdf-corpus.comparison.json",
@@ -795,7 +795,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:65",
-      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. AUD-Aktienabrechnungen mit Ticker, Brokerage und GST. Die Vorschau erklärt die PP-Bruttowertabweichung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 3 public PP documents. AUD stock confirmations with ticker, brokerage, and GST. The preview explains the difference in PP gross values. Other layouts remain unverified.",
       "evidence": [
         "reference/native-commsec.comparison.json"
       ]
@@ -806,7 +806,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:66",
-      "scope": "1 von 1 öffentlichen Originalbelegen finanziell verglichen. USD-Mitarbeiterkaufplan mit CUSIP, Ticker und Kaufgebühren. Gedruckte Dividendenübersicht wird angezeigt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 1 of 1 public PP documents. USD employee stock purchase plan with CUSIP, ticker, and purchase fees. The printed dividend summary is shown. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -817,7 +817,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:67",
-      "scope": "Native Swift-Regeln: 75/79 Originalfälle mit vollständigen Buchungs-/Unit-Feldern verglichen; historischer Kauf mit Courtage, PDFBox-Dividende und explizite Steuerliquidität ergänzt. Drei widersprüchliche/übersprungene Handelsbelege und Dividendenstorno bleiben gesperrt.",
+      "scope": "Native Swift rules compare complete transaction and unit fields in 75 of 79 PP cases. Added a historical purchase with brokerage, a PDFBox dividend, and an explicit tax cash entry. Three inconsistent or skipped trade documents and a dividend reversal are rejected.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-consors-layouts.comparison.json"
@@ -829,7 +829,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:68",
-      "scope": "1 öffentliche Originalbelege geprüft. Einzelner Fonds-Kauf in EUR ohne Gebühr. Nettobetrag und Gegenbuchung sind belegt. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. One EUR fund purchase without a fee. The net amount and offsetting entry are verified. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -840,7 +840,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:69",
-      "scope": "5 von 6 öffentlichen Originalbelegen finanziell verglichen. Kauf, Verkauf und Erträge mit separat ausgewiesenen Gebührenrückvergütungen. Ein Originalverkauf mit widersprüchlichem Rabatt bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 6 public PP documents. Purchases, sales, and income with separately stated fee rebates. One PP sale with an inconsistent rebate is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/creditsuisseag/native.comparison.json"
       ]
@@ -851,7 +851,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:70",
-      "scope": "1 öffentliche Originalbelege geprüft. EUR-Flex-Auszug mit Einlage und Profit. Automatische Auszahlungen bleiben mit Hinweis ausgelassen. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. EUR Flex statement with a deposit and profit. Automatic payouts are skipped with a notice. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -862,7 +862,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:71",
-      "scope": "55 von 65 öffentlichen Belegen, 95 Originalbuchungen und 86 geordnete Units. Zehn Layouts bleiben geschützt, darunter alle fünf vom Original als Fehler markierten Fälle. Weitere Layouts bleiben offen.",
+      "scope": "Covers 55 of 65 public documents, 95 PP entries, and 86 ordered units. Ten layouts are rejected, including all five cases PP marks as errors. Other layouts remain unverified.",
       "evidence": [
         "reference/native-dab.comparison.json"
       ]
@@ -873,7 +873,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:72",
-      "scope": "29 von 37 öffentlichen Originalbelegen finanziell verglichen. EUR-Auszüge, Dividenden, Käufe und Umbuchungen mit ausdrücklich gewähltem EUR-Gegenkonto. Acht Originale mit Storno, Abweichungen oder unklarer Zuordnung bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 29 of 37 public PP documents. EUR statements, dividends, purchases, and transfers with an explicitly selected EUR offsetting account. Eight PP cases with reversals, discrepancies, or ambiguous matching are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -884,7 +884,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:73",
-      "scope": "2 öffentliche Originalbelege geprüft. EUR-Erträge und Nullbetrags-Hinweise. Aggregierte Anlage- und Tilgungsbeträge werden wie im Original ausgelassen und in der Vorschau erklärt. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. EUR income and zero-amount notices. Aggregate investment and repayment amounts are skipped as in PP and explained in the preview. Other layouts remain unverified.",
       "evidence": [
         "reference/debituminvestments/native.comparison.json"
       ]
@@ -895,7 +895,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:74",
-      "scope": "64 von 79 öffentlichen Belegen mit 1.557 finanziell verglichenen Buchungszeilen. Vier ADR-Namen weichen dokumentiert ab. 15 geschützte Belege. Weitere Layouts bleiben offen.",
+      "scope": "Covers 64 of 79 public documents and 1,557 financially compared transaction rows. Four ADR names have documented differences. Fifteen documents are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/degiro/native.comparison.json"
       ]
@@ -906,7 +906,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:75",
-      "scope": "34 von 53 öffentlichen Originalbelegen finanziell verglichen. Tagesauszüge und ausgewählte Quartalsberichte mit Handel, Erträgen, Gebühren, Steuern und Wiederanlage. 19 Varianten bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 34 of 53 public PP documents. Daily statements and selected quarterly reports with trades, income, fees, taxes, and reinvestment. Nineteen variants are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -917,7 +917,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:76",
-      "scope": "50 originale Deutsche-Bank-Belege vollständig inventarisiert: 36 finanzielle Matches, fünf reine Skip-Belege und neun geschützte Widersprüche. 170 finanzielle Zeilen und 14 Skips sowie 41 XML-Rundläufe mit 73 gezielten Prüfungen. Belegte EUR/USD/CAD-Trades, Erträge, Vorabpauschalen und Girobewegungen; keine allgemeine Adapter- oder Saldenparität.",
+      "scope": "All 50 PP Deutsche Bank documents were inventoried, with 36 financial matches, five notice-only documents, and nine rejected inconsistencies. There are 170 financial rows, 14 skips, 41 XML round trips, and 73 targeted checks. Verified cases include EUR, USD, and CAD trades, income, advance lump-sum taxes, and current account activity. General adapter and balance parity remain pending.",
       "evidence": [
         "reference/native-deutschebank.comparison.json"
       ]
@@ -928,7 +928,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:77",
-      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. Italienische Handelsabrechnungen mit Einzelausführung in EUR und USD-Kauf mit EUR-Abrechnung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 5 public PP documents. Italian trade confirmations with individual EUR executions and USD purchases settled in EUR. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -939,7 +939,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:78",
-      "scope": "14 von 17 öffentlichen Originalbelegen finanziell verglichen. 1822direkt-Wertpapierhandel, Erträge, Vorabpauschalen und Kontoauszüge. Widersprüchliche Salden und unklare Depotüberträge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 14 of 17 public PP documents. 1822direkt securities trades, income, advance lump-sum taxes, and statements. Conflicting balances and ambiguous securities account transfers are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/direkt1822bank/native.comparison.json"
       ]
@@ -950,7 +950,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:79",
-      "scope": "Native Swift-Regeln: 40/43 Originalfälle mit vollständigen Buchungs- und Unit-Feldern verglichen; Finanztransaktionssteuer, CHF-Kauf und separater Steuerausgleich ergänzt. Kauf04 mit ungeklärten 8 EUR sowie zwei Original-Storno-Fehler bleiben gesperrt.",
+      "scope": "Native Swift rules compare complete transaction and unit fields in 40 of 43 PP cases. Added financial transaction tax, a CHF purchase, and separate tax equalization. Kauf04 with an unexplained EUR 8 and two PP reversal errors are rejected.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-dkb-trades.comparison.json"
@@ -962,7 +962,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:80",
-      "scope": "6 von 7 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, -Verkauf und Ausschüttungen mit Fremdwährungsangaben. Ein Original mit widersprüchlichem FX-Brutto bleibt geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 6 of 7 public PP documents. EUR purchases, sales, and distributions with FX details. One PP case with inconsistent FX gross is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -973,7 +973,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:81",
-      "scope": "37 von 42 öffentlichen Originalbelegen finanziell verglichen. Wertpapierabrechnungen, Erträge und Union-Investment-Umsatzübersichten. Drei Abweichungen betreffen die Zuordnung von Nullsteuer-Units. Abgeschnittene Belege, unklare Konten und Aktiensplits bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 37 of 42 public PP documents. Securities confirmations, income, and Union Investment transaction summaries. Three differences concern assignment of zero-tax units. Truncated documents, ambiguous accounts, and stock splits are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/dzbankgruppe/native.comparison.json"
       ]
@@ -984,7 +984,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:82",
-      "scope": "75 von 79 öffentlichen Originalbelegen finanziell verglichen. Käufe, Verkäufe, Sparpläne, Erträge, Auszüge und Steuerkorrekturen. Ein Dividendenstorno und drei Kapitalmaßnahmen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 75 of 79 public PP documents. Purchases, sales, investment plans, income, statements, and tax corrections. One dividend reversal and three corporate actions are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/easybankag/native.comparison.json"
       ]
@@ -995,7 +995,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:83",
-      "scope": "38 von 40 öffentlichen Originalbelegen finanziell verglichen. FNZ-Bank- und ebase-Auszüge, Käufe, Verkäufe, Erträge, Vorabpauschalen und Wiederanlage. Zwei FX-Varianten ohne eindeutigen Liefer- oder Ausführungskurs bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 38 of 40 public PP documents. FNZ Bank and ebase statements, purchases, sales, income, advance lump-sum taxes, and reinvestment. Two FX variants without an unambiguous delivery or execution rate are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/ebase/native.comparison.json"
       ]
@@ -1006,7 +1006,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:84",
-      "scope": "54 von 61 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel, Erträge, Sammelabrechnung und Steuern. Sieben Originale mit widersprüchlichen Beträgen, Steuerarten oder Devisenpositionen bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 54 of 61 public PP documents. EUR securities trades, income, consolidated statements, and taxes. Seven PP documents with inconsistent amounts, tax types, or FX positions are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/erstebank/native.comparison.json"
       ]
@@ -1017,7 +1017,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:85",
-      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. Deutsche und englische EUR-Transaktionsberichte mit Kapitalbewegungen, Zinsen, Gebühren und Saldenwarnung bei unvollständigem Saldoabgleich. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 7 of 7 public PP documents. German and English EUR transaction reports with capital movements, interest, fees, and warnings when balances cannot be fully reconciled. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1028,7 +1028,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:86",
-      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. USD-Kauf, Verkauf und Mitarbeiteraktien-Freigabe mit Einlieferung, Verkauf und Steuerentnahme. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 3 public PP documents. USD purchases, sales, and employee share releases with inbound deliveries, sales, and tax withdrawals. Other layouts remain unverified.",
       "evidence": [
         "reference/etrade/native.comparison.json"
       ]
@@ -1039,7 +1039,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:87",
-      "scope": "5 öffentliche Originalbelege geprüft. USD-Käufe und -Verkäufe aus Einzel- und mehrseitigen Belegen. Weitere Layouts bleiben offen.",
+      "scope": "5 public PP documents were checked. USD purchases and sales from single- and multi-page documents. Other layouts remain unverified.",
       "evidence": [
         "reference/native-fidelityinternational.comparison.json"
       ]
@@ -1050,7 +1050,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:88",
-      "scope": "19 von 20 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen mit Kauf, Verkauf, Erträgen und Depotentgelt. Ein widersprüchlicher Entgeltverkauf bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 19 of 20 public PP documents. Fund confirmations with purchases, sales, income, and custody charges. One inconsistent fee-related sale is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/filfondbank/native.comparison.json"
       ]
@@ -1061,7 +1061,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:89",
-      "scope": "23 von 23 öffentlichen Originalbelegen finanziell verglichen. CHF-Handel, Ausschüttungen, Gebühren und Einzahlungen. Neun Bestandskontexte und ein zusammengefügtes Kaufpaket sind separat verglichen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 23 of 23 public PP documents. CHF trades, distributions, fees, and deposits. Nine existing-holdings scenarios and one combined purchase package were compared separately. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1072,7 +1072,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:90",
-      "scope": "39 finanzielle Originalmatches bei vollständig inventarisierten 147 Flatex-/FinTech-/biw-Belegen. EUR-Einzeltrades/-erträge und EUR-Nominalzins plus acht USD-Dividenden/Fondsausschüttungen→EUR und ein USD-Stückverkauf→EUR. 56 gezielte Prüfungen einschließlich drei Original-Rundungsfällen; Null-Units, Reihenfolge, Notizen und Ex-Datum erhalten. Originale Nullgebühren-Auslassung sichtbar, nichtnullige Auslassung abgewiesen. Vorhandene abweichende Security-Währungen, weitere FX-/Nominal-/Stückzins-/Sammel-/Storno-/Erstattungs-/Negativ-/Skipfälle geschützt. Keine vollständige Bankparität.",
+      "scope": "All 147 Flatex, FinTech, and biw documents were inventoried, with 39 PP financial matches. Covers individual EUR trades and income and EUR nominal interest, plus eight USD dividends or fund distributions settled in EUR and one USD share sale settled in EUR. Fifty-six checks include three PP rounding cases and verify preservation of zero units, ordering, notes, and ex-dates. A zero fee omitted by PP is disclosed, and nonzero omissions are rejected. Conflicting existing security currencies and additional FX, nominal, accrued-interest, consolidated, reversal, refund, negative, and skip cases are rejected. Full bank parity is pending.",
       "evidence": [
         "reference/native-fintechgroupbank.comparison.json",
         "reference/native-pdf-corpus.comparison.json",
@@ -1085,7 +1085,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:91",
-      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. USD-ETF-Kauf, Aktien-Leerverkauf und Optionsverkauf mit Kontraktkennung, Valuta und Gebühren. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 3 public PP documents. USD ETF purchases, short sales, and option sales with contract identifiers, value dates, and fees. Other layouts remain unverified.",
       "evidence": [
         "reference/native-firstradesecuritiesinc.comparison.json"
       ]
@@ -1096,7 +1096,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:92",
-      "scope": "10 von 10 öffentlichen Originalbelegen finanziell verglichen. Fonds-Käufe und -Verkäufe, Erträge, Wiederanlage, Gebühren und separate Steuererstattungen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 10 of 10 public PP documents. Fund purchases and sales, income, reinvestment, fees, and separate tax refunds. Other layouts remain unverified.",
       "evidence": [
         "reference/fondsdepotbank/native.comparison.json"
       ]
@@ -1107,7 +1107,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:93",
-      "scope": "Öffentlicher EUR-Kontoauszug mit drei Originalbuchungen und zwei Steuer-Units. Separater Originalvergleich für Kirchensteuer. Weitere Layouts bleiben offen.",
+      "scope": "Public EUR statement with three PP entries and two tax units. Church tax has a separate PP comparison. Other layouts remain unverified.",
       "evidence": [
         "reference/native-fordmoney.comparison.json"
       ]
@@ -1118,7 +1118,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:94",
-      "scope": "1 öffentliche Originalbelege geprüft. CHF-Emissionszeichnung mit neunstelliger Valorennummer und Gegenbuchung. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. CHF issue subscription with a nine-digit Valor number and an offsetting entry. Other layouts remain unverified.",
       "evidence": [
         "reference/freiburgerkantonalbank/native.comparison.json"
       ]
@@ -1129,7 +1129,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:95",
-      "scope": "11 von 15 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel und Ausschüttungen mit ausgewiesenen Gebühren und Steuern. Vier widersprüchliche Originale bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 11 of 15 public PP documents. EUR securities trades and distributions with itemized fees and taxes. Four inconsistent PP cases are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1140,7 +1140,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:96",
-      "scope": "1 öffentliche Originalbelege geprüft. EUR-Gebührenabrechnung mit Rechnungsnummer und Zeitraum. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. EUR fee statement with invoice number and period. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -1151,7 +1151,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:97",
-      "scope": "3 von 4 öffentlichen Originalbelegen finanziell verglichen. Kauf, Verkauf und Dividende. Ein Verkauf mit widersprüchlicher Behandlung anrechenbarer Quellensteuer bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 4 public PP documents. Purchases, sales, and dividends. One sale with inconsistent treatment of creditable withholding tax is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1162,7 +1162,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:98",
-      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. GBP-Einzelkäufe und -verkäufe mit Pence-Kurs, Handelstag, Ticker oder ISIN und Provision. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 4 of 4 public PP documents. Individual GBP purchases and sales with pence quotes, trade dates, ticker or ISIN, and commission. Other layouts remain unverified.",
       "evidence": [
         "reference/hargreaveslansdownplc/native.comparison.json"
       ]
@@ -1173,7 +1173,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:99",
-      "scope": "12 von 13 öffentlichen Originalbelegen finanziell verglichen. Österreichischer Wertpapierhandel, Erträge und freie Einlieferungen mit EUR-Abrechnung und Fremdwährungen. Eine Ausschüttung mit widersprüchlicher Valuta und FX-Referenz bleibt geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 12 of 13 public PP documents. Austrian securities trades, income, and free-of-payment inbound deliveries with EUR and foreign currency settlements. One distribution with inconsistent value date and FX reference is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1184,7 +1184,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:100",
-      "scope": "24 von 24 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge und Titelrückzahlung mit FX und Quellensteuern. Zusätzlich elf Originalfälle mit bereits vorhandenem CHF-Wertpapier. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 24 of 24 public PP documents. Securities trades, income, and redemptions with FX and withholding taxes. Eleven additional PP cases use existing CHF securities. Other layouts remain unverified.",
       "evidence": [
         "reference/native-hypothekarbanklenzburgag.comparison.json"
       ]
@@ -1195,7 +1195,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:101",
-      "scope": "Native Swift-Regeln: 56 von 57 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift rules match PP transactions and aggregate units in 56 of 57 purchase, sale, investment plan, and dividend fixtures. Remaining variants are rejected.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1206,7 +1206,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:102",
-      "scope": "6 von 8 öffentlichen Originalbelegen finanziell verglichen. Deutsche und slowakische EUR-Tages- und Festgeldauszüge mit Saldenprüfung, Valuta und Zinssteuer. Storno und unzugeordnete Steuerbelastungen bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 6 of 8 public PP documents. German and Slovak EUR instant-access and fixed-term deposit statements with balance reconciliation, value dates, and interest tax. Reversals and unmatched tax debits are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1217,7 +1217,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:103",
-      "scope": "14 von 15 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge und Kontoauszüge mit expliziter EUR- und USD-Kontozuordnung. Ein widersprüchlicher Fremdwährungsbeleg bleibt geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 14 of 15 public PP documents. Securities trades, income, and statements with explicit EUR and USD account mapping. One inconsistent FX document is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/kbcgroupnv/native.comparison.json"
       ]
@@ -1228,7 +1228,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:104",
-      "scope": "21 von 21 öffentlichen Originalbelegen finanziell verglichen. Deutsch-, französisch- und niederländischsprachiger Handel und Erträge, EUR und USD mit belgischen Steuern und Provision. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 21 of 21 public PP documents. German, French, and Dutch trade and income documents in EUR and USD with Belgian taxes and commission. Other layouts remain unverified.",
       "evidence": [
         "reference/keytradebank/native.comparison.json"
       ]
@@ -1239,7 +1239,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:105",
-      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. INR-Fonds-Sammelauszüge mit Handel, Dividenden, Steuern und Gebühren. Symbolische Bestandseröffnungen und bekannte ausgelassene Stornos werden angezeigt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 3 public PP documents. Consolidated INR fund statements with trades, dividends, taxes, and fees. Symbolic opening positions and known skipped reversals are shown. Other layouts remain unverified.",
       "evidence": [
         "reference/kfintech/native.comparison.json"
       ]
@@ -1250,7 +1250,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:106",
-      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel, Ausschüttungen, Vorabpauschale und Kontoauszüge mit Saldenprüfung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 12 of 12 public PP documents. EUR securities trades, distributions, advance lump-sum tax, and statements with balance validation. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1261,7 +1261,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:107",
-      "scope": "2 öffentliche Originalbelege geprüft. EUR-Kauf und -Verkauf mit Abrechnungsreferenz, Stückzahl und geordneten Kostenpositionen. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. EUR purchases and sales with settlement references, share quantities, and ordered cost fields. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -1272,7 +1272,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:108",
-      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. EUR-Käufe und -Verkäufe, Erträge und Depotauszüge. Separat einzulesende Wertpapierumsätze und nicht eindeutig belegte Altentgelte werden angezeigt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 12 of 12 public PP documents. EUR purchases and sales, income, and custody statements. Securities transactions to import separately and ambiguous historical fees are disclosed. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1283,7 +1283,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:109",
-      "scope": "3 öffentliche Originalbelege geprüft. EUR-Vault-Auszüge mit Zinsen, Boni, Forderungsrückkauf und Originalhinweis bei einem Nullbetrag. Weitere Layouts bleiben offen.",
+      "scope": "3 public PP documents were checked. EUR Vault statements with interest, bonuses, receivables buybacks, and a PP zero-amount notice. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -1294,7 +1294,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:110",
-      "scope": "7 von 8 öffentlichen Originalbelegen finanziell verglichen. USD-Dividendenwiederanlage, Quartalsauszüge und Mitarbeiteraktienfreigaben. Die Kontoübersicht verweist auf die benötigten Einzelbelege. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 7 of 8 public PP documents. USD dividend reinvestment, quarterly statements, and employee share releases. The account summary points to the required individual confirmations. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1305,7 +1305,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:111",
-      "scope": "Acht öffentliche PP-0.90.0-Belege mit 20 Kontobewegungen/Zinsgutschriften, 37 native Prüfungen einschließlich Notizen, Steuer-Units und Konsistenzgrenzen. Nur belegte EUR-Layouts; keine allgemeine Saldo-/Kontoauszugsparität.",
+      "scope": "Eight public PP 0.90.0 documents with 20 account movements or interest credits and 37 native checks covering notes, tax units, and consistency boundaries. Verified scope covers the documented EUR layouts. General balance and statement parity remains pending.",
       "evidence": [
         "reference/native-n26.comparison.json"
       ]
@@ -1316,7 +1316,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:112",
-      "scope": "9 von 9 öffentlichen Originalbelegen finanziell verglichen. CHF-Simply3a-Tagesauszüge mit Fondskäufen und -verkäufen, Einzahlungen, Verwaltungsgebühren und vollständigem Saldenabgleich. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 9 of 9 public PP documents. CHF Simply3a daily statements with fund purchases and sales, deposits, management fees, and full balance reconciliation. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1327,7 +1327,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:113",
-      "scope": "2 öffentliche Originalbelege geprüft. EUR-Kauf und Ausschüttung mit USD-Brutto, Steuer, Ex-Tag und bestehendem EUR-Wertpapier. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. EUR purchases and distributions with USD gross, tax, ex-date, and an existing EUR security. Other layouts remain unverified.",
       "evidence": [
         "reference/nibcbank/native.comparison.json"
       ]
@@ -1338,7 +1338,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:114",
-      "scope": "4 öffentliche Originalbelege geprüft. EUR-Zinsen, Kontobewegungen und Festgeldüberträge mit ausdrücklich gewähltem Gegenkonto. Weitere Layouts bleiben offen.",
+      "scope": "4 public PP documents were checked. EUR interest, account movements, and fixed-term deposit transfers with an explicitly selected offsetting account. Other layouts remain unverified.",
       "evidence": [
         "reference/nordaxbankab/native.comparison.json"
       ]
@@ -1349,7 +1349,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:115",
-      "scope": "2 öffentliche Originalbelege geprüft. EUR- und CHF-Dividenden mit Wertstellung, Ex-Tag, EUR-Netto, Brutto und belegter Quellensteuer. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. EUR and CHF dividends with value dates, ex-dates, EUR net, gross, and verified withholding tax. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -1360,7 +1360,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:116",
-      "scope": "13 von 21 öffentlichen Originalbelegen finanziell verglichen. EUR-Wertpapierhandel, Dividenden, Vorabpauschalen und Kontoauszüge. Fusion, Stornierungen und widersprüchliche Beträge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 13 of 21 public PP documents. EUR securities trades, dividends, advance lump-sum taxes, and statements. A merger, reversals, and inconsistent amounts are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1371,7 +1371,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:117",
-      "scope": "13 von 13 öffentlichen Originalbelegen finanziell verglichen. Kauf, Verkauf und Ausschüttungen in CHF, DKK, EUR und USD mit Valor und Fremdwährungsangaben. Zwei Stapelvarianten prüfen die Wiederverwendung vorhandener Wertpapiere. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 13 of 13 public PP documents. Purchases, sales, and distributions in CHF, DKK, EUR, and USD with Valor and FX details. Two batch variants verify reuse of existing securities. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1382,7 +1382,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:118",
-      "scope": "10 von 10 öffentlichen Originalbelegen finanziell verglichen. CHF-Käufe und -Verkäufe, Ausschüttungen und Kapitalgewinn mit Valor, fragmentierten Textfeldern und Fremdwährungsangaben. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 10 of 10 public PP documents. CHF purchases and sales, distributions, and capital gains with Valor, fragmented text fields, and FX details. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1393,7 +1393,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:119",
-      "scope": "17 von 21 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Ausschüttungen, Kontoauszüge und Originalhinweis für Festgeld. Storno, unbewerteter Depoteingang und unsaldierter Depotauszug bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 17 of 21 public PP documents. Securities trades, distributions, statements, and a PP fixed-term deposit notice. A reversal, inbound depot movement with no valuation, and unreconciled depot statement are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1404,7 +1404,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:120",
-      "scope": "2 von 2 öffentlichen Originalbelegen finanziell verglichen. USD-Auszüge mit Wertpapierhandel, Kontobewegungen und Quellensteuern. Ein separater Original-JAR-Abgleich bestätigt Einlieferung, Spin-off-Gebühr und Barzuteilung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 2 of 2 public PP documents. USD statements with trades, account movements, and withholding taxes. A separate PP JAR comparison confirms inbound delivery, a spin-off fee, and a cash allocation. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1415,7 +1415,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:121",
-      "scope": "67 finanzielle Vergleiche und drei reine Hinweise aus 86 öffentlichen Belegen. 16 geschützte Varianten, 70 XML-Rundläufe. Weitere Layouts bleiben offen.",
+      "scope": "Sixty-seven financial comparisons and three notice-only cases from 86 public documents, with 16 rejected variants and 70 XML round trips. Other layouts remain unverified.",
       "evidence": [
         "reference/native-onvista.comparison.json"
       ]
@@ -1426,7 +1426,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:122",
-      "scope": "Vier Originalabrechnungen mit zwei Käufen und zwei Verkäufen. Belegte EUR-Fonds ohne Gebühren und FX. Weitere Layouts bleiben offen.",
+      "scope": "Four PP confirmations with two purchases and two sales. Verified EUR funds have no fees or FX. Other layouts remain unverified.",
       "evidence": [
         "reference/openbanksa/native.comparison.json"
       ]
@@ -1437,7 +1437,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:123",
-      "scope": "1 öffentliche Originalbelege geprüft. EUR-Zins und zwei Übertragspaare. Das Gegenkonto muss ausdrücklich gewählt werden. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. EUR interest and two transfer pairs. The offsetting account must be selected explicitly. Other layouts remain unverified.",
       "evidence": [
         "reference/orangebank/native.comparison.json"
       ]
@@ -1448,7 +1448,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:124",
-      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. Wertpapierkäufe, -verkäufe und Erträge mit Wertpapierkennung, Gebühren und Fremdwährungsangaben. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 6 of 6 public PP documents. Securities purchases, sales, and income with security identifiers, fees, and FX details. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1459,7 +1459,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:125",
-      "scope": "Alle 32 Originalbelege inventarisiert: 27 finanzielle Matches, ein separat geprüfter steuerfreier Skip, vier geschützte Lücken. Zusätzlich TAXES-Vorabpauschale und eng begrenztes modernes SEPA-Seitenfragment; 75 Postbank-Grenzprüfungen. Frischer 594er-Korpus: 549 finanzielle Matches plus ein Skip, keine Regression der bisherigen 547. Isoliert 1199 IO-Prüfungen, kein neuer integrierter Release; keine allgemeine Bestandswährungsüberschreibung.",
+      "scope": "All 32 PP documents were inventoried, with 27 financial matches, one separately verified tax-free skip, and four rejected cases. Also covers an advance lump-sum tax of type TAXES and a narrowly bounded modern SEPA page fragment, with 75 Postbank boundary checks. A new 594-case corpus has 549 financial matches and one skip, preserving all 547 previous matches. The 1,199 isolated IO checks do not represent a new integrated release. General currency overrides for existing securities remain unsupported.",
       "evidence": [
         "reference/native-postbank.comparison.json",
         "reference/native-postbank-expanded.comparison.json",
@@ -1474,7 +1474,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:126",
-      "scope": "26 von 32 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, BTC-Kauf, Erträge, Gebühren, Zahlungsverkehr und CHF-Abschlüsse. Sechs unvollständige oder widersprüchliche Auszüge bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 26 of 32 public PP documents. Securities trades, BTC purchases, income, fees, payments, and CHF closing statements. Six incomplete or inconsistent statements are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-postfinance.comparison.json"
       ]
@@ -1485,7 +1485,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:127",
-      "scope": "10 von 13 öffentlichen Originalbelegen finanziell verglichen. CAD- und USD-Belege für Handel, Einzahlungen und Ausschüttungen. Drei Käufe mit widersprüchlichen oder unbelegten Beträgen oder Währungen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 10 of 13 public PP documents. CAD and USD documents for trades, deposits, and distributions. Three purchases with inconsistent or unsupported amounts or currencies are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1496,7 +1496,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:128",
-      "scope": "30 von 30 öffentlichen Originalbelegen finanziell verglichen. Einzelbelege, Vorabpauschalen, Kontoauszüge und Quartalsumsätze mit Hinweisen auf separat zu importierende Geschäfte und Saldenabweichungen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 30 of 30 public PP documents. Individual documents, advance lump-sum taxes, account statements, and quarterly transactions with notices about separate imports and balance discrepancies. Other layouts remain unverified.",
       "evidence": [
         "reference/quirinbankag/native.comparison.json"
       ]
@@ -1507,7 +1507,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:129",
-      "scope": "41 von 49 öffentlichen Originalbelegen finanziell verglichen. EUR- und CHF-Handel, Erträge, Gebühren, Depot- und Kontoauszüge. Acht unvollständige oder widersprüchliche Originale bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 41 of 49 public PP documents. EUR and CHF trades, income, fees, and cash and securities account statements. Eight incomplete or inconsistent PP cases are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-raiffeisenbankgruppe.comparison.json"
       ]
@@ -1518,7 +1518,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:130",
-      "scope": "Sieben öffentliche Originalbelege mit Käufen, Verkauf, Ausschüttungen und Vorabpauschale. Dazu ein separat originalverglichener Hinweis bei null Steuer. Weitere Layouts bleiben offen.",
+      "scope": "Seven public PP documents with purchases, a sale, distributions, and advance lump-sum tax. A zero-tax notice was compared separately against PP. Other layouts remain unverified.",
       "evidence": [
         "reference/raisinbankag/native.comparison.json"
       ]
@@ -1529,7 +1529,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:131",
-      "scope": "1 öffentliche Originalbelege geprüft. BTC-Käufe mit Fiatbetrag, Gebühr, Gegenbuchung und CoinGecko-Kennung. Verkäufe und Mischwährungen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. BTC purchases with fiat amount, fees, offsetting entry, and CoinGecko identifier. Sales and mixed currencies are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-relai.comparison.json"
       ]
@@ -1540,7 +1540,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:132",
-      "scope": "10 von 13 öffentlichen Originalbelegen finanziell verglichen. EUR-Tages- und Festgeldauszüge mit Einzahlungen, Entnahmen und Zinsen. Drei Originale mit widersprüchlichen Salden, Storno oder doppelter Steuer bleiben geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 10 of 13 public PP documents. EUR instant-access and fixed-term deposit statements with deposits, withdrawals, and interest. Three PP cases with inconsistent balances, reversal, or duplicate tax are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1551,7 +1551,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:133",
-      "scope": "4 von 5 öffentlichen Originalbelegen finanziell verglichen. Älterer USD-Auszug, moderne Kontoauszüge und Kaufbestätigung. Die ältere Verkaufsbestätigung ohne Abrechnungsbetrag bleibt geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 4 of 5 public PP documents. An older USD statement, modern statements, and a purchase confirmation. The older sale confirmation without a settlement amount is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1562,7 +1562,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:134",
-      "scope": "1 öffentliche Originalbelege geprüft. USD-Kontoauszug mit Handel, Dividenden, Zinsen und Kontobewegungen. Ausstehende Trades und interne Sweep-Bewegungen werden mit Hinweis ausgelassen. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. USD statement with trades, dividends, interest, and cash movements. Pending trades and internal sweep movements are skipped with a notice. Other layouts remain unverified.",
       "evidence": [
         "reference/robinhood/native.comparison.json"
       ]
@@ -1573,7 +1573,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:135",
-      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen, Ausschüttungen und deutsche und österreichische Kontoauszüge mit Salden, Valuta und Zinssteuern. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 12 of 12 public PP documents. Fund confirmations, distributions, and German and Austrian statements with balances, value dates, and interest taxes. Other layouts remain unverified.",
       "evidence": [
         "reference/santanderconsumerbank/native.comparison.json"
       ]
@@ -1584,7 +1584,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:136",
-      "scope": "26 von 27 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Ausschüttungen, Zinsen, Geldtransfers und Kontoberichte. Ein Beleg mit im Original ignorierter Provisionsgutschrift bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 26 of 27 public PP documents. Securities trades, distributions, interest, cash transfers, and account reports. One document with a commission credit skipped by PP is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-saxobank.comparison.json"
       ]
@@ -1595,7 +1595,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:137",
-      "scope": "1 öffentliche Originalbelege geprüft. EUR-Tagesgeld mit Wertstellung. Gedruckte Salden werden wie im Original nicht als Buchung übernommen. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. EUR instant-access savings with value dates. Printed balances are excluded from transactions, as in PP. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -1606,7 +1606,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:138",
-      "scope": "33/42 ausgewählte Original-Korpusfälle und 33 öffentliche Einzelbelege vollständig verglichen. Zwei FX-Käufe einschließlich Fondsrabatt, ältere Fremdwährungsdividenden mit anrechenbarer Quellensteuer und Ausführungszeitpriorität belegt; sechs zusätzliche Fehlergrenztests. Neun Varianten mit Storno, Thesaurierung, Steuerausgleich oder unklarer Bankkennung bleiben gesperrt.",
+      "scope": "Fully compared 33 of 42 selected PP corpus cases and 33 public individual documents. Two FX purchases including a fund rebate, older FX dividends with creditable withholding tax, and execution-time priority are verified, with six additional boundary tests. Nine variants with reversals, reinvested income, tax equalization, or ambiguous bank IDs are rejected.",
       "evidence": [
         "reference/sbroker.pp-0.90.0.json",
         "reference/native-pdf-corpus.comparison.json",
@@ -1619,7 +1619,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:139",
-      "scope": "Native Swift-Regeln: 41 von 41 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+      "scope": "Native Swift rules match PP transactions and aggregated units in all 41 purchase, sale, investment plan, and dividend fixtures. Remaining variants are rejected.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1630,7 +1630,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:140",
-      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. EUR-Handel und Dividenden einschließlich Nullauszahlung mit zwei Steuerabzügen. Der Absender unterscheidet diese Belege von DADAT. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 6 of 6 public PP documents. EUR trades and dividends, including a zero payout with two tax deductions. The sender distinguishes these documents from DADAT. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1641,7 +1641,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:141",
-      "scope": "1 öffentliche Originalbelege geprüft. USD-Wertpapierkäufe und Dividenden aus dem öffentlichen Kontoauszug. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. USD securities purchases and dividends from the public account statement. Other layouts remain unverified.",
       "evidence": [
         "reference/schwab/native.comparison.json"
       ]
@@ -1652,7 +1652,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:142",
-      "scope": "3 von 4 öffentlichen Originalbelegen finanziell verglichen. USD-Auszüge mit Wertpapierhandel, Quellensteuer, Fortsetzungsseiten und Kontobewegungen. Ein Original mit ungültiger Wertpapierkennung bleibt geschützt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 4 public PP documents. USD statements with securities trades, withholding tax, continuation pages, and account movements. One PP document with an invalid security identifier is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1663,7 +1663,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:143",
-      "scope": "5 von 6 öffentlichen Originalbelegen finanziell verglichen. AUD-Einzelgeschäfte mit Ticker und Gebühren. Ein Originalverkauf mit widersprüchlichem Netto bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 6 public PP documents. Individual AUD trades with ticker and fees. One PP sale with an inconsistent net amount is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1674,7 +1674,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:144",
-      "scope": "4 öffentliche Originalbelege geprüft. Kauf, Verkauf und Ausschüttungen. Achtstellige Stückzahl aus Betrag und Anteilswert. Nichtnullige Provisionen sind geschützt. Weitere Layouts bleiben offen.",
+      "scope": "4 public PP documents were checked. Purchases, sales, and distributions. Share quantity has eight decimal places and is derived from the amount and unit value. Nonzero commissions are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/simpel/native.comparison.json"
       ]
@@ -1685,7 +1685,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:145",
-      "scope": "5 öffentliche Originalbelege geprüft. EUR-Rechnungsabschlüsse und Referenzkontoauszug. Buchungsdatum und Valuta folgen dem jeweiligen Originalformat. Weitere Layouts bleiben offen.",
+      "scope": "5 public PP documents were checked. EUR closing statements and a reference account statement. Posting and value dates follow the respective PP format. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -1696,7 +1696,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:146",
-      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. Australische AUD-Handelsbestätigungen mit ASX-Ticker, Bestätigungsnummer und Brokerage. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 4 of 4 public PP documents. Australian AUD confirmations with ASX ticker, confirmation number, and brokerage. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1707,7 +1707,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:147",
-      "scope": "8 von 8 öffentlichen Originalbelegen finanziell verglichen. Schweizer Wertpapierhandel und Erträge mit Valoren, Gebühren und Fremdwährungsbelegen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 8 of 8 public PP documents. Swiss securities trades and income with Valor identifiers, fees, and FX documents. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1718,7 +1718,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:148",
-      "scope": "7 von 7 öffentlichen Originalbelegen finanziell verglichen. Fondsabrechnungen und Ausschüttung mit vollständiger Steuerbelastung. Eine abgeleitete Variante prüft die positive Auszahlung mit zugeordnetem Steuerblock. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 7 of 7 public PP documents. Fund confirmations and a distribution with complete taxes. One derived variant verifies a positive payout matched to its tax block. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1729,7 +1729,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:149",
-      "scope": "2 öffentliche Originalbelege geprüft. Fortlaufende EUR-Auszugsteile, Überweisungen und Zinsen ohne Steuerabzug. Ein Originalfall mit Doppelabzug bleibt geschützt. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. Consecutive parts of EUR statements, transfers, and interest without tax withheld. One PP case with a duplicate deduction is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/suressedirektbank/native.comparison.json"
       ]
@@ -1740,7 +1740,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:150",
-      "scope": "29 von 33 öffentlichen Originalbelegen finanziell verglichen. Sutor Bank und justTRADE mit Einzelhandel, Krypto, Erträgen, Gebühren, Steuern und Depotberichten. Vier Belege mit Originalfehlern bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 29 of 33 public PP documents. Sutor Bank and justTRADE with individual trades, crypto, income, fees, taxes, and custody reports. Four documents with PP errors are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1751,7 +1751,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:151",
-      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. Kartenabrechnungen mit Zahlungen, Rückerstattungen, Gebühren und Wechselkursangaben in der Notiz. Die Summe der neuen Umsätze wird abgeglichen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 3 public PP documents. Card statements with payments, refunds, fees, and exchange rate details in the note. The total of new transactions is reconciled. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1762,7 +1762,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:152",
-      "scope": "38 von 44 öffentlichen Originalbelegen finanziell verglichen. Swissquote und Yuh mit Handel, Krypto, Erträgen und Kontoauszügen. Sechs Originale bleiben geschützt. Wechselkurse werden im nativen Modell mit zwölf Nachkommastellen verglichen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 38 of 44 public PP documents. Swissquote and Yuh with trades, crypto, income, and account statements. Six PP documents are rejected. Exchange rates in the native model are compared to twelve decimal places. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1773,7 +1773,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:153",
-      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. DKK-Kauf, Verkauf und Dividenden mit dänischer Abrechnung, Courtage und Quellensteuer. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 6 of 6 public PP documents. DKK purchases, sales, and dividends with Danish settlement details, brokerage, and withholding tax. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1784,7 +1784,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:154",
-      "scope": "22 von 28 öffentlichen Originalbelegen finanziell verglichen. Wertpapierhandel, Erträge, Finanzstatus und separat ausgewiesene Steuerbeilagen. Mehrdateiabgleich sichert Betrag, Kontozuordnung, Herkunft und Wertpapierstammdaten. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 22 of 28 public PP documents. Securities trades, income, account summaries, and separately stated tax attachments. Cross-file reconciliation verifies amount, account mapping, source, and security data. Other layouts remain unverified.",
       "evidence": [
         "reference/targobank/native.comparison.json"
       ]
@@ -1795,7 +1795,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:155",
-      "scope": "1 öffentliche Originalbelege geprüft. Nominalkauf in CHF mit AUD-Wertpapierwährung, Kurs- und Kostenangaben. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. CHF nominal purchase with AUD security currency, quote and cost details. Other layouts remain unverified.",
       "evidence": [
         "reference/thurgauerkantonalbank/native.comparison.json"
       ]
@@ -1806,7 +1806,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:156",
-      "scope": "4 von 11 öffentlichen Originalbelegen finanziell verglichen. USD-Kontoauszüge mit Handel, Erträgen und Einzahlungen. Sieben Originale mit abweichenden Dividendeneinheiten oder ausgelassenen Zeilen bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 4 of 11 public PP documents. USD statements with trades, income, and deposits. Seven PP documents with differing dividend units or skipped rows are rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1817,7 +1817,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:157",
-      "scope": "Vollständiges öffentliches Inventar aus 19 Originalbelegen mit Handel, Dividenden, Steuern, Vorabpauschalen und Kontobewegungen. Weitere Layouts bleiben offen.",
+      "scope": "Complete public inventory of 19 PP documents with trades, dividends, taxes, advance lump-sum taxes, and cash movements. Other layouts remain unverified.",
       "evidence": [
         "reference/tradegateag/native.comparison.json"
       ]
@@ -1828,7 +1828,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
-      "scope": "248 Originalbelege, 188 finanzielle Matches und fünf Hinweise ohne Buchung. 55 Belege bleiben im additiven Import geschützt. Eine separate Korrekturvorschau deckt zwei Storno-Layouts und eine Reklassifizierung ab.",
+      "scope": "The 248 PP documents include 188 financial matches and five notice-only cases. The additive importer rejects 55 documents. A separate correction preview covers two reversal layouts and one reclassification.",
       "evidence": [
         "reference/native-traderepublic-complete.comparison.json",
         "reference/native-pdf-corpus.comparison.json",
@@ -1841,7 +1841,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:159",
-      "scope": "3 von 3 öffentlichen Originalbelegen finanziell verglichen. Aktivitätsauszüge mit EUR-Handel, Steuern, Zinsen, Einzahlungen und Kartenkäufen. Die Vorschau meldet separat abzugleichende Umtauschzeilen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 3 of 3 public PP documents. Activity statements with EUR trades, taxes, interest, deposits, and card purchases. The preview identifies exchange rows that require separate reconciliation. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1852,7 +1852,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:160",
-      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. Schweizer und internationale Wertpapierabrechnungen mit Gebühren, Erträgen, Währungsumrechnung und Bestandswertpapieren. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 12 of 12 public PP documents. Swiss and international securities confirmations with fees, income, currency conversion, and existing securities. Other layouts remain unverified.",
       "evidence": [
         "reference/ubsag/native.comparison.json"
       ]
@@ -1863,7 +1863,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:161",
-      "scope": "2 von 3 öffentlichen Originalbelegen finanziell verglichen. EUR-Käufe und einseitige Kontoauszüge. Ein Festpreiskauf mit vom Beleg abweichendem Original-JAR-Zahlbetrag bleibt gesperrt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 2 of 3 public PP documents. EUR purchases and single-page statements. A fixed-price purchase with a PP JAR payment amount that differs from the document is rejected. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1874,7 +1874,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:162",
-      "scope": "9 von 9 öffentlichen Originalbelegen finanziell verglichen. Käufe und Verkäufe, Dividenden und Vorabpauschalen mit expliziter EUR- oder USD-Kontozuordnung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 9 of 9 public PP documents. Purchases, sales, dividends, and advance lump-sum taxes with explicit EUR or USD account mapping. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1885,7 +1885,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:163",
-      "scope": "3 öffentliche Originalbelege geprüft. EUR-Kauf und Verkäufe mit Steuerpositionen. Ein zweisprachiger Beleg erzeugt ein Buchungspaar. Weitere Layouts bleiben offen.",
+      "scope": "3 public PP documents were checked. EUR purchases and sales with tax fields. One bilingual document creates a linked transaction pair. Other layouts remain unverified.",
       "evidence": [
         "reference/native-upvest.comparison.json"
       ]
@@ -1896,7 +1896,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:164",
-      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. Fondskäufe, Rücknahme und Barausschüttungen mit Abgleich der Steuerbeilage und Dublettenschutz für Dividendenseiten. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 6 of 6 public PP documents. Fund purchases, redemption, and cash distributions with reconciliation of tax attachments and duplicate protection for dividend pages. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1907,7 +1907,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:165",
-      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, Verkauf und Ertrag sowie USD-Handel mit EUR-Netto, Devisenkurs und umgerechneter Provision. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 5 of 5 public PP documents. EUR purchases, sales, and income, plus USD trades with EUR net, exchange rate, and converted commission. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1918,7 +1918,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:166",
-      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. EUR-Handel mit Anleihestückzinsen und Dividenden. Ein abgeleiteter Originalfall prüft eine USD-Dividende mit EUR-Abrechnung. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 4 of 4 public PP documents. EUR trades with bond accrued interest and dividends. One derived PP case checks a USD dividend settled in EUR. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1929,7 +1929,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:167",
-      "scope": "2 öffentliche Originalbelege geprüft. EUR-Dauerauftragskauf mit Spesen und Ertragsbeleg mit getrenntem Steuerabzug. Ein zusätzlicher Originalvergleich deckt eine Gutschrift ab. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. EUR standing-order purchase with fees and an income document with separate tax withholding. An additional PP comparison covers a credit. Other layouts remain unverified.",
       "evidence": [
         "reference/volksbankwien/native.comparison.json"
       ]
@@ -1940,7 +1940,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:168",
-      "scope": "1 öffentliche Originalbelege geprüft. EUR-Auszüge mit Überweisungen und Zinssteuer. Der Saldo wird abgeglichen. Weitere Layouts bleiben offen.",
+      "scope": "1 public PP document was checked. EUR statements with transfers and interest tax. The balance is reconciled. Other layouts remain unverified.",
       "evidence": [
         "reference/volkswagenbank/native.comparison.json"
       ]
@@ -1951,7 +1951,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:169",
-      "scope": "4 von 4 öffentlichen Originalbelegen finanziell verglichen. CHF-Käufe, Emissionszeichnungen und Ausschüttungen mit Valor, Ausführungszeit, Ex-Tag, Steuern und Gebühren. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 4 of 4 public PP documents. CHF purchases, issue subscriptions, and distributions with Valor, execution time, ex-date, taxes, and fees. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1962,7 +1962,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:170",
-      "scope": "2 öffentliche Originalbelege geprüft. Zwei öffentliche Auszüge bleiben wegen vier Originalfehlern ohne Ticker gesperrt. Zwei separat originalverglichene Ableitungen mit ausdrücklich gesetzten Tickern belegen 93 CAD-/USD-Buchungen. Weitere Layouts bleiben offen.",
+      "scope": "2 public PP documents were checked. Two public statements are rejected because four PP errors omit tickers. Two derived documents with explicit tickers were compared separately against PP and verify 93 CAD and USD entries. Other layouts remain unverified.",
       "evidence": [
         "reference/wealthsimpleInvestmentsInc/native.comparison.json"
       ]
@@ -1973,7 +1973,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:171",
-      "scope": "48 von 50 öffentlichen Originalbelegen finanziell verglichen. DE-, EN- und FR-Belege für Handel, Ausschüttungen, Gebühren und VIAC. Eine Stornierung bleibt gesperrt, eine Nullgebühr wird als Hinweis geführt. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 48 of 50 public PP documents. German, English, and French documents for trades, distributions, fees, and VIAC. One reversal is rejected and a zero fee is shown as a notice. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -1984,7 +1984,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:172",
-      "scope": "3 öffentliche Originalbelege geprüft. EUR-Gebührenabrechnungen mit einer oder mehreren Zeilen und deutschem Rechnungsdatum. Weitere Layouts bleiben offen.",
+      "scope": "3 public PP documents were checked. EUR fee statements with one or more rows and a German invoice date. Other layouts remain unverified.",
       "evidence": [
         "reference/native-additional-statements.comparison.json"
       ]
@@ -1995,7 +1995,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:173",
-      "scope": "8 von 8 öffentlichen Originalbelegen finanziell verglichen. EUR-Handel, Dividende und Zins, Fremdwährungsanleihe mit Stückzinsen sowie separate Steuererstattungen. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 8 of 8 public PP documents. EUR trades, dividends, and interest, a foreign-currency bond with accrued interest, and separate tax refunds. Other layouts remain unverified.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json"
       ]
@@ -2006,18 +2006,18 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:174",
-      "scope": "12 von 12 öffentlichen Originalbelegen finanziell verglichen. CHF- und Fremdwährungsabrechnungen, Kauf, Verkauf, Erträge und frankly-Fondszeichnung mit Valor. Weitere Layouts bleiben offen.",
+      "scope": "Financial comparison covered 12 of 12 public PP documents. CHF and foreign currency settlements, purchases, sales, income, and frankly fund subscriptions with Valor. Other layouts remain unverified.",
       "evidence": [
         "reference/native-zuercherkantonalbank.comparison.json"
       ]
     },
     {
       "id": "dividends.providers",
-      "title": "Online-Dividendenereignisse und Ex-Datum-Zuordnung",
+      "title": "Online dividend events and ex-date matching",
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/META-INF/services/name.abuchen.portfolio.online.DividendFeed",
-      "scope": "Nativer DivvyDiary-Parser, begrenzter Transport/Cache und revisionsgeprüfter Ereignisabgleich. 51 neue Offlineproviderprüfungen sowie 93 öffentliche AAPL-Ereignisse gegen unveränderten Originalparser verglichen; 94 optionale Prüfungen. Öffentlicher Endpoint ohne Key HTTP200, kein authentifizierter Login-Nachweis. Acht Ex-Datum-Zuordnungen/fünf Merge-Fälle sowie nullable XML und Account-exDate-Persistenz geprüft; Originalduplikatprobleme werden zum Metadatenschutz abgewiesen. Keine vollständige Feed-/UI-Parität.",
+      "scope": "Native DivvyDiary parser, bounded transport and caching, and revision-checked event reconciliation. Fifty-one new offline provider checks and 93 public AAPL events were compared against the unchanged PP parser, with 94 optional checks. The public endpoint returned HTTP 200 without a key. Authenticated login remains unverified. Eight ex-date matches, five merge cases, nullable XML, and persisted account exDate are checked. PP duplicate scenarios are rejected to preserve metadata. Full feed and UI parity remains pending.",
       "evidence": [
         "reference/native-dividend-provider.comparison.json",
         "reference/native-dividend.comparison.json",

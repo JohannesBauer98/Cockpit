@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt Stil-Goldens mit PP 0.90.0 DataSeriesSerializer ohne SWT-Fenster."""
+"""Generate style references using PP 0.90.0 DataSeriesSerializer without opening an SWT window."""
 
 import hashlib
 import json
@@ -38,7 +38,7 @@ hashes = {PLUGINS / name: sha for name, sha in JARS.values()}
 hashes[ECJ] = COMPILER_SHA
 for path, expected in hashes.items():
     if sha256(path) != expected:
-        raise SystemExit(f"Unerwartete SHA256-Prüfsumme: {path}")
+        raise SystemExit(f"Unexpected SHA-256 checksum: {path}")
 
 classpath = os.pathsep.join(map(str, dependencies + sorted(
     path for path in PLUGINS.glob("*.jar")
@@ -62,6 +62,6 @@ print(json.dumps({
         "compilerSha256": COMPILER_SHA,
         "harnessSha256": sha256(HARNESS), "runnerSha256": sha256(Path(__file__)),
     },
-    "scope": "Originale Stil-Deserialisierung mit synthetischen RGB-Grundwerten. Keine SWT-Pixelausgabe.",
+    "scope": "Original style deserialization using synthetic RGB values. SWT pixel output is outside this check.",
     **original,
 }, ensure_ascii=False, indent=2))

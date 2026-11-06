@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Übernimmt die Vermögen-Beispiel-XML in den lokalen Projektordner."""
+"""Copy the Vermögen example XML into the local workspace."""
 import argparse
 import filecmp
 import os
@@ -15,12 +15,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--source", type=Path,
-        help="Unverschlüsselte Portfolio-Performance-Beispieldatei",
+        help="Unencrypted Portfolio Performance example file",
     )
     override = parser.parse_args().source
     source = override.expanduser() if override else Path.home() / "Downloads" / LOCAL_EXAMPLE.name
     if override is None and not source.exists() and LOCAL_EXAMPLE.is_file():
-        print(f"Beispiel-XML bereits vorhanden: {LOCAL_EXAMPLE.relative_to(ROOT)}")
+        print(f"Example XML already available: {LOCAL_EXAMPLE.relative_to(ROOT)}")
         return
     LOCAL_EXAMPLE.parent.mkdir(parents=True, exist_ok=True)
     with source.open("rb") as original:
@@ -29,19 +29,19 @@ def main() -> None:
             staged.flush()
             client = ET.parse(staged.name).getroot()
             if client.tag != "client" or client.find("version") is None:
-                raise ValueError("Die Eingabe ist keine Portfolio-Performance-XML.")
+                raise ValueError("The input is not Portfolio Performance XML.")
             try:
                 os.link(staged.name, LOCAL_EXAMPLE)
             except FileExistsError:
                 if not filecmp.cmp(staged.name, LOCAL_EXAMPLE, shallow=False):
-                    raise ValueError("Im Projekt liegt bereits eine andere Beispiel-XML.")
-    print(f"Beispiel-XML bereit: {LOCAL_EXAMPLE.relative_to(ROOT)}")
+                    raise ValueError("The workspace already contains a different example XML.")
+    print(f"Example XML available: {LOCAL_EXAMPLE.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
     try:
         main()
     except ET.ParseError:
-        raise SystemExit("Die Eingabe lässt sich nicht als unverschlüsselte XML lesen.")
+        raise SystemExit("Unable to read the input as unencrypted XML.")
     except (OSError, ValueError) as error:
         raise SystemExit(str(error))

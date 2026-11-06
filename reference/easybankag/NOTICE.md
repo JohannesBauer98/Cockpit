@@ -1,33 +1,31 @@
 # easybank AG
 
-Die 79 öffentlichen Belegtexte stammen bytegleich aus Portfolio Performance
-0.90.0 (Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`) unter
+The 79 public statement texts are byte-for-byte copies from Portfolio Performance
+0.90.0 (commit `789cbb149c2d891d9c353dbac467a15f91e5890b`) at
 `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/easybankag/`.
-Urheber sind Andreas Buchen und die Mitwirkenden von Portfolio Performance.
-Es gilt die Eclipse Public License 1.0. [Lizenz](../importers/LICENSE-PP.txt)
+The authors are Andreas Buchen and the Portfolio Performance contributors.
+The Eclipse Public License 1.0 applies. [License](../importers/LICENSE-PP.txt)
 
-`original.pp-0.90.0.json` enthält die Ausgabe des installierten
-`EasyBankAGPDFExtractor` für diese Texte. Der Vergleich umfasst 75
-importierbare Belege mit 81 Buchungen.
+`original.pp-0.90.0.json` contains the output of the installed
+`EasyBankAGPDFExtractor` for these texts. The comparison covers 75 importable
+statements with 81 bookings.
 
-| Beleggruppe | Texte | Buchungen |
+| Statement group | Texts | Bookings |
 | --- | ---: | --- |
-| Käufe | 35 | 35 Käufe einschließlich Sparplänen, Teilausführungen, Anleihekauf und USD-Abrechnung |
-| Verkäufe | 8 | 8 Verkäufe einschließlich Tilgung und Spitzenverkauf, 4 Steuergutschriften |
-| Dividenden und Erträge | 25 | 25 Ausschüttungen einschließlich Anleihezinsen, 2 Steuergutschriften |
-| Steuerkorrekturen | 3 | 3 Steuerbelastungen einschließlich verrechneter Steuergutschrift |
-| Verrechnungskontoauszüge | 4 | 3 Einzahlungen und 1 Kontoführungsgebühr |
-| Dividendenstorno und Kapitalmaßnahmen | 4 | Import gesperrt, entsprechend der Buchungsfehler im Original |
+| Purchases | 35 | 35 purchases including investment plans, partial executions, a bond purchase, and a USD settlement |
+| Sales | 8 | 8 sales including a redemption and a sale of a fractional remainder, plus 4 tax refunds |
+| Dividends and income | 25 | 25 distributions including bond interest, plus 2 tax refunds |
+| Tax corrections | 3 | 3 tax debits including an offsetting tax credit |
+| Settlement account statements | 4 | 3 deposits and 1 account maintenance fee |
+| Dividend reversal and corporate actions | 4 | Import blocked, matching the booking errors in the original |
 
-Depotbuchungen im Verrechnungskontoauszug benötigen die jeweiligen
-Wertpapierabrechnungen. Die Vorschau meldet diese Zeilen und etwaige
-Saldoabweichungen. Bei der USD-Abrechnung `Kauf35.txt` prüft der
-Import beide ausgewiesenen Devisenumrechnungen. Er übernimmt den
-Buchungsbetrag und die vom Original konvertierten Gebühren und meldet
-die verbleibende rechnerische Differenz.
+Securities portfolio entries in the settlement account statement require their
+corresponding trade confirmations. The preview flags these rows and any balance
+discrepancies. For the USD settlement `Kauf35.txt`, the importer checks both
+reported currency conversions. It uses the booked amount and the fees converted
+by the original and reports the remaining calculation difference.
 
-Die Prüfungen verwenden extrahierten Text. Weitere PDF-Layouts sind
-durch diese Referenzen nicht belegt.
+The checks use extracted text. Other PDF layouts are outside their scope.
 
 ```sh
 python3 tools/oracle/run-pdf.py easybankag reference/easybankag/*.txt
