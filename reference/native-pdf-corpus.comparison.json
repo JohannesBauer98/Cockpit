@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-06T03:21:59Z",
+  "checkedAt": "2026-11-06T04:07:16Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 579,
+  "matched": 588,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -387,7 +387,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:38.861921+00:00",
+        "executedAt": "2026-11-06T04:05:40.500968+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -738,7 +742,7 @@
             "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -919,7 +923,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:40.041778+00:00",
+        "executedAt": "2026-11-06T04:05:41.651735+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -1086,7 +1094,7 @@
             "sha256": "23894f2726e29f8b0502c9a30533ef0afe2bc7b5de81957c90d69be84ce57921"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -1494,7 +1502,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:41.323508+00:00",
+        "executedAt": "2026-11-06T04:05:42.897457+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -1873,7 +1885,7 @@
             "sha256": "cd777012ea65d7d314028aaf28d638e6b400323ea8697d0aa7cf7f85e95217cc"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -2121,7 +2133,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:42.519940+00:00",
+        "executedAt": "2026-11-06T04:05:44.104492+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -2352,7 +2368,7 @@
             "sha256": "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -2550,7 +2566,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:43.708544+00:00",
+        "executedAt": "2026-11-06T04:05:45.284694+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -2725,7 +2745,7 @@
             "sha256": "ee14218556651321559ff2354439befd89ed6c8fdae5a413d2538e0f1bc58392"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -3147,7 +3167,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:45.239383+00:00",
+        "executedAt": "2026-11-06T04:05:46.700379+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -3534,7 +3558,7 @@
             "sha256": "153ae9295b82e7f680155fbf062cd12c3f60ba77e5fad4cd78be56991d5c571b"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -3879,7 +3903,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:46.724569+00:00",
+        "executedAt": "2026-11-06T04:05:47.955301+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -4198,7 +4226,7 @@
             "sha256": "6342455d2810998ff8b19322d7b77960b0a4fb5530320e96739f58dc0c663ab1"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -4410,7 +4438,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:48.041825+00:00",
+        "executedAt": "2026-11-06T04:05:49.137626+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -4581,7 +4613,7 @@
             "sha256": "43b77a34b32ca9d55dbaea88edc3a90de5f943b92ca42258bc7ed079aec5f6c1"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -4699,7 +4731,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:49.276301+00:00",
+        "executedAt": "2026-11-06T04:05:50.282665+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -4794,7 +4830,7 @@
             "sha256": "f7d3ec6b1b4b713882025e561162d1949693c86a41edb3771341f6f9372f43dc"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -4952,7 +4988,11 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:50.545817+00:00",
+        "executedAt": "2026-11-06T04:05:51.427329+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "Depotauszug01.txt",
@@ -5083,7 +5123,7 @@
             "sha256": "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -5107,11 +5147,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FinTechDividende04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "FinTechDividende05.txt",
@@ -5159,7 +5196,7 @@
         },
         {
           "errors": [
-            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+            "Flatex: Steuererstattung benötigt eigene Regeln"
           ],
           "file": "FinTechKauf10.txt",
           "status": "unsupported"
@@ -5409,17 +5446,14 @@
         },
         {
           "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+            "Flatex: negative/steuerfreie Erträge oder Thesaurierung benötigen eigene Regeln"
           ],
           "file": "FlatExDegiroDividende02.txt",
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FlatExDegiroDividende03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -5478,11 +5512,8 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Flatex: Geldzeile ohne bekannte Brutto-/Kosten-/Informationszuordnung"
-          ],
           "file": "FlatExDegiroDividende12.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -5492,11 +5523,8 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FlatExDegiroDividende14.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -5556,14 +5584,14 @@
         },
         {
           "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+            "Flatex: genau eine Stückausführung erwartet; Nominalabrechnung bleibt geschützt"
           ],
           "file": "FlatExDegiroKauf02.txt",
           "status": "unsupported"
         },
         {
           "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+            "Flatex: Steuererstattung benötigt eigene Regeln"
           ],
           "file": "FlatExDegiroKauf03.txt",
           "status": "unsupported"
@@ -5737,11 +5765,8 @@
           "status": "unsupported"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FlatExDegiroVerkauf01.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -5759,7 +5784,7 @@
         },
         {
           "errors": [
-            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+            "Flatex: Steuererstattung benötigt eigene Regeln"
           ],
           "file": "FlatExDegiroVerkauf04.txt",
           "status": "unsupported"
@@ -5773,7 +5798,7 @@
         },
         {
           "errors": [
-            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+            "Flatex: Steuererstattung benötigt eigene Regeln"
           ],
           "file": "FlatExDegiroVerkauf06.txt",
           "status": "unsupported"
@@ -5829,32 +5854,20 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FlatExDividende02.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FlatExDividende03.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FlatExDividende04.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
-          "errors": [
-            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
-          ],
           "file": "FlatExDividende05.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "errors": [
@@ -5961,7 +5974,7 @@
         },
         {
           "errors": [
-            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+            "Flatex: Steuererstattung benötigt eigene Regeln"
           ],
           "file": "FlatExVerkauf03.txt",
           "status": "unsupported"
@@ -6034,12 +6047,16 @@
           "status": "unsupported"
         }
       ],
-      "matched": 30,
+      "matched": 39,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T03:15:52.381154+00:00",
+        "executedAt": "2026-11-06T04:05:53.132893+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
         "fixtures": [
           {
             "file": "FinTechDividende01.txt",
@@ -6630,7 +6647,7 @@
             "sha256": "80847895837a73a0f6c1c556b7e2acbb02ee9233384fbcc32c9f265a54149792"
           }
         ],
-        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -6642,7 +6659,7 @@
   "skipped": 1,
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
   "total": 741,
-  "unsupported": 161,
+  "unsupported": 152,
   "nativeSourcesSha256": {
     "native/Checks/ComdirectChecks.swift": "c46cd3ab982001423aa3e23194f10661dbc11c79a81b2f97b1b142eabe5e0172",
     "native/Checks/ComdirectFXChecks.swift": "3daf6c36923785a6e5c8e06bf7187b7928f512afd1ade34978e49cff8aebeec1",
@@ -6651,7 +6668,7 @@
     "native/Checks/ConsorsBoundaryChecks.swift": "f8b80398d73ecbab6b348709caabe10f950c8312f88ea572ff7d75eca2258675",
     "native/Checks/DKBChecks.swift": "52501bbce39bc1bf8fcc06349dc43ec312e37f102df2ce5900f41f75e2adc7a5",
     "native/Checks/DashboardReorderChecks.swift": "126d1c2440705133986d46552d23d717a305dec756cf0f769b6d2b692dd45ed8",
-    "native/Checks/FinTechChecks.swift": "542aeee8746aeff7033274a372665bd884c89d92e5e85a633f658fc8c02ce900",
+    "native/Checks/FinTechChecks.swift": "05d321a967c006fb6061a2c2d1fb5e193c13304e3665a0664c254ad3b2999c26",
     "native/Checks/IOChecks.swift": "247ae66c22207bdac3843cb9e07f36ef9e094348d0ee59df203bb201d2fb2874",
     "native/Checks/ImportChecks.swift": "059ddc55f509806019c869827d91f41a569fe18d8bcc54401c295fa42de69c56",
     "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
@@ -6663,7 +6680,7 @@
     "native/Checks/SBrokerChecks.swift": "fec05d9cacb1bde8f4b007c8286f3f62873f2db202be078afa9ba6c3b6f14838",
     "native/Checks/SecurityEventIOChecks.swift": "643a2d28d0f2d0b888bc89e059f90e99a6c271182152e97cd12759283f9bb79b",
     "native/Checks/TRDividendConflictChecks.swift": "71707183aed24c2d2ac8e0198bd56c713db2c6f06fcfde2abc831ddd9650eb92",
-    "native/Sources/PortfolioCore/Models.swift": "7ca5868fcfa7e60553f7d1b4cdece0f7baaa7770714d2a286ca411a092942aa4",
+    "native/Sources/PortfolioCore/Models.swift": "7756778a3d1fea5525031f469490e590f8e903a45ee9033483d6727957130a60",
     "native/Sources/PortfolioCore/TransactionFX.swift": "752d77e11ed4dde77dde0b3152dbc369f4e271fee4d9ac862d1334af1e2bf184",
     "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
     "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
@@ -6677,7 +6694,8 @@
     "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "0a311bda6323e6163dd3a499f3eb6fdc0423c3ed77eae05d995779573d82c0d9",
     "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8bcd3bb6e33f0e615620fd6490aa6149229410aa6da27fc7208176dec604de8e",
     "native/Sources/PortfolioIO/DKBPosition.swift": "8d433fe2ed8b0091760a3ce19d3ec44e9717dcaf840fd2c5d1bc02f2a10c8339",
-    "native/Sources/PortfolioIO/FinTechPDFImport.swift": "9df3cd7281ce79398681942a4fd6107c70360c8210e65417fa5da843c420c0ae",
+    "native/Sources/PortfolioIO/FinTechFX.swift": "090ac12aed70cae4fc59344e077f40de60d650d028e355e5279b8bcb1ed2da00",
+    "native/Sources/PortfolioIO/FinTechPDFImport.swift": "0fd784e1db3fd53df5826556c2b8e40231fd1f6816042fe7053a6d5b17db079f",
     "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
     "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "d9e39bfa567102595877102c49705de593fbf07f45aba1903976c1dfc19948ce",
     "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
@@ -6685,11 +6703,11 @@
     "native/Sources/PortfolioIO/ImportBatch.swift": "b79768530a9b4bf175ae937642ac97374a8e389ec5ba74c38b34d042ea81255e",
     "native/Sources/PortfolioIO/ImportPreview.swift": "dee8716de6bbd279abae43a585c7d7fd42a83a46ac5da7ddebba53aa1114a3bf",
     "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
-    "native/Sources/PortfolioIO/LegacyMetadata.swift": "388eeb3321e4c2945bc422dd92b529dc4a10a4d145fec48f4043a672cd49331e",
+    "native/Sources/PortfolioIO/LegacyMetadata.swift": "372737f8163cbd6350e0470a325a8c26fa9589736d9a9bd4ef5747d88b842261",
     "native/Sources/PortfolioIO/PDFImport.swift": "cfcb668573d2cb632e92c5864bccaa9a24a4fddff32ee80dde7c0c8e5d0beefe",
     "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
     "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
-    "native/Sources/PortfolioIO/PortfolioXML.swift": "6e95f9e96b545c7b86fa3105b5fe502023c9e7314e1021c563007933c3d1b842",
+    "native/Sources/PortfolioIO/PortfolioXML.swift": "e71b4c39b9238baa59235f94e26fd15c63807bfccbde445b6e2a1bde53ae5078",
     "native/Sources/PortfolioIO/PostbankCash.swift": "9818b8b8991f86bc6af2f71e2ae4eb0cfc6bf9e1e4fad5d7e3650c5cbae73b42",
     "native/Sources/PortfolioIO/PostbankCoupon.swift": "cf2847b5071455067d7992c51ba9548a2c3d645c5b2747924abbebb3785e860a",
     "native/Sources/PortfolioIO/PostbankJointIncome.swift": "85a7bf2cab8f34fae4ccc938ce5cef6df602f62ad9056b9c67e3e556219606d4",
@@ -6700,7 +6718,7 @@
     "native/Sources/PortfolioIO/SBrokerPDFImport.swift": "1a36716b348f35ef67b707d9a10bf007f71179b34cee3559b3a60d44dd977017",
     "native/Sources/PortfolioIO/SecurityAttributesXML.swift": "c4090ed9e5a1da73b16d82c73dd316f5ba465305207b7fef1f0bfa1321dad48a",
     "native/Sources/PortfolioIO/TradeRepublicCash.swift": "55998fe69d3f05953b5d566fd115648d8bde6277fd636a7fbe74a3ad1991c149",
-    "native/Sources/PortfolioIO/XMLExport.swift": "bdc71d8f0b739806e0af40710a307a579b63c99b72237861f64ed73a20acb7bf",
+    "native/Sources/PortfolioIO/XMLExport.swift": "1100478ec9f479151b46d538a1dfe53be7671d4a3128754194530034f29e3f67",
     "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da"
   }
 }

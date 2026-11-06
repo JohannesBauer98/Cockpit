@@ -1,0 +1,548 @@
+{
+  "cases": [
+    {
+      "id": "@.x == 'é'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x == 'é')].date",
+      "closePath": "$.rows[?(@.x == 'é')].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        },
+        {
+          "scaled": "8000000000",
+          "date": "2025-01-08"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x == 'é'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x == 'é')].date",
+      "closePath": "$.rows[?(@.x == 'é')].close",
+      "prices": [
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x != 'é'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x != 'é')].date",
+      "closePath": "$.rows[?(@.x != 'é')].close",
+      "prices": [
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        },
+        {
+          "scaled": "3000000000",
+          "date": "2025-01-03"
+        },
+        {
+          "scaled": "4000000000",
+          "date": "2025-01-04"
+        },
+        {
+          "scaled": "5000000000",
+          "date": "2025-01-05"
+        },
+        {
+          "scaled": "6000000000",
+          "date": "2025-01-06"
+        },
+        {
+          "scaled": "7000000000",
+          "date": "2025-01-07"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x == '😀'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x == '😀')].date",
+      "closePath": "$.rows[?(@.x == '😀')].close",
+      "prices": [
+        {
+          "scaled": "3000000000",
+          "date": "2025-01-03"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x < ''",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x < '')].date",
+      "closePath": "$.rows[?(@.x < '')].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        },
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        },
+        {
+          "scaled": "3000000000",
+          "date": "2025-01-03"
+        },
+        {
+          "scaled": "5000000000",
+          "date": "2025-01-05"
+        },
+        {
+          "scaled": "6000000000",
+          "date": "2025-01-06"
+        },
+        {
+          "scaled": "7000000000",
+          "date": "2025-01-07"
+        },
+        {
+          "scaled": "8000000000",
+          "date": "2025-01-08"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x > ''",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x > '')].date",
+      "closePath": "$.rows[?(@.x > '')].close",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "@.x >= 'é'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x >= 'é')].date",
+      "closePath": "$.rows[?(@.x >= 'é')].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        },
+        {
+          "scaled": "3000000000",
+          "date": "2025-01-03"
+        },
+        {
+          "scaled": "4000000000",
+          "date": "2025-01-04"
+        },
+        {
+          "scaled": "6000000000",
+          "date": "2025-01-06"
+        },
+        {
+          "scaled": "8000000000",
+          "date": "2025-01-08"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x <= 'é'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x <= 'é')].date",
+      "closePath": "$.rows[?(@.x <= 'é')].close",
+      "prices": [
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        },
+        {
+          "scaled": "5000000000",
+          "date": "2025-01-05"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@['é'] == 7",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@['é'] == 7)].date",
+      "closePath": "$.rows[?(@['é'] == 7)].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@['é'] == 8",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@['é'] == 8)].date",
+      "closePath": "$.rows[?(@['é'] == 8)].close",
+      "prices": [
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@['é']",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@['é'])].date",
+      "closePath": "$.rows[?(@['é'])].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@['é']",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@['é'])].date",
+      "closePath": "$.rows[?(@['é'])].close",
+      "prices": [
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "!@['é']",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(!@['é'])].date",
+      "closePath": "$.rows[?(!@['é'])].close",
+      "prices": [
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        },
+        {
+          "scaled": "3000000000",
+          "date": "2025-01-03"
+        },
+        {
+          "scaled": "4000000000",
+          "date": "2025-01-04"
+        },
+        {
+          "scaled": "5000000000",
+          "date": "2025-01-05"
+        },
+        {
+          "scaled": "6000000000",
+          "date": "2025-01-06"
+        },
+        {
+          "scaled": "7000000000",
+          "date": "2025-01-07"
+        },
+        {
+          "scaled": "8000000000",
+          "date": "2025-01-08"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.city == 'München'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.city == 'München')].date",
+      "closePath": "$.rows[?(@.city == 'München')].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@['日本'] == 'はい'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@['日本'] == 'はい')].date",
+      "closePath": "$.rows[?(@['日本'] == 'はい')].close",
+      "prices": [
+        {
+          "scaled": "3000000000",
+          "date": "2025-01-03"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@['Währung'] == 'EUR'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@['Währung'] == 'EUR')].date",
+      "closePath": "$.rows[?(@['Währung'] == 'EUR')].close",
+      "prices": [
+        {
+          "scaled": "4000000000",
+          "date": "2025-01-04"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x == '中文'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x == '中文')].date",
+      "closePath": "$.rows[?(@.x == '中文')].close",
+      "prices": [
+        {
+          "scaled": "6000000000",
+          "date": "2025-01-06"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x == 'Straße'",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x == 'Straße')].date",
+      "closePath": "$.rows[?(@.x == 'Straße')].close",
+      "prices": [
+        {
+          "scaled": "5000000000",
+          "date": "2025-01-05"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "@.x",
+      "body": "{\"rows\":[\n  {\"date\":\"2025-01-01\",\"close\":10,\"x\":\"é\",\"é\":7,\"city\":\"München\"},\n  {\"date\":\"2025-01-02\",\"close\":20,\"x\":\"é\",\"é\":8,\"city\":\"Zürich\"},\n  {\"date\":\"2025-01-03\",\"close\":30,\"x\":\"😀\",\"日本\":\"はい\"},\n  {\"date\":\"2025-01-04\",\"close\":40,\"x\":\"\",\"Währung\":\"EUR\"},\n  {\"date\":\"2025-01-05\",\"close\":50,\"x\":\"Straße\"},\n  {\"date\":\"2025-01-06\",\"close\":60,\"x\":\"中文\"},\n  {\"date\":\"2025-01-07\",\"close\":70,\"x\":\"line\\nbreak\"},\n  {\"date\":\"2025-01-08\",\"close\":80,\"x\":\"\\u00e9\"}\n]}\n",
+      "datePath": "$.rows[?(@.x)].date",
+      "closePath": "$.rows[?(@.x)].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        },
+        {
+          "scaled": "2000000000",
+          "date": "2025-01-02"
+        },
+        {
+          "scaled": "3000000000",
+          "date": "2025-01-03"
+        },
+        {
+          "scaled": "4000000000",
+          "date": "2025-01-04"
+        },
+        {
+          "scaled": "5000000000",
+          "date": "2025-01-05"
+        },
+        {
+          "scaled": "6000000000",
+          "date": "2025-01-06"
+        },
+        {
+          "scaled": "7000000000",
+          "date": "2025-01-07"
+        },
+        {
+          "scaled": "8000000000",
+          "date": "2025-01-08"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "projection-exact-key",
+      "body": "{\"é\":[{\"date\":\"2025-01-01\",\"close\":10,\"x\":1}]}",
+      "datePath": "$['é'][?(@.x == 1)].date",
+      "closePath": "$['é'][?(@.x == 1)].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "projection-different-key",
+      "body": "{\"é\":[{\"date\":\"2025-01-01\",\"close\":10,\"x\":1}]}",
+      "datePath": "$['é'][?(@.x == 1)].date",
+      "closePath": "$['é'][?(@.x == 1)].close",
+      "prices": [],
+      "errors": [
+        "java.io.IOException: https://offline.invalid\nMissing property in path $['é']"
+      ]
+    },
+    {
+      "id": "prefix:scalar-field",
+      "body": "{\"rows\":1}",
+      "datePath": "$.rows.x[?(@.v == 1)].date",
+      "closePath": "$.rows.x[?(@.v == 1)].close",
+      "prices": [],
+      "errors": [
+        "java.io.IOException: https://offline.invalid\nExpected to find an object with property ['x'] in path $['rows'] but found 'java.lang.Integer'. This is not a json object according to the JsonProvider: 'com.jayway.jsonpath.spi.json.JsonSmartJsonProvider'."
+      ]
+    },
+    {
+      "id": "prefix:null-field",
+      "body": "{\"rows\":null}",
+      "datePath": "$.rows.x[?(@.v == 1)].date",
+      "closePath": "$.rows.x[?(@.v == 1)].close",
+      "prices": [],
+      "errors": [
+        "java.io.IOException: https://offline.invalid\nExpected to find an object with property ['x'] in path $['rows'] but found 'null'. This is not a json object according to the JsonProvider: 'com.jayway.jsonpath.spi.json.JsonSmartJsonProvider'."
+      ]
+    },
+    {
+      "id": "prefix:scalar-index",
+      "body": "{\"rows\":1}",
+      "datePath": "$.rows[0][?(@.v == 1)].date",
+      "closePath": "$.rows[0][?(@.v == 1)].close",
+      "prices": [],
+      "errors": [
+        "java.io.IOException: https://offline.invalid\nFilter: [0][?]['date'] can only be applied to arrays. Current context is: 1"
+      ]
+    },
+    {
+      "id": "prefix:null-index",
+      "body": "{\"rows\":null}",
+      "datePath": "$.rows[0][?(@.v == 1)].date",
+      "closePath": "$.rows[0][?(@.v == 1)].close",
+      "prices": [],
+      "errors": [
+        "java.io.IOException: https://offline.invalid\nThe path $['rows'] is null"
+      ]
+    },
+    {
+      "id": "prefix:empty-index",
+      "body": "{\"rows\":[]}",
+      "datePath": "$.rows[0][?(@.v == 1)].date",
+      "closePath": "$.rows[0][?(@.v == 1)].close",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "prefix:outside-index",
+      "body": "{\"rows\":[[]]}",
+      "datePath": "$.rows[2][?(@.v == 1)].date",
+      "closePath": "$.rows[2][?(@.v == 1)].close",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "prefix:wildcard-scalar-field",
+      "body": "{\"rows\":[1,{\"x\":[]}]}",
+      "datePath": "$.rows[*].x[?(@.v == 1)].date",
+      "closePath": "$.rows[*].x[?(@.v == 1)].close",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "prefix:wildcard-null-field",
+      "body": "{\"rows\":[null,{\"x\":[]}]}",
+      "datePath": "$.rows[*].x[?(@.v == 1)].date",
+      "closePath": "$.rows[*].x[?(@.v == 1)].close",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "prefix:wildcard-missing-field",
+      "body": "{\"rows\":[{\"x\":[]},{}]}",
+      "datePath": "$.rows[*].x[?(@.v == 1)].date",
+      "closePath": "$.rows[*].x[?(@.v == 1)].close",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "prefix:wildcard-scalar-index",
+      "body": "{\"rows\":[1,[]]}",
+      "datePath": "$.rows[*][0][?(@.v == 1)].date",
+      "closePath": "$.rows[*][0][?(@.v == 1)].close",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "prefix:scalar-filter",
+      "body": "{\"rows\":1}",
+      "datePath": "$.rows[?(@.v == 1)].date",
+      "closePath": "$.rows[?(@.v == 1)].close",
+      "prices": [],
+      "errors": [
+        "java.io.IOException: https://offline.invalid\nFilter: [?]['date'] can not be applied to primitives. Current context is: 1"
+      ]
+    },
+    {
+      "id": "prefix:null-filter",
+      "body": "{\"rows\":null}",
+      "datePath": "$.rows[?(@.v == 1)].date",
+      "closePath": "$.rows[?(@.v == 1)].close",
+      "prices": [],
+      "errors": [
+        "java.io.IOException: https://offline.invalid\nFilter: [?]['date'] can not be applied to primitives. Current context is: null"
+      ]
+    },
+    {
+      "id": "collision:@['é'] == 1",
+      "body": "{\"rows\":[{\"date\":\"2025-01-01\",\"close\":10,\"é\":1,\"é\":2}]}\n",
+      "datePath": "$.rows[?(@['é'] == 1)].date",
+      "closePath": "$.rows[?(@['é'] == 1)].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        }
+      ],
+      "errors": [],
+      "nativePolicy": "reject-canonical-key-collision"
+    },
+    {
+      "id": "collision:@['é'] == 2",
+      "body": "{\"rows\":[{\"date\":\"2025-01-01\",\"close\":10,\"é\":1,\"é\":2}]}\n",
+      "datePath": "$.rows[?(@['é'] == 2)].date",
+      "closePath": "$.rows[?(@['é'] == 2)].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        }
+      ],
+      "errors": [],
+      "nativePolicy": "reject-canonical-key-collision"
+    },
+    {
+      "id": "same-exact-key-last-wins",
+      "body": "{\"rows\":[{\"date\":\"2025-01-01\",\"close\":10,\"é\":1,\"\\u00e9\":2}]}\n",
+      "datePath": "$.rows[?(@['é'] == 2)].date",
+      "closePath": "$.rows[?(@['é'] == 2)].close",
+      "prices": [
+        {
+          "scaled": "1000000000",
+          "date": "2025-01-01"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "method": "GenericJSONQuoteFeed.parse",
+  "provenance": {
+    "engine": "Portfolio Performance 0.90.0",
+    "commit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "sourceSha256": "7d3f280e32002af3c63af634e398872782478fbcfaaa6da9cbdba6030e158308",
+    "runnerSha256": "2171e44ff40bdee02c9dbfcdaac2b08f7729b2ef8eec3c3cce0c5ec1d0e9bd32",
+    "executedAtUTC": "2026-11-06T04:18:10.111051+00:00"
+  }
+}

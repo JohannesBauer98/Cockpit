@@ -21,8 +21,16 @@ Die Funktionsstatuswerte `planned`, `partial`, `implemented` und `verified` dür
 
 Aufgaben verwenden `planned`, `active` und `done` sowie einen ausdrücklich begrenzten `scope`. `done` verlangt erledigte Abhängigkeiten und mindestens einen bestandenen öffentlichen Vergleich oder nativen Release-Checkpoint unter `reference/`; eine Originalwertdatei ohne nativen Vergleich reicht nicht. Erledigte Basisaufgaben bedeuten keine vollständige zugehörige Feature-Parität. Breite Erweiterungen für Kontotypen, Transfers, Berichte, Anbieter und Bedienabnahme bleiben eigene offene Aufgaben.
 
-Die nächste Importpriorität sind einzeln originalbelegte Flatex-Fremdwährungsdividenden und ein FX-Einzelverkauf. Die zuvor priorisierten S-Broker-FX-/Altdividendenlayouts sowie Comdirect-Fondsrabatte und Fremdwährungssteuerfälle sind im jeweils dokumentierten Umfang umgesetzt. Stornos, widersprüchliche Originalbeträge und fehlende Bankkennungen benötigen gesonderte Zuordnungs-/Grenzaufgaben. Der große Korpus dient als Regression, nicht als Prozentmaß der gesamten Bankfunktion.
+Acht einzeln originalbelegte Flatex-Fremdwährungsdividenden/Fondsausschüttungen und ein FX-Einzelverkauf sind jetzt im isoliert geprüften Teilumfang umgesetzt; weitere Nominal-, Stückzins- und Sammelvarianten bleiben eigene Aufgaben. Die zuvor priorisierten S-Broker-FX-/Altdividendenlayouts sowie Comdirect-Fondsrabatte und Fremdwährungssteuerfälle sind im jeweils dokumentierten Umfang umgesetzt. Stornos, widersprüchliche Originalbeträge und fehlende Bankkennungen benötigen gesonderte Zuordnungs-/Grenzaufgaben. Der große Korpus dient als Regression, nicht als Prozentmaß der gesamten Bankfunktion.
 
 ## Abnahme
 
 Prüfungen sollen Geschäftsinvarianten und unabhängig aufgezeichnete PP-Werte abdecken. Native XML-Dateien werden zusätzlich vom Original-JAR geladen. Die SQLite-Persistenz wird über Schließen/Wiederöffnen geprüft. Nicht implementierte Funktionen bleiben in Oberfläche und Factory ausdrücklich erkennbar.
+
+## Aktuelle begrenzte Erweiterungen
+
+Typisierte ChartProfiles sind für zwei originale PICKER-Sets mit 37 XML-/Legacy-/Referenzprüfungen und Original-Exportvergleich belegt. Die nächste Profilarbeit betrifft zusätzliche ausdrücklich geprüfte Serien-/Stilkonfigurationen und die sichtbare Bedienabnahme; geschützte importierte Varianten dürfen nicht durch pauschale Neu-Serialisierung ersetzt werden. Der bestehende Nachweis ist keine allgemeine Diagrammparität.
+
+Unicode-Filter erweitern die bisherige JSONPath-Teilmenge um exakten UTF-16-Vergleich und Schlüsselzugriff. Doppelte/kanonisch kollidierende Namen innerhalb eines Objekts werden vor Foundation abgewiesen. Weitere Prädikat-Escapes, Operatoren, rekursive Zugriffe und Funktionen bleiben eigene Originalvergleichsaufgaben. Zahlen- und Ressourcengrenzen bleiben Bestandteil der Abnahme.
+
+`7d2cc80` ist bis zum nächsten erfolgreichen Gesamtlauf der letzte integrierte Checkpoint. Die isolierten Profil-, UI-, Import- und Marktdatenstände ersetzen weder den vollständigen Debug-/Release-Lauf noch die sichtbare App-Prüfung.

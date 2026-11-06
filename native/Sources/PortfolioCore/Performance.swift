@@ -439,7 +439,8 @@ func calculateReportingPerformance(_ doc: PortfolioDocument, options: OverviewOp
           intCreditsGross += g
           intCreditsNet += n
         }
-        fees += detail(unitFee)
+        // PP ClientIndex records fees on dividends, but not on interest credits.
+        if t.type == "DIVIDENDS" { fees += detail(unitFee) }
         taxes += detail(unitTax)
       } else if t.type == "INTEREST_CHARGE" {
         let value = detail(amount)

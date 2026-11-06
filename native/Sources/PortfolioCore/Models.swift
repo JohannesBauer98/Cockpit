@@ -384,6 +384,8 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
   public var portfolioGroups: [PortfolioGroup]?
   public var portfolioGroupsMetadataVersion: Int?
   public var transactionMetadataVersion: Int?
+  public var chartProfiles: [ChartProfile]?
+  public var chartProfilesMetadataVersion: Int?
   public init(
     version: Int = 70, baseCurrency: String = "EUR", securities: [Security] = [],
     accounts: [Account] = [], portfolios: [Portfolio] = [], transactions: [Transaction] = [],
@@ -392,7 +394,8 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
     exchangeRates: [ExchangeRate]? = nil, properties: [String: String]? = nil,
     securityAttributeDefinitions: [SecurityAttributeDefinition]? = nil,
     portfolioGroups: [PortfolioGroup]? = nil, portfolioGroupsMetadataVersion: Int? = nil,
-    transactionMetadataVersion: Int? = nil
+    transactionMetadataVersion: Int? = nil, chartProfiles: [ChartProfile]? = nil,
+    chartProfilesMetadataVersion: Int? = nil
   ) {
     self.version = version
     self.baseCurrency = baseCurrency
@@ -412,6 +415,8 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
     self.portfolioGroups = portfolioGroups
     self.portfolioGroupsMetadataVersion = portfolioGroupsMetadataVersion
     self.transactionMetadataVersion = transactionMetadataVersion
+    self.chartProfiles = chartProfiles
+    self.chartProfilesMetadataVersion = chartProfilesMetadataVersion
   }
 }
 public struct Holding: Codable, Sendable, Equatable {

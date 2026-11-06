@@ -424,6 +424,8 @@ let raw = """
   </configurations></config-set></entry>
   </configurationSets></settings></client>
   """
+let chartSettings = try parsePortfolioXML(raw.replacingOccurrences(
+  of: "<client>", with: "<client><version>70</version><baseCurrency>EUR</baseCurrency>"))
 let security = Security(
   id: "b", name: "Benchmark", currency: "EUR",
   prices: [
@@ -439,7 +441,7 @@ let document = PortfolioDocument(
   transactions: [deposit], rawXml: raw,
   exchangeRates: [
     ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "1.2")
-  ])
+  ], chartProfiles: chartSettings.chartProfiles)
 let interval = DashboardInterval(start: "2025-01-01", end: "2025-01-03")
 var report = DashboardReportCache(document: document, costMethod: "fifo")
 let total = report.evaluate(DashboardWidget(type: "TOTAL_SUM"), kind: .totalSum, interval: interval)
@@ -482,15 +484,10 @@ if case .chart(let chart, isReturn: false) = chart.report {
   throw CheckFailure(description: "Vermögensdiagramm fehlt")
 }
 
-let importedChartCatalog = DashboardChartCatalog(rawXML: raw)
+let importedChartCatalog = DashboardChartCatalog(chartSettings.chartProfiles)
 try require(
-  importedChartCatalog.profiles(isReturn: true)
-    == [.init(id: "default", name: "Standard"), .init(id: "custom", name: "Vergleich")]
-    && importedChartCatalog.profiles(isReturn: false)
-      == [
-        .init(id: "asset-default", name: "Verlauf und Zuflüsse"),
-        .init(id: "asset-custom", name: "Nur Vermögen"),
-      ],
+  importedChartCatalog.profiles(isReturn: true).map(\.id) == ["default", "custom"]
+    && importedChartCatalog.profiles(isReturn: false).map(\.id) == ["asset-default", "asset-custom"],
   "Diagrammprofile sind je Widget-Typ in Originalreihenfolge auswählbar")
 let assetOnlyWidget = DashboardWidget(
   type: "ASSET_CHART", configuration: ["CONFIG_UUID": "asset-custom"])
@@ -519,7 +516,7 @@ chartSelectionDocument.dashboards = [
 ]
 let savedChartSelection = try exportPortfolioXML(chartSelectionDocument)
 let reparsedChartSelection = try parsePortfolioXML(savedChartSelection)
-let savedProfiles = DashboardChartCatalog(rawXML: reparsedChartSelection.rawXml)
+let savedProfiles = DashboardChartCatalog(reparsedChartSelection.chartProfiles)
 try require(
   reparsedChartSelection.dashboards[0].columns[0].widgets[0].configuration["CONFIG_UUID"]
     == "asset-custom"
@@ -527,6 +524,189 @@ try require(
     && savedProfiles.profiles(isReturn: false) == importedChartCatalog.profiles(isReturn: false)
     && savedChartSelection.contains("#994422;DASH;false;2;true;#994422"),
   "Widget-Profilwechsel speichert nur die Referenz und erhält Original-Diagrammdaten im XML")
+
+@MainActor func checkSavedChartProfileEditor() throws {
+  let id = "10000000-0000-4000-8000-000000000002"
+  let copyID = "10000000-0000-4000-8000-000000000003"
+  var workspace = PortfolioDocument(
+    securities: [security], accounts: [account], portfolios: [portfolio], transactions: [deposit])
+  var profile = ChartProfileDraft.create(.performance, name: " Vergleich ", id: id)
+  try ChartProfileDraft.add("[b]Securityb", to: &profile, in: workspace)
+  let additions = chartProfileSeries(profile)
+  try require(
+    additions.map(\.id) == ["Client-totals", "[b]Securityb"]
+      && additions.allSatisfy { $0.fields.count == 7 && $0.visible == true },
+    "Ein natives Projekt legt Original-Wirefelder für Portfolio und Benchmark an")
+  try ChartProfileDraft.move(1, offset: -1, in: &profile, document: workspace)
+  try require(
+    chartProfileSeries(profile).map(\.raw) == additions.reversed().map(\.raw),
+    "Umsortieren verändert keine Format- oder Stildaten")
+  try ChartProfileDraft.setVisibility(false, at: 1, in: &profile, document: workspace)
+  let hidden = chartProfileSeries(profile)
+  try require(
+    hidden[0] == additions[1] && hidden[1].visible == false
+      && hidden[1].fields.enumerated().filter { $0.offset != 5 }.map(\.element)
+        == additions[0].fields.enumerated().filter { $0.offset != 5 }.map(\.element),
+    "Sichtbarkeit schreibt nur das Originalfeld der gewählten Reihe")
+  let copy = try ChartProfileDraft.duplicate(
+    profile, name: "Kopie", in: workspace, id: copyID)
+  try require(
+    copy.id != profile.id && copy.sourcePath == nil && copy.seriesWire == profile.seriesWire,
+    "Duplikat erhält eine eigene Identität und bewahrt Reihenreihenfolge und Stil")
+  let stamp = DocumentStamp(identity: UUID(), revision: 0)
+  let other = DocumentStamp(identity: UUID(), revision: 0)
+  let stale: Void? = try? ChartProfileDraft.save(
+    [profile], expected: stamp, current: other, to: &workspace)
+  let later = DocumentStamp(identity: stamp.identity, revision: 1)
+  let revisionConflict: Void? = try? ChartProfileDraft.save(
+    [profile], expected: stamp, current: later, to: &workspace)
+  try require(
+    stale == nil && revisionConflict == nil && workspace.chartProfiles == nil,
+    "Fremdes Projekt und neuerer Stand bleiben unverändert")
+  try ChartProfileDraft.save([profile, copy], expected: stamp, current: stamp, to: &workspace)
+  try require(
+    workspace.rawXml == nil && workspace.chartProfiles?.first?.name == "Vergleich",
+    "Profilname wird im nativen Dokument ohne XML-Vorlage gespeichert")
+
+  let options = OverviewOptions(date: "2025-01-03", from: "2025-01-01")
+  let request = ReportAnalysisRequest(document: workspace, scope: .account("a"), options: options)
+  let rendered = try renderPerformanceChartProfile(id, request: request)
+  let prepared = try request.prepare()
+  let expected = try calculateBenchmark(prepared.document, securityId: "b", options: prepared.options)
+  guard case .chart(let comparison, isReturn: true) = rendered.report else {
+    throw CheckFailure(description: "Natives Profil fehlt in der Renditeansicht")
+  }
+  try require(
+    comparison.series.map(\.id) == ["[b]Securityb"]
+      && comparison.series[0].points.map(\.id) == expected.timeline.map(\.date)
+      && comparison.series[0].points.map(\.value) == expected.timeline.map(\.returnPercent),
+    "Renditeansicht zeigt die sichtbare Benchmark mit demselben Konto-Scope wie der Benchmark-Tab")
+
+  let widget = DashboardWidget(type: "CHART", configuration: ["CONFIG_UUID": id])
+  workspace.dashboards = [
+    Dashboard(id: "profile-dashboard", name: "Vergleich", columns: [
+      DashboardColumn(widgets: [widget])
+    ])
+  ]
+  let blockedWithoutXML: Void? = try? validateChartProfileRemoval(id, from: workspace)
+  try require(blockedWithoutXML == nil, "Dashboard schützt benutztes Profil schon vor XML-Export")
+  let exported = try exportPortfolioXML(workspace)
+  let reread = try parsePortfolioXML(exported)
+  try require(
+    reread.chartProfiles?.map(\.id) == [id, copyID]
+      && reread.chartProfiles?.map(\.seriesWire) == [profile.seriesWire, copy.seriesWire]
+      && reread.dashboards[0].columns[0].widgets[0].configuration["CONFIG_UUID"] == id,
+    "Native Profile und Dashboard-Verweis überstehen den echten PP-XML-Rundlauf")
+  var cache = DashboardReportCache(document: reread, costMethod: "fifo")
+  let dashboard = cache.evaluate(
+    reread.dashboards[0].columns[0].widgets[0], kind: .returnChart,
+    interval: DashboardInterval(start: "2025-01-01", end: "2025-01-03"))
+  guard case .chart(let dashboardChart, isReturn: true) = dashboard.report else {
+    throw CheckFailure(description: "Exportiertes Diagrammprofil erreicht das Dashboard nicht")
+  }
+  try require(
+    dashboardChart.series.map(\.id) == ["[b]Securityb"]
+      && approximate(dashboardChart.series[0].points.last?.value, 20),
+    "Dashboard rendert dieselbe gespeicherte Profilauswahl nach XML-Import")
+  let blocked: Void? = try? validateChartProfileRemoval(id, from: reread)
+  let allowed: Void? = try? validateChartProfileRemoval(copyID, from: reread)
+  try require(blocked == nil && allowed != nil, "Nur das unbenutzte Profil ist löschbar")
+
+  var opaque = profile
+  opaque.seriesWire += ",Securityb;#123456;FUTURE_STYLE;false;2;true;#123456"
+  let originalOpaque = opaque
+  let opaqueMove: Void? = try? ChartProfileDraft.move(
+    0, offset: 1, in: &opaque, document: workspace)
+  let opaqueCopy = try? ChartProfileDraft.duplicate(opaque, name: "Kopie", in: workspace)
+  try require(
+    opaqueMove == nil && opaqueCopy == nil && opaque == originalOpaque,
+    "Wertpapier-Positionsreihe ist vom Benchmark getrennt und schützt gemischte Profile")
+  var assets = ChartProfileDraft.create(.assets, name: "Vermögen")
+  try ChartProfileDraft.add("Client-interest", to: &assets, in: workspace)
+  let benchmarkInAssets: Void? = try? ChartProfileDraft.add("[b]Securityb", to: &assets, in: workspace)
+  try require(
+    chartProfileSeries(assets).map(\.id) == ["Client-totals", "Client-transferals", "Client-interest"]
+      && benchmarkInAssets == nil && ChartProfileDraft.options(.assets, in: workspace).count == 19,
+    "Vermögensprofile bieten belegte Mandantenreihen und keine Benchmark-Kursrendite")
+  var standard = ChartProfile(id: "standard", set: .performance, name: "Standard", seriesWire: "")
+  let standardRows = chartProfileSeries(ChartProfileDraft.withDefaults(standard))
+  try require(
+    standard.seriesWire.isEmpty && standardRows.map(\.id) == ["Client-totals"],
+    "Leeres importiertes Profil zeigt die Vorgabe im Editor ohne den Rohwert umzuschreiben")
+  try ChartProfileDraft.setVisibility(false, at: 0, in: &standard, document: workspace)
+  try require(
+    chartProfileSeries(standard).first?.visible == false,
+    "Bewusstes Ausblenden der Vorgabe speichert eine sichtbarkeitsfähige Originalreihe")
+
+  struct BenchmarkGolden: Decodable {
+    struct Row: Decodable {
+      let securityId: String
+      let start: String
+      let end: String
+      let `return`: String
+    }
+    let benchmarks: [Row]
+  }
+  let late = try JSONDecoder().decode(
+    BenchmarkGolden.self,
+    from: Data(contentsOf: URL(fileURLWithPath: "reference/benchmark-late.pp-0.90.0.json")))
+    .benchmarks[0]
+  var lateDocument = try parsePortfolioXML(
+    String(contentsOfFile: "reference/benchmark-late.xml", encoding: .utf8))
+  var lateProfile = ChartProfileDraft.create(.performance, name: "Später Einstieg")
+  let benchmarkID = "[b]Security" + late.securityId
+  try ChartProfileDraft.add(benchmarkID, to: &lateProfile, in: lateDocument)
+  try ChartProfileDraft.save([lateProfile], expected: stamp, current: stamp, to: &lateDocument)
+  let lateResult = try renderPerformanceChartProfile(
+    lateProfile.id,
+    request: ReportAnalysisRequest(
+      document: lateDocument, scope: .client,
+      options: OverviewOptions(date: "2025-06-30", from: "2024-12-31")))
+  guard case .chart(let lateChart, isReturn: true) = lateResult.report,
+    let lateSeries = lateChart.series.first(where: { $0.id == benchmarkID }),
+    let expectedPercent = Double(late.return)
+  else { throw CheckFailure(description: "Spät startende Original-Benchmark fehlt") }
+  try require(
+    lateSeries.points.first?.id == late.start && lateSeries.points.last?.id == late.end
+      && approximate(lateSeries.points.last?.value, expectedPercent * 100),
+    "Gespeichertes Profil zeigt die tatsächlichen Benchmark-Grenzen und Rendite aus PP 0.90")
+}
+
+try checkSavedChartProfileEditor()
+
+@MainActor func checkCommentedChartProfileSave() throws {
+  let xml = """
+    <client><version>70</version><baseCurrency>EUR</baseCurrency>
+    <settings><configurationSets>
+    <entry><string>PerformanceChartView-PICKER</string><config-set><configurations>
+    <config><uuid>11111111-1111-4111-8111-111111111111</uuid>
+    <name>Original<!-- geschützte Metadaten -->Name</name><data>Client-totals</data></config>
+    </configurations></config-set></entry>
+    </configurationSets></settings></client>
+    """
+  let original = try parsePortfolioXML(xml)
+  guard var renamed = original.chartProfiles?.first else {
+    throw CheckFailure(description: "Kommentiertes Originalprofil fehlt")
+  }
+  renamed.name = "Umbenannt"
+  let stamp = DocumentStamp(identity: UUID(), revision: 0)
+  var committed = original
+  do {
+    var candidate = committed
+    try ChartProfileDraft.save([renamed], expected: stamp, current: stamp, to: &candidate)
+    try validateChartProfileReferences(candidate)
+    committed = candidate
+  } catch {
+    try require(
+      error.localizedDescription.contains("XML-Kommentar"),
+      "Speichervorprüfung erklärt die eingebetteten Kommentar-Metadaten")
+  }
+  try require(
+    committed == original && (try? exportPortfolioXML(committed)) == xml,
+    "Abgewiesenes Umbenennen lässt Profil und vollständiges Original-XML unverändert")
+}
+
+try checkCommentedChartProfileSave()
 
 @MainActor func checkDashboardClientSeriesAgainstOriginal() throws {
   struct Golden: Decodable {
@@ -610,14 +790,14 @@ try require(
 
     if sample.id == "client-full" {
       let xml = """
-        <client><settings><configurationSets>
+        <client><version>70</version><settings><configurationSets>
         <entry><string>StatementOfAssetsHistoryView-PICKER</string><config-set><configurations>
         <config><uuid>interest-profile</uuid><name>Zinsen</name>
         <data>Client-interest,Client-interest_accumulated,Client-interest_charge,Client-earnings</data>
         </config></configurations></config-set></entry>
         </configurationSets></settings></client>
         """
-      document.rawXml = xml
+      document.chartProfiles = try parsePortfolioXML(xml).chartProfiles
       var profileCache = DashboardReportCache(document: document, costMethod: "fifo")
       let profile = profileCache.evaluate(
         DashboardWidget(type: "ASSET_CHART", configuration: ["CONFIG_UUID": "interest-profile"]),
@@ -871,7 +1051,7 @@ try checkDashboardClientSeriesSelection()
     }
     let label = "\(sample.scope)/\(sample.start)"
     let xml = """
-      <client><settings><configurationSets>
+      <client><version>70</version><settings><configurationSets>
       <entry><string>StatementOfAssetsHistoryView-PICKER</string><config-set><configurations>
       <config><uuid>payments</uuid><name>Zahlungen</name>
       <data>\(names.map { "Client-" + $0 }.joined(separator: ","))</data></config>
@@ -879,7 +1059,7 @@ try checkDashboardClientSeriesSelection()
       </configurations></config-set></entry>
       </configurationSets></settings></client>
       """
-    document.rawXml = xml
+    document.chartProfiles = try parsePortfolioXML(xml).chartProfiles
     var cache = DashboardReportCache(document: document, costMethod: "fifo")
     let chart = cache.evaluate(scopedWidget, kind: .clientSeriesChart, interval: interval)
     try compare(chart, sample: sample, prefix: "", label: label)

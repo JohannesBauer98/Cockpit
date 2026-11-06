@@ -339,6 +339,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     do {
       try LedgerCommands.validate(updated)
       try validatePortfolioGroupReferences(updated)
+      try validateChartProfileReferences(updated)
       savedRevision = try store.save(
         updated, name: projectName, description: description, expectedRevision: revision)
     } catch {

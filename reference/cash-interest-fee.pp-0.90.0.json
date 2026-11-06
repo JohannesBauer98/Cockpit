@@ -1,0 +1,423 @@
+{
+  "provenance": {
+    "coreSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "34088b02322b141322cb4ebf1e866f815eb943cddd6611e452fc895d00548f3b",
+    "runnerSha256": "c5ea86a53e4983a72011cc9f7e9072b9dfeb29147276fcc97ab733c430fb7975",
+    "executedAtUTC": "2026-11-06T04:23:27.472158+00:00"
+  },
+  "cases": [
+    {
+      "dates": [
+        "2025-06-02",
+        "2025-06-03",
+        "2025-06-04"
+      ],
+      "series": {
+        "TOTALS": [
+          205611,
+          205911,
+          205811
+        ],
+        "TRANSFERALS": [
+          0,
+          0,
+          0
+        ],
+        "TRANSFERALS_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "INVESTED_CAPITAL": [
+          205611,
+          205611,
+          205611
+        ],
+        "ABSOLUTE_INVESTED_CAPITAL": [
+          200000,
+          200000,
+          200000
+        ],
+        "ABSOLUTE_DELTA": [
+          0,
+          300,
+          200
+        ],
+        "ABSOLUTE_DELTA_ALL_RECORDS": [
+          5611,
+          5911,
+          5811
+        ],
+        "DIVIDENDS": [
+          0,
+          0,
+          0
+        ],
+        "DIVIDENDS_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "INTEREST": [
+          0,
+          300,
+          -100
+        ],
+        "INTEREST_ACCUMULATED": [
+          0,
+          300,
+          200
+        ],
+        "INTEREST_CHARGE": [
+          0,
+          0,
+          100
+        ],
+        "INTEREST_CHARGE_ACCUMULATED": [
+          0,
+          0,
+          100
+        ],
+        "EARNINGS": [
+          0,
+          300,
+          -100
+        ],
+        "EARNINGS_ACCUMULATED": [
+          0,
+          300,
+          200
+        ],
+        "FEES": [
+          123,
+          0,
+          0
+        ],
+        "FEES_ACCUMULATED": [
+          123,
+          123,
+          123
+        ],
+        "TAXES": [
+          0,
+          50,
+          0
+        ],
+        "TAXES_ACCUMULATED": [
+          0,
+          50,
+          50
+        ]
+      },
+      "start": "2025-06-02",
+      "scope": "client",
+      "fixtureSha256": "778d68f4998fef0582fdc9f5978d81195c683188db1035ce18305c83af793b77",
+      "ratesSha256": null
+    },
+    {
+      "series": {
+        "TOTALS": [
+          205911,
+          205811
+        ],
+        "TRANSFERALS": [
+          0,
+          0
+        ],
+        "TRANSFERALS_ACCUMULATED": [
+          0,
+          0
+        ],
+        "INVESTED_CAPITAL": [
+          205911,
+          205911
+        ],
+        "ABSOLUTE_INVESTED_CAPITAL": [
+          200000,
+          200000
+        ],
+        "ABSOLUTE_DELTA": [
+          0,
+          -100
+        ],
+        "ABSOLUTE_DELTA_ALL_RECORDS": [
+          5911,
+          5811
+        ],
+        "DIVIDENDS": [
+          0,
+          0
+        ],
+        "DIVIDENDS_ACCUMULATED": [
+          0,
+          0
+        ],
+        "INTEREST": [
+          300,
+          -100
+        ],
+        "INTEREST_ACCUMULATED": [
+          300,
+          200
+        ],
+        "INTEREST_CHARGE": [
+          0,
+          100
+        ],
+        "INTEREST_CHARGE_ACCUMULATED": [
+          0,
+          100
+        ],
+        "EARNINGS": [
+          300,
+          -100
+        ],
+        "EARNINGS_ACCUMULATED": [
+          300,
+          200
+        ],
+        "FEES": [
+          0,
+          0
+        ],
+        "FEES_ACCUMULATED": [
+          0,
+          0
+        ],
+        "TAXES": [
+          50,
+          0
+        ],
+        "TAXES_ACCUMULATED": [
+          50,
+          50
+        ]
+      },
+      "dates": [
+        "2025-06-03",
+        "2025-06-04"
+      ],
+      "start": "2025-06-03",
+      "scope": "opening",
+      "fixtureSha256": "778d68f4998fef0582fdc9f5978d81195c683188db1035ce18305c83af793b77",
+      "ratesSha256": null
+    },
+    {
+      "series": {
+        "TOTALS": [
+          130611,
+          130911,
+          130811
+        ],
+        "TRANSFERALS": [
+          0,
+          0,
+          0
+        ],
+        "TRANSFERALS_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "INVESTED_CAPITAL": [
+          130611,
+          130611,
+          130611
+        ],
+        "ABSOLUTE_INVESTED_CAPITAL": [
+          130734,
+          130734,
+          130734
+        ],
+        "ABSOLUTE_DELTA": [
+          0,
+          300,
+          200
+        ],
+        "ABSOLUTE_DELTA_ALL_RECORDS": [
+          -123,
+          177,
+          77
+        ],
+        "DIVIDENDS": [
+          0,
+          0,
+          0
+        ],
+        "DIVIDENDS_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "INTEREST": [
+          0,
+          300,
+          -100
+        ],
+        "INTEREST_ACCUMULATED": [
+          0,
+          300,
+          200
+        ],
+        "INTEREST_CHARGE": [
+          0,
+          0,
+          100
+        ],
+        "INTEREST_CHARGE_ACCUMULATED": [
+          0,
+          0,
+          100
+        ],
+        "EARNINGS": [
+          0,
+          300,
+          -100
+        ],
+        "EARNINGS_ACCUMULATED": [
+          0,
+          300,
+          200
+        ],
+        "FEES": [
+          123,
+          0,
+          0
+        ],
+        "FEES_ACCUMULATED": [
+          123,
+          123,
+          123
+        ],
+        "TAXES": [
+          0,
+          50,
+          0
+        ],
+        "TAXES_ACCUMULATED": [
+          0,
+          50,
+          50
+        ]
+      },
+      "dates": [
+        "2025-06-02",
+        "2025-06-03",
+        "2025-06-04"
+      ],
+      "start": "2025-06-02",
+      "scope": "account",
+      "fixtureSha256": "778d68f4998fef0582fdc9f5978d81195c683188db1035ce18305c83af793b77",
+      "ratesSha256": null
+    },
+    {
+      "series": {
+        "TOTALS": [
+          10000,
+          10250,
+          10250
+        ],
+        "TRANSFERALS": [
+          0,
+          0,
+          0
+        ],
+        "TRANSFERALS_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "INVESTED_CAPITAL": [
+          10000,
+          10000,
+          10000
+        ],
+        "ABSOLUTE_INVESTED_CAPITAL": [
+          10000,
+          10000,
+          10000
+        ],
+        "ABSOLUTE_DELTA": [
+          0,
+          250,
+          250
+        ],
+        "ABSOLUTE_DELTA_ALL_RECORDS": [
+          0,
+          250,
+          250
+        ],
+        "DIVIDENDS": [
+          0,
+          0,
+          0
+        ],
+        "DIVIDENDS_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "INTEREST": [
+          0,
+          250,
+          0
+        ],
+        "INTEREST_ACCUMULATED": [
+          0,
+          250,
+          250
+        ],
+        "INTEREST_CHARGE": [
+          0,
+          0,
+          0
+        ],
+        "INTEREST_CHARGE_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "EARNINGS": [
+          0,
+          250,
+          0
+        ],
+        "EARNINGS_ACCUMULATED": [
+          0,
+          250,
+          250
+        ],
+        "FEES": [
+          0,
+          0,
+          0
+        ],
+        "FEES_ACCUMULATED": [
+          0,
+          0,
+          0
+        ],
+        "TAXES": [
+          0,
+          42,
+          0
+        ],
+        "TAXES_ACCUMULATED": [
+          0,
+          42,
+          42
+        ]
+      },
+      "dates": [
+        "2025-06-02",
+        "2025-06-03",
+        "2025-06-04"
+      ],
+      "start": "2025-06-02",
+      "scope": "fx",
+      "fixtureSha256": "c2fec60f0f630f4b8691797caf24d6b8051225128dd39437cb21b4c335ef042e",
+      "ratesSha256": "28c84c895fbb32c7c776726fe6db99e16762eb0e605952669f57e904d662e54f"
+    }
+  ]
+}

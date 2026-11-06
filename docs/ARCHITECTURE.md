@@ -97,3 +97,17 @@ Importvorschauen können ausdrückliche, originalbelegte `skippedItems` enthalte
 Der generische JSON-Feed trennt die originale Zahlenstring-Präfixsemantik von numerischen JSON-Werten. Ein vorgelagerter Parser prüft die belegten Präzisionsgrenzen, bevor Foundation die Eingabe normalisieren kann. Ein interner separater Pfad erhält die zuvor geprüften Regeln anderer Kursanbieter. Eurostat verwendet direkt seine originale Double-Skalierung; die Indexwerte werden nicht mehr für eine zweite JSON-Auswertung serialisiert.
 
 Die Auswahl der 19 Client-Diagrammreihen verändert ausschließlich `CLIENT_DATA_SERIES`. Ein fehlender Wert und ein explizit leerer Wert bleiben im gespeicherten Modell unterscheidbar. Der Renderer lädt bei beiden die originalen Standardreihen; der Editor macht eine gespeicherte leere Auswahl sichtbar. Unbekannte importierte Werte bleiben geschützt. Das Zurücksetzen entfernt nur diese eine Einstellung, ohne weitere Widget-Metadaten zu verändern.
+
+## Typisierte Diagrammprofile
+
+`PortfolioDocument.chartProfiles` trägt Profile der PP-Sets `PerformanceChartView-PICKER` und `StatementOfAssetsHistoryView-PICKER`. `ChartProfile` enthält ID, Set, Namen, unveränderten `seriesWire`, Quellpfad und Schutzstatus. Die UI verwendet diese Core-Typen; `ChartProfilesXML` besitzt die PP-Konfigurationsabbildung und Referenzprüfung. Legacy-Hydrierung ergänzt nur bisher fehlende Profile aus eingebettetem XML und setzt Metadatenversion 1; vorhandene, auch explizit leere Listen bleiben autoritativ.
+
+Anlegen, Umbenennen, Reihenfolge und Sichtbarkeit sind für erkannte Datensätze bearbeitbar. Performanceprofile unterstützen Gesamtlinie und vorhandene Benchmarkwertpapiere, Assetprofile die 19 bekannten Client-Reihen. Unbekannte Reihen/Stile sowie mehrdeutige Sets bleiben erhalten und geschützt. Löschen prüft Dashboard-Referenzen einschließlich Original-Rohdaten konservativ. Ein bereits hängender Originalverweis darf nur am unveränderten ursprünglichen Widget weiterbestehen. Die native Erhaltung unbekannter XML-Kinder ist von Originalkompatibilität getrennt: PP 0.90.0 lehnt solche Kinder ab.
+
+Vor dem SQLite-Commit führen Profiländerungen dieselbe `ExportGraph.emit`-Vorprüfung wie der spätere XML-Export aus. Dadurch werden Kommentarverluste und entfernte Aliasziele bereits beim Speichern abgewiesen; erhaltene Aliasverweise dürfen weiterhin sicher umgeordnet werden. Die Prüfung ergänzt die typisierten Profil-/Dashboardreferenzen.
+
+## Unicode an der JSON-Providergrenze
+
+JSON-Filter vergleichen Strings und Schlüssel anhand exakter UTF-16-Codeeinheiten, entsprechend dem geprüften Java-Pfad. Vor Foundation prüft ein begrenzter Scanner Schlüssel innerhalb jedes Objekts: Doppelte Namen und unterschiedliche, kanonisch gleichwertige Schreibweisen werden abgewiesen, weil Foundation und PP sonst verschiedene Werte auswählen beziehungsweise zusammenfallen lassen. Gleiche Namen in getrennten Objekten sind zulässig. Eingabelänge, Tiefe, Token-/Schlüsselanzahl und Cancellation werden begrenzt.
+
+Unicode und Escapes in JSON-Daten sind unterstützt. Unicode-/Steuerzeichen-Escapes in Filterprädikaten sowie nicht implementierte Operatoren bleiben ausdrücklich abgewiesen. Die getrennten Zahlen-/Faktorgrenzen gelten weiter. Diese Regeln ersetzen keine allgemeine JSONPath-Kompatibilität und verändern nicht die separaten numerischen Verträge anderer Anbieter.

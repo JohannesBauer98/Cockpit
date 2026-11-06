@@ -5,12 +5,14 @@ import PortfolioCore
 /// Vorhandene Werte, einschließlich ausdrücklich geleerter Sammlungen, bleiben autoritativ.
 public func hydrateLegacyMetadata(_ document: PortfolioDocument) throws -> PortfolioDocument {
     guard let xml = document.rawXml,
-          (document.transactionMetadataVersion ?? 0) < 1 || document.portfolioGroupsMetadataVersion != 2 || document.portfolioGroups == nil || document.properties == nil || document.securityAttributeDefinitions == nil || document.securities.contains(where: { $0.typedAttributes == nil || ($0.latest != nil && $0.latestDetails == nil) }) else { return document }
+          (document.chartProfilesMetadataVersion ?? 0) < 1 || document.chartProfiles == nil || (document.transactionMetadataVersion ?? 0) < 1 || document.portfolioGroupsMetadataVersion != 2 || document.portfolioGroups == nil || document.properties == nil || document.securityAttributeDefinitions == nil || document.securities.contains(where: { $0.typedAttributes == nil || ($0.latest != nil && $0.latestDetails == nil) }) else { return document }
     return hydrateLegacyMetadata(document, original: try parsePortfolioXML(xml))
 }
 
 func hydrateLegacyMetadata(_ document: PortfolioDocument, original: PortfolioDocument) -> PortfolioDocument {
     var result = document
+    if result.chartProfiles == nil { result.chartProfiles = original.chartProfiles }
+    result.chartProfilesMetadataVersion = 1
     if (result.transactionMetadataVersion ?? 0) < 1 {
         let transactions = Dictionary(original.transactions.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for index in result.transactions.indices where result.transactions[index].ownerType == "account" && result.transactions[index].exDate == nil {

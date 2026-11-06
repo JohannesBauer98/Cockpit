@@ -133,7 +133,7 @@ struct DashboardReportCache {
     self.document = document
     self.costMethod = costMethod
     let original = original ?? document
-    chartCatalog = DashboardChartCatalog(rawXML: original.rawXml)
+    chartCatalog = DashboardChartCatalog(original.chartProfiles)
     riskFreeRate = riskFreeRatePercent(document)
     exchange = try? PortfolioFX(document)
     visibleAccounts = Set(
@@ -279,23 +279,12 @@ struct DashboardReportCache {
           throw ViewInputError("Für dieses Diagramm wird eine Portfoliobewertung benötigt.")
         }
         let request = DashboardChartRequest(widget: widget, from: interval.start)
-        let catalog = chartCatalog
-        let snapshotDocument = document
         let payments =
           request.isReturn
           ? nil : openingPayments(for: scope, interval: interval, timeline: overview.timeline)
-        let chart = catalog.render(
-          request, document: snapshotDocument, overview: overview, openingPayments: payments
-        ) { id in
-          guard let scope = resolvedSeries(id), scope != .client else { return nil }
-          let item = try snapshot(scope, interval: interval)
-          return DashboardScopedLine(
-            label: scopeName(scope),
-            points: item.timeline.compactMap { point in
-              if request.isReturn { return point.returnPercent.map { (point.date, $0) } }
-              return (point.date, point.value)
-            }, warnings: item.warnings)
-        }
+        let chart = renderProfile(
+          request, overview: overview, interval: interval,
+          openingPayments: payments)
         return DashboardReportResult(
           report: .chart(chart, isReturn: request.isReturn), warnings: series.warnings)
       }
@@ -332,6 +321,28 @@ struct DashboardReportCache {
         report: .unavailable("Dieses Element wird noch nicht ausgewertet."))
     } catch {
       return DashboardReportResult(report: .unavailable(error.localizedDescription))
+    }
+  }
+
+  mutating func renderProfile(
+    _ request: DashboardChartRequest, overview: Overview, interval: DashboardInterval,
+    openingPayments: (() throws -> [TimelinePoint])? = nil,
+    benchmark: ((String) throws -> BenchmarkResult)? = nil
+  ) -> DashboardChartOutput {
+    let catalog = chartCatalog
+    let snapshotDocument = document
+    return catalog.render(
+      request, document: snapshotDocument, overview: overview, openingPayments: openingPayments,
+      benchmark: benchmark
+    ) { id in
+      guard let scope = resolvedSeries(id), scope != .client else { return nil }
+      let item = try snapshot(scope, interval: interval)
+      return DashboardScopedLine(
+        label: scopeName(scope),
+        points: item.timeline.compactMap { point in
+          if request.isReturn { return point.returnPercent.map { (point.date, $0) } }
+          return (point.date, point.value)
+        }, warnings: item.warnings)
     }
   }
 

@@ -46,6 +46,7 @@ struct PerformancePage: View {
   @State private var benchmark: BenchmarkResult?
   @State private var income: [PortfolioCore.Transaction] = []
   @State private var benchmarkId = ""
+  @State private var profileId = ""
   @State private var search = ""
   @State private var completed: AnalysisKey?
   @State private var failure: String?
@@ -77,6 +78,7 @@ struct PerformancePage: View {
       case .benchmark: benchmarkPanel
       }
     }.task(id: key) { await load() }
+      .onChange(of: model.documentIdentity) { _, _ in profileId = "" }
   }
 
   private var returnsPanel: some View {
@@ -96,14 +98,7 @@ struct PerformancePage: View {
             overview?.invested, overview?.baseCurrency ?? model.document.baseCurrency),
           detail: "Offene Positionen zum Stichtag", symbol: "wallet.bifold")
       }
-      Panel {
-        VStack(alignment: .leading, spacing: 9) {
-          PanelTitle("Renditeentwicklung", "Kumulierte zeitgewichtete Rendite")
-          WealthChart(
-            points: overview?.timeline ?? [],
-            currency: overview?.baseCurrency ?? model.document.baseCurrency, returnSeries: true)
-        }.padding(14)
-      }
+      PerformanceProfilePanel(model: model, selection: $profileId)
       if !pending, let attribution { attributionPanel(attribution) }
     }
   }
@@ -322,6 +317,85 @@ struct PerformancePage: View {
       }
     }
     if !Task.isCancelled { completed = key }
+  }
+}
+
+private struct PerformanceProfilePanel: View {
+  @ObservedObject var model: AppModel
+  @Binding var selection: String
+  @State private var rendered: DashboardReportResult?
+  @State private var completed: AnalysisKey?
+
+  private var profiles: [ChartProfile] {
+    DashboardChartCatalog(model.document.chartProfiles).profiles(isReturn: true)
+  }
+
+  private var profileId: String? {
+    profiles.first { $0.id == selection }?.id ?? profiles.first?.id
+  }
+
+  private var key: AnalysisKey { AnalysisKey(model, selection: profileId ?? "") }
+
+  var body: some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 9) {
+        PanelTitle(
+          title: "Renditeentwicklung", subtitle: "Zeitgewichtete Rendite und ausgewählte Vergleiche"
+        ) {
+          ChartProfileManagerButton(
+            model: model, initialSet: .performance, initialProfileId: profileId
+          ) { profile in
+            if profile?.set == .performance { selection = profile?.id ?? "" }
+          }
+        }
+        if profiles.isEmpty {
+          WealthChart(
+            points: model.overview?.timeline ?? [],
+            currency: model.overview?.baseCurrency ?? model.document.baseCurrency,
+            returnSeries: true)
+        } else {
+          ChartProfilePicker(profiles: profiles, selection: $selection).frame(maxWidth: 350)
+          if completed != key {
+            ProgressView("Diagramm wird berechnet")
+              .frame(maxWidth: .infinity, minHeight: 110)
+          } else if let rendered {
+            switch rendered.report {
+            case .chart(let output, let isReturn):
+              DashboardSeriesChart(output: output, isReturn: isReturn, height: 230)
+            case .unavailable(let message):
+              DataWarnings(title: "Profil konnte nicht berechnet werden", messages: [message])
+            default: EmptyView()
+            }
+            DataWarnings(title: "Bewertungshinweise", messages: rendered.warnings)
+          }
+        }
+      }.padding(14)
+    }
+    .task(id: key) { await load() }
+    .onChange(of: model.documentIdentity) { _, _ in
+      completed = nil
+      rendered = nil
+    }
+    .onChange(of: profiles.map(\.id)) { _, ids in
+      if !ids.contains(selection) { selection = "" }
+    }
+  }
+
+  private func load() async {
+    guard let profileId else { return }
+    let key = key
+    let request = ReportAnalysisRequest(model)
+    let result: DashboardReportResult
+    do {
+      result = try await calculateReport {
+        try renderPerformanceChartProfile(profileId, request: request)
+      }
+    } catch {
+      result = DashboardReportResult(report: .unavailable(error.localizedDescription))
+    }
+    guard !Task.isCancelled, key == self.key else { return }
+    rendered = result
+    completed = key
   }
 }
 

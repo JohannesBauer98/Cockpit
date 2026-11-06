@@ -55,5 +55,6 @@ public func parsePortfolioXML(_ xml: String) throws -> PortfolioDocument {
         Dashboard(id: n.value("id") ?? n.path, name: n.attributes["name"] ?? "", configuration: config(n.child("configuration")), columns: (n.child("columns")?.all("column") ?? []).map { c in DashboardColumn(weight: Int(c.value("weight") ?? "1") ?? 1, widgets: (c.child("widgets")?.all("widget") ?? []).map { w in DashboardWidget(type: w.attributes["type"] ?? "", label: w.value("label"), configuration: config(w.child("configuration")), sourcePath: w.path) }, sourcePath: c.path) }, sourcePath: n.path)
     }
     parsePortfolioGroups(client, document: &result)
+    parseChartProfiles(client, document: &result)
     return result
 }

@@ -1,0 +1,78 @@
+{
+  "generatedAtUTC": "2026-11-06T04:21:17.551592+00:00",
+  "passed": true,
+  "scope": "Typed chart profile XML for PerformanceChartView-PICKER and StatementOfAssetsHistoryView-PICKER; creation, order, rename, visibility, deletion/reference guards, legacy hydration and unknown wire/XML preservation. Newly created unsaved profiles and dangling dashboard references are guarded. Legacy Codable/byte-identical export and original/new dangling dashboard references checked with/without raw XML.",
+  "independentOracle": "PP 0.90.0 ClientFactory and DataSeriesSerializer.fromString with explicit headless original registry; edited output: four profiles, hidden original line, benchmark and ordering read successfully.",
+  "limitations": [
+    "Unknown rows/styles preserved and protected; editing/creating is restricted to explicitly recognized series.",
+    "Ambiguous or referenced profile sets and invalid IDs are protected, not rewritten.",
+    "Original ClientFactory 0.90.0 rejects unknown configuration child fields: unknown XML metadata preservation is a native-only roundtrip test, not claimed as original compatibility.",
+    "Original serializer oracle uses explicit registry of totals and benchmark securities; no assertion of arbitrary series support or chart math.",
+    "Removal of any referenced profile is rejected conservatively, including references in original raw XML even if the same edit would otherwise remove the reference."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioCore/ChartProfile.swift",
+      "sha256": "4114550e9b2e6eec9c421119a2fa51c44901a76cf0ccdfa1ea8dcc68439dd1f7"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/Models.swift",
+      "sha256": "7756778a3d1fea5525031f469490e590f8e903a45ee9033483d6727957130a60"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/ChartProfilesXML.swift",
+      "sha256": "6b2842025a2341b4f57a32bc30327917816a9fe10413aa2ed55021c97808718d"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/PortfolioXML.swift",
+      "sha256": "e71b4c39b9238baa59235f94e26fd15c63807bfccbde445b6e2a1bde53ae5078"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/XMLExport.swift",
+      "sha256": "33fdf2e542d28b55cc287fa7eedb397c824362db32f31304312cb8bef0de76ea"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/LegacyMetadata.swift",
+      "sha256": "372737f8163cbd6350e0470a325a8c26fa9589736d9a9bd4ef5747d88b842261"
+    },
+    {
+      "path": "native/Checks/ChartProfileChecks.swift",
+      "sha256": "304bd3fb187004998edc0067d057fcf3add9fde30576ea6590d55d869231d9c5"
+    },
+    {
+      "path": "tools/oracle/ChartProfileOracle.java",
+      "sha256": "a5b126ffecba87bd0237ac78c229c3f14d82199c8de70e605135155985ccc5a2"
+    },
+    {
+      "path": "tools/oracle/run-chart-profiles.py",
+      "sha256": "143f49ab2aa421cd9790d8ed2235b21879b79d1c256963c9bee5f3f7da7fcd37"
+    },
+    {
+      "path": "reference/chart-profiles.xml",
+      "sha256": "f49576f36d23ffa0ec59ff76dbd2b40b1f6c1b03f713cf9f80d49438a5d7c872"
+    },
+    {
+      "path": "reference/chart-profiles-unknown.xml",
+      "sha256": "6f3a71ea4615a12bbc747d7c51808ed5c0154a66db6356752b368805b0e98adb"
+    },
+    {
+      "path": "reference/chart-profiles-native.xml",
+      "sha256": "cb880fb164e68d6569c4d24383d65af60a80324a3dad453b9041d4b3e43e236d"
+    },
+    {
+      "path": "reference/chart-profiles.pp-0.90.0.json",
+      "sha256": "25bdcff4fcd7b877324148ca7864c0f491e64392ff337374af3d5e5cd8811c2b"
+    },
+    {
+      "path": "reference/chart-profiles-native.pp-0.90.0.json",
+      "sha256": "f6706274691a42528b7277834fe9284ff8df4406f395f04520a76384dccb01ad"
+    }
+  ],
+  "qualification": "Originally dangling CONFIG_UUID is preserved only for the same original widget path/type/ID; newly duplicated widgets and newly introduced dangling IDs are rejected.",
+  "nativeProfileChecks": 37,
+  "integratedIO": {
+    "checks": 1370,
+    "logSha256": "3d17a8dca88e292fa6d5e9164c51f74d158fe4d7592bb47f8adf3cbc857186cb"
+  },
+  "savePreflight": "Profile changes pass through the same ExportGraph alias/trivia emission checks before SQLite saving. Five regression checks cover embedded-comment rename/removal, alias target removal, surviving-alias reorder and unchanged XML."
+}

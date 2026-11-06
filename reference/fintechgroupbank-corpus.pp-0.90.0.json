@@ -3,7 +3,7 @@
   "cases": [
     {
       "errors": [],
-      "file": "FinTechDividende01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -32,11 +32,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechDividende01.txt"
     },
     {
       "errors": [],
-      "file": "FinTechDividende02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -65,11 +65,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechDividende02.txt"
     },
     {
       "errors": [],
-      "file": "FinTechDividende03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -98,11 +98,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechDividende03.txt"
     },
     {
       "errors": [],
-      "file": "FinTechDividende04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -151,11 +151,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechDividende04.txt"
     },
     {
       "errors": [],
-      "file": "FinTechDividende05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -192,11 +192,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechDividende05.txt"
     },
     {
       "errors": [],
-      "file": "FinTechDividende06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -225,11 +225,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechDividende06.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -258,11 +258,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf01.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -291,11 +291,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf02.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -324,11 +324,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf03.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -365,11 +365,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf04.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -398,11 +398,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf05.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -431,11 +431,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf06.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -472,11 +472,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf07.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -505,11 +505,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf08.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf09.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -554,11 +554,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf09.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKauf10.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -595,11 +595,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKauf10.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKaufStorno01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -628,11 +628,24 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKaufStorno01.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKontoauszug01.txt",
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2016-03-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -652,6 +665,10 @@
           "failure": null
         }
       ],
+      "file": "FinTechKontoauszug01.txt"
+    },
+    {
+      "errors": [],
       "skippedItems": [
         {
           "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
@@ -665,11 +682,7 @@
           "securityCurrency": null,
           "type": "INTEREST"
         }
-      ]
-    },
-    {
-      "errors": [],
-      "file": "FinTechKontoauszug02.txt",
+      ],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -689,43 +702,10 @@
           "failure": null
         }
       ],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2016-03-31T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "file": "FinTechKontoauszug02.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKontoauszug03.txt",
-      "transactions": [
-        {
-          "type": "TAX_REFUND",
-          "date": "2016-12-31T00:00",
-          "currency": "EUR",
-          "source": "FinTechKontoauszug03.txt",
-          "note": "Steuertopfoptimierung 2016",
-          "exDate": null,
-          "amount": "494",
-          "shares": "0",
-          "fees": "0",
-          "taxes": "0",
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "units": [],
-          "failure": null
-        }
-      ],
       "skippedItems": [
         {
           "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
@@ -751,11 +731,44 @@
           "securityCurrency": null,
           "type": "INTEREST"
         }
-      ]
+      ],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2016-12-31T00:00",
+          "currency": "EUR",
+          "source": "FinTechKontoauszug03.txt",
+          "note": "Steuertopfoptimierung 2016",
+          "exDate": null,
+          "amount": "494",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FinTechKontoauszug03.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKontoauszug04.txt",
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2010-09-30T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -792,24 +805,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2010-09-30T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "file": "FinTechKontoauszug04.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKontoauszug05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -880,11 +880,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKontoauszug05.txt"
     },
     {
       "errors": [],
-      "file": "FinTechKontoauszug06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -1108,11 +1108,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechKontoauszug06.txt"
     },
     {
       "errors": [],
-      "file": "FinTechSammelabrechnung01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -1242,11 +1242,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechSammelabrechnung01.txt"
     },
     {
       "errors": [],
-      "file": "FinTechSammelabrechnung02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -1589,11 +1589,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechSammelabrechnung02.txt"
     },
     {
       "errors": [],
-      "file": "FinTechSammelabrechnung03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -1622,11 +1622,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechSammelabrechnung03.txt"
     },
     {
       "errors": [],
-      "file": "FinTechSammelabrechnung04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -1663,11 +1663,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechSammelabrechnung04.txt"
     },
     {
       "errors": [],
-      "file": "FinTechSammelabrechnung05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -1815,11 +1815,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechSammelabrechnung05.txt"
     },
     {
       "errors": [],
-      "file": "FinTechSammelabrechnung06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -1873,11 +1873,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechSammelabrechnung06.txt"
     },
     {
       "errors": [],
-      "file": "FinTechSammelabrechnung07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -2025,11 +2025,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechSammelabrechnung07.txt"
     },
     {
       "errors": [],
-      "file": "FinTechVerkauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2058,11 +2058,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechVerkauf01.txt"
     },
     {
       "errors": [],
-      "file": "FinTechVerkauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2099,11 +2099,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechVerkauf02.txt"
     },
     {
       "errors": [],
-      "file": "FinTechVerkauf03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2132,11 +2132,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechVerkauf03.txt"
     },
     {
       "errors": [],
-      "file": "FinTechVerkauf04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2173,11 +2173,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechVerkauf04.txt"
     },
     {
       "errors": [],
-      "file": "FinTechWertpapierAusgang01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2206,11 +2206,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechWertpapierAusgang01.txt"
     },
     {
       "errors": [],
-      "file": "FinTechWertpapierAusgang02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2239,11 +2239,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechWertpapierAusgang02.txt"
     },
     {
       "errors": [],
-      "file": "FinTechWertpapierAusgang03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_OUTBOUND",
@@ -2324,11 +2324,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechWertpapierAusgang03.txt"
     },
     {
       "errors": [],
-      "file": "FinTechWertpapierAusgang04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2348,11 +2348,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechWertpapierAusgang04.txt"
     },
     {
       "errors": [],
-      "file": "FinTechWertpapierAusgang05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2389,11 +2389,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechWertpapierAusgang05.txt"
     },
     {
       "errors": [],
-      "file": "FinTechWertpapierAusgang06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -2464,11 +2464,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechWertpapierAusgang06.txt"
     },
     {
       "errors": [],
-      "file": "FinTechWertpapierEingang01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -2965,11 +2965,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FinTechWertpapierEingang01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroDepotServiceGebuehr01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "FEES",
@@ -2989,11 +2989,11 @@
           "failure": "Die Transaktion kann nicht importiert werden, da das Dokument keine Wechselkurse für Fremdwährungen enthält."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroDepotServiceGebuehr01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroSammelabrechnung01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -3080,11 +3080,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroSammelabrechnung01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroSammelabrechnung02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3129,11 +3129,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroSammelabrechnung02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroSammelabrechnung03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -3170,11 +3170,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroSammelabrechnung03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroSammelabrechnung04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3223,11 +3223,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroSammelabrechnung04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroSammelabrechnung05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3264,11 +3264,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroSammelabrechnung05.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroSammelabrechnung06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -3355,11 +3355,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroSammelabrechnung06.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDeGiroSammelabrechnung07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -3875,11 +3875,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDeGiroSammelabrechnung07.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroCryptoKauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3908,11 +3908,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroCryptoKauf01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroCryptoVerkauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -3941,11 +3941,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroCryptoVerkauf01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -3978,11 +3978,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4045,11 +4045,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4106,11 +4106,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4147,11 +4147,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -4184,11 +4184,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende05.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -4221,11 +4221,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende06.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -4258,11 +4258,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende07.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4291,11 +4291,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende08.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende09.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4324,11 +4324,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende09.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende10.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4369,11 +4369,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende10.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende11.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4410,11 +4410,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende11.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende12.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4463,11 +4463,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende12.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende13.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4504,11 +4504,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende13.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende14.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4557,11 +4557,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende14.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende15.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -4594,11 +4594,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende15.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividende16.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4635,11 +4635,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividende16.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividendeReinvestGebuehren01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "FEES",
@@ -4659,11 +4659,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividendeReinvestGebuehren01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroDividendeStorno01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -4692,11 +4692,11 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroDividendeStorno01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroFusion01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -4716,11 +4716,11 @@
           "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroFusion01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKapitalerhoehung01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -4740,11 +4740,11 @@
           "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKapitalerhoehung01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKapitalherabsetzung01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -4764,11 +4764,11 @@
           "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKapitalherabsetzung01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4821,11 +4821,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4890,11 +4890,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4981,11 +4981,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5038,11 +5038,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5095,11 +5095,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf05.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5152,11 +5152,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf06.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5209,11 +5209,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf07.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5266,11 +5266,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf08.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf09.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5323,11 +5323,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf09.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf10.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5372,11 +5372,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf10.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf11.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5429,11 +5429,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf11.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKauf12.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -5486,11 +5486,48 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKauf12.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug01.txt",
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2021-07-19T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "FEES"
+        },
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2021-07-19T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "FEES"
+        },
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2021-07-19T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "FEES"
+        }
+      ],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -5561,48 +5598,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2021-07-19T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "FEES"
-        },
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2021-07-19T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "FEES"
-        },
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2021-07-19T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "FEES"
-        }
-      ]
+      "file": "FlatExDegiroKontoauszug01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6013,11 +6013,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKontoauszug02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6156,11 +6156,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKontoauszug03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -6180,11 +6180,11 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKontoauszug04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6255,11 +6255,24 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKontoauszug05.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug06.txt",
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2024-01-02T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "TAXES",
@@ -6279,24 +6292,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2024-01-02T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "file": "FlatExDegiroKontoauszug06.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6333,11 +6333,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKontoauszug07.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "FEES",
@@ -6374,11 +6374,24 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKontoauszug08.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug09.txt",
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2025-09-30T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6432,24 +6445,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2025-09-30T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "file": "FlatExDegiroKontoauszug09.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug10.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6605,11 +6605,24 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroKontoauszug10.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroKontoauszug11.txt",
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2026-03-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6714,24 +6727,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2026-03-31T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "file": "FlatExDegiroKontoauszug11.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroRechnungsabschluss01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST_CHARGE",
@@ -6751,11 +6751,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroRechnungsabschluss01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroSammelabrechnung08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -7187,11 +7187,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroSammelabrechnung08.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroSammelabrechnung09.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -7329,11 +7329,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroSammelabrechnung09.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroSammelabrechnung10.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -7378,11 +7378,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroSammelabrechnung10.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroSammelabrechnung11.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -7477,11 +7477,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroSammelabrechnung11.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroSammelabrechnung12.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -7713,11 +7713,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroSammelabrechnung12.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroSammelabrechnungCrypto01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -7788,11 +7788,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroSammelabrechnungCrypto01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -7849,11 +7849,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -7899,11 +7899,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -7932,11 +7932,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -7990,11 +7990,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -8023,11 +8023,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf05.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -8089,11 +8089,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf06.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -8146,11 +8146,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf07.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -8195,11 +8195,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf08.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf09.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -8244,11 +8244,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf09.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVerkauf10.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -8327,12 +8327,10 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroVerkauf10.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroVorabpauschale01.txt",
-      "transactions": [],
       "skippedItems": [
         {
           "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
@@ -8346,11 +8344,13 @@
           "securityCurrency": "EUR",
           "type": "TAXES"
         }
-      ]
+      ],
+      "transactions": [],
+      "file": "FlatExDegiroVorabpauschale01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroWertpapiertausch01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -8370,11 +8370,11 @@
           "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroWertpapiertausch01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDegiroWertpapiertausch02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -8394,11 +8394,11 @@
           "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDegiroWertpapiertausch02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDividende01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -8427,11 +8427,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDividende01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDividende02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -8480,11 +8480,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDividende02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDividende03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -8525,11 +8525,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDividende03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDividende04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -8578,11 +8578,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDividende04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDividende05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -8631,11 +8631,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDividende05.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDividende06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -8672,11 +8672,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDividende06.txt"
     },
     {
       "errors": [],
-      "file": "FlatExDividende07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -8696,11 +8696,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExDividende07.txt"
     },
     {
       "errors": [],
-      "file": "FlatExKauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -8753,11 +8753,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExKauf01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExKauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -8802,11 +8802,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExKauf02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExKontoauszug01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -8860,11 +8860,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExKontoauszug01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExKontoauszug02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -9088,11 +9088,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExKontoauszug02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExKontoauszug03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -9146,11 +9146,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExKontoauszug03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExKontoauszug04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -9255,11 +9255,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExKontoauszug04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExSammelabrechnung01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9304,11 +9304,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExSammelabrechnung01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExSammelabrechnung02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9387,11 +9387,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExSammelabrechnung02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9488,11 +9488,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExSammelabrechnung02TaxRefund_synthetic.txt"
     },
     {
       "errors": [],
-      "file": "FlatExSammelabrechnung03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9579,12 +9579,10 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExSammelabrechnung03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExSammelabrechnungDevisen01.txt",
-      "transactions": [],
       "skippedItems": [
         {
           "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
@@ -9598,11 +9596,13 @@
           "securityCurrency": null,
           "type": "DEPOSIT"
         }
-      ]
+      ],
+      "transactions": [],
+      "file": "FlatExSammelabrechnungDevisen01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExStockDividende01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -9656,11 +9656,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExStockDividende01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExVerkauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9713,11 +9713,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExVerkauf01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExVerkauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9770,11 +9770,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExVerkauf02.txt"
     },
     {
       "errors": [],
-      "file": "FlatExVerkauf03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9836,11 +9836,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExVerkauf03.txt"
     },
     {
       "errors": [],
-      "file": "FlatExVerkauf04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -9869,11 +9869,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExVerkauf04.txt"
     },
     {
       "errors": [],
-      "file": "FlatExVorabpauschale01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -9893,12 +9893,10 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "FlatExVorabpauschale01.txt"
     },
     {
       "errors": [],
-      "file": "FlatExVorabpauschale02.txt",
-      "transactions": [],
       "skippedItems": [
         {
           "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
@@ -9912,11 +9910,13 @@
           "securityCurrency": "EUR",
           "type": "TAXES"
         }
-      ]
+      ],
+      "transactions": [],
+      "file": "FlatExVorabpauschale02.txt"
     },
     {
       "errors": [],
-      "file": "biwAGKauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -9953,11 +9953,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "biwAGKauf01.txt"
     },
     {
       "errors": [],
-      "file": "biwAGKauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -9994,11 +9994,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "biwAGKauf02.txt"
     },
     {
       "errors": [],
-      "file": "biwAGKontoauszug01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "FEES",
@@ -10035,11 +10035,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "biwAGKontoauszug01.txt"
     },
     {
       "errors": [],
-      "file": "biwAGKontoauszug02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -10059,11 +10059,24 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "biwAGKontoauszug02.txt"
     },
     {
       "errors": [],
-      "file": "biwAGKontoauszug03.txt",
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2013-03-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "FEES",
@@ -10134,24 +10147,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2013-03-31T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "file": "biwAGKontoauszug03.txt"
     },
     {
       "errors": [],
-      "file": "biwAGWertpapierAusgang01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -10214,11 +10214,11 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "biwAGWertpapierAusgang01.txt"
     },
     {
       "errors": [],
-      "file": "biwAGWertpapierEingang01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -10247,15 +10247,19 @@
           "failure": null
         }
       ],
-      "skippedItems": []
+      "file": "biwAGWertpapierEingang01.txt"
     }
   ],
   "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
     "engine": "Portfolio Performance",
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+    "harnessSha256": "c934ffeb52ac22b7c6d819b152b01d70f9a6bbda5aa832c0991208e0cfb2f867",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
     "fixtures": [
@@ -10848,6 +10852,6 @@
         "sha256": "80847895837a73a0f6c1c556b7e2acbb02ee9233384fbcc32c9f265a54149792"
       }
     ],
-    "executedAt": "2026-11-06T03:15:52.381154+00:00"
+    "executedAt": "2026-11-06T04:05:53.132893+00:00"
   }
 }

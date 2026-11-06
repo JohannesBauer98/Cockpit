@@ -24,28 +24,37 @@ private func finTechMoney(_ body: String, label: String, required: Bool = true) 
 private func finTechBody(_ text: String) -> String {
     var lines: [String] = []
     for line in text.components(separatedBy: "\n") {
-        if regexFirst(line, "^\\*+ (?:Enthalten|Einbehaltene|Einbehalten)\\b") != nil { break }
+        if regexFirst(line, "^(?:\\*+ (?:Enthalten|Einbehaltene|Einbehalten)\\b|Enthalten sind folgende Steuern \\()") != nil { break }
         lines.append(line)
     }
     return lines.joined(separator: "\n")
 }
 
 private func finTechNote(_ text: String) throws -> String? {
-    let direct = regexMatches(text, "(?:Transaktion-Nr\\.|Transaktionsnummer)[: ]+([0-9]+)")
-    let next = regexMatches(text, "(?:Transaktion-Nr\\.|Transaktionsnummer)[: ]*\\n([0-9]+)")
-    let ids = Set((direct + next).map { $0[1] })
-    guard ids.count <= 1 else { throw PortfolioIOError.invalid("Flatex: mehrere Transaktionsnummern in Einzelabrechnung") }
-    guard let id = ids.first else { return nil }
-    return (text.contains("Transaktionsnummer") ? "Transaktionsnummer: " : "Transaktion-Nr.: ") + id
+    let direct = regexMatches(text, "((?:Transaktion-Nr\\.|Transaktionsnummer)[: ]+)([0-9]+)")
+    let next = regexMatches(text, "((?:Transaktion-Nr\\.|Transaktionsnummer)[: ]*)\\n([0-9]+)")
+    let notes = Set((direct + next).map { $0[1].trimmingCharacters(in: .whitespaces) + " " + $0[2] })
+    guard notes.count <= 1 else { throw PortfolioIOError.invalid("Flatex: mehrere Transaktionsnummern in Einzelabrechnung") }
+    return notes.first
 }
 
-private func finTechUnits(_ body: String, currency: String) throws -> [TransactionUnit] {
+private func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omitsForeignFee: Bool) throws -> [TransactionUnit] {
     var units: [TransactionUnit] = []
     // PP processes withholding first, then aggregate withholding/KESt, then the three fees.
     for (label, type) in [("Gez\\. (?:Quellenst\\.|Quellensteuer)", "TAX"), ("\\*+ *Einbeh\\. (?:Steuer|KESt)", "TAX"), ("\\*+ *Einbeh\\. SichSt", "TAX"), ("Provision", "FEE"), ("Eigene Spesen", "FEE"), ("\\* *Fremde Spesen", "FEE"), ("Gesamtgeb.hr", "FEE")] {
         if let value = try finTechMoney(body, label: label, required: false) {
-            guard value.currency == currency, decimalValue(value.amount) >= 0 else { throw PortfolioIOError.invalid("Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln") }
-            units.append(TransactionUnit(type: type, amount: value.amount, currency: currency))
+            // Original recognizes a leading "* Fremde Spesen", but not "*Fremde Spesen".
+            // Preserve that zero-unit omission; a nonzero omitted fee is a material contradiction.
+            if label == "\\* *Fremde Spesen", omitsForeignFee {
+                guard decimalValue(value.amount) == 0 else { throw PortfolioIOError.invalid("Flatex: Originalparser lässt diese nichtnullige Fremdspesen-Zeile aus") }
+                continue
+            }
+            guard decimalValue(value.amount) >= 0 else { throw PortfolioIOError.invalid("Flatex: Steuererstattung benötigt eigene Regeln") }
+            if value.currency == currency {
+                units.append(TransactionUnit(type: type, amount: value.amount, currency: currency))
+            } else if value.currency == "USD", let fx {
+                units.append(TransactionUnit(type: type, amount: try fx.euro(value.amount), currency: currency, forexAmount: value.amount, forexCurrency: "USD", exchangeRate: fx.inverse))
+            } else { throw PortfolioIOError.invalid("Flatex: nicht belegte Fremdwährungskosten") }
         }
     }
     // Named top-level amounts may be blank, but cannot silently contain malformed/nonstandard money.
@@ -81,12 +90,17 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             }
         }
         let declaredRates = regexMatches(body, "^Devisenkurs[: ]+(\(pdfNumber))(?: |$)", options: .anchorsMatchLines)
-        guard declaredRates.count <= 1 else { throw PortfolioIOError.invalid("Flatex: mehrere Devisenkurse im Einzelbeleg") }
-        for rate in declaredRates { guard decimalValue(try importNumber(rate[1], locale: "de")) == 1 else { throw PortfolioIOError.invalid("Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung") } }
-        let units = try finTechUnits(body, currency: net.currency)
-        let charges = units.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
+        guard declaredRates.count <= 1, regexMatches(body, "Devisenkurs[: ]").count == declaredRates.count + regexMatches(body, "^Devisenkurs[: ]*(?:Provision|Eigene Spesen|$)", options: .anchorsMatchLines).count else { throw PortfolioIOError.invalid("Flatex: mehrere Devisenkurse im Einzelbeleg") }
+        let quotedRate = try declaredRates.first.map { try importNumber($0[1], locale: "de", precision: 10) }
+        let fx = try declaredRates.first.map { try FinTechFX($0[1]) }
+        let omitsForeignFee = regexFirst(raw, "^\\*Fremde Spesen[: ]", options: .anchorsMatchLines) != nil
+        var units = try finTechUnits(body, currency: net.currency, fx: fx, omitsForeignFee: omitsForeignFee)
+        if omitsForeignFee {
+            result.warnings.append("Die separat beginnende Nullzeile *Fremde Spesen wird wie im Original ohne zusätzliche Gebühren-Unit übernommen.")
+        }
         let type: String, date: String, shares: String, name: String, gross: FinTechAmount
         var exDate: String?
+        let securityCurrency: String
         if let trade = trades.first {
             type = trade[1] == "Kauf" ? "BUY" : "SELL"
             guard position[1].hasPrefix(trade[1] + " ") else { throw PortfolioIOError.invalid("Flatex: Positionsart widerspricht Dokumenttitel") }
@@ -95,7 +109,9 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             guard rows.count == 1, regexMatches(body, "^Ausgef.hrt", options: .anchorsMatchLines).count == 1 else { throw PortfolioIOError.invalid("Flatex: genau eine Stückausführung erwartet; Nominalabrechnung bleibt geschützt") }
             shares = try importNumber(rows[0][1], locale: "de")
             let prices = regexMatches(body, "^Kurs[: ]+(\(pdfNumber)) +([A-Z]{3})(?: |$)", options: .anchorsMatchLines)
-            guard prices.count == 1, prices[0][2] == net.currency else { throw PortfolioIOError.invalid("Flatex: Fremdwährungskurs oder Prozentnotierung benötigt eigene Regeln") }
+            guard prices.count == 1 else { throw PortfolioIOError.invalid("Flatex: Kurs oder Prozentnotierung benötigt eigene Regeln") }
+            securityCurrency = prices[0][2]
+            guard securityCurrency == "EUR" || (type == "SELL" && securityCurrency == "USD" && fx != nil) else { throw PortfolioIOError.invalid("Flatex: Fremdwährungskauf oder unbelegter Währungspfad") }
             let dates = regexMatches(body, "(?:Handelstag|Schlusstag) +(\(pdfDay))"), times = regexMatches(body, "Ausf.hrungszeit +([0-9]{2}:[0-9]{2})")
             guard dates.count == 1, times.count <= 1 else { throw PortfolioIOError.invalid("Flatex: Handelstag oder Uhrzeit nicht eindeutig") }
             date = try importDate(dates[0][1] + (times.first.map { " " + $0[1] } ?? ""))
@@ -115,13 +131,27 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             guard exDates.count <= 1 else { throw PortfolioIOError.invalid("Flatex: Ex-Datum mehrdeutig") }
             exDate = try exDates.first.map { try importDate($0[1]) }
             gross = try finTechMoney(body, label: "(?:Bruttodividende|Bruttoaussch.ttung|Zinsbetrag)")!
+            securityCurrency = gross.currency
+            guard securityCurrency == "EUR" || (securityCurrency == "USD" && !incomes[0][1].hasPrefix("Zinsgutschrift") && fx != nil) else { throw PortfolioIOError.invalid("Flatex: unbelegter Fremdwährungsertrag") }
             guard decimalValue(net.amount) > 0 else { throw PortfolioIOError.invalid("Flatex: negative/steuerfreie Erträge oder Thesaurierung benötigen eigene Regeln") }
         }
-        guard decimalValue(shares) > 0, gross.currency == net.currency, decimalValue(gross.amount) >= 0 else { throw PortfolioIOError.invalid("Flatex: Stückzahl oder Bruttowährung ungültig") }
-        let expected = decimalValue(gross.amount) + (type == "BUY" ? charges : -charges)
+        guard decimalValue(shares) > 0, decimalValue(gross.amount) >= 0 else { throw PortfolioIOError.invalid("Flatex: Stückzahl oder Bruttowährung ungültig") }
+        let grossEuro: String
+        if securityCurrency == "USD", let fx {
+            guard gross.currency == (type == "DIVIDENDS" ? "USD" : "EUR") else { throw PortfolioIOError.invalid("Flatex: Brutto-/Kurswährungen widersprüchlich") }
+            grossEuro = type == "DIVIDENDS" ? try fx.euro(gross.amount) : gross.amount
+            let dollars = type == "DIVIDENDS" ? gross.amount : try fx.dollars(gross.amount)
+            units.insert(TransactionUnit(type: "GROSS_VALUE", amount: grossEuro, currency: "EUR", forexAmount: dollars, forexCurrency: "USD", exchangeRate: fx.inverse), at: 0)
+        } else {
+            guard gross.currency == net.currency, quotedRate == nil || decimalValue(quotedRate!) == 1,
+                  units.allSatisfy({ $0.forexCurrency == nil }) else { throw PortfolioIOError.invalid("Flatex: Fremdwährung passt nicht zur EUR-Abrechnung") }
+            grossEuro = gross.amount
+        }
+        let charges = units.filter { $0.type != "GROSS_VALUE" }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
+        let expected = decimalValue(grossEuro) + (type == "BUY" ? charges : -charges)
         guard expected == abs(decimalValue(net.amount)) else { throw PortfolioIOError.invalid("Flatex: Brutto, Kosten/Steuern und Nettobetrag stimmen nicht überein") }
-        let security = try importSecurity(&result, context, name: name, isin: position[2], wkn: position[3], currency: gross.currency)
-        guard security.currency == net.currency else { throw PortfolioIOError.invalid("Flatex: abweichende vorhandene Wertpapierwährung benötigt Original-FX-Nachweis") }
+        let security = try importSecurity(&result, context, name: name, isin: position[2], wkn: position[3], currency: securityCurrency)
+        guard security.currency == securityCurrency else { throw PortfolioIOError.invalid("Flatex: abweichende vorhandene Wertpapierwährung benötigt Original-FX-Nachweis") }
         try appendImportTransaction(&result, context, type: type, date: date, amount: absolute(net.amount), currency: net.currency, shares: shares, securityID: security.id, units: units, note: try finTechNote(text))
         if type == "DIVIDENDS" { result.transactions[result.transactions.count - 1].exDate = exDate }
     } catch { result.errors.append(error.localizedDescription); result.transactions = []; result.securities = [] }
