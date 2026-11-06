@@ -38,3 +38,7 @@ reference/kfintech/**/*.txt -text -whitespace
 reference/firstradesecuritiesinc/**/*.txt -text -whitespace
 reference/commsec/**/*.txt -text -whitespace
 reference/bondoracapital/**/*.txt -text -whitespace
+reference/dekabank/**/*.txt -text -whitespace
+reference/raiffeisenbankgruppe/**/*.txt -text -whitespace
+reference/easybankag/**/*.txt -text -whitespace
+reference/sutorbankgmbh/**/*.txt -text -whitespace

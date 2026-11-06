@@ -322,7 +322,7 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "75 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 67 Familien bleiben offen. Der Originalkorpus vergleicht 1134 finanzielle Belege und 15 reine Hinweise aus 1403 Originaltexten. 254 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
+      "scope": "84 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 58 Familien bleiben offen. Der Originalkorpus vergleicht 1405 finanzielle Belege und 15 reine Hinweise aus 1718 Originaltexten. 298 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten. Fehler sperren die betroffene Datei vor der Übernahme.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-fintechgroupbank.comparison.json",
@@ -865,10 +865,12 @@
       "id": "pdf.DekaBankPDFExtractor",
       "title": "DekaBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:75",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "34 von 53 öffentlichen Originalbelegen finanziell verglichen. Tagesauszüge und ausgewählte Quartalsberichte mit Handel, Erträgen, Gebühren, Steuern und Wiederanlage. 19 Varianten bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.DeutscheBankPDFExtractor",
@@ -924,28 +926,34 @@
       "id": "pdf.DZBankGruppePDFExtractor",
       "title": "DZBankGruppe",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:81",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "37 von 42 öffentlichen Originalbelegen finanziell verglichen. Wertpapierabrechnungen, Erträge und Union-Investment-Umsatzübersichten. Drei Abweichungen betreffen die Zuordnung von Nullsteuer-Units. Abgeschnittene Belege, unklare Konten und Aktiensplits bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/dzbankgruppe/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.EasyBankAGPDFExtractor",
       "title": "EasyBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:82",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "75 von 79 öffentlichen Originalbelegen finanziell verglichen. Käufe, Verkäufe, Sparpläne, Erträge, Auszüge und Steuerkorrekturen. Ein Dividendenstorno und drei Kapitalmaßnahmen bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/easybankag/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.EbasePDFExtractor",
       "title": "Ebase",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:83",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "38 von 40 öffentlichen Originalbelegen finanziell verglichen. FNZ-Bank- und ebase-Auszüge, Käufe, Verkäufe, Erträge, Vorabpauschalen und Wiederanlage. Zwei FX-Varianten ohne eindeutigen Liefer- oder Ausführungskurs bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/ebase/native.comparison.json"
+      ]
     },
     {
       "id": "pdf.ErsteBankPDFExtractor",
@@ -1135,10 +1143,12 @@
       "id": "pdf.JTDirektbankPDFExtractor",
       "title": "JTDirektbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:102",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 8 öffentlichen Originalbelegen finanziell verglichen. Deutsche und slowakische EUR-Tages- und Festgeldauszüge mit Saldenprüfung, Valuta und Zinssteuer. Storno und unzugeordnete Steuerbelastungen bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.KBCGroupNVPDFExtractor",
@@ -1404,10 +1414,12 @@
       "id": "pdf.RaiffeisenBankgruppePDFExtractor",
       "title": "RaiffeisenBankgruppe",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:129",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "41 von 49 öffentlichen Originalbelegen finanziell verglichen. EUR- und CHF-Handel, Erträge, Gebühren, Depot- und Kontoauszüge. Acht unvollständige oder widersprüchliche Originale bleiben geschützt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-raiffeisenbankgruppe.comparison.json"
+      ]
     },
     {
       "id": "pdf.RaisinBankAGPDFExtractor",
@@ -1619,10 +1631,12 @@
       "id": "pdf.SutorBankGmbHPDFExtractor",
       "title": "SutorBankGmbH",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:150",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "29 von 33 öffentlichen Originalbelegen finanziell verglichen. Sutor Bank und justTRADE mit Einzelhandel, Krypto, Erträgen, Gebühren, Steuern und Depotberichten. Vier Belege mit Originalfehlern bleiben gesperrt. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.SwisscardAECSPDFExtractor",
@@ -1648,10 +1662,12 @@
       "id": "pdf.SydbankASPDFExtractor",
       "title": "SydbankAS",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:153",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "6 von 6 öffentlichen Originalbelegen finanziell verglichen. DKK-Kauf, Verkauf und Dividenden mit dänischer Abrechnung, Courtage und Quellensteuer. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.TargobankPDFExtractor",
@@ -1766,10 +1782,12 @@
       "id": "pdf.VBankAGPDFExtractor",
       "title": "VBankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:165",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "5 von 5 öffentlichen Originalbelegen finanziell verglichen. EUR-Kauf, Verkauf und Ertrag sowie USD-Handel mit EUR-Netto, Devisenkurs und umgerechneter Provision. Weitere Layouts bleiben offen.",
+      "evidence": [
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.VDKBankNVPDFExtractor",

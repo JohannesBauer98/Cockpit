@@ -47,6 +47,16 @@ func runNativePDFCorpusChecks() throws -> Int {
             if bank == "wealthsimpleInvestmentsInc" { fixtureContext.accountCurrency = "CAD" }
             if ["stakeshopptyltd", "selfwealth", "commsec"].contains(bank) { fixtureContext.accountCurrency = "AUD" }
             if bank == "kfintech" { fixtureContext.accountCurrency = "INR" }
+            if ["dekabank", "dzbankgruppe", "sutorbankgmbh"].contains(bank) { fixtureContext.accountCurrency = "EUR" }
+            if bank == "sydbankas" { fixtureContext.accountCurrency = "DKK" }
+            if bank == "ebase" {
+                fixtureContext.accountCurrency = "EUR"
+                fixtureContext.currencyAccountIds = ["GBP": "cash-gbp", "USD": "cash-usd"]
+            }
+            if bank == "raiffeisenbankgruppe" {
+                fixtureContext.accountCurrency = ["Dividende13.txt", "Gebuehrenbelastung01.txt", "Kauf07.txt", "Kauf10.txt"].contains(file) ? "CHF" : "EUR"
+            }
+            if bank == "easybankag" { fixtureContext.accountCurrency = file == "Kauf35.txt" ? "USD" : "EUR" }
             let result = parsePDFText(input, context: fixtureContext)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
             let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)

@@ -29,7 +29,8 @@ all_layouts = (
     'austriananadibank', 'hargreaveslansdownplc', 'etrade', 'firstradesecuritiesinc', 'kfintech',
     'basellandschaftlichekantonalbank', 'stakeshopptyltd', 'selfwealth', 'ajbellsecuritieslimited', 'computershare',
     'akfbank', 'swisscardaecs', 'estateguru', 'abnamrogroup',
-    'barclaysbankirelandplc', 'commsec', 'advanziabank', 'bondoracapital', 'vzvermoegenszentrumag',
+    'barclaysbankirelandplc', 'commsec', 'advanziabank', 'bondoracapital', 'vzvermoegenszentrumag', 'vbankag',
+    'dekabank', 'sydbankas', 'dzbankgruppe', 'ebase', 'raiffeisenbankgruppe', 'easybankag', 'jtdirektbank', 'sutorbankgmbh',
 )
 extractor_names = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
 reports = []

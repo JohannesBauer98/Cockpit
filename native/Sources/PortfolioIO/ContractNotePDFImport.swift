@@ -10,6 +10,8 @@ enum ContractNoteBank: String {
   case ajBell = "AJ Bell Securities Limited"
   case computershare = "Computershare Trust Company, N.A."
   case vzDepotbank = "VZ Depotbank AG"
+  case vBank = "V-Bank AG"
+  case sydbank = "Sydbank A/S"
 
   static func identify(_ raw: String) -> Self? {
     if raw.contains("radicant bank ag"), raw.contains("Börsenabrechnung") { return .radicant }
@@ -23,6 +25,12 @@ enum ContractNoteBank: String {
       raw.contains("Börsenabrechnung") || raw.contains("Zahlbar Datum:")
     {
       return .vzDepotbank
+    }
+    if raw.contains("V-Bank AG"), raw.contains("Ausmachender Betrag") { return .vBank }
+    if raw.contains("Sydbank A/S"),
+      raw.contains("Fondsafregning") || raw.contains("Udbytte-meddelelse")
+    {
+      return .sydbank
     }
     return nil
   }
@@ -41,12 +49,210 @@ func parseContractNotePDF(_ raw: String, bank: ContractNoteBank, context: Import
     case .ajBell: try parseAJBellContract(document, context: context, result: &result)
     case .computershare: try parseComputersharePlan(document, context: context, result: &result)
     case .vzDepotbank: try parseVZDepotbankContract(document, context: context, result: &result)
+    case .vBank: try parseVBankContract(document, context: context, result: &result)
+    case .sydbank: try parseSydbankContract(document, context: context, result: &result)
     }
   } catch {
     result = ImportPreview(source: bank.rawValue)
     result.errors = ["\(bank.rawValue): \(error.localizedDescription)"]
   }
   return result
+}
+
+private func parseSydbankContract(
+  _ document: StatementPDFText, context: ImportContext, result: inout ImportPreview
+) throws {
+  let value = #"[.,\d]+"#
+  let currency = "DKK"
+  let isin = try document.single(#"^ISIN-kode:? ([A-Z]{2}[A-Z0-9]{9}[0-9])$"#, label: "ISIN")[1]
+  let isDividend = !document.matches(#"^Udbytte-meddelelse$"#).isEmpty
+  let type: String
+  let date: String
+  let name: String
+  let gross: String
+  let net: String
+  let shares: String
+  var units: [TransactionUnit] = []
+  if isDividend {
+    type = "DIVIDENDS"
+    let position = try document.single(
+      #"^Valørdato Værdipapir Afkasttype Afkast\n\d{2}\.\d{2}\.\d{4} \d+ ([^\n]+)\nISIN-kode: "#,
+      label: "Wertpapierzeile")
+    let holding = try document.single(
+      "^Beholdning (\(value)) Stk\\. Udbytte (\(value))$", label: "Bestand und Brutto")
+    let payment = try document.single(
+      "^Afkast i alt kr\\. (\(value)) indsættes den (\\d{2}\\.\\d{2}\\.\\d{4}) på konto [^\\n]+$",
+      label: "Ertrag und Gutschriftstag")
+    let tax = try document.optional("^- Skat \(value) % (\(value))$", label: "Quellensteuer")
+    if let tax {
+      units.append(
+        TransactionUnit(
+          type: "TAX", amount: try importNumber(tax, locale: "de", precision: 2), currency: currency
+        ))
+    } else if !document.matches(#"^- Skat\b[^\n]*$"#).isEmpty {
+      throw PortfolioIOError.invalid("Steuerzeile ist unvollständig.")
+    }
+    name = position[1]
+    date = try importDate(payment[2])
+    shares = try importNumber(holding[1], locale: "de")
+    gross = try importNumber(holding[2], locale: "de", precision: 2)
+    net = try importNumber(payment[1], locale: "de", precision: 2)
+  } else {
+    let order = try document.single(
+      #"^Du har den (\d{2})\.(\d{2})\.(\d{2}) kl\. (\d{2}:\d{2}:\d{2}) \(UTC: [^)]+\) (købt|solgt): ([^,\n]+)(?:,[^\n]*)?$"#,
+      label: "Handelsrichtung und Handelstag")
+    let position = try document.single(
+      "^Antal stk Fondskurs Kursværdi\\n(\(value)) \(value) (\(value))$",
+      label: "Stückzahl und Kurswert")
+    let charge = try document.single(
+      "^Kurtage\\n(?:Minimum|\(value) % af \(value)) (\(value))-?\\n\\(Handelsomkostninger i alt DKK (\(value))\\)$",
+      label: "Courtage in DKK")
+    let payment = try document.single("^I alt\\nDKK (\(value))$", label: "Netto in DKK")
+    type = order[5] == "købt" ? "BUY" : "SELL"
+    name = order[6].trimmingCharacters(in: .whitespaces)
+    date = try importDate("20\(order[3])-\(order[2])-\(order[1])T\(order[4])")
+    shares = try importNumber(position[1], locale: "de")
+    gross = try importNumber(position[2], locale: "de", precision: 2)
+    net = try importNumber(payment[1], locale: "de", precision: 2)
+    let fee = try importNumber(charge[1], locale: "de", precision: 2)
+    guard try fee == importNumber(charge[2], locale: "de", precision: 2) else {
+      throw PortfolioIOError.invalid("Courtage und Gesamtkosten stimmen nicht überein.")
+    }
+    units.append(TransactionUnit(type: "FEE", amount: fee, currency: currency))
+  }
+  try reconcileContract(type: type, gross: gross, net: net, fees: units)
+  guard decimalValue(shares) > 0 else {
+    throw PortfolioIOError.invalid("Stückzahl muss positiv sein.")
+  }
+  let security = try contractSecurity(
+    name, isin: isin, currency: currency,
+    context: context, result: &result)
+  try appendImportTransaction(
+    &result, context, type: type, date: date, amount: net,
+    currency: currency, shares: shares, securityID: security.id, units: units)
+}
+
+private func parseVBankContract(
+  _ document: StatementPDFText, context: ImportContext, result: inout ImportPreview
+) throws {
+  let firstPage = try document.single(
+    #"^((?:Kauf|Verkauf)(?: \((?:Zeichnung|Rücknahme)\))?|Erträgnisabrechnung)\n([\s\S]+?)\nDer Abrechnungsbetrag wird mit Valuta [^\n]+$"#,
+    label: "Abrechnungsteil bis zum Valutahinweis")
+  let body = StatementPDFText(firstPage[2])
+  let title = firstPage[1]
+  let type = title.hasPrefix("Kauf") ? "BUY" : title.hasPrefix("Verkauf") ? "SELL" : "DIVIDENDS"
+  let isDividend = type == "DIVIDENDS"
+  let datePattern = #"\d{2}\.\d{2}\.\d{4}"#
+  let valuePattern = #"[.,\d]+"#
+  let name = try body.single(#"^Wertpapierbezeichnung (\S.*)$"#, label: "Wertpapierbezeichnung")[1]
+  let isin = try body.single(#"^ISIN ([A-Z]{2}[A-Z0-9]{9}[0-9])$"#, label: "ISIN")[1]
+  let wkn = try body.single(#"^WKN ([A-Z0-9]{6})$"#, label: "WKN")[1]
+  let position = try body.single("^Nominal ?/ ?Stück (\(valuePattern)) ST$", label: "Stückzahl")[1]
+  let shares = try importNumber(position, locale: "de")
+  guard decimalValue(shares) > 0 else {
+    throw PortfolioIOError.invalid("Stückzahl muss positiv sein.")
+  }
+  let net = try body.single(
+    "^Ausmachender Betrag ([A-Z]{3}) (- )?(\(valuePattern))$", label: "Abrechnungsbetrag")
+  guard (net[2] == "- ") == (type == "BUY") else {
+    throw PortfolioIOError.invalid("Vorzeichen des Abrechnungsbetrags ist widersprüchlich.")
+  }
+  let currency = net[1]
+  let amount = try importNumber(net[3], locale: "de", precision: 2)
+  let date: String
+  let securityCurrency: String
+  let gross: String
+  var exDate: String?
+  var units: [TransactionUnit] = []
+  var forexRate: Decimal?
+  if isDividend {
+    let dividend = try body.single(
+      "^Ausschüttung ([A-Z]{3}) (\(valuePattern)) pro Anteil$", label: "Ertrag pro Anteil")
+    securityCurrency = try body.single(#"^Währung ([A-Z]{3})$"#, label: "Wertpapierwährung")[1]
+    guard dividend[1] == currency, securityCurrency == currency else {
+      throw PortfolioIOError.invalid(
+        "Ausschüttung in Fremdwährung ist nicht eindeutig abrechenbar.")
+    }
+    let price = try decimalValue(importNumber(dividend[2], locale: "de"))
+    gross = decimalString(rounded(price * decimalValue(shares)))
+    date = try importDate(body.single("^Zahlungstag (\(datePattern))$", label: "Zahlungstag")[1])
+    exDate = try body.optional("^Ex-Tag (\(datePattern))$", label: "Ex-Tag").map {
+      try importDate($0)
+    }
+  } else {
+    let execution = try body.single(
+      "^Handelstag / Zeit (\(datePattern) \\d{2}:\\d{2}:\\d{2})$", label: "Handelszeit")
+    date = try importDate(execution[1])
+    securityCurrency = try body.single("^Kurs ([A-Z]{3}) \(valuePattern)$", label: "Kurswährung")[1]
+    let printed = try body.single(
+      "^Kurswert ([A-Z]{3}) (- )?(\(valuePattern))$", label: "Kurswert")
+    guard printed[1] == securityCurrency, (printed[2] == "- ") == (type == "BUY") else {
+      throw PortfolioIOError.invalid("Kurswert und Handelsrichtung widersprechen sich.")
+    }
+    let foreignGross = try importNumber(printed[3], locale: "de", precision: 2)
+    if securityCurrency == currency {
+      guard body.matches(#"^Devisenkurs [^\n]+$"#).isEmpty else {
+        throw PortfolioIOError.invalid("Unerwarteter Devisenkurs bei gleicher Währung.")
+      }
+      gross = foreignGross
+    } else {
+      let quote = try body.single(
+        "^Devisenkurs ([A-Z]{3})/([A-Z]{3}) (\(valuePattern))$", label: "Devisenkurs")
+      let directRate = try decimalValue(importNumber(quote[3], locale: "de"))
+      guard quote[1] == currency, quote[2] == securityCurrency, directRate > 0 else {
+        throw PortfolioIOError.invalid("Devisenkurs passt nicht zu Kurs- und Kontowährung.")
+      }
+      let rate = rounded(1 / directRate, scale: 10)
+      forexRate = rate
+      gross = decimalString(rounded(decimalValue(foreignGross) * rate))
+      units.append(
+        TransactionUnit(
+          type: "GROSS_VALUE", amount: gross, currency: currency,
+          forexAmount: foreignGross, forexCurrency: securityCurrency,
+          exchangeRate: decimalString(rate)))
+    }
+  }
+
+  let taxes = ["Kapitalertrags?steuer", "Solidaritätszuschlag", "Kirchensteuer"]
+  let fees = ["Bank-Provision", "Abwicklungsgebühren", "Spesen", "Gebühren", "Courtage"]
+  for (unitType, labels) in [("TAX", taxes), ("FEE", fees)] {
+    for label in labels {
+      let rows = body.matches("^\(label) (?:\\* )?([A-Z]{3}) (- ?)?(\(valuePattern))$")
+      guard rows.count <= 1, rows.count == body.matches("^\(label) [^\\n]+$").count else {
+        throw PortfolioIOError.invalid("Gebühren- oder Steuerzeile ist mehrdeutig.")
+      }
+      guard let row = rows.first else { continue }
+      let value = try importNumber(row[3], locale: "de", precision: 2)
+      guard !row[2].isEmpty || value == "0" else {
+        throw PortfolioIOError.invalid("Steuer- oder Gebührenrichtung ist nicht belegt.")
+      }
+      if row[2].isEmpty { continue }
+      if row[1] == currency {
+        units.append(TransactionUnit(type: unitType, amount: value, currency: currency))
+      } else {
+        guard row[1] == securityCurrency, let rate = forexRate else {
+          throw PortfolioIOError.invalid("Umrechnung der Steuer oder Gebühr fehlt.")
+        }
+        units.append(
+          TransactionUnit(
+            type: unitType, amount: decimalString(rounded(decimalValue(value) * rate)),
+            currency: currency, forexAmount: value, forexCurrency: row[1],
+            exchangeRate: decimalString(rate)))
+      }
+    }
+  }
+  try reconcileContract(
+    type: type, gross: gross, net: amount, fees: units.filter { $0.type != "GROSS_VALUE" })
+  let security = try contractSecurity(
+    name, isin: isin, code: wkn, currency: securityCurrency,
+    context: context, result: &result)
+  try appendImportTransaction(
+    &result, context, type: type, date: date, amount: amount,
+    currency: currency, shares: shares, securityID: security.id, units: units)
+  if let exDate {
+    result.transactions[result.transactions.index(before: result.transactions.endIndex)].exDate =
+      exDate
+  }
 }
 
 private func parseVZDepotbankContract(

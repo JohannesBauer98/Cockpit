@@ -88,6 +88,12 @@ do {
       { try runBarclaysBankIrelandChecks() },
       { try runCommSecChecks() },
       { try runBondoraCapitalChecks() },
+      { try runDekaBankChecks() },
+      { try runDZBankGroupChecks() },
+      { try runEbaseChecks() },
+      { try runRaiffeisenChecks() },
+      { try runEasyBankChecks() },
+      { try runSutorBankChecks() },
       { try runContractNotePDFChecks() },
       { try runPaymentStatementPDFChecks() },
     ]

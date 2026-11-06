@@ -7,6 +7,7 @@ enum PaymentStatementBank: String {
   case swisscard = "Swisscard AECS GmbH"
   case estateGuru = "Estateguru"
   case advanzia = "Advanzia Bank S.A."
+  case jtDirektbank = "J&T Direktbank / J&T BANKA"
 
   static func identify(_ raw: String) -> Self? {
     if raw.contains("Swisscard AECS GmbH"), raw.contains("Datum Transaktion Betrag in") {
@@ -23,6 +24,8 @@ enum PaymentStatementBank: String {
     {
       return .advanzia
     }
+    if raw.contains("J&T Direktbank"), raw.contains("Kontoauszug Nr.") { return .jtDirektbank }
+    if raw.contains("J&T BANKA"), raw.contains("VÝPIS Z ÚČTU") { return .jtDirektbank }
     return nil
   }
 }
@@ -37,12 +40,123 @@ func parsePaymentStatementPDF(_ raw: String, bank: PaymentStatementBank, context
     case .swisscard: try parseSwisscardStatement(document, context: context, result: &result)
     case .estateGuru: try parseEstateGuruStatement(document, context: context, result: &result)
     case .advanzia: try parseAdvanziaStatement(document, context: context, result: &result)
+    case .jtDirektbank: try parseJTStatement(document, context: context, result: &result)
     }
   } catch {
     result = ImportPreview(source: bank.rawValue)
     result.errors = ["\(bank.rawValue): \(error.localizedDescription)"]
   }
   return result
+}
+
+private func parseJTStatement(
+  _ document: StatementPDFText, context: ImportContext, result: inout ImportPreview
+) throws {
+  let number = #"[.\d]+,\d{2}"#
+  if document.text.contains("VÝPIS Z ÚČTU") {
+    let currency = try document.single(
+      #"^Mena účtu: ([A-Z]{3})(?: [^\n]+)?$"#, label: "Kontowährung")[1]
+    let day = #"\d{2}\. \d{2}\. \d{4}"#
+    let value = #"[.\d ]+,\d{2}"#
+    let rate = try document.optional(
+      #"^Aktuálna úroková sadzba \(p\.a\.\): ([.,\d]+ %)$"#, label: "Zinssatz")
+    let opening = try document.single(
+      "^Počiatočný zostatok (\(value)) \(currency)$", label: "Anfangssaldo")[1]
+    let closing = try document.single(
+      "^Konečný zostatok (\(value)) \(currency)$", label: "Endsaldo")[1]
+    let interest = try document.single(
+      "^\(day) Vysporiadanie úroku vkladu (\(value))\\n(\(day))(?: [^\\n]+)?$",
+      label: "Zinsgutschrift und Valuta")
+    let tax = document.matches("^(\(day)) Daň z úrokov -(\(value))$")
+    let removal = document.matches(
+      "^\(day) Ukončenie vkladu [^\\n]+ -(\(value))\\n(\(day)) Banka protiúčtu: [^\\n]+$")
+    guard tax.count <= 1, tax.count == document.matches("^\(day) Daň z úrokov [^\\n]+$").count,
+      removal.count <= 1,
+      removal.count == document.matches("^\(day) Ukončenie vkladu [^\\n]+$").count,
+      tax.first.map({ $0[1] == interest[2] }) ?? true
+    else { throw PortfolioIOError.invalid("Zinssteuer oder Festgeldauszahlung ist mehrdeutig.") }
+    func amount(_ text: String) throws -> Decimal {
+      try decimalValue(importNumber(text, locale: "de", precision: 2))
+    }
+    let taxValue = try tax.first.map { try amount($0[2]) } ?? 0
+    let payment = try removal.first.map { try amount($0[1]) } ?? 0
+    let net = try amount(interest[1]) - taxValue
+    guard net >= 0, try amount(opening) + net - payment == amount(closing) else {
+      throw PortfolioIOError.invalid(
+        "Zinsen, Steuer und Auszahlung stimmen nicht mit dem Auszugssaldo überein.")
+    }
+    let units =
+      tax.isEmpty
+      ? []
+      : [
+        TransactionUnit(type: "TAX", amount: decimalString(taxValue), currency: currency)
+      ]
+    try appendImportTransaction(
+      &result, context, type: "INTEREST",
+      date: importDate(interest[2].replacingOccurrences(of: " ", with: "")),
+      amount: decimalString(net), currency: currency, units: units,
+      note: rate.map { "\($0) p.a." })
+    if let row = removal.first {
+      try appendImportTransaction(
+        &result, context, type: "REMOVAL",
+        date: importDate(row[2].replacingOccurrences(of: " ", with: "")),
+        amount: decimalString(payment), currency: currency, note: "Ukončenie vkladu")
+    }
+    return
+  }
+
+  let headers = document.matches(#"^([A-Z]{3})-Konto Kontonummer (\S+)$"#)
+  let years = Set(document.matches(#"^.*Kontoauszug Nr\. \d{1,2}/(\d{4})$"#).map { $0[1] })
+  guard let header = headers.first, let year = years.first, years.count == 1,
+    headers.allSatisfy({ $0[1] == header[1] && $0[2] == header[2] })
+  else { throw PortfolioIOError.invalid("Kontonummer, Auszugsjahr oder Währung ist uneindeutig.") }
+  let block = try document.single(
+    "^alter Kontostand(?: vom \\d{2}\\.\\d{2}\\.\\d{4})? (\(number)) ([SH])\\n([\\s\\S]+?)"
+      + "\\nneuer Kontostand vom \\d{2}\\.\\d{2}\\.\\d{4} (\(number)) ([SH])$",
+    label: "Buchungen zwischen Anfangs- und Endsaldo")
+  let table = StatementPDFText(block[3])
+  let start = #"^(\d{2}\.\d{2}\.) \d{2}\.\d{2}\. "#
+  let rows = table.matches(start + "([^\\n]+) (\(number)) ([SH])$")
+  guard !rows.isEmpty, rows.count == table.matches(start + "[^\\n]+$").count else {
+    throw PortfolioIOError.invalid("Der Kontoauszug enthält unvollständige Buchungszeilen.")
+  }
+  func signed(_ number: String, _ sign: String) throws -> Decimal {
+    try decimalValue(importNumber(number, locale: "de", precision: 2)) * (sign == "S" ? -1 : 1)
+  }
+  var balance = try signed(block[1], block[2])
+  var transfers: [StatementPayment] = []
+  var interest: [StatementPayment] = []
+  for row in rows {
+    let amount = try signed(row[3], row[4])
+    balance += amount
+    let date = try importDate(row[1] + year)
+    let label = row[2]
+    if regexFirst(label, #"^Abschluss lt\. Anlage \d$"#) != nil, row[4] == "H" {
+      interest.append(
+        StatementPayment(type: "INTEREST", date: date, amount: decimalString(amount), note: nil))
+    } else {
+      let note: String
+      switch label {
+      case "Überweisungsgutschr.": note = "Überweisungsgutschrift"
+      case "Dauerauftragsgutschr": note = "Dauerauftragsgutschrift"
+      case "Überweisungsauftrag", "Spar/Fest/Termingeld", "Umbuchung": note = label
+      default:
+        throw PortfolioIOError.invalid(
+          "Storno, separat belastete Steuer oder unbekannte Buchungsart.")
+      }
+      transfers.append(
+        StatementPayment(
+          type: row[4] == "S" ? "REMOVAL" : "DEPOSIT", date: date,
+          amount: decimalString(abs(amount)), note: note))
+    }
+  }
+  guard try balance == signed(block[4], block[5]) else {
+    throw PortfolioIOError.invalid(
+      "Die erkannten Buchungen stimmen nicht mit dem Auszugssaldo überein.")
+  }
+  for row in transfers + interest {
+    try row.append(to: &result, context: context, currency: header[1])
+  }
 }
 
 private func parseAdvanziaStatement(

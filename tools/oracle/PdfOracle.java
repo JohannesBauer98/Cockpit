@@ -115,6 +115,30 @@ public class PdfOracle {
                 case "vbankag" -> new VBankAGPDFExtractor(client);
                 case "vzvermoegenszentrumag" -> new VZVermoegenszentrumAGPDFExtractor(client);
                 case "sydbankas" -> new SydbankASPDFExtractor(client);
+                case "sutorbankgmbh" -> new SutorBankGmbHPDFExtractor(client) {
+                    @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
+                        return List.of(new SecuritySearchProvider() {
+                            @Override public List<ResultItem> getCoins() {
+                                return List.of(new CoinGeckoQuoteFeed.Coin("bitcoin", "BTC", "Bitcoin").asResultItem(),
+                                        new CoinGeckoQuoteFeed.Coin("stellar", "XLM", "Stellar").asResultItem());
+                            }
+                        });
+                    }
+                };
+                case "erstebank" -> new ErsteBankPDFExtractor(client);
+                case "targobank" -> new TargobankPDFExtractor(client);
+                case "postfinance" -> new PostfinancePDFExtractor(client);
+                case "jtdirektbank" -> new JTDirektbankPDFExtractor(client);
+                case "quirinbankag" -> new QuirinBankAGPDFExtractor(client);
+                case "swissquote" -> new SwissquotePDFExtractor(client) {
+                    @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
+                        return List.of(new SecuritySearchProvider() {
+                            @Override public List<ResultItem> getCoins() {
+                                return List.of(new CoinGeckoQuoteFeed.Coin("bitcoin", "BTC", "Bitcoin").asResultItem());
+                            }
+                        });
+                    }
+                };
                 case "xtb-csv" -> new XTBCSVExtractor(client);
                 case "traderepublic-csv" -> new TradeRepublicCSVExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
@@ -168,7 +192,7 @@ public class PdfOracle {
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
                 if (args[0].endsWith("-csv") || Set.of("robinhood", "schwab", "hargreaveslansdownplc",
-                        "stakeshopptyltd", "selfwealth", "computershare").contains(args[0])) {
+                        "stakeshopptyltd", "selfwealth", "computershare", "sutorbankgmbh", "swissquote").contains(args[0])) {
                     row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
                 }
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
