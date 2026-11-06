@@ -1,11 +1,8 @@
 from pathlib import Path
-import importlib.util
 import tempfile
 import unittest
 
-spec = importlib.util.spec_from_file_location('native_release', Path(__file__).resolve().parents[1] / 'tools/native_release.py')
-release = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(release)
+import native_release as release
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
@@ -29,15 +26,13 @@ class ReleaseEvidenceTests(unittest.TestCase):
 
     def test_successful_process_alone_is_not_test_evidence(self):
         self.assertEqual(release.parse_view_checks('131 native view and CSV checks passed.'), 131)
-        self.assertEqual(release.parse_factory_tests('Ran 6 tests in 0.001s\n\nOK\n'), 6)
-        for parse, log in ((release.parse_view_checks, 'Build complete'), (release.parse_factory_tests, 'Ran 6 tests in 0.001s\nFAILED'), (release.parse_factory_tests, 'Ran 0 tests in 0s\nOK')):
-            with self.assertRaises(ValueError):
-                parse(log)
+        with self.assertRaises(ValueError):
+            release.parse_view_checks('Build complete')
 
     def test_fixture_and_source_changes_invalidate_run_but_private_work_is_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ('native', 'reference', 'tools', 'factory', '.local'):
+            for name in ('native', 'reference', 'tools', '.local'):
                 (root / name).mkdir()
             swift = root / 'native/App.swift'
             fixture = root / 'reference/test.json'

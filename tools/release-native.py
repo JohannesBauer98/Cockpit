@@ -12,7 +12,7 @@ import sys
 import uuid
 
 from example_fixture import example_xml_path
-from native_release import native_source_hash, parse_factory_tests, parse_native_checks, parse_view_checks, sha256, summarize_pdf_corpus, verification_inputs
+from native_release import native_source_hash, parse_native_checks, parse_view_checks, sha256, summarize_pdf_corpus, verification_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -64,8 +64,7 @@ def main() -> None:
         return log
 
     py = sys.executable
-    run('factory', [py, 'tools/factory.py', 'check'])
-    unit_tests = parse_factory_tests(run('factory-tests', [py, '-m', 'unittest', 'discover', '-s', 'factory', '-p', 'test_*.py']))
+    run('release-tool-tests', [py, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_native_release.py'])
     checks = parse_native_checks(run('native-checks', [py, 'tools/check-native.py']))
     optimized = parse_native_checks(run('optimized-native-checks', [py, 'tools/check-native.py', '--configuration', 'release']))
     if optimized != checks:
@@ -98,7 +97,6 @@ def main() -> None:
         'releaseBuild': 'passed', 'adHocSignatureVerification': 'passed',
         'nativeChecks': checks, 'nativeViewAssertions': views,
         'optimizedNativeChecks': optimized,
-        'factoryChecks': 'passed', 'factoryUnitTests': unit_tests,
         'optionalChecksEnabled': sorted(key for key in environment if key.startswith('PP_')),
         'logs': logs,
         'verificationInputsSha256': hashlib.sha256(json.dumps(before, sort_keys=True).encode()).hexdigest(),

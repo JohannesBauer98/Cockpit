@@ -16,7 +16,7 @@ The fixture tool copies the unencrypted `Vermoegen_Example.xml` from Downloads i
 ## Implement a change
 
 1. Check `git status --short` and read the closest `AGENTS.md`. The Swift package manifest defines target dependencies. The [architecture guide](ARCHITECTURE.md) explains the data boundaries.
-2. Find the relevant feature and open task in [factory](../factory/README.md). For changed financial or format behavior, inspect the pinned PP 0.90.0 source and establish the expected result with the installed JAR.
+2. For changed financial or format behavior, inspect the pinned PP 0.90.0 source and establish the expected result with the installed JAR.
 3. Extend the owning target. Add or update a focused regression when the available checks would miss the changed behavior. Update scope and evidence paths if the verification changes.
 4. Run the matching module checks, then the integration checks and an app build. Exercise affected workflows visibly with the local example in a separate database. Record the paths and outcomes checked.
 
@@ -24,8 +24,7 @@ The fixture tool copies the unencrypted `Vermoegen_Example.xml` from Downloads i
 python3 tools/check-native.py
 PP_CHECK_MODULES=io,persistence python3 tools/check-native.py
 python3 native/UITests/check.py
-python3 tools/factory.py check
-python3 -m unittest discover -s factory -p 'test_*.py'
+python3 -m unittest discover -s tools -p 'test_native_release.py'
 ```
 
 The executable Swift suite and headless view checks work with the local Command Line Tools. The XCTest target requires a full Xcode installation in this environment. The [verification guide](VERIFICATION.md) explains the public fixture, the optional suites, and what each layer establishes.
@@ -42,7 +41,7 @@ Use the shared `FinancialValue` and `FinancialContent` components when introduci
 python3 tools/release-native.py
 ```
 
-Keep the source tree and verification inputs stable while the command runs. The release script executes the native checks in debug and optimized configurations, the local OAuth protocol checks, headless view checks, factory checks, and an ad hoc signed app build. Logs stay in `.local/releases/`. The checkpoint records the verified inputs and binary hash. Add `--with-optional-checks` to include explicitly set `PP_*` verification options.
+Keep the source tree and verification inputs stable while the command runs. The release script executes the native checks in debug and optimized configurations, the local OAuth protocol checks, headless view checks, release tooling tests, and an ad hoc signed app build. Logs stay in `.local/releases/`. The checkpoint records the verified inputs and binary hash. Add `--with-optional-checks` to include explicitly set `PP_*` verification options.
 
 Commit the checked tree before packaging the app and tracked sources.
 

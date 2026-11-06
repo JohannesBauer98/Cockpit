@@ -22,10 +22,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check factory evidence and task graph
-        run: |
-          python3 tools/factory.py check
-          python3 -m unittest discover -s factory -p 'test_*.py'
+      - name: Check release tooling
+        run: python3 -m unittest discover -s tools -p 'test_native_release.py'
       - name: Check native business rules and public reference cases
         env:
           PP_LOCAL_OAUTH_CHECK: '1'

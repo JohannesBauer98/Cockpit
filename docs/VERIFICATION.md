@@ -1,6 +1,6 @@
 # Verification
 
-The baseline is Portfolio Performance 0.90.0 at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. The independent oracle executes the installed original JAR. The [feature inventory](../factory/features.json) records which cases have evidence, which implementations are partial, and which variants are still open.
+The baseline is Portfolio Performance 0.90.0 at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. The independent oracle executes the installed original JAR. The [reference directory](../reference/README.md) contains recorded comparisons and their scope.
 
 ## Check layers
 
@@ -8,8 +8,8 @@ The baseline is Portfolio Performance 0.90.0 at commit `789cbb149c2d891d9c353dba
 | --- | --- | --- |
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |
 | Headless views | `python3 native/UITests/check.py` | View data, report construction, and selected app-state workflows with an injected SQLite database |
-| Factory | `python3 tools/factory.py check` | Feature and task schema, dependency graph, and evidence requirements |
-| Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, factory tests, an app build, and code signature |
+| Release tooling | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Check summary validation, verification inputs, and PDF corpus counts |
+| Release candidate | `python3 tools/release-native.py` | The native assertions in debug and release, headless views, release tooling tests, an app build, and code signature |
 | Visible smoke test | App build with a fresh SQLite file under `.local` | The windows and controls actually exercised |
 | Original comparison | `tools/oracle/` and `reference/` | The exact inputs, fields, and behaviors recorded per case |
 
@@ -40,4 +40,4 @@ Keep private portfolios, provider credentials, raw logs with private data, and g
 - The provider comparisons distinguish parser fixtures and simulated HTTP transport from authenticated live requests. Local OAuth tests exercise loopback, state, refresh, cancellation, and races. Browser login and the interactive Keychain flow require a separate check.
 - GUI evidence should identify the tested build, input, and steps. A screenshot or headless view check covers only the layout or behavior it actually exercises. Record the exact interactions separately from the release check counts.
 
-Git history preserves the old per-iteration reports and test handouts. Add current evidence to the relevant reference and factory entries so that future implementations can find the decision and its limits together.
+Git history preserves the old per-iteration reports and test handouts. Add current evidence to the relevant reference files so that future implementations can find the decision and its limits together.
