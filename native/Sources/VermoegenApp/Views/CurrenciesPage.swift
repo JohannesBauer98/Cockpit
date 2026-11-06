@@ -90,9 +90,7 @@ struct CurrenciesPage: View {
         }
         Divider()
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-          FinancialValue(
-            "1 \(selected.id.base) = \(formattedReferenceRate(rows.last?.rate)) \(selected.id.quote)"
-          )
+          Text("1 \(selected.id.base) = \(formattedReferenceRate(rows.last?.rate)) \(selected.id.quote)")
           .font(.title2.weight(.semibold)).monospacedDigit()
           if let latest = rows.last {
             Text(WorkbenchFormat.dayLabel(latest.id)).font(.caption).foregroundStyle(.secondary)
@@ -124,7 +122,7 @@ struct CurrenciesPage: View {
           TableColumn(L10n.text("Kurswährung")) { _ in Text(selected.id.quote) }.width(
             min: 74, ideal: 99)
           TableColumn(L10n.text("Wechselkurs")) { row in
-            FinancialValue(formattedReferenceRate(row.rate)).monospacedDigit()
+            Text(formattedReferenceRate(row.rate)).monospacedDigit()
               .textSelection(.enabled)
           }.width(min: 100, ideal: 180)
         }
@@ -186,10 +184,6 @@ struct PriceHistoryChart: View {
   @State private var selection = ChartSelection<Date>()
 
   var body: some View {
-    FinancialContent(minHeight: height) { chart }
-  }
-
-  @ViewBuilder private var chart: some View {
     if let first = points.first, let last = points.last {
       let dates = points.map(\.date)
       let selected = selection.value.flatMap { date in points.first { $0.date == date } }

@@ -342,7 +342,7 @@ struct MetricCard: View {
   let symbol: String
   var featured = false
   var detailColor: Color = .secondary
-  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  var masksValue = true
 
   var body: some View {
     VStack(alignment: .leading, spacing: 7) {
@@ -356,13 +356,12 @@ struct MetricCard: View {
           .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
           .accessibilityHidden(true)
       }
-      FinancialValue(value).font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
-        .minimumScaleFactor(0.60)
-      if hidesFinancialValues {
-        FinancialValue("").font(.caption)
-      } else {
-        Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
+      Group {
+        if masksValue { FinancialValue(value) } else { Text(value) }
       }
+      .font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
+      .minimumScaleFactor(0.60)
+      Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
     }
     .padding(14)
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -461,14 +460,16 @@ struct WealthChart: View {
   var valueLabel = L10n.text("Vermögen")
   var chartLabel = L10n.text("Vermögensentwicklung")
   var chartHeight: CGFloat = 225
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
-  var body: some View {
-    FinancialContent(minHeight: chartHeight) { chart }
-  }
+  private var masksAmounts: Bool { hidesFinancialValues && !returnSeries }
 
-  @ViewBuilder private var chart: some View {
+  var body: some View {
     let plottedPoints = returnSeries ? points.filter { $0.returnPercent?.isFinite == true } : points
+    let scale = masksAmounts
+      ? chartTrendScale(plottedPoints.lazy.flatMap { showCapital ? [$0.value, $0.invested] : [$0.value] })
+      : 1
     let dates = plottedPoints.compactMap { WorkbenchFormat.day($0.date) }
     let selectedPoint = selection.value.map(WorkbenchFormat.iso).flatMap { day in
       plottedPoints.first { $0.date == day }
@@ -498,24 +499,25 @@ struct WealthChart: View {
                 }
               } else if !returnSeries {
                 AreaMark(
-                  x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value),
+                  x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value / scale),
                   series: .value(L10n.text("Reihe"), valueLabel)
                 )
                 .foregroundStyle(WorkbenchChartStyle.areaGradient())
                 LineMark(
-                  x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value),
+                  x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value / scale),
                   series: .value(L10n.text("Reihe"), valueLabel)
                 )
                 .foregroundStyle(WorkbenchChartStyle.primary)
                 .lineStyle(WorkbenchChartStyle.lineStroke)
                 if plottedPoints.count == 1 || point.date == selectedPoint?.date {
-                  PointMark(x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value))
+                  PointMark(
+                    x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value / scale))
                     .foregroundStyle(WorkbenchChartStyle.primary)
                 }
                 if showCapital {
                   LineMark(
                     x: .value(L10n.text("Datum"), day),
-                    y: .value(L10n.text("Kapital"), point.invested),
+                    y: .value(L10n.text("Kapital"), point.invested / scale),
                     series: .value(L10n.text("Reihe"), L10n.text("Kapital"))
                   )
                   .foregroundStyle(WorkbenchChartStyle.muted)
@@ -532,7 +534,7 @@ struct WealthChart: View {
           nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
         }
         .workbenchDateAxis(spansYears: spansYears)
-        .workbenchValueAxis { value in
+        .workbenchValueAxis(showLabels: !masksAmounts) { value in
           returnSeries ? WorkbenchFormat.percent(value) :
             value.formatted(.number.notation(.compactName).locale(WorkbenchFormat.locale))
         }
@@ -540,7 +542,7 @@ struct WealthChart: View {
         .accessibilityLabel(returnSeries ? L10n.text("Zeitgewichtete Rendite") : chartLabel)
         ChartDetailStrip(
           title: selectedPoint.map { WorkbenchFormat.dayLabel($0.date) },
-          values: selectedPoint.map(detailValues) ?? [])
+          values: masksAmounts ? [] : selectedPoint.map(detailValues) ?? [])
         if !returnSeries && showCapital {
           HStack(spacing: 14) {
             Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
@@ -553,6 +555,7 @@ struct WealthChart: View {
       .onChange(of: dates.first) { _, _ in selection.reset() }
       .onChange(of: dates.last) { _, _ in selection.reset() }
       .onChange(of: returnSeries) { _, _ in selection.reset() }
+      .onChange(of: masksAmounts) { _, _ in selection.reset() }
       .onChange(of: currency) { _, _ in selection.reset() }
     }
   }

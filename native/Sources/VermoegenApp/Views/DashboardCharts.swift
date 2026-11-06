@@ -217,8 +217,10 @@ struct DashboardSeriesChart: View {
   let output: DashboardChartOutput
   let isReturn: Bool
   let currency: String
-  var showYAxis = true
-  var height: CGFloat = 190
+  let showYAxis: Bool
+  let height: CGFloat
+  let showsMonetaryTrend: Bool
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var selection = ChartSelection<Date>()
 
   private let dates: [Date]
@@ -232,11 +234,12 @@ struct DashboardSeriesChart: View {
 
   init(
     output: DashboardChartOutput, isReturn: Bool, currency: String, showYAxis: Bool = true,
-    height: CGFloat = 190
+    height: CGFloat = 190, showsMonetaryTrend: Bool = false
   ) {
     self.output = output
     self.isReturn = isReturn
     self.currency = currency
+    self.showsMonetaryTrend = showsMonetaryTrend
     self.showYAxis = showYAxis
     self.height = height
     let layers = output.plotLayers
@@ -251,8 +254,14 @@ struct DashboardSeriesChart: View {
     dates = grouped.keys.sorted()
   }
 
+  private var masksAmounts: Bool { hidesFinancialValues && !isReturn }
+
   var body: some View {
-    FinancialContent(minHeight: height) { chartContent }
+    if masksAmounts && !showsMonetaryTrend {
+      FinancialPrivacyNotice(minHeight: height)
+    } else {
+      chartContent
+    }
   }
 
   @ViewBuilder private var chartContent: some View {
@@ -271,6 +280,9 @@ struct DashboardSeriesChart: View {
     } else {
       let date = selection.value
       let selected = date.flatMap { pointsByDate[$0] } ?? []
+      let scale = masksAmounts
+        ? chartTrendScale(layers.lazy.flatMap { $0.series.points.lazy.map(\.value) })
+        : 1
       let chart = Chart {
         ForEach(layers) { layer in
           let series = layer.series
@@ -281,12 +293,12 @@ struct DashboardSeriesChart: View {
             : WorkbenchChartStyle.lineStroke
           ForEach(series.points) { point in
             if series.bar {
-              barMark(point, layer: layer)
+              barMark(point, layer: layer, scale: scale)
             } else if series.stroke == .none {
               // A visible NONE series still contributes to the original axis range.
               LineMark(
                 x: .value(L10n.text("Datum"), point.date),
-                y: .value(L10n.text("Wert"), point.value),
+                y: .value(L10n.text("Wert"), point.value / scale),
                 series: .value(L10n.text("Datenreihe"), series.id)
               )
               .opacity(0).accessibilityHidden(true)
@@ -294,7 +306,7 @@ struct DashboardSeriesChart: View {
               if series.area || (!output.usesProfileStyles && layers.count == 1) {
                 let area = AreaMark(
                   x: .value(L10n.text("Datum"), point.date),
-                  y: .value(L10n.text("Wert"), point.value),
+                  y: .value(L10n.text("Wert"), point.value / scale),
                   series: .value(L10n.text("Datenreihe"), series.id), stacking: .unstacked
                 ).zIndex(layer.areaZ)
                 area.foregroundStyle(
@@ -302,7 +314,7 @@ struct DashboardSeriesChart: View {
               }
               LineMark(
                 x: .value(L10n.text("Datum"), point.date),
-                y: .value(L10n.text("Wert"), point.value),
+                y: .value(L10n.text("Wert"), point.value / scale),
                 series: .value(L10n.text("Datenreihe"), series.id)
               )
               .foregroundStyle(color(series, index: layer.paletteIndex))
@@ -311,7 +323,7 @@ struct DashboardSeriesChart: View {
               if series.points.count == 1 || point.date == date {
                 PointMark(
                   x: .value(L10n.text("Datum"), point.date),
-                  y: .value(L10n.text("Wert"), point.value)
+                  y: .value(L10n.text("Wert"), point.value / scale)
                 )
                 .foregroundStyle(color(series, index: layer.paletteIndex))
                 .symbolSize(35)
@@ -329,7 +341,7 @@ struct DashboardSeriesChart: View {
         nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
       }
       .workbenchDateAxis(spansYears: dates.first.map(year) != dates.last.map(year))
-      .workbenchValueAxis(showLabels: showYAxis, format: axisLabel)
+      .workbenchValueAxis(showLabels: showYAxis && !masksAmounts, format: axisLabel)
       .frame(height: height)
       .accessibilityLabel(
         isReturn ? L10n.text("Renditeentwicklung") : L10n.text("Vermögensentwicklung"))
@@ -340,7 +352,7 @@ struct DashboardSeriesChart: View {
       }
       ChartDetailStrip(
         title: selected.isEmpty ? nil : date.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0)) },
-        values: selected.map { entry in
+        values: masksAmounts ? [] : selected.map { entry in
           let value = entry.point.value
           return ChartDetailValue(
             label: entry.layer.series.label,
@@ -350,6 +362,7 @@ struct DashboardSeriesChart: View {
       )
       .onChange(of: dates.first) { _, _ in selection.reset() }
       .onChange(of: dates.last) { _, _ in selection.reset() }
+      .onChange(of: masksAmounts) { _, _ in selection.reset() }
       .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
       .onChange(of: currency) { _, _ in selection.reset() }
     }
@@ -383,10 +396,10 @@ struct DashboardSeriesChart: View {
   }
 
   @ChartContentBuilder private func barMark(
-    _ point: DashboardChartOutput.Point, layer: DashboardChartOutput.PlotLayer
+    _ point: DashboardChartOutput.Point, layer: DashboardChartOutput.PlotLayer, scale: Double
   ) -> some ChartContent {
     let mark = BarMark(
-      x: .value(L10n.text("Datum"), point.date), y: .value(L10n.text("Wert"), point.value),
+      x: .value(L10n.text("Datum"), point.date), y: .value(L10n.text("Wert"), point.value / scale),
       stacking: output.usesProfileStyles ? .unstacked : .standard
     )
     .foregroundStyle(
