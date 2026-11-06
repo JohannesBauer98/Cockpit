@@ -159,9 +159,7 @@ struct RootView: View {
           .listItemTint(model.selection == .allocation ? AllocationStyle.accent : nil)
           .listRowBackground(
             section == .allocation && model.selection == .allocation
-              ? RoundedRectangle(cornerRadius: 5).fill(AllocationStyle.accent)
-                .padding(.horizontal, 10)
-              : nil
+              ? AllocationStyle.accent : nil
           )
       }
     }
