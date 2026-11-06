@@ -49,6 +49,7 @@ struct DashboardChartOutput: Sendable {
   let series: [Series]
   let warnings: [String]
   var usesProfileStyles = false
+  var usesCountValues = false
 
   struct PlotLayer: Identifiable {
     let series: Series
@@ -210,12 +211,44 @@ private func chartDate(_ value: String) -> Date? {
 struct DashboardSeriesChart: View {
   let output: DashboardChartOutput
   let isReturn: Bool
+  let currency: String
   var showYAxis = true
   var height: CGFloat = 190
   @Environment(\.colorScheme) private var colorScheme
+  @State private var selection = ChartSelection<Date>()
+
+  private let dates: [Date]
+  private let layers: [DashboardChartOutput.PlotLayer]
+  private let pointsByDate: [Date: [SelectedValue]]
+
+  private struct SelectedValue {
+    let point: DashboardChartOutput.Point
+    let layer: DashboardChartOutput.PlotLayer
+  }
+
+  init(
+    output: DashboardChartOutput, isReturn: Bool, currency: String, showYAxis: Bool = true,
+    height: CGFloat = 190
+  ) {
+    self.output = output
+    self.isReturn = isReturn
+    self.currency = currency
+    self.showYAxis = showYAxis
+    self.height = height
+    let layers = output.plotLayers
+    self.layers = layers
+    let values = layers.sorted { $0.paletteIndex < $1.paletteIndex }.flatMap { layer in
+      layer.series.drawsMarks
+        ? layer.series.points.map { SelectedValue(point: $0, layer: layer) }
+        : []
+    }
+    let grouped = Dictionary(grouping: values, by: { $0.point.date })
+    pointsByDate = grouped
+    dates = grouped.keys.sorted()
+  }
 
   var body: some View {
-    if !output.series.contains(where: \.drawsMarks) {
+    if dates.isEmpty {
       if output.series.contains(where: { !$0.points.isEmpty }) {
         EmptyPanel(
           "Keine Linie sichtbar", "Das Profil unterdrückt die Striche und Flächen der Reihen.",
@@ -227,8 +260,10 @@ struct DashboardSeriesChart: View {
           symbol: "chart.xyaxis.line")
       }
     } else {
+      let date = selection.value
+      let selected = date.flatMap { pointsByDate[$0] } ?? []
       let chart = Chart {
-        ForEach(output.plotLayers) { layer in
+        ForEach(layers) { layer in
           let series = layer.series
           let stroke = StrokeStyle(
             lineWidth: series.width,
@@ -244,14 +279,17 @@ struct DashboardSeriesChart: View {
               )
               .opacity(0).accessibilityHidden(true)
             } else {
-              if series.area {
-                AreaMark(
+              if series.area || (!output.usesProfileStyles && layers.count == 1) {
+                let area = AreaMark(
                   x: .value("Datum", point.date), y: .value("Wert", point.value),
                   series: .value("Datenreihe", series.id), stacking: .unstacked
-                ).foregroundStyle(
-                  color(series, index: layer.paletteIndex)
-                    .opacity(output.usesProfileStyles ? 50.0 / 255 : 0.18)
                 ).zIndex(layer.areaZ)
+                let tint = color(series, index: layer.paletteIndex)
+                if output.usesProfileStyles {
+                  area.foregroundStyle(tint.opacity(50.0 / 255))
+                } else {
+                  area.foregroundStyle(chartAreaGradient(tint))
+                }
               }
               LineMark(
                 x: .value("Datum", point.date), y: .value("Wert", point.value),
@@ -260,31 +298,46 @@ struct DashboardSeriesChart: View {
               .foregroundStyle(color(series, index: layer.paletteIndex))
               .lineStyle(stroke)
               .zIndex(layer.markZ)
-            }
-          }
-        }
-      }.chartYAxis {
-        AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { value in
-          AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
-          if showYAxis {
-            AxisValueLabel {
-              if let number = value.as(Double.self) {
-                Text(
-                  isReturn
-                    ? WorkbenchFormat.percent(number)
-                    : number.formatted(
-                      .number.notation(.compactName).locale(WorkbenchFormat.locale)))
+              if series.points.count == 1 || point.date == date {
+                PointMark(x: .value("Datum", point.date), y: .value("Wert", point.value))
+                  .foregroundStyle(color(series, index: layer.paletteIndex))
+                  .symbolSize(35)
+                  .zIndex(layer.markZ + 0.5)
+                  .accessibilityHidden(series.points.count != 1)
               }
             }
           }
         }
-      }.frame(height: height).accessibilityLabel(
-        isReturn ? "Renditeentwicklung" : "Vermögensentwicklung")
+        if let date, !selected.isEmpty {
+          ChartSelectionRule(date: date)
+        }
+      }
+      .chartPointerSelection($selection) { proxy, location, _ in
+        nearestChartValue(to: proxy.value(atX: location.x, as: Date.self), in: dates)
+      }
+      .workbenchDateAxis(spansYears: dates.first.map(year) != dates.last.map(year))
+      .workbenchValueAxis(showLabels: showYAxis, format: axisLabel)
+      .frame(height: height)
+      .accessibilityLabel(isReturn ? "Renditeentwicklung" : "Vermögensentwicklung")
       if output.usesProfileStyles && output.series.contains(where: { $0.bar && $0.drawsMarks }) {
         chart.chartXScale(range: .plotDimension(padding: 8))
       } else {
         chart
       }
+      ChartDetailStrip(
+        title: selected.isEmpty ? nil : date.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0)) },
+        values: selected.map { entry in
+          let value = entry.point.value
+          return ChartDetailValue(
+            label: entry.layer.series.label,
+            value: detailValue(value),
+            color: color(entry.layer.series, index: entry.layer.paletteIndex, value: value))
+        }
+      )
+      .onChange(of: dates.first) { _, _ in selection.reset() }
+      .onChange(of: dates.last) { _, _ in selection.reset() }
+      .onChange(of: layers.map(\.id)) { _, _ in selection.reset() }
+      .onChange(of: currency) { _, _ in selection.reset() }
     }
     if output.series.contains(where: { !$0.points.isEmpty }) {
       LazyVGrid(
@@ -298,6 +351,23 @@ struct DashboardSeriesChart: View {
     DataWarnings(title: "Diagrammhinweise", messages: output.warnings)
   }
 
+  private func axisLabel(_ value: Double) -> String {
+    if isReturn { return WorkbenchFormat.percent(value) }
+    return value.formatted(.number.notation(.compactName).locale(WorkbenchFormat.locale))
+  }
+
+  private func detailValue(_ value: Double) -> String {
+    if isReturn { return WorkbenchFormat.percent(value, signed: true) }
+    if output.usesCountValues {
+      return value.formatted(.number.precision(.fractionLength(0)).locale(WorkbenchFormat.locale))
+    }
+    return WorkbenchFormat.money(value, currency)
+  }
+
+  private func year(_ date: Date) -> Int {
+    WorkbenchFormat.calendar.component(.year, from: date)
+  }
+
   @ChartContentBuilder private func barMark(
     _ point: DashboardChartOutput.Point, layer: DashboardChartOutput.PlotLayer
   ) -> some ChartContent {
@@ -309,6 +379,8 @@ struct DashboardSeriesChart: View {
       color(layer.series, index: layer.paletteIndex, value: point.value)
         .opacity(output.usesProfileStyles ? 208.0 / 255 : 0.75)
     )
+    .cornerRadius(3)
+    .opacity(selection.value == nil || selection.value == point.date ? 1 : 0.48)
     .zIndex(layer.markZ)
     if layer.groupedBar {
       mark.position(by: .value("Zahlungsreihe", layer.id))

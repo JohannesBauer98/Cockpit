@@ -16,6 +16,12 @@ Sechs zusätzliche S-Broker-Belege und vier Comdirect-FX-/Steuerfälle samt Fehl
 
 Prüfzahlen sind keine Vollständigkeitsbehauptung. Die Factory führt 142 originale PDF-Adapter; 13 Bankfamilien sind teilweise implementiert. Der maschinenlesbare Korpus enthält auch jede nicht unterstützte Variante mit Fehlergrund. Details zu CSV, Flex und PDF stehen in `IMPORT_GAPS.md`. Frühere Laufzahlen und damalige Grenzen sind ausschließlich in `VERIFICATION-HISTORY.md` archiviert.
 
+## Bedienprobe für interaktive Diagramme
+
+Die signierte Debug-App wurde mit `Vermoegen_Example.xml` in einer separaten SQLite-Testdatenbank geöffnet. Geprüft wurden die Datums- und Wertanzeige der Übersicht, die per Klick fixierte Auswahl, die Hervorhebung eines Allokationssegments, die Betragseinblendung im Zahlungsverlauf und das Monats-Popover im Zahlungskalender. Die PR-Bilder stammen aus einem separaten synthetischen Portfolio.
+
+Die nativen Ansichtsprüfungen sichern das Einrasten bei unregelmäßigen Zeitabständen und das Fixieren und Freigeben der Auswahl. Die neun Monats-Heatmap-Fälle aus dem installierten PP-0.90.0-JAR lieferten dieselben Tabellenwerte wie die gespeicherte Originalreferenz. Die sichtbare Stichprobe deckt die genannten Ansichten ab. Die übrigen Widget-Konfigurationen und der Dunkelmodus waren nicht Teil dieser Bedienprobe.
+
 ## Reproduzierbare native Prüfung
 
 ```sh

@@ -1,4 +1,3 @@
-import Charts
 import Foundation
 import PortfolioCore
 import SwiftUI
@@ -203,18 +202,13 @@ private struct OverviewAssetMix: View {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle("Vermögensmix", "Wertpapiere und Kontensalden")
         if showChart {
-          Chart(slices) { slice in
-            if let amount = slice.amount, amount > 0 {
-              SectorMark(
-                angle: .value("Wert", NSDecimalNumber(decimal: amount).doubleValue),
-                innerRadius: .ratio(0.72), angularInset: 1.5
-              )
-              .cornerRadius(2)
-              .foregroundStyle(slice.color)
-            }
-          }
-          .frame(height: 114)
-          .accessibilityHidden(true)
+          AllocationRingChart(
+            slices: slices.compactMap { slice in
+              guard let amount = slice.amount, amount > 0 else { return nil }
+              return AllocationRingChart.Slice(
+                id: slice.id, title: slice.label, amount: amount, color: slice.color)
+            },
+            currency: overview.baseCurrency, title: "Vermögensmix", height: 114)
         }
         VStack(spacing: 8) {
           ForEach(slices) { slice in

@@ -37,21 +37,18 @@ struct DashboardInvestmentHeatmapView: View {
     }
   }
 
-  private func cell(_ value: Int64?, label: String) -> some View {
-    let amount = value.map {
-      (Decimal($0) / 100).formatted(
+  @ViewBuilder private func cell(_ value: Int64?, label: String) -> some View {
+    if let value {
+      let amount = (Decimal(value) / 100).formatted(
         .currency(code: currency).precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
-    } ?? ""
-    return Text(amount)
-      .font(.caption.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-      .frame(minWidth: 62, minHeight: 23, alignment: .trailing)
-      .padding(.horizontal, 4)
-      .background(
-        value.map { ($0 < 0 ? Color.red : WorkbenchStyle.teal).opacity($0 == 0 ? 0.04 : 0.14) }
-          ?? .clear, in: RoundedRectangle(cornerRadius: 4))
-      .help(amount)
-      .accessibilityLabel(label)
-      .accessibilityValue(amount)
-      .accessibilityHidden(value == nil)
+      ChartHeatmapCell(
+        title: label, value: amount,
+        tint: (value < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal)
+          .opacity(value == 0 ? 0.04 : 0.14)
+      )
+      .frame(minWidth: 70)
+    } else {
+      Color.clear.frame(width: 70, height: 25).accessibilityHidden(true)
+    }
   }
 }
