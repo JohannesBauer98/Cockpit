@@ -31,32 +31,39 @@ struct TradesPage: View {
       $0.matches(status, visibleOutcome, search: WorkbenchFormat.trimmed(search), names: names)
     }
     PageTitle(
-      title: "Trades", subtitle: "Offene Positionen und realisierte Handelsabschlüsse je Depot."
+      title: "Trades",
+      subtitle: L10n.text("Offene Positionen und realisierte Handelsabschlüsse je Depot.")
     ) {
       ReportScopePicker(model: model)
     }
     HStack {
-      Picker("Tradestatus", selection: $status) {
-        ForEach(TradeStatusFilter.allCases) { Text($0.rawValue).tag($0) }
+      Picker(L10n.text("Tradestatus"), selection: $status) {
+        ForEach(TradeStatusFilter.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 248)
       Spacer()
       PeriodPicker(model: model)
     }
     if !pending {
-      if let error { DataWarnings(title: "Auswertung fehlgeschlagen", messages: [error]) }
-      DataWarnings(title: "Hinweise zu Trades", messages: report?.warnings ?? [])
+      if let error {
+        DataWarnings(title: L10n.text("Auswertung fehlgeschlagen"), messages: [error])
+      }
+      DataWarnings(title: L10n.text("Hinweise zu Trades"), messages: report?.warnings ?? [])
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
-          "Handelspositionen", "\(rows.count) von \(all.count) im gewählten Bericht"
+          L10n.text("Handelspositionen"),
+          L10n.text(
+            "%@ von %@ im gewählten Bericht", String(rows.count),
+            String(describing: all.count))
         ).padding([.horizontal, .top], 14)
         HStack {
-          SearchField(placeholder: "Wertpapier oder Depot suchen", value: $search)
+          SearchField(placeholder: L10n.text("Wertpapier oder Depot suchen"), value: $search)
           Picker(
-            "Ergebnis", selection: Binding(get: { visibleOutcome }, set: { outcome = $0 })
+            L10n.text("Ergebnis"),
+            selection: Binding(get: { visibleOutcome }, set: { outcome = $0 })
           ) {
-            ForEach(TradeOutcomeFilter.allCases) { Text($0.rawValue).tag($0) }
+            ForEach(TradeOutcomeFilter.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
           }.frame(maxWidth: 210).disabled(hidesFinancialValues)
           Spacer(minLength: 0)
         }.padding(.horizontal, 14)
@@ -66,8 +73,8 @@ struct TradesPage: View {
           table(rows, names: names)
         } else {
           EmptyPanel(
-            "Keine passenden Trades",
-            "Ändere den Zeitraum, den Berichtsbereich oder die Filter.")
+            L10n.text("Keine passenden Trades"),
+            L10n.text("Ändere den Zeitraum, den Berichtsbereich oder die Filter."))
         }
       }
     }.task(id: key) { await load() }
@@ -93,50 +100,58 @@ struct TradesPage: View {
 
   private func table(_ rows: [TradeReportRow], names: [String: String]) -> some View {
     Table(rows) {
-      TableColumn("Wertpapier / Depot") { trade in
+      TableColumn(L10n.text("Wertpapier / Depot")) { trade in
         VStack(alignment: .leading, spacing: 2) {
-          Button(names[trade.securityId] ?? "Wertpapier") { onSecurity(trade.securityId) }
-            .buttonStyle(.link).lineLimit(1)
-          Text(names[trade.portfolioId] ?? "Depot")
+          Button(names[trade.securityId] ?? L10n.text("Wertpapier")) {
+            onSecurity(trade.securityId)
+          }
+          .buttonStyle(.link).lineLimit(1)
+          Text(names[trade.portfolioId] ?? L10n.text("Depot"))
             .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
       }.width(min: 111, ideal: 152)
-      TableColumn("Richtung") { Text($0.isLong ? "Long" : "Short") }.width(min: 49, ideal: 62)
-      TableColumn("Beginn") { trade in
+      TableColumn(L10n.text("Richtung")) { Text($0.isLong ? "Long" : "Short") }.width(
+        min: 49, ideal: 62)
+      TableColumn(L10n.text("Beginn")) { trade in
         Text(WorkbenchFormat.dayLabel(trade.start)).monospacedDigit()
       }.width(min: 70)
-      TableColumn("Ende") { trade in
+      TableColumn(L10n.text("Ende")) { trade in
         if let end = trade.end {
           Text(WorkbenchFormat.dayLabel(end)).monospacedDigit()
         } else {
-          Text("Offen").foregroundStyle(WorkbenchStyle.teal)
+          Text(L10n.text("Offen", key: "trade.open")).foregroundStyle(WorkbenchStyle.teal)
         }
       }.width(min: 70)
-      TableColumn("Stück") { trade in
+      TableColumn(L10n.text("Stück")) { trade in
         FinancialValue(WorkbenchFormat.number(trade.shares)).monospacedDigit()
       }.width(min: 46)
-      TableColumn("Einstieg") { trade in
+      TableColumn(L10n.text("Einstieg")) { trade in
         FinancialValue(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
       }.width(min: 70, ideal: 90)
-      TableColumn("Aktuell / Ausstieg") { trade in
+      TableColumn(L10n.text("Aktuell / Ausstieg")) { trade in
         FinancialValue(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
       }.width(min: 81, ideal: 106)
-      TableColumn("Ergebnis") { trade in
+      TableColumn(L10n.text("Ergebnis")) { trade in
         FinancialValue(WorkbenchFormat.money(trade.profitLoss, trade.currency)).monospacedDigit()
       }.width(min: 69, ideal: 93)
-      TableColumn("Rendite") { trade in
+      TableColumn(L10n.text("Rendite")) { trade in
         VStack(alignment: .leading, spacing: 2) {
           FinancialValue(WorkbenchFormat.percent(trade.returnPercent, signed: true))
             .foregroundStyle(
-              hidesFinancialValues ? Color.secondary
+              hidesFinancialValues
+                ? Color.secondary
                 : WorkbenchFormat.percentColor(trade.returnPercent))
           if !hidesFinancialValues, let irr = trade.irr {
-            Text("IZF \(WorkbenchFormat.percent(irr, signed: true))")
-              .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            Text(
+              L10n.text("IZF %@", String(describing: WorkbenchFormat.percent(irr, signed: true)))
+            )
+            .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
           }
         }.monospacedDigit()
       }.width(min: 71, ideal: 94)
-      TableColumn("Dauer") { trade in Text("\(trade.holdingDays) Tage") }.width(min: 53)
+      TableColumn(L10n.text("Dauer")) { trade in
+        Text(L10n.text("%@ Tage", String(trade.holdingDays)))
+      }.width(min: 53)
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
     .frame(height: tableHeight(rows.count, rowHeight: 36))

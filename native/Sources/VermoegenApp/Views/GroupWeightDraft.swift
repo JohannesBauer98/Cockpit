@@ -22,17 +22,20 @@ struct GroupWeightDraft {
     func read(_ target: LedgerDetailTarget, type: String) throws -> Int? {
       let name = names[target].map { "\(type) \($0)" } ?? type
       let input = try WorkbenchFormat.localizedDecimal(
-        self[target], label: "Anteil für \(name)", fractionDigits: 2)
+        self[target], label: L10n.text("Anteil für %@", name), fractionDigits: 2)
       guard let percent = WorkbenchFormat.decimal(input),
         percent > 0, percent <= 100
       else {
-        throw ViewInputError("Der Anteil für \(name) muss zwischen 0,01 und 100 Prozent liegen.")
+        throw ViewInputError(
+          L10n.text("Der Anteil für %@ muss zwischen 0,01 und 100 Prozent liegen.", name))
       }
       return percent == 100 ? nil : NSDecimalNumber(decimal: percent * 100).intValue
     }
     var accounts: [String: Int] = [:], portfolios: [String: Int] = [:]
-    for id in group.accountIds { accounts[id] = try read(.account(id), type: "Konto") }
-    for id in group.portfolioIds { portfolios[id] = try read(.portfolio(id), type: "Depot") }
+    for id in group.accountIds { accounts[id] = try read(.account(id), type: L10n.text("Konto")) }
+    for id in group.portfolioIds {
+      portfolios[id] = try read(.portfolio(id), type: L10n.text("Depot"))
+    }
     group.weights = nil
     group.accountWeights = accounts.isEmpty ? nil : accounts
     group.portfolioWeights = portfolios.isEmpty ? nil : portfolios

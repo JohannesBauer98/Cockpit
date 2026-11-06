@@ -21,7 +21,7 @@ struct QuandlQuoteDraft {
     guard !wasActive || code != previous.code || close != previous.close else { return }
     let dataset = WorkbenchFormat.trimmed(code)
     guard dataset.range(of: #"^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
-    else { throw ViewInputError("Gib den Datensatzcode im Format DATABASE/DATASET ein.") }
+    else { throw ViewInputError(L10n.text("Gib den Datensatzcode im Format DATABASE/DATASET ein.")) }
     let column = WorkbenchFormat.trimmed(close)
     var properties = security.feedProperties ?? [:]
     properties[Self.codeKey] = dataset
@@ -45,11 +45,11 @@ enum HistoricalJSONQuoteDraft {
     guard original?.feed != "GENERIC-JSON" || !changes.isEmpty else { return }
     guard nonemptyJSONSetting(settings["GENERIC-JSON-DATE"]) != nil,
       nonemptyJSONSetting(settings["GENERIC-JSON-CLOSE"]) != nil
-    else { throw ViewInputError("Gib die JSON-Pfade für Datum und Schlusskurs ein.") }
+    else { throw ViewInputError(L10n.text("Gib die JSON-Pfade für Datum und Schlusskurs ein.")) }
     if let timezone = nonemptyJSONSetting(settings["GENERIC-JSON-DATE-TIMEZONE"]),
       TimeZone(identifier: timezone) == nil
     {
-      throw ViewInputError("Die JSON-Zeitzone ist ungültig.")
+      throw ViewInputError(L10n.text("Die JSON-Zeitzone ist ungültig."))
     }
     var properties = security.feedProperties ?? [:]
     for key in changes {
@@ -98,7 +98,7 @@ struct LatestQuoteDraft {
       guard let url = Self.nonempty(url), let address = URLComponents(string: url),
         address.scheme == "https", address.host != nil, address.user == nil, address.password == nil
       else {
-        throw ViewInputError("Gib eine HTTPS-Adresse ohne Zugangsdaten für den letzten Kurs ein.")
+        throw ViewInputError(L10n.text("Gib eine HTTPS-Adresse ohne Zugangsdaten für den letzten Kurs ein."))
       }
       updated.latestFeedURL = url
     }
@@ -106,12 +106,12 @@ struct LatestQuoteDraft {
       guard Self.nonempty(json["DATE"] ?? "") != nil, Self.nonempty(json["CLOSE"] ?? "") != nil
       else {
         throw ViewInputError(
-          "Gib für den letzten Kurs die JSON-Pfade für Datum und Schlusskurs ein.")
+          L10n.text("Gib für den letzten Kurs die JSON-Pfade für Datum und Schlusskurs ein."))
       }
       if let timezone = Self.nonempty(json["DATE-TIMEZONE"] ?? ""),
         TimeZone(identifier: timezone) == nil
       {
-        throw ViewInputError("Die JSON-Zeitzone für den letzten Kurs ist ungültig.")
+        throw ViewInputError(L10n.text("Die JSON-Zeitzone für den letzten Kurs ist ungültig."))
       }
       for field in Self.jsonFields where (json[field] ?? "") != (previous.json[field] ?? "") {
         let input = nonemptyJSONSetting(json[field])
@@ -141,9 +141,9 @@ private func nonemptyJSONSetting(_ value: String?) -> String? {
 
 private func editedJSONQuoteFactor(_ input: String?) throws -> String? {
   guard let input else { return nil }
-  let normalized = try WorkbenchFormat.localizedDecimal(input, label: "Kursfaktor")
+  let normalized = try WorkbenchFormat.localizedDecimal(input, label: L10n.text("Kursfaktor"))
   guard (WorkbenchFormat.decimal(normalized) ?? 0) > 0 else {
-    throw ViewInputError("Der Kursfaktor muss größer als null sein.")
+    throw ViewInputError(L10n.text("Der Kursfaktor muss größer als null sein."))
   }
   return normalized
 }

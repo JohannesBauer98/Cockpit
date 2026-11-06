@@ -71,69 +71,69 @@ enum DashboardWidgetKind: String, CaseIterable, Identifiable, Sendable {
 
   var label: String {
     switch self {
-    case .heading: "Überschrift"
-    case .description: "Beschreibung"
-    case .totalSum: "Gesamtvermögen"
-    case .ttwr: "Zeitgewichtete Rendite"
-    case .ttwrAnnualized: "Zeitgewichtete Rendite (annualisiert)"
-    case .irr: "Interner Zinsfuß"
-    case .absoluteChange: "Absolute Wertänderung"
-    case .delta: "Wertänderung nach Kapitalflüssen"
-    case .absoluteDelta: "Wertänderung seit Beginn"
-    case .savings: "Einzahlungen netto"
-    case .monthlyTransfers: "Monatliche Nettoeinzahlungen"
-    case .investedCapital: "Investiertes Kapital"
-    case .fire: "Finanzielle Unabhängigkeit"
-    case .absoluteInvestedCapital: "Investiertes Kapital seit Beginn"
-    case .ratio: "Verhältnis"
-    case .maxDrawdown: "Maximaler Drawdown"
-    case .currentDrawdown: "Aktueller Drawdown"
-    case .drawdownDuration: "Längster Drawdown"
-    case .drawdownChart: "Drawdown-Diagramm"
-    case .volatility: "Volatilität"
-    case .annualVolatility: "Volatilität (annualisiert)"
+    case .heading: L10n.text("Überschrift")
+    case .description: L10n.text("Beschreibung")
+    case .totalSum: L10n.text("Gesamtvermögen")
+    case .ttwr: L10n.text("Zeitgewichtete Rendite")
+    case .ttwrAnnualized: L10n.text("Zeitgewichtete Rendite (annualisiert)")
+    case .irr: L10n.text("Interner Zinsfuß")
+    case .absoluteChange: L10n.text("Absolute Wertänderung")
+    case .delta: L10n.text("Wertänderung nach Kapitalflüssen")
+    case .absoluteDelta: L10n.text("Wertänderung seit Beginn")
+    case .savings: L10n.text("Einzahlungen netto")
+    case .monthlyTransfers: L10n.text("Monatliche Nettoeinzahlungen")
+    case .investedCapital: L10n.text("Investiertes Kapital")
+    case .fire: L10n.text("Finanzielle Unabhängigkeit")
+    case .absoluteInvestedCapital: L10n.text("Investiertes Kapital seit Beginn")
+    case .ratio: L10n.text("Verhältnis")
+    case .maxDrawdown: L10n.text("Maximaler Drawdown")
+    case .currentDrawdown: L10n.text("Aktueller Drawdown")
+    case .drawdownDuration: L10n.text("Längster Drawdown")
+    case .drawdownChart: L10n.text("Drawdown-Diagramm")
+    case .volatility: L10n.text("Volatilität")
+    case .annualVolatility: L10n.text("Volatilität (annualisiert)")
     case .sharpe: "Sharpe Ratio"
-    case .semiVolatility: "Abwärtsabweichung"
-    case .calculation: "Beiträge zur Wertentwicklung"
-    case .topContributors: "Größte Wertbeiträge"
-    case .topContributorsReturn: "Größte Renditebeiträge"
-    case .returnChart: "Renditeentwicklung"
-    case .assetChart: "Vermögensentwicklung"
-    case .holdingsChart: "Vermögensverteilung"
-    case .clientSeriesChart: "Abgeleitete Vermögensdatenreihe"
-    case .taxonomyChart: "Klassifizierungsdiagramm"
-    case .monthlyReturnHeatmap: "Rendite je Monat"
-    case .yearlyReturnHeatmap: "Rendite je Jahr"
-    case .earnings: "Ertragsbuchungen"
-    case .earningsHeatmap: "Erträge je Monat"
-    case .dividendEvents: "Dividendenereignisse"
-    case .yearlyEarnings: "Erträge je Jahr"
-    case .quarterlyEarnings: "Erträge je Quartal"
-    case .monthlyEarnings: "Monatliche Erträge"
-    case .earningsByTaxonomy: "Erträge nach Klassifizierung"
-    case .tradeStatistics: "Handelsstatistik"
-    case .tradeProfitLoss: "Handelsergebnis"
-    case .tradeHoldingPeriod: "Durchschnittliche Haltedauer"
-    case .tradeTurnover: "Umschlagshäufigkeit"
-    case .investmentsHeatmap: "Käufe und Verkäufe"
-    case .taxesHeatmap: "Steuern je Monat"
-    case .feesHeatmap: "Gebühren je Monat"
-    case .taxRate: "Steuerquote"
-    case .feeRate: "Gebührenquote"
-    case .currentDate: "Heutiges Datum"
-    case .collapsibleSection: "Aufklappbarer Abschnitt"
-    case .exchangeRate: "Wechselkurs"
-    case .activityChart: "Handelsaktivität"
-    case .limitExceeded: "Kurslimit erreicht"
-    case .followUp: "Wiedervorlage"
-    case .eventList: "Wertpapierereignisse"
-    case .latestPrice: "Letzter Wertpapierkurs"
-    case .distanceFromHigh: "Abstand zum Höchstkurs"
-    case .website: "Webseite"
-    case .targetChart: "Zielallokation"
-    case .rebalancingChart: "Ist- und Zielallokation"
-    case .spacer: "Vertikaler Abstand"
-    case .allTimeHigh: "Höchststand"
+    case .semiVolatility: L10n.text("Abwärtsabweichung")
+    case .calculation: L10n.text("Beiträge zur Wertentwicklung")
+    case .topContributors: L10n.text("Größte Wertbeiträge")
+    case .topContributorsReturn: L10n.text("Größte Renditebeiträge")
+    case .returnChart: L10n.text("Renditeentwicklung")
+    case .assetChart: L10n.text("Vermögensentwicklung")
+    case .holdingsChart: L10n.text("Vermögensverteilung")
+    case .clientSeriesChart: L10n.text("Abgeleitete Vermögensdatenreihe")
+    case .taxonomyChart: L10n.text("Klassifizierungsdiagramm")
+    case .monthlyReturnHeatmap: L10n.text("Rendite je Monat")
+    case .yearlyReturnHeatmap: L10n.text("Rendite je Jahr")
+    case .earnings: L10n.text("Ertragsbuchungen")
+    case .earningsHeatmap: L10n.text("Erträge je Monat")
+    case .dividendEvents: L10n.text("Dividendenereignisse")
+    case .yearlyEarnings: L10n.text("Erträge je Jahr")
+    case .quarterlyEarnings: L10n.text("Erträge je Quartal")
+    case .monthlyEarnings: L10n.text("Monatliche Erträge")
+    case .earningsByTaxonomy: L10n.text("Erträge nach Klassifizierung")
+    case .tradeStatistics: L10n.text("Handelsstatistik")
+    case .tradeProfitLoss: L10n.text("Handelsergebnis")
+    case .tradeHoldingPeriod: L10n.text("Durchschnittliche Haltedauer")
+    case .tradeTurnover: L10n.text("Umschlagshäufigkeit")
+    case .investmentsHeatmap: L10n.text("Käufe und Verkäufe")
+    case .taxesHeatmap: L10n.text("Steuern je Monat")
+    case .feesHeatmap: L10n.text("Gebühren je Monat")
+    case .taxRate: L10n.text("Steuerquote")
+    case .feeRate: L10n.text("Gebührenquote")
+    case .currentDate: L10n.text("Heutiges Datum")
+    case .collapsibleSection: L10n.text("Aufklappbarer Abschnitt")
+    case .exchangeRate: L10n.text("Wechselkurs")
+    case .activityChart: L10n.text("Handelsaktivität")
+    case .limitExceeded: L10n.text("Kurslimit erreicht")
+    case .followUp: L10n.text("Wiedervorlage")
+    case .eventList: L10n.text("Wertpapierereignisse")
+    case .latestPrice: L10n.text("Letzter Wertpapierkurs")
+    case .distanceFromHigh: L10n.text("Abstand zum Höchstkurs")
+    case .website: L10n.text("Webseite")
+    case .targetChart: L10n.text("Zielallokation")
+    case .rebalancingChart: L10n.text("Ist- und Zielallokation")
+    case .spacer: L10n.text("Vertikaler Abstand")
+    case .allTimeHigh: L10n.text("Höchststand")
     }
   }
 

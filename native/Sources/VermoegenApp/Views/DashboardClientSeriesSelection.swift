@@ -61,26 +61,26 @@ extension DashboardClientSeries {
 
   var selectionLabel: String {
     switch self {
-    case .totals: "Gesamtvermögen"
-    case .transfers: "Nettozuflüsse"
-    case .accumulatedTransfers: "Kumulierte Nettozuflüsse"
-    case .investedCapital: "Anfangswert + Nettozuflüsse"
-    case .absoluteInvestedCapital: "Investiertes Kapital seit Beginn"
-    case .delta: "Wertänderung nach Kapitalflüssen"
-    case .allTimeDelta: "Wertänderung seit Beginn"
-    case .dividends: "Dividenden"
-    case .accumulatedDividends: "Kumulierte Dividenden"
-    case .interest: "Nettozinsen"
-    case .accumulatedInterest: "Kumulierte Nettozinsen"
-    case .interestCharge: "Zinsbelastungen"
-    case .accumulatedInterestCharge: "Kumulierte Zinsbelastungen"
-    case .earnings: "Erträge"
-    case .accumulatedEarnings: "Kumulierte Erträge"
-    case .fees: "Gebühren"
-    case .accumulatedFees: "Kumulierte Gebühren"
-    case .taxes: "Steuern"
-    case .accumulatedTaxes: "Kumulierte Steuern"
-    case .dailyReturn: "Tagesrendite"
+    case .totals: L10n.text("Gesamtvermögen")
+    case .transfers: L10n.text("Nettozuflüsse")
+    case .accumulatedTransfers: L10n.text("Kumulierte Nettozuflüsse")
+    case .investedCapital: L10n.text("Anfangswert + Nettozuflüsse")
+    case .absoluteInvestedCapital: L10n.text("Investiertes Kapital seit Beginn")
+    case .delta: L10n.text("Wertänderung nach Kapitalflüssen")
+    case .allTimeDelta: L10n.text("Wertänderung seit Beginn")
+    case .dividends: L10n.text("Dividenden")
+    case .accumulatedDividends: L10n.text("Kumulierte Dividenden")
+    case .interest: L10n.text("Nettozinsen")
+    case .accumulatedInterest: L10n.text("Kumulierte Nettozinsen")
+    case .interestCharge: L10n.text("Zinsbelastungen")
+    case .accumulatedInterestCharge: L10n.text("Kumulierte Zinsbelastungen")
+    case .earnings: L10n.text("Erträge")
+    case .accumulatedEarnings: L10n.text("Kumulierte Erträge")
+    case .fees: L10n.text("Gebühren")
+    case .accumulatedFees: L10n.text("Kumulierte Gebühren")
+    case .taxes: L10n.text("Steuern")
+    case .accumulatedTaxes: L10n.text("Kumulierte Steuern")
+    case .dailyReturn: L10n.text("Tagesrendite")
     }
   }
 }

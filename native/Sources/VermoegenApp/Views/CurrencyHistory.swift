@@ -23,10 +23,10 @@ enum CurrencyHistoryWindow: Int, CaseIterable, Identifiable {
   var id: Int { rawValue }
   var title: String {
     switch self {
-    case .quarter: "3 Monate"
-    case .year: "1 Jahr"
-    case .fiveYears: "5 Jahre"
-    case .all: "Gesamt"
+    case .quarter: L10n.text("3 Monate")
+    case .year: L10n.text("1 Jahr")
+    case .fiveYears: L10n.text("5 Jahre")
+    case .all: L10n.text("Gesamt", key: "period.all")
     }
   }
 }
@@ -111,9 +111,9 @@ enum CurrencyConversionInput {
     let value = WorkbenchFormat.trimmed(input)
     let negative = value.first == "-"
     let absolute = try WorkbenchFormat.localizedDecimal(
-      negative ? String(value.dropFirst()) : value, label: "Betrag")
+      negative ? String(value.dropFirst()) : value, label: L10n.text("Betrag"))
     if let fraction = absolute.split(separator: ".").dropFirst().first, fraction.count > 2 {
-      throw ViewInputError("Gib den Betrag mit höchstens zwei Nachkommastellen ein.")
+      throw ViewInputError(L10n.text("Gib den Betrag mit höchstens zwei Nachkommastellen ein."))
     }
     return negative && absolute != "0" ? "-" + absolute : absolute
   }

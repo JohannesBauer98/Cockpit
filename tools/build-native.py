@@ -29,6 +29,9 @@ contents = bundle / "Contents"
 (contents / "MacOS").mkdir(parents=True, exist_ok=True)
 (contents / "Resources").mkdir(parents=True, exist_ok=True)
 shutil.copy2(binary_directory / "Vermoegen", contents / "MacOS" / "Vermoegen")
+localizations = "Vermoegen_VermoegenApp.bundle"
+shutil.copytree(
+    binary_directory / localizations, contents / "Resources" / localizations, dirs_exist_ok=True)
 iconset = CACHE / "Vermoegen.iconset"
 icon = CACHE / "Vermoegen.icns"
 subprocess.run(["swift", "-sdk", str(sdk), str(ROOT / "tools/icon.swift"), str(iconset)], env=environment, check=True)

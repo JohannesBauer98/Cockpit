@@ -178,7 +178,7 @@ struct DashboardReportCache {
       benchmark = nil
     } else if case .security(let id) = scope {
       guard let match = document.securities.first(where: { $0.id == id }) else {
-        throw ViewInputError("Das Wertpapier der Datenreihe fehlt.")
+        throw ViewInputError(L10n.text("Das Wertpapier der Datenreihe fehlt."))
       }
       var scoped = document
       scoped.securities = [match]
@@ -193,7 +193,7 @@ struct DashboardReportCache {
       benchmark = try calculateBenchmark(
         document, securityId: id, from: interval.start, date: interval.end)
     } else {
-      throw ViewInputError("Diese Datenreihe wird noch nicht ausgewertet.")
+      throw ViewInputError(L10n.text("Diese Datenreihe wird noch nicht ausgewertet."))
     }
     let snapshot = DashboardScopeSnapshot(
       overview: overview, security: security, benchmark: benchmark)
@@ -219,14 +219,17 @@ struct DashboardReportCache {
     if !unknown.isEmpty {
       return DashboardReportResult(
         report: .unavailable(
-          "Optionen aus Portfolio Performance werden noch nicht ausgewertet: \(unknown.joined(separator: ", "))."
+          L10n.text(
+            "Optionen aus Portfolio Performance werden noch nicht ausgewertet: %@.",
+            unknown.joined(separator: ", "))
         ))
     }
     if kind == .returnChart, let raw = widget.configuration["AGGREGATION"], !raw.isEmpty,
       DashboardChartAggregation(rawValue: raw) == nil
     {
       return DashboardReportResult(
-        report: .unavailable("Diese importierte zeitliche Gruppierung wird noch nicht ausgewertet.")
+        report: .unavailable(
+          L10n.text("Diese importierte zeitliche Gruppierung wird noch nicht ausgewertet."))
       )
     }
     do {
@@ -235,7 +238,8 @@ struct DashboardReportCache {
           ["https", "http"].contains(url.scheme?.lowercased() ?? ""), url.host != nil,
           url.user == nil, url.password == nil
         else {
-          return DashboardReportResult(report: .unavailable("Hinterlege eine gültige Webadresse."))
+          return DashboardReportResult(
+            report: .unavailable(L10n.text("Hinterlege eine gültige Webadresse.")))
         }
         return DashboardReportResult(report: .website(url))
       }
@@ -249,7 +253,8 @@ struct DashboardReportCache {
       }
       guard let scope = configuredScope(widget) else {
         return DashboardReportResult(
-          report: .unavailable("Die ausgewählte Datenreihe wird noch nicht ausgewertet."))
+          report: .unavailable(L10n.text("Die ausgewählte Datenreihe wird noch nicht ausgewertet."))
+        )
       }
       try checkMembership(scope)
       if kind == .earningsByTaxonomy {
@@ -291,7 +296,8 @@ struct DashboardReportCache {
       }
       if kind == .returnChart || kind == .assetChart {
         guard let overview = series.overview else {
-          throw ViewInputError("Für dieses Diagramm wird eine Portfoliobewertung benötigt.")
+          throw ViewInputError(
+            L10n.text("Für dieses Diagramm wird eine Portfoliobewertung benötigt."))
         }
         let request = DashboardChartRequest(widget: widget, from: interval.start)
         let payments =
@@ -309,7 +315,7 @@ struct DashboardReportCache {
           selected == "MOVING_AVERAGE" ? "movingAverage" : selected == "FIFO" ? "fifo" : costMethod
         guard let options = scope.options(interval, costMethod: method) else {
           throw ViewInputError(
-            "Für die Beitragsrechnung wird eine Konto- oder Depotdatenreihe benötigt.")
+            L10n.text("Für die Beitragsrechnung wird eine Konto- oder Depotdatenreihe benötigt."))
         }
         let result = try calculateAttribution(document, options: options)
         if kind == .calculation {
@@ -333,7 +339,7 @@ struct DashboardReportCache {
           report: .number(metric), warnings: series.warnings + riskWarnings)
       }
       return DashboardReportResult(
-        report: .unavailable("Dieses Element wird noch nicht ausgewertet."))
+        report: .unavailable(L10n.text("Dieses Element wird noch nicht ausgewertet.")))
     } catch {
       return DashboardReportResult(report: .unavailable(error.localizedDescription))
     }
@@ -422,7 +428,7 @@ struct DashboardReportCache {
       }
       number = DashboardNumber(
         value: value, style: .ratio,
-        detail: "Risikofreier Zinssatz \(WorkbenchFormat.percent(riskFreeRate))")
+        detail: L10n.text("Risikofreier Zinssatz %@", WorkbenchFormat.percent(riskFreeRate)))
     case .tradeTurnover:
       number = DashboardNumber(
         value: series.overview.flatMap { calculateDashboardRiskMetrics($0).turnoverPercent },
@@ -477,7 +483,8 @@ struct DashboardReportCache {
     typealias Matrix = DashboardYearlyHeatmap
     guard let years = interval.calendarYears() else {
       return DashboardReportResult(
-        report: .unavailable("Der Zeitraum lässt sich nicht in Kalenderjahre aufteilen."))
+        report: .unavailable(L10n.text("Der Zeitraum lässt sich nicht in Kalenderjahre aufteilen."))
+      )
     }
     let requested = Config.series(widget.configuration[Config.seriesKey])
     let ornament = Config.ornaments(widget.configuration[Config.layoutKey])
@@ -486,19 +493,24 @@ struct DashboardReportCache {
     let rawSchema = widget.configuration[Config.schemaKey]
     let schema = rawSchema.flatMap(Config.ColorSchema.init(rawValue:)) ?? .greenYellowRed
     var warnings: Set<String> = []
-    if !ornament.valid { warnings.insert("Ein importierter Jahreszusatz ist unbekannt.") }
+    if !ornament.valid {
+      warnings.insert(L10n.text("Ein importierter Jahreszusatz ist unbekannt."))
+    }
     if let rawSchema, !rawSchema.isEmpty, Config.ColorSchema(rawValue: rawSchema) == nil {
       warnings.insert(
-        "Das importierte Farbschema ist unbekannt. Das Standardfarbschema wird verwendet.")
+        L10n.text(
+          "Das importierte Farbschema ist unbekannt. Das Standardfarbschema wird verwendet."))
     }
     var series: [(column: Matrix.Column, scope: DashboardScope?)] = []
     for entry in requested where !entry.id.isEmpty {
       let label = known[entry.id] ?? entry.id
       let scope = known[entry.id] == nil ? nil : resolvedSeries(entry.id)
-      if scope == nil { warnings.insert("Die Datenreihe „\(label)“ kann nicht bewertet werden.") }
+      if scope == nil {
+        warnings.insert(L10n.text("Die Datenreihe „%@“ kann nicht bewertet werden.", label))
+      }
       series.append((.init(id: entry.id, title: label), scope))
     }
-    if series.isEmpty { warnings.insert("Das Widget enthält keine lesbare Datenreihe.") }
+    if series.isEmpty { warnings.insert(L10n.text("Das Widget enthält keine lesbare Datenreihe.")) }
 
     var rows: [Matrix.Row] = []
     for year in years {
@@ -519,14 +531,15 @@ struct DashboardReportCache {
     if ornament.values.contains(.sum), let first = years.first, let last = years.last {
       let period = DashboardInterval.calendarYears(first, last)
       let values = try yearlyHeatmapValues(series, period: period, warnings: &warnings)
-      rows.append(.init(id: "sum", title: "Gesamt", values: values))
+      rows.append(.init(id: "sum", title: L10n.text("Gesamt"), values: values))
     }
     if ornament.values.contains(.standardDeviation), !years.isEmpty {
-      rows.append(.init(id: "sd", title: "Standardabweichung", values: standardDeviation))
+      rows.append(
+        .init(id: "sd", title: L10n.text("Standardabweichung"), values: standardDeviation))
     }
     var columns = series.map(\.column)
     if ornament.values.contains(.geometricMean) {
-      columns.append(.init(id: "geom", title: "Geometrisches Mittel"))
+      columns.append(.init(id: "geom", title: L10n.text("Geometrisches Mittel")))
       rows = rows.map { row in
         let values = row.values.compactMap { $0 }
         var mean: Double?
@@ -569,7 +582,7 @@ struct DashboardReportCache {
       warnings.formUnion(value.warnings.map { "\(label) · \($0)" })
       if let twr = value.twr, twr.isFinite { return twr }
       if value.warnings.isEmpty {
-        warnings.insert("\(label) · Die Rendite ist für einen Zeitraum offen.")
+        warnings.insert(L10n.text("%@ · Die Rendite ist für einen Zeitraum offen.", label))
       }
       return nil
     } catch {
@@ -600,7 +613,7 @@ struct DashboardReportCache {
   ) throws -> DashboardReportResult {
     let id = widget.configuration["TAXONOMY"] ?? document.taxonomies.first?.id
     guard let id else {
-      return DashboardReportResult(report: .unavailable("Wähle eine Klassifizierung."))
+      return DashboardReportResult(report: .unavailable(L10n.text("Wähle eine Klassifizierung.")))
     }
     let options = OverviewOptions(date: interval.end, from: interval.end, costMethod: costMethod)
     let report = try calculateTaxonomyAllocation(document, taxonomyId: id, options: options)
@@ -613,12 +626,13 @@ struct DashboardReportCache {
   ) throws -> DashboardReportResult {
     guard let options = scope.options(interval, costMethod: costMethod), options.accountId == nil
     else {
-      throw ViewInputError("Die Handelsauswertung dieser Auswahl ist noch nicht verfügbar.")
+      throw ViewInputError(
+        L10n.text("Die Handelsauswertung dieser Auswahl ist noch nicht verfügbar."))
     }
     let method = widget.configuration["COST_METHOD"] ?? "FIFO"
     guard kind != .tradeProfitLoss || method == "FIFO" else {
       throw ViewInputError(
-        "Diese Einstandsmethode wird für abgeschlossene Trades noch nicht ausgewertet.")
+        L10n.text("Diese Einstandsmethode wird für abgeschlossene Trades noch nicht ausgewertet."))
     }
     let result = try collectClosedTrades(document, options: options)
     let trades = result.trades
@@ -628,14 +642,15 @@ struct DashboardReportCache {
       let counted = trades.filter { $0.profitLoss != nil }.count
       report = .rows([
         DashboardReportRow(
-          title: "Abgeschlossen", value: DashboardNumber(value: Double(trades.count), style: .count)
+          title: L10n.text("Abgeschlossen"),
+          value: DashboardNumber(value: Double(trades.count), style: .count)
         ),
         DashboardReportRow(
-          title: "Mit Gewinn",
+          title: L10n.text("Mit Gewinn"),
           value: DashboardNumber(
             value: counted == trades.count ? Double(gains) : nil, style: .count)),
         DashboardReportRow(
-          title: "Ohne Gewinn",
+          title: L10n.text("Ohne Gewinn"),
           value: DashboardNumber(
             value: counted == trades.count ? Double(trades.count - gains) : nil, style: .count)),
       ])
@@ -658,12 +673,13 @@ struct DashboardReportCache {
     let selection = widget.configuration["DATA_SERIES"].flatMap(DashboardDataSeriesKind.parse)
     let security = selection.flatMap { match in document.securities.first { $0.id == match.value } }
     guard let security else {
-      return DashboardReportResult(report: .unavailable("Wähle ein Wertpapier."))
+      return DashboardReportResult(report: .unavailable(L10n.text("Wähle ein Wertpapier.")))
     }
     let quotes = mergedQuotes(security)
     let latest = quotes.last(where: { $0.date <= interval.end }) ?? quotes.first
     guard let latest, let value = Double(latest.value) else {
-      return DashboardReportResult(report: .unavailable("Für dieses Wertpapier fehlen Kurse."))
+      return DashboardReportResult(
+        report: .unavailable(L10n.text("Für dieses Wertpapier fehlen Kurse.")))
     }
     if kind == .latestPrice {
       return DashboardReportResult(
@@ -685,7 +701,7 @@ struct DashboardReportCache {
   ) -> DashboardReportResult {
     guard let accounts = earningsAccounts(for: scope) else {
       return DashboardReportResult(
-        report: .unavailable("Diese Ertragsdatenreihe wird noch nicht ausgewertet."))
+        report: .unavailable(L10n.text("Diese Ertragsdatenreihe wird noch nicht ausgewertet.")))
     }
     let names = ledgerNames(document)
     let types = earningTypes(widget)
@@ -714,7 +730,9 @@ struct DashboardReportCache {
         } else {
           converted = nil
           warnings.append(
-            "Gebühren- oder Steuereinheiten für \(subject) am \(day) sind nicht in der Buchungswährung bewertbar."
+            L10n.text(
+              "Gebühren- oder Steuereinheiten für %@ am %@ sind nicht in der Buchungswährung bewertbar.",
+              subject, day)
           )
         }
       } else {
@@ -724,7 +742,8 @@ struct DashboardReportCache {
         sums[month, default: 0] += converted
       } else {
         unknown.insert(month)
-        warnings.append("Buchungswert in \(row.currency) am \(day) ist nicht bewertbar.")
+        warnings.append(
+          L10n.text("Buchungswert in %@ am %@ ist nicht bewertbar.", row.currency, day))
       }
       if row.securityId.map(hiddenSecurities.contains) == true {
         monthsWithHiddenRows.insert(month)
@@ -771,15 +790,17 @@ struct DashboardReportCache {
     switch scope {
     case .account(let id) where !visibleAccounts.contains(id):
       throw ViewInputError(
-        "Das Konto der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt.")
+        L10n.text("Das Konto der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt."))
     case .portfolio(let id, let includeAccount):
       guard visiblePortfolios.contains(id) else {
         throw ViewInputError(
-          "Das Depot der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt.")
+          L10n.text("Das Depot der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt."))
       }
       if includeAccount, let account = referenceAccounts[id], !visibleAccounts.contains(account) {
         throw ViewInputError(
-          "Das Verrechnungskonto der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt.")
+          L10n.text(
+            "Das Verrechnungskonto der Datenreihe liegt außerhalb des Berichtsbereichs oder fehlt.")
+        )
       }
     default: break
     }
@@ -809,7 +830,8 @@ struct DashboardReportCache {
     let snapshot = try snapshot(scope, interval: end)
     guard let overview = snapshot.overview else {
       return DashboardReportResult(
-        report: .unavailable("Für die Vermögensverteilung wird ein Konto oder Depot benötigt."))
+        report: .unavailable(
+          L10n.text("Für die Vermögensverteilung wird ein Konto oder Depot benötigt.")))
     }
     var values: [String: (String, Decimal)] = [:]
     var warnings = snapshot.warnings
@@ -818,7 +840,7 @@ struct DashboardReportCache {
       if let value = convertedMoney(balance, currency: row.currency, day: interval.end) {
         values[row.accountId] = (row.name, value)
       } else {
-        warnings.append("\(row.name): Der Wechselkurs fehlt.")
+        warnings.append(L10n.text("%@: Der Wechselkurs fehlt.", row.name))
       }
     }
     for holding in overview.holdings
@@ -828,7 +850,7 @@ struct DashboardReportCache {
       if let value = convertedMoney(balance, currency: holding.currency, day: interval.end) {
         values[holding.securityId] = (holding.name, (values[holding.securityId]?.1 ?? 0) + value)
       } else {
-        warnings.append("\(holding.name): Der Wechselkurs fehlt.")
+        warnings.append(L10n.text("%@: Der Wechselkurs fehlt.", holding.name))
       }
     }
     let slices = values.map { id, value in
@@ -844,7 +866,8 @@ struct DashboardReportCache {
     guard let options = scope.options(interval, costMethod: costMethod), options.accountId == nil
     else {
       return DashboardReportResult(
-        report: .unavailable("Für diese Auswahl werden keine Wertpapierrenditen berechnet."))
+        report: .unavailable(
+          L10n.text("Für diese Auswahl werden keine Wertpapierrenditen berechnet.")))
     }
     let records = try calculateSecurityPerformance(document, options: options)
     let count = dashboardContributorCount(widget)
@@ -886,23 +909,25 @@ struct DashboardReportCache {
       return WorkbenchFormat.dayLabel(WorkbenchFormat.iso(goal))
     }
     let detail =
-      date ?? (years.map { $0 >= 50 ? "Zieldatum außerhalb des 50-Jahres-Horizonts" : nil } ?? nil)
+      date
+      ?? (years.map { $0 >= 50 ? L10n.text("Zieldatum außerhalb des 50-Jahres-Horizonts") : nil }
+        ?? nil)
     return DashboardReportResult(
       report: .rows([
         DashboardReportRow(
-          title: "Aktuelles Vermögen",
+          title: L10n.text("Aktuelles Vermögen"),
           value: DashboardNumber(value: endValue, style: .currency(series.currency))),
         DashboardReportRow(
-          title: "Zielvermögen",
+          title: L10n.text("Zielvermögen"),
           value: DashboardNumber(value: target, style: .currency(series.currency))),
         DashboardReportRow(
-          title: "Monatliche Sparrate",
+          title: L10n.text("Monatliche Sparrate"),
           value: DashboardNumber(value: savings, style: .currency(series.currency))),
         DashboardReportRow(
-          title: "Angenommene Jahresrendite",
+          title: L10n.text("Angenommene Jahresrendite"),
           value: DashboardNumber(value: returns.map { $0 * 100 }, style: .percentage)),
         DashboardReportRow(
-          title: "Rechnerisch bis zum Ziel",
+          title: L10n.text("Rechnerisch bis zum Ziel"),
           value: DashboardNumber(value: years, style: .years, detail: detail)),
       ]), warnings: series.warnings)
   }
@@ -912,7 +937,7 @@ struct DashboardReportCache {
   ) throws -> DashboardReportResult {
     guard let other = resolvedSeries(widget.configuration["SECONDARY_DATA_SERIES"]) else {
       return DashboardReportResult(
-        report: .unavailable("Die Vergleichsdatenreihe wird noch nicht ausgewertet."))
+        report: .unavailable(L10n.text("Die Vergleichsdatenreihe wird noch nicht ausgewertet.")))
     }
     let end = DashboardInterval(start: interval.end, end: interval.end)
     let numerator = try snapshot(scope, interval: end)
@@ -935,10 +960,10 @@ struct DashboardReportCache {
     let pair = widget.configuration["EXCHANGE_RATE_SERIES"] ?? "EUR/USD"
     let parts = pair.split(separator: "/").map(String.init)
     guard parts.count == 2, parts.allSatisfy({ $0.count == 3 }) else {
-      throw ViewInputError("Das Währungspaar ist ungültig.")
+      throw ViewInputError(L10n.text("Das Währungspaar ist ungültig."))
     }
     let raw = try exchangeRate(document, from: parts[0], to: parts[1], date: interval.end)
-    let warnings = raw == nil ? ["Für \(pair) fehlt zum Stichtag ein Wechselkurs."] : []
+    let warnings = raw == nil ? [L10n.text("Für %@ fehlt zum Stichtag ein Wechselkurs.", pair)] : []
     return DashboardReportResult(
       report: .number(DashboardNumber(value: raw.flatMap(Double.init), style: .rate, detail: pair)),
       warnings: warnings)
@@ -948,10 +973,11 @@ struct DashboardReportCache {
     switch scope {
     case .client: "Portfolio"
     case .portfolio(let id, let include):
-      (document.portfolios.first { $0.id == id }?.name ?? "Depot") + (include ? " + Konto" : "")
-    case .account(let id): document.accounts.first { $0.id == id }?.name ?? "Konto"
+      (document.portfolios.first { $0.id == id }?.name ?? L10n.text("Depot"))
+        + (include ? L10n.text(" + Konto") : "")
+    case .account(let id): document.accounts.first { $0.id == id }?.name ?? L10n.text("Konto")
     case .security(let id), .benchmark(let id):
-      document.securities.first { $0.id == id }?.name ?? "Wertpapier"
+      document.securities.first { $0.id == id }?.name ?? L10n.text("Wertpapier")
     }
   }
 
@@ -961,7 +987,8 @@ struct DashboardReportCache {
     guard let options = scope.options(interval, costMethod: costMethod), options.accountId == nil
     else {
       return DashboardReportResult(
-        report: .unavailable("Die Handelsaktivität wird für diese Auswahl noch nicht berechnet."))
+        report: .unavailable(
+          L10n.text("Die Handelsaktivität wird für diese Auswahl noch nicht berechnet.")))
     }
     let aggregation = widget.configuration["AGGREGATION"] ?? "COUNT"
     let yearly = aggregation.hasSuffix("_BY_YEAR")
@@ -989,7 +1016,8 @@ struct DashboardReportCache {
           let converted = convertedMoney(amount, currency: row.currency, day: day)
         else {
           warnings.append(
-            "Der Wechselkurs \(row.currency)/\(document.baseCurrency) am \(day) fehlt.")
+            L10n.text(
+              "Der Wechselkurs %@/%@ am %@ fehlt.", row.currency, document.baseCurrency, day))
           return nil
         }
         return (day, NSDecimalNumber(decimal: converted).doubleValue)
@@ -1007,7 +1035,8 @@ struct DashboardReportCache {
     }
     if asSum && !warnings.isEmpty {
       return DashboardReportResult(
-        report: .unavailable("Einige Handelsbeträge sind für dieses Diagramm nicht bewertbar."),
+        report: .unavailable(
+          L10n.text("Einige Handelsbeträge sind für dieses Diagramm nicht bewertbar.")),
         warnings: warnings)
     }
     return DashboardReportResult(
@@ -1123,12 +1152,14 @@ private func periodChart(_ periods: [DashboardPeriodPoint], title: String) -> Da
 
 func attributionRows(_ attribution: PerformanceAttribution) -> [DashboardReportRow] {
   [
-    ("Anfangswert", attribution.startValue), ("Endwert", attribution.endValue),
-    ("Nettozuflüsse", attribution.netExternalFlows), ("Bruttoerträge", attribution.earningsGross),
-    ("Gebühren", attribution.fees), ("Steuern", attribution.taxes),
-    ("Realisierte Kursgewinne", attribution.realizedGain),
-    ("Unrealisierte Kursgewinne", attribution.unrealizedGain),
-    ("Währungseffekt", attribution.currencyGain),
+    (L10n.text("Anfangswert"), attribution.startValue),
+    (L10n.text("Endwert"), attribution.endValue),
+    (L10n.text("Nettozuflüsse"), attribution.netExternalFlows),
+    (L10n.text("Bruttoerträge"), attribution.earningsGross),
+    (L10n.text("Gebühren"), attribution.fees), (L10n.text("Steuern"), attribution.taxes),
+    (L10n.text("Realisierte Kursgewinne"), attribution.realizedGain),
+    (L10n.text("Unrealisierte Kursgewinne"), attribution.unrealizedGain),
+    (L10n.text("Währungseffekt"), attribution.currencyGain),
   ].map { title, value in
     DashboardReportRow(
       title: title,

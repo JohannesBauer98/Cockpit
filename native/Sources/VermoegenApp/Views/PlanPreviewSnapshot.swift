@@ -13,10 +13,12 @@ struct PlanPreviewSnapshot {
   static func create(document: PortfolioDocument, identity: UUID, revision: Int64,
                      planId: String, until: String) throws -> Self {
     guard let plan = document.plans.first(where: { $0.id == planId }) else {
-      throw ViewInputError("Der Sparplan fehlt.")
+      throw ViewInputError(L10n.text("Der Sparplan fehlt."))
     }
     let security = plan.securityId.flatMap { id in document.securities.first { $0.id == id } }
-    if plan.securityId != nil && security == nil { throw ViewInputError("Das Wertpapier des Sparplans fehlt.") }
+    if plan.securityId != nil && security == nil {
+      throw ViewInputError(L10n.text("Das Wertpapier des Sparplans fehlt."))
+    }
     let calendar = security?.calendar.flatMap { $0.isEmpty ? nil : $0 } ?? "default"
     let dates = try schedulePlan(plan, transactions: document.transactions, until: until, calendar: calendar)
     return Self(identity: identity, revision: revision, plan: plan, security: security, until: until, dates: dates)

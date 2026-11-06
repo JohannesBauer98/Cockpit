@@ -23,7 +23,8 @@ enum RebalancingMethod: String, CaseIterable, Identifiable, Sendable {
         amountToInvest: amount, includedVehicleIds: included)
     }
     guard result.items.allSatisfy({ included.contains($0.vehicleId) }) else {
-      throw ViewInputError("Der Vorschlag enthält eine ausgeschlossene Anlage. Prüfe die Auswahl.")
+      throw ViewInputError(
+        L10n.text("Der Vorschlag enthält eine ausgeschlossene Anlage. Prüfe die Auswahl."))
     }
     return result
   }
@@ -43,9 +44,10 @@ struct RebalancingDraft: Equatable {
 
   func signedAmount() throws -> String {
     guard direction != .none else { return "0" }
-    let value = try WorkbenchFormat.localizedDecimal(amount, label: "Betrag", fractionDigits: 2)
+    let value = try WorkbenchFormat.localizedDecimal(
+      amount, label: L10n.text("Betrag"), fractionDigits: 2)
     guard let parsed = WorkbenchFormat.decimal(value), parsed > 0 else {
-      throw ViewInputError("Gib einen Betrag größer als null ein.")
+      throw ViewInputError(L10n.text("Gib einen Betrag größer als null ein."))
     }
     return direction == .withdrawal ? "-" + value : value
   }
@@ -58,6 +60,6 @@ func assignedRebalancingVehicles(_ category: Classification) -> Set<String> {
 }
 
 func rebalancingSolutionLabel(_ item: SimpleRebalancingItem) -> String {
-  let uniqueness = item.ambiguous ? "Mehrdeutig" : "Eindeutig"
-  return item.exact ? uniqueness : uniqueness + " · Zielabweichung"
+  let uniqueness = item.ambiguous ? L10n.text("Mehrdeutig") : L10n.text("Eindeutig")
+  return item.exact ? uniqueness : uniqueness + L10n.text(" · Zielabweichung")
 }

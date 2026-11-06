@@ -6,14 +6,18 @@ import SwiftUI
 
 private let supportedWidgets = DashboardWidgetKind.allCases
 private let reportingPeriods: [(String, String)] = [
-  ("E", "Letzter Handelstag"), ("A", "Vorige Woche"), ("B", "Voriger Monat"),
-  ("C", "Voriges Quartal"),
-  ("Z", "Voriges Jahr"), ("X", "Laufendes Jahr"), ("L0Y1", "1 Monat"), ("L0Y3", "3 Monate"),
-  ("L1Y0", "1 Jahr"), ("L3Y0", "3 Jahre"), ("G", "Vergangenheit"), ("H", "Zukunft"),
+  ("E", L10n.text("Letzter Handelstag")), ("A", L10n.text("Vorige Woche")),
+  ("B", L10n.text("Voriger Monat")),
+  ("C", L10n.text("Voriges Quartal")),
+  ("Z", L10n.text("Voriges Jahr")), ("X", L10n.text("Laufendes Jahr")),
+  ("L0Y1", L10n.text("1 Monat")), ("L0Y3", L10n.text("3 Monate")),
+  ("L1Y0", L10n.text("1 Jahr")), ("L3Y0", L10n.text("3 Jahre")), ("G", L10n.text("Vergangenheit")),
+  ("H", L10n.text("Zukunft")),
 ]
 
 private func widgetTitle(_ widget: DashboardWidget) -> String {
-  widget.label ?? DashboardWidgetKind(rawValue: widget.type)?.label ?? "Importiertes Element"
+  widget.label ?? DashboardWidgetKind(rawValue: widget.type)?.label
+    ?? L10n.text("Importiertes Element")
 }
 
 private struct DashboardGroup: Identifiable {
@@ -67,13 +71,15 @@ struct DashboardsPage: View {
   private var pending: Bool { completed != key }
 
   var body: some View {
-    PageTitle(title: "Dashboards", subtitle: "Individuelle Ansichten für Kennzahlen und Diagramme.")
-    {
+    PageTitle(
+      title: "Dashboards",
+      subtitle: L10n.text("Individuelle Ansichten für Kennzahlen und Diagramme.")
+    ) {
       ChartProfileManagerButton(model: model, initialSet: .assets)
       Button {
         editor = EditableItem(row: nil)
       } label: {
-        Label("Dashboard hinzufügen", systemImage: "plus")
+        Label(L10n.text("Dashboard hinzufügen"), systemImage: "plus")
       }.buttonStyle(.borderedProminent)
     }
     if let dashboard {
@@ -92,19 +98,20 @@ struct DashboardsPage: View {
         Button {
           editor = EditableItem(row: dashboard)
         } label: {
-          Label("Bearbeiten", systemImage: "pencil")
+          Label(L10n.text("Bearbeiten"), systemImage: "pencil")
         }
         Spacer()
         ReportScopePicker(model: model)
       }
       if !pending, let failure {
-        DataWarnings(title: "Dashboard konnte nicht berechnet werden", messages: [failure])
+        DataWarnings(
+          title: L10n.text("Dashboard konnte nicht berechnet werden"), messages: [failure])
       }
       if dashboard.columns.allSatisfy({ $0.widgets.isEmpty }) {
         Panel {
           EmptyPanel(
-            "Dieses Dashboard ist leer",
-            "Füge Elemente hinzu, um Kennzahlen und Diagramme zu sehen.",
+            L10n.text("Dieses Dashboard ist leer"),
+            L10n.text("Füge Elemente hinzu, um Kennzahlen und Diagramme zu sehen."),
             symbol: "rectangle.3.group")
         }
       } else {
@@ -113,8 +120,9 @@ struct DashboardsPage: View {
     } else {
       Panel {
         EmptyPanel(
-          "Keine Dashboards",
-          "Erstelle ein Dashboard oder importiere eine Ansicht aus Portfolio Performance.",
+          L10n.text("Keine Dashboards"),
+          L10n.text(
+            "Erstelle ein Dashboard oder importiere eine Ansicht aus Portfolio Performance."),
           symbol: "rectangle.3.group")
       }
     }
@@ -189,7 +197,8 @@ struct DashboardsPage: View {
       Panel {
         Text(
           widgetTitle(widget) + " "
-            + Date.now.formatted(.dateTime.day().month(.wide).year().locale(WorkbenchFormat.locale))
+            + Date.now.formatted(
+              .dateTime.day().month(.wide).year().locale(AppLanguage.current.locale))
         )
         .font(.headline).padding(13)
       }
@@ -206,12 +215,12 @@ struct DashboardsPage: View {
             .font(.caption2).foregroundStyle(.secondary)
           }
           if pending {
-            ProgressView().controlSize(.small).accessibilityLabel("Wird berechnet")
+            ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Wird berechnet"))
           } else if let result = results[position] {
             DashboardReportView(
               report: result.report, kind: kind, configuration: widget.configuration,
               currency: model.document.baseCurrency, onSecurity: onSecurity)
-            DataWarnings(title: "Bewertungshinweise", messages: result.warnings)
+            DataWarnings(title: L10n.text("Bewertungshinweise"), messages: result.warnings)
           }
         }.padding(13)
       }
@@ -227,7 +236,9 @@ struct DashboardsPage: View {
 
   private func unsupported(_ widget: DashboardWidget) -> some View {
     Text(
-      "Dieses Element aus Portfolio Performance ist hier noch nicht verfügbar. Seine XML-Konfiguration bleibt erhalten."
+      L10n.text(
+        "Dieses Element aus Portfolio Performance ist hier noch nicht verfügbar. Seine XML-Konfiguration bleibt erhalten."
+      )
     )
     .font(.caption).foregroundStyle(.secondary).help(widget.type)
   }
@@ -262,7 +273,8 @@ struct DashboardsPage: View {
             let position = DashboardPosition(column: column, widget: position)
             guard let selected = interval(for: widget, dashboard: dashboard, date: date) else {
               values[position] = DashboardReportResult(
-                report: .unavailable("Der importierte Zeitraum kann nicht ausgewertet werden."))
+                report: .unavailable(
+                  L10n.text("Der importierte Zeitraum kann nicht ausgewertet werden.")))
               continue
             }
             values[position] = cache.evaluate(widget, kind: kind, interval: selected)
@@ -335,13 +347,13 @@ private struct DashboardReportView: View {
       }
     case .rows(let rows):
       if rows.isEmpty {
-        Text("Keine Einträge im Zeitraum.").font(.caption).foregroundStyle(.secondary)
+        Text(L10n.text("Keine Einträge im Zeitraum.")).font(.caption).foregroundStyle(.secondary)
       }
       ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
         HStack(alignment: .firstTextBaseline, spacing: 7) {
           if let id = row.securityId {
             Button(row.title) { onSecurity(id) }.buttonStyle(.link).lineLimit(2)
-              .accessibilityHint("Öffnet die Wertpapierdetails")
+              .accessibilityHint(L10n.text("Öffnet die Wertpapierdetails"))
           } else {
             Text(row.title).lineLimit(2).help(row.title)
           }
@@ -359,7 +371,8 @@ private struct DashboardReportView: View {
         height: dashboardChartHeight(configuration["HEIGHT"]))
     case .heatmap(let points, let style):
       if points.isEmpty {
-        Text("Keine bewertbaren Daten im Zeitraum.").font(.caption).foregroundStyle(.secondary)
+        Text(L10n.text("Keine bewertbaren Daten im Zeitraum.")).font(.caption).foregroundStyle(
+          .secondary)
       } else {
         let peak = points.map { abs($0.value) }.filter(\.isFinite).max() ?? 0
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 83), spacing: 5)], spacing: 5) {
@@ -390,9 +403,10 @@ private struct DashboardReportView: View {
           color: WorkbenchChartStyle.seriesColor(at: index))
       }
       if chart.isEmpty {
-        Text("Keine positiven Positionen am Stichtag.").font(.caption).foregroundStyle(.secondary)
+        Text(L10n.text("Keine positiven Positionen am Stichtag.")).font(.caption).foregroundStyle(
+          .secondary)
       } else {
-        AllocationRingChart(slices: chart, currency: currency, title: "Verteilung")
+        AllocationRingChart(slices: chart, currency: currency, title: L10n.text("Verteilung"))
         dashboardRingLegend(chart, currency: currency)
       }
     case .earnings(let months, let currency, let total, let layout, let currentMonth):
@@ -406,7 +420,7 @@ private struct DashboardReportView: View {
       }
     case .website(let url):
       Link(destination: url) {
-        Label("Webseite im Browser öffnen", systemImage: "arrow.up.right.square")
+        Label(L10n.text("Webseite im Browser öffnen"), systemImage: "arrow.up.right.square")
       }
     case .unavailable(let reason):
       Text(reason).font(.caption).foregroundStyle(.secondary)
@@ -428,7 +442,7 @@ private struct DashboardEarningsMonthView: View {
   var body: some View {
     DisclosureGroup(isExpanded: $expanded) {
       if month.hasHiddenRows {
-        Text("Die Monatssumme enthält ausgeblendete Anlagen.")
+        Text(L10n.text("Die Monatssumme enthält ausgeblendete Anlagen."))
           .font(.caption).foregroundStyle(.secondary)
       }
       ForEach(Array(month.rows.enumerated()), id: \.offset) { _, row in
@@ -463,10 +477,10 @@ private func formatDashboardNumber(_ number: DashboardNumber) -> String {
     return value.formatted(.number.precision(.fractionLength(2...8)).locale(WorkbenchFormat.locale))
   case .days:
     return value.formatted(.number.precision(.fractionLength(0)).locale(WorkbenchFormat.locale))
-      + " Tage"
+      + L10n.text(" Tage")
   case .years:
     return value.formatted(.number.precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
-      + " Jahre"
+      + L10n.text(" Jahre")
   case .count:
     return value.formatted(.number.precision(.fractionLength(0)).locale(WorkbenchFormat.locale))
   case .quote(let currency):
@@ -490,8 +504,10 @@ private func dashboardRingLegend(
       }.font(.caption)
     }
     if slices.count > 10 {
-      Text("\(slices.count - 10) weitere Positionen im Diagramm").font(.caption2)
-        .foregroundStyle(.secondary)
+      Text(L10n.text("%@ weitere Positionen im Diagramm", String(slices.count - 10))).font(
+        .caption2
+      )
+      .foregroundStyle(.secondary)
     }
   }
 }
@@ -506,7 +522,8 @@ private struct DashboardAllocationChart: View {
   var body: some View {
     let categories = categories
     if categories.isEmpty {
-      Text("Keine Kategorien auf der ersten Ebene.").font(.caption).foregroundStyle(.secondary)
+      Text(L10n.text("Keine Kategorien auf der ersten Ebene.")).font(.caption).foregroundStyle(
+        .secondary)
     } else if kind == .rebalancingChart {
       comparison(categories)
     } else {
@@ -518,7 +535,8 @@ private struct DashboardAllocationChart: View {
           color: WorkbenchChartStyle.seriesColor(at: index))
       }
       if slices.isEmpty {
-        Text("Keine positiven Werte für das Diagramm.").font(.caption).foregroundStyle(.secondary)
+        Text(L10n.text("Keine positiven Werte für das Diagramm.")).font(.caption).foregroundStyle(
+          .secondary)
       } else {
         AllocationRingChart(slices: slices, currency: value.currency, title: kind.label)
         dashboardRingLegend(slices, currency: value.currency)
@@ -532,21 +550,25 @@ private struct DashboardAllocationChart: View {
     let names = Dictionary(rows.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     return VStack(alignment: .leading, spacing: 8) {
       if rows.isEmpty {
-        Text("Keine bewerteten Kategorien für das Diagramm.")
+        Text(L10n.text("Keine bewerteten Kategorien für das Diagramm."))
           .font(.caption).foregroundStyle(.secondary)
       } else {
         Chart(rows) { row in
-          comparisonBar(row, amount: row.actualValue, title: "Istwert")
-          comparisonBar(row, amount: row.targetValue, title: "Zielwert")
+          comparisonBar(row, amount: row.actualValue, title: L10n.text("Istwert"))
+          comparisonBar(row, amount: row.targetValue, title: L10n.text("Zielwert"))
         }
         .chartForegroundStyleScale(
-          ["Istwert": WorkbenchChartStyle.primary, "Zielwert": WorkbenchChartStyle.muted])
+          [
+            L10n.text("Istwert"): WorkbenchChartStyle.primary,
+            L10n.text("Zielwert"): WorkbenchChartStyle.muted,
+          ])
         .chartXAxis {
           AxisMarks(values: .automatic(desiredCount: 4)) { tick in
             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
             AxisValueLabel {
               if let amount = tick.as(Double.self) {
-                Text(amount, format: .number.notation(.compactName).locale(WorkbenchFormat.locale))
+                Text(
+                  amount, format: .number.notation(.compactName).locale(WorkbenchFormat.locale))
               }
             }
           }
@@ -562,16 +584,18 @@ private struct DashboardAllocationChart: View {
         }
         .chartPointerSelection($selection, axis: .vertical)
         .frame(height: min(340, max(120, CGFloat(rows.count) * 32)))
-        .accessibilityLabel("Vergleich von Ist- und Zielwert")
+        .accessibilityLabel(L10n.text("Vergleich von Ist- und Zielwert"))
         ChartDetailStrip(
           title: selected?.name,
           values: selected.map {
             [
               ChartDetailValue(
-                label: "Istwert", value: WorkbenchFormat.money($0.actualValue, value.currency),
+                label: L10n.text("Istwert"),
+                value: WorkbenchFormat.money($0.actualValue, value.currency),
                 color: WorkbenchChartStyle.primary),
               ChartDetailValue(
-                label: "Zielwert", value: WorkbenchFormat.money($0.targetValue, value.currency),
+                label: L10n.text("Zielwert"),
+                value: WorkbenchFormat.money($0.targetValue, value.currency),
                 color: WorkbenchChartStyle.muted),
             ]
           } ?? [])
@@ -583,9 +607,9 @@ private struct DashboardAllocationChart: View {
     _ row: CategoryAllocation, amount: String?, title: String
   ) -> some ChartContent {
     if let number = plotted(amount) {
-      BarMark(x: .value("Marktwert", number), y: .value("Kategorie", row.id))
-        .foregroundStyle(by: .value("Reihe", title))
-        .position(by: .value("Reihe", title))
+      BarMark(x: .value(L10n.text("Marktwert"), number), y: .value(L10n.text("Kategorie"), row.id))
+        .foregroundStyle(by: .value(L10n.text("Reihe"), title))
+        .position(by: .value(L10n.text("Reihe"), title))
         .cornerRadius(3)
         .opacity(selection.value == nil || selection.value == row.id ? 1 : 0.35)
         .accessibilityLabel("\(row.name), \(title)")
@@ -639,15 +663,18 @@ private struct DashboardSheet: View {
   var body: some View {
     let request = validation
     SheetLayout(
-      title: row == nil ? "Dashboard hinzufügen" : "Dashboard bearbeiten", subtitle: nil,
-      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save,
+      title: row == nil ? L10n.text("Dashboard hinzufügen") : L10n.text("Dashboard bearbeiten"),
+      subtitle: nil,
+      error: error, actionTitle: L10n.text("Speichern"), cancel: { dismiss() }, submit: save,
       submitting: request != nil
     ) {
       TextField("Name", text: $name)
       HStack {
         if !columns.isEmpty {
-          Picker("Spalte", selection: $selected) {
-            ForEach(columns.indices, id: \.self) { Text("Spalte \($0 + 1)").tag($0) }
+          Picker(L10n.text("Spalte"), selection: $selected) {
+            ForEach(columns.indices, id: \.self) {
+              Text(L10n.text("Spalte %@", String($0 + 1))).tag($0)
+            }
           }
         }
         columnMoveButton(offset: -1)
@@ -658,22 +685,25 @@ private struct DashboardSheet: View {
         } label: {
           Image(systemName: "plus")
         }
-        .accessibilityLabel("Spalte hinzufügen").disabled(columns.count >= 8)
+        .accessibilityLabel(L10n.text("Spalte hinzufügen")).disabled(columns.count >= 8)
         Button(role: .destructive) {
           columns.remove(at: selected)
           selected = min(selected, max(0, columns.count - 1))
         } label: {
           Image(systemName: "trash")
         }
-        .accessibilityLabel("Spalte entfernen").disabled(!columns.indices.contains(selected))
+        .accessibilityLabel(L10n.text("Spalte entfernen")).disabled(
+          !columns.indices.contains(selected))
       }
       if columns.indices.contains(selected) {
         columnEditor(selected)
       }
-      if row != nil { Button("Dashboard löschen …", role: .destructive) { deleting = true } }
+      if row != nil {
+        Button(L10n.text("Dashboard löschen …"), role: .destructive) { deleting = true }
+      }
     }
-    .confirmationDialog("Dashboard löschen?", isPresented: $deleting) {
-      Button("Löschen", role: .destructive, action: remove)
+    .confirmationDialog(L10n.text("Dashboard löschen?"), isPresented: $deleting) {
+      Button(L10n.text("Löschen"), role: .destructive, action: remove)
     }
     .task(id: request?.id) { if let request { await validateLayout(request) } }
     .onChange(of: model.documentIdentity) { _, _ in if !sameProject { dismiss() } }
@@ -684,7 +714,9 @@ private struct DashboardSheet: View {
 
   private func columnMoveButton(offset: Int) -> some View {
     let destination = selected + offset
-    let label = offset < 0 ? "Spalte nach links verschieben" : "Spalte nach rechts verschieben"
+    let label =
+      offset < 0
+      ? L10n.text("Spalte nach links verschieben") : L10n.text("Spalte nach rechts verschieben")
     return Button {
       if moveDashboardColumn(from: selected, to: destination, in: &columns) {
         selected = destination
@@ -696,25 +728,27 @@ private struct DashboardSheet: View {
   }
 
   @ViewBuilder private func columnEditor(_ index: Int) -> some View {
-    Stepper("Spaltengewicht: \(columns[index].weight)", value: $columns[index].weight, in: 1...1000)
+    Stepper(
+      L10n.text("Spaltengewicht: %@", String(columns[index].weight)), value: $columns[index].weight,
+      in: 1...1000)
     ForEach(columns[index].widgets.indices, id: \.self) { position in
       let widget = columns[index].widgets[position]
       Section(widgetTitle(widget)) {
         TextField(
-          "Beschriftung",
+          L10n.text("Beschriftung"),
           text: Binding(
             get: { columns[index].widgets[position].label ?? "" },
             set: { columns[index].widgets[position].label = optional($0) }))
         if DashboardWidgetKind(rawValue: widget.type)?.needsPeriod == true {
           let period = widget.configuration["REPORTING_PERIOD"] ?? "L1Y0"
           Picker(
-            "Zeitraum",
+            L10n.text("Zeitraum"),
             selection: Binding(
               get: { period },
               set: { columns[index].widgets[position].configuration["REPORTING_PERIOD"] = $0 })
           ) {
             if !reportingPeriods.contains(where: { $0.0 == period }) {
-              Text("Importierter Zeitraum").tag(period)
+              Text(L10n.text("Importierter Zeitraum")).tag(period)
             }
             ForEach(reportingPeriods, id: \.0) { Text($0.1).tag($0.0) }
           }
@@ -722,10 +756,11 @@ private struct DashboardSheet: View {
         if DashboardWidgetKind(rawValue: widget.type)?.requiresSecurity == true {
           let securities = visibility.securities(in: model.document)
           let current = widget.configuration["DATA_SERIES"] ?? ""
-          Picker("Wertpapier", selection: widgetSetting(index, position, "DATA_SERIES")) {
-            Text("Bitte wählen").tag("")
+          Picker(L10n.text("Wertpapier"), selection: widgetSetting(index, position, "DATA_SERIES"))
+          {
+            Text(L10n.text("Bitte wählen")).tag("")
             if !current.isEmpty && !securities.contains(where: { "Security" + $0.id == current }) {
-              Text("Gespeicherte Auswahl").tag(current)
+              Text(L10n.text("Gespeicherte Auswahl")).tag(current)
             }
             ForEach(securities) {
               Text(assetStatusLabel($0.name, retired: $0.retired)).tag("Security" + $0.id)
@@ -733,28 +768,32 @@ private struct DashboardSheet: View {
           }
         }
         if DashboardWidgetKind(rawValue: widget.type)?.acceptsTaxonomy == true {
-          Picker("Klassifizierung", selection: widgetSetting(index, position, "TAXONOMY")) {
-            Text("Erste Klassifizierung").tag("")
+          Picker(
+            L10n.text("Klassifizierung"), selection: widgetSetting(index, position, "TAXONOMY")
+          ) {
+            Text(L10n.text("Erste Klassifizierung")).tag("")
             ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
           }
         }
         if DashboardWidgetKind(rawValue: widget.type) == .exchangeRate {
           TextField(
-            "Währungspaar (EUR/USD)", text: widgetSetting(index, position, "EXCHANGE_RATE_SERIES"))
+            L10n.text("Währungspaar (EUR/USD)"),
+            text: widgetSetting(index, position, "EXCHANGE_RATE_SERIES"))
         }
         if DashboardWidgetKind(rawValue: widget.type) == .website {
-          TextField("Webadresse", text: widgetSetting(index, position, "URL"))
+          TextField(L10n.text("Webadresse"), text: widgetSetting(index, position, "URL"))
         }
         if DashboardWidgetKind(rawValue: widget.type) == .fire {
           TextField(
-            "Zielvermögen", value: scaledSetting(index, position, "FIRE_NUMBER", multiplier: 100),
+            L10n.text("Zielvermögen"),
+            value: scaledSetting(index, position, "FIRE_NUMBER", multiplier: 100),
             format: .number.locale(WorkbenchFormat.locale))
           TextField(
-            "Monatliche Sparrate",
+            L10n.text("Monatliche Sparrate"),
             value: scaledSetting(index, position, "FIRE_MONTHLY_SAVINGS", multiplier: 100),
             format: .number.locale(WorkbenchFormat.locale))
           TextField(
-            "Angenommene Rendite in %",
+            L10n.text("Angenommene Rendite in %"),
             value: scaledSetting(index, position, "FIRE_RETURNS", multiplier: 0.01),
             format: .number.locale(WorkbenchFormat.locale))
         }
@@ -765,20 +804,25 @@ private struct DashboardSheet: View {
           let options = (model.document.securityAttributeDefinitions ?? []).filter {
             $0.kind == type
           }
-          Picker("Attribut", selection: widgetSetting(index, position, "ATTRIBUTE_UUID")) {
-            Text("Alle passenden Attribute").tag("")
+          Picker(L10n.text("Attribut"), selection: widgetSetting(index, position, "ATTRIBUTE_UUID"))
+          {
+            Text(L10n.text("Alle passenden Attribute")).tag("")
             ForEach(options) { Text($0.name).tag($0.id) }
           }
           if kind == .followUp {
-            Picker("Fälligkeit", selection: widgetSetting(index, position, "REPORTING_PERIOD")) {
-              Text("Heute und früher").tag("")
-              Text("Heute und früher").tag("PAST")
-              Text("Heute und später").tag("FUTURE")
+            Picker(
+              L10n.text("Fälligkeit"), selection: widgetSetting(index, position, "REPORTING_PERIOD")
+            ) {
+              Text(L10n.text("Heute und früher")).tag("")
+              Text(L10n.text("Heute und früher")).tag("PAST")
+              Text(L10n.text("Heute und später")).tag("FUTURE")
             }
-            Picker("Reihenfolge", selection: widgetSetting(index, position, "SORT_DIRECTION")) {
-              Text("Früheste zuerst").tag("")
-              Text("Früheste zuerst").tag("ASCENDING")
-              Text("Späteste zuerst").tag("DESCENDING")
+            Picker(
+              L10n.text("Reihenfolge"), selection: widgetSetting(index, position, "SORT_DIRECTION")
+            ) {
+              Text(L10n.text("Früheste zuerst")).tag("")
+              Text(L10n.text("Früheste zuerst")).tag("ASCENDING")
+              Text(L10n.text("Späteste zuerst")).tag("DESCENDING")
             }
           }
         }
@@ -797,7 +841,7 @@ private struct DashboardSheet: View {
             widgetMoveMenu(column: index, widget: position)
           }
           Spacer(minLength: 0)
-          Button("Element entfernen", role: .destructive) {
+          Button(L10n.text("Element entfernen"), role: .destructive) {
             guard columns.indices.contains(index), columns[index].widgets.indices.contains(position)
             else { return }
             columns[index].widgets.remove(at: position)
@@ -805,8 +849,8 @@ private struct DashboardSheet: View {
         }
       }
     }
-    Picker("Element hinzufügen", selection: $add) {
-      Text("Bitte wählen").tag("")
+    Picker(L10n.text("Element hinzufügen"), selection: $add) {
+      Text(L10n.text("Bitte wählen")).tag("")
       ForEach(supportedWidgets) { Text($0.label).tag($0.rawValue) }
     }
     .onChange(of: add) { _, value in
@@ -827,18 +871,18 @@ private struct DashboardSheet: View {
   private func widgetMoveMenu(column: Int, widget: Int) -> some View {
     let source = DashboardPosition(column: column, widget: widget)
     return Menu {
-      Button("Nach oben") {
+      Button(L10n.text("Nach oben")) {
         moveWidget(source, to: DashboardPosition(column: column, widget: widget - 1))
       }
       .disabled(widget == 0)
-      Button("Nach unten") {
+      Button(L10n.text("Nach unten")) {
         moveWidget(source, to: DashboardPosition(column: column, widget: widget + 1))
       }
       .disabled(widget == columns[column].widgets.count - 1)
       if columns.count > 1 {
         Divider()
         ForEach(columns.indices.filter { $0 != column }, id: \.self) { destination in
-          Button("Ans Ende von Spalte \(destination + 1)") {
+          Button(L10n.text("Ans Ende von Spalte %@", String(destination + 1))) {
             guard columns.indices.contains(destination) else { return }
             moveWidget(
               source,
@@ -848,7 +892,7 @@ private struct DashboardSheet: View {
         }
       }
     } label: {
-      Label("Element verschieben", systemImage: "arrow.up.arrow.down")
+      Label(L10n.text("Element verschieben"), systemImage: "arrow.up.arrow.down")
     }
   }
 
@@ -913,7 +957,7 @@ private struct DashboardSheet: View {
       try await calculateReport { try validatePortfolioXMLMutation(candidate) }
       guard sameProject, request.stamp == DocumentStamp(model) else {
         throw ViewInputError(
-          "Das Portfolio wurde während der Layoutprüfung geändert. Speichere erneut.")
+          L10n.text("Das Portfolio wurde während der Layoutprüfung geändert. Speichere erneut."))
       }
       finishSave(candidate, id: request.dashboardId)
     } catch {
@@ -938,7 +982,7 @@ private struct DashboardSheet: View {
   private func remove() {
     guard sameProject, let row else { return }
     guard model.document.dashboards.first(where: { $0.id == row.id }) == row else {
-      error = "Das Dashboard wurde inzwischen geändert. Öffne es erneut."
+      error = L10n.text("Das Dashboard wurde inzwischen geändert. Öffne es erneut.")
       return
     }
     if model.updateDocument("Dashboard gelöscht", { $0.dashboards.removeAll { $0.id == row.id } }) {

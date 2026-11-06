@@ -40,12 +40,12 @@ func updateDashboardDraft(
   let existing = document.dashboards.firstIndex { $0.id == draft.id }
   if let original {
     guard let existing, document.dashboards[existing] == original else {
-      throw ViewInputError("Das Dashboard wurde inzwischen geändert. Öffne es erneut.")
+      throw ViewInputError(L10n.text("Das Dashboard wurde inzwischen geändert. Öffne es erneut."))
     }
     document.dashboards[existing] = draft
   } else {
     guard existing == nil else {
-      throw ViewInputError("Dieses Dashboard ist bereits vorhanden.")
+      throw ViewInputError(L10n.text("Dieses Dashboard ist bereits vorhanden."))
     }
     document.dashboards.append(draft)
   }

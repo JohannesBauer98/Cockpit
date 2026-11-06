@@ -9,19 +9,22 @@ struct WatchlistsPage: View {
   @State private var editing: EditableItem<Watchlist>?
 
   var body: some View {
-    PageTitle(title: "Watchlists", subtitle: "Wertpapiere in persönlichen Listen beobachten.") {
+    PageTitle(
+      title: "Watchlists", subtitle: L10n.text("Wertpapiere in persönlichen Listen beobachten.")
+    ) {
       Button {
         editing = EditableItem(row: nil)
       } label: {
-        Label("Watchlist hinzufügen", systemImage: "plus")
+        Label(L10n.text("Watchlist hinzufügen"), systemImage: "plus")
       }.buttonStyle(.borderedProminent)
     }
     QuoteUpdateProgress(model: model)
-    DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
+    DataWarnings(title: L10n.text("Hinweise zum Kursabruf"), messages: model.quoteWarnings)
     if model.document.watchlists.isEmpty {
       Panel {
         EmptyPanel(
-          "Keine Watchlists", "Erstelle eine Liste für Wertpapiere, die du verfolgen möchtest.",
+          L10n.text("Keine Watchlists"),
+          L10n.text("Erstelle eine Liste für Wertpapiere, die du verfolgen möchtest."),
           symbol: "star")
       }
     } else {
@@ -35,16 +38,24 @@ struct WatchlistsPage: View {
           let members = list.securityIds.compactMap { securities[$0] }
           Panel {
             VStack(alignment: .leading, spacing: 8) {
-              PanelTitle(title: list.name, subtitle: "\(members.count) sichtbare Wertpapiere") {
-                EditButton(label: "\(list.name) bearbeiten") { editing = EditableItem(row: list) }
+              PanelTitle(
+                title: list.name,
+                subtitle: L10n.text("%@ sichtbare Wertpapiere", String(members.count))
+              ) {
+                EditButton(label: L10n.text("%@ bearbeiten", list.name)) {
+                  editing = EditableItem(row: list)
+                }
               }
               SelectionQuoteUpdateMenu(
                 model: model, securities: members,
-                title: "Kurse dieser Watchlist")
+                title: L10n.text("Kurse dieser Watchlist"))
               if members.isEmpty {
-                Text(list.securityIds.isEmpty
-                  ? "Noch keine Wertpapiere zugeordnet." : "Keine sichtbaren Wertpapiere.")
-                  .font(.caption).foregroundStyle(.secondary)
+                Text(
+                  list.securityIds.isEmpty
+                    ? L10n.text("Noch keine Wertpapiere zugeordnet.")
+                    : L10n.text("Keine sichtbaren Wertpapiere.")
+                )
+                .font(.caption).foregroundStyle(.secondary)
               }
               ForEach(members) { item in
                 Button {
@@ -85,12 +96,13 @@ private struct WatchlistSheet: View {
 
   var body: some View {
     SheetLayout(
-      title: row == nil ? "Watchlist hinzufügen" : "Watchlist bearbeiten", subtitle: nil,
-      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+      title: row == nil ? L10n.text("Watchlist hinzufügen") : L10n.text("Watchlist bearbeiten"),
+      subtitle: nil,
+      error: error, actionTitle: L10n.text("Speichern"), cancel: { dismiss() }, submit: save
     ) {
       TextField("Name", text: $name)
-      Section("\(members.count) ausgewählt") {
-        SearchField(placeholder: "Wertpapier suchen", value: $search)
+      Section(L10n.text("%@ ausgewählt", String(members.count))) {
+        SearchField(placeholder: L10n.text("Wertpapier suchen"), value: $search)
         ForEach(
           visibility.securities(in: model.document).filter {
             search.isEmpty || $0.name.localizedStandardContains(search)
@@ -107,10 +119,12 @@ private struct WatchlistSheet: View {
           ).toggleStyle(.checkbox)
         }
       }
-      if row != nil { Button("Watchlist löschen …", role: .destructive) { deleting = true } }
+      if row != nil {
+        Button(L10n.text("Watchlist löschen …"), role: .destructive) { deleting = true }
+      }
     }
-    .confirmationDialog("Watchlist löschen?", isPresented: $deleting) {
-      Button("Löschen", role: .destructive, action: remove)
+    .confirmationDialog(L10n.text("Watchlist löschen?"), isPresented: $deleting) {
+      Button(L10n.text("Löschen"), role: .destructive, action: remove)
     }
   }
 
@@ -147,8 +161,9 @@ private struct WatchlistSheet: View {
 }
 
 private let planTypes = [
-  ("PURCHASE_OR_DELIVERY", "Wertpapierkauf oder Einlieferung"), ("DEPOSIT", "Einlage"),
-  ("REMOVAL", "Entnahme"), ("INTEREST", "Zinsen"),
+  ("PURCHASE_OR_DELIVERY", L10n.text("Wertpapierkauf oder Einlieferung")),
+  ("DEPOSIT", L10n.text("Einlage")),
+  ("REMOVAL", L10n.text("Entnahme")), ("INTEREST", L10n.text("Zinsen")),
 ]
 
 struct PlansPage: View {
@@ -157,20 +172,26 @@ struct PlansPage: View {
   @State private var schedule: InvestmentPlan?
 
   var body: some View {
-    PageTitle(title: "Sparpläne", subtitle: "Regelmäßige Käufe und Kontobuchungen verwalten.") {
+    PageTitle(
+      title: L10n.text("Sparpläne"),
+      subtitle: L10n.text("Regelmäßige Käufe und Kontobuchungen verwalten.")
+    ) {
       Button {
         editor = EditableItem(row: nil)
       } label: {
-        Label("Sparplan hinzufügen", systemImage: "plus")
+        Label(L10n.text("Sparplan hinzufügen"), systemImage: "plus")
       }.buttonStyle(.borderedProminent)
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle("Sparpläne", "Termine prüfen und fällige Buchungen erzeugen").padding(
+        PanelTitle(
+          L10n.text("Sparpläne"), L10n.text("Termine prüfen und fällige Buchungen erzeugen")
+        ).padding(
           [.top, .horizontal], 14)
         if model.document.plans.isEmpty {
           EmptyPanel(
-            "Keine Sparpläne", "Lege einen Sparplan an, um wiederkehrende Buchungen zu erfassen.",
+            L10n.text("Keine Sparpläne"),
+            L10n.text("Lege einen Sparplan an, um wiederkehrende Buchungen zu erfassen."),
             symbol: "calendar.badge.clock")
         } else {
           table
@@ -183,7 +204,7 @@ struct PlansPage: View {
 
   private var table: some View {
     Table(model.document.plans) {
-      TableColumn("Sparplan") { row in
+      TableColumn(L10n.text("Sparplan")) { row in
         Button {
           schedule = row
         } label: {
@@ -195,15 +216,19 @@ struct PlansPage: View {
           }
         }.buttonStyle(.plain)
       }.width(min: 130, ideal: 210)
-      TableColumn("Beginn") { row in Text(WorkbenchFormat.dayLabel(row.start)) }.width(
+      TableColumn(L10n.text("Beginn")) { row in Text(WorkbenchFormat.dayLabel(row.start)) }.width(
         min: 74, ideal: 92)
-      TableColumn("Intervall") { row in
-        Text(row.interval > 100 ? "Alle \(row.interval - 100) W." : "Alle \(row.interval) M.")
+      TableColumn(L10n.text("Intervall")) { row in
+        Text(
+          row.interval > 100
+            ? L10n.text("Alle %@ W.", String(row.interval - 100))
+            : L10n.text("Alle %@ M.", String(row.interval)))
       }.width(min: 69, ideal: 89)
-      TableColumn("Betrag") { row in
+      TableColumn(L10n.text("Betrag")) { row in
         FinancialValue(WorkbenchFormat.money(row.amount, currency(row))).monospacedDigit()
       }.width(min: 72)
-      TableColumn("Ausführungen") { row in Text(String(row.transactionIds.count)).monospacedDigit()
+      TableColumn(L10n.text("Ausführungen")) { row in
+        Text(String(row.transactionIds.count)).monospacedDigit()
       }.width(min: 69)
       TableColumn(" ") { row in
         HStack {
@@ -211,8 +236,8 @@ struct PlansPage: View {
             schedule = row
           } label: {
             Image(systemName: "calendar")
-          }.buttonStyle(.borderless).help("Fällige Termine prüfen")
-          EditButton(label: "Sparplan bearbeiten") { editor = EditableItem(row: row) }
+          }.buttonStyle(.borderless).help(L10n.text("Fällige Termine prüfen"))
+          EditButton(label: L10n.text("Sparplan bearbeiten")) { editor = EditableItem(row: row) }
         }
       }.width(52)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
@@ -272,53 +297,61 @@ struct PlanSheet: View {
 
   var body: some View {
     SheetLayout(
-      title: row == nil ? "Sparplan hinzufügen" : "Sparplan bearbeiten", subtitle: nil,
-      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+      title: row == nil ? L10n.text("Sparplan hinzufügen") : L10n.text("Sparplan bearbeiten"),
+      subtitle: nil,
+      error: error, actionTitle: L10n.text("Speichern"), cancel: { dismiss() }, submit: save
     ) {
       TextField("Name", text: $name)
-      Picker("Buchungsart", selection: $type) {
+      Picker(L10n.text("Buchungsart"), selection: $type) {
         ForEach(planTypes, id: \.0) { Text($0.1).tag($0.0) }
       }
       if type == "PURCHASE_OR_DELIVERY" {
-        Picker("Wertpapier", selection: $security) {
-          Text("Bitte wählen").tag("")
+        Picker(L10n.text("Wertpapier"), selection: $security) {
+          Text(L10n.text("Bitte wählen")).tag("")
           ForEach(visibility.securities(in: model.document, retaining: [security])) {
             Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
           }
         }
-        Picker("Depot", selection: $portfolio) {
-          Text("Bitte wählen").tag("")
+        Picker(L10n.text("Depot"), selection: $portfolio) {
+          Text(L10n.text("Bitte wählen")).tag("")
           ForEach(visibility.portfolios(in: model.document, retaining: [portfolio])) {
             Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
           }
         }
       }
-      Picker("Konto", selection: $account) {
-        Text(type == "PURCHASE_OR_DELIVERY" ? "Einlieferung ohne Kontobuchung" : "Bitte wählen")
-          .tag("")
+      Picker(L10n.text("Konto"), selection: $account) {
+        Text(
+          type == "PURCHASE_OR_DELIVERY"
+            ? L10n.text("Einlieferung ohne Kontobuchung") : L10n.text("Bitte wählen")
+        )
+        .tag("")
         ForEach(model.document.accounts) { Text("\($0.name) · \($0.currency)").tag($0.id) }
       }
-      DatePicker("Beginn", selection: $date, displayedComponents: .date)
-      Stepper("Abstand: \(interval)", value: $interval, in: 1...99)
-      Picker("Zeiteinheit", selection: $weekly) {
-        Text("Monate").tag(false)
-        Text("Wochen").tag(true)
+      DatePicker(L10n.text("Beginn"), selection: $date, displayedComponents: .date)
+      Stepper(L10n.text("Abstand: %@", String(interval)), value: $interval, in: 1...99)
+      Picker(L10n.text("Zeiteinheit"), selection: $weekly) {
+        Text(L10n.text("Monate")).tag(false)
+        Text(L10n.text("Wochen")).tag(true)
       }
-      TextField("Betrag in Kontowährung", text: $amount)
-      if type == "PURCHASE_OR_DELIVERY" { TextField("Gebühren im Betrag enthalten", text: $fees) }
-      TextField("Steuern im Betrag enthalten", text: $taxes)
-      TextField("Notiz", text: $note, axis: .vertical).lineLimit(2...3)
-      Toggle("Fällige Buchungen automatisch erzeugen", isOn: $autoGenerate)
+      TextField(L10n.text("Betrag in Kontowährung"), text: $amount)
+      if type == "PURCHASE_OR_DELIVERY" {
+        TextField(L10n.text("Gebühren im Betrag enthalten"), text: $fees)
+      }
+      TextField(L10n.text("Steuern im Betrag enthalten"), text: $taxes)
+      TextField(L10n.text("Notiz"), text: $note, axis: .vertical).lineLimit(2...3)
+      Toggle(L10n.text("Fällige Buchungen automatisch erzeugen"), isOn: $autoGenerate)
       if autoGenerate {
-        Text("Beim Öffnen des Vermögens und täglich, solange es geöffnet ist.").font(.caption).foregroundStyle(
-          .secondary)
+        Text(L10n.text("Beim Öffnen des Vermögens und täglich, solange es geöffnet ist."))
+          .font(.caption).foregroundStyle(.secondary)
       }
-      if row != nil { Button("Sparplan löschen …", role: .destructive) { deleting = true } }
+      if row != nil {
+        Button(L10n.text("Sparplan löschen …"), role: .destructive) { deleting = true }
+      }
     }
-    .confirmationDialog("Sparplan löschen?", isPresented: $deleting) {
-      Button("Löschen", role: .destructive, action: remove)
+    .confirmationDialog(L10n.text("Sparplan löschen?"), isPresented: $deleting) {
+      Button(L10n.text("Löschen"), role: .destructive, action: remove)
     } message: {
-      Text("Bereits erzeugte Buchungen bleiben im Buchungsjournal.")
+      Text(L10n.text("Bereits erzeugte Buchungen bleiben im Buchungsjournal."))
     }
   }
 
@@ -328,14 +361,16 @@ struct PlanSheet: View {
       { document in
         let name = try WorkbenchFormat.validatedName(name)
         let purchase = type == "PURCHASE_OR_DELIVERY"
-        let amount = try cents(self.amount, label: "Betrag")
-        let fees = try cents(purchase ? self.fees : "0", label: "Gebühren", defaultZero: true)
-        let taxes = try cents(self.taxes, label: "Steuern", defaultZero: true)
+        let amount = try cents(self.amount, label: L10n.text("Betrag"))
+        let fees = try cents(
+          purchase ? self.fees : "0", label: L10n.text("Gebühren"), defaultZero: true)
+        let taxes = try cents(self.taxes, label: L10n.text("Steuern"), defaultZero: true)
         guard (WorkbenchFormat.decimal(amount) ?? 0) > 0,
           (WorkbenchFormat.decimal(fees) ?? 0) + (WorkbenchFormat.decimal(taxes) ?? 0)
             <= (WorkbenchFormat.decimal(amount) ?? 0)
         else {
-          throw ViewInputError("Der Betrag muss positiv sein und Gebühren und Steuern abdecken.")
+          throw ViewInputError(
+            L10n.text("Der Betrag muss positiv sein und Gebühren und Steuern abdecken."))
         }
         let plan = InvestmentPlan(
           id: row?.id ?? UUID().uuidString, name: name, note: optional(note),
@@ -359,7 +394,7 @@ struct PlanSheet: View {
     let amount = try WorkbenchFormat.localizedDecimal(
       defaultZero && value.isEmpty ? "0" : value, label: label)
     if amount.range(of: #"^\d+(\.\d{1,2})?$"#, options: .regularExpression) == nil {
-      throw ViewInputError("\(label) muss auf Cent genau sein.")
+      throw ViewInputError(L10n.text("%@ muss auf Cent genau sein.", label))
     }
     return amount
   }
@@ -394,16 +429,16 @@ private struct ScheduleSheet: View {
 
   var body: some View {
     SheetLayout(
-      title: "Sparplan ausführen", subtitle: row.name, error: error,
-      actionTitle: "Buchungen erzeugen", cancel: { dismiss() }, submit: save
+      title: L10n.text("Sparplan ausführen"), subtitle: row.name, error: error,
+      actionTitle: L10n.text("Buchungen erzeugen"), cancel: { dismiss() }, submit: save
     ) {
-      DatePicker("Termine bis", selection: $until, displayedComponents: .date)
-      Button("Fällige Termine prüfen", action: preview)
+      DatePicker(L10n.text("Termine bis"), selection: $until, displayedComponents: .date)
+      Button(L10n.text("Fällige Termine prüfen"), action: preview)
       if checked {
         if dates.isEmpty {
-          Text("Keine fälligen Ausführungen.").foregroundStyle(.secondary)
+          Text(L10n.text("Keine fälligen Ausführungen.")).foregroundStyle(.secondary)
         } else {
-          Section("\(dates.count) fällige Termine") {
+          Section(L10n.text("%@ fällige Termine", String(dates.count))) {
             ForEach(dates, id: \.self) { Text(WorkbenchFormat.dayLabel($0)).monospacedDigit() }
           }
         }
@@ -418,10 +453,15 @@ private struct ScheduleSheet: View {
 
   private func preview() {
     do {
-      guard model.databaseReady else { throw ViewInputError("Die Datenbank ist nicht verfügbar.") }
+      guard model.databaseReady else {
+        throw ViewInputError(L10n.text("Die Datenbank ist nicht verfügbar."))
+      }
       guard openedIdentity == model.documentIdentity,
-        model.document.plans.first(where: { $0.id == row.id }) == row else {
-        throw ViewInputError("Das Portfolio oder der Sparplan wurde geändert. Bitte das Fenster erneut öffnen.")
+        model.document.plans.first(where: { $0.id == row.id }) == row
+      else {
+        throw ViewInputError(
+          L10n.text(
+            "Das Portfolio oder der Sparplan wurde geändert. Bitte das Fenster erneut öffnen."))
       }
       let captured = try PlanPreviewSnapshot.create(document: model.document,
         identity: model.documentIdentity, revision: model.documentRevision,
@@ -435,30 +475,41 @@ private struct ScheduleSheet: View {
 
   private func save() {
     guard checked, let snapshot, !dates.isEmpty else {
-      error = "Prüfe zuerst die fälligen Termine."
+      error = L10n.text("Prüfe zuerst die fälligen Termine.")
       return
     }
-    guard snapshot.until == WorkbenchFormat.iso(until), snapshot.isCurrent(document: model.document,
-      identity: model.documentIdentity, revision: model.documentRevision, databaseReady: model.databaseReady) else {
-      error = "Das Portfolio oder der Sparplan wurde seit der Vorschau geändert. Bitte erneut prüfen."
+    guard snapshot.until == WorkbenchFormat.iso(until),
+      snapshot.isCurrent(
+        document: model.document,
+        identity: model.documentIdentity, revision: model.documentRevision,
+        databaseReady: model.databaseReady)
+    else {
+      error = L10n.text(
+        "Das Portfolio oder der Sparplan wurde seit der Vorschau geändert. Bitte erneut prüfen.")
       return
     }
     if model.updateDocument(
       "Sparplanbuchungen erzeugt",
       { document in
-        guard snapshot.isCurrent(document: document, identity: model.documentIdentity,
-          revision: model.documentRevision, databaseReady: model.databaseReady) else {
-          throw ViewInputError("Das Portfolio oder der Sparplan wurde seit der Vorschau geändert. Bitte erneut prüfen.")
+        guard
+          snapshot.isCurrent(
+            document: document, identity: model.documentIdentity,
+            revision: model.documentRevision, databaseReady: model.databaseReady)
+        else {
+          throw ViewInputError(
+            L10n.text(
+              "Das Portfolio oder der Sparplan wurde seit der Vorschau geändert. Bitte erneut prüfen."
+            ))
         }
         guard let index = document.plans.firstIndex(where: { $0.id == row.id }) else {
-          throw ViewInputError("Der Sparplan fehlt.")
+          throw ViewInputError(L10n.text("Der Sparplan fehlt."))
         }
         let result = try generatePlanTransactions(
           document, planId: row.id, until: WorkbenchFormat.iso(until),
           allocateId: { UUID().uuidString })
         guard result.dates == dates else {
           throw ViewInputError(
-            "Die fälligen Termine haben sich geändert. Prüfe die Termine erneut.")
+            L10n.text("Die fälligen Termine haben sich geändert. Prüfe die Termine erneut."))
         }
         document.transactions.append(contentsOf: result.transactions)
         document.plans[index].transactionIds = result.planTransactionIds
