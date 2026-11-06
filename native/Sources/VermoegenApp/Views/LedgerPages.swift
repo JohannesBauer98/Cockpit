@@ -594,6 +594,28 @@ struct AccountsPage: View {
     let date: String
   }
 
+  private enum AccountRow: Identifiable {
+    case account(Account)
+    case total
+
+    enum ID: Hashable {
+      case account(String)
+      case total
+    }
+
+    var id: ID {
+      switch self {
+      case .account(let account): .account(account.id)
+      case .total: .total
+      }
+    }
+
+    var account: Account? {
+      if case .account(let account) = self { return account }
+      return nil
+    }
+  }
+
   private var key: Key {
     Key(document: DocumentStamp(model), date: AppModel.day(model.valuationDate))
   }
@@ -610,27 +632,32 @@ struct AccountsPage: View {
     }
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle(title: "Konten", subtitle: "Salden in der jeweiligen Kontowährung") {
+        PanelTitle(
+          title: "Konten", subtitle: "Salden in Kontowährung · Gesamtsaldo inklusive inaktiver Konten"
+        ) {
           Button {
             edit(.account(nil))
           } label: {
             Label("Konto hinzufügen", systemImage: "plus")
           }
         }.padding([.top, .horizontal], 14)
-        if !model.document.accounts.isEmpty {
-          accountTotal(report, currency: currency, date: key.date, loading: completed != key)
-        }
         if model.document.accounts.isEmpty {
           EmptyPanel(
             "Keine Konten", "Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an.",
             symbol: "building.columns")
-        } else if accounts.isEmpty {
-          EmptyPanel(
-            "Keine aktiven Konten",
-            "Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden.",
-            symbol: "building.columns")
         } else {
-          accountTable(accounts, balances: report?.accountBalances ?? [:])
+          if accounts.isEmpty {
+            EmptyPanel(
+              "Keine aktiven Konten",
+              "Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden.",
+              symbol: "building.columns")
+          }
+          accountTable(accounts, report: report, currency: currency, loading: completed != key)
+          if let report, report.cashValue == nil {
+            Text("Für den Gesamtsaldo fehlen Wechselkurse zum Stichtag.")
+              .font(.caption).foregroundStyle(.secondary)
+              .padding([.horizontal, .bottom], 14)
+          }
         }
       }
     }
@@ -665,52 +692,45 @@ struct AccountsPage: View {
     .task(id: key) { await load(key) }
   }
 
-  private func accountTotal(
-    _ report: LedgerBalancesReport?, currency: String, date: String, loading: Bool
+  private func accountTable(
+    _ accounts: [Account], report: LedgerBalancesReport?, currency: String, loading: Bool
   ) -> some View {
-    HStack(spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text("Gesamtsaldo aller Konten").font(.subheadline.weight(.semibold))
-        Text("Stand \(WorkbenchFormat.dayLabel(date)) · \(currency) · inklusive inaktiver Konten")
-          .font(.caption).foregroundStyle(.secondary)
-        if let report, report.cashValue == nil {
-          Text("Für den Gesamtsaldo fehlen Wechselkurse zum Stichtag.")
-            .font(.caption).foregroundStyle(.secondary)
-        }
-      }
-      Spacer(minLength: 8)
-      if loading {
-        ProgressView().controlSize(.small).accessibilityLabel("Salden werden berechnet")
-      } else {
-        FinancialValue(WorkbenchFormat.money(report?.cashValue, currency))
-          .font(.title3.weight(.semibold)).monospacedDigit()
-      }
-    }
-    .padding(12)
-    .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
-    .padding(.horizontal, 14)
-  }
-
-  private func accountTable(_ accounts: [Account], balances: [String: String]) -> some View {
-    Table(accounts) {
+    let rows = accounts.map(AccountRow.account) + [.total]
+    return Table(rows) {
       TableColumn("Konto") { row in
-        Button {
-          openDetail(.account(row.id))
-        } label: {
-          Label(row.name, systemImage: "building.columns")
-        }.buttonStyle(.plain)
+        if let account = row.account {
+          Button {
+            openDetail(.account(account.id))
+          } label: {
+            Label(account.name, systemImage: "building.columns")
+          }.buttonStyle(.plain)
+        } else {
+          Text("Gesamtsaldo").fontWeight(.semibold)
+        }
       }.width(min: 130, ideal: 220)
-      TableColumn("Währung", value: \.currency).width(min: 62, ideal: 82)
+      TableColumn("Währung") { row in
+        Text(row.account?.currency ?? currency).fontWeight(row.account == nil ? .semibold : .regular)
+      }.width(min: 62, ideal: 82)
       TableColumn("Saldo") { row in
-        FinancialValue(WorkbenchFormat.money(balances[row.id], row.currency)).monospacedDigit()
+        if let account = row.account {
+          FinancialValue(WorkbenchFormat.money(report?.accountBalances[account.id], account.currency))
+            .monospacedDigit()
+        } else if loading {
+          ProgressView().controlSize(.small).accessibilityLabel("Gesamtsaldo wird berechnet")
+        } else {
+          FinancialValue(WorkbenchFormat.money(report?.cashValue, currency))
+            .monospacedDigit().fontWeight(.semibold)
+        }
       }.width(min: 90, ideal: 125)
-      TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
-        min: 65, ideal: 76)
+      TableColumn("Status") { row in
+        if let account = row.account { StatusPill(active: account.retired != true) }
+      }.width(min: 65, ideal: 76)
       TableColumn(" ") { row in
-        ledgerActions(.account(row.id), name: row.name, editor: .account(row))
-      }
-        .width(min: 51, ideal: 62)
-    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
+        if let account = row.account {
+          ledgerActions(.account(account.id), name: account.name, editor: .account(account))
+        }
+      }.width(min: 51, ideal: 62)
+    }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(rows.count))
   }
 
   private func portfolioTable(
