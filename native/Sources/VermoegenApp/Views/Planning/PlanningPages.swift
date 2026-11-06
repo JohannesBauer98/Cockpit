@@ -6,73 +6,241 @@ struct WatchlistsPage: View {
   @ObservedObject var model: AppModel
   let onSecurity: (String) -> Void
   @Environment(\.assetVisibility) private var visibility
+  @State private var selectedID: String?
   @State private var editing: EditableItem<Watchlist>?
 
   var body: some View {
-    PageTitle(
-      title: "Watchlists", subtitle: L10n.text("Follow securities in personal lists.")
-    ) {
-      Button {
-        editing = EditableItem(row: nil)
-      } label: {
-        Label(L10n.text("Add watchlist"), systemImage: "plus")
-      }.buttonStyle(.borderedProminent)
-    }
-    QuoteUpdateProgress(model: model)
-    DataWarnings(title: L10n.text("Quote Update Notes"), messages: model.quoteWarnings)
-    if model.document.watchlists.isEmpty {
-      Panel {
-        EmptyPanel(
-          L10n.text("No watchlists"),
-          L10n.text("Create a list for securities you want to follow."),
-          symbol: "star")
-      }
-    } else {
-      let securities = Dictionary(
-        visibility.securities(in: model.document).map { ($0.id, $0) },
-        uniquingKeysWith: { first, _ in first })
-      LazyVGrid(
-        columns: [GridItem(.adaptive(minimum: 230), spacing: 10)], alignment: .leading, spacing: 10
+    let lists = model.document.watchlists
+    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
+      PageTitle(
+        title: "Watchlists", subtitle: L10n.text("Follow securities in personal lists.")
       ) {
-        ForEach(model.document.watchlists) { list in
-          let members = list.securityIds.compactMap { securities[$0] }
-          Panel {
-            VStack(alignment: .leading, spacing: 8) {
-              PanelTitle(
-                title: list.name,
-                subtitle: L10n.text("Visible securities: %@", String(members.count))
+        Button {
+          editing = EditableItem(row: nil)
+        } label: {
+          Label(L10n.text("Add watchlist"), systemImage: "plus")
+        }.buttonStyle(.borderedProminent)
+      }
+      QuoteUpdateProgress(model: model)
+      DataWarnings(
+        title: L10n.text("Quote Update Notes"), messages: model.quoteWarnings, maxMessageHeight: 120)
+      if lists.isEmpty {
+        Panel {
+          EmptyPanel(
+            L10n.text("No watchlists"),
+            L10n.text("Create a list for securities you want to follow."),
+            symbol: "star")
+        }
+      } else {
+        browser(lists)
+      }
+    }
+    .frame(maxHeight: .infinity, alignment: .topLeading)
+    .onChange(of: lists.map(\.id)) { _, ids in
+      if let selectedID, !ids.contains(selectedID) { self.selectedID = nil }
+    }
+    .sheet(item: $editing) { item in
+      WatchlistSheet(row: item.row, model: model)
+    }
+  }
+
+  private func browser(_ lists: [Watchlist]) -> some View {
+    let allTitle = L10n.text("All")
+    let membership = WatchlistMembership(
+      lists: lists, securities: visibility.securities(in: model.document))
+    let selected = lists.first { $0.id == selectedID }
+    let members = selected.map { membership.byList[$0.id, default: []] } ?? membership.all
+    return Panel {
+      HStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
+          Text(L10n.text("My Watchlists")).font(.headline).accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 8)
+          ScrollView {
+            LazyVStack(alignment: .leading, spacing: 3) {
+              selectorRow(allTitle, icon: "list.bullet", id: nil, count: membership.all.count)
+              Divider().padding(.vertical, 3).padding(.horizontal, 8)
+              ForEach(lists) { list in
+                selectorRow(
+                  list.name, icon: "star", id: list.id,
+                  count: membership.byList[list.id, default: []].count)
+              }
+            }
+          }
+        }
+        .padding(12)
+        .frame(width: 216)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(WorkbenchStyle.background)
+        Divider()
+        VStack(alignment: .leading, spacing: 16) {
+          detailHeader(title: selected?.name ?? allTitle, list: selected, members: members)
+          if members.isEmpty {
+            Text(
+              (selected?.securityIds.isEmpty ?? !membership.hasAssignments)
+                ? L10n.text("No securities assigned yet.")
+                : L10n.text("No visible securities.")
+            )
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, minHeight: 120)
+          } else {
+            WatchlistSecurityTable(members: members, onSecurity: onSecurity)
+              .id(selected?.id)
+          }
+        }
+        .padding(WorkbenchStyle.panelInset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      }
+      .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
+    }
+  }
+
+  private func selectorRow(_ title: String, icon: String, id: String?, count: Int) -> some View {
+    let isSelected = selectedID == id
+    return Button {
+      selectedID = id
+    } label: {
+      HStack(spacing: 9) {
+        Image(systemName: icon).frame(width: 16).accessibilityHidden(true)
+        Text(title).lineLimit(2).fontWeight(isSelected ? .semibold : .regular)
+        Spacer(minLength: 4)
+        Text(count, format: .number)
+          .font(.caption.monospacedDigit())
+          .padding(.horizontal, 7)
+          .padding(.vertical, 3)
+          .background(.primary.opacity(0.07), in: Capsule())
+          .accessibilityHidden(true)
+      }
+      .padding(.horizontal, 8)
+      .padding(.vertical, 5)
+      .frame(minHeight: 36)
+      .foregroundStyle(isSelected ? WorkbenchStyle.teal : .primary)
+      .background {
+        if isSelected { RoundedRectangle(cornerRadius: 8).fill(WorkbenchStyle.teal.opacity(0.14)) }
+      }
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityValue(L10n.text("Visible securities: %@", String(count)))
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
+    .help(title)
+  }
+
+  private func detailHeader(title: String, list: Watchlist?, members: [Security]) -> some View {
+    let heading = VStack(alignment: .leading, spacing: 4) {
+      Text(title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+      Text(L10n.text("Visible securities: %@", String(members.count)))
+        .font(.subheadline).foregroundStyle(.secondary)
+    }
+    let actions = HStack(spacing: 8) {
+      SelectionQuoteUpdateMenu(model: model, securities: members, title: L10n.text("Update quotes"))
+      if let list {
+        Button {
+          editing = EditableItem(row: list)
+        } label: {
+          Label(L10n.text("Edit"), systemImage: "pencil")
+        }
+        .buttonStyle(.bordered)
+        .help(L10n.text("Edit %@", list.name))
+      }
+    }.fixedSize()
+    return ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) {
+        heading
+        Spacer(minLength: 0)
+        actions
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        heading
+        actions
+      }
+    }
+  }
+}
+
+struct WatchlistMembership {
+  let byList: [String: [Security]]
+  let all: [Security]
+  let hasAssignments: Bool
+
+  init(lists: [Watchlist], securities: [Security]) {
+    let securitiesByID = Dictionary(
+      securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    var byList: [String: [Security]] = [:]
+    var all: [Security] = []
+    var allIDs: Set<String> = []
+    for list in lists {
+      var listIDs: Set<String> = []
+      let members = list.securityIds.compactMap { id in
+        listIDs.insert(id).inserted ? securitiesByID[id] : nil
+      }
+      byList[list.id] = members
+      all.append(contentsOf: members.filter { allIDs.insert($0.id).inserted })
+    }
+    self.byList = byList
+    self.all = all
+    hasAssignments = lists.contains { !$0.securityIds.isEmpty }
+  }
+}
+
+private struct WatchlistSecurityTable: View {
+  let members: [Security]
+  let onSecurity: (String) -> Void
+
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: 8)
+    VStack(spacing: 0) {
+      columns(
+        name: L10n.text("Security"), identifier: L10n.text("Identifier"),
+        currency: L10n.text("Currency")
+      ) {
+        Color.clear
+      }
+      .font(.subheadline.weight(.semibold))
+      .padding(.vertical, 9)
+      .background(WorkbenchStyle.background)
+      .accessibilityAddTraits(.isHeader)
+      Divider()
+      ScrollView {
+        LazyVStack(spacing: 0) {
+          ForEach(members) { security in
+            Button {
+              onSecurity(security.id)
+            } label: {
+              columns(
+                name: assetStatusLabel(security.name, retired: security.retired),
+                identifier: [security.ticker, security.isin, security.wkn]
+                  .compactMap { $0 }.first { !$0.isEmpty } ?? "—",
+                currency: security.currency
               ) {
-                EditButton(label: L10n.text("Edit %@", list.name)) {
-                  editing = EditableItem(row: list)
-                }
+                Image(systemName: "chevron.right")
+                  .font(.caption.weight(.medium)).foregroundStyle(.secondary)
               }
-              SelectionQuoteUpdateMenu(
-                model: model, securities: members,
-                title: L10n.text("Quotes for this watchlist"))
-              if members.isEmpty {
-                Text(
-                  list.securityIds.isEmpty
-                    ? L10n.text("No securities assigned yet.")
-                    : L10n.text("No visible securities.")
-                )
-                .font(.caption).foregroundStyle(.secondary)
-              }
-              ForEach(members) { item in
-                Button {
-                  onSecurity(item.id)
-                } label: {
-                  Label(assetStatusLabel(item.name, retired: item.retired), systemImage: "arrow.up.right")
-                }.buttonStyle(.link).lineLimit(1)
-              }
-              Spacer(minLength: 0)
-            }.padding(12)
+              .padding(.vertical, 8)
+              .frame(minHeight: 36)
+              .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if security.id != members.last?.id { Divider() }
           }
         }
       }
     }
-    Color.clear.frame(height: 0).sheet(item: $editing) { item in
-      WatchlistSheet(row: item.row, model: model)
+    .clipShape(shape)
+    .overlay { shape.strokeBorder(WorkbenchStyle.panelBorder).allowsHitTesting(false) }
+  }
+
+  private func columns<Trailing: View>(
+    name: String, identifier: String, currency: String, @ViewBuilder trailing: () -> Trailing
+  ) -> some View {
+    HStack(spacing: 12) {
+      Text(name).fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      Text(identifier).lineLimit(1).truncationMode(.middle).help(identifier)
+        .frame(width: 110, alignment: .leading)
+      Text(currency).frame(width: 70, alignment: .leading)
+      trailing().frame(width: 14, height: 14).accessibilityHidden(true)
     }
+    .padding(.horizontal, 14)
   }
 }
 

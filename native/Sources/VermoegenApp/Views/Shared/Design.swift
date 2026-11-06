@@ -310,6 +310,7 @@ extension EmptyPanel where Actions == EmptyView {
 struct DataWarnings: View {
   let title: String
   let messages: [String]
+  var maxMessageHeight: CGFloat? = nil
   @State private var expanded = false
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
@@ -317,13 +318,22 @@ struct DataWarnings: View {
     let distinct = Array(NSOrderedSet(array: messages)).compactMap { $0 as? String }
     if !distinct.isEmpty {
       DisclosureGroup(isExpanded: $expanded) {
-        VStack(alignment: .leading, spacing: 4) {
+        let content = VStack(alignment: .leading, spacing: 4) {
           if hidesFinancialValues {
             FinancialValue("")
           } else {
             ForEach(distinct, id: \.self) { message in Text(message).textSelection(.enabled) }
           }
-        }.font(.caption).padding(.top, 4).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.caption).padding(.top, 4).frame(maxWidth: .infinity, alignment: .leading)
+        if let maxMessageHeight {
+          ViewThatFits(in: .vertical) {
+            content.fixedSize(horizontal: false, vertical: true)
+            ScrollView { content }
+          }.frame(maxHeight: maxMessageHeight)
+        } else {
+          content
+        }
       } label: {
         Label("\(title) (\(distinct.count))", systemImage: "exclamationmark.triangle.fill")
           .font(.subheadline.weight(.semibold))

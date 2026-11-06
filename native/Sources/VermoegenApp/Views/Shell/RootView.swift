@@ -116,14 +116,12 @@ struct RootView: View {
       .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
       .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
     } detail: {
-      ScrollView {
-        VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { sectionContent }
-          .id(model.documentIdentity)
-          .frame(maxWidth: 1380, alignment: .leading)
-          .padding(.horizontal, 26)
-          .padding(.top, 24)
-          .padding(.bottom, 30)
-          .frame(maxWidth: .infinity, alignment: .center)
+      Group {
+        if model.selection == .watchlists {
+          sectionPage
+        } else {
+          ScrollView { sectionPage }
+        }
       }
       .id(model.selection == .accounts ? ledgerDetail : nil)
       .background(WorkbenchStyle.background)
@@ -133,6 +131,16 @@ struct RootView: View {
     }
     .navigationSplitViewStyle(.balanced)
     .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
+  }
+
+  private var sectionPage: some View {
+    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { sectionContent }
+      .id(model.documentIdentity)
+      .frame(maxWidth: 1380, alignment: .leading)
+      .padding(.horizontal, 26)
+      .padding(.top, 24)
+      .padding(.bottom, 30)
+      .frame(maxWidth: .infinity, alignment: .center)
   }
 
   private var sidebarBrand: some View {
