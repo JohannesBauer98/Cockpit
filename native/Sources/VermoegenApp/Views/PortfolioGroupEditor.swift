@@ -50,7 +50,6 @@ struct PortfolioGroupEditor: View {
       }
       if !model.document.portfolios.isEmpty {
         Section("Depots") {
-          AssetVisibilityToggle()
           ForEach(visibility.portfolios(in: model.document)) { portfolio in
             memberRow(
               .portfolio(portfolio.id), name: assetStatusLabel(portfolio.name, retired: portfolio.retired),

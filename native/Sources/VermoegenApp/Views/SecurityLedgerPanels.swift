@@ -51,7 +51,7 @@ struct SecurityPositionsPanel: View {
         } else {
           EmptyPanel(
             "Keine sichtbaren Bestände",
-            "Prüfe den Stichtag oder blende inaktive Depots im Filter ein.")
+            "Prüfe den Stichtag oder blende inaktive Depots unter Einstellungen → Allgemein ein.")
         }
       }
     }.task(id: key) { await load(key) }

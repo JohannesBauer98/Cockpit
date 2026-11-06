@@ -3643,10 +3643,10 @@
     "features": [
       "ui.asset-visibility"
     ],
-    "scope": "Nativer Sichtbarkeitsfilter für Wertpapiere und Depots sowie für die Kontenliste unter Konten & Depots. Historische Buchungen und Portfoliogesamtwerte bleiben vollständig.",
+    "scope": "Globale Anzeigeeinstellung für inaktive Wertpapiere, Konten und Depots. Historische Buchungen und Portfoliogesamtwerte bleiben vollständig.",
     "acceptance": [
       "Stammdaten, Bestandszeilen, Suche und Auswahlen starten ohne inaktive Wertpapiere und Depots.",
-      "Der gemeinsame Filter blendet inaktive Einträge wieder ein, auch beim Seitenwechsel. Unter Konten & Depots gilt er für beide Listen.",
+      "Unter Einstellungen → Allgemein lassen sich inaktive Einträge einblenden. Die Einstellung gilt auch nach einem Datenbankwechsel und nach einem App-Neustart. Unter Konten & Depots gilt sie für beide Listen.",
       "Historische Buchungen und bestehende Referenzen bleiben zugänglich."
     ],
     "evidence": [

@@ -185,7 +185,7 @@ private struct PortfolioDetailPanel: View {
         if positions.isEmpty {
           EmptyPanel(
             "Keine sichtbaren Positionen",
-            "Prüfe den Stichtag oder blende inaktive Wertpapiere im Filter ein.")
+            "Prüfe den Stichtag oder blende inaktive Wertpapiere unter Einstellungen → Allgemein ein.")
         } else {
           PortfolioPositionsTable(
             positions: positions, currency: currency, document: document,

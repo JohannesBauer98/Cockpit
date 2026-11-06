@@ -188,7 +188,7 @@ struct GroupedAccountsPage: View {
         if rows.isEmpty {
           EmptyPanel(
             "Keine sichtbaren Mitglieder",
-            "Wähle im Filter „Inaktive anzeigen“, um inaktive Depots einzublenden.")
+            "Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden.")
         } else {
           Table(rows) {
             TableColumn("Name") { row in

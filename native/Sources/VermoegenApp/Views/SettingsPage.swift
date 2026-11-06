@@ -5,12 +5,26 @@ import SwiftUI
 
 struct SettingsPage: View {
   @ObservedObject var model: AppModel
+  @Binding var showsInactiveAssets: Bool
   @State private var currency = ""
   @State private var undo = false
   @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
 
   var body: some View {
-    PageTitle("Einstellungen", "Basiswährung, Wechselkurse und Änderungsverlauf.")
+    PageTitle("Einstellungen", "Anzeige, Basiswährung, Wechselkurse und Änderungsverlauf.")
+    Panel {
+      VStack(alignment: .leading, spacing: 11) {
+        PanelTitle("Allgemein", "Einstellungen für alle Portfolios")
+        ActionLine(
+          symbol: "eye", title: "Inaktive Einträge anzeigen",
+          detail: "Blendet inaktive Wertpapiere, Konten und Depots in den gefilterten Ansichten ein."
+        ) {
+          Toggle("Inaktive Einträge anzeigen", isOn: $showsInactiveAssets)
+            .toggleStyle(.switch)
+            .labelsHidden()
+        }
+      }.padding(14)
+    }
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle("Portfolio", "Basiswährung und lokaler Datenbestand")
