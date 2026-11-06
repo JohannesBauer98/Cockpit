@@ -277,6 +277,10 @@ let raw = """
   <config><uuid>default</uuid><name>Standard</name><data>Client-totals</data></config>
   <config><uuid>custom</uuid><name>Vergleich</name><data>Client-totals;#337755;SOLID;false;2;true;#337755,[b]Securityb;#994422;DASH;false;2;true;#994422</data></config>
   </configurations></config-set></entry>
+  <entry><string>StatementOfAssetsHistoryView-PICKER</string><config-set><configurations>
+  <config><uuid>asset-default</uuid><name>Verlauf und Zuflüsse</name><data>Client-totals,Client-transferals</data></config>
+  <config><uuid>asset-custom</uuid><name>Nur Vermögen</name><data>Client-totals</data></config>
+  </configurations></config-set></entry>
   </configurationSets></settings></client>
   """
 let security = Security(
@@ -336,6 +340,52 @@ if case .chart(let chart, isReturn: false) = chart.report {
 } else {
   throw CheckFailure(description: "Vermögensdiagramm fehlt")
 }
+
+let importedChartCatalog = DashboardChartCatalog(rawXML: raw)
+try require(
+  importedChartCatalog.profiles(isReturn: true)
+    == [.init(id: "default", name: "Standard"), .init(id: "custom", name: "Vergleich")]
+    && importedChartCatalog.profiles(isReturn: false)
+      == [
+        .init(id: "asset-default", name: "Verlauf und Zuflüsse"),
+        .init(id: "asset-custom", name: "Nur Vermögen"),
+      ],
+  "Diagrammprofile sind je Widget-Typ in Originalreihenfolge auswählbar")
+let assetOnlyWidget = DashboardWidget(
+  type: "ASSET_CHART", configuration: ["CONFIG_UUID": "asset-custom"])
+let selectedAssetProfile = report.evaluate(assetOnlyWidget, kind: .assetChart, interval: interval)
+let mismatchedProfile = report.evaluate(
+  DashboardWidget(type: "ASSET_CHART", configuration: ["CONFIG_UUID": "custom"]),
+  kind: .assetChart, interval: interval)
+if case .chart(let selected, isReturn: false) = selectedAssetProfile.report,
+  case .chart(let fallback, isReturn: false) = mismatchedProfile.report
+{
+  try require(
+    selected.series.map(\.id) == ["Client-totals"]
+      && fallback.series.map(\.id) == ["Client-totals", "Client-transferals"]
+      && fallback.warnings.contains { $0.contains("nicht gefunden") },
+    "Explizites Profil wird verwendet, fremde UUID zeigt das erste passende Originalprofil")
+} else {
+  throw CheckFailure(description: "Diagrammprofil wurde nicht berechnet")
+}
+var chartSelectionDocument = try parsePortfolioXML(
+  raw.replacingOccurrences(
+    of: "<client>", with: "<client><version>70</version><baseCurrency>EUR</baseCurrency>"))
+chartSelectionDocument.dashboards = [
+  Dashboard(
+    id: "10000000-0000-4000-8000-000000000001", name: "Profile",
+    columns: [DashboardColumn(widgets: [assetOnlyWidget])])
+]
+let savedChartSelection = try exportPortfolioXML(chartSelectionDocument)
+let reparsedChartSelection = try parsePortfolioXML(savedChartSelection)
+let savedProfiles = DashboardChartCatalog(rawXML: reparsedChartSelection.rawXml)
+try require(
+  reparsedChartSelection.dashboards[0].columns[0].widgets[0].configuration["CONFIG_UUID"]
+    == "asset-custom"
+    && savedProfiles.profiles(isReturn: true) == importedChartCatalog.profiles(isReturn: true)
+    && savedProfiles.profiles(isReturn: false) == importedChartCatalog.profiles(isReturn: false)
+    && savedChartSelection.contains("#994422;DASH;false;2;true;#994422"),
+  "Widget-Profilwechsel speichert nur die Referenz und erhält Original-Diagrammdaten im XML")
 
 let csv = parsePriceCSV("Datum;Kurs\r\n2025-01-01;100,12345678\r\n2025-01-03;121,25\r\n")
 try require(csv.errors.isEmpty && csv.prices.count == 2, "Kursdatei einlesen")

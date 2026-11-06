@@ -79,7 +79,8 @@ private func siftingResponse(_ request: URLRequest) async throws -> SiftingTrans
 /// Bounded 900-day windows match PP's workaround for Sifting's cursor endpoint.
 /// A failed later page rejects the complete update, avoiding an apparently complete partial history.
 public func downloadSiftingQuotes(
-  for security: Security, from: String, apiKey: String?, transport: SiftingTransport? = nil
+  for security: Security, from: String, apiKey: String?, transport: SiftingTransport? = nil,
+  cache: QuoteResponseCache? = nil
 ) async throws -> QuoteResult {
   guard let key = apiKey, !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
     throw MarketDataError.invalid(
@@ -104,6 +105,11 @@ public func downloadSiftingQuotes(
   }
   let today = format.date(from: quoteDay(Date().timeIntervalSince1970, timeZone: .current))!
   var start = min(today, max(requested, format.date(from: "2000-01-01")!))
+  let firstDay = format.string(from: start)
+  let responseCache = cache ?? (transport == nil ? .shared : nil)
+  let cacheKey = QuoteResponseCache.key(for: security, credential: key)
+  try Task.checkCancellation()
+  if let cached = await responseCache?.lookup(key: cacheKey, from: firstDay) { return cached }
   var prices: [String: Price] = [:]
   var latest: LatestQuote?
   let send: SiftingTransport = transport ?? siftingResponse
@@ -175,8 +181,11 @@ public func downloadSiftingQuotes(
       start = end.addingTimeInterval(86400)
       continue
     }
-    return QuoteResult(
+    let result = QuoteResult(
       prices: prices.values.sorted { $0.date < $1.date }, source: "Sifting", latestQuote: latest)
+    try Task.checkCancellation()
+    await responseCache?.store(result, key: cacheKey, from: firstDay)
+    return result
   }
   throw MarketDataError.invalid(
     "Sifting-Historie überschreitet 50 Abfragefenster und wurde nicht übernommen.")

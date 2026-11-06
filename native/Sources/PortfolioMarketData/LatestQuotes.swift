@@ -263,7 +263,7 @@ public func downloadLatestQuote(
     return try await downloadAPILatestQuote(for: configured, date: today, apiKey: apiKey)
   }
   let from: String
-  if ["BINANCE", "BINANCEUSDSMFUTURE", "KRAKEN", "COINGECKO", "BITFINEX", "MEXC"].contains(feed) {
+  if ["BINANCE", "BINANCEUSDSMFUTURE", "KRAKEN", "COINGECKO", "BITFINEX", "MEXC", "LEEWAY"].contains(feed) {
     from = today
   } else if feed == "SIFTING" {
     from = quoteDay(Date().addingTimeInterval(-7 * 86400).timeIntervalSince1970, timeZone: .current)

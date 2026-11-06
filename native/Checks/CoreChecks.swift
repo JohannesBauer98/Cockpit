@@ -252,5 +252,69 @@ let splitOverflowDoc = PortfolioDocument(securities: [Security(id: "overflow-s",
 var splitOverflowRejected = false
 do { _ = try previewStockSplit(splitOverflowDoc, securityId: "overflow-s", exDate: "2025-01-02", newShares: "1", oldShares: "2") } catch { splitOverflowRejected = true }
 try require(splitOverflowRejected, "split rejects scaled integer overflow instead of wrapping")
-return 160
+struct PlanPrecisionGolden: Decodable {
+  struct Scenario: Decodable { var amount: String; var price: String; var shares: String }
+  var planPrecision: [Scenario]
+}
+let planGolden = try JSONDecoder().decode(PlanPrecisionGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/investment-plan-precision.pp-0.90.0.json")))
+for row in planGolden.planPrecision {
+  let amount = NSDecimalNumber(decimal: Decimal(string: row.amount)! / 100).stringValue
+  let price = NSDecimalNumber(decimal: Decimal(string: row.price)! / 100_000_000).stringValue
+  let expected = NSDecimalNumber(decimal: Decimal(string: row.shares)! / 100_000_000).stringValue
+  let plan = InvestmentPlan(id: "precision-plan", name: "Precision", securityId: "precision-s", portfolioId: "precision-p", accountId: "precision-a", start: "2025-01-02T00:00", amount: amount, type: "PURCHASE_OR_DELIVERY")
+  let sample = PortfolioDocument(securities: [Security(id: "precision-s", name: "Precision", currency: "EUR", prices: [Price(date: "2025-01-02", value: price)])], accounts: [Account(id: "precision-a", name: "Cash", currency: "EUR")], portfolios: [Portfolio(id: "precision-p", name: "Portfolio", referenceAccountId: "precision-a")], plans: [plan])
+  var next = 0
+  let generated = try generatePlanTransactions(sample, planId: plan.id, until: "2025-01-02") { next += 1; return "precision-generated-\(next)" }
+  try require(generated.transactions.first?.shares == expected, "PP investment plan floating share boundary \(row.amount)/\(row.price)")
+}
+struct QuoteQualityGolden: Decodable {
+  struct Range: Decodable { var start: String; var end: String }
+  struct Scenario: Decodable { var calendar: String; var feed: String?; var asOf: String?; var quoteDates: [String]?; var start: String; var end: String; var actual: Int; var expected: Int; var completeness: Double; var missing: [Range]; var unexpected: [Range] }
+  var quoteQuality: [Scenario]
+}
+let qualityGolden = try JSONDecoder().decode(QuoteQualityGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/quote-quality.pp-0.90.0.json")))
+for row in qualityGolden.quoteQuality {
+  let dates = row.quoteDates ?? ["2025-01-02", "2025-01-06", "2025-01-11", "2025-01-12", "2025-01-14"]
+  let security = Security(id: "quality", name: "Quality", currency: "EUR", calendar: row.calendar, feed: row.feed ?? "MANUAL", prices: dates.map { Price(date: $0, value: "1") }, latest: Price(date: "2025-02-01", value: "2"))
+  let actual = try calculateQuoteQuality(security, asOf: row.asOf ?? "2026-11-06")
+  try require(actual.checkInterval?.start == row.start && actual.checkInterval?.end == row.end && actual.actualCount == row.actual && actual.expectedCount == row.expected && close(actual.completeness, row.completeness) && actual.missingIntervals.map { "\($0.start):\($0.end)" } == row.missing.map { "\($0.start):\($0.end)" } && actual.unexpectedIntervals.map { "\($0.start):\($0.end)" } == row.unexpected.map { "\($0.start):\($0.end)" }, "PP quote quality \(row.calendar) \(row.feed ?? "MANUAL")")
+}
+let emptyQuality = try calculateQuoteQuality(Security(id: "empty-quality", name: "Empty", currency: "EUR", latest: Price(date: "2025-01-01", value: "1")), asOf: "2025-01-10")
+try require(emptyQuality.checkInterval == nil && emptyQuality.expectedCount == 0 && emptyQuality.completeness == 0, "latest-only security has no historical quote quality interval")
+var threeRebalanceDoc = multiRebalanceDoc
+threeRebalanceDoc.accounts.append(Account(id: "rb-third", name: "Third", currency: "EUR"))
+threeRebalanceDoc.transactions.append(Transaction(id: "rb-third-deposit", ownerType: "account", ownerId: "rb-third", type: "DEPOSIT", date: "2025-01-01T00:00", amount: "100", currency: "EUR", shares: "0"))
+threeRebalanceDoc.taxonomies[0].root.children[0].assignments.append(ClassificationAssignment(vehicleId: "rb-third", weight: "10000"))
+let threeGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-three.pp-0.90.0.json")))
+for scenario in threeGolden.rebalance where ["-50", "-47", "-1", "0", "1", "47", "50"].contains(scenario.amount) {
+  let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+  let result = try calculateSimpleRebalancing(threeRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra", "rb-third"])
+  let expected = scenario.items.filter(\.ambiguous).map { NSDecimalNumber(decimal: Decimal(string: $0.change)! / 100).stringValue }
+  try require(result.items.filter(\.ambiguous).map(\.change).sorted() == expected.sorted() && result.items.filter(\.ambiguous).count == 3 && result.items.allSatisfy(\.exact), "PP three-asset ambiguous rebalancing \(scenario.amount)")
+}
+var parentRebalanceDoc = multiRebalanceDoc
+parentRebalanceDoc.taxonomies[0].root.children[0].assignments.removeLast()
+parentRebalanceDoc.taxonomies[0].root.assignments = [ClassificationAssignment(vehicleId: "rb-extra", weight: "10000")]
+let parentIDMap = ["11111111-1111-4111-8111-111111111111": "s", "22222222-2222-4222-8222-222222222222": "a", "77777777-7777-4777-8777-777777777777": "rb-extra"]
+for file in ["reference/rebalance-parent.pp-0.90.0.json", "reference/rebalance-parent-amounts.pp-0.90.0.json"] {
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+  for scenario in golden.rebalance where ["-10000", "-50", "-47", "-1", "0", "1", "47", "50", "10000"].contains(scenario.amount) {
+    let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
+    let result = try calculateSimpleRebalancing(parentRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
+    for original in scenario.items {
+      let expected = NSDecimalNumber(decimal: Decimal(string: original.change)! / 100).stringValue
+      let actual = result.items.first { $0.vehicleId == parentIDMap[original.id] }
+      try require(actual?.change == expected && actual?.ambiguous == original.ambiguous && actual?.exact == original.exact, "PP root assignment SVD \(scenario.amount) \(original.id)")
+    }
+  }
+}
+for weights in [("2500", "7500"), ("7500", "2500")] {
+  var unsupportedParent = parentRebalanceDoc
+  unsupportedParent.taxonomies[0].root.children[0].weight = weights.0
+  unsupportedParent.taxonomies[0].root.children[1].weight = weights.1
+  var rejected = false
+  do { _ = try calculateSimpleRebalancing(unsupportedParent, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: "0.13", includedVehicleIds: ["a", "s", "rb-extra"]) } catch { rejected = true }
+  try require(rejected, "unverified parent SVD weighting \(weights.0)/\(weights.1) is rejected")
+}
+return 211
 }

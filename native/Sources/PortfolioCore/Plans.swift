@@ -183,7 +183,19 @@ public func generatePlanTransactions(
             exchangeRate: decimalString(back)))
         available = forex
       }
-      let shares = rounded(available / priceValue, scale: 8)
+      // PP uses a Double for this scaled calculation and Math.round on
+      // the resulting number of 10^-8 shares, so exact Decimal division
+      // can differ by one or more units at floating-point boundaries.
+      let scaledMoney = asDouble(available * 100)
+      let scaledPrice = asDouble(priceValue * 100_000_000)
+      let rawShares = scaledMoney * 100_000_000 * 1_000_000 / scaledPrice
+      guard rawShares.isFinite, rawShares >= 0,
+        let integerShares = Int64(exactly: rawShares.rounded(.toNearestOrAwayFromZero))
+      else {
+        throw PortfolioCalculationError.unsupported(
+          "Sparplan: Stückzahl überschreitet den unterstützten Wertebereich.")
+      }
+      let shares = Decimal(integerShares) / 100_000_000
       let id = try newId()
       let group = account == nil ? nil : try newId()
       let transaction = Transaction(

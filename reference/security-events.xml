@@ -1,0 +1,7 @@
+<client><version>70</version><baseCurrency>EUR</baseCurrency><securities><security>
+<uuid>11111111-1111-4111-8111-111111111111</uuid><name>Event reference</name><currencyCode>EUR</currencyCode><feed>MANUAL</feed><prices/>
+<events>
+<event><date>2025-01-01</date><type>NOTE</type><details>Eigene Notiz &amp; Prüfung</details><source>Manuell</source></event>
+<event><date>2025-02-01</date><type>STOCK_SPLIT</type><details>4:1</details></event>
+<dividendEvent><date>2025-03-01</date><type>DIVIDEND_PAYMENT</type><source>Fixture</source><paymentDate>2025-03-15</paymentDate><amount currency="EUR" amount="123"/></dividendEvent>
+</events></security></securities><accounts/><portfolios/><watchlists/><taxonomies/><plans/><dashboards/></client>

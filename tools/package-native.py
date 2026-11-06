@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import zipfile
+from native_release import native_source_hash, verification_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -20,13 +21,10 @@ bundle = ROOT / 'dist/Vermoegen.app'
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 if checkpoint.get('releaseBuild') != 'passed' or sha(bundle / 'Contents/MacOS/Vermoegen') != checkpoint['releaseBinarySha256']:
     raise SystemExit('Der Release-Build entspricht nicht dem geprüften Checkpoint.')
-h = hashlib.sha256()
-for path in sorted((ROOT / 'native').rglob('*')):
-    relative = path.relative_to(ROOT)
-    if path.is_file() and not any(part.startswith('.') for part in relative.parts) and (path.suffix == '.swift' or path.name in ('module.modulemap', 'shim.h')):
-        h.update(str(relative).encode() + b'\0' + path.read_bytes() + b'\0')
-if h.hexdigest() != checkpoint['sourceTreeSha256']:
+if native_source_hash(ROOT) != checkpoint['sourceTreeSha256']:
     raise SystemExit('Der native Quellcode hat sich seit dem Checkpoint geändert.')
+if checkpoint.get('verificationInputsSha256') and hashlib.sha256(json.dumps(verification_inputs(ROOT), sort_keys=True).encode()).hexdigest() != checkpoint['verificationInputsSha256']:
+    raise SystemExit('Prüfprogramme oder Referenzen haben sich seit dem Checkpoint geändert.')
 subprocess.run(['codesign', '--verify', '--strict', str(bundle)], check=True)
 if destination.exists():
     raise SystemExit('Das Ausgabeverzeichnis existiert bereits. Für einen neuen Stand einen neuen Namen verwenden.')

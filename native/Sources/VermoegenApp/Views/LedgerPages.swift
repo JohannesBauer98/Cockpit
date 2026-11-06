@@ -465,6 +465,7 @@ private struct SecurityDetail: View {
         }
       }
     }
+    if !security.prices.isEmpty { QuoteQualityPanel(security: security, model: model) }
     SecurityBookingHistory(model: model, security: security, edit: edit)
     SecurityEventsPanel(security: security, model: model)
   }

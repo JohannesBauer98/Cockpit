@@ -75,6 +75,21 @@ public class PortfolioOracle {
 
         LocalDate date = LocalDate.parse(args[1]);
         var result = new LinkedHashMap<String,Object>();
+        if ("1".equals(System.getenv("PP_ORACLE_EVENTS"))) {
+            var rows = new ArrayList<Object>();
+            for (var security : client.getSecurities()) for (var event : security.getEvents()) {
+                var row = new LinkedHashMap<String,Object>();
+                row.put("securityId", security.getUUID()); row.put("date", event.getDate().toString());
+                row.put("type", event.getType().name()); row.put("details", event.getDetails()); row.put("source", event.getSource());
+                row.put("userEditable", event.getType().isUserEditable());
+                if (event instanceof SecurityEvent.DividendEvent dividend) {
+                    row.put("paymentDate", dividend.getPaymentDate().toString());
+                    row.put("amount", Long.toString(dividend.getAmount().getAmount())); row.put("currency", dividend.getAmount().getCurrencyCode());
+                }
+                rows.add(row);
+            }
+            result.put("securityEvents", rows);
+        }
         result.put("clientFilterDefinitions", clientFilterDefinitions);
         result.put("date", date.toString());
         result.put("baseCurrency", client.getBaseCurrency());
@@ -209,6 +224,22 @@ public class PortfolioOracle {
                 boolean valid=Transaction.Unit.isWithinRoundingTolerance(Money.of("EUR",Long.parseLong(sample[0])),Money.of("USD",Long.parseLong(sample[1])),new BigDecimal(sample[2]));cases.add(Map.of("amount",sample[0],"forex",sample[1],"rate",sample[2],"valid",valid));
             } result.put("fxUnitTolerance",cases);
         }
+        if ("1".equals(System.getenv("PP_ORACLE_QUOTE_QUALITY"))) {
+            var qualityRows=new ArrayList<Object>();
+            for(var calendar:List.of("default","empty","first-of-the-month","unknown")) {
+                var security=new Security("Quality","EUR");security.setFeed("MANUAL");security.setCalendar(calendar);
+                for(var day:List.of("2025-01-02","2025-01-06","2025-01-11","2025-01-12","2025-01-14"))security.addPrice(new SecurityPrice(LocalDate.parse(day),100000000L));
+                var quality=new QuoteQualityMetrics(security);var row=new LinkedHashMap<String,Object>();row.put("calendar",calendar);row.put("start",quality.getCheckInterval().orElseThrow().getStart().toString());row.put("end",quality.getCheckInterval().orElseThrow().getEnd().toString());row.put("actual",quality.getActualNumberOfQuotes());row.put("expected",quality.getExpectedNumberOfQuotes());row.put("completeness",quality.getCompleteness());row.put("missing",quality.getMissingIntervals().stream().map(i->Map.of("start",i.getStart().toString(),"end",i.getEnd().toString())).toList());row.put("unexpected",quality.getUnexpectedIntervals().stream().map(i->Map.of("start",i.getStart().toString(),"end",i.getEnd().toString())).toList());qualityRows.add(row);
+            }
+            var today=LocalDate.now();var liveSecurity=new Security("Live quality","EUR");liveSecurity.setFeed("YAHOO");for(int offset:new int[]{-10,-8,-1})liveSecurity.addPrice(new SecurityPrice(today.plusDays(offset),100000000L));var live=new QuoteQualityMetrics(liveSecurity);var row=new LinkedHashMap<String,Object>();row.put("calendar","default");row.put("feed","YAHOO");row.put("asOf",today.toString());row.put("quoteDates",liveSecurity.getPrices().stream().map(p->p.getDate().toString()).toList());row.put("start",live.getCheckInterval().orElseThrow().getStart().toString());row.put("end",live.getCheckInterval().orElseThrow().getEnd().toString());row.put("actual",live.getActualNumberOfQuotes());row.put("expected",live.getExpectedNumberOfQuotes());row.put("completeness",live.getCompleteness());row.put("missing",live.getMissingIntervals().stream().map(i->Map.of("start",i.getStart().toString(),"end",i.getEnd().toString())).toList());row.put("unexpected",live.getUnexpectedIntervals().stream().map(i->Map.of("start",i.getStart().toString(),"end",i.getEnd().toString())).toList());qualityRows.add(row);
+            result.put("quoteQuality",qualityRows);
+        }
+        if ("1".equals(System.getenv("PP_ORACLE_PLAN_PRECISION"))) {
+            var method=InvestmentPlan.class.getDeclaredMethod("createSecurityTx",CurrencyConverter.class,LocalDate.class);method.setAccessible(true);var rows=new ArrayList<Object>();
+            long[][] cases={{7774124L,1386180291L},{9432762L,16318L},{9105808L,294266L},{6297679L,114132L},{7570047L,24263934L},{10100L,12512500000L}};
+            for(var sample:cases){var security=new Security("Precision","EUR");security.addPrice(new SecurityPrice(LocalDate.parse("2025-01-02"),sample[1]));var account=new Account("Cash");account.setCurrencyCode("EUR");var portfolio=new Portfolio("Portfolio");portfolio.setReferenceAccount(account);var plan=new InvestmentPlan("Precision");plan.setSecurity(security);plan.setPortfolio(portfolio);plan.setAccount(account);plan.setAmount(sample[0]);plan.setType(InvestmentPlan.Type.PURCHASE_OR_DELIVERY);var pair=(TransactionPair<?>)method.invoke(plan,new NativeCurrency("EUR"),LocalDate.parse("2025-01-02"));rows.add(Map.of("amount",Long.toString(sample[0]),"price",Long.toString(sample[1]),"shares",Long.toString(pair.getTransaction().getShares())));}
+            result.put("planPrecision",rows);
+        }
         if ("1".equals(System.getenv("PP_ORACLE_SPLIT_PRECISION"))) {
             var split=new name.abuchen.portfolio.ui.wizards.splits.StockSplitModel(client,client.getSecurities().get(0));var scenarios=new ArrayList<Object>();
             for(var ratio:List.of(new String[]{"1","3"},new String[]{"7","3"},new String[]{"3","7"})) {
@@ -219,8 +250,10 @@ public class PortfolioOracle {
         }
         if ("1".equals(System.getenv("PP_ORACLE_REBALANCE"))) {
             var taxonomy=new Taxonomy("Rebalance test"); var root=new Classification("root","Root");root.setWeight(10000);taxonomy.setRootNode(root);
-            var stocks=new Classification(root,"stocks","Stocks");stocks.setWeight(6000);root.addChild(stocks);stocks.addAssignment(new Classification.Assignment(client.getSecurities().get(0),10000));if("1".equals(System.getenv("PP_ORACLE_REBALANCE_MULTI")))stocks.addAssignment(new Classification.Assignment(client.getAccounts().get(1),10000));
-            var cash=new Classification(root,"cash","Cash");cash.setWeight(4000);root.addChild(cash);cash.addAssignment(new Classification.Assignment(client.getAccounts().get(0),10000));
+            int rebalanceWeight=Integer.parseInt(System.getenv().getOrDefault("PP_ORACLE_REBALANCE_WEIGHT","6000"));result.put("rebalanceStockWeight",rebalanceWeight);
+            var stocks=new Classification(root,"stocks","Stocks");stocks.setWeight(rebalanceWeight);root.addChild(stocks);stocks.addAssignment(new Classification.Assignment(client.getSecurities().get(0),10000));if("1".equals(System.getenv("PP_ORACLE_REBALANCE_MULTI")) || "2".equals(System.getenv("PP_ORACLE_REBALANCE_MULTI")))stocks.addAssignment(new Classification.Assignment(client.getAccounts().get(1),10000));if("2".equals(System.getenv("PP_ORACLE_REBALANCE_MULTI")))stocks.addAssignment(new Classification.Assignment(client.getAccounts().get(2),10000));
+            var cash=new Classification(root,"cash","Cash");cash.setWeight(10000-rebalanceWeight);root.addChild(cash);cash.addAssignment(new Classification.Assignment(client.getAccounts().get(0),10000));
+            if("1".equals(System.getenv("PP_ORACLE_REBALANCE_PARENT")))root.addAssignment(new Classification.Assignment(client.getAccounts().get(1),10000));
             if("1".equals(System.getenv("PP_ORACLE_REBALANCE_EXCLUDE_STOCK")))taxonomy.setUsedForRebalancing(client.getSecurities().get(0),false);
             var model=new name.abuchen.portfolio.ui.views.taxonomy.TaxonomyModel(new ExchangeRateProviderFactory(client),client,taxonomy);var scenarios=new ArrayList<Object>();
             long[] rebalanceAmounts = "1".equals(System.getenv("PP_ORACLE_REBALANCE_ROUNDING")) ? java.util.stream.LongStream.rangeClosed(-50,50).toArray() : new long[]{0,10000,-10000};

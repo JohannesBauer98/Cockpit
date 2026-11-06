@@ -1,50 +1,96 @@
 {
-  "checkedAt": "2026-11-05T23:52:54.099639+00:00",
+  "checkedAt": "2026-11-06T00:05:42.343086+00:00",
+  "runId": "20261106T000222Z-c19f3716",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
-  "sourceTreeSha256": "2fd244adfacd53253bdcca916621c2cbe078f91963b3fcf58f1952cf4efa7ab0",
-  "releaseBinarySha256": "329ffd5283121556a36dc04cf1bbceb22ae3ff054efa0d23e4b883c863504dcb",
+  "fullParity": false,
+  "sourceTreeSha256": "976f135f6c48cb589f185a2ea7a422438caf739d91abb646385995d02ff223f6",
+  "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
+  "releaseBinarySha256": "6ee9f0d55fcb953334fdaffecbf6408424a0b2844e4d168380ced3bd02513a9e",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 1478,
-    "core": 160,
-    "xmlAndImports": 947,
+    "total": 1587,
+    "core": 211,
+    "xmlAndImports": 974,
     "sqlite": 60,
-    "marketData": 233,
+    "marketData": 264,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 128,
-  "dashboardCatalog": {
-    "originalTypes": 63,
-    "knownNativeTypes": 63,
-    "implementedDefaultRenderers": 63
-  },
-  "calendarComparisonCases": 384605,
-  "pdfOriginalCorpus": {
-    "matched": 497,
-    "total": 562,
-    "mismatchesAmongAccepted": 0
-  },
+  "nativeViewAssertions": 131,
   "factoryChecks": "passed",
-  "factoryUnitTests": 6,
-  "livePublicFeeds": {
-    "PP": "NVD.F:29 prices",
-    "Yahoo": "AAPL:26 prices",
-    "Kraken": "XBTEUR:36 prices",
-    "CoinGecko": "BTC/EUR:36 prices",
-    "EODHistoricalData": "MCD.US with public demo key:26 prices",
-    "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified",
-    "BinanceSpot": "BTCEUR:36 prices",
-    "BinanceUSDSMFutures": "BTCUSDT:36 prices",
-    "MFAPI": "119551:3344 prices",
-    "TwelveData": "AAPL with public demo key:26 prices",
-    "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
-    "EurostatHICP": "DE:370 monthly prices, all matched to original",
-    "Bitfinex": "BTCUSD:36 daily prices",
-    "MEXC": "BTCUSDT:500 daily prices; requested shorter range ignored by service, limitation reported",
-    "AMFIIndia": "INF846K01WO1 INR:one current NAV;39 sampled fund ISINs exact to original parser"
+  "factoryUnitTests": 10,
+  "optionalChecksEnabled": [
+    "PP_AMFI_NAV",
+    "PP_AMFI_ORACLE",
+    "PP_ECB_COMBINED_EONIA",
+    "PP_ECB_COMBINED_ESTR",
+    "PP_ECB_COMBINED_ORACLE",
+    "PP_ECB_FILE",
+    "PP_ECB_QUOTE_CASES",
+    "PP_EUROSTAT_JSON",
+    "PP_EUROSTAT_ORACLE",
+    "PP_EXAMPLE_FILE",
+    "PP_LOCAL_OAUTH_CHECK",
+    "PP_ORACLE_ACCOUNT_FILE",
+    "PP_ORACLE_ATTRIBUTION_FILE",
+    "PP_ORACLE_COSTS_FILE",
+    "PP_ORACLE_FILE",
+    "PP_ORACLE_GROUP_FILE",
+    "PP_ORACLE_PORTFOLIO_FILE",
+    "PP_PDF_CORPUS"
+  ],
+  "logs": {
+    "factory": {
+      "path": ".local/releases/20261106T000222Z-c19f3716/factory.log",
+      "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
+      "exitCode": 0
+    },
+    "factory-tests": {
+      "path": ".local/releases/20261106T000222Z-c19f3716/factory-tests.log",
+      "sha256": "d4be35de3d82250986690334669c4d88ae35b2993f723c16c8c675d6299bc32e",
+      "exitCode": 0
+    },
+    "native-checks": {
+      "path": ".local/releases/20261106T000222Z-c19f3716/native-checks.log",
+      "sha256": "3061cae5e14ba1d9f2e301e0efbfc1c3b59b8af94edf336f350254f7234c1084",
+      "exitCode": 0
+    },
+    "view-checks": {
+      "path": ".local/releases/20261106T000222Z-c19f3716/view-checks.log",
+      "sha256": "187885f431054e9e24a43016bc3139a541dc1d0e16ab26b6e2e2c79335a8c3bb",
+      "exitCode": 0
+    },
+    "release-build": {
+      "path": ".local/releases/20261106T000222Z-c19f3716/release-build.log",
+      "sha256": "1014986821e53794d364dac412eeeb70f2c86037e8e0808dc046fc2e4f5b986a",
+      "exitCode": 0
+    },
+    "signature": {
+      "path": ".local/releases/20261106T000222Z-c19f3716/signature.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exitCode": 0
+    }
+  },
+  "verificationInputsSha256": "5bec98a0e1f68ad24454e01e5287e906b1b9bc01f99b0a260da3562b7c82567b",
+  "optionalInputSha256": {
+    "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+    "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
+    "PP_ECB_FILE": "fc45388474fe2f5ae3d1fdade5ccb2a4c9093ca8d7793918ab832ef40d435fd8",
+    "PP_ORACLE_COSTS_FILE": "70783650d718733549226de2924f756e584efe2dc700f7c38e0466135680a807",
+    "PP_ORACLE_ATTRIBUTION_FILE": "4f383a2d0cd701e42a4a3f18bba605489b7e58e6a5dd4ed14f49995fa88e7f8f",
+    "PP_ORACLE_PORTFOLIO_FILE": "9c834ca549765d5dcf35fbe3506951f45a1b54d7b1bf15d27ed5b2ac364ae48b",
+    "PP_ORACLE_ACCOUNT_FILE": "da452a2d816e4c3a8115964849dc89f8468814bb0768b1ab5b9072808480ae49",
+    "PP_ORACLE_GROUP_FILE": "5421c07a887d52a024a39e2d5efa549a21ed7db9b6a6ae4ec46473929e077fd2",
+    "PP_ECB_QUOTE_CASES": "a51415e7bae334565ec26bd8b4c61daa7b4eea3bea9c2ef90d5f5c857cbcd2c6",
+    "PP_EUROSTAT_JSON": "da99f810b6b53364bd8d6b286b6c6efe8b8ae13ec2df1eb3333b119ddf3fcb64",
+    "PP_EUROSTAT_ORACLE": "f04782cc4c888797107528aa8c1035f29537b5c0f1c0f4f21d8e97f6596a89be",
+    "PP_ECB_COMBINED_ESTR": "b8d754493d6b3f070c7410845fb3c3a0e1b7e86d76d7964b748a47f0c8ed5b97",
+    "PP_ECB_COMBINED_EONIA": "253a0cc21f984f529497abdbd942b6e72c8add53cade269fc7f9c8eb2281dad9",
+    "PP_ECB_COMBINED_ORACLE": "fa5effaac4e4a9f94cdae527340b085225acdfc8ff9efc250448124698164649",
+    "PP_AMFI_NAV": "e4235ec3c0a0d0f37634e68afee9a19918d724d302c3b20fadc20224a3d0d30d",
+    "PP_AMFI_ORACLE": "1c6fcb6568766e157cba2d219067759d873617ba6f77da5083e752c26fd18ff9"
   },
   "limitations": [
     "Full product parity is not established.",
@@ -54,31 +100,22 @@
     "PDF support covers nine banks partially; 133 registered PP importers remain pending.",
     "Commerzbank and Comdirect multi-file reconciliation are tested; ambiguous matches, same-PDF combined documents and automatic tax-refund reconciliation remain restricted.",
     "Payments cover tested weighted/scoped transfers; unsupported short-transfer and mixed moving-average short/long cases are reported.",
-    "Rebalancing supports verified bounded independent-category/two-asset and exclusion cases; arbitrary overlapping systems remain unsupported.",
-    "Some PP quote providers and real authenticated premium feeds remain pending. CS public endpoint failed DNS; authenticated Sifting live fetch remains untested. Bitfinex timestamp units and MEXC limit deliberately follow current documentation.",
+    "Rebalancing supports verified bounded independent-category/up to three assets per leaf, exclusions, and one root-assignment 60/40 case; arbitrary overlapping systems remain unsupported.",
+    "Some PP quote providers and real authenticated premium feeds remain pending. CS public endpoint failed DNS; authenticated Sifting/Leeway live fetch remains untested. Bitfinex timestamp units and MEXC limit deliberately follow current documentation.",
     "GitHub Actions workflow is configured but has not run remotely."
   ],
-  "privateSourceUnchanged": true,
-  "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "originalPublicIndexValues": 15604,
+  "evidenceScope": "Counts and build hashes describe this run. Linked reference files and historical live checks retain their own execution dates; they are not new live tests.",
+  "dashboardCatalog": {
+    "originalTypes": 63,
+    "knownNativeTypes": 63,
+    "implementedDefaultRenderers": 63
+  },
   "publicIndexEvidence": "reference/native-public-indices.comparison.json",
   "compressedXMLRoundtripEvidence": "reference/native-compressed-roundtrip.comparison.json",
   "latestXMLRoundtripEvidence": "reference/native-latest-roundtrip.comparison.json",
   "latestQuotesEvidence": "reference/latest-provider-fixtures.pp-0.90.0.json",
   "weightedGroupsEvidence": "reference/native-latest-groups.comparison.json",
   "onlineSecuritySearchEvidence": "reference/native-security-search.comparison.json",
-  "liveLatestFeeds": {
-    "Yahoo": "AAPL USD: price and OHLC/volume received",
-    "PP": "AMZN USD: price and high/low received",
-    "CoinGecko": "BTC EUR: current price received",
-    "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
-    "TwelveData": "AAPL public demo: current price received",
-    "MFAPI": "119551 INR: latest NAV received",
-    "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified",
-    "Bitfinex": "BTCUSD:close/high/low/volume received",
-    "MEXC": "BTCUSDT:close/high/low/volume received",
-    "AMFIIndia": "INF846K01WO1 INR:one current NAV received"
-  },
   "multiFileImportEvidence": "reference/native-commerzbank-batch.comparison.json",
   "additionalPublicFeedsEvidence": "reference/native-additional-public-feeds.comparison.json",
   "reportScopes": [
@@ -96,5 +133,49 @@
     "direct booking with security and owner context",
     "holdings per portfolio and original transaction history",
     "NOTE creation/edit/deletion with XML metadata preservation"
-  ]
+  ],
+  "leewayQuotesEvidence": "reference/native-leeway-cache.comparison.json",
+  "securityEventsEvidence": "reference/native-security-events.comparison.json",
+  "comdirectTradesEvidence": "reference/native-comdirect-trades.comparison.json",
+  "investmentPlanPrecisionEvidence": "reference/investment-plan-precision.pp-0.90.0.json",
+  "quoteQualityEvidence": "reference/quote-quality.pp-0.90.0.json",
+  "historicalProviderChecks": {
+    "checkedAt": "2026-11-05T23:52:54.099639+00:00",
+    "livePublicFeeds": {
+      "PP": "NVD.F:29 prices",
+      "Yahoo": "AAPL:26 prices",
+      "Kraken": "XBTEUR:36 prices",
+      "CoinGecko": "BTC/EUR:36 prices",
+      "EODHistoricalData": "MCD.US with public demo key:26 prices",
+      "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified",
+      "BinanceSpot": "BTCEUR:36 prices",
+      "BinanceUSDSMFutures": "BTCUSDT:36 prices",
+      "MFAPI": "119551:3344 prices",
+      "TwelveData": "AAPL with public demo key:26 prices",
+      "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
+      "EurostatHICP": "DE:370 monthly prices, all matched to original",
+      "Bitfinex": "BTCUSD:36 daily prices",
+      "MEXC": "BTCUSDT:500 daily prices; requested shorter range ignored by service, limitation reported",
+      "AMFIIndia": "INF846K01WO1 INR:one current NAV;39 sampled fund ISINs exact to original parser"
+    },
+    "liveLatestFeeds": {
+      "Yahoo": "AAPL USD: price and OHLC/volume received",
+      "PP": "AMZN USD: price and high/low received",
+      "CoinGecko": "BTC EUR: current price received",
+      "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
+      "TwelveData": "AAPL public demo: current price received",
+      "MFAPI": "119551 INR: latest NAV received",
+      "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified",
+      "Bitfinex": "BTCUSD:close/high/low/volume received",
+      "MEXC": "BTCUSDT:close/high/low/volume received",
+      "AMFIIndia": "INF846K01WO1 INR:one current NAV received"
+    }
+  },
+  "privateSourceUnchanged": true,
+  "pdfOriginalCorpus": {
+    "matched": 505,
+    "total": 562,
+    "mismatchesAmongAccepted": 0,
+    "reportSha256": "dc6fa5927393dddb4f506c02ef4675259df85ae8dfe30737eff0126aeda7f8d4"
+  }
 }
