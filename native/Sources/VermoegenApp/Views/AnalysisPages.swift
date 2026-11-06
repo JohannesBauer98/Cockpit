@@ -102,11 +102,13 @@ struct PerformancePage: View {
         MetricCard(
           title: L10n.text("Interner Zinsfuß"),
           value: WorkbenchFormat.percent(overview?.irr, signed: true),
-          detail: L10n.text("Geldgewichtete Rendite"), symbol: "chart.xyaxis.line", featured: true)
+          detail: L10n.text("Geldgewichtete Rendite"), symbol: "chart.xyaxis.line", featured: true,
+          masksValue: false)
         MetricCard(
           title: L10n.text("Zeitgewichtete Rendite"),
           value: WorkbenchFormat.percent(overview?.twr, signed: true),
-          detail: L10n.text("Bereinigt um externe Zahlungsflüsse"), symbol: "waveform.path")
+          detail: L10n.text("Bereinigt um externe Zahlungsflüsse"), symbol: "waveform.path",
+          masksValue: false)
         MetricCard(
           title: L10n.text("Einstandswert"),
           value: WorkbenchFormat.money(
@@ -266,10 +268,10 @@ struct PerformancePage: View {
               ).monospacedDigit()
             }.width(min: 74, ideal: 100)
             TableColumn(L10n.text("Zeitgew. Rendite")) { row in
-              FinancialValue(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
+              Text(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
             }.width(min: 80, ideal: 96)
             TableColumn(L10n.text("Int. Zinsfuß")) { row in
-              FinancialValue(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
+              Text(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
             }.width(min: 67, ideal: 85)
             TableColumn(L10n.text("Dividenden")) { row in
               FinancialValue(

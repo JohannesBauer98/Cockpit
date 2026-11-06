@@ -368,7 +368,8 @@ private struct DashboardReportView: View {
       DashboardSeriesChart(
         output: value, isReturn: isReturn, currency: currency,
         showYAxis: configuration["SHOW_Y_AXIS"]?.lowercased() != "false",
-        height: dashboardChartHeight(configuration["HEIGHT"]))
+        height: dashboardChartHeight(configuration["HEIGHT"]),
+        showsMonetaryTrend: kind == .assetChart)
     case .heatmap(let points, let style):
       if points.isEmpty {
         Text(L10n.text("Keine bewertbaren Daten im Zeitraum.")).font(.caption).foregroundStyle(
