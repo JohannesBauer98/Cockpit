@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-11-06T11:23:51.639719+00:00",
+  "checks": {
+    "matchedSyntheticBookings": 93,
+    "matchedSyntheticDocuments": 2,
+    "matchedTradeCounterparts": 43,
+    "nativeAssertions": 154,
+    "nativeXMLRoundTrips": 2,
+    "originalDocuments": 2,
+    "originalFailureItemsWithoutTicker": 4,
+    "protectedOriginalDocuments": 2
+  },
+  "implementation": "Nativer Swift-Import für Wealthsimple Investments Inc.",
+  "limits": [
+    "Beide unveränderten Originalberichte sind wegen vier fehlender Ticker atomar geschützt. Der Adapter leitet keine Kennung aus fremden Zeilen ab.",
+    "Nur das belegte CAD-TFSA-Layout mit den fünf bekannten Buchungsabschnitten. Andere Berichtslayouts und Wertpapierwährungen sind offen.",
+    "Öffentlicher PDF-Text-Dispatcher im isolierten Swift-Paket."
+  ],
+  "nativeDebugLogSha256": "737fb9808c34b74921977885b4cd4c3239c3942648411896d994003c1c652339",
+  "nativeSources": {
+    "native/Checks/WealthsimpleChecks.swift": "1a4c4aa9feeece74afe3e36dba8959ffde5f037f4f791b5bb0dbb3e964e477ac",
+    "native/Sources/PortfolioIO/WealthsimplePDFImport.swift": "285e5f5be7b2d58d3d761d8dc7893bb4af54007ef089c9a7a8f98282cb775ee2"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "DepotStatement01.txt": "27e49ab98ef4f8e3a47485fe0e0829c3a6a9c2acc66f00be0d447ead88b5447b",
+          "DepotStatement02.txt": "28de7832eedba45bdec54208db49b9303c4ca857228604e9430cba4fa077acd7"
+        },
+        "missingTickerFailures": 4,
+        "originalRows": 93,
+        "report": "reference/wealthsimpleInvestmentsInc/original.pp-0.90.0.json",
+        "reportSha256": "a491eef95551778e9ee8ac3b38463effb3dae6715ebe9546c125e47c4ec75e3f"
+      },
+      "synthetic-ticker.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "synthetic-ticker-01.txt": "814b01dea9284d923a77ad2b444f8a7dbb78d898d00719b04a779657c2287a20",
+          "synthetic-ticker-02.txt": "5b8e75db6bf8b9e748de54cdaf1f98154bf2fbc34d2734f4c21878305fd6cc9c"
+        },
+        "missingTickerFailures": 0,
+        "originalRows": 93,
+        "report": "reference/wealthsimpleInvestmentsInc/synthetic-ticker.pp-0.90.0.json",
+        "reportSha256": "c9cd4ab141f1add3c7a53d226edb92f81029c5ffdca3e2e99e97892df0891ca8"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "CAD-TFSA-Berichte mit Ein- und Auszahlungen, Käufen und Verkäufen, Ausschüttungen mit vollständigem Ticker, CAD-Quellensteuer und verrechneten Verwaltungsgebühren.",
+    "Gedruckte USD-Beträge und Umrechnungskurse werden gegen CAD-Beträge geprüft. Wertpapiere und Buchungen bleiben wie in der Originalausgabe in CAD.",
+    "Buchungsdaten, Geldbeträge, Stückzahlen, Wertpapieridentität, Gebühren und Depot-/Kontopaare in zwei synthetisch um explizite Ticker ergänzten Vergleichsbelegen. Gesamtsummen und XML-Rundläufe geprüft."
+  ]
+}

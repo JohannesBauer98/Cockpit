@@ -1,0 +1,15 @@
+SIA DN Operator
+https://debitum.investments
+Report date from (inclusive): 2026-01-01
+Report date to (inclusive): 2026-01-31
+ACCOUNT STATEMENT
+Balance on 2026-01-01 0.00
+DEPOSITS during reporting period: 15.00
+Other balance increases during reporting period: 0.00
+New investments 0.00
+Repaid principal 0.00
+Paid interest** 0.00
+Paid penalty** 0.00
+Other balance decreases during reporting period: 0.00
+WITHDRAWALS during reporting period: 0.00
+Balance on 2026-01-31 15.00

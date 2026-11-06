@@ -4,6 +4,8 @@ import com.google.gson.GsonBuilder;
 import name.abuchen.portfolio.model.*;
 import name.abuchen.portfolio.datatransfer.*;
 import name.abuchen.portfolio.datatransfer.pdf.*;
+import name.abuchen.portfolio.online.SecuritySearchProvider;
+import name.abuchen.portfolio.online.impl.CoinGeckoQuoteFeed;
 import name.abuchen.portfolio.datatransfer.ibflex.IBFlexStatementExtractor;
 import name.abuchen.portfolio.datatransfer.xtb.XTBCSVExtractor;
 import name.abuchen.portfolio.datatransfer.traderepublic.TradeRepublicCSVExtractor;
@@ -47,6 +49,46 @@ public class PdfOracle {
                 case "tradegateag" -> new TradegateAGPDFExtractor(client);
                 case "fordmoney" -> new FordMoneyPDFExtractor(client);
                 case "openbanksa" -> new OpenBankSAPDFExtractor(client);
+                case "volkswagenbank" -> new VolkswagenBankPDFExtractor(client);
+                case "bawagag" -> new BawagAGPDFExtractor(client);
+                case "orangebank" -> new OrangeBankPDFExtractor(client);
+                case "relai" -> new RelaiPDFExtractor(client) {
+                    @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
+                        return List.of(new SecuritySearchProvider() {
+                            @Override public List<ResultItem> getCoins() {
+                                return List.of(new CoinGeckoQuoteFeed.Coin("bitcoin", "BTC", "Bitcoin").asResultItem());
+                            }
+                        });
+                    }
+                };
+                case "robinhood" -> new RobinhoodPDFExtractor(client);
+                case "crowdestor" -> new CrowdestorPDFExtractor(client);
+                case "ginmon" -> new GinmonPDFExtractor(client);
+                case "sberbankeuropeag" -> new SberbankEuropeAGPDFExtractor(client);
+                case "creditmutuelalliancefederale" -> new CreditMutuelAllianceFederalePDFExtractor(client);
+                case "withebankgmbh" -> new WitheBoxGmbHPDFExtractor(client);
+                case "suressedirektbank" -> new SuresseDirektBankPDFExtractor(client);
+                case "nordaxbankab" -> new NordaxBankABPDFExtractor(client);
+                case "upvest" -> new UpvestPDFExtractor(client);
+                case "debituminvestments" -> new DebitumInvestmentsPDFExtractor(client);
+                case "bigbank" -> new BigbankPDFExtractor(client);
+                case "solarisbank" -> new SolarisbankAGPDFExtractor(client);
+                case "modenaestonia" -> new ModenaEstoniaPDFExtractor(client);
+                case "audibank" -> new AudiBankPDFExtractor(client);
+                case "ayvensbank" -> new AyvensBankPDFExtractor(client);
+                case "medirectbankplc" -> new MeDirectBankPlcPDFExtractor(client);
+                case "bank99" -> new Bank99PDFExtractor(client);
+                case "chase" -> new ChasePDFExtractor(client);
+                case "nibcbank" -> new NIBCBankPDFExtractor(client);
+                case "fidelityinternational" -> new FidelityInternationalPDFExtractor(client);
+                case "freiburgerkantonalbank" -> new FreiburgerKantonalbankPDFExtractor(client);
+                case "norddeutschelandesbank" -> new NorddeutscheLandesbankPDFExtractor(client);
+                case "volksbankwien" -> new VolksbankWienPDFExtractor(client);
+                case "simpel" -> new SimpelPDFExtractor(client);
+                case "wealthsimpleInvestmentsInc" -> new WealthsimpleInvestmentsIncPDFExtractor(client);
+                case "avivaplc" -> new AvivaPLCPDFExtractor(client);
+                case "thurgauerkantonalbank" -> new ThurgauerKantonalbankPDFExtractor(client);
+                case "schwab" -> new SchwabPDFExtractor(client);
                 case "xtb-csv" -> new XTBCSVExtractor(client);
                 case "traderepublic-csv" -> new TradeRepublicCSVExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
@@ -99,7 +141,7 @@ public class PdfOracle {
                 row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
-                if (args[0].endsWith("-csv")) row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
+                if (args[0].endsWith("-csv") || args[0].equals("robinhood") || args[0].equals("schwab")) row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
                 row.put("securityName", tx.getSecurity() == null ? null : tx.getSecurity().getName());
                 row.put("units", tx.getUnits().map(unit -> {

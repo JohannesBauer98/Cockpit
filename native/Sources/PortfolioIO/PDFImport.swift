@@ -16,6 +16,30 @@ func pdfISIN(_ text: String) throws -> String {
     guard ids.count == 1 else { throw PortfolioIOError.invalid("Genau eine ISIN erwartet, \(ids.count) erkannt") }; return ids.first!
 }
 public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview {
+    if isVolkswagenBankDocument(raw) { return parseVolkswagenBankPDF(raw, context: context) }
+    if isBawagDocument(raw) { return parseBawagPDF(raw, context: context) }
+    if isOrangeBankDocument(raw) { return parseOrangeBankPDF(raw, context: context) }
+    if isRelaiDocument(raw) { return parseRelaiPDF(raw, context: context) }
+    if isRobinhoodDocument(raw) { return parseRobinhoodPDF(raw, context: context) }
+    if isSuresseDirektBankDocument(raw) { return parseSuresseDirektBankPDF(raw, context: context) }
+    if isNordaxBankDocument(raw) { return parseNordaxBankPDF(raw, context: context) }
+    if isUpvestDocument(raw) { return parseUpvestPDF(raw, context: context) }
+    if isDebitumInvestmentsDocument(raw) { return parseDebitumInvestmentsPDF(raw, context: context) }
+    if isAudiBankDocument(raw) { return parseAudiBankPDF(raw, context: context) }
+    if isChaseDocument(raw) { return parseChasePDF(raw, context: context) }
+    if isBank99Document(raw) { return parseBank99PDF(raw, context: context) }
+    if isNIBCBankDocument(raw) { return parseNIBCBankPDF(raw, context: context) }
+    if isFidelityInternationalDocument(raw) { return parseFidelityInternationalPDF(raw, context: context) }
+    if isFreiburgerKantonalbankDocument(raw) { return parseFreiburgerKantonalbankPDF(raw, context: context) }
+    if isVolksbankWienDocument(raw) { return parseVolksbankWienPDF(raw, context: context) }
+    if isSimpelDocument(raw) { return parseSimpelPDF(raw, context: context) }
+    if isAvivaDocument(raw) { return parseAvivaPDF(raw, context: context) }
+    if isWealthsimpleDocument(raw) { return parseWealthsimplePDF(raw, context: context) }
+    if isThurgauerKantonalbankDocument(raw) { return parseThurgauerKantonalbankPDF(raw, context: context) }
+    if isSchwabDocument(raw) { return parseSchwabPDF(raw, context: context) }
+    if let bank = AdditionalStatementBank.identify(raw) {
+        return parseAdditionalStatementPDF(raw, bank: bank, context: context)
+    }
     if isOnvistaDocument(raw) { return parseOnvistaPDF(raw, context: context) }
     if isDegiroDocument(raw) { return parseDegiroPDF(raw, context: context) }
     if isDABDocument(raw) { return parseDABPDF(raw, context: context) }

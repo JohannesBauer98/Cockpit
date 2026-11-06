@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Volkswagen Bank",
+  "checks": {
+    "nativeChecks": 25,
+    "financialMatchedDocuments": 1,
+    "originalFinancialRows": 5,
+    "originalOrderedTaxUnits": 2,
+    "syntheticMatchedDocuments": 1,
+    "syntheticFinancialRows": 5,
+    "syntheticOrderedTaxUnits": 3,
+    "xmlRoundTrips": 2,
+    "protectedMutations": 10,
+    "batchSelections": 1
+  },
+  "scope": [
+    "EUR-Kontoauszüge mit Gutschriften, Echtzeitgutschriften, Belastungen und Telebanking-Belastungen.",
+    "Habenzinsen nach Abzug eindeutig zugeordneter Abgeltungsteuer, Solidaritätszuschlag und Kirchensteuer in Originalreihenfolge.",
+    "Wertstellung als Buchungsdatum und Kontrolle der gebuchten Beträge gegen Anfangs- und Endsaldo."
+  ],
+  "limits": [
+    "Öffentlicher extrahierter Originaltext und abgeleiteter Prüftext; keine App-Bedienung oder Aussage über unbekannte PDF-Layouts.",
+    "Andere Kontowährungen, unbekannte Buchungsarten, zusammengesetzte Auszüge und uneindeutige Steuerzuordnungen werden abgewiesen."
+  ],
+  "provenance": {
+    "original": "reference/volkswagenbank/original.pp-0.90.0.json",
+    "synthetic": "reference/volkswagenbank/synthetic.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/VolkswagenBankPDFExtractor.java",
+    "sourceSha256": "9cb25f3043fd6c6dfc559556ae00e2ddf166b113b139c4f9d2871d75098bd6c3",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/volkswagenbank/original.pp-0.90.0.json": "e1cd74706ec3e3ce8fa09d76e93728a587ac8dc9ce5d3eb2fa0bbb9d77e005e8",
+      "reference/volkswagenbank/synthetic.pp-0.90.0.json": "53e38b0a7a5bf779093e215f0506df4982f536f9d0e29df4471ba6eb0ea10e63",
+      "native/Sources/PortfolioIO/VolkswagenBankPDFImport.swift": "2c72cccd8b4eefb9a0b57fb4afd6073eebb2fd4be4b6af3ca94fe25bbca7fcad",
+      "native/Checks/VolkswagenBankChecks.swift": "db58d15d89cae579590c2a0307b11cf47b1489bd2ed66bb20a4b20dcf518ee50"
+    },
+    "nativeLogSha256": "e34973948d7ada7f7cd41168f5d5c7d900946be37bd0a8b913b9e305f621b05d"
+  }
+}

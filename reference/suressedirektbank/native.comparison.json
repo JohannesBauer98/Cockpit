@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Suresse Direkt Bank",
+  "checks": {
+    "nativeChecks": 22,
+    "financialMatchedDocuments": 2,
+    "originalFinancialRows": 5,
+    "originalInterestRows": 2,
+    "protectedSyntheticOriginalConflicts": 1,
+    "xmlRoundTrips": 2,
+    "protectedMutations": 10,
+    "batchSelections": 1
+  },
+  "scope": [
+    "Ein- und Auszahlungen mit Originalreferenz, steuerfreie Zinsabschlüsse mit Periodennotiz.",
+    "Fortlaufende EUR-Auszugsteile desselben Kontos und Jahres mit Anfangs- und Endsaldo.",
+    "Zinsanlage wird anhand von Auszugsnummer, Anlagennummer, Konto und Betrag mit der Kontobewegung verknüpft."
+  ],
+  "limits": [
+    "Zwei öffentliche extrahierte Originaltexte und ein abgeleiteter Schutzfall; keine App-Bedienung oder Aussage über unbekannte PDF-Layouts.",
+    "Einbehaltene Zinssteuer wird zurückgewiesen. Im abgeleiteten Schutzfall weist das Dokument 7,00 EUR Netto und Kontogutschrift aus, PP liefert nach erneutem Abzug 5,75 EUR.",
+    "Andere Kontowährungen, zusammengesetzte Auszüge mit unterschiedlichen Konten oder Jahren und uneindeutige Anlagenzuordnungen werden abgewiesen."
+  ],
+  "provenance": {
+    "original": "reference/suressedirektbank/original.pp-0.90.0.json",
+    "syntheticOriginalConflict": "reference/suressedirektbank/synthetic-tax-conflict.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/SuresseDirektBankPDFExtractor.java",
+    "sourceSha256": "779c8cbc7d8039150a6136b4e176a9a2fe11a3bd39e569b45a48c00cc5d4d9ea",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/suressedirektbank/original.pp-0.90.0.json": "be28ed10f573e9f7285ed92d24ffe7d298eb2b530e7714d2d390b7c0cb93741c",
+      "reference/suressedirektbank/synthetic-tax-conflict.pp-0.90.0.json": "4f82ec9ef2a9f9e96f6e0c2787c1d3a1222b421e711de78ae0a7fdf09bea923e",
+      "native/Sources/PortfolioIO/SuresseDirektBankPDFImport.swift": "2a6b5bda188fafc4161c7eebb85427c7cfdaee54ec21f78c37da27b12eaa3164",
+      "native/Checks/SuresseDirektBankChecks.swift": "5813609b8604b188a92d28d26ad1663d96a18962d3299b30c09d92ba13204795"
+    },
+    "nativeLogSha256": "583bb64dfeed732464da6400a2cfd4519a2cea3b54a0cab06ff520f0af6f5365"
+  }
+}

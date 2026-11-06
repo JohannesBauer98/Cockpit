@@ -19,6 +19,13 @@ all_layouts = (
     'traderepublic', 'postbank', 'fintechgroupbank', 'n26bankag', 'deutschebank',
     'dab', 'onvista', 'degiro', 'c24bankgmbh', 'alpaccapital', 'bank11', 'bundesschatz', 'raisinbankag',
     'tradegateag', 'fordmoney', 'openbanksa',
+    'volkswagenbank', 'bawagag', 'orangebank', 'relai', 'robinhood',
+    'crowdestor', 'ginmon', 'sberbankeuropeag', 'creditmutuelalliancefederale', 'withebankgmbh',
+    'suressedirektbank', 'nordaxbankab', 'upvest', 'debituminvestments',
+    'bigbank', 'solarisbank', 'modenaestonia', 'audibank', 'ayvensbank', 'medirectbankplc',
+    'bank99', 'chase', 'nibcbank', 'fidelityinternational', 'freiburgerkantonalbank', 'norddeutschelandesbank',
+    'volksbankwien', 'simpel', 'wealthsimpleInvestmentsInc', 'avivaplc',
+    'thurgauerkantonalbank', 'schwab',
 )
 extractor_names = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
 reports = []

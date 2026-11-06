@@ -25,17 +25,65 @@ do {
     ? try ExamplePortfolioFixture.load() : nil
   let core = modules.contains("core")
     ? try runCoreChecks() + runCrossCurrencyChecks() + runPaymentsBoundaryChecks() : 0
-  let io = modules.contains("io")
-    ? try runIOChecks() + runImportBatchChecks() + runChartProfileChecks()
-      + runIBFlexCategoriesChecks() + runN26Checks() + runCSVTransferChecks() + runSecurityCSVChecks()
-      + runDeutscheBankChecks() + runTradeRepublicChecks() + runPositionCSVChecks()
-      + runPositionCSVDuplicateChecks() + runTypedGroupWeightChecks()
-      + runDeliveryReversalChecks() + runInvestmentHeatmapChecks()
-      + runDABChecks() + runOnvistaChecks() + runDegiroChecks() + runC24Checks()
-      + runAlpacCapitalChecks() + runBank11Checks() + runBundesschatzChecks()
-      + runRaisinBankChecks() + runFordMoneyChecks() + runOpenBankChecks() + runTradegateChecks()
-      + runXTBCSVChecks() + runTradeRepublicCSVChecks() + runTradeRepublicCorrectionChecks()
-      + (example?.checkXMLRoundtrip() ?? 0) : 0
+  let io: Int
+  if modules.contains("io") {
+    let checks: [() throws -> Int] = [
+      { try runIOChecks() },
+      { try runImportBatchChecks() },
+      { try runChartProfileChecks() },
+      { try runIBFlexCategoriesChecks() },
+      { try runN26Checks() },
+      { try runCSVTransferChecks() },
+      { try runSecurityCSVChecks() },
+      { try runDeutscheBankChecks() },
+      { try runTradeRepublicChecks() },
+      { try runPositionCSVChecks() },
+      { try runPositionCSVDuplicateChecks() },
+      { try runTypedGroupWeightChecks() },
+      { try runDeliveryReversalChecks() },
+      { try runInvestmentHeatmapChecks() },
+      { try runDABChecks() },
+      { try runOnvistaChecks() },
+      { try runDegiroChecks() },
+      { try runC24Checks() },
+      { try runAlpacCapitalChecks() },
+      { try runBank11Checks() },
+      { try runBundesschatzChecks() },
+      { try runRaisinBankChecks() },
+      { try runFordMoneyChecks() },
+      { try runOpenBankChecks() },
+      { try runTradegateChecks() },
+      { try runAdditionalStatementPDFChecks() },
+      { try runVolkswagenBankChecks() },
+      { try runBawagChecks() },
+      { try runOrangeBankChecks() },
+      { try runXTBCSVChecks() },
+      { try runTradeRepublicCSVChecks() },
+      { try runTradeRepublicCorrectionChecks() },
+      { try runRelaiChecks() },
+      { try runRobinhoodChecks() },
+      { try runSuresseDirektBankChecks() },
+      { try runNordaxBankChecks() },
+      { try runUpvestChecks() },
+      { try runDebitumInvestmentsChecks() },
+      { try runAudiBankChecks() },
+      { try runChaseChecks() },
+      { try runBank99Checks() },
+      { try runNIBCBankChecks() },
+      { try runFidelityInternationalChecks() },
+      { try runFreiburgerKantonalbankChecks() },
+      { try runVolksbankWienChecks() },
+      { try runSimpelChecks() },
+      { try runAvivaChecks() },
+      { try runWealthsimpleChecks() },
+      { try runThurgauerKantonalbankChecks() },
+      { try runSchwabChecks() },
+    ]
+    io = try checks.reduce(0) { total, check in total + (try check()) }
+      + (example?.checkXMLRoundtrip() ?? 0)
+  } else {
+    io = 0
+  }
   let persistence =
     modules.contains("persistence")
     ? try runPersistenceChecks() + runBatchDeletionChecks() + runExDatePersistenceChecks()

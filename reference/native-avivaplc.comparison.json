@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:23:27.636985+00:00",
+  "implementation": "Nativer Swift-Adapter für Aviva-GBP-Handelsbestätigungen",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 4,
+    "financialMatchedDocuments": 4,
+    "originalFinancialRows": 6,
+    "nativeDebugChecks": 33,
+    "xmlRoundTrips": 4
+  },
+  "comparison": [
+    "Sechs GBP-Ausführungen aus vier Originalbelegen stimmen in Richtung, Datum, Stückzahl, Betrag und Orderreferenz mit PP 0.90.0 überein.",
+    "Die Wertpapierzuordnung bewahrt ISIN, siebenstellige SEDOL und Citicode. Ein Fonds ohne Kennung ist über den Namen verglichen.",
+    "Gegenbuchungen, Wiederverwendung einer vorhandenen ISIN und vier XML-Rundläufe sind separat geprüft."
+  ],
+  "limits": [
+    "Geprüft sind die GBP-Layouts der öffentlichen Belege. Unvollständige Kennungen, abweichende Währungen oder zusätzliche Kostenzeilen sperren den Beleg.",
+    "Der gedruckte GBP-Gegenwert ist maßgeblich. Der angezeigte Stückkurs wird nicht zur Neuberechnung verwendet.",
+    "Der Swift-Test ruft den öffentlichen Parser im separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/avivaplc/avivaplc.pp-0.90.0.json",
+    "originalReportSha256": "a1108600c847b9b84b4d25d1a7f1f02810f956cceddd985189146751834b4561",
+    "nativeSources": {
+      "native/Sources/PortfolioIO/AvivaPDFImport.swift": "894a744f912421394ac22082f25b990c0fbcc711c06b463a76a8ff7b0cbca9d6",
+      "native/Checks/AvivaChecks.swift": "b5337e60ed3ee9cdd6f09547144d6e2b9567f6cabdf9fcf193a99045076fa084"
+    },
+    "nativeExecutableSha256": "dfd94b32e55490a00054b41065d3dab3b9eb260e44f138b83eb69859c3ba55e8",
+    "nativeDebugLogSha256": "8d640f4eb10bf16b426cfde0560fe80041339ca0d099f5ceda103b0330bf33c5"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "implementation": "Native Swift PortfolioIO",
+  "scope": "Öffentliche Originalbelege über den nativen PDF-Textpfad mit strengem Buchungs-, Metadaten- und Unit-Vergleich sowie XML-Rundlauf. Geprüft werden die dokumentierten Layouts.",
+  "originalVersion": "0.90.0",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "families": {
+    "crowdestor": {
+      "matched": 1,
+      "skipped": 0
+    },
+    "ginmon": {
+      "matched": 1,
+      "skipped": 0
+    },
+    "sberbankeuropeag": {
+      "matched": 1,
+      "skipped": 0
+    },
+    "creditmutuelalliancefederale": {
+      "matched": 1,
+      "skipped": 0
+    },
+    "withebankgmbh": {
+      "matched": 3,
+      "skipped": 0
+    },
+    "bigbank": {
+      "matched": 3,
+      "skipped": 0
+    },
+    "solarisbank": {
+      "matched": 5,
+      "skipped": 0
+    },
+    "modenaestonia": {
+      "matched": 3,
+      "skipped": 0
+    },
+    "ayvensbank": {
+      "matched": 2,
+      "skipped": 0
+    },
+    "medirectbankplc": {
+      "matched": 2,
+      "skipped": 0
+    },
+    "norddeutschelandesbank": {
+      "matched": 2,
+      "skipped": 0
+    }
+  },
+  "originalTransactions": 64,
+  "files": {
+    "reference/additional-statements/original.pp-0.90.0.json": "32c6a0119d179a7f5d0ac361f56b93c5fca81ad7a62dda801b12238ba010a74c",
+    "native/Sources/PortfolioIO/AdditionalStatementPDFImport.swift": "2efce837dc0274ec3203287a2f80653d96fabf950a1eb975e74016bacc8fabf2",
+    "native/Checks/AdditionalStatementPDFChecks.swift": "d3bb14eb7eec29d2b4001539cf90ecca21c9b279779ed2df1accebb2b66ecfa5"
+  },
+  "checkedAt": "2026-11-06T11:28:57Z"
+}

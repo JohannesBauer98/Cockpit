@@ -180,10 +180,10 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
     case .pdf:
       """
       Trade Republic: geprüfte Käufe, Verkäufe, Sparpläne, Dividenden, Zinsen und belastete \
-      Vorabpauschalen. Weitere vorhandene Adapter: Baader Bank, Scalable Capital, ING, DKB, \
+      Vorabpauschalen. Weitere Beispiele für unterstützte Banken und Broker: Baader Bank, Scalable Capital, ING, DKB, \
       comdirect, Consorsbank, S Broker/Sparkasse, Commerzbank, Postbank, Flatex / FinTech Group Bank, \
       N26, Deutsche Bank, DAB, Onvista, DEGIRO, C24, Alpac Capital, Bank11, Bundesschatz, \
-      Raisin Bank, Ford Money, Openbank und Tradegate. Die Unterstützung ist auf geprüfte Belegvarianten begrenzt. \
+      Raisin Bank, Ford Money, Openbank, Tradegate, VW Bank, Upvest und Robinhood. Die Unterstützung ist auf geprüfte Belegvarianten begrenzt. \
       Prüfe Stücke, Gebühren, Steuern und Fremdwährungen in den Buchungsdetails vor der Übernahme.
       """
     }
@@ -216,6 +216,7 @@ private struct BookingImportPanel: View {
   @State private var currencyAccounts: [String: String] = [:]
   @State private var csvTransferMode: BookingCSVTransferMode = .none
   @State private var secondaryAccount = ""
+  @State private var pdfTransferAccount = ""
   @State private var secondaryPortfolio = ""
   @State private var columns: [String: String] = [:]
   @State private var delimiter = ""
@@ -280,7 +281,9 @@ private struct BookingImportPanel: View {
     .task(id: request?.id) {
       if let request { await analyzePDF(request) }
     }
+    .onChange(of: account) { _, _ in pdfTransferAccount = "" }
     .onChange(of: kind) { _, _ in
+      pdfTransferAccount = ""
       urls = []
       error = nil
     }
@@ -324,6 +327,19 @@ private struct BookingImportPanel: View {
           ? "Ohne Konto können Ein-/Auslieferungen und Depotüberträge übernommen werden. Käufe, Verkäufe und Kontobuchungen benötigen ein Zielkonto."
           : "Für dieses Depot ist kein Verrechnungskonto verfügbar. Wähle ein Zielkonto.")
           .font(.caption).foregroundStyle(.secondary)
+      }
+      if kind == .pdf, let primary = model.document.accounts.first(where: { $0.id == account }) {
+        let candidates = model.document.accounts.filter { $0.id != primary.id && $0.currency == primary.currency }
+        if !candidates.isEmpty {
+          DisclosureGroup("Überträge aus PDF") {
+            Picker("Gegenkonto", selection: $pdfTransferAccount) {
+              Text("Kein Gegenkonto gewählt").tag("")
+              ForEach(candidates) { Text(labels.account($0.id)).tag($0.id) }
+            }
+            Text("Wähle bei Umbuchungen das zweite beteiligte Konto in derselben Währung.")
+              .font(.caption).foregroundStyle(.secondary)
+          }.disabled(loading || pdfRequest != nil)
+        }
       }
       if kind == .flex { flexAccountMapping(labels).disabled(loading) }
       if kind == .csv {
@@ -469,7 +485,7 @@ private struct BookingImportPanel: View {
     guard hasCurrentProject, !loading, pdfRequest == nil, let url = urls.first else { return }
     let targets = BookingImportTargets(
       accountId: optional(account), portfolioId: optional(portfolio))
-    let context: ImportContext
+    var context: ImportContext
     let csvTransfers: CSVTransferTargets?
     do {
       context = try targets.context(
@@ -485,6 +501,15 @@ private struct BookingImportPanel: View {
     }
     let stamp = DocumentStamp(model)
     if kind == .pdf {
+      if !pdfTransferAccount.isEmpty {
+        guard let target = model.document.accounts.first(where: { $0.id == pdfTransferAccount }),
+          target.id != context.accountId, target.currency == context.accountCurrency
+        else {
+          error = "Wähle ein anderes Gegenkonto in derselben Währung."
+          return
+        }
+        context.pdfTransferAccount = target
+      }
       error = nil
       pdfRequest = PDFImportRequest(urls: urls, context: context, document: stamp)
       return
@@ -498,12 +523,13 @@ private struct BookingImportPanel: View {
         portfolioTarget: model.document.portfolios.first { $0.id == portfolio })
       : nil
     let format = kind
+    let importContext = context
     loading = true
     error = nil
     Task {
       do {
         let source = try await Task.detached {
-          try loadBookingImport(url: url, context: context, format: format, mapping: mapping)
+          try loadBookingImport(url: url, context: importContext, format: format, mapping: mapping)
         }.value
         guard model.databaseReady, DocumentStamp(model) == stamp else {
           throw ViewInputError(

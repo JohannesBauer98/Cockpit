@@ -1,0 +1,115 @@
+{
+  "bank": "schwab",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-02-01T00:00",
+          "currency": "USD",
+          "source": "AdrGebuehren.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "450",
+          "shares": "0",
+          "fees": "50",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "ABC",
+          "securityCurrency": "USD",
+          "securityName": "ALPHA INC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "50",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-02-01T00:00",
+          "currency": "USD",
+          "source": "AdrGebuehren.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "400",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "XYZ",
+          "securityCurrency": "USD",
+          "securityName": "OTHER INC",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DIVIDENDS",
+          "date": "2026-02-01T00:00",
+          "currency": "USD",
+          "source": "AdrGebuehren.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "550",
+          "shares": "0",
+          "fees": "50",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "ticker": "ABC",
+          "securityCurrency": "USD",
+          "securityName": "ALPHA INC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "30",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "AdrGebuehren.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "316c464278f2bc9902cfdfbfa12b8bfb950d610060c8221fcf4d0565c81008ab",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "AdrGebuehren.txt",
+        "sha256": "e4a148f13e0357418f2de85520e9d44427806cd8269c7f7f2cc6036118265c4a"
+      }
+    ],
+    "executedAt": "2026-11-06T11:25:17.771643+00:00"
+  }
+}

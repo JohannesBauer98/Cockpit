@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Volksbank Wien",
+  "checks": {
+    "nativeChecks": 34,
+    "financialMatchedDocuments": 2,
+    "originalFinancialRows": 3,
+    "originalOrderedFeeUnits": 1,
+    "syntheticMatchedDocuments": 1,
+    "syntheticFinancialRows": 1,
+    "syntheticOrderedTaxUnits": 2,
+    "xmlRoundTrips": 3,
+    "protectedMutations": 11,
+    "batchSelections": 1
+  },
+  "scope": [
+    "EUR-Dauerauftragskauf mit separater Fondskaufspesen-Einheit und Gegenbuchung.",
+    "EUR-Ertragsbeleg mit Bruttodividende und separater Steuerbuchung bei Kontobelastung.",
+    "EUR-Dividendengutschrift im abgeleiteten Originalfall mit zwei Steuer-Einheiten und Ex-Datum."
+  ],
+  "limits": [
+    "Zwei öffentliche extrahierte Originaltexte und ein abgeleiteter Prüftext; keine App-Bedienung oder Aussage über unbekannte PDF-Layouts.",
+    "Fremdwährung, andere Handelsarten, uneindeutige Abrechnungen und Stornos werden abgewiesen."
+  ],
+  "provenance": {
+    "original": "reference/volksbankwien/original.pp-0.90.0.json",
+    "synthetic": "reference/volksbankwien/synthetic.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/VolksbankWienPDFExtractor.java",
+    "sourceSha256": "8fdc3324e6028d98f1c64a16305588cfcb06dc150473f4f8d71f233a63c6d8f1",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/volksbankwien/original.pp-0.90.0.json": "a388c9eecc26139acf17008d675462eda8050da4cf738f781e7390ab7ba51a33",
+      "reference/volksbankwien/synthetic.pp-0.90.0.json": "a2b345f01cc399e491ea08d9cbab861b92a506260f4188a7e9d9361b22f13a61",
+      "native/Sources/PortfolioIO/VolksbankWienPDFImport.swift": "2af3fcc1ef4deaa1a5c270e0b58ef06372661c28c5efcdf841794ff9f30bfa39",
+      "native/Checks/VolksbankWienChecks.swift": "573ddfde9bf40a872ff098ab324fbe1d70ac94f7b307d9540b809086e5373a67"
+    },
+    "nativeLogSha256": "f58db3bb2eab0281e015a174d544c89c73eb2eaf832a989b1b04e9facf40b13f"
+  }
+}
