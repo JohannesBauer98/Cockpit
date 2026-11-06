@@ -23,7 +23,7 @@ struct SecurityBookingMenu: View {
           }
         }
       } label: {
-        Label("Buchung erfassen", systemImage: "plus")
+        Label(L10n.text("Buchung erfassen"), systemImage: "plus")
       }
     }
   }

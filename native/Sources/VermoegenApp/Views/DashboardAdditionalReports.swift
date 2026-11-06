@@ -7,12 +7,15 @@ extension DashboardReportCache {
   ) throws -> DashboardReportResult {
     guard let options = scope.options(interval, costMethod: "fifo") else {
       return DashboardReportResult(
-        report: .unavailable("Für diese Datenreihe sind Wertbeiträge noch nicht verfügbar."))
+        report: .unavailable(
+          L10n.text("Für diese Datenreihe sind Wertbeiträge noch nicht verfügbar.")))
     }
     guard settingValues(widget, "LAYOUT").contains("ONLY_SECURITIES") else {
       return DashboardReportResult(
         report: .unavailable(
-          "Das erweiterte Layout mit Lieferungen und Beiträgen je Währung ist noch nicht verfügbar."
+          L10n.text(
+            "Das erweiterte Layout mit Lieferungen und Beiträgen je Währung ist noch nicht verfügbar."
+          )
         ))
     }
     let report = try calculateAttribution(document, options: options)
@@ -24,7 +27,8 @@ extension DashboardReportCache {
       }
       let name = names[securityId] ?? securityId
       for (category, raw) in [
-        ("Realisiert", bucket.realizedGain), ("Unrealisiert", bucket.unrealizedGain),
+        (L10n.text("Realisiert"), bucket.realizedGain),
+        (L10n.text("Unrealisiert"), bucket.unrealizedGain),
       ] {
         guard let raw, let value = Double(raw), value != 0 else { continue }
         entries.append((name + " · " + category, value))
@@ -45,7 +49,8 @@ extension DashboardReportCache {
     _ widget: DashboardWidget, scope: DashboardScope, today: String
   ) throws -> DashboardReportResult {
     guard let date = WorkbenchFormat.day(today) else {
-      return DashboardReportResult(report: .unavailable("Der Bewertungsstichtag ist ungültig."))
+      return DashboardReportResult(
+        report: .unavailable(L10n.text("Der Bewertungsstichtag ist ungültig.")))
     }
     let calendar = WorkbenchFormat.calendar
     let first =
@@ -78,10 +83,10 @@ extension DashboardReportCache {
           filter != "EX_DIVIDEND_DATE" && (event.paymentDate ?? "") >= start
           ? event.paymentDate : nil
         if let ex, let pay, ex == pay {
-          events.append((ex, security, event, "Ex- und Zahlungstag"))
+          events.append((ex, security, event, L10n.text("Ex- und Zahlungstag")))
         } else {
-          if let ex { events.append((ex, security, event, "Ex-Tag")) }
-          if let pay { events.append((pay, security, event, "Zahlungstag")) }
+          if let ex { events.append((ex, security, event, L10n.text("Ex-Tag"))) }
+          if let pay { events.append((pay, security, event, L10n.text("Zahlungstag"))) }
         }
       }
     }
@@ -112,7 +117,7 @@ extension DashboardReportCache {
         document, scope: .portfolio(id, includeReferenceAccount: includeAccount))
     default:
       return DashboardReportResult(
-        report: .unavailable("Für die Investitionen wird ein Depotfilter benötigt."))
+        report: .unavailable(L10n.text("Für die Investitionen wird ein Depotfilter benötigt.")))
     }
     let mode = widget.configuration["EARNING_TYPE"] ?? "INVESTMENTS_MINUS_REVENUE"
     let value = widget.configuration["NET_GROSS"] ?? "NET"
@@ -121,7 +126,8 @@ extension DashboardReportCache {
       ["", "NET", "GROSS"].contains(value), layout.isSubset(of: ["AVERAGE"])
     else {
       return DashboardReportResult(
-        report: .unavailable("Die importierte Investitionskonfiguration wird noch nicht ausgewertet."))
+        report: .unavailable(
+          L10n.text("Die importierte Investitionskonfiguration wird noch nicht ausgewertet.")))
     }
     let average = layout.contains("AVERAGE")
     let rows = try calculateInvestmentHeatmap(
@@ -136,11 +142,12 @@ extension DashboardReportCache {
   ) -> DashboardReportResult {
     let id = widget.configuration["TAXONOMY"] ?? document.taxonomies.first?.id
     guard let taxonomy = document.taxonomies.first(where: { $0.id == id }) else {
-      return DashboardReportResult(report: .unavailable("Wähle eine Klassifizierung."))
+      return DashboardReportResult(report: .unavailable(L10n.text("Wähle eine Klassifizierung.")))
     }
     guard let accounts = earningsAccounts(for: scope) else {
       return DashboardReportResult(
-        report: .unavailable("Diese Datenreihe wird für Erträge noch nicht ausgewertet."))
+        report: .unavailable(L10n.text("Diese Datenreihe wird für Erträge noch nicht ausgewertet."))
+      )
     }
     let earnings = earningTypes(widget)
     let gross = widget.configuration["NET_GROSS"] == "GROSS"
@@ -158,25 +165,29 @@ extension DashboardReportCache {
       let debit = row.type == "INTEREST_CHARGE"
       guard let deductions = gross ? transactionDeductions(row) : 0 else {
         warnings.append(
-          "Gebühren oder Steuern des Ertrags am \(date) sind nicht in der Buchungswährung bewertbar."
+          L10n.text(
+            "Gebühren oder Steuern des Ertrags am %@ sind nicht in der Buchungswährung bewertbar.",
+            date)
         )
         continue
       }
       let amount = gross ? net + (debit ? -deductions : deductions) : net
       guard let converted = convertedMoney(amount, currency: row.currency, day: date) else {
-        warnings.append("Ein Ertrag in \(row.currency) am \(date) ist nicht bewertbar.")
+        warnings.append(
+          L10n.text("Ein Ertrag in %@ am %@ ist nicht bewertbar.", row.currency, date))
         continue
       }
       balances[id, default: 0] += debit ? -converted : converted
     }
     if !warnings.isEmpty {
       return DashboardReportResult(
-        report: .unavailable("Die Ertragsklassifizierung ist unvollständig."),
+        report: .unavailable(L10n.text("Die Ertragsklassifizierung ist unvollständig.")),
         warnings: Array(Set(warnings)).sorted())
     }
     let negative = balances.filter { $0.value < 0 }
     warnings = negative.keys.sorted().map {
-      "\(names[$0] ?? "Anlage"): Negative Erträge erscheinen nicht im Ringdiagramm."
+      L10n.text(
+        "%@: Negative Erträge erscheinen nicht im Ringdiagramm.", names[$0] ?? L10n.text("Anlage"))
     }
     var remaining = balances.filter { $0.value > 0 }.mapValues {
       EarningsShare(amount: $0, weight: 10_000)
@@ -200,7 +211,7 @@ extension DashboardReportCache {
           categorySlices.append(
             DashboardSlice(
               id: category.id + "/" + vehicle,
-              name: category.name + " · " + (names[vehicle] ?? "Anlage"),
+              name: category.name + " · " + (names[vehicle] ?? L10n.text("Anlage")),
               value: NSDecimalNumber(decimal: value).doubleValue,
               color: dashboardHex(category.color)))
         }
@@ -212,7 +223,7 @@ extension DashboardReportCache {
       slices.append(
         DashboardSlice(
           id: "unassigned/" + vehicle,
-          name: "Ohne Klassifizierung · " + (names[vehicle] ?? "Anlage"),
+          name: L10n.text("Ohne Klassifizierung · ") + (names[vehicle] ?? L10n.text("Anlage")),
           value: NSDecimalNumber(decimal: rest.amount).doubleValue, color: 0x888e88))
     }
     return DashboardReportResult(

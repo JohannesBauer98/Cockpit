@@ -12,11 +12,11 @@ struct PriceCSVControls: View {
 
   var body: some View {
     Menu {
-      Button("Historische Kurse aus CSV importieren …") { importing = true }
-      Button("Historische Kurse als CSV exportieren …", action: export).disabled(
+      Button(L10n.text("Historische Kurse aus CSV importieren …")) { importing = true }
+      Button(L10n.text("Historische Kurse als CSV exportieren …"), action: export).disabled(
         security.prices.isEmpty)
     } label: {
-      Label("Kursdatei", systemImage: "doc.text")
+      Label(L10n.text("Kursdatei"), systemImage: "doc.text")
     }.fixedSize()
       .sheet(isPresented: $importing) {
         FinancialPreview { PriceCSVSheet(securityId: security.id, model: model) }
@@ -31,7 +31,7 @@ struct PriceCSVControls: View {
     do {
       let quotes = security.prices
       try exportPriceCSV(quotes).write(to: url, atomically: true, encoding: .utf8)
-      model.status = "\(quotes.count) Kurse exportiert"
+      model.status = L10n.text("%@ Kurse exportiert", String(quotes.count))
     } catch { model.error = error.localizedDescription }
   }
 }
@@ -87,31 +87,31 @@ private struct PriceCSVSheet: View {
     let rows = rows
     let count = rows.filter { $0.status == .new || (replace && $0.status == .changed) }.count
     VStack(alignment: .leading, spacing: 12) {
-      PanelTitle("Historische Kurse aus CSV importieren", security?.name)
+      PanelTitle(L10n.text("Historische Kurse aus CSV importieren"), security?.name)
       HStack {
-        Button("Datei auswählen …", action: chooseFile).disabled(loading)
+        Button(L10n.text("Datei auswählen …"), action: chooseFile).disabled(loading)
         if let url { Text(url.lastPathComponent).lineLimit(1).help(url.lastPathComponent) }
         Spacer()
-        Button("Vorschau erstellen", action: prepare).disabled(url == nil || loading)
+        Button(L10n.text("Vorschau erstellen"), action: prepare).disabled(url == nil || loading)
         if loading { ProgressView().controlSize(.small) }
       }
-      DisclosureGroup("CSV-Spalten und Trennzeichen") {
+      DisclosureGroup(L10n.text("CSV-Spalten und Trennzeichen")) {
         VStack {
           HStack {
-            TextField("Datumsspalte", text: $dateColumn)
-            TextField("Kursspalte", text: $closeColumn)
+            TextField(L10n.text("Datumsspalte"), text: $dateColumn)
+            TextField(L10n.text("Kursspalte"), text: $closeColumn)
           }
           HStack {
-            Picker("Spaltentrenner", selection: $delimiter) {
-              Text("Automatisch").tag("")
-              Text("Semikolon").tag(";")
-              Text("Komma").tag(",")
-              Text("Tabulator").tag("\t")
+            Picker(L10n.text("Spaltentrenner"), selection: $delimiter) {
+              Text(L10n.text("Automatisch")).tag("")
+              Text(L10n.text("Semikolon")).tag(";")
+              Text(L10n.text("Komma")).tag(",")
+              Text(L10n.text("Tabulator")).tag("\t")
             }
-            Picker("Dezimaltrennzeichen", selection: $decimalSeparator) {
-              Text("Automatisch").tag("")
-              Text("Komma").tag(",")
-              Text("Punkt").tag(".")
+            Picker(L10n.text("Dezimaltrennzeichen"), selection: $decimalSeparator) {
+              Text(L10n.text("Automatisch")).tag("")
+              Text(L10n.text("Komma")).tag(",")
+              Text(L10n.text("Punkt")).tag(".")
             }
           }
         }.padding(.top, 7).disabled(loading)
@@ -120,25 +120,25 @@ private struct PriceCSVSheet: View {
         Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.red).font(.subheadline)
       }
       if let preview {
-        DataWarnings(title: "Importfehler", messages: preview.errors)
-        DataWarnings(title: "Importhinweise", messages: preview.warnings)
+        DataWarnings(title: L10n.text("Importfehler"), messages: preview.errors)
+        DataWarnings(title: L10n.text("Importhinweise"), messages: preview.warnings)
         if !rows.isEmpty { priceTable(rows) }
         if rows.contains(where: { $0.status == .changed }) {
-          Toggle("Vorhandene Kurse mit abweichendem Wert ersetzen", isOn: $replace)
+          Toggle(L10n.text("Vorhandene Kurse mit abweichendem Wert ersetzen"), isOn: $replace)
         }
         if document != DocumentStamp(model) {
-          Text("Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.").font(
+          Text(L10n.text("Das Portfolio wurde seit der Vorschau geändert. Erstelle eine neue Vorschau.")).font(
             .caption
           ).foregroundStyle(.secondary)
         }
       }
       HStack {
         if preview != nil {
-          Text("\(count) Kurse zur Übernahme").font(.caption).foregroundStyle(.secondary)
+          Text(L10n.text("%@ Kurse zur Übernahme", String(count))).font(.caption).foregroundStyle(.secondary)
         }
         Spacer()
-        Button("Abbrechen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-        Button("Kurse übernehmen", action: commit).buttonStyle(.borderedProminent).keyboardShortcut(
+        Button(L10n.text("Abbrechen"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+        Button(L10n.text("Kurse übernehmen"), action: commit).buttonStyle(.borderedProminent).keyboardShortcut(
           .defaultAction
         )
         .disabled(
@@ -152,23 +152,23 @@ private struct PriceCSVSheet: View {
   private func priceTable(_ rows: [ImportRow]) -> some View {
     let currency = security?.currency ?? model.document.baseCurrency
     return Table(rows) {
-      TableColumn("Datum") { row in Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
+      TableColumn(L10n.text("Datum")) { row in Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
       }.width(min: 82)
-      TableColumn("CSV-Kurs") { row in
+      TableColumn(L10n.text("CSV-Kurs")) { row in
         Text(WorkbenchFormat.number(row.price.value)).monospacedDigit()
       }.width(min: 87)
-      TableColumn("Vorhandener Kurs") { row in
+      TableColumn(L10n.text("Vorhandener Kurs")) { row in
         Text(WorkbenchFormat.number(row.previous?.value)).monospacedDigit()
       }.width(min: 106)
-      TableColumn("Übernahme") { row in
+      TableColumn(L10n.text("Übernahme")) { row in
         switch row.status {
-        case .new: Text("Neu").foregroundStyle(WorkbenchStyle.teal)
-        case .changed: Text(replace ? "Ersetzen" : "Überspringen").foregroundStyle(.secondary)
-        case .identical: Text("Identisch").foregroundStyle(.secondary)
+        case .new: Text(L10n.text("Neu")).foregroundStyle(WorkbenchStyle.teal)
+        case .changed: Text(replace ? L10n.text("Ersetzen") : L10n.text("Überspringen")).foregroundStyle(.secondary)
+        case .identical: Text(L10n.text("Identisch")).foregroundStyle(.secondary)
         }
       }.width(min: 95)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
-      .accessibilityLabel("Kursvorschau in \(currency)")
+      .accessibilityLabel(Text(L10n.text("Kursvorschau in %@", currency)))
       .frame(height: tableHeight(rows.count, maxHeight: 280))
   }
 
@@ -205,7 +205,7 @@ private struct PriceCSVSheet: View {
         let result = try await Task.detached {
           guard try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0 <= 64 * 1024 * 1024
           else {
-            throw ViewInputError("Die Datei ist zu groß.")
+            throw ViewInputError(L10n.text("Die Datei ist zu groß."))
           }
           return parsePriceCSV(try String(contentsOf: url, encoding: .utf8), mapping: mapping)
         }.value
@@ -213,7 +213,7 @@ private struct PriceCSVSheet: View {
           preview = result
           document = expected
         } else {
-          error = "Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau."
+          error = L10n.text("Das Portfolio wurde während des Einlesens geändert. Erstelle eine neue Vorschau.")
         }
       } catch let failure { error = failure.localizedDescription }
       loading = false
@@ -230,7 +230,7 @@ private struct PriceCSVSheet: View {
       "\(candidates.count) Kurse importiert",
       { document in
         guard let index = document.securities.firstIndex(where: { $0.id == securityId }) else {
-          throw ViewInputError("Das Wertpapier fehlt.")
+          throw ViewInputError(L10n.text("Das Wertpapier fehlt."))
         }
         applyPriceCSV(candidates, to: &document.securities[index])
       })

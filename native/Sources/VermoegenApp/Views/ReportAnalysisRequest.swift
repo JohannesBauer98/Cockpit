@@ -43,7 +43,7 @@ func renderPerformanceChartProfile(_ id: String, request: ReportAnalysisRequest)
   let context = try request.prepare()
   let options = reportOptionsWithStart(context)
   guard let from = options.from else {
-    throw ViewInputError("Der Beginn des Berichtszeitraums ist unbekannt.")
+    throw ViewInputError(L10n.text("Der Beginn des Berichtszeitraums ist unbekannt."))
   }
   let scope = try request.scope.resolve(in: request.document)
   let document = try materializePortfolioReport(request.document, scope: scope)

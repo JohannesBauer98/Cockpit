@@ -22,7 +22,7 @@ struct SecurityLedgerPositions: Sendable {
 
   func historicalCostText(_ holding: Holding) -> String {
     guard holding.currency != reportCurrency else { return "" }
-    guard let amount = holding.costBasisInReportCurrency else { return "Offen" }
+    guard let amount = holding.costBasisInReportCurrency else { return L10n.text("Offen") }
     return WorkbenchFormat.money(amount, reportCurrency)
   }
 }

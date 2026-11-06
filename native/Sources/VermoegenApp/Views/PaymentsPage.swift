@@ -36,7 +36,8 @@ struct PaymentsPage: View {
 
   var body: some View {
     PageTitle(
-      title: "Zahlungen", subtitle: "Erträge, Kosten und Sparbeträge im gewählten Zeitraum."
+      title: L10n.text("Zahlungen"),
+      subtitle: L10n.text("Erträge, Kosten und Sparbeträge im gewählten Zeitraum.")
     ) { ReportScopePicker(model: model) }
     ViewThatFits(in: .horizontal) {
       HStack { controls }
@@ -44,29 +45,32 @@ struct PaymentsPage: View {
     }
     if [.trades, .all].contains(mode) {
       Text(
-        """
-        FIFO und gleitender Durchschnitt berücksichtigen mehrere Einstiegslose, Teilverkäufe und Fremdwährungen. \
-        Depotüberträge von Shortpositionen sind ausgenommen. \
-        Beim gleitenden Durchschnitt entfallen reine Short-Trades und gemischte Fälle können abgewiesen werden.
-        """
+        L10n.text(
+          """
+          FIFO und gleitender Durchschnitt berücksichtigen mehrere Einstiegslose, Teilverkäufe und Fremdwährungen. \
+          Depotüberträge von Shortpositionen sind ausgenommen. \
+          Beim gleitenden Durchschnitt entfallen reine Short-Trades und gemischte Fälle können abgewiesen werden.
+          """)
       )
       .font(.caption).foregroundStyle(.secondary)
     }
     if !pending, let error {
-      DataWarnings(title: "Zahlungen konnten nicht berechnet werden", messages: [error])
+      DataWarnings(title: L10n.text("Zahlungen konnten nicht berechnet werden"), messages: [error])
     }
     if pending {
       Panel {
-        ProgressView("Zahlungen werden berechnet").frame(maxWidth: .infinity, minHeight: 125)
+        ProgressView(L10n.text("Zahlungen werden berechnet")).frame(
+          maxWidth: .infinity, minHeight: 125)
       }
     } else if let report, let options = reportOptions, let start = options.from {
       let matrix = presentation(report, from: start, to: options.date)
-      DataWarnings(title: "Hinweise zu Zahlungen", messages: report.warnings)
+      DataWarnings(title: L10n.text("Hinweise zu Zahlungen"), messages: report.warnings)
       if matrix.totals.isEmpty {
         Panel {
           EmptyPanel(
-            "Keine Zahlungen im Zeitraum",
-            "Wähle eine andere Zahlungsart, einen Zeitraum oder einen anderen Berichtsbereich.",
+            L10n.text("Keine Zahlungen im Zeitraum"),
+            L10n.text(
+              "Wähle eine andere Zahlungsart, einen Zeitraum oder einen anderen Berichtsbereich."),
             symbol: "banknote")
         }
       } else {
@@ -79,11 +83,11 @@ struct PaymentsPage: View {
   }
 
   @ViewBuilder private var controls: some View {
-    Picker("Zahlungsart", selection: $mode) {
+    Picker(L10n.text("Zahlungsart"), selection: $mode) {
       ForEach(PaymentMode.allCases, id: \.self) { Text($0.title).tag($0) }
     }.frame(maxWidth: 200)
     if mode.usesGross {
-      Toggle("Brutto", isOn: $gross).help("Erträge vor Gebühren und Steuern")
+      Toggle(L10n.text("Brutto"), isOn: $gross).help(L10n.text("Erträge vor Gebühren und Steuern"))
     }
     Spacer(minLength: 0)
     PeriodPicker(model: model)
@@ -91,13 +95,13 @@ struct PaymentsPage: View {
 
   @ViewBuilder private func results(_ report: PaymentReport, matrix: PaymentMatrix) -> some View {
     HStack {
-      Picker("Zahlungsansicht", selection: $view) {
-        ForEach(Presentation.allCases) { Text($0.rawValue).tag($0) }
+      Picker(L10n.text("Zahlungsansicht"), selection: $view) {
+        ForEach(Presentation.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
       }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 340)
       Spacer()
       if view == .chart || view == .matrix {
-        Picker("Gruppierung", selection: $grouping) {
-          ForEach(PaymentGrouping.allCases) { Text($0.rawValue).tag($0) }
+        Picker(L10n.text("Gruppierung"), selection: $grouping) {
+          ForEach(PaymentGrouping.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
         }.frame(maxWidth: 170)
       }
     }
@@ -109,11 +113,15 @@ struct PaymentsPage: View {
       let rows = model.document.transactions.filter { matrix.transactionIds.contains($0.id) }
       Panel {
         VStack(alignment: .leading, spacing: 8) {
-          PanelTitle("Zugehörige Buchungen", "\(rows.count) Originalbuchungen zur Auswertung")
-            .padding([.horizontal, .top], 14)
+          PanelTitle(
+            L10n.text("Zugehörige Buchungen"),
+            L10n.text("%@ Originalbuchungen zur Auswertung", String(rows.count))
+          )
+          .padding([.horizontal, .top], 14)
           if rows.isEmpty {
             EmptyPanel(
-              "Keine zugehörigen Buchungen", "Für diese Zahlungen fehlen Buchungsreferenzen.")
+              L10n.text("Keine zugehörigen Buchungen"),
+              L10n.text("Für diese Zahlungen fehlen Buchungsreferenzen."))
           } else {
             BookingTable(rows: rows, document: model.document, edit: edit)
           }
@@ -173,9 +181,10 @@ struct PaymentsPage: View {
     return Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
-          title: mode.title, subtitle: "Gesamt im Zeitraum · \(total)"
+          title: mode.title,
+          subtitle: L10n.text("Gesamt im Zeitraum · %@", total)
         ) {
-          if grouping != .year { Toggle("Je Jahr kumuliert", isOn: $cumulative) }
+          if grouping != .year { Toggle(L10n.text("Je Jahr kumuliert"), isOn: $cumulative) }
         }
         PaymentsChart(
           matrix: matrix, grouping: grouping, currency: currency,
@@ -194,52 +203,59 @@ struct PaymentsPage: View {
     return Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
-          title: "Zahlungsmatrix",
+          title: L10n.text("Zahlungsmatrix"),
           subtitle: matrix.hasHiddenRows
-            ? "\(matrix.rows.count) sichtbare Anlagen · Summe enthält auch ausgeblendete Anlagen"
-            : "\(matrix.rows.count) Anlagen · Summe umfasst den gesamten Berichtszeitraum"
+            ? L10n.text(
+              "%@ sichtbare Anlagen · Summe enthält auch ausgeblendete Anlagen",
+              String(matrix.rows.count))
+            : L10n.text(
+              "%@ Anlagen · Summe umfasst den gesamten Berichtszeitraum",
+              String(matrix.rows.count))
         ) {
           Button {
             export(matrix, currency: currency)
           } label: {
-            Label("Matrix als CSV …", systemImage: "square.and.arrow.up")
+            Label(L10n.text("Matrix als CSV …"), systemImage: "square.and.arrow.up")
           }
         }
         HStack {
-          Toggle("Inaktive Anlagen zusammenfassen", isOn: $consolidateRetired)
+          Toggle(L10n.text("Inaktive Anlagen zusammenfassen"), isOn: $consolidateRetired)
           Spacer(minLength: 0)
           if maxPage > 0 {
             Button {
               previousPage = min(page + 1, maxPage)
             } label: {
-              Label("Frühere Zeiträume", systemImage: "chevron.left")
-            }.labelStyle(.iconOnly).disabled(page >= maxPage).help("Frühere Zeiträume")
+              Label(L10n.text("Frühere Zeiträume"), systemImage: "chevron.left")
+            }.labelStyle(.iconOnly).disabled(page >= maxPage).help(L10n.text("Frühere Zeiträume"))
             Text("\(maxPage - page + 1) / \(maxPage + 1)").monospacedDigit()
-              .accessibilityLabel("Seite \(maxPage - page + 1) von \(maxPage + 1)")
+              .accessibilityLabel(
+                L10n.text(
+                  "Seite %@ von %@", String(describing: maxPage - page + 1),
+                  String(describing: maxPage + 1)))
             Button {
               previousPage = max(page - 1, 0)
             } label: {
-              Label("Spätere Zeiträume", systemImage: "chevron.right")
-            }.labelStyle(.iconOnly).disabled(page == 0).help("Spätere Zeiträume")
+              Label(L10n.text("Spätere Zeiträume"), systemImage: "chevron.right")
+            }.labelStyle(.iconOnly).disabled(page == 0).help(L10n.text("Spätere Zeiträume"))
           }
         }
         ScrollView(.horizontal) {
           LazyVStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-              Text("Anlage").frame(width: 155, alignment: .leading)
+              Text(L10n.text("Anlage")).frame(width: 155, alignment: .leading)
               ForEach(periods) { Text($0.label).frame(width: 89, alignment: .trailing) }
-              Text("Summe").frame(width: 100, alignment: .trailing)
+              Text(L10n.text("Summe")).frame(width: 100, alignment: .trailing)
             }.font(.caption.weight(.semibold)).padding(.vertical, 6)
               .accessibilityAddTraits(.isHeader)
             Divider()
             matrixRow(
-              "Gesamt", cells: matrix.totals, total: matrix.total, periods: periods,
+              L10n.text("Gesamt"), cells: matrix.totals, total: matrix.total, periods: periods,
               currency: currency
             ).fontWeight(.semibold)
             ForEach(matrix.rows) { row in
               Divider()
               matrixRow(
-                row.name, cells: row.cells, total: row.total, periods: periods,
+                row.displayName, cells: row.cells, total: row.total, periods: periods,
                 currency: currency, vehicle: row.id)
             }
           }.fixedSize(horizontal: true, vertical: false)
@@ -265,12 +281,16 @@ struct PaymentsPage: View {
         let cell = (cells[period.id] ?? .zero).formatted(currency)
         FinancialValue(cell).frame(width: 89, alignment: .trailing)
           .accessibilityLabel(
-            hidesFinancialValues ? "\(period.label), Wert ausgeblendet" : "\(period.label), \(cell)"
+            hidesFinancialValues
+              ? L10n.text("%@, Wert ausgeblendet", period.label)
+              : "\(period.label), \(cell)"
           )
       }
       FinancialValue(total.formatted(currency)).frame(width: 100, alignment: .trailing)
         .accessibilityLabel(
-          hidesFinancialValues ? "Summe ausgeblendet" : "Summe \(total.formatted(currency))")
+          hidesFinancialValues
+            ? L10n.text("Summe ausgeblendet")
+            : L10n.text("Summe %@", String(describing: total.formatted(currency))))
     }.font(.caption).monospacedDigit().padding(.vertical, 7)
   }
 
@@ -282,8 +302,13 @@ struct PaymentsPage: View {
     let largest = months.compactMap { (matrix.totals[$0.id] ?? .zero).decimal.map(abs) }.max() ?? 0
     return Panel {
       VStack(alignment: .leading, spacing: 11) {
-        PanelTitle(title: "Zahlungskalender", subtitle: "Monatssummen im ausgewählten Bericht") {
-          Picker("Kalenderjahr", selection: Binding(get: { year }, set: { selectedYear = $0 })) {
+        PanelTitle(
+          title: L10n.text("Zahlungskalender"),
+          subtitle: L10n.text("Monatssummen im ausgewählten Bericht")
+        ) {
+          Picker(
+            L10n.text("Kalenderjahr"), selection: Binding(get: { year }, set: { selectedYear = $0 })
+          ) {
             ForEach(years, id: \.self) { Text(String($0)).tag($0) }
           }.frame(maxWidth: 175)
         }
@@ -307,7 +332,8 @@ struct PaymentsPage: View {
               ChartHeatmapCell(
                 title: month.label, value: cell.formatted(currency),
                 tint: calendarTint(cell.decimal, maximum: largest),
-                detail: calendarDetail(month, matrix: matrix, currency: currency), caption: month.label)
+                detail: calendarDetail(month, matrix: matrix, currency: currency),
+                caption: month.label)
             }
           }
         }
@@ -325,12 +351,14 @@ struct PaymentsPage: View {
     _ month: PaymentPeriod, matrix: PaymentMatrix, currency: String
   ) -> String? {
     let rows = matrix.rows.compactMap { row in
-      row.cells[month.id].map { "\(row.name) · \($0.formatted(currency))" }
+      row.cells[month.id].map { "\(row.displayName) · \($0.formatted(currency))" }
     }
     var details = Array(rows.prefix(5))
-    if rows.count > 5 { details.append("\(rows.count - 5) weitere Anlagen") }
+    if rows.count > 5 {
+      details.append(L10n.text("%@ weitere Anlagen", String(rows.count - 5)))
+    }
     if matrix.hasHiddenRows {
-      details.append("Die Summe kann Zahlungen ausgeblendeter Anlagen enthalten.")
+      details.append(L10n.text("Die Summe kann Zahlungen ausgeblendeter Anlagen enthalten."))
     }
     return details.isEmpty ? nil : details.joined(separator: "\n")
   }
@@ -342,7 +370,7 @@ struct PaymentsPage: View {
     guard panel.runModal() == .OK, let url = panel.url else { return }
     do {
       try matrix.csv(currency).write(to: url, atomically: true, encoding: .utf8)
-      model.status = "Zahlungsmatrix exportiert"
+      model.status = L10n.text("Zahlungsmatrix exportiert")
     } catch { model.error = error.localizedDescription }
   }
 }
@@ -350,14 +378,14 @@ struct PaymentsPage: View {
 extension PaymentMode {
   fileprivate var title: String {
     switch self {
-    case .dividends: "Dividenden"
-    case .interest: "Zinsen"
-    case .earnings: "Erträge"
-    case .taxes: "Steuern"
-    case .fees: "Gebühren"
-    case .saving: "Sparen"
-    case .trades: "Handelsergebnis"
-    case .all: "Summe"
+    case .dividends: L10n.text("Dividenden")
+    case .interest: L10n.text("Zinsen")
+    case .earnings: L10n.text("Erträge")
+    case .taxes: L10n.text("Steuern")
+    case .fees: L10n.text("Gebühren")
+    case .saving: L10n.text("Sparen")
+    case .trades: L10n.text("Handelsergebnis")
+    case .all: L10n.text("Summe")
     }
   }
   fileprivate var usesGross: Bool { [.dividends, .interest, .earnings].contains(self) }

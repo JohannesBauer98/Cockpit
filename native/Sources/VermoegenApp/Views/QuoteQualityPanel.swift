@@ -18,21 +18,23 @@ struct QuoteQualityPanel: View {
   var body: some View {
     let key = Key(
       document: DocumentStamp(model), securityId: security.id, today: WorkbenchFormat.iso(Date()))
-    let calendar = marketCalendars.first { $0.0 == security.calendar }?.1 ?? "Standard"
+    let calendar = marketCalendars.first { $0.0 == security.calendar }?.1 ?? L10n.text("Standard")
     Panel {
       VStack(alignment: .leading, spacing: 10) {
-        PanelTitle("Kursqualität", "Historische Kurse · Handelskalender \(calendar)")
+        PanelTitle(
+          L10n.text("Kursqualität"),
+          L10n.text("Historische Kurse · Handelskalender %@", String(calendar)))
         if checked != key {
-          ProgressView("Kursqualität wird geprüft").controlSize(.small)
+          ProgressView(L10n.text("Kursqualität wird geprüft")).controlSize(.small)
         } else if let failure {
           Label(
-            hidesFinancialValues ? "Kursqualität konnte nicht geprüft werden" : failure,
+            hidesFinancialValues ? L10n.text("Kursqualität konnte nicht geprüft werden") : failure,
             systemImage: "exclamationmark.triangle"
           ).foregroundStyle(.secondary)
         } else if let metrics, let period = metrics.checkInterval, period.start <= period.end {
           result(metrics, period: period)
         } else {
-          Text("Im Prüfzeitraum liegen keine historischen Kurse vor.")
+          Text(L10n.text("Im Prüfzeitraum liegen keine historischen Kurse vor."))
             .font(.subheadline).foregroundStyle(.secondary)
         }
       }.padding(14)
@@ -42,22 +44,22 @@ struct QuoteQualityPanel: View {
   @ViewBuilder private func result(_ metrics: QuoteQuality, period: QuoteQualityInterval)
     -> some View
   {
-    Text("Prüfzeitraum \(dateRange(period))").font(.caption).foregroundStyle(.secondary)
+    Text(L10n.text("Prüfzeitraum %@", dateRange(period))).font(.caption).foregroundStyle(.secondary)
     LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 10)], alignment: .leading) {
-      metric("Vollständigkeit", WorkbenchFormat.percent(metrics.completeness * 100))
-      metric("Kurse vorhanden", String(metrics.actualCount))
-      metric("Kurse erwartet", String(metrics.expectedCount))
-      metric("Fehlende Kurse", String(metrics.expectedCount - metrics.actualCount))
+      metric(L10n.text("Vollständigkeit"), WorkbenchFormat.percent(metrics.completeness * 100))
+      metric(L10n.text("Kurse vorhanden"), String(metrics.actualCount))
+      metric(L10n.text("Kurse erwartet"), String(metrics.expectedCount))
+      metric(L10n.text("Fehlende Kurse"), String(metrics.expectedCount - metrics.actualCount))
     }
     if metrics.missingIntervals.isEmpty {
-      Label("Keine Kurslücken im Prüfzeitraum", systemImage: "checkmark.circle")
+      Label(L10n.text("Keine Kurslücken im Prüfzeitraum"), systemImage: "checkmark.circle")
         .font(.caption).foregroundStyle(WorkbenchStyle.teal)
     } else {
-      intervalList("Fehlende Kurszeiträume", metrics.missingIntervals)
+      intervalList(L10n.text("Fehlende Kurszeiträume"), metrics.missingIntervals)
     }
     if !metrics.unexpectedIntervals.isEmpty {
-      intervalList("Kurse an Tagen ohne Handel", metrics.unexpectedIntervals)
-      Text("Gespeicherte Kurse an Tagen ohne Handel zählen zur Vollständigkeit.")
+      intervalList(L10n.text("Kurse an Tagen ohne Handel"), metrics.unexpectedIntervals)
+      Text(L10n.text("Gespeicherte Kurse an Tagen ohne Handel zählen zur Vollständigkeit."))
         .font(.caption).foregroundStyle(.secondary)
     }
   }

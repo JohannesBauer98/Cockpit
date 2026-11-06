@@ -5,8 +5,8 @@ import PortfolioIO
 extension ChartProfileSet {
   var title: String {
     switch self {
-    case .performance: "Rendite"
-    case .assets: "Vermögen"
+    case .performance: L10n.text("Rendite")
+    case .assets: L10n.text("Vermögen")
     }
   }
 
@@ -37,7 +37,9 @@ enum ChartProfileDraft {
     }
     let benchmarks = document.securities.filter { !$0.prices.isEmpty }
     let names = Dictionary(grouping: benchmarks, by: \.name)
-    return [ChartProfileOption(id: "Client-totals", title: "Rendite des Berichtsbereichs")]
+    return [
+      ChartProfileOption(id: "Client-totals", title: L10n.text("Rendite des Berichtsbereichs"))
+    ]
       + benchmarks.map { security in
         let title =
           names[security.name, default: []].count > 1
@@ -89,7 +91,8 @@ enum ChartProfileDraft {
   {
     try requireEditable(profile, in: document)
     guard options(profile.set, in: document).contains(where: { $0.id == id }) else {
-      throw ViewInputError("Die ausgewählte Reihe steht für dieses Profil nicht zur Verfügung.")
+      throw ViewInputError(
+        L10n.text("Die ausgewählte Reihe steht für dieses Profil nicht zur Verfügung."))
     }
     let rows = chartProfileSeries(withDefaults(profile))
     guard !rows.contains(where: { $0.id == id }) else { return }
@@ -116,7 +119,8 @@ enum ChartProfileDraft {
     var rows = chartProfileSeries(withDefaults(profile)).map(\.raw)
     guard rows.indices.contains(index) else { return }
     guard rows.count > 1 else {
-      throw ViewInputError("Blende die letzte Reihe aus, um ein leeres Diagramm zu erhalten.")
+      throw ViewInputError(
+        L10n.text("Blende die letzte Reihe aus, um ein leeres Diagramm zu erhalten."))
     }
     rows.remove(at: index)
     profile.seriesWire = rows.joined(separator: ",")
@@ -136,7 +140,7 @@ enum ChartProfileDraft {
   ) throws {
     guard expected == current else {
       throw ViewInputError(
-        "Das Projekt wurde inzwischen geändert. Öffne die Diagrammprofile erneut.")
+        L10n.text("Das Projekt wurde inzwischen geändert. Öffne die Diagrammprofile erneut."))
     }
     let existing = document.chartProfiles ?? []
     var validated = profiles
@@ -144,13 +148,14 @@ enum ChartProfileDraft {
       let profile = validated[index]
       if let old = existing.first(where: { $0.id == profile.id }) {
         guard old.set == profile.set, old.sourcePath == profile.sourcePath else {
-          throw ViewInputError("Die Herkunft des Diagrammprofils hat sich geändert.")
+          throw ViewInputError(L10n.text("Die Herkunft des Diagrammprofils hat sich geändert."))
         }
         if old == profile { continue }
         try requireEditable(old, in: document)
       }
       try requireEditable(profile, in: document)
-      validated[index].name = try WorkbenchFormat.validatedName(profile.name, label: "Profilname")
+      validated[index].name = try WorkbenchFormat.validatedName(
+        profile.name, label: L10n.text("Profilname"))
     }
     for profile in existing where !validated.contains(where: { $0.id == profile.id }) {
       try requireEditable(profile, in: document)
@@ -162,7 +167,8 @@ enum ChartProfileDraft {
     throws
   {
     guard isEditable(profile, in: document) else {
-      throw ViewInputError("Dieses importierte Profil enthält geschützte Reihen oder Stile.")
+      throw ViewInputError(
+        L10n.text("Dieses importierte Profil enthält geschützte Reihen oder Stile."))
     }
   }
 

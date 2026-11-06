@@ -17,31 +17,35 @@ import SwiftUI
     .defaultSize(width: 1360, height: 900)
     .commands {
       CommandGroup(replacing: .newItem) {
-        Button("Neues Vermögen …", action: model.chooseNewDatabase).keyboardShortcut("n")
-        Button("Vermögen öffnen …", action: model.chooseOpenDatabase).keyboardShortcut("o")
-        Button("Vermögen schließen", action: model.closeDatabase).disabled(!model.databaseReady)
+        Button(L10n.text("Neues Vermögen …"), action: model.chooseNewDatabase).keyboardShortcut("n")
+        Button(L10n.text("Vermögen öffnen …"), action: model.chooseOpenDatabase).keyboardShortcut(
+          "o")
+        Button(L10n.text("Vermögen schließen"), action: model.closeDatabase).disabled(
+          !model.databaseReady)
         Divider()
-        Button("PP-XML importieren …", action: model.chooseImport).keyboardShortcut(
+        Button(L10n.text("PP-XML importieren …"), action: model.chooseImport).keyboardShortcut(
           "i", modifiers: [.command, .shift]
         ).disabled(!model.databaseReady)
-        Button("PP-XML exportieren …", action: model.chooseExport).keyboardShortcut(
+        Button(L10n.text("PP-XML exportieren …"), action: model.chooseExport).keyboardShortcut(
           "e", modifiers: [.command, .shift]
         ).disabled(!model.databaseReady)
-        Button("Datenbank sichern …", action: model.chooseBackup).disabled(!model.databaseReady)
+        Button(L10n.text("Datenbank sichern …"), action: model.chooseBackup).disabled(
+          !model.databaseReady)
       }
       CommandGroup(after: .undoRedo) {
-        Button("Letzte Änderung rückgängig", action: model.undo).disabled(
+        Button(L10n.text("Letzte Änderung rückgängig"), action: model.undo).disabled(
           !model.databaseReady || model.history.isEmpty)
-        Button("Änderung wiederholen", action: model.redo).disabled(
+        Button(L10n.text("Änderung wiederholen"), action: model.redo).disabled(
           !model.databaseReady || !model.redoAvailable)
       }
       CommandGroup(after: .toolbar) {
-        Button(hidesFinancialValues ? "Werte einblenden" : "Werte ausblenden") {
+        Button(hidesFinancialValues ? L10n.text("Werte einblenden") : L10n.text("Werte ausblenden"))
+        {
           hidesFinancialValues.toggle()
         }
         .keyboardShortcut("h", modifiers: [.command, .shift])
         Divider()
-        Button("Neu berechnen", action: model.refresh).keyboardShortcut("r").disabled(
+        Button(L10n.text("Neu berechnen"), action: model.refresh).keyboardShortcut("r").disabled(
           !model.databaseReady)
       }
     }

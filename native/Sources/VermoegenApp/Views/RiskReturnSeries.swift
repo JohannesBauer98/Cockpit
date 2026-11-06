@@ -5,7 +5,9 @@ enum RiskReturnMetric: String, CaseIterable, Identifiable {
   case twr = "TWR"
   case irr = "IZF"
   var id: Self { self }
-  var title: String { self == .twr ? "Zeitgewichtete Rendite" : "Interner Zinsfuß" }
+  var title: String {
+    self == .twr ? L10n.text("Zeitgewichtete Rendite") : L10n.text("Interner Zinsfuß")
+  }
 }
 
 enum RiskMeasure: String, CaseIterable, Identifiable {
@@ -75,7 +77,8 @@ func loadRiskReturnComparisons(
           contentsOf: (item.warnings + item.risk.warnings).map { "\(item.name) · \($0)" })
       }
     } catch {
-      result.warnings.append("Wertpapiervergleich · \(error.localizedDescription)")
+      result.warnings.append(
+        L10n.text("Wertpapiervergleich · %@", error.localizedDescription))
     }
   }
   if let benchmarkId, options.from != nil,

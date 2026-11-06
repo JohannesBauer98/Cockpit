@@ -18,7 +18,7 @@ struct EditorSession {
   @MainActor func commit(in model: AppModel, _ action: () -> Bool) -> Bool {
     guard model.databaseReady, document == DocumentStamp(model) else {
       model.error =
-        "Das Portfolio wurde seit dem Öffnen geändert. Schließe diesen Entwurf und öffne die Bearbeitung erneut."
+        L10n.text("Das Portfolio wurde seit dem Öffnen geändert. Schließe diesen Entwurf und öffne die Bearbeitung erneut.")
       return false
     }
     return action()
@@ -53,26 +53,26 @@ func applyInvestmentPlanDraft(
   if let launch {
     guard launch.security(in: document, project: project) != nil else {
       throw ViewInputError(
-        "Das Portfolio oder Wertpapier wurde gewechselt. Öffne den Sparplan erneut.")
+        L10n.text("Das Portfolio oder Wertpapier wurde gewechselt. Öffne den Sparplan erneut."))
     }
     guard plan.transactionIds.isEmpty, !document.plans.contains(where: { $0.id == plan.id }) else {
-      throw ViewInputError("Aus diesem Entwurf kann nur ein neuer Sparplan angelegt werden.")
+      throw ViewInputError(L10n.text("Aus diesem Entwurf kann nur ein neuer Sparplan angelegt werden."))
     }
   }
   if plan.type == "PURCHASE_OR_DELIVERY" {
     guard document.securities.contains(where: { $0.id == plan.securityId }),
       let portfolio = document.portfolios.first(where: { $0.id == plan.portfolioId })
-    else { throw ViewInputError("Wähle ein vorhandenes Wertpapier und Depot aus.") }
+    else { throw ViewInputError(L10n.text("Wähle ein vorhandenes Wertpapier und Depot aus.")) }
     if plan.accountId == nil,
       !document.accounts.contains(where: { $0.id == portfolio.referenceAccountId })
     {
-      throw ViewInputError("Das Depot benötigt ein Verrechnungskonto zur Bestimmung der Währung.")
+      throw ViewInputError(L10n.text("Das Depot benötigt ein Verrechnungskonto zur Bestimmung der Währung."))
     }
   } else if plan.accountId == nil {
-    throw ViewInputError("Wähle ein Konto aus.")
+    throw ViewInputError(L10n.text("Wähle ein Konto aus."))
   }
   if let account = plan.accountId, !document.accounts.contains(where: { $0.id == account }) {
-    throw ViewInputError("Das gewählte Konto ist nicht mehr vorhanden.")
+    throw ViewInputError(L10n.text("Das gewählte Konto ist nicht mehr vorhanden."))
   }
   upsert(plan, in: &document.plans)
 }
@@ -109,16 +109,16 @@ struct BookingCopyDraft: Identifiable {
   ) throws -> Transaction {
     guard self.stamp == stamp, document.transactions.contains(source),
       Self.supports(source, in: document)
-    else { throw ViewInputError("Die Buchung wurde geändert. Öffne einen neuen Entwurf.") }
+    else { throw ViewInputError(L10n.text("Die Buchung wurde geändert. Öffne einen neuen Entwurf.")) }
     guard Self.types.contains(type),
       let account = document.accounts.first(where: {
         $0.id == ownerId && $0.currency == source.currency
       })
     else {
       throw ViewInputError(
-        "Wähle ein Konto in der ursprünglichen Währung und eine einfache Buchungsart.")
+        L10n.text("Wähle ein Konto in der ursprünglichen Währung und eine einfache Buchungsart."))
     }
-    let enteredAmount = try WorkbenchFormat.localizedDecimal(amount, label: "Betrag")
+    let enteredAmount = try WorkbenchFormat.localizedDecimal(amount, label: L10n.text("Betrag"))
     let unchanged = WorkbenchFormat.decimal(enteredAmount) == WorkbenchFormat.decimal(source.amount)
     let timestamp = try WorkbenchFormat.transactionDate(date, time: time, preserving: source.date)
     let trimmed = WorkbenchFormat.trimmed(note)

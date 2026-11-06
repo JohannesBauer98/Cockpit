@@ -36,23 +36,27 @@ struct SecurityPositionsPanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
-          "Bestände je Depot", "Bestände zum \(WorkbenchFormat.dayLabel(key.date))"
+          L10n.text("Bestände je Depot"),
+          L10n.text("Bestände zum %@", WorkbenchFormat.dayLabel(key.date))
         ).padding([.horizontal, .top], 14)
         if completed != key {
-          ProgressView("Bestände werden berechnet").frame(maxWidth: .infinity, minHeight: 80)
+          ProgressView(L10n.text("Bestände werden berechnet")).frame(
+            maxWidth: .infinity, minHeight: 80)
         } else if let failure {
-          DataWarnings(title: "Bestände konnten nicht berechnet werden", messages: [failure])
-            .padding([.horizontal, .bottom], 14)
+          DataWarnings(
+            title: L10n.text("Bestände konnten nicht berechnet werden"), messages: [failure]
+          )
+          .padding([.horizontal, .bottom], 14)
         } else if let positions, !holdings.isEmpty {
           holdingsTable(positions, holdings: holdings)
           DataWarnings(
-            title: "Bewertungshinweise", messages: holdings.flatMap(\.warnings)
+            title: L10n.text("Bewertungshinweise"), messages: holdings.flatMap(\.warnings)
           )
           .padding(.horizontal, 14)
         } else {
           EmptyPanel(
-            "Keine sichtbaren Bestände",
-            "Prüfe den Stichtag oder blende inaktive Depots unter Einstellungen → Allgemein ein.")
+            L10n.text("Keine sichtbaren Bestände"),
+            L10n.text("Prüfe den Stichtag oder blende inaktive Depots unter Einstellungen → Allgemein ein."))
         }
       }
     }.task(id: key) { await load(key) }
@@ -65,13 +69,13 @@ struct SecurityPositionsPanel: View {
       model.document.portfolios.map { ($0.id, assetStatusLabel($0.name, retired: $0.retired)) },
       uniquingKeysWith: { first, _ in first })
     let rows = holdings.map { row in
-      Position(holding: row, name: row.portfolioId.flatMap { names[$0] } ?? "Depot")
+      Position(holding: row, name: row.portfolioId.flatMap { names[$0] } ?? L10n.text("Depot"))
     }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     Group {
       if positions.showsHistoricalCost {
         Table(rows) {
           positionColumns
-          TableColumn("Einstand in \(positions.reportCurrency) (historisch)") {
+          TableColumn(L10n.text("Einstand in %@ (historisch)", positions.reportCurrency)) {
             FinancialValue(positions.historicalCostText($0.holding)).monospacedDigit()
           }.width(min: 150, ideal: 180)
         }
@@ -84,17 +88,17 @@ struct SecurityPositionsPanel: View {
 
   @TableColumnBuilder<Position, Never>
   private var positionColumns: some TableColumnContent<Position, Never> {
-    TableColumn("Depot") { Text($0.name).lineLimit(1) }.width(min: 125)
-    TableColumn("Stück") {
+    TableColumn(L10n.text("Depot")) { Text($0.name).lineLimit(1) }.width(min: 125)
+    TableColumn(L10n.text("Stück")) {
       FinancialValue(WorkbenchFormat.number($0.holding.shares)).monospacedDigit()
     }.width(min: 58, ideal: 86)
-    TableColumn("Kurswert") {
+    TableColumn(L10n.text("Kurswert")) {
       FinancialValue(WorkbenchFormat.money($0.holding.value, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
-    TableColumn("Einstand") {
+    TableColumn(L10n.text("Einstand")) {
       FinancialValue(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
-    TableColumn("Kursgewinn") {
+    TableColumn(L10n.text("Kursgewinn")) {
       FinancialValue(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
         .foregroundStyle(
           hidesFinancialValues ? .secondary : WorkbenchFormat.percentColor($0.holding.gainPercent))
@@ -129,10 +133,15 @@ struct SecurityBookingHistory: View {
     let rows = securityLedgerBookings(security.id, document: model.document)
     Panel {
       VStack(alignment: .leading, spacing: 8) {
-        PanelTitle("Buchungen", "\(rows.count) Originalbuchungen aus allen Konten und Depots")
-          .padding([.horizontal, .top], 14)
+        PanelTitle(
+          L10n.text("Buchungen"),
+          L10n.text("%@ Originalbuchungen aus allen Konten und Depots", String(rows.count))
+        )
+        .padding([.horizontal, .top], 14)
         if rows.isEmpty {
-          EmptyPanel("Keine Buchungen", "Die Historie erscheint, sobald du eine Buchung erfasst.")
+          EmptyPanel(
+            L10n.text("Keine Buchungen"),
+            L10n.text("Die Historie erscheint, sobald du eine Buchung erfasst."))
         } else {
           BookingTable(rows: rows, document: model.document) { row in
             if let original = originalReportBooking(row, in: model.document) {

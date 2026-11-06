@@ -72,9 +72,9 @@ struct LedgerReportPosition: Identifiable, Sendable {
   var gainPercentHelp: String? {
     guard metrics.gainPercent == nil else { return nil }
     if WorkbenchFormat.decimal(metrics.costBasis) == 0 {
-      return "Bei einem Einstand von 0 ist kein prozentualer Gewinn berechenbar."
+      return L10n.text("Bei einem Einstand von 0 ist kein prozentualer Gewinn berechenbar.")
     }
-    return "Für den prozentualen Gewinn fehlt der Marktwert oder der Einstand."
+    return L10n.text("Für den prozentualen Gewinn fehlt der Marktwert oder der Einstand.")
   }
 }
 
@@ -82,11 +82,12 @@ func calculateLedgerDetail(
   _ target: LedgerDetailTarget, document: PortfolioDocument, options: OverviewOptions
 ) throws -> LedgerDetailReport {
   guard let owner = target.resolve(in: document) else {
-    throw PortfolioCalculationError.unsupported("Das Konto oder Depot ist nicht mehr vorhanden.")
+    throw PortfolioCalculationError.unsupported(
+      L10n.text("Das Konto oder Depot ist nicht mehr vorhanden."))
   }
   guard options.accountId == nil, options.portfolioId == nil else {
     throw PortfolioCalculationError.unsupported(
-      "Die Detailansicht verwendet ihren eigenen Bereich.")
+      L10n.text("Die Detailansicht verwendet ihren eigenen Bereich."))
   }
   try Task.checkCancellation()
   var options = options
