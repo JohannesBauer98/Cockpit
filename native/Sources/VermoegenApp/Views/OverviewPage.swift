@@ -101,8 +101,7 @@ struct OverviewPage: View {
           Button("Alle Wertpapiere", action: onAllPositions)
         }.padding([.horizontal, .top], WorkbenchStyle.panelInset)
         HoldingsTable(
-          holdings: holdings, document: model.document, onSecurity: onSecurity,
-          limit: 7)
+          holdings: holdings, document: model.document, onSecurity: onSecurity)
       }
     }
   }
@@ -323,33 +322,29 @@ func valuationWarnings(_ overview: Overview?) -> [String] {
 
 struct HoldingsTable: View {
   @Environment(\.assetVisibility) private var visibility
+  @State private var sortOrder: [KeyPathComparator<Item>]?
   let holdings: [Holding]
   let document: PortfolioDocument
   let onSecurity: (String) -> Void
-  var limit: Int = 100_000
 
   private struct Item: Identifiable {
     let id: String
     let holding: Holding
     let ticker: String?
+    let shares: Decimal?
+    let price: Decimal?
+    let value: Decimal?
   }
 
   private func rows(_ holdings: [Holding]) -> [Item] {
     let securities = Dictionary(
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    let commonCurrency = Set(holdings.map(\.currency)).count == 1
-    let sorted = holdings.sorted { lhs, rhs in
-      if commonCurrency, let left = WorkbenchFormat.decimal(lhs.value),
-        let right = WorkbenchFormat.decimal(rhs.value), left != right
-      {
-        return left > right
-      }
-      return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
-    }
-    return sorted.prefix(limit).map { holding in
+    return holdings.map { holding in
       Item(
         id: "\(holding.securityId)/\(holding.portfolioId ?? "")", holding: holding,
-        ticker: securities[holding.securityId]?.ticker)
+        ticker: securities[holding.securityId]?.ticker,
+        shares: WorkbenchFormat.decimal(holding.shares), price: WorkbenchFormat.decimal(holding.price),
+        value: WorkbenchFormat.decimal(holding.value))
     }
   }
 
@@ -366,8 +361,16 @@ struct HoldingsTable: View {
           "Mit „Inaktive anzeigen“ kannst du die ausgeblendeten Bestände einblenden.")
       }
     } else {
-      Table(rows(visible)) {
-        TableColumn("Wertpapier") { row in
+      let nameSort = KeyPathComparator(\Item.holding.name, comparator: .localizedStandard)
+      let defaultSort = Set(visible.map(\.currency)).count == 1
+        ? KeyPathComparator(\Item.value, order: .reverse)
+        : nameSort
+      let sorting = Binding(
+        get: { sortOrder ?? [defaultSort] },
+        set: { sortOrder = $0 })
+      let sortedRows = rows(visible).sorted(using: sorting.wrappedValue + [nameSort])
+      Table(sortedRows, sortOrder: sorting) {
+        TableColumn("Wertpapier", sortUsing: nameSort) { row in
           Button {
             onSecurity(row.holding.securityId)
           } label: {
@@ -377,20 +380,20 @@ struct HoldingsTable: View {
             }
           }.buttonStyle(.plain)
         }.width(min: 170)
-        TableColumn("Stück") { row in
+        TableColumn("Stück", sortUsing: KeyPathComparator(\Item.shares)) { row in
           Text(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
-        TableColumn("Kurs") { row in
+        TableColumn("Kurs", sortUsing: KeyPathComparator(\Item.price)) { row in
           Text(WorkbenchFormat.money(row.holding.price, row.holding.currency)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
-        TableColumn("Marktwert") { row in
+        TableColumn("Marktwert", sortUsing: KeyPathComparator(\Item.value)) { row in
           Text(WorkbenchFormat.money(row.holding.value, row.holding.currency)).monospacedDigit()
             .fontWeight(.medium)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 90, ideal: 115)
-        TableColumn("Kursgewinn") { row in
+        TableColumn("Kursgewinn", sortUsing: KeyPathComparator(\Item.holding.gainPercent)) { row in
           Text(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
             .foregroundStyle(WorkbenchFormat.percentColor(row.holding.gainPercent))
             .monospacedDigit()
@@ -398,7 +401,7 @@ struct HoldingsTable: View {
         }.width(min: 80, ideal: 92)
       }
       .tableStyle(.inset(alternatesRowBackgrounds: true))
-      .frame(height: min(310, CGFloat(min(limit, visible.count) * 37 + 30)))
+      .frame(height: tableHeight(visible.count, rowHeight: 37, maxHeight: 310))
     }
   }
 }
