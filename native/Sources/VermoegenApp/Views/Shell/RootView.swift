@@ -117,7 +117,7 @@ struct RootView: View {
       .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
     } detail: {
       Group {
-        if model.selection == .watchlists {
+        if model.selection == .watchlists || model.selection == .dashboards {
           sectionPage
         } else {
           ScrollView {
