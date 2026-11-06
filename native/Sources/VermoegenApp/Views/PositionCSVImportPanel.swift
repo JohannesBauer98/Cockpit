@@ -60,6 +60,7 @@ struct PositionCSVImportPanel: View {
       }
       if let message { Text(message).font(.caption) }
     }
+    .trackPortfolioDraft(session != nil, in: model)
   }
 
   private func options(_ session: Session) -> some View {
