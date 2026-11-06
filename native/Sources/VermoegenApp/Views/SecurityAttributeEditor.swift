@@ -43,10 +43,10 @@ struct SecurityAttributeDraft {
   }
 
   mutating func addDefinition(name: String, kind: String) throws -> String {
-    let name = try WorkbenchFormat.validatedName(name, label: "Attributname")
+    let name = try WorkbenchFormat.validatedName(name, label: L10n.text("Attributname"))
     if definitions.contains(where: { $0.name.localizedCaseInsensitiveCompare(name) == .orderedSame }
     ) {
-      throw ViewInputError("Ein Attribut mit diesem Namen ist bereits vorhanden.")
+      throw ViewInputError(L10n.text("Ein Attribut mit diesem Namen ist bereits vorhanden."))
     }
     let definition = SecurityAttributeDefinition(
       id: UUID().uuidString.lowercased(), name: name, kind: kind,
@@ -73,7 +73,7 @@ struct SecurityAttributeDraft {
       } else {
         let limit = try WorkbenchFormat.localizedDecimal(entry.limit, label: definition.name)
         guard (WorkbenchFormat.decimal(limit) ?? 0) > 0 else {
-          throw ViewInputError("Ein Kurslimit muss größer als null sein.")
+          throw ViewInputError(L10n.text("Ein Kurslimit muss größer als null sein."))
         }
         values[definition.id] = SecurityAttributeValue(
           kind: "limit", limit: limit, relationalOperator: entry.operation.rawValue,
@@ -87,7 +87,7 @@ struct SecurityAttributeDraft {
       where existing.contains(where: {
         $0.name.localizedCaseInsensitiveCompare(item.name) == .orderedSame
       }) {
-        throw ViewInputError("Das Attribut „\(item.name)“ wurde inzwischen angelegt.")
+        throw ViewInputError(L10n.text("Das Attribut „%@“ wurde inzwischen angelegt.", item.name))
       }
       current = existing + additions
     }
@@ -103,38 +103,38 @@ struct SecurityAttributeEditor: View {
   @State private var error: String?
 
   var body: some View {
-    Section("Kurslimits und Wiedervorlagen") {
+    Section(L10n.text("Kurslimits und Wiedervorlagen")) {
       if !draft.definitions.isEmpty {
-        Picker("Attribut", selection: $selected) {
-          Text("Bitte wählen").tag("")
+        Picker(L10n.text("Attribut"), selection: $selected) {
+          Text(L10n.text("Bitte wählen")).tag("")
           ForEach(draft.definitions) { item in Text(item.name).tag(item.id) }
         }
         if let definition = draft.definitions.first(where: { $0.id == selected }) {
-          Toggle("Wert für dieses Wertpapier setzen", isOn: field(definition.id, \.enabled))
+          Toggle(L10n.text("Wert für dieses Wertpapier setzen"), isOn: field(definition.id, \.enabled))
           if draft.entry(definition.id).enabled {
             if definition.kind == "date" {
               DatePicker(
-                "Wiedervorlage", selection: field(definition.id, \.date), displayedComponents: .date
+                L10n.text("Wiedervorlage"), selection: field(definition.id, \.date), displayedComponents: .date
               )
             } else {
-              Picker("Kursbedingung", selection: field(definition.id, \.operation)) {
-                Text("Größer als").tag(DashboardLimitOperator.greater)
-                Text("Größer oder gleich").tag(DashboardLimitOperator.greaterOrEqual)
-                Text("Kleiner als").tag(DashboardLimitOperator.smaller)
-                Text("Kleiner oder gleich").tag(DashboardLimitOperator.smallerOrEqual)
+              Picker(L10n.text("Kursbedingung"), selection: field(definition.id, \.operation)) {
+                Text(L10n.text("Größer als")).tag(DashboardLimitOperator.greater)
+                Text(L10n.text("Größer oder gleich")).tag(DashboardLimitOperator.greaterOrEqual)
+                Text(L10n.text("Kleiner als")).tag(DashboardLimitOperator.smaller)
+                Text(L10n.text("Kleiner oder gleich")).tag(DashboardLimitOperator.smallerOrEqual)
               }
-              TextField("Kurslimit in \(currency)", text: field(definition.id, \.limit))
+              TextField(L10n.text("Kurslimit in %@", currency), text: field(definition.id, \.limit))
             }
           }
         }
       }
-      DisclosureGroup("Neues Attribut definieren") {
-        TextField("Attributname", text: $name)
-        Picker("Art", selection: $kind) {
-          Text("Kurslimit").tag("limit")
-          Text("Wiedervorlage").tag("date")
+      DisclosureGroup(L10n.text("Neues Attribut definieren")) {
+        TextField(L10n.text("Attributname"), text: $name)
+        Picker(L10n.text("Art"), selection: $kind) {
+          Text(L10n.text("Kurslimit")).tag("limit")
+          Text(L10n.text("Wiedervorlage")).tag("date")
         }
-        Button("Attribut hinzufügen", action: add).disabled(WorkbenchFormat.trimmed(name).isEmpty)
+        Button(L10n.text("Attribut hinzufügen"), action: add).disabled(WorkbenchFormat.trimmed(name).isEmpty)
       }
       if let error { Text(error).foregroundStyle(.red).font(.caption) }
     }

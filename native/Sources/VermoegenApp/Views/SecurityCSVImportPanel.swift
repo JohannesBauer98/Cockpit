@@ -42,25 +42,26 @@ struct SecurityCSVImportPanel: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       PanelTitle(
-        "Wertpapierstammdaten aus CSV",
-        "Neue Wertpapiere und Änderungen an vorhandenen Stammdaten prüfen")
+        L10n.text("Wertpapierstammdaten aus CSV"),
+        L10n.text("Neue Wertpapiere und Änderungen an vorhandenen Stammdaten prüfen"))
       HStack(spacing: 10) {
         Button(action: chooseFile) {
-          Label("CSV auswählen …", systemImage: "folder")
+          Label(L10n.text("CSV auswählen …"), systemImage: "folder")
         }.disabled(!model.databaseReady)
-        Text(filename.isEmpty ? "Keine Datei ausgewählt" : filename)
+        Text(filename.isEmpty ? L10n.text("Keine Datei ausgewählt") : filename)
           .font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
       }
-      DisclosureGroup("CSV-Spalten und Dezimaltrennzeichen") {
+      DisclosureGroup(L10n.text("CSV-Spalten und Dezimaltrennzeichen")) {
         VStack(alignment: .leading, spacing: 10) {
-          Text("Ordne Feldern bei Bedarf abweichende Spaltenüberschriften zu.")
+          Text(L10n.text("Ordne Feldern bei Bedarf abweichende Spaltenüberschriften zu."))
             .font(.caption).foregroundStyle(.secondary)
           LazyVGrid(columns: [GridItem(.adaptive(minimum: 146), spacing: 10)], spacing: 8) {
             ForEach(fields, id: \.0) { field in
+              let label = field.0.hasPrefix("attribute:") ? field.1 : L10n.text(field.1)
               VStack(alignment: .leading, spacing: 3) {
-                Text(field.1).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                Text(label).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
                 TextField(
-                  field.1, text: Binding(
+                  label, text: Binding(
                     get: { column(field.0) },
                     set: {
                       guard $0 != column(field.0) else { return }
@@ -73,9 +74,9 @@ struct SecurityCSVImportPanel: View {
               }
             }
           }
-          Picker("Dezimaltrennzeichen", selection: $decimalSeparator) {
-            Text("Komma").tag(",")
-            Text("Punkt").tag(".")
+          Picker(L10n.text("Dezimaltrennzeichen"), selection: $decimalSeparator) {
+            Text(L10n.text("Komma")).tag(",")
+            Text(L10n.text("Punkt")).tag(".")
           }
           .frame(maxWidth: 250)
           .onChange(of: decimalSeparator) { _, _ in
@@ -84,51 +85,78 @@ struct SecurityCSVImportPanel: View {
           }
         }.padding(.top, 6)
       }
-      Button("Vorschau erstellen") {
-        guard current, let session else { message = "Das Portfolio wurde geändert. Bitte die CSV erneut auswählen."; return }
+      Button(L10n.text("Vorschau erstellen")) {
+        guard current, let session else {
+          message = L10n.text("Das Portfolio wurde geändert. Bitte die CSV erneut auswählen.")
+          return
+        }
         preview = parseSecurityCSV(text, document: session.document,
           mapping: SecurityCSVMapping(columns: columnNames, decimalSeparator: decimalSeparator.first))
         message = nil
       }.disabled(text.isEmpty || !current)
       if session != nil && !current {
-        Text("Das Portfolio wurde geändert. Bitte die CSV erneut auswählen.").foregroundStyle(.orange)
+        Text(L10n.text("Das Portfolio wurde geändert. Bitte die CSV erneut auswählen.")).foregroundStyle(.orange)
       }
       if let preview {
-        Text("\(preview.created.count) neue Wertpapiere · \(preview.updates.count) Änderungen").font(.subheadline)
+        Text(
+          L10n.text(
+            "%@ neue Wertpapiere · %@ Änderungen", String(preview.created.count),
+            String(preview.updates.count))
+        ).font(.subheadline)
         ForEach(preview.created, id: \.id) { security in
           VStack(alignment: .leading) {
-            Text("Neu: \(security.name) · \(security.currency) · \(security.isin ?? security.ticker ?? "ohne Kennung")")
-            if let note = security.note { Text("Notiz: \(note)").font(.caption) }
-            ForEach(security.prices, id: \.date) { price in Text("Kurs \(price.date): \(price.value)").font(.caption) }
+            Text(
+              L10n.text(
+                "Neu: %@ · %@ · %@", security.name, security.currency,
+                security.isin ?? security.ticker ?? L10n.text("ohne Kennung")))
+            if let note = security.note { Text(L10n.text("Notiz: %@", note)).font(.caption) }
+            ForEach(security.prices, id: \.date) { price in
+              Text(L10n.text("Kurs %@: %@", price.date, price.value)).font(.caption)
+            }
             ForEach((security.typedAttributes ?? [:]).keys.sorted(), id: \.self) { id in
               let value = security.typedAttributes![id]!
-              Text("Attribut \(id): \(value.date ?? value.limit ?? "—") \(value.relationalOperator ?? "")").font(.caption)
+              Text(
+                L10n.text(
+                  "Attribut %@: %@ %@", id, value.date ?? value.limit ?? "—",
+                  value.relationalOperator ?? "")
+              ).font(.caption)
             }
           }
         }
         ForEach(preview.updates, id: \.before.id) { update in
           VStack(alignment: .leading) {
-            Text("Änderung: \(update.before.name)")
+            Text(L10n.text("Änderung: %@", update.before.name))
             if update.before.note != update.after.note {
-              Text("Notiz: \(update.before.note ?? "—") → \(update.after.note ?? "—")").font(.caption)
+              Text(L10n.text("Notiz: %@ → %@", update.before.note ?? "—", update.after.note ?? "—")).font(.caption)
             }
             ForEach((update.after.typedAttributes ?? [:]).keys.sorted(), id: \.self) { id in
               if update.before.typedAttributes?[id] != update.after.typedAttributes?[id], let value = update.after.typedAttributes?[id] {
-                Text("Attribut \(id): \(value.date ?? value.limit ?? "—") \(value.relationalOperator ?? "")").font(.caption)
+                Text(
+                  L10n.text(
+                    "Attribut %@: %@ %@", id, value.date ?? value.limit ?? "—",
+                    value.relationalOperator ?? "")
+                ).font(.caption)
               }
             }
             ForEach(update.after.prices.filter { !update.before.prices.contains($0) }, id: \.date) { price in
               let old = update.before.prices.first { $0.date == price.date }?.value ?? "—"
-              Text("Kurs \(price.date): \(old) → \(price.value)").font(.caption)
+              Text(L10n.text("Kurs %@: %@ → %@", price.date, old, price.value)).font(.caption)
             }
           }
         }
         ForEach(Array(preview.warnings.enumerated()), id: \.offset) { _, warning in Text(warning).foregroundStyle(.secondary) }
         ForEach(Array(preview.errors.enumerated()), id: \.offset) { _, error in Text(error).foregroundStyle(.red) }
-        Button("Alle Änderungen übernehmen") {
-          guard current, let captured = session else { message = "Das Portfolio wurde geändert. Bitte erneut einlesen."; return }
+        Button(L10n.text("Alle Änderungen übernehmen")) {
+          guard current, let captured = session else {
+            message = L10n.text("Das Portfolio wurde geändert. Bitte erneut einlesen.")
+            return
+          }
           if model.commitSecurityCSV(preview, expectedRevision: captured.revision, expectedIdentity: captured.identity) {
-            self.preview = nil; session = nil; text = ""; filename = ""; message = "Wertpapierdaten übernommen."
+            self.preview = nil
+            session = nil
+            text = ""
+            filename = ""
+            message = L10n.text("Wertpapierdaten übernommen.")
             mappingEdited = false
           } else { message = model.error }
         }.disabled(!current || !preview.errors.isEmpty || (preview.created.isEmpty && preview.updates.isEmpty))
@@ -148,19 +176,20 @@ struct SecurityCSVImportPanel: View {
     do {
       guard captured.isCurrent(identity: model.documentIdentity, revision: model.documentRevision,
         databaseReady: model.databaseReady) else {
-        throw PortfolioIOError.invalid("Das Portfolio wurde während der Dateiauswahl geändert. Bitte erneut auswählen.")
+        throw PortfolioIOError.invalid(
+          L10n.text("Das Portfolio wurde während der Dateiauswahl geändert. Bitte erneut auswählen."))
       }
       let bytes = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
       guard bytes <= 10 * 1024 * 1024 else {
-        throw PortfolioIOError.invalid("Die CSV überschreitet die unterstützte Größe von 10 MB.")
+        throw PortfolioIOError.invalid(L10n.text("Die CSV überschreitet die unterstützte Größe von 10 MB."))
       }
       let data = try Data(contentsOf: url)
       guard data.count <= 10 * 1024 * 1024, let content = String(data: data, encoding: .utf8) else {
-        throw PortfolioIOError.invalid("Bitte eine UTF-8-CSV mit höchstens 10 MB verwenden.")
+        throw PortfolioIOError.invalid(L10n.text("Bitte eine UTF-8-CSV mit höchstens 10 MB verwenden."))
       }
       guard captured.isCurrent(identity: model.documentIdentity, revision: model.documentRevision,
         databaseReady: model.databaseReady) else {
-        throw PortfolioIOError.invalid("Das Portfolio wurde geändert. Bitte erneut auswählen.")
+        throw PortfolioIOError.invalid(L10n.text("Das Portfolio wurde geändert. Bitte erneut auswählen."))
       }
       let validKeys = Set(baseFields.map(\.0) + (captured.document.securityAttributeDefinitions ?? [])
         .filter { $0.target == "name.abuchen.portfolio.model.Security" }

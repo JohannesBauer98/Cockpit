@@ -1,7 +1,7 @@
 import PortfolioCore
 
 struct BookingImportLabels {
-  static let noPortfolio = "Kein Depot ausgewählt"
+  static let noPortfolio = L10n.text("Kein Depot ausgewählt")
   private let accounts: [String: String]
   private let portfolios: [String: String]
   private let securities: [String: String]
@@ -22,8 +22,8 @@ struct BookingImportLabels {
 
   func owner(_ transaction: Transaction) -> String {
     switch transaction.ownerType {
-    case "account": return accounts[transaction.ownerId].map { "Konto · " + $0 } ?? "—"
-    case "portfolio": return portfolios[transaction.ownerId].map { "Depot · " + $0 } ?? "—"
+    case "account": return accounts[transaction.ownerId].map { L10n.text("Konto · ") + $0 } ?? "—"
+    case "portfolio": return portfolios[transaction.ownerId].map { L10n.text("Depot · ") + $0 } ?? "—"
     default: return "—"
     }
   }

@@ -11,13 +11,15 @@ struct DividendEventRow: Identifiable, Equatable {
   let details: String?
 
   var amountLabel: String {
-    guard WorkbenchFormat.decimal(amount) != nil else { return "Offen" }
-    guard let currency else { return WorkbenchFormat.number(amount) + " · Währung offen" }
+    guard WorkbenchFormat.decimal(amount) != nil else { return L10n.text("Offen") }
+    guard let currency else {
+      return WorkbenchFormat.number(amount) + L10n.text(" · Währung offen")
+    }
     return WorkbenchFormat.quote(amount, currency)
   }
 
   var sourceLabel: String {
-    guard let source else { return "Offen" }
+    guard let source else { return L10n.text("Offen") }
     return source.lowercased() == "divvydiary.com" ? "DivvyDiary" : source
   }
 

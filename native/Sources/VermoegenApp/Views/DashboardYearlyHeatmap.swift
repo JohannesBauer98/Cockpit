@@ -29,9 +29,9 @@ enum DashboardYearlyHeatmapConfiguration {
 
     var title: String {
       switch self {
-      case .sum: "Gesamtrendite"
-      case .geometricMean: "Geometrisches Mittel"
-      case .standardDeviation: "Standardabweichung"
+      case .sum: L10n.text("Gesamtrendite")
+      case .geometricMean: L10n.text("Geometrisches Mittel")
+      case .standardDeviation: L10n.text("Standardabweichung")
       }
     }
   }
@@ -45,11 +45,11 @@ enum DashboardYearlyHeatmapConfiguration {
 
     var title: String {
       switch self {
-      case .greenYellowRed: "Grün, Gelb, Rot"
-      case .greenWhiteRed: "Grün, Weiß, Rot"
-      case .greenGrayRed: "Grün, Grau, Rot"
-      case .blueGrayOrange: "Blau, Grau, Orange"
-      case .yellowWhiteBlack: "Gelb, Weiß, Schwarz"
+      case .greenYellowRed: L10n.text("Grün, Gelb, Rot")
+      case .greenWhiteRed: L10n.text("Grün, Weiß, Rot")
+      case .greenGrayRed: L10n.text("Grün, Grau, Rot")
+      case .blueGrayOrange: L10n.text("Blau, Grau, Orange")
+      case .yellowWhiteBlack: L10n.text("Gelb, Weiß, Schwarz")
       }
     }
 
@@ -144,18 +144,21 @@ enum DashboardYearlyHeatmapConfiguration {
   }
 
   static func options(_ document: PortfolioDocument) -> [DashboardYearlyHeatmap.Column] {
-    var columns = [DashboardYearlyHeatmap.Column(id: "Client-totals", title: "Gesamtes Portfolio")]
+    var columns = [
+      DashboardYearlyHeatmap.Column(id: "Client-totals", title: L10n.text("Gesamtes Portfolio"))
+    ]
     for row in document.accounts {
-      columns.append(.init(id: "Account" + row.id, title: "Konto · " + row.name))
+      columns.append(.init(id: "Account" + row.id, title: L10n.text("Konto · ") + row.name))
     }
     for row in document.portfolios {
-      columns.append(.init(id: "Portfolio" + row.id, title: "Depot · " + row.name))
+      columns.append(.init(id: "Portfolio" + row.id, title: L10n.text("Depot · ") + row.name))
       if row.referenceAccountId != nil {
-        columns.append(.init(id: "[+]Portfolio" + row.id, title: "Depot + Konto · " + row.name))
+        columns.append(
+          .init(id: "[+]Portfolio" + row.id, title: L10n.text("Depot + Konto · ") + row.name))
       }
     }
     for row in document.securities {
-      columns.append(.init(id: "Security" + row.id, title: "Wertpapier · " + row.name))
+      columns.append(.init(id: "Security" + row.id, title: L10n.text("Wertpapier · ") + row.name))
       columns.append(.init(id: "[b]Security" + row.id, title: "Benchmark · " + row.name))
     }
     let names = Dictionary(grouping: columns, by: \.title)

@@ -20,20 +20,20 @@ func changeSecurityNote(
   in document: inout PortfolioDocument
 ) throws {
   guard let security = document.securities.firstIndex(where: { $0.id == securityId }) else {
-    throw ViewInputError("Dieses Wertpapier wurde inzwischen entfernt.")
+    throw ViewInputError(L10n.text("Dieses Wertpapier wurde inzwischen entfernt."))
   }
   var events = document.securities[security].events ?? []
   if let original {
     guard isEditableSecurityNote(original.event), events.indices.contains(original.index),
       events[original.index] == original.event
-    else { throw ViewInputError("Die Notiz wurde inzwischen geändert oder ist schreibgeschützt.") }
+    else { throw ViewInputError(L10n.text("Die Notiz wurde inzwischen geändert oder ist schreibgeschützt.")) }
   }
   switch mutation {
   case .save(let date, let message):
     let text = WorkbenchFormat.trimmed(message)
-    guard !text.isEmpty else { throw ViewInputError("Gib eine Notiz ein.") }
+    guard !text.isEmpty else { throw ViewInputError(L10n.text("Gib eine Notiz ein.")) }
     guard let day = WorkbenchFormat.day(date), WorkbenchFormat.iso(day) == date else {
-      throw ViewInputError("Gib ein gültiges Datum ein.")
+      throw ViewInputError(L10n.text("Gib ein gültiges Datum ein."))
     }
     if let original {
       events[original.index].date = date
@@ -42,7 +42,7 @@ func changeSecurityNote(
       events.append(SecurityEvent(date: date, type: "NOTE", details: text))
     }
   case .remove:
-    guard let original else { throw ViewInputError("Diese Notiz fehlt.") }
+    guard let original else { throw ViewInputError(L10n.text("Diese Notiz fehlt.")) }
     events.remove(at: original.index)
   }
   document.securities[security].events = events.isEmpty ? nil : events

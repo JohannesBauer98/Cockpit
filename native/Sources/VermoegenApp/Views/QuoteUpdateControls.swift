@@ -6,9 +6,9 @@ let discontinuedPortfolioReportFeed = "PORTFOLIO-REPORT"
 
 func quoteProviderTitle(_ feed: String) -> String {
   if feed == discontinuedPortfolioReportFeed {
-    return "Portfolio Report (seit 20.11.2025 eingestellt)"
+    return L10n.text("Portfolio Report (seit 20.11.2025 eingestellt)")
   }
-  return quoteProviders.first { $0.0 == feed }?.1 ?? "Importierte Quelle \(feed)"
+  return quoteProviders.first { $0.0 == feed }?.1 ?? L10n.text("Importierte Quelle %@", feed)
 }
 
 func canUpdateHistoricalQuotes(_ security: Security) -> Bool {
@@ -25,15 +25,16 @@ struct QuoteUpdateMenu: View {
   let historical: Bool
   let latest: Bool
   let disabled: Bool
-  var title = "Kurse aktualisieren"
+  var title = L10n.text("Kurse aktualisieren")
   let update: (QuoteUpdateMode) -> Void
 
   var body: some View {
     Menu {
-      Button("Historische und letzte Kurse") { update(.both) }.disabled(!historical || !latest)
+      Button(L10n.text("Historische und letzte Kurse")) { update(.both) }.disabled(
+        !historical || !latest)
       Divider()
-      Button("Historische Kurse") { update(.historical) }.disabled(!historical)
-      Button("Letzte Kurse") { update(.latest) }.disabled(!latest)
+      Button(L10n.text("Historische Kurse")) { update(.historical) }.disabled(!historical)
+      Button(L10n.text("Letzte Kurse")) { update(.latest) }.disabled(!latest)
     } label: {
       Label(title, systemImage: "arrow.clockwise")
     }.disabled(disabled)
@@ -73,10 +74,13 @@ struct QuoteUpdateProgress: View {
       Panel {
         HStack(spacing: 12) {
           ProgressView(value: Double(model.quoteProgress), total: Double(max(1, model.quoteTotal)))
-            .accessibilityLabel("Kursabruf")
-          Text("\(model.quoteProgress) von \(model.quoteTotal) Wertpapieren").font(.caption)
+            .accessibilityLabel(L10n.text("Kursabruf"))
+          Text(
+            L10n.text(
+              "%@ von %@ Wertpapieren", String(model.quoteProgress), String(model.quoteTotal))
+          ).font(.caption)
             .monospacedDigit()
-          Button("Abbrechen", action: model.cancelQuoteUpdate)
+          Button(L10n.text("Abbrechen"), action: model.cancelQuoteUpdate)
         }.padding(12)
       }
     }

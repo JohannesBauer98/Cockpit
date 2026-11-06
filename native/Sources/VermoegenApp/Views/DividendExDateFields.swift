@@ -11,29 +11,32 @@ struct DividendExDateFields: View {
   private var bookingDay: String { WorkbenchFormat.iso(bookingDate) }
 
   var body: some View {
-    Section("Ex-Datum") {
+    Section(L10n.text("Ex-Datum")) {
       Toggle(
-        "Ex-Datum erfassen",
+        L10n.text("Ex-Datum erfassen"),
         isOn: Binding(
           get: { draft.value != nil },
           set: { if $0 { draft.choose(bookingDay) } else { draft.clear() } }
         ))
       if draft.value != nil {
         DatePicker(
-          "Ex-Datum",
+          L10n.text("Ex-Datum"),
           selection: Binding(
             get: { WorkbenchFormat.day(draft.day) ?? bookingDate },
             set: { draft.choose(WorkbenchFormat.iso($0)) }
           ), displayedComponents: .date)
       }
-      Button("Ex-Datum vorschlagen", action: find)
+      Button(L10n.text("Ex-Datum vorschlagen"), action: find)
         .disabled(security == nil)
-        .help("Sucht in den gespeicherten Dividendenereignissen nach einem passenden Zahlungstag.")
+        .help(
+          L10n.text(
+            "Sucht in den gespeicherten Dividendenereignissen nach einem passenden Zahlungstag."))
       if let proposal, proposal.isCurrent(for: security?.id, bookingDay: bookingDay) {
         HStack {
-          Text("Vorschlag \(WorkbenchFormat.dayLabel(proposal.exDate))").monospacedDigit()
+          Text(L10n.text("Vorschlag %@", WorkbenchFormat.dayLabel(proposal.exDate)))
+            .monospacedDigit()
           Spacer()
-          Button("Vorschlag übernehmen") {
+          Button(L10n.text("Vorschlag übernehmen")) {
             draft.choose(proposal.exDate)
             clearProposal()
           }
@@ -52,7 +55,7 @@ struct DividendExDateFields: View {
     do {
       proposal = try DividendExDateProposal.find(for: security, bookingDay: bookingDay)
       if proposal == nil {
-        message = "Kein passendes Dividendenereignis zum Buchungsdatum gefunden."
+        message = L10n.text("Kein passendes Dividendenereignis zum Buchungsdatum gefunden.")
       }
     } catch {
       message = error.localizedDescription

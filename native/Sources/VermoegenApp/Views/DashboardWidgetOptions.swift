@@ -9,48 +9,51 @@ struct DashboardWidgetOptions: View {
 
   var body: some View {
     if selectsFilter {
-      optionPicker("Konto-/Depotfilter", key: "CLIENT_FILTER", options: portfolioFilters)
+      optionPicker(L10n.text("Konto-/Depotfilter"), key: "CLIENT_FILTER", options: portfolioFilters)
     } else if selectsSeries {
-      optionPicker("Datenreihe", key: "DATA_SERIES", options: seriesOptions)
+      optionPicker(L10n.text("Datenreihe"), key: "DATA_SERIES", options: seriesOptions)
     }
     if kind == .ratio {
-      optionPicker("Vergleichsdatenreihe", key: "SECONDARY_DATA_SERIES", options: seriesOptions)
+      optionPicker(
+        L10n.text("Vergleichsdatenreihe"), key: "SECONDARY_DATA_SERIES", options: seriesOptions)
     }
     if kind.usesEarnings {
       optionPicker(
-        "Ertragsart", key: "EARNING_TYPE",
+        L10n.text("Ertragsart"), key: "EARNING_TYPE",
         options: [
-          ("EARNINGS", "Dividenden und Zinsen"), ("DIVIDENDS", "Dividenden"),
-          ("INTEREST", "Zinsen"),
+          ("EARNINGS", L10n.text("Dividenden und Zinsen")), ("DIVIDENDS", L10n.text("Dividenden")),
+          ("INTEREST", L10n.text("Zinsen")),
         ])
       grossNetPicker
     }
     if kind == .investmentsHeatmap {
       optionPicker(
-        "Buchungsauswahl", key: "EARNING_TYPE",
+        L10n.text("Buchungsauswahl"), key: "EARNING_TYPE",
         options: [
-          ("INVESTMENTS_MINUS_REVENUE", "Zugänge abzüglich Abgänge"),
-          ("INVESTMENTS", "Nur Käufe und Einlieferungen"),
-        ], defaultLabel: "Zugänge abzüglich Abgänge")
-      optionPicker("Berechnung", key: "NET_GROSS",
-        options: [("NET", "Netto"), ("GROSS", "Brutto")], defaultLabel: "Netto")
+          ("INVESTMENTS_MINUS_REVENUE", L10n.text("Zugänge abzüglich Abgänge")),
+          ("INVESTMENTS", L10n.text("Nur Käufe und Einlieferungen")),
+        ], defaultLabel: L10n.text("Zugänge abzüglich Abgänge"))
+      optionPicker(
+        L10n.text("Berechnung"), key: "NET_GROSS",
+        options: [("NET", L10n.text("Netto")), ("GROSS", L10n.text("Brutto"))],
+        defaultLabel: L10n.text("Netto"))
       if settingValues(widget, "LAYOUT").isSubset(of: ["AVERAGE"]) {
         Toggle(
-          "Monatsdurchschnitt pro Jahr anzeigen",
+          L10n.text("Monatsdurchschnitt pro Jahr anzeigen"),
           isOn: Binding(
             get: { settingValues(widget, "LAYOUT").contains("AVERAGE") },
             set: { widget.configuration["LAYOUT"] = $0 ? "AVERAGE" : nil }
           ))
       } else {
-        Text("Das importierte Layout enthält unbekannte Optionen und bleibt erhalten.")
+        Text(L10n.text("Das importierte Layout enthält unbekannte Optionen und bleibt erhalten."))
           .font(.caption).foregroundStyle(.secondary)
       }
     }
     if kind == .returnChart {
       optionPicker(
-        "Zeitliche Gruppierung", key: "AGGREGATION",
+        L10n.text("Zeitliche Gruppierung"), key: "AGGREGATION",
         options: DashboardChartAggregation.allCases.map { ($0.rawValue, $0.label) },
-        defaultLabel: "Täglich")
+        defaultLabel: L10n.text("Täglich"))
     }
     if kind == .clientSeriesChart {
       clientSeriesOptions
@@ -62,74 +65,86 @@ struct DashboardWidgetOptions: View {
       monthlyHeatmapOptions
     }
     if kind == .tradeHoldingPeriod {
-      optionPicker("Zeiteinheit", key: "METRIC", options: [("DAY", "Tage"), ("YEAR", "Jahre")])
+      optionPicker(
+        L10n.text("Zeiteinheit"), key: "METRIC",
+        options: [("DAY", L10n.text("Tage")), ("YEAR", L10n.text("Jahre"))])
     }
     if kind == .topContributors || kind == .topContributorsReturn {
       Stepper(
-        "Anzahl der Einträge: \(contributorCount)",
+        L10n.text("Anzahl der Einträge: %@", String(contributorCount)),
         value: Binding(
           get: { contributorCount },
           set: { widget.configuration["COUNT"] = String($0) }
         ), in: 1...10)
       if kind == .topContributors {
         Toggle(
-          "Nur Wertpapier-Kursbeiträge",
+          L10n.text("Nur Wertpapier-Kursbeiträge"),
           isOn: Binding(
             get: { settingValues(widget, "LAYOUT").contains("ONLY_SECURITIES") },
             set: { widget.configuration["LAYOUT"] = $0 ? "ONLY_SECURITIES" : nil }
           ))
         if !settingValues(widget, "LAYOUT").contains("ONLY_SECURITIES") {
-          Text("Das erweiterte Layout ist noch nicht verfügbar.")
+          Text(L10n.text("Das erweiterte Layout ist noch nicht verfügbar."))
             .font(.caption).foregroundStyle(.secondary)
         }
       }
     }
     if kind == .activityChart {
       optionPicker(
-        "Gruppierung", key: "AGGREGATION",
+        L10n.text("Gruppierung"), key: "AGGREGATION",
         options: [
-          ("COUNT", "Anzahl je Monat"), ("SUM", "Betrag je Monat"),
-          ("COUNT_BY_YEAR", "Anzahl je Jahr"), ("SUM_BY_YEAR", "Betrag je Jahr"),
+          ("COUNT", L10n.text("Anzahl je Monat")), ("SUM", L10n.text("Betrag je Monat")),
+          ("COUNT_BY_YEAR", L10n.text("Anzahl je Jahr")),
+          ("SUM_BY_YEAR", L10n.text("Betrag je Jahr")),
         ])
       optionPicker(
-        "Buchungen", key: "TRANSACTION_FILTER",
+        L10n.text("Buchungen"), key: "TRANSACTION_FILTER",
         options: [
-          ("ALL_TRANSACTIONS", "Alle Wertpapiergeschäfte"), ("BUYS_ONLY", "Nur Käufe"),
-          ("SELLS_ONLY", "Nur Verkäufe"), ("ALL_INBOUND", "Käufe und Einlieferungen"),
-          ("ALL_OUTBOUND", "Verkäufe und Auslieferungen"),
+          ("ALL_TRANSACTIONS", L10n.text("Alle Wertpapiergeschäfte")),
+          ("BUYS_ONLY", L10n.text("Nur Käufe")),
+          ("SELLS_ONLY", L10n.text("Nur Verkäufe")),
+          ("ALL_INBOUND", L10n.text("Käufe und Einlieferungen")),
+          ("ALL_OUTBOUND", L10n.text("Verkäufe und Auslieferungen")),
         ])
     }
     if kind == .dividendEvents {
       optionPicker(
-        "Wertpapierauswahl", key: "SECURITY_FILTER",
-        options: [("ALL", "Alle"), ("ACTIVE", "Aktive"), ("OWNED", "Gehaltene")])
-      optionPicker(
-        "Datumsart", key: "DATE_TYPE_FILTER",
+        L10n.text("Wertpapierauswahl"), key: "SECURITY_FILTER",
         options: [
-          ("ALL_DATES", "Ex- und Zahlungstage"), ("EX_DIVIDEND_DATE", "Ex-Tage"),
-          ("PAYMENT_DATE", "Zahlungstage"),
+          ("ALL", L10n.text("Alle")), ("ACTIVE", L10n.text("Aktive")),
+          ("OWNED", L10n.text("Gehaltene")),
         ])
       optionPicker(
-        "Termine ab", key: "START_YEAR",
+        L10n.text("Datumsart"), key: "DATE_TYPE_FILTER",
         options: [
-          ("TODAY", "Heute"), ("ONE_WEEK_AGO", "Vor einer Woche"),
-          ("ONE_MONTH_AGO", "Vor einem Monat"), ("THREE_MONTHS_AGO", "Vor drei Monaten"),
+          ("ALL_DATES", L10n.text("Ex- und Zahlungstage")),
+          ("EX_DIVIDEND_DATE", L10n.text("Ex-Tage")),
+          ("PAYMENT_DATE", L10n.text("Zahlungstage")),
+        ])
+      optionPicker(
+        L10n.text("Termine ab"), key: "START_YEAR",
+        options: [
+          ("TODAY", L10n.text("Heute")), ("ONE_WEEK_AGO", L10n.text("Vor einer Woche")),
+          ("ONE_MONTH_AGO", L10n.text("Vor einem Monat")),
+          ("THREE_MONTHS_AGO", L10n.text("Vor drei Monaten")),
         ])
     }
     if [.calculation, .taxRate, .feeRate].contains(kind) {
       optionPicker(
-        "Einstandsmethode", key: "COST_METHOD",
-        options: [("FIFO", "FIFO"), ("MOVING_AVERAGE", "Gleitender Durchschnitt")])
+        L10n.text("Einstandsmethode"), key: "COST_METHOD",
+        options: [("FIFO", "FIFO"), ("MOVING_AVERAGE", L10n.text("Gleitender Durchschnitt"))])
     }
     if chartKind {
       optionPicker(
-        "Diagrammhöhe", key: "HEIGHT",
+        L10n.text("Diagrammhöhe"), key: "HEIGHT",
         options: [
-          ("SMALLER", "Klein"), ("NORMAL", "Normal"), ("BIGGER", "Groß"),
-          ("TWOX", "Doppelt"), ("THREEX", "Dreifach"), ("FOURX", "Vierfach"), ("FIVEX", "Fünffach"),
+          ("SMALLER", L10n.text("Klein")), ("NORMAL", "Normal"), ("BIGGER", L10n.text("Groß")),
+          ("TWOX", L10n.text("Doppelt")), ("THREEX", L10n.text("Dreifach")),
+          ("FOURX", L10n.text("Vierfach")), ("FIVEX", L10n.text("Fünffach")),
         ])
       optionPicker(
-        "Y-Achse", key: "SHOW_Y_AXIS", options: [("true", "Anzeigen"), ("false", "Ausblenden")])
+        L10n.text("Y-Achse"), key: "SHOW_Y_AXIS",
+        options: [("true", L10n.text("Anzeigen")), ("false", L10n.text("Ausblenden"))])
     }
   }
 
@@ -138,7 +153,7 @@ struct DashboardWidgetOptions: View {
   private var clientSeriesOptions: some View {
     let selection = DashboardClientSeriesSelection(
       widget.configuration[DashboardClientSeriesSelection.key])
-    return DisclosureGroup("Diagrammreihen") {
+    return DisclosureGroup(L10n.text("Diagrammreihen")) {
       if selection.isEditable {
         ForEach(DashboardClientSeriesSelection.options, id: \.self) { series in
           Toggle(
@@ -149,23 +164,27 @@ struct DashboardWidgetOptions: View {
             ))
         }
         if selection.editorSeries.isEmpty {
-          Text("Bei leerer Auswahl lädt das Diagramm die drei Standardreihen.")
+          Text(L10n.text("Bei leerer Auswahl lädt das Diagramm die drei Standardreihen."))
             .font(.caption).foregroundStyle(.secondary)
         }
-        Button("Standardreihen wiederherstellen") {
+        Button(L10n.text("Standardreihen wiederherstellen")) {
           DashboardClientSeriesSelection.reset(in: &widget)
         }
         .disabled(selection.code == nil)
       } else {
-        Text("Die importierte Auswahl enthält unbekannte Einträge und bleibt unverändert.")
-          .font(.caption).foregroundStyle(.secondary)
+        Text(
+          L10n.text("Die importierte Auswahl enthält unbekannte Einträge und bleibt unverändert.")
+        )
+        .font(.caption).foregroundStyle(.secondary)
         Text(selection.code ?? "").font(.caption.monospaced()).textSelection(.enabled)
       }
     }
   }
 
   private var grossNetPicker: some View {
-    optionPicker("Berechnung", key: "NET_GROSS", options: [("NET", "Netto"), ("GROSS", "Brutto")])
+    optionPicker(
+      L10n.text("Berechnung"), key: "NET_GROSS",
+      options: [("NET", L10n.text("Netto")), ("GROSS", L10n.text("Brutto"))])
   }
 
   private var selectsFilter: Bool {
@@ -198,7 +217,7 @@ struct DashboardWidgetOptions: View {
       let name = assetStatusLabel(row.name, retired: row.retired)
       var result = [(row.id, name)]
       if let account = row.referenceAccountId {
-        result.append((row.id + "," + account, name + " + Verrechnungskonto"))
+        result.append((row.id + "," + account, name + L10n.text(" + Verrechnungskonto")))
       }
       return result
     }
@@ -213,18 +232,19 @@ struct DashboardWidgetOptions: View {
     let calculation = Config.calculation(widget.configuration[Config.operatorKey])
     return Group {
       optionPicker(
-        "Datenreihe", key: Config.primaryKey, options: rows,
-        defaultLabel: "Standard · Gesamtes Portfolio")
+        L10n.text("Datenreihe"), key: Config.primaryKey, options: rows,
+        defaultLabel: L10n.text("Standard · Gesamtes Portfolio"))
       optionPicker(
-        "Vergleichsreihe", key: Config.baselineKey, options: rows, defaultLabel: "Ohne Vergleich")
+        L10n.text("Vergleichsreihe"), key: Config.baselineKey, options: rows,
+        defaultLabel: L10n.text("Ohne Vergleich"))
       if widget.configuration[Config.baselineKey]?.isEmpty == false {
         optionPicker(
-          "Vergleichsmethode", key: Config.operatorKey,
+          L10n.text("Vergleichsmethode"), key: Config.operatorKey,
           options: Config.Operator.allCases.map { ($0.rawValue, $0.title) },
-          defaultLabel: "Standard · Differenz in Prozentpunkten"
+          defaultLabel: L10n.text("Standard · Differenz in Prozentpunkten")
         ).disabled(!calculation.valid)
       }
-      DisclosureGroup("Monatszusätze") {
+      DisclosureGroup(L10n.text("Monatszusätze")) {
         ForEach(Shared.Ornament.allCases, id: \.self) { ornament in
           Toggle(
             ornament.title,
@@ -233,28 +253,30 @@ struct DashboardWidgetOptions: View {
               set: { Shared.set(ornament, enabled: $0, in: &widget) }))
         }.disabled(!layout.valid)
         if !layout.valid {
-          Text("Ein unbekannter importierter Zusatz bleibt erhalten.")
+          Text(L10n.text("Ein unbekannter importierter Zusatz bleibt erhalten."))
             .font(.caption).foregroundStyle(.secondary)
         }
       }
       optionPicker(
-        "Farbschema für Portfolio Performance", key: Shared.schemaKey,
+        L10n.text("Farbschema für Portfolio Performance"), key: Shared.schemaKey,
         options: Shared.ColorSchema.allCases.map { ($0.rawValue, $0.title) }
       ).disabled(
         widget.configuration[Shared.schemaKey].map {
           !$0.isEmpty && Shared.ColorSchema(rawValue: $0) == nil
         } ?? false
-      ).help("Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne.")
+      ).help(
+        L10n.text(
+          "Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne."))
     }
   }
 
   private var seriesOptions: [(String, String)] {
-    var options = document.accounts.map { ("Account" + $0.id, "Konto · " + $0.name) }
+    var options = document.accounts.map { ("Account" + $0.id, L10n.text("Konto · ") + $0.name) }
     options += visibility.portfolios(in: document).flatMap { row -> [(String, String)] in
       let name = assetStatusLabel(row.name, retired: row.retired)
-      var result = [("Portfolio" + row.id, "Depot · " + name)]
+      var result = [("Portfolio" + row.id, L10n.text("Depot · ") + name)]
       if row.referenceAccountId != nil {
-        result.append(("[+]Portfolio" + row.id, "Depot + Verrechnungskonto · " + name))
+        result.append(("[+]Portfolio" + row.id, L10n.text("Depot + Verrechnungskonto · ") + name))
       }
       return result
     }
@@ -262,7 +284,10 @@ struct DashboardWidgetOptions: View {
       .calculation, .topContributors, .topContributorsReturn, .taxRate, .feeRate, .tradeTurnover,
     ].contains(kind) {
       options += visibility.securities(in: document).map {
-        ("Security" + $0.id, "Wertpapier · " + assetStatusLabel($0.name, retired: $0.retired))
+        (
+          "Security" + $0.id,
+          L10n.text("Wertpapier · ") + assetStatusLabel($0.name, retired: $0.retired)
+        )
       }
     }
     if kind == .ttwr || kind == .ttwrAnnualized {
@@ -287,10 +312,10 @@ struct DashboardWidgetOptions: View {
       Text(
         defaultLabel
           ?? ((key == "DATA_SERIES" || key == "SECONDARY_DATA_SERIES" || key == "CLIENT_FILTER")
-            ? "Gesamtes Portfolio" : "Standard")
+            ? L10n.text("Gesamtes Portfolio") : L10n.text("Standard"))
       ).tag("")
       if !current.isEmpty && !options.contains(where: { $0.0 == current }) {
-        Text("Gespeicherte Auswahl").tag(current)
+        Text(L10n.text("Gespeicherte Auswahl")).tag(current)
       }
       ForEach(options, id: \.0) { Text($0.1).tag($0.0) }
     }

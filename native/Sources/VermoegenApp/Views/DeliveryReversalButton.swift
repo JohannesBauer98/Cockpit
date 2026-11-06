@@ -14,7 +14,7 @@ struct DeliveryReversalButton: View {
   }
 
   var body: some View {
-    Button("Lieferung umkehren", systemImage: "arrow.left.arrow.right") {
+    Button(L10n.text("Lieferung umkehren"), systemImage: "arrow.left.arrow.right") {
       do {
         guard model.databaseReady else { return }
         let preview = try previewDeliveryReversal(model.document, transactionId: row.id)
@@ -29,32 +29,32 @@ struct DeliveryReversalButton: View {
       let currency = preview.before.currency
       let current = model.databaseReady && pending.stamp == DocumentStamp(model)
       VStack(alignment: .leading, spacing: 14) {
-        Text("Lieferung umkehren").font(.title2.weight(.semibold))
+        Text(L10n.text("Lieferung umkehren")).font(.title2.weight(.semibold))
         Text("\(bookingLabel(preview.before.type)) → \(bookingLabel(preview.after.type))")
           .font(.headline)
-        Text("Die bestehende Buchung wechselt die Richtung. Stückzahl, Brutto, Gebühren und Steuern bleiben erhalten.")
+        Text(L10n.text("Die bestehende Buchung wechselt die Richtung. Stückzahl, Brutto, Gebühren und Steuern bleiben erhalten."))
           .foregroundStyle(.secondary)
         Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 7) {
           GridRow {
-            Text("Alter Nettobetrag")
+            Text(L10n.text("Alter Nettobetrag"))
             FinancialValue("\(preview.before.amount) \(currency)").monospacedDigit()
           }
           GridRow {
-            Text("Neuer Nettobetrag")
+            Text(L10n.text("Neuer Nettobetrag"))
             FinancialValue("\(preview.after.amount) \(currency)").monospacedDigit()
           }
           GridRow {
-            Text("Bruttobetrag")
+            Text(L10n.text("Bruttobetrag"))
             FinancialValue("\(preview.grossAmount) \(currency)").monospacedDigit()
           }
         }
         if !current {
-          Text("Das Portfolio wurde geändert. Öffne die Vorschau erneut.").foregroundStyle(.orange)
+          Text(L10n.text("Das Portfolio wurde geändert. Öffne die Vorschau erneut.")).foregroundStyle(.orange)
         }
         HStack {
           Spacer()
-          Button("Abbrechen") { self.pending = nil }.keyboardShortcut(.cancelAction)
-          Button("Richtung ändern") {
+          Button(L10n.text("Abbrechen")) { self.pending = nil }.keyboardShortcut(.cancelAction)
+          Button(L10n.text("Richtung ändern")) {
             if model.commitDeliveryReversal(preview, expected: pending.stamp) {
               self.pending = nil
             }
