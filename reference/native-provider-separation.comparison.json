@@ -1,0 +1,60 @@
+{
+  "generatedAtUTC": "2026-11-06T03:42:19.276049+00:00",
+  "passed": true,
+  "scope": "Provider-trennung: GenericJSON eigene PP-Präfix- und Sicherheitsregeln; Alpha Vantage/EOD/Twelve/Binance/MFAPI vorigen geprüften Pfad; Eurostat Original Double-Faktor. Datum Jahr 1...9999. Original-Eurostat-Dezimalstrings und Double-Rundung geprüft.",
+  "tests": {
+    "providerSeparationChecks": 7,
+    "genericValuesChecks": 69,
+    "jsonFilterChecks": 91,
+    "cancellationChecks": 1,
+    "eurostatChecks": 6,
+    "publicEurostatOriginalValues": 370
+  },
+  "qualification": "Die fünf Providerregeln erhalten den bisherigen nativen Stand; der gemeinsame Test des Stringformats behauptet keine zusätzliche Originalparität. Eurostat-Grenzwerte stammen aus unabhängiger Originalausführung. Die vollständige optionale öffentliche Marktanbieter-Matrix wird separat ausgeführt.",
+  "publicEvidence": {
+    "inputSha256": "da99f810b6b53364bd8d6b286b6c6efe8b8ae13ec2df1eb3333b119ddf3fcb64",
+    "originalSha256": "f04782cc4c888797107528aa8c1035f29537b5c0f1c0f4f21d8e97f6596a89be"
+  },
+  "files": [
+    {
+      "path": "native/Sources/PortfolioMarketData/ProviderJSONQuotes.swift",
+      "sha256": "ddd17ed4bb2054bcd4f6e5e0d3921609fb578775bc07bb7d742ad2f8ddf157b0"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONQuotes.swift",
+      "sha256": "2604abb09e5ab1998b23f8227f2ccef8589e742f1c26b72d40719a97efb22128"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/EurostatQuotes.swift",
+      "sha256": "7905c781858962b46b6f814f97940dd1faff2c0b0a58a5bf4a70e98dd82354ef"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/APIQuotes.swift",
+      "sha256": "53794ba48f2bad18ab5842f4784023045469f5890b925b1af7f2d049414458ad"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/PublicQuotes.swift",
+      "sha256": "d7ee175e61ece4abad741de2c943c6fb56d59af0b7dc51ca52f3faf4ae8630a0"
+    },
+    {
+      "path": "native/Checks/ProviderSeparationChecks.swift",
+      "sha256": "162531db9f19b6e256ecaf5f570166e8d6e4e4882e64a188bd2f0e753e1a1b1d"
+    },
+    {
+      "path": "reference/eurostat-float-boundaries.json",
+      "sha256": "9267c013de7eaa3a47fa277f4fb1c6dfd5a9c89cd45f48c97946b624375538ae"
+    },
+    {
+      "path": "reference/eurostat-float-boundaries.pp-0.90.0.json",
+      "sha256": "bd98fa38042711f51671f41f8907e4a4b28065bcccda1a45f3a03e4e4da56afe"
+    },
+    {
+      "path": "reference/eurostat-string-boundaries.json",
+      "sha256": "65a3d95c57f1bdd2d9d5dbf386114c7f538af24461506c140e2e2fb516bc5612"
+    },
+    {
+      "path": "reference/eurostat-string-boundaries.pp-0.90.0.json",
+      "sha256": "cb7788acffcfad3ec4ecc24bbf6a06f2d18158d277c7d3f0b099f2aab10b90ba"
+    }
+  ]
+}

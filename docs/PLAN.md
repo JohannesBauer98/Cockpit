@@ -21,7 +21,7 @@ Die Funktionsstatuswerte `planned`, `partial`, `implemented` und `verified` dür
 
 Aufgaben verwenden `planned`, `active` und `done` sowie einen ausdrücklich begrenzten `scope`. `done` verlangt erledigte Abhängigkeiten und mindestens einen bestandenen öffentlichen Vergleich oder nativen Release-Checkpoint unter `reference/`; eine Originalwertdatei ohne nativen Vergleich reicht nicht. Erledigte Basisaufgaben bedeuten keine vollständige zugehörige Feature-Parität. Breite Erweiterungen für Kontotypen, Transfers, Berichte, Anbieter und Bedienabnahme bleiben eigene offene Aufgaben.
 
-Die nächste Importpriorität sind belegte S-Broker-FX-/Altdividendenlayouts, danach Comdirect-Fondsrabatte und Fremdwährungssteuern. Stornos, widersprüchliche Originalbeträge und fehlende Bankkennungen benötigen gesonderte Zuordnungs-/Grenzaufgaben. Der große Korpus dient als Regression, nicht als Prozentmaß der gesamten Bankfunktion.
+Die nächste Importpriorität sind einzeln originalbelegte Flatex-Fremdwährungsdividenden und ein FX-Einzelverkauf. Die zuvor priorisierten S-Broker-FX-/Altdividendenlayouts sowie Comdirect-Fondsrabatte und Fremdwährungssteuerfälle sind im jeweils dokumentierten Umfang umgesetzt. Stornos, widersprüchliche Originalbeträge und fehlende Bankkennungen benötigen gesonderte Zuordnungs-/Grenzaufgaben. Der große Korpus dient als Regression, nicht als Prozentmaß der gesamten Bankfunktion.
 
 ## Abnahme
 

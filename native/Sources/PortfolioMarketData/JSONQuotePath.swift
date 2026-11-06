@@ -8,10 +8,11 @@ private enum JSONStep {
   case indices([Int])
   case slice(Int?, Int?)
   case wildcard
+  case filter(QuoteFilter)
 }
 
-/// Explicit subset: root, fields, array indices/unions, two-bound slices and wildcards.
-/// Filters, recursive descent and functions fail before any prices are changed.
+/// Explicit subset: root, fields, array indices/unions, two-bound slices,
+/// wildcards and bounded filters. Recursive descent and functions are rejected.
 private func jsonSteps(_ path: String) throws -> [JSONStep] {
   let characters = Array(path)
   guard characters.first == "$", characters.count <= 2048 else {
@@ -25,7 +26,9 @@ private func jsonSteps(_ path: String) throws -> [JSONStep] {
       if cursor < characters.count, characters[cursor] == "*" {
         result.append(.wildcard)
         cursor += 1
-        guard result.count <= 64 else { throw MarketDataError.invalid("Der JSON-Pfad ist zu tief verschachtelt.") }
+        guard result.count <= 64 else {
+          throw MarketDataError.invalid("Der JSON-Pfad ist zu tief verschachtelt.")
+        }
         continue
       }
       let start = cursor
@@ -43,7 +46,42 @@ private func jsonSteps(_ path: String) throws -> [JSONStep] {
       guard cursor < characters.count else {
         throw MarketDataError.invalid("Unvollständiger JSON-Pfad.")
       }
-      if characters[cursor] == "'" || characters[cursor] == "\"" {
+      if characters[cursor] == "?" {
+        cursor += 1
+        guard cursor < characters.count, characters[cursor] == "(" else {
+          throw MarketDataError.invalid("Ungültiger JSON-Filter.")
+        }
+        cursor += 1
+        let start = cursor
+        var depth = 1
+        var quote: Character?
+        var escaped = false
+        while cursor < characters.count {
+          let c = characters[cursor]
+          if let q = quote {
+            if escaped {
+              escaped = false
+            } else if c == "\\" {
+              escaped = true
+            } else if c == q {
+              quote = nil
+            }
+          } else if c == "'" || c == "\"" {
+            quote = c
+          } else if c == "(" {
+            depth += 1
+          } else if c == ")" {
+            depth -= 1
+            if depth == 0 { break }
+          }
+          cursor += 1
+        }
+        guard depth == 0, quote == nil else {
+          throw MarketDataError.invalid("Unvollständiger JSON-Filter.")
+        }
+        result.append(.filter(try parseQuoteFilter(String(characters[start..<cursor]))))
+        cursor += 1
+      } else if characters[cursor] == "'" || characters[cursor] == "\"" {
         let quote = characters[cursor]
         cursor += 1
         var key = ""
@@ -82,9 +120,11 @@ private func jsonSteps(_ path: String) throws -> [JSONStep] {
         if token == "*" {
           result.append(.wildcard)
         } else if token.contains(":") {
-          let bounds = token.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+          let bounds = token.split(separator: ":", omittingEmptySubsequences: false).map(
+            String.init)
           guard bounds.count == 2, !bounds.allSatisfy(\.isEmpty) else {
-            throw MarketDataError.invalid("JSON-Bereiche benötigen Anfang oder Ende; Schrittweiten werden nicht unterstützt.")
+            throw MarketDataError.invalid(
+              "JSON-Bereiche benötigen Anfang oder Ende; Schrittweiten werden nicht unterstützt.")
           }
           let lower = try bounds[0].isEmpty ? nil : integer(bounds[0])
           let upper = try bounds[1].isEmpty ? nil : integer(bounds[1])
@@ -116,6 +156,7 @@ private func jsonSteps(_ path: String) throws -> [JSONStep] {
 
 func jsonValues(_ value: Any, path: String) throws -> [Any] {
   var current: [Any] = [value]
+  var filterBudget = 2_000_000
   for step in try jsonSteps(path) {
     try Task.checkCancellation()
     var next: [Any] = []
@@ -171,6 +212,17 @@ func jsonValues(_ value: Any, path: String) throws -> [Any] {
           let actual = index < 0 ? count + index : index
           try append(array[actual])
         }
+      case .filter(let predicate):
+        if let array = item as? [Any] {
+          for (index, candidate) in array.enumerated() {
+            if index % 1024 == 0 { try Task.checkCancellation() }
+            if try matchQuoteFilter(predicate, item: candidate, budget: &filterBudget) {
+              try append(candidate)
+            }
+          }
+        } else if item is [String: Any] {
+          if try matchQuoteFilter(predicate, item: item, budget: &filterBudget) { try append(item) }
+        }
       case .wildcard:
         if let array = item as? [Any] {
           try appendArray(array)
@@ -190,4 +242,3 @@ func jsonValues(_ value: Any, path: String) throws -> [Any] {
   try Task.checkCancellation()
   return current
 }
-

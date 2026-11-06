@@ -1,0 +1,156 @@
+{
+  "options": [
+    "ALWAYS_RETURN_LIST",
+    "DEFAULT_PATH_LEAF_TO_NULL"
+  ],
+  "valueTypes": [
+    {
+      "type": "java.lang.Long",
+      "value": "9007199254740992",
+      "index": 0
+    },
+    {
+      "type": "java.lang.Long",
+      "value": "9007199254740993",
+      "index": 1
+    },
+    {
+      "type": "java.lang.Long",
+      "value": "9223372036854775807",
+      "index": 2
+    },
+    {
+      "type": "java.math.BigInteger",
+      "value": "9223372036854775808",
+      "index": 3
+    },
+    {
+      "type": "java.math.BigDecimal",
+      "value": "0.12345678901234567890123456789",
+      "index": 4
+    },
+    {
+      "type": "java.math.BigDecimal",
+      "value": "0.12345678901234567890123456788",
+      "index": 5
+    },
+    {
+      "type": "java.lang.Double",
+      "value": "1000.0",
+      "index": 6
+    },
+    {
+      "type": "java.lang.Double",
+      "value": "1.0E-30",
+      "index": 7
+    }
+  ],
+  "body": "{\"rows\":[{\"id\":\"bigA\",\"v\":9007199254740992},{\"id\":\"bigB\",\"v\":9007199254740993},{\"id\":\"bigC\",\"v\":9223372036854775807},{\"id\":\"overflow\",\"v\":9223372036854775808},{\"id\":\"preciseA\",\"v\":0.12345678901234567890123456789},{\"id\":\"preciseB\",\"v\":0.12345678901234567890123456788},{\"id\":\"expA\",\"v\":1e3},{\"id\":\"expB\",\"v\":1e-30},{\"id\":\"accent1\",\"v\":\"é\"},{\"id\":\"accent2\",\"v\":\"é\"},{\"id\":\"quote\",\"a]b\":\"yes\",\"v\":\"x]y\"}],\"object\":{\"a\":{\"id\":\"oa\",\"v\":1},\"b\":{\"id\":\"ob\",\"v\":2}},\"single\":{\"id\":\"single\",\"v\":1}}\n",
+  "cases": [
+    {
+      "path": "$.rows[?(@.v == 9007199254740992)].id",
+      "result": [
+        "bigA"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 9007199254740993)].id",
+      "result": [
+        "bigB"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v > 9007199254740992)].id",
+      "result": [
+        "bigB",
+        "bigC",
+        "overflow"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 9223372036854775807)].id",
+      "result": [
+        "bigC"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 9223372036854775808)].id",
+      "result": [
+        "overflow"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 0.12345678901234567890123456789)].id",
+      "result": [
+        "preciseA"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 0.12345678901234567890123456788)].id",
+      "result": [
+        "preciseB"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 1e3)].id",
+      "result": [
+        "expA"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 1e-30)].id",
+      "result": [
+        "expB"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 'é')].id",
+      "result": [
+        "accent1"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 'é')].id",
+      "result": [
+        "accent2"
+      ]
+    },
+    {
+      "path": "$.rows[?(@['a]b'] == 'yes')].id",
+      "result": [
+        "quote"
+      ]
+    },
+    {
+      "path": "$.rows[?(@.v == 'x]y')].id",
+      "result": [
+        "quote"
+      ]
+    },
+    {
+      "path": "$.object[?(@.v == 1)].id",
+      "result": []
+    },
+    {
+      "path": "$.single[?(@.v == 1)].id",
+      "result": [
+        "single"
+      ]
+    },
+    {
+      "path": "$.object.*[?(@.v == 1)].id",
+      "result": [
+        "oa"
+      ]
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance 0.90.0",
+    "commit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "sourceSha256": "bab36c20b1c215ee5fcfbaf56bf5283bd55d209bcad2060f0b30a20b67f09d73",
+    "runnerSha256": "c558f2d643aaa98ecbb8d52e4835c6d800736ff14d016ae1080e832d3220fb36",
+    "executedAtUTC": "2026-11-06T03:09:40.187888+00:00"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "methods": [
+      "ClientFactory.load",
+      "ClientDataSeriesChartWidget.AspectConfig"
+    ],
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "uiJarSha256": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "xmlSha256": "22c334613a78b056151759745fd339f91dd4ca7d62754b3dfb8f927a2ef633d4",
+    "harnessSha256": "37d400645fd379aa53196be681346f3ce1e71ba5b3b878273b2fb3559b6b26db",
+    "runnerSha256": "1fc503a519e4b4a2472c126472b8fd90f2f9071586e14145a1aa1e18487e6778"
+  },
+  "options": [
+    "TOTALS",
+    "TRANSFERALS",
+    "TRANSFERALS_ACCUMULATED",
+    "INVESTED_CAPITAL",
+    "ABSOLUTE_INVESTED_CAPITAL",
+    "ABSOLUTE_DELTA",
+    "ABSOLUTE_DELTA_ALL_RECORDS",
+    "DIVIDENDS",
+    "DIVIDENDS_ACCUMULATED",
+    "INTEREST",
+    "INTEREST_ACCUMULATED",
+    "INTEREST_CHARGE",
+    "INTEREST_CHARGE_ACCUMULATED",
+    "EARNINGS",
+    "EARNINGS_ACCUMULATED",
+    "FEES",
+    "FEES_ACCUMULATED",
+    "TAXES",
+    "TAXES_ACCUMULATED"
+  ],
+  "widgets": [
+    {
+      "label": "A",
+      "hasSelection": true,
+      "stored": "DIVIDENDS,DIVIDENDS_ACCUMULATED,FEES",
+      "loaded": [
+        "DIVIDENDS",
+        "DIVIDENDS_ACCUMULATED",
+        "FEES"
+      ]
+    },
+    {
+      "label": "B",
+      "hasSelection": true,
+      "stored": "",
+      "loaded": [
+        "TOTALS",
+        "INVESTED_CAPITAL",
+        "ABSOLUTE_DELTA"
+      ]
+    },
+    {
+      "label": "C",
+      "hasSelection": true,
+      "stored": "FEES,TOTALS,FEES,FUTURE_SERIES,TAXES",
+      "loaded": [
+        "TOTALS",
+        "FEES"
+      ]
+    },
+    {
+      "label": "Reset",
+      "hasSelection": false,
+      "stored": null,
+      "loaded": [
+        "TOTALS",
+        "INVESTED_CAPITAL",
+        "ABSOLUTE_DELTA"
+      ]
+    }
+  ]
+}

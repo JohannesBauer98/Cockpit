@@ -36,6 +36,9 @@ struct DashboardWidgetOptions: View {
         options: DashboardChartAggregation.allCases.map { ($0.rawValue, $0.label) },
         defaultLabel: "Täglich")
     }
+    if kind == .clientSeriesChart {
+      clientSeriesOptions
+    }
     if kind == .tradeHoldingPeriod {
       optionPicker("Zeiteinheit", key: "METRIC", options: [("DAY", "Tage"), ("YEAR", "Jahre")])
     }
@@ -109,6 +112,35 @@ struct DashboardWidgetOptions: View {
   }
 
   private var contributorCount: Int { min(10, dashboardContributorCount(widget)) }
+
+  private var clientSeriesOptions: some View {
+    let selection = DashboardClientSeriesSelection(
+      widget.configuration[DashboardClientSeriesSelection.key])
+    return DisclosureGroup("Diagrammreihen") {
+      if selection.isEditable {
+        ForEach(DashboardClientSeriesSelection.options, id: \.self) { series in
+          Toggle(
+            series.selectionLabel,
+            isOn: Binding(
+              get: { selection.editorSeries.contains(series) },
+              set: { DashboardClientSeriesSelection.set(series, enabled: $0, in: &widget) }
+            ))
+        }
+        if selection.editorSeries.isEmpty {
+          Text("Bei leerer Auswahl lädt das Diagramm die drei Standardreihen.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        Button("Standardreihen wiederherstellen") {
+          DashboardClientSeriesSelection.reset(in: &widget)
+        }
+        .disabled(selection.code == nil)
+      } else {
+        Text("Die importierte Auswahl enthält unbekannte Einträge und bleibt unverändert.")
+          .font(.caption).foregroundStyle(.secondary)
+        Text(selection.code ?? "").font(.caption.monospaced()).textSelection(.enabled)
+      }
+    }
+  }
 
   private var grossNetPicker: some View {
     optionPicker("Berechnung", key: "NET_GROSS", options: [("NET", "Netto"), ("GROSS", "Brutto")])

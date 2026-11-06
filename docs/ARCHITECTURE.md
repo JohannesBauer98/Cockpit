@@ -90,3 +90,10 @@ Generische HTML- und JSON-Quellen teilen einen reinen URL-Planer für die geprü
 Zahlungsdiagramme haben im Original eine inklusive erste Tageszeile, während der Performanceanker separat behandelt wird. `dashboardTimelineWithOpeningDay` ergänzt deshalb ausschließlich die Tagesdetailfelder im bereits materialisierten Diagrammkontext. Allgemeine Snapshots, Renditen, Risiko- und Umschlagskennzahlen verwenden weiter ihre unveränderten Daten. Die Diagramme nutzen Nettozins inklusive Zinsbelastungen und Tageszu-/abflüsse. Fehlende Umrechnungskurse bleiben als Lücke sichtbar; eine kumulierte Reihe wird nach der ersten unbekannten Zahlung nicht weiter als vollständig dargestellt.
 
 Importvorschauen können ausdrückliche, originalbelegte `skippedItems` enthalten. Ein steuerfreier Beleg erzeugt dadurch weder eine Nullbuchung noch ein unbenutztes Wertpapier. Dateiherkunft und Auswahl bleiben im Stapel erhalten; Releaseberichte zählen finanzielle Matches und bewusste Skips getrennt.
+
+
+## Getrennte Kursregeln und Diagrammauswahl
+
+Der generische JSON-Feed trennt die originale Zahlenstring-Präfixsemantik von numerischen JSON-Werten. Ein vorgelagerter Parser prüft die belegten Präzisionsgrenzen, bevor Foundation die Eingabe normalisieren kann. Ein interner separater Pfad erhält die zuvor geprüften Regeln anderer Kursanbieter. Eurostat verwendet direkt seine originale Double-Skalierung; die Indexwerte werden nicht mehr für eine zweite JSON-Auswertung serialisiert.
+
+Die Auswahl der 19 Client-Diagrammreihen verändert ausschließlich `CLIENT_DATA_SERIES`. Ein fehlender Wert und ein explizit leerer Wert bleiben im gespeicherten Modell unterscheidbar. Der Renderer lädt bei beiden die originalen Standardreihen; der Editor macht eine gespeicherte leere Auswahl sichtbar. Unbekannte importierte Werte bleiben geschützt. Das Zurücksetzen entfernt nur diese eine Einstellung, ohne weitere Widget-Metadaten zu verändern.

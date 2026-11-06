@@ -24,6 +24,7 @@ public class PdfOracle {
                 case "sbroker" -> new SBrokerPDFExtractor(client);
                 case "commerzbank" -> new CommerzbankPDFExtractor(client);
                 case "postbank" -> new PostbankPDFExtractor(client);
+                case "fintechgroupbank" -> new FinTechGroupBankPDFExtractor(client);
                 case "ibflex" -> new IBFlexStatementExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
             };
@@ -43,8 +44,8 @@ public class PdfOracle {
                     var originalMethod = item.getClass().getDeclaredMethod("getOriginalItem"); originalMethod.setAccessible(true);
                     var original = (Extractor.Item) originalMethod.invoke(item);
                     var reasonMethod = item.getClass().getDeclaredMethod("getSkipReason"); reasonMethod.setAccessible(true);
-                    row.put("reason", reasonMethod.invoke(item)); row.put("date", item.getDate().toString());
-                    row.put("amount", Long.toString(item.getAmount().getAmount())); row.put("currency", item.getAmount().getCurrencyCode());
+                    row.put("reason", reasonMethod.invoke(item)); row.put("date", item.getDate() == null ? null : item.getDate().toString());
+                    row.put("amount", item.getAmount() == null ? null : Long.toString(item.getAmount().getAmount())); row.put("currency", item.getAmount() == null ? null : item.getAmount().getCurrencyCode());
                     row.put("shares", Long.toString(item.getShares())); row.put("source", item.getSource());
                     row.put("isin", item.getSecurity() == null ? null : item.getSecurity().getIsin());
                     row.put("wkn", item.getSecurity() == null ? null : item.getSecurity().getWkn());
@@ -62,6 +63,7 @@ public class PdfOracle {
                 var row = new LinkedHashMap<String,Object>();
                 row.put("type", type); row.put("date", tx.getDateTime().toString()); row.put("currency", tx.getCurrencyCode());
                 row.put("source", tx.getSource()); row.put("note", tx.getNote());
+                row.put("exDate", tx instanceof AccountTransaction account && account.getExDate() != null ? account.getExDate().toString() : null);
                 row.put("amount", Long.toString(tx.getAmount())); row.put("shares", Long.toString(tx.getShares()));
                 row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());

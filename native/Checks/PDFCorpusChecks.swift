@@ -10,12 +10,19 @@ func runNativePDFCorpusChecks() throws -> Int {
     var checked = 0, skipped = 0, total = 0, mismatches: [String] = [], results: [[String: Any]] = []
     func decimal(_ s: String) -> Decimal { Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))! }
     func str(_ n: Decimal) -> String { NSDecimalNumber(decimal: n).stringValue }
-    func normalized(_ row: [String: Any]) -> [String: String] {
+    func normalized(_ row: [String: Any], strict: Bool = false) -> [String: String] {
         var value: [String: String] = [:]
         for key in ["type", "currency", "amount", "shares", "fees", "taxes", "isin", "securityCurrency", "grossValue", "forexGrossValue", "forexCurrency", "exchangeRate"] { value[key] = row[key] as? String ?? "" }
         if value["isin"] == "" { value["wkn"] = row["wkn"] as? String ?? "" }
         if let rate = value["exchangeRate"], !rate.isEmpty { value["exchangeRate"] = str(decimal(rate)) }
         if let units = row["units"] as? [[String: Any]] { value["units"] = canonicalImportUnits(units) }
+        if strict {
+            value["note"] = row["note"] as? String ?? ""
+            let ex = row["exDate"] as? String ?? ""; value["exDate"] = ex.count == 16 ? ex + ":00" : ex
+            if let units = row["units"] as? [[String: Any]] {
+                value["units"] = units.map { unit in ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"].map { unit[$0] as? String ?? "" }.joined(separator: "|") }.joined(separator: "/")
+            }
+        }
         let date = row["date"] as? String ?? ""; value["date"] = date.count == 16 ? date + ":00" : date
         return value
     }
@@ -26,13 +33,13 @@ func runNativePDFCorpusChecks() throws -> Int {
             let file = item["file"] as! String, input = String(decoding: try Data(contentsOf: root.appendingPathComponent("work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/\(bank)/\(file)")), as: UTF8.self)
             let result = parsePDFText(input, context: context)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
-            let expected = (item["transactions"] as! [[String: Any]]).map(normalized)
+            let expected = (item["transactions"] as! [[String: Any]]).map { normalized($0, strict: bank == "fintechgroupbank") }
             let actual = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }.map { tx -> [String: String] in
                 let sec = result.securities.first { $0.id == tx.securityId }, gross = tx.units.first { $0.type == "GROSS_VALUE" }
                 var row: [String: Any] = ["type": tx.type, "date": tx.date, "currency": tx.currency, "amount": str(decimal(tx.amount) * 100), "shares": str(decimal(tx.shares) * 100000000), "isin": sec?.isin ?? "", "wkn": sec?.wkn ?? "", "securityCurrency": sec?.currency ?? "", "fees": str(tx.units.filter { $0.type == "FEE" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100), "taxes": str(tx.units.filter { $0.type == "TAX" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100)]
-                row["units"] = originalScaleImportUnits(tx)
+                row["units"] = originalScaleImportUnits(tx); row["note"] = tx.note; row["exDate"] = tx.exDate
                 if let gross { row["grossValue"] = str(decimal(gross.amount) * 100); row["forexGrossValue"] = gross.forexAmount.map { str(decimal($0) * 100) }; row["forexCurrency"] = gross.forexCurrency; row["exchangeRate"] = gross.exchangeRate }
-                return normalized(row)
+                return normalized(row, strict: bank == "fintechgroupbank")
             }
             let originalErrors = item["errors"] as! [String], failed = (item["transactions"] as! [[String: Any]]).contains { $0["failure"] as? String != nil }
             if actual != expected || !originalErrors.isEmpty || failed { mismatches.append(bank + "/" + file); cases.append(["file": file, "status": "mismatch", "actual": actual, "expected": expected]); continue }

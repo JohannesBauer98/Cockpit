@@ -5,7 +5,16 @@ private func jsonQuoteDate(
   _ value: Any, format: String?, timezone: TimeZone, locale: String, now: Date
 ) -> String? {
   if let value = value as? NSNumber, CFGetTypeID(value) == CFBooleanGetTypeID() { return nil }
-  let text = (value as? String) ?? (value as? NSNumber)?.stringValue
+  let text: String?
+  if let n = value as? NSNumber, format == nil || format?.isEmpty == true {
+    let number = n.doubleValue
+    guard number.isFinite, number > Double(Int64.min), number < Double(Int64.max) else {
+      return nil
+    }
+    text = String(n.int64Value)
+  } else {
+    text = (value as? String) ?? (value as? NSNumber)?.stringValue
+  }
   guard let text else { return nil }
   let parser = DateFormatter()
   parser.locale = Locale(identifier: locale)
@@ -52,8 +61,13 @@ private func jsonQuoteDate(
     }
   }
   guard let date else { return nil }
+  let shifted = date.addingTimeInterval(Double(offset))
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+  let parts = calendar.dateComponents([.era, .year], from: shifted)
+  guard parts.era == 1, let year = parts.year, (1...9999).contains(year) else { return nil }
   parser.dateFormat = "yyyy-MM-dd"
-  return parser.string(from: date.addingTimeInterval(Double(offset)))
+  return parser.string(from: shifted)
 }
 
 public func parseJSONQuotes(
@@ -66,6 +80,8 @@ public func parseJSONQuotes(
   else {
     throw MarketDataError.invalid("Die JSON-Kursquelle benötigt einen Datums- und Schlusskurspfad.")
   }
+  if properties.values.contains(where: { $0.contains("[?(") }) { try validateFilterJSON(data) }
+  try validateJSONQuoteNumbers(data)
   let root = try JSONSerialization.jsonObject(with: data)
   let dates = try jsonValues(root, path: datePath)
   let closes = try jsonValues(root, path: closePath)
@@ -84,8 +100,8 @@ public func parseJSONQuotes(
   let lows = try auxiliary("LOW")
   let volumes = try auxiliary("VOLUME")
   let factorText = properties["GENERIC-JSON-FACTOR"] ?? "1"
-  guard factorText.range(of: "^[0-9]+(\\.[0-9]+)?$", options: .regularExpression) != nil,
-    let factor = Decimal(string: factorText), factor > 0,
+  let factor = try boundedJSONDecimal(factorText)
+  guard factor > 0,
     let timezone = TimeZone(identifier: properties["GENERIC-JSON-DATE-TIMEZONE"] ?? "UTC")
   else { throw MarketDataError.invalid("JSON-Kursfaktor oder Zeitzone ist ungültig.") }
   let format = properties["GENERIC-JSON-DATE-FORMAT"]
@@ -97,6 +113,7 @@ public func parseJSONQuotes(
   var prices: [String: Price] = [:]
   var details: [String: LatestQuoteDetails] = [:]
   var skipped = 0
+  var truncatedStrings = 0
   for index in dates.indices {
     if index % 1024 == 0 { try Task.checkCancellation() }
     let rawDate = dates[index]
@@ -105,10 +122,8 @@ public func parseJSONQuotes(
       skipped += 1
       continue
     }
-    let text = (close as? String) ?? (close as? NSNumber)?.stringValue
-    guard let text,
-      text.range(of: "^[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$", options: .regularExpression) != nil,
-      var value = Decimal(string: text), value > 0,
+    let parsed = try jsonOriginalPrice(close)
+    guard var value = parsed.0, value > 0,
       let date = jsonQuoteDate(
         rawDate, format: format, timezone: timezone,
         locale: properties["GENERIC-JSON-DATE-LOCALE"] ?? "en_US_POSIX", now: now)
@@ -116,7 +131,8 @@ public func parseJSONQuotes(
       skipped += 1
       continue
     }
-    value *= factor
+    if parsed.1 { truncatedStrings += 1 }
+    value = try boundedJSONProduct(value, factor)
     var rounded = Decimal()
     NSDecimalRound(&rounded, &value, 8, .plain)
     guard rounded > 0, rounded * 100_000_000 <= Decimal(Int64.max) else {
@@ -125,11 +141,19 @@ public func parseJSONQuotes(
     func auxiliaryPrice(_ rows: [Any]?) throws -> String? {
       guard let rows else { return nil }
       if rows[index] is NSNull { return "0" }
-      guard let value = quoteDecimal(rows[index]),
-        let scaled = quoteValue(NSDecimalNumber(decimal: value * factor))
-      else {
+      let parsed = try jsonOriginalPrice(rows[index])
+      guard let value = parsed.0 else {
+        if let string = rows[index] as? String, ["N/A", "null", "NaN", "."].contains(string) {
+          return nil
+        }
         throw MarketDataError.invalid("Ein JSON-Tageshoch oder -tief ist ungültig.")
       }
+      let product = try boundedJSONProduct(value, factor)
+      guard let scaled = quoteValue(NSDecimalNumber(decimal: product)) else {
+        throw MarketDataError.invalid(
+          "Ein JSON-Tageshoch oder -tief liegt außerhalb des unterstützten Bereichs.")
+      }
+      if parsed.1 { truncatedStrings += 1 }
       return scaled
     }
     do {
@@ -172,7 +196,11 @@ public func parseJSONQuotes(
   let ordered = prices.values.sorted { $0.date < $1.date }
   return QuoteResult(
     prices: ordered,
-    warnings: skipped > 0 ? ["\(skipped) unvollständige JSON-Kurszeilen wurden ausgelassen."] : [],
+    warnings: (skipped > 0 ? ["\(skipped) unvollständige JSON-Kurszeilen wurden ausgelassen."] : [])
+      + (truncatedStrings > 0
+        ? [
+          "\(truncatedStrings) Kursangaben wurden nach dem von PP gelesenen Zahlenpräfix interpretiert."
+        ] : []),
     source: "JSON-Kursquelle",
     latestQuote: ordered.last.map {
       LatestQuote(price: $0, details: details[$0.date] ?? .init(), source: "JSON-Kursquelle")

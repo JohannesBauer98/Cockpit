@@ -1,30 +1,30 @@
 {
-  "checkedAt": "2026-11-06T02:56:46.989346+00:00",
-  "runId": "20261106T025052Z-cfb714a1",
+  "checkedAt": "2026-11-06T03:49:41.871885+00:00",
+  "runId": "20261106T034330Z-4b18d291",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "219b351f493b18ce4697fe5312eff43b26933cfbba3b6eb859a80ca0e66449c4",
+  "sourceTreeSha256": "1cd38ae7fdab39ab30b75e629d247e81a2dccf715e9c37179154ccd31cb19094",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "48bd2e631950d2f6272ef608452290065c784cf3b6b012f3b31d08638185b2f9",
+  "releaseBinarySha256": "65bd46b8897e22965977e662e57a0d4e734053423cd4557fda210fac57623081",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 3817,
+    "total": 4071,
     "core": 930,
-    "xmlAndImports": 1199,
+    "xmlAndImports": 1285,
     "sqlite": 77,
-    "marketData": 1533,
+    "marketData": 1701,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 600,
+  "nativeViewAssertions": 620,
   "optimizedNativeChecks": {
-    "total": 3817,
+    "total": 4071,
     "core": 930,
-    "xmlAndImports": 1199,
+    "xmlAndImports": 1285,
     "sqlite": 77,
-    "marketData": 1533,
+    "marketData": 1701,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
@@ -58,42 +58,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T025052Z-cfb714a1/factory.log",
+      "path": ".local/releases/20261106T034330Z-4b18d291/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T025052Z-cfb714a1/factory-tests.log",
-      "sha256": "d544bf41ee77b20cf6a7304e4543046b18504b31584608162d3cf0357e321d14",
+      "path": ".local/releases/20261106T034330Z-4b18d291/factory-tests.log",
+      "sha256": "88ff93f38f6b4b2e03f5980ce8fe28de43855f71c3b764e458dea92ebf88e256",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T025052Z-cfb714a1/native-checks.log",
-      "sha256": "f9ab1f882b88a163de966b428f2087898dc4d0b751791c6c7a683172da296dbf",
+      "path": ".local/releases/20261106T034330Z-4b18d291/native-checks.log",
+      "sha256": "b9eb2247b3d56c2c1f40f0f2a23ad23649950789eabf996efd870a159d0afce1",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T025052Z-cfb714a1/optimized-native-checks.log",
-      "sha256": "7d97ce5afbe725a8051b0c673f80ae5e00e9c60ebdabcab1572c7707ffa8dbf1",
+      "path": ".local/releases/20261106T034330Z-4b18d291/optimized-native-checks.log",
+      "sha256": "7a09587283fd2d43386b452f5bf572ab6e72e7b34b235c13697b71310b9b11e5",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T025052Z-cfb714a1/view-checks.log",
-      "sha256": "0f832ab0513db339e95b8ae1360f4cdab9ebdd1d396df301f4ba1bc426cedab2",
+      "path": ".local/releases/20261106T034330Z-4b18d291/view-checks.log",
+      "sha256": "51ea53b0d539fe97cfeb7323ffc2057508adbcdf192c74f4abaac59c9de221ea",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T025052Z-cfb714a1/release-build.log",
-      "sha256": "8535d3b15542b72b29602f49dab733708f1255631e4b790a238d24c306a91566",
+      "path": ".local/releases/20261106T034330Z-4b18d291/release-build.log",
+      "sha256": "a0ff0f2acced5bce27c1184efd21932abcf30d8539e3383411c04ec4a043cadb",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T025052Z-cfb714a1/signature.log",
+      "path": ".local/releases/20261106T034330Z-4b18d291/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "66acb8cf3de2ff8cf9b1653133104d94e69a967a5b523dea32e1ca0b7586f0ba",
+  "verificationInputsSha256": "23face0d357862ea909585179979853dac6e5163a0286df5effa3f4c30ebda17",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -378,11 +378,11 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 549,
+    "matched": 579,
     "skipped": 1,
-    "unsupported": 44,
-    "total": 594,
+    "unsupported": 161,
+    "total": 741,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "dc1b3b094787c60a0720b6de6f17608ca609397677649ecbaa295a45f9fb8999"
+    "reportSha256": "f699b5d562f91267afe3cadb40707d47dee2d4ea5e61001594f5db5d51fafd66"
   }
 }

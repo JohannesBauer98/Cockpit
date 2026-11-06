@@ -413,16 +413,9 @@ func configuredClientChart(
   _ settings: String?, timeline: [TimelinePoint],
   openingPayments: (() throws -> [TimelinePoint])? = nil
 ) -> DashboardChartOutput {
-  let raw =
-    settings?.split(separator: ",").map {
-      $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-    } ?? []
-  let aspects: [DashboardClientSeries] =
-    raw.isEmpty
-    ? [.totals, .investedCapital, .delta] : raw.compactMap(DashboardClientSeries.init(rawValue:))
-  var unique: Set<DashboardClientSeries> = []
+  let selection = DashboardClientSeriesSelection(settings)
   var clientSeries = ClientChartSeries(timeline: timeline, openingPayments: openingPayments)
-  let series = aspects.filter { unique.insert($0).inserted }.compactMap {
+  let series = selection.chartSeries.compactMap {
     aspect -> DashboardChartOutput.Series? in
     guard let values = clientSeries.points(for: aspect, isReturn: false) else {
       return nil
@@ -431,12 +424,12 @@ func configuredClientChart(
       chartDate(day).map { DashboardChartOutput.Point(id: day, date: $0, value: value) }
     }
     return DashboardChartOutput.Series(
-      id: aspect.rawValue, label: values.label, points: points, color: nil, width: 1.7,
+      id: aspect.rawValue, label: aspect.selectionLabel, points: points, color: nil, width: 1.7,
       dashed: false, bar: values.bar)
   }
   let warnings =
-    !raw.isEmpty && series.count < Set(raw).count
-    ? ["Einige konfigurierte Datenreihen werden in dieser Ansicht noch nicht ausgewertet."] : []
+    selection.isEditable
+    ? [] : ["Einige importierte Diagrammreihen konnten nicht geladen werden."]
   return DashboardChartOutput(series: series, warnings: warnings + clientSeries.warnings)
 }
 

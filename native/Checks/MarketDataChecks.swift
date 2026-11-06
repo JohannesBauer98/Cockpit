@@ -158,7 +158,7 @@ func runMarketDataChecks() throws -> Int {
   try require(
     try parseJSONQuotes(json, properties: lastOnly).prices.count == 1,
     "JSON unterstützt negative Array-Indizes")
-  for invalidPath in ["$.data[?(@.close > 1)].date", "$..date", "$.data[0:2:2].date"] {
+  for invalidPath in ["$.data[?(@.close === 1)].date", "$..date", "$.data[0:2:2].date"] {
     rejected = false
     do {
       _ = try parseJSONQuotes(
