@@ -11,8 +11,9 @@ struct SettingsPage: View {
   @State private var undo = false
   @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
 
-  init(model: AppModel) {
+  init(model: AppModel, showsInactiveAssets: Binding<Bool>) {
     self.model = model
+    _showsInactiveAssets = showsInactiveAssets
     _currency = State(initialValue: model.document.baseCurrency)
   }
 
