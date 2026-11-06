@@ -120,7 +120,13 @@ struct RootView: View {
         if model.selection == .watchlists {
           sectionPage
         } else {
-          ScrollView { sectionPage }
+          ScrollView {
+            if model.selection == .trades {
+              sectionPage.containerRelativeFrame(.vertical)
+            } else {
+              sectionPage
+            }
+          }
         }
       }
       .id(model.selection == .accounts ? ledgerDetail : nil)
@@ -160,15 +166,24 @@ struct RootView: View {
   }
 
   private func sidebarSection(_ name: String, sections: [AppSection]) -> some View {
-    Section(name) {
+    let selectionAccent: Color? = switch model.selection {
+    case .allocation: AllocationStyle.accent
+    case .trades: WorkbenchStyle.accent
+    default: nil
+    }
+    return Section(name) {
       ForEach(sections) { section in
-        Label(section.title, systemImage: section.icon)
-          .tag(section)
-          .listItemTint(model.selection == .allocation ? AllocationStyle.accent : nil)
-          .listRowBackground(
-            section == .allocation && model.selection == .allocation
-              ? AllocationStyle.accent : Color.clear
-          )
+        let label = Label(section.title, systemImage: section.icon)
+        Group {
+          if section == .trades && model.selection == .trades {
+            label.foregroundStyle(.white)
+          } else {
+            label
+          }
+        }
+        .tag(section)
+        .listItemTint(selectionAccent)
+        .listRowBackground(section == model.selection ? selectionAccent ?? .clear : .clear)
       }
     }
   }
