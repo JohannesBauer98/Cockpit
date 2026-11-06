@@ -1,0 +1,324 @@
+{
+  "bank": "austriananadibank",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Kontoauszug01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-05-14T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "IBAN: TT40 1705 1256 3324 8502",
+          "exDate": null,
+          "amount": "250000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-05-19T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "IBAN: ur98 0202 5368 2910 8017",
+          "exDate": null,
+          "amount": "832000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-05-15T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": "ONLINE-FESTGELD / KONTO 12345555555",
+          "exDate": null,
+          "amount": "250000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kontoauszug02.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-12-09T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "IBAN: AT12 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "350000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-12-11T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "IBAN: AT12 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-12-16T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "IBAN: AT12 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "200000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2025-12-31T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": "Abschluss 31.12.2025",
+          "exDate": null,
+          "amount": "12391",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "4130",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4130",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Kontoauszug03.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-05T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "IBAN: AT11 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-11T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "IBAN: AT11 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-17T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Abrechnung zu Konto: 00123456678",
+          "exDate": null,
+          "amount": "250000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-11-04T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "IBAN: AT11 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-11-24T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "IBAN: AT11 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-11-24T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "IBAN: AT11 1234 1234 1234 1234",
+          "exDate": null,
+          "amount": "278400",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2025-11-17T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": "Abrechnung zu Konto: 00123456678",
+          "exDate": null,
+          "amount": "2275",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "758",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "758",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "af27b59da8645961e7e74ecceca5470995c0ce072a96908a24508c202394759d",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "da5e1f6e679b5dd0fe737eb826d603a36a7e400245fe1d70954c7e11af23f134"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "628568a824e34334a656858338c3f9038f85f18240a1c3cb054b848ca53b93aa"
+      },
+      {
+        "file": "Kontoauszug03.txt",
+        "sha256": "7f2e43d946a6369de590ec100634fc5a1fa97be7fdbad2a22a0c73c077621282"
+      }
+    ],
+    "executedAt": "2026-11-06T11:34:41.774103+00:00"
+  }
+}

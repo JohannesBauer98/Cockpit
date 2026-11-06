@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:37:51.555173+00:00",
+  "implementation": "Nativer Swift-Adapter für Firstrade-USD-Handelsbestätigungen",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 3,
+    "financialMatchedDocuments": 3,
+    "originalFinancialRows": 3,
+    "nativeDebugChecks": 24,
+    "xmlRoundTrips": 3
+  },
+  "comparison": [
+    "ETF-Kauf, Aktien-Leerverkauf und Optionsverkauf stimmen in Valuta, Richtung, Betrag, Stückzahl, Symbol, Wertpapiername und geordneten Gebühren mit PP 0.90.0 überein.",
+    "Die neunstellige CUSIP beziehungsweise siebenstellige Optionskennung steht im WKN-Feld.",
+    "Gegenbuchungen, getrennte Zuordnung von Aktie und Option bei gleichem Symbol sowie drei XML-Rundläufe sind separat geprüft."
+  ],
+  "limits": [
+    "Geprüft sind die beiden öffentlichen USD-Handelslayouts mit einstelliger Stückzahl, wie im Originalextraktor. Widersprüchliche Beträge oder Datumsangaben, Fremdwährung und unbekannte Gebühren sperren den Beleg.",
+    "Der gedruckte USD-Bruttobetrag bestimmt den Abgleich. Optionsdetails außerhalb der Original-Wertpapierkennung werden nicht als separate Felder gespeichert.",
+    "Der Swift-Test ruft den öffentlichen Parser im separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/firstradesecuritiesinc/firstradesecuritiesinc.pp-0.90.0.json",
+    "originalReportSha256": "6798126b3abd05fa045849b82a7845ff47ef39471e0b0c89ed5e220e50e92474",
+    "nativeSources": {
+      "native/Sources/PortfolioIO/FirstradePDFImport.swift": "a766d14402ab016b5e0ba2b73bf3162dec27028bb9377ac784a3c493082fc258",
+      "native/Checks/FirstradeChecks.swift": "ad3fbc437a6e610bebf6de4d81cffb2f7d586f2fce0b13c81d4ff3aacb9f6dcb"
+    },
+    "nativeExecutableSha256": "abb8b89fb4a0fb55d5cb75d70502152b923c1f33ade310edd20a4d126cae7580",
+    "nativeDebugLogSha256": "e50deb9f7835f786465bf78feef9e328eb924fe74862d7fdc9a89050bd2aa320"
+  }
+}

@@ -17,7 +17,27 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Auch der Original-Extractor verarbeitet diese Abschnitte nicht; kein fehlender Originalport wird daraus abgeleitet. |
 
-56 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 86 Familien bleiben offen. Der Originalkorpus vergleicht 1039 finanzielle Belege und 15 reine Hinweise aus 1305 Originaltexten. 251 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+75 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 67 Familien bleiben offen. Der Originalkorpus vergleicht 1134 finanzielle Belege und 15 reine Hinweise aus 1403 Originaltexten. 254 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+
+- **Advanzia.** Tagesgeld und Mastercard-Abrechnungen mit Buchungstag, Soll- und Habenzinsen und Abgleich des gedruckten Saldos.
+- **AJ Bell.** GBP-Kauf und -Verkauf mit SEDOL, Handelszeit und Sekundenformat, Referenz und Ordergebühr.
+- **akf bank.** EUR-Kontoauszüge mit Valuta, Überweisungen, Festgeld, Gebühren und geordneten Steuerabzügen je Zinsblock.
+- **ABN AMRO.** EUR-Tagesgeld und Zinsen mit Saldenprüfung. Ein Original mit widersprüchlicher Steuerverbuchung bleibt gesperrt.
+- **Austrian Anadi Bank.** EUR-Tages- und Festgeld, Ein- und Auszahlungen, Zinsertrag und KESt. Widersprüchlicher Originalsaldo geschützt.
+- **Barclays.** EUR-Kreditkartenauszüge mit Wertstellung, Soll- und Habenzinsen, Abgeltungsteuer und Soli. Saldenlücken werden angezeigt.
+- **Radicant.** CHF-Einzelabrechnungen von Radicant für Kauf, Zeichnung, Verkauf und Rücknahme mit ISIN und Valor ohne FX.
+- **Bondora.** EUR-Go-&-Grow-Auszüge mit deutschen und englischen Betrags- und Datumsformaten, Zinsen und Saldenwarnung.
+- **CommSec.** AUD-Aktienabrechnungen mit Ticker, Brokerage und GST. Die Vorschau erklärt die PP-Bruttowertabweichung.
+- **Computershare.** USD-Mitarbeiterkaufplan mit CUSIP, Ticker und Kaufgebühren. Gedruckte Dividendenübersicht wird angezeigt.
+- **Estateguru.** Deutsche und englische EUR-Transaktionsberichte mit Kapitalbewegungen, Zinsen, Gebühren und Saldenwarnung bei unvollständigem Saldoabgleich.
+- **E*TRADE.** USD-Kauf, Verkauf und Mitarbeiteraktien-Freigabe mit Einlieferung, Verkauf und Steuerentnahme.
+- **Firstrade.** USD-ETF-Kauf, Aktien-Leerverkauf und Optionsverkauf mit Kontraktkennung, Valuta und Gebühren.
+- **Hargreaves Lansdown.** GBP-Einzelkäufe und -verkäufe mit Pence-Kurs, Handelstag, Ticker oder ISIN und Provision.
+- **KFintech.** INR-Fonds-Sammelauszüge mit Handel, Dividenden, Steuern und Gebühren. Symbolische Bestandseröffnungen und bekannte ausgelassene Stornos werden angezeigt.
+- **SelfWealth.** AUD-Einzelgeschäfte mit Ticker und Gebühren. Ein Originalverkauf mit widersprüchlichem Netto bleibt gesperrt.
+- **Stakeshop.** Australische AUD-Handelsbestätigungen mit ASX-Ticker, Bestätigungsnummer und Brokerage.
+- **Swisscard.** Kartenabrechnungen mit Zahlungen, Rückerstattungen, Gebühren und Wechselkursangaben in der Notiz. Die Summe der neuen Umsätze wird abgeglichen.
+- **VZ Depotbank.** CHF-Käufe, Emissionszeichnungen und Ausschüttungen mit Valor, Ausführungszeit, Ex-Tag, Steuern und Gebühren.
 
 - **DAB.** 55 von 65 öffentlichen Belegen, 95 Originalbuchungen und 86 geordnete Units. Zehn Layouts bleiben geschützt, darunter alle fünf vom Original als Fehler markierten Fälle.
 - **Onvista.** 67 finanzielle Vergleiche und drei reine Hinweise aus 86 öffentlichen Belegen. 16 geschützte Varianten, 70 XML-Rundläufe.

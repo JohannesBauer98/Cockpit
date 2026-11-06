@@ -78,6 +78,18 @@ do {
       { try runWealthsimpleChecks() },
       { try runThurgauerKantonalbankChecks() },
       { try runSchwabChecks() },
+      { try runAustrianAnadiBankChecks() },
+      { try runHargreavesLansdownChecks() },
+      { try runETradeChecks() },
+      { try runFirstradeChecks() },
+      { try runKFintechChecks() },
+      { try runAkfBankChecks() },
+      { try runABNAMROChecks() },
+      { try runBarclaysBankIrelandChecks() },
+      { try runCommSecChecks() },
+      { try runBondoraCapitalChecks() },
+      { try runContractNotePDFChecks() },
+      { try runPaymentStatementPDFChecks() },
     ]
     io = try checks.reduce(0) { total, check in total + (try check()) }
       + (example?.checkXMLRoundtrip() ?? 0)

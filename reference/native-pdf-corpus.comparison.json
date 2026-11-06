@@ -1,7 +1,7 @@
 {
-  "checkedAt" : "2026-11-06T11:28:57Z",
+  "checkedAt" : "2026-11-06T11:50:50Z",
   "implementation" : "Native Swift PortfolioIO",
-  "matched" : 1039,
+  "matched" : 1134,
   "mismatches" : [
 
   ],
@@ -1181,7 +1181,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:18.748440+00:00",
+        "executedAt" : "2026-11-06T11:43:56.786429+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -2180,7 +2180,7 @@
             "sha256" : "65b767a0fc37b513e245ff984b05e870e7ad570a4defc8ebdb91cbd869fe9334"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -2361,7 +2361,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:20.194697+00:00",
+        "executedAt" : "2026-11-06T11:43:57.639738+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -2532,7 +2532,7 @@
             "sha256" : "23894f2726e29f8b0502c9a30533ef0afe2bc7b5de81957c90d69be84ce57921"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -2940,7 +2940,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:22.174566+00:00",
+        "executedAt" : "2026-11-06T11:43:58.984895+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -3323,7 +3323,7 @@
             "sha256" : "cd777012ea65d7d314028aaf28d638e6b400323ea8697d0aa7cf7f85e95217cc"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -3571,7 +3571,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:23.821706+00:00",
+        "executedAt" : "2026-11-06T11:44:00.123725+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -3806,7 +3806,7 @@
             "sha256" : "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -4004,7 +4004,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:25.058676+00:00",
+        "executedAt" : "2026-11-06T11:44:01.122088+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -4183,7 +4183,7 @@
             "sha256" : "ee14218556651321559ff2354439befd89ed6c8fdae5a413d2538e0f1bc58392"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -4605,7 +4605,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:26.756448+00:00",
+        "executedAt" : "2026-11-06T11:44:02.455930+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -4996,7 +4996,7 @@
             "sha256" : "153ae9295b82e7f680155fbf062cd12c3f60ba77e5fad4cd78be56991d5c571b"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -5341,7 +5341,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:28.207469+00:00",
+        "executedAt" : "2026-11-06T11:44:03.483143+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -5664,7 +5664,7 @@
             "sha256" : "6342455d2810998ff8b19322d7b77960b0a4fb5530320e96739f58dc0c663ab1"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -5876,7 +5876,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:29.507815+00:00",
+        "executedAt" : "2026-11-06T11:44:04.400564+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6051,7 +6051,7 @@
             "sha256" : "43b77a34b32ca9d55dbaea88edc3a90de5f943b92ca42258bc7ed079aec5f6c1"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -6169,7 +6169,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:30.795955+00:00",
+        "executedAt" : "2026-11-06T11:44:05.227329+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6268,7 +6268,7 @@
             "sha256" : "f7d3ec6b1b4b713882025e561162d1949693c86a41edb3771341f6f9372f43dc"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -6426,7 +6426,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:32.035698+00:00",
+        "executedAt" : "2026-11-06T11:44:06.066192+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -6561,7 +6561,7 @@
             "sha256" : "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -7490,7 +7490,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:34.565302+00:00",
+        "executedAt" : "2026-11-06T11:44:08.048385+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8085,7 +8085,7 @@
             "sha256" : "80847895837a73a0f6c1c556b7e2acbb02ee9233384fbcc32c9f265a54149792"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -8134,7 +8134,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:35.347063+00:00",
+        "executedAt" : "2026-11-06T11:44:08.846868+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8173,7 +8173,7 @@
             "sha256" : "b2b95f286905d55737b69e9d760a07006ccb39ff3d2836d33973601d5e8c50dd"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -8425,7 +8425,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:36.382367+00:00",
+        "executedAt" : "2026-11-06T11:44:10.293984+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -8632,7 +8632,7 @@
             "sha256" : "c69d5461c67a5bf91c4ef8a93123a17cb3b938c80febb17080b42a7b976955af"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -8939,7 +8939,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:37.461262+00:00",
+        "executedAt" : "2026-11-06T11:44:11.756739+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -9206,7 +9206,7 @@
             "sha256" : "575e12ba8f574f3f3d3af276c6addd08d0e693fbba3cb2933421e76afcc32b6e"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -9619,7 +9619,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:38.594829+00:00",
+        "executedAt" : "2026-11-06T11:44:13.450282+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -9970,7 +9970,7 @@
             "sha256" : "cdd707ad710518acafb1b8276104992ed47eccf1fe3f24d6a1ea2fc1541b5136"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -10348,7 +10348,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:41.265469+00:00",
+        "executedAt" : "2026-11-06T11:44:16.350173+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -10671,7 +10671,7 @@
             "sha256" : "4a4b146fecab8afb9ee94f11403be82864a4dec47a61afccbcb248ae75cdb7a9"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -10720,7 +10720,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:42.261781+00:00",
+        "executedAt" : "2026-11-06T11:44:17.216008+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -10759,7 +10759,7 @@
             "sha256" : "33b1738498980a9afc13e3a2ffebfcd098eb24e1398e3161318b90774b75197f"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -10784,7 +10784,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:42.928558+00:00",
+        "executedAt" : "2026-11-06T11:44:18.710348+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -10799,7 +10799,7 @@
             "sha256" : "a3f7809ac7375eebb17bb2a9dd8401f2fb1f77d665760fb31e656766a1f8d252"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -10824,7 +10824,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:43.615832+00:00",
+        "executedAt" : "2026-11-06T11:44:19.407382+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -10839,7 +10839,7 @@
             "sha256" : "0d4fb9ca5006a1aaa028006380c54c05f13cf9fb04122a11284c8d27da39b262"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -10868,7 +10868,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:44.317092+00:00",
+        "executedAt" : "2026-11-06T11:44:20.035319+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -10887,7 +10887,7 @@
             "sha256" : "bc297f8516dbab23fe25bb05c1fe1a033623db0ebe9488db356e17d84384052b"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -10932,7 +10932,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:45.098866+00:00",
+        "executedAt" : "2026-11-06T11:44:20.915309+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -10967,7 +10967,7 @@
             "sha256" : "64e0217828d0ca4aee7fdc35d878eed37e371c586513535d63a902bb49c01a97"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11061,7 +11061,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:45.956237+00:00",
+        "executedAt" : "2026-11-06T11:44:21.648273+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11144,7 +11144,7 @@
             "sha256" : "98a71578fa259ca9030fbff59d2c1b4c549e8b457cdb811810eb979e8e872be1"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11165,7 +11165,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:46.846060+00:00",
+        "executedAt" : "2026-11-06T11:44:22.233980+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11176,7 +11176,7 @@
             "sha256" : "2dc7cd9d5bc97fb2e9e51c1886e4ee202586248badc53e94bbf5af1f0fa361fe"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11209,7 +11209,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:48.070395+00:00",
+        "executedAt" : "2026-11-06T11:44:22.782259+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11232,7 +11232,7 @@
             "sha256" : "d8b4c095ab8e01691afa81a64240f2154286d55465cd66773c69f95acff0bf2f"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11253,7 +11253,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:49.045795+00:00",
+        "executedAt" : "2026-11-06T11:44:23.347277+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11264,7 +11264,7 @@
             "sha256" : "1e2ad9a4f089b567ccae92909ade513c885bebf256b9cf955ecd132ded3c3ba4"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11285,7 +11285,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:49.833970+00:00",
+        "executedAt" : "2026-11-06T11:44:23.971588+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11296,7 +11296,7 @@
             "sha256" : "08f60d4f42763eb3b1d848021cb46bc9889724166df23f880247cefd8b925f35"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11317,7 +11317,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:50.609779+00:00",
+        "executedAt" : "2026-11-06T11:44:24.707911+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11328,7 +11328,7 @@
             "sha256" : "a9d8854d5b0265044479108dcedcab6b93e1e04c2f5eaba1e22277b26d5df4aa"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11349,7 +11349,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:51.414265+00:00",
+        "executedAt" : "2026-11-06T11:44:25.464449+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11360,7 +11360,7 @@
             "sha256" : "ca062c3243e719f5da993b9c88e3fb9e4afcf794b0097d8315ca6e156dd5b320"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11381,7 +11381,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:52.194797+00:00",
+        "executedAt" : "2026-11-06T11:44:26.240390+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11392,7 +11392,7 @@
             "sha256" : "90ac206c73c50e7b9e6df33a9ec07cf7e1cdb9fe4b11d672a0b85d04ef335590"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11413,7 +11413,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:52.869890+00:00",
+        "executedAt" : "2026-11-06T11:44:26.879886+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11424,7 +11424,7 @@
             "sha256" : "c8326b807e7de2bfaf611b647305b5ecdeba87e72daeedf847ff827c87a9a776"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11445,7 +11445,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:53.519648+00:00",
+        "executedAt" : "2026-11-06T11:44:27.569499+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11456,7 +11456,7 @@
             "sha256" : "6fbcd28734d7dc3373d958b3e41878c1f85b54ed2bbb7f486e6a997272dedbd0"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11477,7 +11477,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:54.172965+00:00",
+        "executedAt" : "2026-11-06T11:44:28.400200+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11488,7 +11488,7 @@
             "sha256" : "dc0e5f81cf2bdc0cd4a5b6ed5c922a0157be25998ccf972750dc54b93d02a016"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11509,7 +11509,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:54.831091+00:00",
+        "executedAt" : "2026-11-06T11:44:29.093509+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11520,7 +11520,7 @@
             "sha256" : "372a10da3e51a77c33358b24ed20f4a5b44666fe1a44856d6fd980e0d0e108b7"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11549,7 +11549,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:55.492029+00:00",
+        "executedAt" : "2026-11-06T11:44:29.766516+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11568,7 +11568,7 @@
             "sha256" : "413d08563b4c21016d9ab54511a944921a5a7394e4a62fe585bc1f92a405f5d1"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11593,7 +11593,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:56.222757+00:00",
+        "executedAt" : "2026-11-06T11:44:30.589705+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11608,7 +11608,7 @@
             "sha256" : "f1d8e42926b474635d0bedc79c6c4e11ba8ba61d68b31c499c65299c8bc2288f"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11641,7 +11641,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:56.891646+00:00",
+        "executedAt" : "2026-11-06T11:44:31.305230+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11664,7 +11664,7 @@
             "sha256" : "5110cfe17a5489a287dfd37e116f1f70c44d5753c39ec062707c838f2cc0d75a"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11693,7 +11693,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:57.545559+00:00",
+        "executedAt" : "2026-11-06T11:44:32.050851+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11712,7 +11712,7 @@
             "sha256" : "1e4271c7a004ad869b5e5255ef4b33c1f6b311cb0b74866af8b56d36c347c576"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11738,7 +11738,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:58.215665+00:00",
+        "executedAt" : "2026-11-06T11:44:32.734519+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11753,7 +11753,7 @@
             "sha256" : "17f7fdf91f14f806cec5e4794376de5acb9c495fcf7218e55f303ec685828e6f"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11782,7 +11782,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:58.910164+00:00",
+        "executedAt" : "2026-11-06T11:44:33.349592+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11801,7 +11801,7 @@
             "sha256" : "a4892880c6a08d3534bd6100ac8630b00b381176bdfeb55285787dc74adca99a"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11838,7 +11838,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:21:59.576662+00:00",
+        "executedAt" : "2026-11-06T11:44:34.023399+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11865,7 +11865,7 @@
             "sha256" : "2bb2274b8a732a665027edddcbb2cabbcee326316051827481cdcd2812133d82"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11895,7 +11895,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:00.299934+00:00",
+        "executedAt" : "2026-11-06T11:44:34.654867+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11914,7 +11914,7 @@
             "sha256" : "15b16dc2c916295edfba6d1bfa4165efbf5144fbd5685bd6bc74a5a39a81e8ad"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11943,7 +11943,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:01.005719+00:00",
+        "executedAt" : "2026-11-06T11:44:35.272677+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -11962,7 +11962,7 @@
             "sha256" : "a88404324e2f6f9d8f84fb35a064f743b133eb4d65b21c24d3894727ca273646"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -11987,7 +11987,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:01.622020+00:00",
+        "executedAt" : "2026-11-06T11:44:35.868451+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12002,7 +12002,7 @@
             "sha256" : "5df5f880b52832c849a617454211a980ab138e00c13c9ad58aaaa938801f3578"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12027,7 +12027,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:02.260171+00:00",
+        "executedAt" : "2026-11-06T11:44:36.457755+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12042,7 +12042,7 @@
             "sha256" : "b912bc82771465669b1652b83b7dbe81e8adfb7b952bc0f426d01609701f1fb7"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12067,7 +12067,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:03.172480+00:00",
+        "executedAt" : "2026-11-06T11:44:37.165331+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12082,7 +12082,7 @@
             "sha256" : "3d6f681dea6599d03d2500abde00399b3bf21252a356331a4ff903a34adb6e5a"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12107,7 +12107,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:03.880709+00:00",
+        "executedAt" : "2026-11-06T11:44:37.825586+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12122,7 +12122,7 @@
             "sha256" : "db274709222762fdd1caa119ba666d057adea2a78cd0a37c26c71ecc754c5740"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12147,7 +12147,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:04.707454+00:00",
+        "executedAt" : "2026-11-06T11:44:38.484488+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12162,7 +12162,7 @@
             "sha256" : "d3971af1c9b8750598a307e45195f3c578f6eae10580bd7fbe1e61d6dd8b689d"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12199,7 +12199,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:05.561413+00:00",
+        "executedAt" : "2026-11-06T11:44:39.169919+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12226,7 +12226,7 @@
             "sha256" : "38bd2ff4149216498e3fba2fe0978b9cfe1988a99fa1013cbb48e3a2547bb7c7"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12247,7 +12247,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:06.402278+00:00",
+        "executedAt" : "2026-11-06T11:44:39.854319+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12258,7 +12258,7 @@
             "sha256" : "cecf6d2ec2c3f57ce6c6b6f41c588c5d2c3dcaddffe9fc4900053d1f59425832"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12283,7 +12283,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:07.363321+00:00",
+        "executedAt" : "2026-11-06T11:44:40.420924+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12298,7 +12298,7 @@
             "sha256" : "b7e126d6ab4dc5fb41c63ad9facadb3f1db577bf76fcd227b3c8b3474ea6360c"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12323,7 +12323,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:08.347178+00:00",
+        "executedAt" : "2026-11-06T11:44:41.187199+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12338,7 +12338,7 @@
             "sha256" : "b1ee3746552c0f27b1bb9ea3117cdffc9212f1f7d53826b685215f9f5fac80c5"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12371,7 +12371,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:09.696029+00:00",
+        "executedAt" : "2026-11-06T11:44:41.976897+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12394,7 +12394,7 @@
             "sha256" : "dcff6edc7ce42a3141b2c38842d46266fe45778e78955d6f8276eba17ab419dc"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12425,7 +12425,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:11.301832+00:00",
+        "executedAt" : "2026-11-06T11:44:42.742103+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12440,7 +12440,7 @@
             "sha256" : "28de7832eedba45bdec54208db49b9303c4ca857228604e9430cba4fa077acd7"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12473,7 +12473,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:22:12.790022+00:00",
+        "executedAt" : "2026-11-06T11:44:43.489810+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12496,7 +12496,7 @@
             "sha256" : "54b3da5179539873bb5c0e6c74c0fc623a853a7aabaa7762e0bc5bbf9ae93ed3"
           }
         ],
-        "harnessSha256" : "92069ca4c6f38d7d404f726e6ce8923ff81f38e41581486f73d522c7292557cf",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12517,7 +12517,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:24:21.721034+00:00",
+        "executedAt" : "2026-11-06T11:44:44.350549+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12528,7 +12528,7 @@
             "sha256" : "d8570b8e50b440ad523bacf73b4387d0d8a616dc3b0ef061aa7a222c2c99bf2c"
           }
         ],
-        "harnessSha256" : "7b462325ca66cfa1f72d2caf6eec16293ad8decad75e12086c989d6f9ff1623a",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
@@ -12549,7 +12549,7 @@
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine" : "Portfolio Performance",
-        "executedAt" : "2026-11-06T11:26:48.631433+00:00",
+        "executedAt" : "2026-11-06T11:44:44.992826+00:00",
         "existingSecurity" : {
           "currency" : null,
           "isin" : null
@@ -12560,17 +12560,1266 @@
             "sha256" : "4f6bced0f3293c0c9b6af7a12f4baf6528556578604e2b3dbbd0d758b210b801"
           }
         ],
-        "harnessSha256" : "c361d2124b2265752e2c43482df732e395d4026145490911cd74d30b433f1988",
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
         "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version" : "0.90.0"
       },
       "skipped" : 0,
       "total" : 1
+    },
+    {
+      "bank" : "austriananadibank",
+      "cases" : [
+        {
+          "errors" : [
+            "Austrian Anadi Bank: Kopf- und Tabellen-Endsaldo widersprechen sich."
+          ],
+          "file" : "Kontoauszug01.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 2,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:45.558101+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "da5e1f6e679b5dd0fe737eb826d603a36a7e400245fe1d70954c7e11af23f134"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "628568a824e34334a656858338c3f9038f85f18240a1c3cb054b848ca53b93aa"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "7f2e43d946a6369de590ec100634fc5a1fa97be7fdbad2a22a0c73c077621282"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "hargreaveslansdownplc",
+      "cases" : [
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 4,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:46.127122+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "3810652713fdb0a4bf16a06890e94ff77b154b427d2b3f29bdfb9b33edf1d7b8"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "5357823b127581a7a86937d3a52f16f378f5feb09645376651d05b26aaca4822"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "f636327f021b45feaefed577bd52426293120bc0c71e08c1694e88a1f280ad99"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "1e2cf807c1df56a06c0bd7ee84225f3b549e53b3dbf95b50ce68d6722aa4af50"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 4
+    },
+    {
+      "bank" : "etrade",
+      "cases" : [
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Release01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 3,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:46.725593+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "09634a32e43384e9e95a8b14c61f25ee25b4708bdee5b8709e1fffa121b440f7"
+          },
+          {
+            "file" : "Release01.txt",
+            "sha256" : "1308426a1f5f2c8cd6327b654baa74645c1be4ff77df3499a38fef36e4cadd4b"
+          },
+          {
+            "file" : "Sell01.txt",
+            "sha256" : "7a912fab452048373372d49b09264d1a518b2f013450baf5f8035c46fa908703"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "firstradesecuritiesinc",
+      "cases" : [
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sale01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sale02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 3,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:47.280147+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "120b8b044e870442ac8c1f715cea8c7c8c801ee67cd201cedb17b6143aa440ca"
+          },
+          {
+            "file" : "Sale01.txt",
+            "sha256" : "5c0ecf541e98ab0d47392627e39ccef31f4f80b684399fdaad8fb97bdb210861"
+          },
+          {
+            "file" : "Sale02.txt",
+            "sha256" : "897ee0a5afa3c17b21cb7267127ab3c9581c9902ffcea167883b957b7a04a9e4"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "kfintech",
+      "cases" : [
+        {
+          "file" : "consolidated_account_statement01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "consolidated_account_statement02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "consolidated_account_statement03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 3,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:48.066553+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "consolidated_account_statement01.txt",
+            "sha256" : "aa4679b2dbd531e6ffa767505957733fa8564851da9d23b50b9005849813f759"
+          },
+          {
+            "file" : "consolidated_account_statement02.txt",
+            "sha256" : "cff3a36d61fbd71355306348d5de95639ef49ebacb3d96df0464caecf7d9793b"
+          },
+          {
+            "file" : "consolidated_account_statement03.txt",
+            "sha256" : "85824439417f4a9e6e66356495d2b3aa7a5b954831d82bf823ba8f026d0523e9"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "basellandschaftlichekantonalbank",
+      "cases" : [
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 4,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:48.743637+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "88744346efcbe49d25b68ab6879fefb943a7a7d94b03be71b29817e5fa0735a7"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "7393a587bda9c984d0c4e89f9e01b3ca092de2ab10e55dca09ea226ce17d24c0"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "468042a675a4489b059ea70bcee29289072933abc7b7af7ad0896459086bf8db"
+          },
+          {
+            "file" : "Verkauf02.txt",
+            "sha256" : "26cbe40ec696c4479d7b51e56c315bb4ece0aef3ef1cdf14484fa9307bfb8ab8"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 4
+    },
+    {
+      "bank" : "stakeshopptyltd",
+      "cases" : [
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 4,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:49.438271+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "cc19abbd4778c812f856688784c7a3fb6a7f90a15cf71ce322593af5525a4a5c"
+          },
+          {
+            "file" : "Buy02.txt",
+            "sha256" : "b67a16ba5e3ce59e4337c33977d46a15d354c5480492db6e919dc9f81d083903"
+          },
+          {
+            "file" : "Sell01.txt",
+            "sha256" : "5d7c7ab3295aeabb7894f3d5b5c13b6a0dbf5ff5a260d8341f12af3e2656c1e8"
+          },
+          {
+            "file" : "Sell02.txt",
+            "sha256" : "a33e965549d856b8183691e7366011caf0c5973150f1b89f8a36dc1df32726b7"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 4
+    },
+    {
+      "bank" : "selfwealth",
+      "cases" : [
+        {
+          "file" : "Buy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Buy04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Sell01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "SelfWealth: Brutto, Netto und Gebühren stimmen nicht überein."
+          ],
+          "file" : "Sell02.txt",
+          "status" : "unsupported"
+        }
+      ],
+      "matched" : 5,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:50.303472+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Buy01.txt",
+            "sha256" : "7eecb5f1dc0a17b5e15fffab35029c345bf165f006fe66b859ca2cec867b0660"
+          },
+          {
+            "file" : "Buy02.txt",
+            "sha256" : "44b10d10a260c5c72957d5ad7ffe46f2e94a598962064446eb3352ed1b244cbc"
+          },
+          {
+            "file" : "Buy03.txt",
+            "sha256" : "a38f5e4298b3f81d3c7a677e2753ac0b0dda0f7f84f790b14bc516360c6f2ade"
+          },
+          {
+            "file" : "Buy04.txt",
+            "sha256" : "9dc17495ca2748305a2dc8757f85bbc3edeee5ed52632af060575b9c21e06dc9"
+          },
+          {
+            "file" : "Sell01.txt",
+            "sha256" : "fa45ac3cb4c95870b3bd3d420272ff1f59d877a6d036b45c4053dd91ae274c92"
+          },
+          {
+            "file" : "Sell02.txt",
+            "sha256" : "ab5c59b15e6fddd873627e2094498a21207df7b9e9dcbe897a063cb28d3a716e"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 6
+    },
+    {
+      "bank" : "ajbellsecuritieslimited",
+      "cases" : [
+        {
+          "file" : "SecurityBuy01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "SecurityBuy02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "SecurityBuy03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "SecuritySale01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "SecuritySale02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 5,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:51.177399+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "SecurityBuy01.txt",
+            "sha256" : "39bb9ebdc5705e6dd113d52b4735fd2dd0c4530ba3a4207bc44e02e791fb7691"
+          },
+          {
+            "file" : "SecurityBuy02.txt",
+            "sha256" : "c3135ea0bd8d1d7bbdc0e974154e4869b9cc55ba51ae6e2a1a3b623aa5989198"
+          },
+          {
+            "file" : "SecurityBuy03.txt",
+            "sha256" : "65fb0476011f178c837cf2a0476ee16a225fa5304429e70931457c3d2b470819"
+          },
+          {
+            "file" : "SecuritySale01.txt",
+            "sha256" : "6e13240fd4514577ab9144f921f2cf98deaf9063e61c14fa5067cc9d7d6766bd"
+          },
+          {
+            "file" : "SecuritySale02.txt",
+            "sha256" : "d0a7727eebfeaad23523f31ac401ada67d720ee219f1d46416afced8d1479f23"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 5
+    },
+    {
+      "bank" : "computershare",
+      "cases" : [
+        {
+          "file" : "Depotauszug01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 1,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:51.795603+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Depotauszug01.txt",
+            "sha256" : "afa47ac68d6a0083d6ec803ad75fc2a499aa04a00e0af31c79231db90b57eeca"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 1
+    },
+    {
+      "bank" : "akfbank",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug14.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 13,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:52.605517+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "117f54c0979c3863cb9976e13c05ed29c0f1157fb4f685f553524e23898c8b6b"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "3dd36c5c3a9b351325c6f1eda87999bf4ad57c09ff9b0a51b71ef627d64fa333"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "31f54f51aec93c245b02da595de054781284edc50a968739e51aa08d6771e139"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "39edc6d000aed28fe9b158df16722dcac98205c80906fe9c3234d4a9222d2440"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "8aef45e34814b5024a82682cb97fea7ad61f43072d4c34dc789d836118298a50"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "424420e9035c084fffa8731cce2d1b0e8d474950eb20c6e59b8661792edc4b52"
+          },
+          {
+            "file" : "Kontoauszug07.txt",
+            "sha256" : "68d77251bc005d1f641c98f3a2ec146c5f36e832f725f6f99cce129ad7787213"
+          },
+          {
+            "file" : "Kontoauszug08.txt",
+            "sha256" : "2975b78336e0678c01b25c67aa51a095b6e5cc044535f9daa583bd0b2c6aa68f"
+          },
+          {
+            "file" : "Kontoauszug09.txt",
+            "sha256" : "c75f99e89e60b092534f26b0d9c6cff33cfdf4f1ca25c12176344406e5b0f75d"
+          },
+          {
+            "file" : "Kontoauszug10.txt",
+            "sha256" : "1ee2086e0077953abbf8900c486004b1975a40fbe07a3e106d205f39b0840bd4"
+          },
+          {
+            "file" : "Kontoauszug12.txt",
+            "sha256" : "d365b514037ad577ecfde2fd6e7fdd7ebe990dc3bea080fbfa1d7cbcb7221835"
+          },
+          {
+            "file" : "Kontoauszug13.txt",
+            "sha256" : "1a54b228b30a680128323ab33be231b64a6f5775657b0d66e95cda8e1fdeba44"
+          },
+          {
+            "file" : "Kontoauszug14.txt",
+            "sha256" : "e20e4871f7ec37809ad30639039d5f4c1ef3d987ee0ed058039cb3ddb1c3564e"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 13
+    },
+    {
+      "bank" : "swisscardaecs",
+      "cases" : [
+        {
+          "file" : "Kreditkartenabrechnung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kreditkartenabrechnung02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kreditkartenabrechnung03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 3,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:53.231097+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kreditkartenabrechnung01.txt",
+            "sha256" : "b394887fa81c526a5a4493f5721429da643c6a8f6292000b98ab88cd265c83c6"
+          },
+          {
+            "file" : "Kreditkartenabrechnung02.txt",
+            "sha256" : "40a08dc3f957c31571f4f42a7c742976e493f67d7b90ad0c1fd0ea9b15efcbf3"
+          },
+          {
+            "file" : "Kreditkartenabrechnung03.txt",
+            "sha256" : "be75d1e47f29bc1d4d9173facde9f04f43871dd81b131f725316570e16d75653"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "estateguru",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug07.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 7,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:53.900040+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "df70f0dd11fb5fd35d5c6f11adae81a7d899f319905a488c224aab7c84601540"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "c74b3e6455ab7991c68b4176e96b1c919c3b2466c39635fce05ae6f7b1c6f33b"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "08209e8e51b9a4d661972a8022d9acfa5b77a6d3e3c5bb6aa6406d4af3a37f1c"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "e695591da6604273e1cc31163c403006589152fb805403b815f223e5926c4ebb"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "cbb1a8ac09ea627ab770f1370efccb22f1fe56e47fe04d787beb06f072141869"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "5e857fdb02bf6832a51ad0f1f3cf361ecf89d3db72f529fa750e833df107176d"
+          },
+          {
+            "file" : "Kontoauszug07.txt",
+            "sha256" : "b7dfea1ccfc1d786033d0fc474ae77c215674c1b1a8ade63419394903672857c"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 7
+    },
+    {
+      "bank" : "abnamrogroup",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "errors" : [
+            "ABN AMRO \/ MoneYou: Separat belastete Zinssteuern widersprechen dem PP-Buchungsbetrag und dem Auszugssaldo."
+          ],
+          "file" : "Kontoauszug02.txt",
+          "status" : "unsupported"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 2,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:54.482628+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "a21065f82ab2ba00c1aba69a963e3a9ad769d2ba436ea6e6669d7cc21de88644"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "5cbc1d76b1ba2fa17d913ecdccd7e7adac958cb7e49bd1d950de045543127dca"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "5a7367a124ed18e0899248e1e9cdeef6d17e14913fdee97cf702d4e639d933d5"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "barclaysbankirelandplc",
+      "cases" : [
+        {
+          "file" : "KreditKontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "KreditKontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "KreditKontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "KreditKontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "KreditKontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "KreditKontoauszug06.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 6,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:55.043214+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "KreditKontoauszug01.txt",
+            "sha256" : "2efe6852f8119ca1fcf1de26f671b1837fab29c36ca1e547364704858d9f8870"
+          },
+          {
+            "file" : "KreditKontoauszug02.txt",
+            "sha256" : "377046d422ef60cf7b3414fbad6124623ca5d53078b7edc2ab0ae317319166d8"
+          },
+          {
+            "file" : "KreditKontoauszug03.txt",
+            "sha256" : "6d1f2f538623f4bbc6c0b1e93450a3de4554d99e23b43b75ab44ce6ec381742a"
+          },
+          {
+            "file" : "KreditKontoauszug04.txt",
+            "sha256" : "972bad7ac20ead17db8adf34575ffaafb48b05b48aca2b84f208b3275cc8ffab"
+          },
+          {
+            "file" : "KreditKontoauszug05.txt",
+            "sha256" : "62e6207ad58699ac50b24c3bf27324d8f7f29f4b4210b09a7201490aeec9fdd4"
+          },
+          {
+            "file" : "KreditKontoauszug06.txt",
+            "sha256" : "eadc1d15c41ab45dc1b6193d1dfc000d62ba3882608dc079d51827998ad6f7df"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 6
+    },
+    {
+      "bank" : "commsec",
+      "cases" : [
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Verkauf01.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 3,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:44:55.584794+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "f6f4892c2bfde66e96eede031aa1770df81688ef3ee53d1860eefd28015a9a93"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "a1a7de142454d2ee6b9028d1b8c279ec166fa21c9e6f988a9e30cfa4486a0546"
+          },
+          {
+            "file" : "Verkauf01.txt",
+            "sha256" : "f70c3ccfb00b5425880bce43896d7ca73adf6480002347604bd52569f4c9d153"
+          }
+        ],
+        "harnessSha256" : "7e8b5c5a98546dd45ab5a564894d37ff7b7d59dfc30f5de985d9c9dd0f579d4d",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 3
+    },
+    {
+      "bank" : "advanziabank",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kreditkartenabrechnung01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kreditkartenabrechnung02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 5,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:45:09.362862+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "7404695b5e4c6895eff02cb1d25edda2e077d74057519f0519f704c15d02de3d"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "a5e82a07c9c25a606e32921e987c3fa04249a05c4d92c6e019b3c6baf0de69d3"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "a931f1281641c64bb74f22bd18ff9ef19ee62cdbf4934a4e234e040bcfed69f6"
+          },
+          {
+            "file" : "Kreditkartenabrechnung01.txt",
+            "sha256" : "6a31fa27e9f9cd1b1565c7cc1b00e70a3b482f24db3b01b23702f6a4d7494a8d"
+          },
+          {
+            "file" : "Kreditkartenabrechnung02.txt",
+            "sha256" : "bc03760e6713e2eb2b2eec0eee0504519d6b27856092e9a2b2edde0337722954"
+          }
+        ],
+        "harnessSha256" : "6458de2d08f8acef884a98451f90d9b49340d9069f320691e17ac50f91019e26",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 5
+    },
+    {
+      "bank" : "bondoracapital",
+      "cases" : [
+        {
+          "file" : "Kontoauszug01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug03.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug04.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug05.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug06.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug07.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug08.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug09.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug10.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug11.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug12.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug13.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug14.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug15.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug16.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug17.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kontoauszug18.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 18,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:39:08.380139+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Kontoauszug01.txt",
+            "sha256" : "2a541e6a6d2982c6f60060238fedfc9ce531559432982aa17337ae605477a87d"
+          },
+          {
+            "file" : "Kontoauszug02.txt",
+            "sha256" : "2ba74e313fd20a31a333db9e1ee383637c3e290032e0ee8a7f423e4d5f414627"
+          },
+          {
+            "file" : "Kontoauszug03.txt",
+            "sha256" : "3195a020d00c0eb5933708dec6c9241284c97c94eec473afac7d5230356eb592"
+          },
+          {
+            "file" : "Kontoauszug04.txt",
+            "sha256" : "da88424509c4b53c2867f4c78fa488c6e4ae8149faa9db28c49bb000bf3d4174"
+          },
+          {
+            "file" : "Kontoauszug05.txt",
+            "sha256" : "4b5c2525f957ce2dc4811758b960f09cfe9588fe10e62347fbb2cf6b08b92f5c"
+          },
+          {
+            "file" : "Kontoauszug06.txt",
+            "sha256" : "474fa7b9bd2d37bcf55a9cc251c64a6d1fb09943618d7f96947c7d2a82e2c14d"
+          },
+          {
+            "file" : "Kontoauszug07.txt",
+            "sha256" : "d91a43f082a992e9d94ac1aa02defe63b67e21ff309e9d1ec0c5ebcb3335cde8"
+          },
+          {
+            "file" : "Kontoauszug08.txt",
+            "sha256" : "dccc207ea2ed3e1e8ee2b0173a63fd3e52432b106351e5f2b37de805bcd825fd"
+          },
+          {
+            "file" : "Kontoauszug09.txt",
+            "sha256" : "b8a92e399fe1b39112e5a7d99f6c72ab18e3aa547821722205a8aa05c0df26d0"
+          },
+          {
+            "file" : "Kontoauszug10.txt",
+            "sha256" : "9ec19df55eb721fc0a67779a37bac7aed9fe0a25ecd6114320bac738f1b29dc7"
+          },
+          {
+            "file" : "Kontoauszug11.txt",
+            "sha256" : "daabf06a044d5503b6d177233e465718b1af591291ca2f29ac9c069009119e7b"
+          },
+          {
+            "file" : "Kontoauszug12.txt",
+            "sha256" : "a75583934a773177a706aa23cddee342b6c1bd925400a6f0600df674a0bb4ad1"
+          },
+          {
+            "file" : "Kontoauszug13.txt",
+            "sha256" : "9fe012b366710c54ab7df861476d12e8f093a029c1abe6e07a812f4c5d40b015"
+          },
+          {
+            "file" : "Kontoauszug14.txt",
+            "sha256" : "f793e29ad0217817d6e786629e0107af6404d4c5780d52db7d19bed00fc71bef"
+          },
+          {
+            "file" : "Kontoauszug15.txt",
+            "sha256" : "2d743dec2187dd27664abc748d078abb19f3417377bb07ad6b5528a995a4a103"
+          },
+          {
+            "file" : "Kontoauszug16.txt",
+            "sha256" : "428031cecf890f3e96ebcc38d10e5f87baf61102c50970a9cc9e58cf38e5877f"
+          },
+          {
+            "file" : "Kontoauszug17.txt",
+            "sha256" : "c3a2e7deab1e6df86e7a638b1d5866b3049693af1742e1521f5a0d9e17e28ff8"
+          },
+          {
+            "file" : "Kontoauszug18.txt",
+            "sha256" : "3ea82cb36fd29b50a3a2572d98ea5740b9e036b4e134cdc1cea7edc407017130"
+          }
+        ],
+        "harnessSha256" : "8d6850b378345557c10f9d528e566346b2c11d27b7baec90fbc0d961b75d3d9b",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 18
+    },
+    {
+      "bank" : "vzvermoegenszentrumag",
+      "cases" : [
+        {
+          "file" : "Dividende01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Dividende02.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf01.txt",
+          "status" : "matched"
+        },
+        {
+          "file" : "Kauf02.txt",
+          "status" : "matched"
+        }
+      ],
+      "matched" : 4,
+      "originalProvenance" : {
+        "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine" : "Portfolio Performance",
+        "executedAt" : "2026-11-06T11:45:10.551515+00:00",
+        "existingSecurity" : {
+          "currency" : null,
+          "isin" : null
+        },
+        "fixtures" : [
+          {
+            "file" : "Dividende01.txt",
+            "sha256" : "273edc0819bee5b6c7bdda86caeed57528fd579c2ef9a7331b57fdf0f65d9c8f"
+          },
+          {
+            "file" : "Dividende02.txt",
+            "sha256" : "3d82fe4ba5315fd9e9f23be9fb52734cdea5ab44cfe94524018c6fefb3ea53b3"
+          },
+          {
+            "file" : "Kauf01.txt",
+            "sha256" : "69fd8a4a7e995ec1dc7b95de3620f9b44f57dd10acdecf0657eca50807f8a7bc"
+          },
+          {
+            "file" : "Kauf02.txt",
+            "sha256" : "cdc4effed404166829a9b0a4d7f248b4347cd36f818a6f9665c45f6a8844bc50"
+          }
+        ],
+        "harnessSha256" : "6458de2d08f8acef884a98451f90d9b49340d9069f320691e17ac50f91019e26",
+        "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding" : "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version" : "0.90.0"
+      },
+      "skipped" : 0,
+      "total" : 4
     }
   ],
   "skipped" : 15,
   "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total" : 1305,
-  "unsupported" : 251
+  "total" : 1403,
+  "unsupported" : 254
 }

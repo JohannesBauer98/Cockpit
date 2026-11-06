@@ -1,0 +1,1248 @@
+[
+  {
+    "bank": "basellandschaftlichekantonalbank",
+    "cases": [
+      {
+        "errors": [],
+        "file": "Kauf01.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2024-01-11T00:00",
+            "currency": "CHF",
+            "source": "Kauf01.txt",
+            "note": "Auftragsnummer AUF240111-",
+            "exDate": null,
+            "amount": "10551",
+            "shares": "1046700000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "LI1212200714",
+            "wkn": "121220071",
+            "securityCurrency": "CHF",
+            "securityName": "radicant SDG Impact Solutions Fund - Global Sustainable Bonds",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Kauf02.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-03-17T00:00",
+            "currency": "CHF",
+            "source": "Kauf02.txt",
+            "note": "Auftragsnummer AUF230317-",
+            "exDate": null,
+            "amount": "9038",
+            "shares": "800000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH1139780097",
+            "wkn": "113978009",
+            "securityCurrency": "CHF",
+            "securityName": "Zuercher Kantonalbank 2022-ohne festen Verfall auf Aktien",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Verkauf01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2023-12-19T00:00",
+            "currency": "CHF",
+            "source": "Verkauf01.txt",
+            "note": "Auftragsnummer AUF231219-",
+            "exDate": null,
+            "amount": "26608",
+            "shares": "2470600000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "LI1212200672",
+            "wkn": "121220067",
+            "securityCurrency": "CHF",
+            "securityName": "radicant SDG Impact Solutions Fund - Global Sustainable Equities",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Verkauf02.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2023-04-27T00:00",
+            "currency": "CHF",
+            "source": "Verkauf02.txt",
+            "note": "Auftragsnummer AUF230427-",
+            "exDate": null,
+            "amount": "9049",
+            "shares": "800000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "CH1139780097",
+            "wkn": "113978009",
+            "securityCurrency": "CHF",
+            "securityName": "Zuercher Kantonalbank 2022-ohne festen Verfall auf Aktien",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "90eed249d5e8998e148abae2dbc767b2affd790b03b32ba4efb651f22b5d2203",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Kauf01.txt",
+          "sha256": "88744346efcbe49d25b68ab6879fefb943a7a7d94b03be71b29817e5fa0735a7"
+        },
+        {
+          "file": "Kauf02.txt",
+          "sha256": "7393a587bda9c984d0c4e89f9e01b3ca092de2ab10e55dca09ea226ce17d24c0"
+        },
+        {
+          "file": "Verkauf01.txt",
+          "sha256": "468042a675a4489b059ea70bcee29289072933abc7b7af7ad0896459086bf8db"
+        },
+        {
+          "file": "Verkauf02.txt",
+          "sha256": "26cbe40ec696c4479d7b51e56c315bb4ece0aef3ef1cdf14484fa9307bfb8ab8"
+        }
+      ],
+      "executedAt": "2026-11-06T11:37:34.594190+00:00"
+    }
+  },
+  {
+    "bank": "stakeshopptyltd",
+    "cases": [
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Buy01.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-05-27T00:00",
+            "currency": "AUD",
+            "source": "Buy01.txt",
+            "note": "0000001",
+            "exDate": null,
+            "amount": "1045804",
+            "shares": "51200000000",
+            "fees": "300",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "FLT",
+            "securityCurrency": "AUD",
+            "securityName": "FLT",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "300",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Buy02.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-04-05T00:00",
+            "currency": "AUD",
+            "source": "Buy02.txt",
+            "note": "0000002",
+            "exDate": null,
+            "amount": "50300",
+            "shares": "100000000000",
+            "fees": "300",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "LLL",
+            "securityCurrency": "AUD",
+            "securityName": "LLL",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "300",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Sell01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2022-09-30T00:00",
+            "currency": "AUD",
+            "source": "Sell01.txt",
+            "note": "0000003",
+            "exDate": null,
+            "amount": "726740",
+            "shares": "51200000000",
+            "fees": "300",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "FLT",
+            "securityCurrency": "AUD",
+            "securityName": "FLT",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "300",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Sell02.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2023-03-13T00:00",
+            "currency": "AUD",
+            "source": "Sell02.txt",
+            "note": "0000004",
+            "exDate": null,
+            "amount": "227865",
+            "shares": "10500000000",
+            "fees": "300",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "FMG",
+            "securityCurrency": "AUD",
+            "securityName": "FMG",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "300",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "90eed249d5e8998e148abae2dbc767b2affd790b03b32ba4efb651f22b5d2203",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Buy01.txt",
+          "sha256": "cc19abbd4778c812f856688784c7a3fb6a7f90a15cf71ce322593af5525a4a5c"
+        },
+        {
+          "file": "Buy02.txt",
+          "sha256": "b67a16ba5e3ce59e4337c33977d46a15d354c5480492db6e919dc9f81d083903"
+        },
+        {
+          "file": "Sell01.txt",
+          "sha256": "5d7c7ab3295aeabb7894f3d5b5c13b6a0dbf5ff5a260d8341f12af3e2656c1e8"
+        },
+        {
+          "file": "Sell02.txt",
+          "sha256": "a33e965549d856b8183691e7366011caf0c5973150f1b89f8a36dc1df32726b7"
+        }
+      ],
+      "executedAt": "2026-11-06T11:37:35.195773+00:00"
+    }
+  },
+  {
+    "bank": "selfwealth",
+    "cases": [
+      {
+        "errors": [],
+        "file": "Buy01.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2021-07-01T00:00",
+            "currency": "AUD",
+            "source": "Buy01.txt",
+            "note": "T20210701123456­-1",
+            "exDate": null,
+            "amount": "32200",
+            "shares": "2500000000",
+            "fees": "950",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "UMAX",
+            "securityCurrency": "AUD",
+            "securityName": "BETA S&P500 YIELDMAX",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "950",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "0",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Buy02.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2021-07-01T00:00",
+            "currency": "AUD",
+            "source": "Buy02.txt",
+            "note": "T20210701123456­1",
+            "exDate": null,
+            "amount": "32512",
+            "shares": "2500000000",
+            "fees": "1262",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "UMAX",
+            "securityCurrency": "AUD",
+            "securityName": "BETA S&P500 YIELDMAX",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "950",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "312",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Buy03.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2021-07-01T00:00",
+            "currency": "AUD",
+            "source": "Buy03.txt",
+            "note": "T20210701123456­1",
+            "exDate": null,
+            "amount": "32512",
+            "shares": "2500000000",
+            "fees": "1262",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "UMAX",
+            "securityCurrency": "AUD",
+            "securityName": "BETA S&P500 YIELDMAX",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "950",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "312",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Buy04.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-05-05T00:00",
+            "currency": "AUD",
+            "source": "Buy04.txt",
+            "note": "433059",
+            "exDate": null,
+            "amount": "69260",
+            "shares": "379500000000",
+            "fees": "950",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "MBH",
+            "securityCurrency": "AUD",
+            "securityName": "MAGGIE BEER HOLDINGS LTD",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "950",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "0",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Sell01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2021-05-24T00:00",
+            "currency": "AUD",
+            "source": "Sell01.txt",
+            "note": "T20210701123456­1",
+            "exDate": null,
+            "amount": "867686",
+            "shares": "39700000000",
+            "fees": "950",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "WPL",
+            "securityCurrency": "AUD",
+            "securityName": "WOODSIDE PETROLEUM",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "950",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "0",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      },
+      {
+        "errors": [],
+        "file": "Sell02.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2021-05-24T00:00",
+            "currency": "AUD",
+            "source": "Sell02.txt",
+            "note": "T20210701123456­1",
+            "exDate": null,
+            "amount": "869586",
+            "shares": "39700000000",
+            "fees": "950",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "WPL",
+            "securityCurrency": "AUD",
+            "securityName": "WOODSIDE PETROLEUM",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "950",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "AUD",
+                "amount": "0",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "90eed249d5e8998e148abae2dbc767b2affd790b03b32ba4efb651f22b5d2203",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Buy01.txt",
+          "sha256": "7eecb5f1dc0a17b5e15fffab35029c345bf165f006fe66b859ca2cec867b0660"
+        },
+        {
+          "file": "Buy02.txt",
+          "sha256": "44b10d10a260c5c72957d5ad7ffe46f2e94a598962064446eb3352ed1b244cbc"
+        },
+        {
+          "file": "Buy03.txt",
+          "sha256": "a38f5e4298b3f81d3c7a677e2753ac0b0dda0f7f84f790b14bc516360c6f2ade"
+        },
+        {
+          "file": "Buy04.txt",
+          "sha256": "9dc17495ca2748305a2dc8757f85bbc3edeee5ed52632af060575b9c21e06dc9"
+        },
+        {
+          "file": "Sell01.txt",
+          "sha256": "fa45ac3cb4c95870b3bd3d420272ff1f59d877a6d036b45c4053dd91ae274c92"
+        },
+        {
+          "file": "Sell02.txt",
+          "sha256": "ab5c59b15e6fddd873627e2094498a21207df7b9e9dcbe897a063cb28d3a716e"
+        }
+      ],
+      "executedAt": "2026-11-06T11:37:35.831649+00:00"
+    }
+  },
+  {
+    "bank": "ajbellsecuritieslimited",
+    "cases": [
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "SecurityBuy01.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2019-12-05T13:15",
+            "currency": "GBP",
+            "source": "SecurityBuy01.txt",
+            "note": "Ref. No. C5L6DQ",
+            "exDate": null,
+            "amount": "1000000",
+            "shares": "1794096500000",
+            "fees": "150",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "BF41Q72",
+            "securityCurrency": "GBP",
+            "securityName": "LEGAL & GENERAL(UNIT TRUST MNGRS) WORLD CLIM CHNGE EQTY FACTORS IND I ACC",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "GBP",
+                "amount": "150",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "SecurityBuy02.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2019-11-08T13:15",
+            "currency": "GBP",
+            "source": "SecurityBuy02.txt",
+            "note": "Ref. No. C46TWX",
+            "exDate": null,
+            "amount": "800150",
+            "shares": "1400805500000",
+            "fees": "150",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "BF41Q72",
+            "securityCurrency": "GBP",
+            "securityName": "LEGAL & GENERAL(UNIT TRUST MNGRS) WORLD CLIM CHNGE EQTY FACTORS IND I ACC",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "GBP",
+                "amount": "150",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "SecurityBuy03.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2019-12-05T10:22",
+            "currency": "GBP",
+            "source": "SecurityBuy03.txt",
+            "note": "Ref. No. C5L6BV",
+            "exDate": null,
+            "amount": "998006",
+            "shares": "38000000000",
+            "fees": "995",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "BDGSVH2",
+            "securityCurrency": "GBP",
+            "securityName": "XTRACKERS (IE) PLC MSCI WLD INFO TECHNOLOGY UCITS ETF 1C",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "GBP",
+                "amount": "995",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "SecuritySale01.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2021-06-28T08:10",
+            "currency": "GBP",
+            "source": "SecuritySale01.txt",
+            "note": "Ref. No. CNG7G1",
+            "exDate": null,
+            "amount": "1578320",
+            "shares": "15900000000",
+            "fees": "995",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "B8NZ739",
+            "securityCurrency": "GBP",
+            "securityName": "UBS (LUX) FUND SOLUTIONS MSCI WORLD SOC RSPON A UCITS USD DIS",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "GBP",
+                "amount": "995",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "SecuritySale02.txt",
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2022-08-17T09:01",
+            "currency": "GBP",
+            "source": "SecuritySale02.txt",
+            "note": "Ref. No. C8M779",
+            "exDate": null,
+            "amount": "3164375",
+            "shares": "47000000000",
+            "fees": "995",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "B7NLLS3",
+            "securityCurrency": "GBP",
+            "securityName": "VANGUARD FUNDS PLC S&P 500 UCITS E T F INC NAV GBP",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "GBP",
+                "amount": "995",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "90eed249d5e8998e148abae2dbc767b2affd790b03b32ba4efb651f22b5d2203",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "SecurityBuy01.txt",
+          "sha256": "39bb9ebdc5705e6dd113d52b4735fd2dd0c4530ba3a4207bc44e02e791fb7691"
+        },
+        {
+          "file": "SecurityBuy02.txt",
+          "sha256": "c3135ea0bd8d1d7bbdc0e974154e4869b9cc55ba51ae6e2a1a3b623aa5989198"
+        },
+        {
+          "file": "SecurityBuy03.txt",
+          "sha256": "65fb0476011f178c837cf2a0476ee16a225fa5304429e70931457c3d2b470819"
+        },
+        {
+          "file": "SecuritySale01.txt",
+          "sha256": "6e13240fd4514577ab9144f921f2cf98deaf9063e61c14fa5067cc9d7d6766bd"
+        },
+        {
+          "file": "SecuritySale02.txt",
+          "sha256": "d0a7727eebfeaad23523f31ac401ada67d720ee219f1d46416afced8d1479f23"
+        }
+      ],
+      "executedAt": "2026-11-06T11:37:36.480099+00:00"
+    }
+  },
+  {
+    "bank": "computershare",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-01-31T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75600",
+            "shares": "750000000",
+            "fees": "600",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "USD",
+                "amount": "600",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-02-28T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75000",
+            "shares": "750000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-03-31T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75000",
+            "shares": "750000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-04-28T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75000",
+            "shares": "750000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-05-31T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75000",
+            "shares": "750000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-06-30T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75000",
+            "shares": "750000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-07-31T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75600",
+            "shares": "750000000",
+            "fees": "600",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "USD",
+                "amount": "600",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-08-31T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75000",
+            "shares": "750000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2023-09-29T00:00",
+            "currency": "USD",
+            "source": "Depotauszug01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "75000",
+            "shares": "750000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": "023135106",
+            "ticker": "AMZN",
+            "securityCurrency": "USD",
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "skippedItems": [],
+        "errors": [],
+        "file": "Depotauszug01.txt"
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "90eed249d5e8998e148abae2dbc767b2affd790b03b32ba4efb651f22b5d2203",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Depotauszug01.txt",
+          "sha256": "afa47ac68d6a0083d6ec803ad75fc2a499aa04a00e0af31c79231db90b57eeca"
+        }
+      ],
+      "executedAt": "2026-11-06T11:37:37.095870+00:00"
+    }
+  },
+  {
+    "bank": "vzvermoegenszentrumag",
+    "cases": [
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende01.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2023-09-13T00:00",
+            "currency": "CHF",
+            "source": "Dividende01.txt",
+            "note": "Referenz CA20237768/20888",
+            "exDate": "2023-09-08T00:00",
+            "amount": "14795",
+            "shares": "3800000000",
+            "fees": "0",
+            "taxes": "7965",
+            "isin": "CH0111762537",
+            "wkn": "11176253",
+            "securityCurrency": "CHF",
+            "securityName": "UBS ETF (CH) - SMIM (R) Anteile -(CHF) A-dis-",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "7965",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Dividende02.txt",
+        "transactions": [
+          {
+            "type": "DIVIDENDS",
+            "date": "2023-04-27T00:00",
+            "currency": "CHF",
+            "source": "Dividende02.txt",
+            "note": "Referenz CA20236723/50692",
+            "exDate": "2023-04-25T00:00",
+            "amount": "780",
+            "shares": "2000000000",
+            "fees": "0",
+            "taxes": "420",
+            "isin": "CH0126639464",
+            "wkn": "12663946",
+            "securityCurrency": "CHF",
+            "securityName": "Calida Holding AG Namen-Aktie",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "420",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Kauf01.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-01-31T10:19:24",
+            "currency": "CHF",
+            "source": "Kauf01.txt",
+            "note": "Auftragsnummer AUF221133-43219876",
+            "exDate": null,
+            "amount": "102730",
+            "shares": "2000000000",
+            "fees": "4055",
+            "taxes": "75",
+            "isin": "CH0126639464",
+            "wkn": "12663946",
+            "securityCurrency": "CHF",
+            "securityName": "Calida Holding AG Namen-Aktie",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "75",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "155",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "3900",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      },
+      {
+        "skippedItems": [],
+        "errors": [],
+        "file": "Kauf02.txt",
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-02-08T12:00",
+            "currency": "CHF",
+            "source": "Kauf02.txt",
+            "note": "Auftragsnummer AUF223377-44378629",
+            "exDate": null,
+            "amount": "1227455",
+            "shares": "12000000000",
+            "fees": "14000",
+            "taxes": "1815",
+            "isin": "LU1144400782",
+            "wkn": "26377052",
+            "securityCurrency": "CHF",
+            "securityName": "- Credit Suisse (Lux) Inflation Linked CHF Bond Fd Anteile -UB- CS Investment Funds 14 FCP",
+            "units": [
+              {
+                "type": "TAX",
+                "currency": "CHF",
+                "amount": "1815",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "FEE",
+                "currency": "CHF",
+                "amount": "14000",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ]
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "6458de2d08f8acef884a98451f90d9b49340d9069f320691e17ac50f91019e26",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Dividende01.txt",
+          "sha256": "273edc0819bee5b6c7bdda86caeed57528fd579c2ef9a7331b57fdf0f65d9c8f"
+        },
+        {
+          "file": "Dividende02.txt",
+          "sha256": "3d82fe4ba5315fd9e9f23be9fb52734cdea5ab44cfe94524018c6fefb3ea53b3"
+        },
+        {
+          "file": "Kauf01.txt",
+          "sha256": "69fd8a4a7e995ec1dc7b95de3620f9b44f57dd10acdecf0657eca50807f8a7bc"
+        },
+        {
+          "file": "Kauf02.txt",
+          "sha256": "cdc4effed404166829a9b0a4d7f248b4347cd36f818a6f9665c45f6a8844bc50"
+        }
+      ],
+      "executedAt": "2026-11-06T11:45:10.551515+00:00"
+    }
+  }
+]

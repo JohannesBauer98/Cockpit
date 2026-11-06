@@ -41,10 +41,12 @@ func runNativePDFCorpusChecks() throws -> Int {
                 fixtureContext.accountCurrency = "EUR"
                 fixtureContext.pdfTransferAccount = Account(id: "b", name: "Gegenkonto", currency: "EUR")
             }
-            if ["robinhood", "fidelityinternational", "schwab"].contains(bank) { fixtureContext.accountCurrency = "USD" }
-            if ["relai", "freiburgerkantonalbank", "thurgauerkantonalbank"].contains(bank) { fixtureContext.accountCurrency = "CHF" }
-            if bank == "avivaplc" { fixtureContext.accountCurrency = "GBP" }
+            if ["robinhood", "fidelityinternational", "schwab", "etrade", "firstradesecuritiesinc", "computershare"].contains(bank) { fixtureContext.accountCurrency = "USD" }
+            if ["relai", "freiburgerkantonalbank", "thurgauerkantonalbank", "basellandschaftlichekantonalbank", "swisscardaecs", "vzvermoegenszentrumag"].contains(bank) { fixtureContext.accountCurrency = "CHF" }
+            if ["avivaplc", "hargreaveslansdownplc", "ajbellsecuritieslimited"].contains(bank) { fixtureContext.accountCurrency = "GBP" }
             if bank == "wealthsimpleInvestmentsInc" { fixtureContext.accountCurrency = "CAD" }
+            if ["stakeshopptyltd", "selfwealth", "commsec"].contains(bank) { fixtureContext.accountCurrency = "AUD" }
+            if bank == "kfintech" { fixtureContext.accountCurrency = "INR" }
             let result = parsePDFText(input, context: fixtureContext)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
             let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)
