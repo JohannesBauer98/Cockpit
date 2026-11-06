@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "cases": 36,
+  "assertions": 348,
+  "original": "PP 0.90.0 ExchangeRateTimeSeriesImpl, InverseExchangeRateTimeSeries, ChainedExchangeRateTimeSeries and CurrencyConverter",
+  "method": "EUR/USD and EUR/CHF rates on differing days; direct, inverse and cross rates in both directions; positive and negative cent conversions compared to original",
+  "correction": "PP rounds the inverse leg to 10 decimal places HALF_DOWN, then multiplies the direct leg without rounding the cross rate. For 2025-01-07 USD/CHF, 13 USD cents convert to 9 CHF cents; the former rounded quotient incorrectly gives 10.",
+  "knownDifference": "When any required series has no rate on or before the date, native returns nil. PP uses its first future rate. Ten earlier-than-available matrix cases explicitly assert nil and are not claimed as parity.",
+  "limitations": "Synthetic two-leg EUR-based rate series; no claim covering provider graph selection or arbitrary precision beyond Foundation Decimal.",
+  "hashes": {
+    "native/Sources/PortfolioCore/DecimalMath.swift": "78528df2a8ec2ea9e99f09d1552ce0b9384958c02982de4c72cc664c870c5383",
+    "native/Checks/CrossCurrencyChecks.swift": "515b5caa668e4f4cef10bc9ff5ffae7643485ea130a084ee963850156ec3986f",
+    "tools/oracle/CrossCurrencyOracle.java": "e204aad4ea7d6631193e40be69772c60ec78919198c67e247b09833dff743902",
+    "tools/oracle/run-cross-currency.py": "07ed9ee15e84cf610769ee83f734f28a5b3ffb5392774a1887d655ae33e462cc",
+    "reference/cross-currency.pp-0.90.0.json": "d8f72bc1e1e1bec7f2eb3fd8883636bb1ae96911f4001bddd00df158122f075c"
+  },
+  "passed": true
+}

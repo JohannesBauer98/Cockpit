@@ -1,0 +1,312 @@
+[
+  {
+    "id": "explicit-new-usd-buy",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "explicit-existing-usd-buy",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "existing-eur-conflict",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    },
+    "existingCurrency": "EUR"
+  },
+  {
+    "id": "existing-gbp-conflict",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    },
+    "existingCurrency": "GBP"
+  },
+  {
+    "id": "explicit-sale-contrast",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "96",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "SELL",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "inconsistent-gross-autofix",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "100",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "missing-rate-derived",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "zero-rate-derived",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "rate-only-opposite-direction",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "",
+      "currencyGross": "",
+      "exchangeRate": "1.1111111111",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "negative-net-explicit-buy",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "-102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "negative-fee-absolute",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "-1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "missing-all-fx-existing-usd",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "",
+      "currencyGross": "",
+      "exchangeRate": "",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "explicit-german-buy",
+    "format": "de",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102,00",
+      "currency": "EUR",
+      "fees": "1,00",
+      "taxes": "2,00",
+      "gross": "110,00",
+      "currencyGross": "USD",
+      "exchangeRate": "0,9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "explicit-zero-charges",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "99",
+      "currency": "EUR",
+      "fees": "0",
+      "taxes": "0",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "explicit-half-cent",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "0.01",
+      "currency": "EUR",
+      "fees": "0",
+      "taxes": "0",
+      "gross": "1",
+      "currencyGross": "USD",
+      "exchangeRate": "0.005",
+      "shares": "2",
+      "type": "BUY",
+      "note": "FX CSV synthetic"
+    }
+  },
+  {
+    "id": "explicit-empty-note",
+    "values": {
+      "date": "2025-01-15",
+      "time": "10:11",
+      "isin": "US0378331005",
+      "name": "Synthetic USD equity",
+      "value": "102",
+      "currency": "EUR",
+      "fees": "1",
+      "taxes": "2",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "shares": "2",
+      "type": "BUY",
+      "note": ""
+    }
+  }
+]

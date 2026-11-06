@@ -1,0 +1,96 @@
+{
+  "passed": true,
+  "scope": "Darstellung gespeicherter Rendite- und Vermögensprofile. Finanzberechnung, Editor und XML-Wirewerte bleiben davon getrennt.",
+  "original": {
+    "cases": 21,
+    "golden": "reference/chart-profile-style.pp-0.90.0.json",
+    "goldenSha256": "03652f109e9904f064f38215d3630f73375132230f3d74448ec2b11cf3d32fd9",
+    "runner": "python3 tools/oracle/run-chart-profile-style.py",
+    "reproducedByteIdentically": true,
+    "qualification": "Original DataSeriesSerializer mit synthetischer SWT-freier Registry. Strichmuster, NONE-Flächenverhalten und Ebenenfolge zusätzlich aus den ausgelieferten SWTChart/Cocoa-Klassen geprüft."
+  },
+  "native": {
+    "headlessChecks": 727,
+    "headlessLogSha256": "3a0a94dfe38222c2b705b563cea0adfd8b9ab327fb1bf6a589bac3a5567be2a1",
+    "appTarget": "VermoegenApp",
+    "appBuildLogSha256": "a3cb064a23402111c395f252d753a194846b4da3fb2bef9e604c55c438e5da39",
+    "checkedBehavior": [
+      "Sechs Linienarten und breitenabhängige Cocoa-Strichmuster",
+      "NONE ohne Strich und Flächenfüllung sowie separate Unsichtbarkeit",
+      "Legacy-Stilgruppen und Standardfläche für investiertes Kapital und kumulierte Transfers",
+      "Vorzeichenfarben ausschließlich bei Periodenrenditen",
+      "Gruppierte Zahlungsbalken und Zeichenebenen getrennt von gespeicherter Reihenfolge und Legende",
+      "Warnung und Begrenzung für überbreite oder nicht darstellbare importierte Angaben"
+    ],
+    "integratedHeadlessChecks": 744,
+    "integratedHeadlessLogSha256": "f9d4e8315af2ab8c785ed0ab1fcdc1966c1f9a72df45e5f5145bc34e8b4b7e62",
+    "integratedScope": "Includes the same 89 profile-style checks and 17 added actual AppModel/SQLite import checks; historical 727-check run remains separately recorded."
+  },
+  "offscreen": {
+    "method": "SwiftUI ImageRenderer mit rein synthetischen neuen Reihen und tatsächlichem DashboardSeriesChart, ohne App-Fenster oder Sitzungszugriff.",
+    "proofLogSha256": "c45e3eb9a8f6cdf9ae9764f9c3a33c39a0695cf2b3db8bd2ed09d9b5e9b521f5",
+    "lineOverlay": {
+      "redFirst": [
+        1868,
+        0
+      ],
+      "blueFirst": [
+        0,
+        1868
+      ],
+      "unit": "Rot-/Blaupixel im Plot"
+    },
+    "groupedBars": {
+      "coloredPixelsPerSeries": [
+        556,
+        556
+      ],
+      "dateClustersPerSeries": [
+        3,
+        3
+      ],
+      "meanOffsetPoints": 4
+    },
+    "scratchImages": {
+      "lines.png": "1759270e8c78e579f1a1623ac561b0171daee3aae6a53b7695545a5e5dce92ea",
+      "lines-reordered.png": "c4a0fbe00c11ff3312d7261330af06d8a865278360abb99a75a90722491c8665",
+      "bars.png": "21cb39b90e8927404ad52fe9d0343163af775e3da04821179a57adc5184ce462",
+      "bars-before-edge-fix.png": "dd24610c1daa6245b0c48fe52f09a801b363ca02e80304a058715564b506d60b"
+    }
+  },
+  "limitations": [
+    "Keine interaktive Abnahme am gesperrten Mac. Der Bildpuffer belegt synthetische Überlagerung und Balkengruppierung, keine Pixelgleichheit mit SWT.",
+    "Achsen, Balkenbreiten und Tooltips nutzen Swift Charts. Ein Profil mit ausschließlich NONE-Linien zeigt einen erklärenden Leerzustand.",
+    "Ungeklärte importierte Datenreihen und nicht kanonische Farbangaben werden nicht neu freigeschaltet. Überbreite Linien werden bei zwölf Punkten begrenzt."
+  ],
+  "sources": [
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardProfileStyle.swift",
+      "sha256": "2a3a8d7e7f4a6815ea660a4eb1270dd914e920e86d80c74bb4d9f5fdf717b342"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardCharts.swift",
+      "sha256": "d65bcd609d356420c8d70acd7cbbee5829f470bee300e2f9d086a56cea95352b"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardReports.swift",
+      "sha256": "ee7d572a1808e84bc309050a530bee32f93f57ba69cb3af52aa3e17ad429bade"
+    },
+    {
+      "path": "native/UITests/main.swift",
+      "sha256": "de48e3f4a71ffe05245ab68772176662a25ab7a0725ec12b9a9ae21a16b2b8e1"
+    },
+    {
+      "path": "native/UITests/check.py",
+      "sha256": "d37964bff4c08c8b44f21d3800b2b4f73176d4ec86ce9e84cd1c918011c158bd"
+    },
+    {
+      "path": "tools/oracle/ChartProfileStyleOracle.java",
+      "sha256": "4f84166a5ba328767d34e60017cc3075795063c9c5465b80fd0ee9efe7096076"
+    },
+    {
+      "path": "tools/oracle/run-chart-profile-style.py",
+      "sha256": "c0426cac89ead4438a460e0e03d79719f19e85a56d7486f65df942d08d63fb1e"
+    }
+  ]
+}

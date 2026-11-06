@@ -26,7 +26,12 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
         var rows = try readCSV(text, delimiter: delimiter); guard rows.count > 1 else { throw PortfolioIOError.invalid("CSV enthält keine Buchungen") }
         let headers = rows.removeFirst().map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         guard Set(headers).count == headers.count else { throw PortfolioIOError.invalid("Doppelte Spaltenüberschrift") }
-        let columns = ["date": "Datum", "type": "Typ", "owner": "Konto/Depot", "security": "Wertpapier", "isin": "ISIN", "ticker": "Ticker", "amount": "Betrag", "currency": "Währung", "shares": "Stück", "note": "Notiz", "fee": "Gebühren", "tax": "Steuern"].merging(mapping.columns) { _, new in new }
+        var columns = ["date": "Datum", "type": "Typ", "owner": "Konto/Depot", "security": "Wertpapier", "isin": "ISIN", "ticker": "Ticker", "amount": "Betrag", "currency": "Währung", "shares": "Stück", "note": "Notiz", "fee": "Gebühren", "tax": "Steuern", "gross": "Bruttobetrag", "currencyGross": "Bruttowährung", "exchangeRate": "Wechselkurs"].merging(mapping.columns) { _, new in new }
+        let fxLabels = [("gross", ["Bruttobetrag"]), ("currencyGross", ["Bruttowährung", "Währung Bruttobetrag"]), ("exchangeRate", ["Wechselkurs"])]
+        for (field, labels) in fxLabels where (mapping.columns[field] == nil || mapping.columns[field] == labels.first) && !headers.contains(columns[field]!) {
+            let available = labels.filter { headers.contains($0) }
+            if available.count == 1 { columns[field] = available[0] }
+        }
         for field in ["date", "type", "amount"] { guard headers.contains(columns[field]!) else { throw PortfolioIOError.invalid("Pflichtspalte fehlt: \(columns[field]!)") } }
         func get(_ row: [String], _ key: String) -> String { guard let column = columns[key], let index = headers.firstIndex(of: column), row.indices.contains(index) else { return "" }; return row[index] }
         let owners = Set(rows.map { get($0, "owner") }.filter { !$0.isEmpty }); guard owners.count <= 1 else { throw PortfolioIOError.invalid("CSV enthält mehrere Konten/Depots. Vor dem Import nach Ziel trennen, um doppelte Gegenbuchungen zu vermeiden.") }
@@ -35,6 +40,7 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
         let supported: Set<String> = ["BUY", "SELL", "DEPOSIT", "REMOVAL", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "FEES", "FEES_REFUND", "TAXES", "TAX_REFUND", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"]
         for (index, row) in rows.enumerated() {
             do {
+                var candidate = result
                 guard row.count == headers.count else { throw PortfolioIOError.invalid("Falsche Spaltenanzahl") }
                 let rawType = get(row, "type").trimmingCharacters(in: .whitespaces).uppercased(), type = aliases[rawType] ?? rawType
                 guard supported.contains(type) else { throw PortfolioIOError.invalid("Nicht unterstützter Buchungstyp: \(rawType)") }
@@ -42,9 +48,24 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                 let amount = try absolute(importNumber(get(row, "amount"), locale: locale, precision: 2)), shares = try absolute(importNumber(get(row, "shares").isEmpty ? "0" : get(row, "shares"), locale: locale)), date = try importDate(get(row, "date"))
                 var units: [TransactionUnit] = []
                 for (field, type) in [("fee", "FEE"), ("tax", "TAX")] where !get(row, field).isEmpty { let amount = try absolute(importNumber(get(row, field), locale: locale, precision: 2)); if amount != "0" { units.append(TransactionUnit(type: type, amount: amount, currency: code)) } }
+                for (field, labels) in fxLabels {
+                    for label in labels {
+                    if let index = headers.firstIndex(of: label), columns[field] != label,
+                       !row[index].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        throw PortfolioIOError.invalid("Gefüllte bekannte FX-Spalte ist nicht zugeordnet: \(label)")
+                    }
+                    }
+                }
+                let fx = try csvExplicitFXUnit(type: type, currency: code, amount: amount, units: units,
+                    gross: get(row, "gross"), grossCurrency: get(row, "currencyGross"), exchangeRate: get(row, "exchangeRate"), locale: locale)
+                if let fx { units.insert(fx, at: 0) }
                 let name = get(row, "security"), isin = get(row, "isin"), ticker = get(row, "ticker")
-                let security = name.isEmpty && isin.isEmpty && ticker.isEmpty ? nil : try importSecurity(&result, context, name: name, isin: isin, ticker: ticker, currency: code)
-                try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: code, shares: shares, securityID: security?.id, units: units, note: get(row, "note"))
+                let security = name.isEmpty && isin.isEmpty && ticker.isEmpty ? nil : try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: fx?.forexCurrency ?? code)
+                if fx != nil {
+                    guard security?.currency == "USD" else { throw PortfolioIOError.invalid("CSV-FX: vorhandenes Wertpapier muss zur Bruttowährung USD passen") }
+                }
+                try appendImportTransaction(&candidate, context, type: type, date: date, amount: amount, currency: code, shares: shares, securityID: security?.id, units: units, note: get(row, "note").isEmpty ? nil : get(row, "note"))
+                result = candidate
             } catch { result.errors.append("Zeile \(index + 2): \(error.localizedDescription)") }
         }
     } catch { result.errors.append(error.localizedDescription) }

@@ -857,7 +857,7 @@ struct DashboardReportCache {
       }
       return DashboardChartOutput.Series(
         id: type, label: bookingLabel(type), points: points,
-        color: [0x267b68, 0x71ad9a, 0xc38441, 0xd5a46f][position], width: 1.5, dashed: false,
+        color: [0x267b68, 0x71ad9a, 0xc38441, 0xd5a46f][position], width: 1.5,
         bar: true)
     }
     if asSum && !warnings.isEmpty {
@@ -932,7 +932,7 @@ private func drawdownChart(_ timeline: [TimelinePoint]) -> DashboardChartOutput 
     series: [
       DashboardChartOutput.Series(
         id: "drawdown", label: "Drawdown", points: points, color: 0xa4483e, width: 1.6,
-        dashed: false, bar: false)
+        bar: false)
     ], warnings: [])
 }
 
@@ -988,7 +988,7 @@ private func periodChart(_ periods: [DashboardPeriodPoint], title: String) -> Da
   return DashboardChartOutput(
     series: [
       DashboardChartOutput.Series(
-        id: title, label: title, points: points, color: nil, width: 1.5, dashed: false, bar: true)
+        id: title, label: title, points: points, color: nil, width: 1.5, bar: true)
     ], warnings: [])
 }
 

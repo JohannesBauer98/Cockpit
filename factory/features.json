@@ -69,8 +69,10 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/money/CurrencyConverterImpl.java",
-      "scope": "Datierte EZB-Kurse und PP-Rundung; privater EUR/USD-Gesamtwert und Jahresrenditen verglichen.",
-      "evidence": []
+      "scope": "Datierte EZB-Kurse und PP-Rundung; privater EUR/USD-Gesamtwert und Jahresrenditen verglichen. EUR/USD/CHF-Matrix mit 36 Originalfällen und 348 nativen Prüfungen: inverse Teilreihe zuerst HALF_DOWN auf zehn Stellen, anschließend Multiplikation ohne zusätzliche Kreuzkursrundung. Zehn Fälle vor dem ersten notwendigen Kurstag bleiben bewusst ohne Wert statt einen Zukunftskurs zu verwenden. Weitere Währungen, Anbietergraphen und allgemeine Präzisionsgrenzen sind nicht pauschal belegt.",
+      "evidence": [
+        "reference/native-cross-currency.comparison.json"
+      ]
     },
     {
       "id": "cost.fifo",
@@ -200,12 +202,13 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
-      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität.",
+      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme.",
       "evidence": [
         "reference/native-dashboard-reorder.comparison.json",
         "reference/native-dashboard-series.comparison.json",
         "reference/native-dashboard-opening-series.comparison.json",
-        "reference/native-chart-profiles.comparison.json"
+        "reference/native-chart-profiles.comparison.json",
+        "reference/native-chart-profile-style.comparison.json"
       ]
     },
     {
@@ -285,8 +288,10 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native Swift-CSV, quotierte mehrzeilige Felder, deutsche/englische Zahlen, Datum, Spaltenzuordnung und Vorschau; ein Zielkonto/-depot je Datei. Keine FX-Spalten oder Übertragsgegenkonten; Grenzen in docs/IMPORT_GAPS.md.",
-      "evidence": []
+      "scope": "Native Swift-CSV mit Quoting/Mehrzeilen, deutschen/englischen Zahlen, Datum, Spaltenmapping und einem Zielkonto/-depot je Datei. Expliziter USD-Kauf mit EUR-Belastung über Bruttobetrag/Bruttowährung/Wechselkurs, einschließlich EUR-Gebühren/Steuern. 16 Original-Extractor-Szenarien, davon acht unterstützte und acht bewusst geschützte Modi; 49 native Prüfungen. Originalheader-Alias, atomare Zeilenübernahme und nil-Notizen geprüft. Keine impliziten FX-Kurse, Bruttokorrekturen oder Übertragsgegenkonten; weitere FX-Typen offen.",
+      "evidence": [
+        "reference/native-csv-fx.comparison.json"
+      ]
     },
     {
       "id": "export.csv",
@@ -381,11 +386,12 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten.",
+      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten.",
       "evidence": [
         "native/UITests/main.swift",
         "reference/native-checkpoint.json",
-        "reference/dashboard-series-selection.pp-0.90.0.json"
+        "reference/dashboard-series-selection.pp-0.90.0.json",
+        "reference/native-app-import.comparison.json"
       ]
     },
     {

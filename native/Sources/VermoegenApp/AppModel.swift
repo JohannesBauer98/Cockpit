@@ -148,6 +148,16 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   let dataDirectory: URL
   private let rememberDatabase: Bool
 
+  /// An explicitly supplied workspace keeps integration checks away from credentials,
+  /// remembered user paths and scheduled background work.
+  init(store: PortfolioStore) {
+    dataDirectory = store.url.deletingLastPathComponent()
+    activeDatabaseURL = store.url
+    rememberDatabase = false
+    self.store = store
+    _ = reload()
+  }
+
   init() {
     ppSignedIn = ppAuthentication.hasSession
     configuredQuoteProviders = Set(

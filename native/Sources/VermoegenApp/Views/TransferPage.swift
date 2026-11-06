@@ -159,7 +159,7 @@ private enum ImportKind: String, CaseIterable, Identifiable, Sendable {
       Consorsbank, S Broker/Sparkasse, Commerzbank (belegte Abrechnungs- und Steuerpaare), Postbank \
       (ausgewählte Käufe, Verkäufe und Dividenden, darunter moderne Stückkäufe, Käufe mit \
       Prozentnominalen und Belege mit mehreren erkennbaren Handelsabrechnungen) sowie Flatex / \
-      FinTech Group Bank (ausgewählte EUR-Käufe, -Verkäufe und Erträge). Die unterstützten Belege \
+      FinTech Group Bank (ausgewählte EUR-Belege sowie USD-Erträge und ein USD-Verkauf über EUR-Konten). Die unterstützten Belege \
       unterscheiden sich je Anbieter.
       """
     }
@@ -170,6 +170,7 @@ private let csvColumns: [(String, String)] = [
   ("date", "Datum"), ("type", "Typ"), ("amount", "Betrag"), ("currency", "Währung"),
   ("security", "Wertpapier"), ("isin", "ISIN"), ("ticker", "Ticker"), ("shares", "Stück"),
   ("fee", "Gebühren"), ("tax", "Steuern"), ("owner", "Konto/Depot"), ("note", "Notiz"),
+  ("gross", "Bruttobetrag"), ("currencyGross", "Bruttowährung"), ("exchangeRate", "Wechselkurs"),
 ]
 
 private struct BookingPreview: Identifiable {
@@ -286,6 +287,9 @@ private struct BookingImportPanel: View {
                 title, text: Binding(get: { columns[key] ?? "" }, set: { columns[key] = $0 }))
             }
           }.padding(.vertical, 5)
+          Text(
+            "USD-Käufe über ein EUR-Konto: Bruttobetrag in USD, Bruttowährung USD und Wechselkurs gemeinsam zuordnen. Der Kurs rechnet USD × Wechselkurs in EUR um. Betrag ist die gesamte EUR-Belastung einschließlich Gebühren und Steuern."
+          ).font(.caption).foregroundStyle(.secondary)
           HStack {
             Picker("Spaltentrenner", selection: $delimiter) {
               Text("Automatisch").tag("")

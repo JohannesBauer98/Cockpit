@@ -177,3 +177,7 @@ Release `20261106T025052Z-cfb714a1`: 3817 native Prüfungen in Debug und Release
 ## Historischer Stand 7d2cc80
 
 Release `20261106T034330Z-4b18d291`: 4071 native Prüfungen in Debug und Release (930 Core, 1285 IO, 77 SQLite, 1701 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 620 Ansichtsprüfungen und 19 Factorytests. Der Korpus enthielt 579 finanzielle Matches plus einen Skip bei 741 Belegen. Enthalten waren Flatex-EUR-Einzelbelege, begrenzte generische JSON-Filter und Zahlenwerte sowie die Auswahl der 19 Client-Diagrammreihen. Der vorherige Eurostat-Fehler wurde durch getrennte Anbieterregeln behoben, bevor dieser Stand verpackt wurde.
+
+## Historischer Stand 777d83f
+
+Release `20261106T042547Z-b1ce900b`: 4200 native Prüfungen in Debug und Release (938 Core, 1370 IO, 77 SQLite, 1737 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 638 Ansichtsprüfungen und 19 Factorytests. Der Korpus umfasste 588 finanzielle Matches plus einen Skip bei 741 Belegen. Typisierte Diagrammprofile, Flatex-USD/EUR-Einzelbelege, Unicode-Filter und die Zinsgebührenkorrektur wurden integriert. Der private XML-SQLite-XML-Originalrundlauf war erneut bytegleich und in allen sieben Vergleichsbereichen identisch.
