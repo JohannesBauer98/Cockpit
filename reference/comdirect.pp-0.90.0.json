@@ -2,7 +2,6 @@
   "bank": "comdirect",
   "cases": [
     {
-      "errors": [],
       "file": "comdirect-Dividende01.txt",
       "transactions": [
         {
@@ -41,10 +40,10 @@
           "exchangeRate": "0.7998720205",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende02.txt",
       "transactions": [
         {
@@ -62,10 +61,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende03.txt",
       "transactions": [
         {
@@ -104,10 +103,10 @@
           "exchangeRate": "0.7653451707",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende04.txt",
       "transactions": [
         {
@@ -146,10 +145,10 @@
           "exchangeRate": "0.9016319538",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende05.txt",
       "transactions": [
         {
@@ -180,10 +179,10 @@
           "exchangeRate": "1.1398609370",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende06.txt",
       "transactions": [
         {
@@ -214,10 +213,10 @@
           "exchangeRate": "0.9318796012",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende07.txt",
       "transactions": [
         {
@@ -235,10 +234,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende08.txt",
       "transactions": [
         {
@@ -256,10 +255,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende09.txt",
       "transactions": [
         {
@@ -277,10 +276,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende10.txt",
       "transactions": [
         {
@@ -298,10 +297,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende11.txt",
       "transactions": [
         {
@@ -340,10 +339,10 @@
           "exchangeRate": "0.9224241306",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende12.txt",
       "transactions": [
         {
@@ -374,10 +373,10 @@
           "exchangeRate": "0.8389261745",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende13.txt",
       "transactions": [
         {
@@ -395,10 +394,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende14.txt",
       "transactions": [
         {
@@ -437,10 +436,10 @@
           "exchangeRate": "0.8560178052",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende15.txt",
       "transactions": [
         {
@@ -479,10 +478,10 @@
           "exchangeRate": "0.6368615463",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende16.txt",
       "transactions": [
         {
@@ -500,10 +499,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende17.txt",
       "transactions": [
         {
@@ -521,10 +520,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende18MitSteuerbehandlung.txt",
       "transactions": [
         {
@@ -559,10 +558,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende19MitSteuerbehandlung.txt",
       "transactions": [
         {
@@ -597,10 +596,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende20MitSteuerbehandlung.txt",
       "transactions": [
         {
@@ -655,10 +654,10 @@
           "exchangeRate": "0.6440394152",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende21.txt",
       "transactions": [
         {
@@ -697,10 +696,10 @@
           "exchangeRate": "0.9285051068",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende23.txt",
       "transactions": [
         {
@@ -718,10 +717,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende24.txt",
       "transactions": [
         {
@@ -756,10 +755,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende28.txt",
       "transactions": [
         {
@@ -798,10 +797,10 @@
           "exchangeRate": "0.9457159069",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende29.txt",
       "transactions": [
         {
@@ -840,10 +839,10 @@
           "exchangeRate": "0.9302325581",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende30.txt",
       "transactions": [
         {
@@ -861,10 +860,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende31.txt",
       "transactions": [
         {
@@ -903,10 +902,10 @@
           "exchangeRate": "0.9288500836",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende32.txt",
       "transactions": [
         {
@@ -945,10 +944,10 @@
           "exchangeRate": "0.9310120101",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende33.txt",
       "transactions": [
         {
@@ -966,10 +965,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende34.txt",
       "transactions": [
         {
@@ -1008,10 +1007,10 @@
           "exchangeRate": "0.8614748449",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende35.txt",
       "transactions": [
         {
@@ -1050,10 +1049,10 @@
           "exchangeRate": "0.9257544899",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende36.txt",
       "transactions": [
         {
@@ -1092,10 +1091,10 @@
           "exchangeRate": "0.9574875527",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende37.txt",
       "transactions": [
         {
@@ -1134,10 +1133,10 @@
           "exchangeRate": "0.8552125203",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende38.txt",
       "transactions": [
         {
@@ -1176,10 +1175,10 @@
           "exchangeRate": "0.8596973865",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende39.txt",
       "transactions": [
         {
@@ -1197,10 +1196,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende40.txt",
       "transactions": [
         {
@@ -1239,10 +1238,10 @@
           "exchangeRate": "0.8575593860",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende41.txt",
       "transactions": [
         {
@@ -1260,10 +1259,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Dividende42.txt",
       "transactions": [
         {
@@ -1302,10 +1301,10 @@
           "exchangeRate": "0.8745845723",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Kauf02.txt",
       "transactions": [
         {
@@ -1340,10 +1339,52 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "comdirect-KaufMitSteuerbehandlung05.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2017-06-07T00:00",
+          "currency": "EUR",
+          "source": "comdirect-KaufMitSteuerbehandlung05.txt",
+          "amount": "2497",
+          "shares": "84300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0055631609",
+          "wkn": "974119",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2497",
+              "forexCurrency": "USD",
+              "forexAmount": "2805",
+              "exchangeRate": "0.8901548870"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "2497",
+          "forexGrossValue": "2805",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8901548870",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "comdirect-KaufMitSteuerbehandlung07.txt",
       "transactions": [
         {
@@ -1398,10 +1439,10 @@
           "exchangeRate": "0.8922198430",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-KaufMitSteuerbehandlung08.txt",
       "transactions": [
         {
@@ -1464,10 +1505,10 @@
           "exchangeRate": "1.1759863586",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-KaufMitSteuerbehandlung09.txt",
       "transactions": [
         {
@@ -1526,10 +1567,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-KaufMitSteuerbehandlung10.txt",
       "transactions": [
         {
@@ -1572,10 +1613,52 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "comdirect-KaufMitSteuerbehandlung15.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-05-07T00:00",
+          "currency": "EUR",
+          "source": "comdirect-KaufMitSteuerbehandlung15.txt",
+          "amount": "4998",
+          "shares": "16500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0048580855",
+          "wkn": "973265",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4998",
+              "forexCurrency": "USD",
+              "forexAmount": "6080",
+              "exchangeRate": "0.8220304151"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "4998",
+          "forexGrossValue": "6080",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8220304151",
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "comdirect-KaufMitSteuerbehandlung18.txt",
       "transactions": [
         {
@@ -1610,10 +1693,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungOhneDividende01.txt",
       "transactions": [
         {
@@ -1631,10 +1714,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende08.txt",
       "transactions": [
         {
@@ -1652,10 +1735,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende11.txt",
       "transactions": [
         {
@@ -1673,10 +1756,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende12.txt",
       "transactions": [
         {
@@ -1694,10 +1777,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende13.txt",
       "transactions": [
         {
@@ -1715,10 +1798,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende14.txt",
       "transactions": [
         {
@@ -1736,10 +1819,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende15.txt",
       "transactions": [
         {
@@ -1757,10 +1840,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende16.txt",
       "transactions": [
         {
@@ -1778,10 +1861,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende21.txt",
       "transactions": [
         {
@@ -1799,10 +1882,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende28.txt",
       "transactions": [
         {
@@ -1820,10 +1903,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende33.txt",
       "transactions": [
         {
@@ -1841,10 +1924,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende34.txt",
       "transactions": [
         {
@@ -1862,10 +1945,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende35.txt",
       "transactions": [
         {
@@ -1883,10 +1966,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende36.txt",
       "transactions": [
         {
@@ -1904,10 +1987,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende37.txt",
       "transactions": [
         {
@@ -1925,10 +2008,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende38.txt",
       "transactions": [
         {
@@ -1946,10 +2029,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende40.txt",
       "transactions": [
         {
@@ -1967,10 +2050,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende41.txt",
       "transactions": [
         {
@@ -1988,10 +2071,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonDividende42.txt",
       "transactions": [
         {
@@ -2009,10 +2092,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonEinbuchung01.txt",
       "transactions": [
         {
@@ -2030,10 +2113,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-SteuerbehandlungVonEinloesung01.txt",
       "transactions": [
         {
@@ -2051,10 +2134,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Verkauf02.txt",
       "transactions": [
         {
@@ -2097,10 +2180,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-Verkauf04.txt",
       "transactions": [
         {
@@ -2159,10 +2242,10 @@
           "exchangeRate": "0.8179959100",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-VerkaufMitSteuerbehandlung05.txt",
       "transactions": [
         {
@@ -2204,10 +2287,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-VerkaufMitSteuerbehandlung06.txt",
       "transactions": [
         {
@@ -2249,10 +2332,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-VerkaufMitSteuerbehandlung07.txt",
       "transactions": [
         {
@@ -2327,10 +2410,109 @@
           "exchangeRate": "0.8179959100",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
+      "file": "comdirect-VerkaufMitSteuerbehandlung08.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-03-10T00:00",
+          "currency": "USD",
+          "source": "comdirect-VerkaufMitSteuerbehandlung08.txt",
+          "amount": "990302",
+          "shares": "40000000000",
+          "fees": "5064",
+          "taxes": "95834",
+          "isin": "US46267X1081",
+          "wkn": "A2JGN8",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "1390",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "3674",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "95834",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "file": "comdirect-VerkaufMitSteuerbehandlung09.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2016-06-13T00:00",
+          "currency": "USD",
+          "source": "comdirect-VerkaufMitSteuerbehandlung09.txt",
+          "amount": "1195885",
+          "shares": "130000000000",
+          "fees": "5315",
+          "taxes": "0",
+          "isin": "US4405431069",
+          "wkn": "A0B9UT",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "1426",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "3889",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2016-06-13T00:00",
+          "currency": "USD",
+          "source": "comdirect-VerkaufMitSteuerbehandlung09.txt",
+          "amount": "399937",
+          "shares": "130000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US4405431069",
+          "wkn": "A0B9UT",
+          "securityCurrency": "USD",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "errors": []
+    },
+    {
       "file": "comdirect-VerkaufMitSteuerbehandlung11.txt",
       "transactions": [
         {
@@ -2357,10 +2539,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-VerkaufMitSteuerbehandlung12.txt",
       "transactions": [
         {
@@ -2393,10 +2575,10 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-VerkaufMitSteuerbehandlung17.txt",
       "transactions": [
         {
@@ -2447,10 +2629,10 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     },
     {
-      "errors": [],
       "file": "comdirect-VerkaufMitSteuerbehandlung21.txt",
       "transactions": [
         {
@@ -2509,7 +2691,8 @@
           "exchangeRate": "0.9234463016",
           "failure": null
         }
-      ]
+      ],
+      "errors": []
     }
   ],
   "provenance": {
@@ -2677,6 +2860,10 @@
         "sha256": "0c91bf893c59b93e96e2ee9cdacde512107568e32f2d970e11f40b46a8acfca9"
       },
       {
+        "file": "comdirect-KaufMitSteuerbehandlung05.txt",
+        "sha256": "3ecea6012daabaf8fd013dcab2fbf8568f63fbe74900c15f8118ff993745c015"
+      },
+      {
         "file": "comdirect-KaufMitSteuerbehandlung07.txt",
         "sha256": "90a9d159d6bfe46ec775740a3d1b5300bbafbb7abff5f12cdb8ae649722b1904"
       },
@@ -2691,6 +2878,10 @@
       {
         "file": "comdirect-KaufMitSteuerbehandlung10.txt",
         "sha256": "891044783d149e2169a65c51ed3cbbff67bc21863f7140e84c85cad299990764"
+      },
+      {
+        "file": "comdirect-KaufMitSteuerbehandlung15.txt",
+        "sha256": "2470ee67eac383416f4df8da13c863ff9781054d3c47564345e19233226b1879"
       },
       {
         "file": "comdirect-KaufMitSteuerbehandlung18.txt",
@@ -2801,6 +2992,14 @@
         "sha256": "a2e8ff674652f8a34cf4fda449be6ae8342f78789117297839ded4a43643da5e"
       },
       {
+        "file": "comdirect-VerkaufMitSteuerbehandlung08.txt",
+        "sha256": "79190f8907f20033f3dddf20e295cde204e5bc7c094136a65786da312d3b3553"
+      },
+      {
+        "file": "comdirect-VerkaufMitSteuerbehandlung09.txt",
+        "sha256": "dc2d153f2f3fd00540b626787bf635715010f73f71606b6a5981fd8afdd6a4a1"
+      },
+      {
         "file": "comdirect-VerkaufMitSteuerbehandlung11.txt",
         "sha256": "0863c268a0414d93eb2730d8b93626fff752cc8514c9de4b78e6c6c8a815fa24"
       },
@@ -2817,6 +3016,6 @@
         "sha256": "b118f637be30ca5696c743d9fe3fbed06e1c9e1beebeb536dee5e95591051921"
       }
     ],
-    "executedAt": "2026-11-05T23:56:06.066073+00:00"
+    "executedAt": "2026-11-06T00:14:18.425893+00:00"
   }
 }

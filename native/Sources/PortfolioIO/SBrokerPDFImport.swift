@@ -33,7 +33,7 @@ func parseSBrokerPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         let nets = regexMatches(text, "^Ausmachender Betrag (\(pdfNumber))[-+]? ([A-Z]{3})$", options: .anchorsMatchLines)
         if !nets.isEmpty { guard nets.count == 1 else { throw PortfolioIOError.invalid("Mehrere Sparkassen-Abrechnungen") }; net = nets[0] }
         else {
-            let rows = regexMatches(text, "^Wert(?: Konto-Nr\\.)? Betrag zu Ihren (?:Lasten|Gunsten)\\n\(pdfDay)(?: [0-9/]+)? ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines)
+            let rows = regexMatches(text, "^Wert(?: Konto-Nr\\.)?(?: Devisenkurs)? Betrag zu Ihren (?:Lasten|Gunsten)\\n\(pdfDay)(?: [0-9/]+)?(?: [A-Z]{3}/[A-Z]{3} \(pdfNumber))? ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines)
             guard rows.count == 1 else { throw PortfolioIOError.invalid("Sparkassen-Abrechnungsbetrag nicht eindeutig") }; net = [rows[0][0], rows[0][2], rows[0][1]]
         }
         let currency = net[2], amount = try pdfAmount(net[1]), type: String, date: String
@@ -43,15 +43,24 @@ func parseSBrokerPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             if let day = regexFirst(text, "^Handelstag (\(pdfDay))", options: .anchorsMatchLines) {
                 let time = try pdfMatch(text, "^Handelszeit ([0-9]{2}:[0-9]{2})", "Handelszeit")[1]; date = try importDate(day[1] + " " + time)
             } else if let day = regexFirst(text, "^Schlusstag (\(pdfDay))", options: .anchorsMatchLines) { date = try importDate(day[1]) }
-            else { let row = try pdfMatch(text, "^(?:Schlusstag/-Zeit|Auftrag vom) (\(pdfDay)) ([0-9]{2}:[0-9]{2}:[0-9]{2})", "Handelsdatum"); date = try importDate(row[1] + " " + row[2]) }
+            else { let row = try regexFirst(text, "^Schlusstag/-Zeit (\(pdfDay)) ([0-9]{2}:[0-9]{2}:[0-9]{2})", options: .anchorsMatchLines) ?? pdfMatch(text, "^Auftrag vom (\(pdfDay)) ([0-9]{2}:[0-9]{2}:[0-9]{2})", "Handelsdatum"); date = try importDate(row[1] + " " + row[2]) }
         } else {
             type = "DIVIDENDS" // Original PP also books security coupon statements as dividends.
             if let day = regexFirst(text, "^Zahlbarkeitstag (\(pdfDay))", options: .anchorsMatchLines) { date = try importDate(day[1]) }
             else { date = try importDate(pdfMatch(text, "^STK \(pdfNumber) \(pdfDay) (\(pdfDay))", "Zahltag")[1]) }
         }
+        let exchange = regexFirst(text, "^Devisenkurs \\(([A-Z]{3})/([A-Z]{3})\\) (\(pdfNumber))", options: .anchorsMatchLines)
+            ?? regexFirst(text, "^\(pdfDay)(?: [0-9/]+)? ([A-Z]{3})/([A-Z]{3}) (\(pdfNumber)) [A-Z]{3} \(pdfNumber)$", options: .anchorsMatchLines)
+        var quotedRate: Decimal?
+        if let exchange {
+            guard exchange[1] == currency && exchange[2] == securityCurrency else { throw PortfolioIOError.invalid("Sparkassen-Devisenpaar passt nicht zu Konto und Wertpapier") }
+            let rate = decimalValue(try importNumber(exchange[3], locale: "de"))
+            guard rate > 0 else { throw PortfolioIOError.invalid("Sparkassen-Devisenkurs muss positiv sein") }
+            quotedRate = rate
+        }
         var units: [TransactionUnit] = []
         if trade {
-            for row in regexMatches(text, "^(?:Kurswert|Orderentgelt)\\n([A-Z]{3}) (\(pdfNumber))-$", options: .anchorsMatchLines) {
+            for row in regexMatches(text, "^(?:Kurswert|Orderentgelt)\\n([A-Z]{3}) (\(pdfNumber)) ?-$", options: .anchorsMatchLines) {
                 guard row[1] == currency else { throw PortfolioIOError.invalid("Sparkassen-Gebührenwährung abweichend") }
                 units.append(TransactionUnit(type: "FEE", amount: try pdfAmount(row[2]), currency: currency))
             }
@@ -60,23 +69,37 @@ func parseSBrokerPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             guard row[1] == currency else { throw PortfolioIOError.invalid("Sparkassen-Steuerwährung abweichend") }
             units.append(TransactionUnit(type: "TAX", amount: try pdfAmount(row[2]), currency: currency))
         }
+        if !trade {
+            for row in regexMatches(text, "^davon anrechenbare US-Quellensteuer \(pdfNumber) ?% ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines) {
+                let foreign = try pdfAmount(row[2])
+                if row[1] == currency { units.append(TransactionUnit(type: "TAX", amount: foreign, currency: currency)) }
+                else if row[1] == securityCurrency, let quotedRate {
+                    let rate = rounded(1 / quotedRate, scale: 10)
+                    units.append(TransactionUnit(type: "TAX", amount: decimalString(rounded(decimalValue(foreign) * rate)), currency: currency, forexAmount: foreign, forexCurrency: securityCurrency, exchangeRate: decimalString(rate)))
+                } else { throw PortfolioIOError.invalid("Sparkassen-Quellensteuer ohne belegte Umrechnung") }
+            }
+        }
         let feeLabels = "Orderentgelt|B.rsengeb.hr|Provision|Transaktionsentgelt|Abwicklungskosten|Eigene Spesen|Fremde Spesen|Fremde Auslagen|.bertragungs-/Liefergeb.hr|Maklercourtage"
         let taxLabels = "Kapitalertragsteuer|Solidarit.tszuschlag|Kirchensteuer|Einbehaltene Quellensteuer"
         for line in text.components(separatedBy: "\n") {
-            if let fee = regexFirst(line, "(?:^| )(\(feeLabels)) ([A-Z]{3}) (\(pdfNumber))-$") {
+            if let fee = regexFirst(line, "(?:^| )(\(feeLabels)) ([A-Z]{3}) (\(pdfNumber)) ?-$") {
                 guard fee[2] == currency else { throw PortfolioIOError.invalid("Gebühr in anderer Währung") }; units.append(TransactionUnit(type: "FEE", amount: try pdfAmount(fee[3]), currency: currency))
             } else if let row = regexFirst(line, "^(\(feeLabels)|\(taxLabels))(?: .*?)? (\(pdfNumber))- ([A-Z]{3})$") {
                 guard row[3] == currency else { throw PortfolioIOError.invalid("Kosten in anderer Währung") }; units.append(TransactionUnit(type: regexFirst(row[1], taxLabels) != nil ? "TAX" : "FEE", amount: try pdfAmount(row[2]), currency: currency))
-            } else if let tax = regexFirst(line, "^(\(taxLabels)) ([A-Z]{3}) (\(pdfNumber))-$") {
+            } else if let tax = regexFirst(line, "^(\(taxLabels)) ([A-Z]{3}) (\(pdfNumber)) ?-$") {
                 guard tax[2] == currency else { throw PortfolioIOError.invalid("Steuer in anderer Währung") }; units.append(TransactionUnit(type: "TAX", amount: try pdfAmount(tax[3]), currency: currency))
             }
         }
         var gross: String
         if trade {
-            guard securityCurrency == currency else { throw PortfolioIOError.invalid("Sparkassen-Fremdwährungskauf noch nicht unterstützt") }
-            if let row = regexFirst(text, "(?:^| )Kurswert ([A-Z]{3}) (\(pdfNumber))-?$", options: .anchorsMatchLines) { guard row[1] == currency else { throw PortfolioIOError.invalid("Kurswertwährung abweichend") }; gross = try pdfAmount(row[2]) }
-            else if let row = regexFirst(text, "^Handelstag \(pdfDay) \(currency) (\(pdfNumber))-?$", options: .anchorsMatchLines) { gross = try pdfAmount(row[1]) }
+            guard securityCurrency == currency || quotedRate != nil else { throw PortfolioIOError.invalid("Sparkassen-Fremdwährungskauf ohne belegten Devisenkurs") }
+            if let row = regexFirst(text, "(?:^| )Kurswert ([A-Z]{3}) (\(pdfNumber)) ?-?$", options: .anchorsMatchLines) { guard row[1] == currency else { throw PortfolioIOError.invalid("Kurswertwährung abweichend") }; gross = try pdfAmount(row[2]) }
+            else if let row = regexFirst(text, "^Handelstag \(pdfDay) \(currency) (\(pdfNumber)) ?-?$", options: .anchorsMatchLines) { gross = try pdfAmount(row[1]) }
             else { gross = try pdfAmount(pdfMatch(text, "^Kurswert (\(pdfNumber))-? \(currency)$", "Kurswert")[1]) }
+        } else if let row = regexFirst(text, "^ausl.ndische Dividende ([A-Z]{3}) (\(pdfNumber))$", options: .anchorsMatchLines), let quotedRate {
+            guard row[1] == currency else { throw PortfolioIOError.invalid("Sparkassen-Ertragsbrutto in anderer Währung") }
+            gross = try pdfAmount(row[2])
+            units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(rounded(decimalValue(gross) * quotedRate)), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quotedRate, scale: 10))))
         } else if let row = regexFirst(text, "^(?:Dividendengutschrift|Aussch.ttung|Zinsertrag|Kurswert) (\(pdfNumber))[+]? \(securityCurrency)(?: (\(pdfNumber))\\+ \(currency))?$", options: .anchorsMatchLines) {
             if securityCurrency == currency { gross = try pdfAmount(row[1]) }
             else {
@@ -96,6 +119,9 @@ func parseSBrokerPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             guard fee >= 0 else { throw PortfolioIOError.invalid("Fondsrabatt überschreitet Ausgabeaufschlag") }
             units.append(TransactionUnit(type: "FEE", amount: decimalString(fee), currency: currency))
             gross = decimalString(decimalValue(amount) - fee)
+        }
+        if trade, securityCurrency != currency, let quotedRate {
+            units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(rounded(decimalValue(gross) * quotedRate)), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quotedRate, scale: 10))))
         }
         let charges = units.filter { ["FEE", "TAX"].contains($0.type) }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
         guard decimalValue(gross) + (type == "BUY" ? charges : -charges) == decimalValue(amount) else { throw PortfolioIOError.invalid("Sparkassen-Brutto-/Nettoabgleich fehlgeschlagen; nicht alle Buchungen aufgelöst") }

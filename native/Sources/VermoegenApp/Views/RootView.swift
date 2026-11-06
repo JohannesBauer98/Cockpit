@@ -15,7 +15,7 @@ struct RootView: View {
   @ObservedObject var model: AppModel
   @State private var editor: NativeEditor?
   @State private var focusedSecurity: String?
-  @State private var focusedOwner: String?
+  @State private var bookingScope = BookingJournalScope.all
   @State private var bookingType = ""
   @State private var searching = false
   @State private var searchDestination: WorkbenchSearchDestination?
@@ -64,7 +64,7 @@ struct RootView: View {
     .onChange(of: model.documentIdentity) { _, _ in
       editor = nil
       focusedSecurity = nil
-      focusedOwner = nil
+      bookingScope = .all
       bookingType = ""
       searchDestination = nil
       searching = false
@@ -153,7 +153,8 @@ struct RootView: View {
       Button {
         let context: BookingContext
         if model.selection == .transactions {
-          context = BookingContext(ownerId: focusedOwner, type: optional(bookingType))
+          context = BookingContext(
+            ownerId: bookingScope.ownerId, type: bookingCreationType(bookingType))
         } else {
           switch model.reportScopeSelection {
           case .account(let id), .portfolio(let id): context = BookingContext(ownerId: id)
@@ -210,7 +211,7 @@ struct RootView: View {
       GroupedAccountsPage(model: model, onSecurity: openSecurity, openBookings: openBookings)
     case .transactions:
       BookingPage(
-        model: model, ownerFilter: $focusedOwner, type: $bookingType,
+        model: model, scope: $bookingScope, type: $bookingType,
         create: createBooking, edit: editBooking)
     case .performance:
       PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
@@ -241,7 +242,7 @@ struct RootView: View {
   }
 
   private func openBookings(_ id: String) {
-    focusedOwner = id
+    bookingScope = .owner(id)
     bookingType = ""
     model.selection = .transactions
   }
@@ -279,7 +280,7 @@ struct RootView: View {
       guard let section = AppSection(rawValue: key) else { return }
       if section == .securities { focusedSecurity = nil }
       if section == .transactions {
-        focusedOwner = nil
+        bookingScope = .all
         bookingType = ""
       }
       model.selection = section

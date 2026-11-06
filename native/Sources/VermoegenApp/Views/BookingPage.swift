@@ -1,0 +1,187 @@
+import AppKit
+import Foundation
+import PortfolioCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct BookingPage: View {
+  @ObservedObject var model: AppModel
+  @Binding var scope: BookingJournalScope
+  @Binding var type: String
+  let create: (BookingContext) -> Void
+  let edit: (PortfolioCore.Transaction) -> Void
+  @State private var search = ""
+  @State private var filterDates = false
+  @State private var from = Date.now.addingTimeInterval(-31_536_000)
+  @State private var until = Date.now
+  @State private var selection: Set<String> = []
+  @State private var order = [KeyPathComparator(\PortfolioCore.Transaction.date, order: .reverse)]
+  @State private var deletion: PendingDeletion?
+
+  private struct PendingDeletion {
+    let ids: Set<String>
+    let affectedCount: Int
+    let stamp: DocumentStamp
+
+    var counterpartCount: Int { affectedCount - ids.count }
+  }
+
+  var body: some View {
+    let document = model.document
+    let journal = BookingJournal(document)
+    let dates = filterDates ? WorkbenchFormat.iso(from)...WorkbenchFormat.iso(until) : nil
+    let rows = journal.rows(scope: scope, kind: type, dates: dates, search: search)
+    let ordered = rows.sorted(using: order)
+    let selected = visibleBookingSelection(selection, rows: ordered)
+    PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
+      Button {
+        create(BookingContext(ownerId: scope.ownerId, type: bookingCreationType(type)))
+      } label: {
+        Label("Buchung erfassen", systemImage: "plus")
+      }.buttonStyle(.borderedProminent)
+        .disabled(document.accounts.isEmpty && document.portfolios.isEmpty)
+    }
+    Panel {
+      VStack(alignment: .leading, spacing: 9) {
+        PanelTitle(title: "Buchungsjournal", subtitle: "\(rows.count) sichtbare Buchungen") {
+          Menu {
+            Button("Aktuelle Ansicht als CSV …") {
+              export(ordered, document: document, filename: "Buchungsansicht.csv")
+            }.disabled(ordered.isEmpty)
+            Button("Auswahl als CSV …") {
+              export(selected, document: document, filename: "Buchungsauswahl.csv")
+            }.disabled(selected.isEmpty)
+          } label: {
+            Label("Exportieren", systemImage: "square.and.arrow.up")
+          }.disabled(rows.isEmpty)
+        }.padding([.top, .horizontal], 14)
+        ViewThatFits(in: .horizontal) {
+          HStack { filters(document) }
+          VStack(alignment: .leading) { filters(document) }
+        }.padding(.horizontal, 14)
+        if filterDates {
+          HStack {
+            DatePicker("Von", selection: $from, in: ...until, displayedComponents: .date)
+            DatePicker("Bis", selection: $until, in: from..., displayedComponents: .date)
+          }.padding(.horizontal, 14)
+        }
+        if !selected.isEmpty {
+          selectionBar(selected, journal: journal).padding(.horizontal, 14)
+        }
+        if rows.isEmpty {
+          EmptyPanel(
+            "Keine passenden Buchungen",
+            "Erfasse eine Buchung, importiere Daten oder ändere die Filter.",
+            symbol: "list.bullet.rectangle")
+        } else {
+          BookingTable(
+            rows: rows, document: document, selection: $selection, order: $order,
+            counterpartNames: journal.counterpartNames(for: rows), edit: edit
+          )
+          .accessibilityHint("Mit Umschalt oder Befehl mehrere Buchungen auswählen.")
+        }
+      }
+    }
+    .onChange(of: rows.map(\.id)) { _, visible in selection.formIntersection(visible) }
+    .onChange(of: scope.exists(in: document), initial: true) { _, exists in
+      if !exists { scope = .all }
+    }
+    .confirmationDialog(
+      "Ausgewählte Buchungen löschen?",
+      isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }),
+      titleVisibility: .visible, presenting: deletion
+    ) { pending in
+      Button("Löschen", role: .destructive) {
+        if model.deleteTransactions(
+          pending.ids, expectedIdentity: pending.stamp.identity,
+          expectedRevision: pending.stamp.revision)
+        {
+          selection = []
+        }
+      }
+      Button("Abbrechen", role: .cancel) {}
+    } message: { pending in
+      Text(deletionMessage(pending))
+    }
+  }
+
+  @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
+    SearchField(placeholder: "Name, ISIN, Notiz oder Betrag", value: $search)
+    Picker("Buchungsbereich", selection: $scope) {
+      Text("Alle Buchungen").tag(BookingJournalScope.all)
+      if let groups = document.portfolioGroups, !groups.isEmpty {
+        Section("Kontengruppen") {
+          ForEach(groups) { Text($0.name).tag(BookingJournalScope.group($0.id)) }
+        }
+      }
+      if !document.accounts.isEmpty {
+        Section("Konten") {
+          ForEach(document.accounts) { Text($0.name).tag(BookingJournalScope.owner($0.id)) }
+        }
+      }
+      if !document.portfolios.isEmpty {
+        Section("Depots") {
+          ForEach(document.portfolios) { Text($0.name).tag(BookingJournalScope.owner($0.id)) }
+        }
+      }
+    }.frame(maxWidth: 245)
+    Picker("Art", selection: $type) {
+      Text("Alle").tag("")
+      Section("Buchungsgruppen") {
+        ForEach(BookingKindGroup.allCases) { group in Text(group.title).tag(group.rawValue) }
+      }
+      Section("Einzelne Buchungsarten") {
+        let kinds = Set(document.transactions.map(\.type)).sorted {
+          bookingLabel($0) < bookingLabel($1)
+        }
+        if bookingCreationType(type) != nil && !kinds.contains(type) {
+          Text(bookingLabel(type)).tag(type)
+        }
+        ForEach(kinds, id: \.self) { Text(bookingLabel($0)).tag($0) }
+      }
+    }.frame(maxWidth: 200)
+    Toggle("Zeitraum", isOn: $filterDates)
+  }
+
+  private func selectionBar(_ rows: [PortfolioCore.Transaction], journal: BookingJournal)
+    -> some View
+  {
+    HStack {
+      Label("\(rows.count) ausgewählt", systemImage: "checkmark.circle")
+        .font(.caption).foregroundStyle(.secondary)
+      Spacer()
+      Button("Auswahl aufheben") { selection = [] }.buttonStyle(.link)
+      Button(role: .destructive) {
+        let ids = Set(rows.map(\.id))
+        deletion = PendingDeletion(
+          ids: ids, affectedCount: journal.affectedRows(deleting: ids).count,
+          stamp: DocumentStamp(model))
+      } label: {
+        Label("Auswahl löschen …", systemImage: "trash")
+      }
+    }
+  }
+
+  private func deletionMessage(_ pending: PendingDeletion) -> String {
+    if pending.counterpartCount == 0 {
+      return "\(pending.ids.count) ausgewählte Buchungen werden gelöscht."
+    }
+    return
+      "\(pending.ids.count) ausgewählte Buchungen und \(pending.counterpartCount) zugehörige Gegenbuchungen werden gelöscht."
+  }
+
+  private func export(
+    _ rows: [PortfolioCore.Transaction], document: PortfolioDocument, filename: String
+  ) {
+    guard !rows.isEmpty else { return }
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [.commaSeparatedText]
+    panel.nameFieldStringValue = filename
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    do {
+      try exportBookingRows(rows, document: document).write(
+        to: url, atomically: true, encoding: .utf8)
+      model.status = "\(rows.count) Buchungen exportiert"
+    } catch { model.error = error.localizedDescription }
+  }
+}

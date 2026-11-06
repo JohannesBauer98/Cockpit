@@ -3,6 +3,33 @@ import PortfolioCore
 
 let quoteURLFeeds: Set<String> = ["GENERIC-JSON", "GENERIC_HTML_TABLE", "CREDITSUISSE_HTML_TABLE"]
 
+struct QuandlQuoteDraft {
+  static let feed = "QUANDL-DATASETS"
+  private static let codeKey = "QUANDLCODE"
+  private static let closeKey = "QUANDLCLOSE"
+  var code: String
+  var close: String
+
+  init(_ security: Security? = nil) {
+    code = security?.feedProperties?[Self.codeKey] ?? ""
+    close = security?.feedProperties?[Self.closeKey] ?? ""
+  }
+
+  func apply(to security: inout Security, original: Security?) throws {
+    let previous = Self(original)
+    let wasActive = original?.feed == Self.feed || original?.latestFeed == Self.feed
+    guard !wasActive || code != previous.code || close != previous.close else { return }
+    let dataset = WorkbenchFormat.trimmed(code)
+    guard dataset.range(of: #"^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
+    else { throw ViewInputError("Gib den Datensatzcode im Format DATABASE/DATASET ein.") }
+    let column = WorkbenchFormat.trimmed(close)
+    var properties = security.feedProperties ?? [:]
+    properties[Self.codeKey] = dataset
+    properties[Self.closeKey] = column.isEmpty ? nil : column
+    security.feedProperties = properties
+  }
+}
+
 struct LatestQuoteDraft {
   static let tickerKey = "TICKER-SYMBOL-LATEST"
   static let jsonFields = [

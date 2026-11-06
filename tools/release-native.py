@@ -58,6 +58,9 @@ def main() -> None:
     run('factory', [py, 'tools/factory.py', 'check'])
     unit_tests = parse_factory_tests(run('factory-tests', [py, '-m', 'unittest', 'discover', '-s', 'factory', '-p', 'test_*.py']))
     checks = parse_native_checks(run('native-checks', [py, 'tools/check-native.py']))
+    optimized = parse_native_checks(run('optimized-native-checks', [py, 'tools/check-native.py', '--configuration', 'release']))
+    if optimized != checks:
+        raise RuntimeError('Debug- und optimierte Gesamtsuite führen unterschiedliche Prüfumfänge aus.')
     views = parse_view_checks(run('view-checks', [py, 'native/UITests/check.py']))
     run('release-build', [py, 'tools/build-native.py'])
     run('signature', ['codesign', '--verify', '--strict', 'dist/Vermoegen.app'])
@@ -77,6 +80,7 @@ def main() -> None:
         'releaseBinarySha256': sha256(ROOT / 'dist/Vermoegen.app/Contents/MacOS/Vermoegen'),
         'releaseBuild': 'passed', 'adHocSignatureVerification': 'passed',
         'nativeChecks': checks, 'nativeViewAssertions': views,
+        'optimizedNativeChecks': optimized,
         'factoryChecks': 'passed', 'factoryUnitTests': unit_tests,
         'optionalChecksEnabled': sorted(key for key in environment if key.startswith('PP_')),
         'logs': logs,

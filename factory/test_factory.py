@@ -48,5 +48,45 @@ class FactoryEvidenceChecks(unittest.TestCase):
         self.assertTrue(any('hängt von offener Aufgabe ab' in e for e in factory.validate(self.matrix, self.tasks)))
 
 
+    def test_done_task_requires_evidence(self):
+        self.tasks[0]['evidence'] = []
+        self.assertTrue(any('Erledigungsnachweis fehlt' in e for e in factory.validate(self.matrix, self.tasks)))
+
+    def test_done_task_rejects_missing_evidence_file(self):
+        self.tasks[0]['evidence'] = ['reference/nonexistent.json']
+        self.assertTrue(any('Erledigungsnachweis oracle-baseline' in e for e in factory.validate(self.matrix, self.tasks)))
+
+    def test_done_task_rejects_source_file_as_evidence(self):
+        self.tasks[0]['evidence'] = ['native/Checks/IOChecks.swift']
+        self.assertTrue(any('öffentlichen Referenzverzeichnis' in e for e in factory.validate(self.matrix, self.tasks)))
+
+    def test_original_values_alone_do_not_complete_native_task(self):
+        self.tasks[0]['evidence'] = ['reference/security-events.pp-0.90.0.json']
+        self.assertTrue(any('Kein bestandener nativer Vergleich' in e for e in factory.validate(self.matrix, self.tasks)))
+
+    def test_done_task_rejects_failed_comparison(self):
+        from unittest.mock import patch
+        real = factory.json.loads
+        def failed(payload):
+            value = real(payload)
+            if isinstance(value, dict) and value.get('implementation', '').startswith('Native Swift'):
+                value['passed'] = False
+            return value
+        with patch.object(factory.json, 'loads', side_effect=failed):
+            self.assertTrue(any('Erledigungsnachweis oracle-baseline' in e for e in factory.validate(self.matrix, self.tasks)))
+
+    def test_unknown_task_status_rejected(self):
+        self.tasks[0]['status'] = 'verified'
+        self.assertTrue(any('Ungültiger Aufgabenstatus' in e for e in factory.validate(self.matrix, self.tasks)))
+
+    def test_task_scope_is_required(self):
+        self.tasks[0].pop('scope')
+        self.assertTrue(any('Aufgabengeltungsbereich fehlt' in e for e in factory.validate(self.matrix, self.tasks)))
+
+    def test_done_task_evidence_cannot_escape_reference_directory(self):
+        self.tasks[0]['evidence'] = ['reference/../../outside.json']
+        self.assertTrue(any('öffentlichen Referenzverzeichnis' in e for e in factory.validate(self.matrix, self.tasks)))
+
+
 if __name__ == '__main__':
     unittest.main()

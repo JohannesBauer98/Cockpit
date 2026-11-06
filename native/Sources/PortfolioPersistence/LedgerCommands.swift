@@ -281,6 +281,29 @@ public enum LedgerCommands {
       document.plans[i].transactionIds.removeAll { !ids.contains($0) }
     }
   }
+  /// Validate the complete selection before removing any rows. Counterparts and plan links
+  /// are removed together, including when both sides of one transaction are selected.
+  @discardableResult public static func deleteTransactions(
+    _ selectedIds: Set<String>, in document: inout PortfolioDocument
+  ) throws -> Int {
+    guard !selectedIds.isEmpty else { throw LedgerError.invalid("Keine Buchungen ausgewählt.") }
+    let existing = Set(document.transactions.map(\.id))
+    guard selectedIds.isSubset(of: existing) else {
+      throw LedgerError.invalid(
+        "Die Buchungsauswahl ist nicht mehr aktuell. Bitte erneut auswählen.")
+    }
+    let count = document.transactions.count
+    let pairs = Set(
+      document.transactions.filter { selectedIds.contains($0.id) }.compactMap(\.crossEntryId))
+    document.transactions.removeAll {
+      selectedIds.contains($0.id) || $0.crossEntryId.map(pairs.contains) == true
+    }
+    let remaining = Set(document.transactions.map(\.id))
+    for i in document.plans.indices {
+      document.plans[i].transactionIds.removeAll { !remaining.contains($0) }
+    }
+    return count - document.transactions.count
+  }
   private static func validateConversionEdit(from old: Transaction, to updated: Transaction) throws
   {
     // Transfers have their own explicit source/target-amount reconciliation.

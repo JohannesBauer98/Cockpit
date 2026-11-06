@@ -1,0 +1,46 @@
+{
+  "checkedAt": "2026-11-06T00:16:00.621291+00:00",
+  "baseline": "Portfolio Performance 0.90.0",
+  "originalFixture": "reference/finnhub-quandl-fixtures.pp-0.90.0.json",
+  "originalTransport": "Fixture-only WebAccess replacement in isolated JVM classpath; quote provider and numerical helper bytecode remain from pinned original JAR. No network.",
+  "exactOriginalQuotes": 13,
+  "originalCases": 11,
+  "nativeProviderChecks": 47,
+  "marketModuleChecks": 269,
+  "fields": [
+    "date",
+    "value",
+    "high",
+    "low",
+    "volume"
+  ],
+  "nativeLogSha256": "08fffd3bc5101a442e3a44c380886f63a663b9298cebf368236817b56d0dce81",
+  "liveChecks": "No real Finnhub or Nasdaq Data Link API key supplied; authenticated live requests not verified.",
+  "differences": [
+    "Current official SDK hosts api.finnhub.io and data.nasdaq.com replace original legacy hosts without credential redirects.",
+    "Finnhub request upper bound is current UTC epoch seconds, avoiding PP LocalDateTime interpreted as UTC.",
+    "Malformed/misaligned rows and numeric overflow reject the entire update rather than persisting a partial response.",
+    "Malformed input/configuration and permission failures return German errors instead of original silent latest-quote failure."
+  ],
+  "contracts": [
+    "Finnhub history has zero volume as in original; separate latest quote has unknown volume.",
+    "Quandl exact column names and custom close override, including missing-override fallback.",
+    "Quandl original signed 32-bit volume truncation retained.",
+    "Full initial Quandl dataset, incremental start_date and latest limit=1.",
+    "Finnhub initial ten calendar years beginning at UTC midnight.",
+    "API keys stay in own app Keychain; response/error messages do not expose token-bearing URLs."
+  ],
+  "officialDocumentation": [
+    "https://raw.githubusercontent.com/Finnhub-Stock-API/finnhub-python/master/finnhub/client.py",
+    "https://raw.githubusercontent.com/Nasdaq/data-link-python/main/nasdaqdatalink/api_config.py"
+  ],
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/FinnhubQuandlQuotes.swift": "acc50a43c4c23d5ba66d6d0959e2cdebdded8cf53e4b5234acfaffeacfd86595",
+    "native/Checks/FinnhubQuandlChecks.swift": "da61f55dafa09912d6eae62150e5724ce6539c5d8e8ff2db2d85a97582e3a95a",
+    "tools/oracle/ProviderResponseOracle.java": "a72b0171953a57904dcab567142ecb1fa89a7d9cb649068266595270e5c8e8ef",
+    "tools/oracle/http-fixture/WebAccess.java": "5b1e4680b8219f7dba5df0e3eca3131ee5178c29ae9b4eb4281f687d29477ee3",
+    "native/Sources/PortfolioMarketData/Quotes.swift": "195e514c7cb370b531df42c03e334cc8213e42eb6790561681cc54ba8df189c7"
+  },
+  "retiredProviderChecks": 2,
+  "retiredProviderOriginal": "reference/retired-provider.pp-0.90.0.json"
+}

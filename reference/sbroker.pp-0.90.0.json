@@ -3,11 +3,13 @@
   "cases": [
     {
       "file": "sbroker-Dividende01.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2014-11-17T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende01.txt",
           "amount": "1270",
           "shares": "1600000000",
           "fees": "0",
@@ -18,16 +20,133 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
+    },
+    {
+      "file": "sbroker-Dividende02.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2014-12-15T00:00",
+          "currency": "EUR",
+          "source": "sbroker-Dividende02.txt",
+          "amount": "5236",
+          "shares": "10300000000",
+          "fees": "0",
+          "taxes": "1796",
+          "isin": "US5801351017",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "7032",
+              "forexCurrency": "USD",
+              "forexAmount": "8754",
+              "exchangeRate": "0.8032451102"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "703",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "38",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1055",
+              "forexCurrency": "USD",
+              "forexAmount": "1313",
+              "exchangeRate": "0.8032451102"
+            }
+          ],
+          "grossValue": "7032",
+          "forexGrossValue": "8754",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8032451102",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "file": "sbroker-Dividende03.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-05-17T00:00",
+          "currency": "EUR",
+          "source": "sbroker-Dividende03.txt",
+          "amount": "1339",
+          "shares": "2500000000",
+          "fees": "0",
+          "taxes": "460",
+          "isin": "US7427181091",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1799",
+              "forexCurrency": "USD",
+              "forexAmount": "2175",
+              "exchangeRate": "0.8271982794"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "180",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "270",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "1799",
+          "forexGrossValue": "2175",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8271982794",
+          "failure": null
+        }
+      ]
     },
     {
       "file": "sbroker-Dividende04.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2021-12-31T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende04.txt",
           "amount": "2031",
           "shares": "25000000000",
           "fees": "0",
@@ -83,16 +202,17 @@
           "exchangeRate": "0.8775008775",
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Dividende05.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2021-12-31T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende05.txt",
           "amount": "1850",
           "shares": "15000000000",
           "fees": "0",
@@ -148,16 +268,17 @@
           "exchangeRate": "0.8775008775",
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Dividende06.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2021-12-31T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende06.txt",
           "amount": "1136",
           "shares": "25000000000",
           "fees": "0",
@@ -213,16 +334,17 @@
           "exchangeRate": "0.8775008775",
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Dividende07.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2022-01-10T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende07.txt",
           "amount": "5837",
           "shares": "10000000000",
           "fees": "0",
@@ -278,16 +400,17 @@
           "exchangeRate": "0.8778860504",
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Dividende11.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2023-05-09T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende11.txt",
           "amount": "910",
           "shares": "2800000000",
           "fees": "0",
@@ -307,16 +430,75 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
+    },
+    {
+      "file": "sbroker-Dividende13.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-09-07T00:00",
+          "currency": "EUR",
+          "source": "sbroker-Dividende13.txt",
+          "amount": "530",
+          "shares": "800000000",
+          "fees": "0",
+          "taxes": "182",
+          "isin": "US4781601046",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "712",
+              "forexCurrency": "USD",
+              "forexAmount": "847",
+              "exchangeRate": "0.8401596303"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "71",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "4",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "107",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "712",
+          "forexGrossValue": "847",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8401596303",
+          "failure": null
+        }
+      ]
     },
     {
       "file": "sbroker-Dividende14.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2023-12-08T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende14.txt",
           "amount": "4351",
           "shares": "10500000000",
           "fees": "0",
@@ -372,16 +554,17 @@
           "exchangeRate": "0.9269558769",
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Dividende15.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2023-12-14T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende15.txt",
           "amount": "2364",
           "shares": "4700000000",
           "fees": "0",
@@ -437,16 +620,17 @@
           "exchangeRate": "0.9075233687",
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Dividende16.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2016-11-15T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende16.txt",
           "amount": "4144",
           "shares": "10500000000",
           "fees": "0",
@@ -482,16 +666,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Dividende18.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2026-04-10T00:00",
           "currency": "EUR",
+          "source": "sbroker-Dividende18.txt",
           "amount": "3250",
           "shares": "10000000000",
           "fees": "0",
@@ -515,16 +700,17 @@
           "exchangeRate": "0.8537522411",
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf01.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2014-09-29T20:35",
           "currency": "EUR",
+          "source": "sbroker-Kauf01.txt",
           "amount": "193017",
           "shares": "1600000000",
           "fees": "377",
@@ -552,16 +738,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf02.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2011-11-11T09:02",
           "currency": "EUR",
+          "source": "sbroker-Kauf02.txt",
           "amount": "124930",
           "shares": "1800000000",
           "fees": "1090",
@@ -581,16 +768,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf03.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2021-03-01T00:00",
           "currency": "EUR",
+          "source": "sbroker-Kauf03.txt",
           "amount": "50000",
           "shares": "715350000",
           "fees": "1456",
@@ -610,16 +798,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf04.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2021-05-05T09:04",
           "currency": "EUR",
+          "source": "sbroker-Kauf04.txt",
           "amount": "49820",
           "shares": "1991600000",
           "fees": "0",
@@ -630,16 +819,17 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf05.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2021-04-12T10:06",
           "currency": "EUR",
+          "source": "sbroker-Kauf05.txt",
           "amount": "318641",
           "shares": "6600000000",
           "fees": "1511",
@@ -667,16 +857,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf06.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2022-01-10T20:56:38",
           "currency": "EUR",
+          "source": "sbroker-Kauf06.txt",
           "amount": "568348",
           "shares": "3000000000",
           "fees": "148",
@@ -696,16 +887,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf07.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2022-02-01T21:03:07",
           "currency": "EUR",
+          "source": "sbroker-Kauf07.txt",
           "amount": "346973",
           "shares": "2500000000",
           "fees": "98",
@@ -725,16 +917,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf08.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2021-10-14T09:00:12",
           "currency": "EUR",
+          "source": "sbroker-Kauf08.txt",
           "amount": "29812",
           "shares": "2000000000",
           "fees": "1572",
@@ -770,16 +963,59 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
+    },
+    {
+      "file": "sbroker-Kauf09.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-07-27T00:00",
+          "currency": "EUR",
+          "source": "sbroker-Kauf09.txt",
+          "amount": "1518154",
+          "shares": "12500000000",
+          "fees": "42427",
+          "taxes": "0",
+          "isin": "LU0552385295",
+          "wkn": "A1H6XK",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "42427",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "1475727",
+              "forexCurrency": "USD",
+              "forexAmount": "1735750",
+              "exchangeRate": "0.8501955450"
+            }
+          ],
+          "grossValue": "1475727",
+          "forexGrossValue": "1735750",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8501955450",
+          "failure": null
+        }
+      ]
     },
     {
       "file": "sbroker-Kauf10.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2022-09-05T12:07:49",
           "currency": "EUR",
+          "source": "sbroker-Kauf10.txt",
           "amount": "5125",
           "shares": "63040000",
           "fees": "125",
@@ -799,16 +1035,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf11.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2021-11-05T00:00",
           "currency": "EUR",
+          "source": "sbroker-Kauf11.txt",
           "amount": "5130",
           "shares": "67980000",
           "fees": "125",
@@ -828,16 +1065,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf12.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2021-11-05T00:00",
           "currency": "EUR",
+          "source": "sbroker-Kauf12.txt",
           "amount": "5863",
           "shares": "77690000",
           "fees": "143",
@@ -857,16 +1095,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf13.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2020-05-05T09:06",
           "currency": "EUR",
+          "source": "sbroker-Kauf13.txt",
           "amount": "46091",
           "shares": "2141300000",
           "fees": "0",
@@ -877,16 +1116,17 @@
           "units": [],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Kauf14.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2021-04-08T21:20",
           "currency": "EUR",
+          "source": "sbroker-Kauf14.txt",
           "amount": "110631",
           "shares": "800000000",
           "fees": "1047",
@@ -906,16 +1146,47 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
+    },
+    {
+      "file": "sbroker-Kauf15.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-08-03T09:04",
+          "currency": "EUR",
+          "source": "sbroker-Kauf15.txt",
+          "amount": "100747",
+          "shares": "1500000000",
+          "fees": "997",
+          "taxes": "0",
+          "isin": "GB00B24CGK77",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "997",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
     },
     {
       "file": "sbroker-Kauf16.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2024-01-02T00:00",
           "currency": "EUR",
+          "source": "sbroker-Kauf16.txt",
           "amount": "15000",
           "shares": "73810000",
           "fees": "150",
@@ -935,16 +1206,67 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
+    },
+    {
+      "file": "sbroker-Kauf17.txt",
+      "errors": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-04-21T15:30",
+          "currency": "EUR",
+          "source": "sbroker-Kauf17.txt",
+          "amount": "845117",
+          "shares": "800000000000",
+          "fees": "5809",
+          "taxes": "0",
+          "isin": "US50125G1094",
+          "wkn": "A2QRSQ",
+          "securityCurrency": "USD",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "839308",
+              "forexCurrency": "USD",
+              "forexAmount": "960000",
+              "exchangeRate": "0.8742787201"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "5197",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "612",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "839308",
+          "forexGrossValue": "960000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8742787201",
+          "failure": null
+        }
+      ]
     },
     {
       "file": "sbroker-Verkauf02.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "SELL",
           "date": "2021-04-26T14:10",
           "currency": "EUR",
+          "source": "sbroker-Verkauf02.txt",
           "amount": "9887",
           "shares": "83600000",
           "fees": "71",
@@ -964,16 +1286,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Verkauf04.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "SELL",
           "date": "2023-01-03T12:15:16",
           "currency": "EUR",
+          "source": "sbroker-Verkauf04.txt",
           "amount": "1369",
           "shares": "200000000",
           "fees": "1010",
@@ -993,16 +1316,17 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     },
     {
       "file": "sbroker-Verkauf05.txt",
+      "errors": [],
       "transactions": [
         {
           "type": "SELL",
           "date": "2024-05-10T17:37:13",
           "currency": "EUR",
+          "source": "sbroker-Verkauf05.txt",
           "amount": "2406040",
           "shares": "100000000000",
           "fees": "695",
@@ -1038,8 +1362,7 @@
           ],
           "failure": null
         }
-      ],
-      "errors": []
+      ]
     }
   ],
   "provenance": {
@@ -1047,12 +1370,20 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "bbda0b04fcb1f34a1dba6e48461d7f3377f5768f8b25ed8cd7dfe60a07583443",
+    "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
       {
         "file": "sbroker-Dividende01.txt",
         "sha256": "f551a90415c49e6795dfb21f00d2676687dec16d40d2a0629cae94e9718dd60a"
+      },
+      {
+        "file": "sbroker-Dividende02.txt",
+        "sha256": "7eb5b404b0fd477b7628721624ac2edc5342005b848e6d81c7fce2974295a4ab"
+      },
+      {
+        "file": "sbroker-Dividende03.txt",
+        "sha256": "7a929a2cfcbfbe027823c68e8786aa32f7f0d2a8ae12ab41e290811780f3628a"
       },
       {
         "file": "sbroker-Dividende04.txt",
@@ -1073,6 +1404,10 @@
       {
         "file": "sbroker-Dividende11.txt",
         "sha256": "2ab4a4e31be0512608c90e7bbfa170e3801e62c94c512d9de3d37bc271961b2a"
+      },
+      {
+        "file": "sbroker-Dividende13.txt",
+        "sha256": "0151717109e4325f14141bb710d3cacc899409882e36cc286fbc9622f4d65ceb"
       },
       {
         "file": "sbroker-Dividende14.txt",
@@ -1123,6 +1458,10 @@
         "sha256": "7120f0dbf5c0997c52d34453eccc9fd5160cd1d61b80aee1d5142e60627c0ac9"
       },
       {
+        "file": "sbroker-Kauf09.txt",
+        "sha256": "44660327d060fce0219b1033ca18e37257e802fe1b7aec98a52da656db17a742"
+      },
+      {
         "file": "sbroker-Kauf10.txt",
         "sha256": "4a37a3f3c2741451e4e5b82e34055fe477bbd5eaa71a66adb001f14191d4210b"
       },
@@ -1143,8 +1482,16 @@
         "sha256": "ad080ae05e513c8a22b4624ec2b4b1d98ad4fa28392509988178b01756639041"
       },
       {
+        "file": "sbroker-Kauf15.txt",
+        "sha256": "1c7db576055f14469809ed00c780dc67d2ba4f6029b4e8e4e29c8d8e1a104f94"
+      },
+      {
         "file": "sbroker-Kauf16.txt",
         "sha256": "0869f0fb90e02a08a23b7d7123cce1ccb26455ae225c766ca4b7c08b85510783"
+      },
+      {
+        "file": "sbroker-Kauf17.txt",
+        "sha256": "d67c78b8b33abb8900e461ef11d88149768698e968508476af1c2a64dc765e2b"
       },
       {
         "file": "sbroker-Verkauf02.txt",
@@ -1159,6 +1506,6 @@
         "sha256": "43b77a34b32ca9d55dbaea88edc3a90de5f943b92ca42258bc7ed079aec5f6c1"
       }
     ],
-    "executedAt": "2026-11-05T22:43:26.016392+00:00"
+    "executedAt": "2026-11-06T00:10:27.392420+00:00"
   }
 }

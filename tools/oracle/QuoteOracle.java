@@ -35,6 +35,14 @@ public class QuoteOracle {
     public static void main(String[] args) throws Exception {
         if (args.length < 1 || args.length > 2) throw new IllegalArgumentException("XML-Datei erwartet");
         String xml = Files.readString(Path.of(args[0]), StandardCharsets.UTF_8);
+        if (args.length == 2 && args[1].equals("RETIRED_PROVIDER")) {
+            var feed=new name.abuchen.portfolio.online.impl.PortfolioReportQuoteFeed();var subject=new Security("Offline retired fixture","EUR");var cases=new ArrayList<Object>();
+            for(String mode:java.util.List.of("historical","latest","preview")){
+                try{if(mode.equals("historical"))feed.getHistoricalQuotes(subject,false);else if(mode.equals("latest"))feed.getLatestQuote(subject);else feed.previewHistoricalQuotes(subject);throw new IllegalStateException("Expected retired-provider rejection");}
+                catch(name.abuchen.portfolio.online.FeedConfigurationException expected){cases.add(java.util.Map.of("mode",mode,"errorClass",expected.getClass().getSimpleName(),"message",expected.getMessage()));}
+            }
+            var output=new LinkedHashMap<String,Object>();output.put("provider",feed.getId());output.put("cutoff",name.abuchen.portfolio.online.impl.PortfolioReportQuoteFeed.CUTOFF_DATE.toString());output.put("executionDate",LocalDate.now().toString());output.put("cases",cases);output.put("network",false);output.put("errors",java.util.List.of());System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(output));return;
+        }
         if (args.length == 2 && args[1].equals("AMFI")) {
             var parser=name.abuchen.portfolio.online.impl.AMFIIndiaQuoteFeed.class.getDeclaredMethod("parse",String.class);parser.setAccessible(true);
             var funds=(java.util.List<?>)parser.invoke(new name.abuchen.portfolio.online.impl.AMFIIndiaQuoteFeed(),xml);var rows=new ArrayList<Object>();

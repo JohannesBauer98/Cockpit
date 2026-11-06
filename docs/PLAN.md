@@ -6,7 +6,7 @@ Die Referenz ist Portfolio Performance **0.90.0**, Commit `789cbb149c2d891d9c353
 
 ## Abfolge
 
-1. Native Module, SQLite und deutsche SwiftUI-Arbeitsoberfläche fertigstellen.
+1. Geprüfte native Modul-/SQLite-/SwiftUI-Basis erhalten; sichtbare Bedienabnahme getrennt abschließen.
 2. XML-Import und strukturellen Export mit Metadaten und Gegenbuchungen unabhängig prüfen.
 3. Native Fachberechnungen gegen Originalwerte verifizieren: Kontostände, Bestände, FX, FIFO, IRR, TWR, Risiko und Wertpapierperformance.
 4. CSV-, IB-Flex- und PDF-Importvorschauen vollständig nativ anbinden. Bankvarianten einzeln gegen öffentliche PP-Fixtures prüfen; unbekannte Varianten zurückweisen.
@@ -17,7 +17,11 @@ Die Referenz ist Portfolio Performance **0.90.0**, Commit `789cbb149c2d891d9c353
 
 `factory/features.json` und `factory/tasks.json` enthalten das versionsgebundene Inventar und die Abhängigkeiten. Es gibt 172 anfängliche Funktionsbereiche einschließlich aller 142 registrierten PDF-Adapter. Das ist ein Arbeitsinventar, kein Vollständigkeits- oder Paritätsgrad. Die Python-CLI `tools/factory.py` ist ohne Node bedienbar.
 
-Die Statuswerte `planned`, `partial`, `implemented` und `verified` dürfen nur im angegebenen Geltungsbereich gelesen werden. Historische Web-Prüfungen sind Referenzmaterial und werden nicht automatisch zu nativen Nachweisen. Eine implementierte Parserregel bedeutet keine Unterstützung aller Dokumentvarianten einer Bank. `verified` benötigt tatsächlich ausgeführte, passende Originalvergleiche.
+Die Funktionsstatuswerte `planned`, `partial`, `implemented` und `verified` dürfen nur im angegebenen Geltungsbereich gelesen werden. Historische Web-Prüfungen sind Referenzmaterial und werden nicht automatisch zu nativen Nachweisen. Eine implementierte Parserregel bedeutet keine Unterstützung aller Dokumentvarianten einer Bank. `verified` benötigt tatsächlich ausgeführte, passende Originalvergleiche.
+
+Aufgaben verwenden `planned`, `active` und `done` sowie einen ausdrücklich begrenzten `scope`. `done` verlangt erledigte Abhängigkeiten und mindestens einen bestandenen öffentlichen Vergleich oder nativen Release-Checkpoint unter `reference/`; eine Originalwertdatei ohne nativen Vergleich reicht nicht. Erledigte Basisaufgaben bedeuten keine vollständige zugehörige Feature-Parität. Breite Erweiterungen für Kontotypen, Transfers, Berichte, Anbieter und Bedienabnahme bleiben eigene offene Aufgaben.
+
+Die nächste Importpriorität sind belegte S-Broker-FX-/Altdividendenlayouts, danach Comdirect-Fondsrabatte und Fremdwährungssteuern. Stornos, widersprüchliche Originalbeträge und fehlende Bankkennungen benötigen gesonderte Zuordnungs-/Grenzaufgaben. Der große Korpus dient als Regression, nicht als Prozentmaß der gesamten Bankfunktion.
 
 ## Abnahme
 

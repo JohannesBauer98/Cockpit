@@ -6,74 +6,68 @@ struct RebalancingPanel: View {
   @ObservedObject var model: AppModel
   let taxonomy: Taxonomy
   let onSecurity: (String) -> Void
-  @State private var direction: Direction = .none
-  @State private var amount = ""
-  @State private var includeAssigned = false
+  @State private var draft = RebalancingDraft()
+  @State private var excluded: Set<String> = []
   @State private var request: Request?
   @State private var result: SimpleRebalancing?
   @State private var error: String?
-  @State private var pending = false
 
-  private enum Direction: String, CaseIterable, Identifiable {
-    case none = "Ohne Kapitalfluss"
-    case deposit = "Anlagebetrag"
-    case withdrawal = "Entnahme"
-    var id: Self { self }
-  }
-
-  private struct Request: Equatable {
+  private struct Request: Identifiable {
     let id = UUID()
     let taxonomyId: String
+    let method: RebalancingMethod
+    let key: AnalysisKey
     let options: OverviewOptions
     let amount: String
     let included: Set<String>
   }
 
-  private var assigned: Set<String> {
-    func ids(_ category: Classification) -> Set<String> {
-      category.children.reduce(into: Set(category.assignments.map(\.vehicleId))) {
-        $0.formUnion(ids($1))
-      }
-    }
-    return ids(taxonomy.root)
-  }
+  private var key: AnalysisKey { AnalysisKey(model, selection: taxonomy.id) }
 
   var body: some View {
-    let assigned = assigned
+    let assigned = assignedRebalancingVehicles(taxonomy.root)
+    let included = assigned.subtracting(excluded)
     let names = ledgerNames(model.document)
+    let activeRequest = request
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
           "Umschichtung simulieren",
-          "Berechnet Änderungen für vollständig zugeordnete Kategorien mit bis zu zwei Anlagen je Blatt."
+          "Gesamtes Portfolio · Vorschläge aus den Zielgewichten und den ausgewählten Anlagen"
         )
+        Picker("Berechnung", selection: $draft.method) {
+          ForEach(RebalancingMethod.allCases) { Text($0.rawValue).tag($0) }
+        }.frame(maxWidth: 365, alignment: .leading)
+        Text(
+          draft.method == .general
+            ? "Berücksichtigt verschachtelte Kategorien, direkte Zuordnungen und überlappende Gewichte."
+            : "Für vollständig und eindeutig zugeordnete Anlagen in einfachen Kategorien."
+        ).font(.caption).foregroundStyle(.secondary)
         HStack {
-          Picker("Kapitalfluss", selection: $direction) {
-            ForEach(Direction.allCases) { Text($0.rawValue).tag($0) }
+          Picker("Kapitalfluss", selection: $draft.direction) {
+            ForEach(RebalancingDraft.Direction.allCases) { Text($0.rawValue).tag($0) }
           }.frame(maxWidth: 250)
-          if direction != .none {
-            TextField("Betrag in \(model.document.baseCurrency)", text: $amount)
+          if draft.direction != .none {
+            TextField("Betrag in \(model.document.baseCurrency)", text: $draft.amount)
               .frame(maxWidth: 240)
           }
           Spacer()
         }
-        Toggle(
-          "\(assigned.count) zugeordnete Anlagen einbeziehen", isOn: $includeAssigned
-        ).disabled(assigned.isEmpty)
         if !assigned.isEmpty {
-          DisclosureGroup("Zugeordnete Anlagen anzeigen") {
-            Text(assigned.map { names[$0] ?? "Unbekannte Anlage" }.sorted().joined(separator: ", "))
-              .font(.caption).foregroundStyle(.secondary).textSelection(.enabled).padding(.top, 4)
-          }
+          assetSelection(assigned, included: included, names: names)
+        } else {
+          Text("Weise der Klassifizierung mindestens eine Anlage zu.")
+            .font(.caption).foregroundStyle(.secondary)
         }
         HStack {
           Button {
-            calculate(assigned)
+            calculate(included)
           } label: {
             Label("Umschichtung berechnen", systemImage: "arrow.left.arrow.right")
-          }.buttonStyle(.borderedProminent).disabled(
-            pending || !includeAssigned || assigned.isEmpty)
-          if pending { ProgressView().controlSize(.small) }
+          }.buttonStyle(.borderedProminent).disabled(activeRequest != nil || included.isEmpty)
+          if activeRequest != nil {
+            ProgressView().controlSize(.small).accessibilityLabel("Umschichtung wird berechnet")
+          }
         }
         if let error {
           Label(error, systemImage: "exclamationmark.circle")
@@ -82,36 +76,57 @@ struct RebalancingPanel: View {
         if let result { proposals(result) }
       }.padding(14)
     }
-    .task(id: request) { await run() }
-    .onChange(of: AnalysisKey(model, selection: taxonomy.id)) { _, _ in invalidate() }
-    .onChange(of: assigned) { _, _ in
-      includeAssigned = false
+    .task(id: activeRequest?.id) { if let activeRequest { await run(activeRequest) } }
+    .onChange(of: key) { _, _ in invalidate() }
+    .onChange(of: assigned) { _, assigned in
+      excluded.formIntersection(assigned)
       invalidate()
     }
-    .onChange(of: direction) { _, _ in invalidate() }
-    .onChange(of: amount) { _, _ in invalidate() }
-    .onChange(of: includeAssigned) { _, _ in invalidate() }
+    .onChange(of: draft) { _, _ in invalidate() }
+    .onChange(of: excluded) { _, _ in invalidate() }
+  }
+
+  private func assetSelection(
+    _ assigned: Set<String>, included: Set<String>, names: [String: String]
+  ) -> some View {
+    let ordered = assigned.sorted {
+      let order = (names[$0] ?? $0).localizedStandardCompare(names[$1] ?? $1)
+      return order == .orderedSame ? $0 < $1 : order == .orderedAscending
+    }
+    return DisclosureGroup("\(included.count) von \(assigned.count) Anlagen einbezogen") {
+      VStack(alignment: .leading, spacing: 7) {
+        HStack {
+          Button("Alle auswählen") { excluded = [] }.disabled(included == assigned)
+          Button("Auswahl leeren") { excluded = assigned }.disabled(included.isEmpty)
+        }
+        ScrollView {
+          LazyVStack(alignment: .leading, spacing: 4) {
+            ForEach(ordered, id: \.self) { id in
+              Toggle(
+                names[id] ?? "Unbekannte Anlage",
+                isOn: Binding(
+                  get: { !excluded.contains(id) },
+                  set: { if $0 { excluded.remove(id) } else { excluded.insert(id) } }
+                )
+              ).toggleStyle(.checkbox)
+            }
+          }.frame(maxWidth: .infinity, alignment: .leading)
+        }.frame(height: min(145, CGFloat(ordered.count) * 24))
+      }
+      .padding(.top, 5)
+    }
   }
 
   private func calculate(_ included: Set<String>) {
+    guard !included.isEmpty else { return }
+    result = nil
+    error = nil
     do {
-      let signed: String
-      if direction == .none {
-        signed = "0"
-      } else {
-        let value = try WorkbenchFormat.localizedDecimal(amount, label: "Betrag", fractionDigits: 2)
-        guard let parsed = WorkbenchFormat.decimal(value), parsed > 0 else {
-          throw ViewInputError("Gib einen Betrag größer als null ein.")
-        }
-        signed = direction == .withdrawal ? "-" + value : value
-      }
-      let base = model.options
-      let options = OverviewOptions(
-        date: base.date, from: base.date, portfolioId: base.portfolioId, accountId: base.accountId,
-        currency: base.currency, costMethod: base.costMethod,
-        includeReferenceAccount: base.includeReferenceAccount)
+      var options = model.options
+      options.from = options.date
       request = Request(
-        taxonomyId: taxonomy.id, options: options, amount: signed, included: included)
+        taxonomyId: taxonomy.id, method: draft.method, key: key, options: options,
+        amount: try draft.signedAmount(), included: included)
     } catch { self.error = error.localizedDescription }
   }
 
@@ -119,29 +134,24 @@ struct RebalancingPanel: View {
     request = nil
     result = nil
     error = nil
-    pending = false
   }
 
-  private func run() async {
-    guard let request else { return }
+  private func run(_ request: Request) async {
+    guard request.id == self.request?.id, request.key == key else { return }
     let document = model.document
-    let key = AnalysisKey(model, selection: taxonomy.id)
-    pending = true
-    result = nil
-    error = nil
     do {
-      let proposal = try await Task.detached {
-        try calculateSimpleRebalancing(
-          document, taxonomyId: request.taxonomyId, options: request.options,
-          amountToInvest: request.amount, includedVehicleIds: request.included)
-      }.value
-      if !Task.isCancelled && key == AnalysisKey(model, selection: taxonomy.id) {
-        result = proposal
+      let proposal = try await calculateReport {
+        try request.method.calculate(
+          document: document, taxonomyId: request.taxonomyId, options: request.options,
+          amount: request.amount, included: request.included)
       }
+      guard request.id == self.request?.id, request.key == key else { return }
+      result = proposal
     } catch {
-      if !Task.isCancelled { self.error = error.localizedDescription }
+      guard !Task.isCancelled, request.id == self.request?.id, request.key == key else { return }
+      self.error = error.localizedDescription
     }
-    if !Task.isCancelled { pending = false }
+    self.request = nil
   }
 
   @ViewBuilder private func proposals(_ result: SimpleRebalancing) -> some View {
@@ -170,24 +180,25 @@ struct RebalancingPanel: View {
         Text((sign ?? 0 > 0 ? "+" : "") + WorkbenchFormat.money(row.change, result.currency))
           .monospacedDigit().foregroundStyle(WorkbenchFormat.percentColor(sign))
       }.width(min: 84, ideal: 115)
-      TableColumn("Lösung") { row in
-        if row.ambiguous {
-          Text("Mehrdeutig").help("Mehrere Vorschläge können das gleiche Kategorieziel erreichen.")
-        } else if !row.exact {
-          Text("Näherung")
-        } else {
-          Text("Eindeutig")
-        }
-      }.width(min: 72, ideal: 94)
+      TableColumn("Lösung") { row in Text(rebalancingSolutionLabel(row)) }
+        .width(min: 135, ideal: 183)
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
     .frame(height: tableHeight(rows.count, rowHeight: 28, maxHeight: 330))
+    let sum = rows.compactMap { WorkbenchFormat.decimal($0.change) }.reduce(Decimal.zero, +)
+    Text(
+      "Summe der Vorschläge \(WorkbenchFormat.money(NSDecimalNumber(decimal: sum).stringValue, result.currency))"
+    )
+    .font(.caption).monospacedDigit()
     if rows.contains(where: { (WorkbenchFormat.decimal($0.targetValue) ?? 0) < 0 }) {
       Label(
-        "Die gewählte Entnahme ergibt negative Zielwerte.", systemImage: "exclamationmark.triangle"
+        "Der Vorschlag enthält negative Zielwerte.", systemImage: "exclamationmark.triangle"
       )
       .font(.caption).foregroundStyle(.secondary)
     }
-    DataWarnings(title: "Hinweise zur Umschichtung", messages: result.warnings)
+    ForEach(result.warnings, id: \.self) { warning in
+      Label(warning, systemImage: "exclamationmark.triangle")
+        .font(.caption).foregroundStyle(.secondary)
+    }
   }
 }

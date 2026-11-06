@@ -234,6 +234,9 @@ public func downloadLatestQuote(
   let feed = configured.feed ?? "MANUAL"
   // These feeds explicitly do not expose a separate latest price in PP.
   guard canRequestLatestQuote(for: security) else { return nil }
+  if ["FINNHUB-CANDLE", "QUANDL-DATASETS"].contains(feed) {
+    return try await downloadDatasetLatestQuote(for: configured, apiKey: apiKey)
+  }
   let today = quoteDay(Date().timeIntervalSince1970, timeZone: .current)
   if ["YAHOO", "YAHOO-ADJUSTEDCLOSE", "PP", "TWELVEDATA", "ALPHAVANTAGE"].contains(feed) {
     guard let ticker = configured.ticker, !ticker.isEmpty else {

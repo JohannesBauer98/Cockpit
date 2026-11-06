@@ -161,6 +161,18 @@ public func downloadQuotes(
   ppAccessToken: String? = nil, apiKey: String? = nil
 ) async throws -> QuoteResult {
   let feed = security.feed ?? "MANUAL"
+  if feed == "PORTFOLIO-REPORT" {
+    throw MarketDataError.invalid(
+      "Portfolio Report wurde zum 20.11.2025 eingestellt. Bitte für dieses Wertpapier eine andere Kursquelle auswählen; vorhandene Kurse bleiben erhalten."
+    )
+  }
+  if ["FINNHUB-CANDLE", "QUANDL-DATASETS"].contains(feed) {
+    // The app's default initial date delegates to PP's provider-specific initial range:
+    // ten years for Finnhub; the complete dataset for Quandl. Explicit dates remain supported.
+    let initial = security.prices.isEmpty && from == "2000-01-01"
+    return try await downloadDatasetQuotes(
+      for: security, from: initial ? nil : from, apiKey: apiKey)
+  }
   if feed == "LEEWAY" {
     return try await downloadLeewayQuotes(for: security, from: from, apiKey: apiKey)
   }

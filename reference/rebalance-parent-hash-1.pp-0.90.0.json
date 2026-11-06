@@ -1,0 +1,2444 @@
+{
+  "clientFilterDefinitions": [],
+  "date": "2026-11-05",
+  "baseCurrency": "EUR",
+  "units": {
+    "shares": "10^8",
+    "quote": "10^8",
+    "money": "minor units (10^2)"
+  },
+  "counts": {
+    "accounts": 2,
+    "portfolios": 1,
+    "securities": 1
+  },
+  "balances": [
+    {
+      "balance": "30612",
+      "currency": "EUR",
+      "accountId": "22222222-2222-4222-8222-222222222222"
+    },
+    {
+      "balance": "30000",
+      "currency": "EUR",
+      "accountId": "77777777-7777-4777-8777-777777777777"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String",
+      "id": "logo",
+      "name": "Logo"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "ter",
+      "name": "Gesamtkostenquote (TER)"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Long",
+      "id": "aum",
+      "name": "Fondsgr\u00f6\u00dfe"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String",
+      "id": "vendor",
+      "name": "Anbieter"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "acquisitionFee",
+      "name": "Kaufgeb\u00fchr (prozentual)"
+    },
+    {
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "managementFee",
+      "name": "Verwaltungsgeb\u00fchr (prozentual)"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [
+    {
+      "value": "106356",
+      "portfolioId": "33333333-3333-4333-8333-333333333333",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "currency": "EUR",
+      "price": "12512500000",
+      "shares": "850000000"
+    }
+  ],
+  "rebalanceStockWeight": 2500,
+  "rebalance": [
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77668"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55450"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22170"
+        }
+      ],
+      "amount": "-50"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77668"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55450"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22170"
+        }
+      ],
+      "amount": "-49"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77669"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55450"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22170"
+        }
+      ],
+      "amount": "-48"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77669"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55451"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22171"
+        }
+      ],
+      "amount": "-47"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77668"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55451"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22172"
+        }
+      ],
+      "amount": "-46"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77668"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55451"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22172"
+        }
+      ],
+      "amount": "-45"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77668"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55452"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22172"
+        }
+      ],
+      "amount": "-44"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77668"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55453"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22172"
+        }
+      ],
+      "amount": "-43"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55453"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22173"
+        }
+      ],
+      "amount": "-42"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55453"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22173"
+        }
+      ],
+      "amount": "-41"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55454"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22174"
+        }
+      ],
+      "amount": "-40"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55454"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22174"
+        }
+      ],
+      "amount": "-39"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55455"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22175"
+        }
+      ],
+      "amount": "-38"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55455"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22175"
+        }
+      ],
+      "amount": "-37"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55456"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22175"
+        }
+      ],
+      "amount": "-36"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77667"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55456"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22176"
+        }
+      ],
+      "amount": "-35"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77666"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55457"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22176"
+        }
+      ],
+      "amount": "-34"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77666"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55457"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22176"
+        }
+      ],
+      "amount": "-33"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77666"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55458"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22177"
+        }
+      ],
+      "amount": "-32"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77666"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55458"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22177"
+        }
+      ],
+      "amount": "-31"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77665"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55459"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22178"
+        }
+      ],
+      "amount": "-30"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77665"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55459"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22178"
+        }
+      ],
+      "amount": "-29"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77666"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55459"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22178"
+        }
+      ],
+      "amount": "-28"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77666"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55460"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22179"
+        }
+      ],
+      "amount": "-27"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77665"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55461"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22179"
+        }
+      ],
+      "amount": "-26"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77665"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55461"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22179"
+        }
+      ],
+      "amount": "-25"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77665"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55461"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22180"
+        }
+      ],
+      "amount": "-24"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77665"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55462"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22180"
+        }
+      ],
+      "amount": "-23"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55462"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22181"
+        }
+      ],
+      "amount": "-22"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55462"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22181"
+        }
+      ],
+      "amount": "-21"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55463"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22181"
+        }
+      ],
+      "amount": "-20"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55464"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22182"
+        }
+      ],
+      "amount": "-19"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55464"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22182"
+        }
+      ],
+      "amount": "-18"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55464"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22182"
+        }
+      ],
+      "amount": "-17"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55465"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22183"
+        }
+      ],
+      "amount": "-16"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77664"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55466"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22183"
+        }
+      ],
+      "amount": "-15"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77663"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55466"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22184"
+        }
+      ],
+      "amount": "-14"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77663"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55466"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22184"
+        }
+      ],
+      "amount": "-13"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77663"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55467"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22184"
+        }
+      ],
+      "amount": "-12"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77663"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55467"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22185"
+        }
+      ],
+      "amount": "-11"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77662"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55468"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22185"
+        }
+      ],
+      "amount": "-10"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77662"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55468"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22185"
+        }
+      ],
+      "amount": "-9"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77662"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55469"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22186"
+        }
+      ],
+      "amount": "-8"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77663"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55469"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22186"
+        }
+      ],
+      "amount": "-7"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77662"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55470"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22187"
+        }
+      ],
+      "amount": "-6"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77662"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55470"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22187"
+        }
+      ],
+      "amount": "-5"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77662"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55470"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22187"
+        }
+      ],
+      "amount": "-4"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77662"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55471"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22188"
+        }
+      ],
+      "amount": "-3"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77661"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55472"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22188"
+        }
+      ],
+      "amount": "-2"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77661"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55472"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22188"
+        }
+      ],
+      "amount": "-1"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77661"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55472"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22189"
+        }
+      ],
+      "amount": "0"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77661"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55473"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22189"
+        }
+      ],
+      "amount": "1"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77660"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55474"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22190"
+        }
+      ],
+      "amount": "2"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77660"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55474"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22190"
+        }
+      ],
+      "amount": "3"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77661"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55474"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22190"
+        }
+      ],
+      "amount": "4"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77661"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55475"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22191"
+        }
+      ],
+      "amount": "5"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77660"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55475"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22192"
+        }
+      ],
+      "amount": "6"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77660"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55475"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22192"
+        }
+      ],
+      "amount": "7"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77660"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55476"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22192"
+        }
+      ],
+      "amount": "8"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77660"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55477"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22192"
+        }
+      ],
+      "amount": "9"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55477"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22193"
+        }
+      ],
+      "amount": "10"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55477"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22193"
+        }
+      ],
+      "amount": "11"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55478"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22194"
+        }
+      ],
+      "amount": "12"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55478"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22194"
+        }
+      ],
+      "amount": "13"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55479"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22195"
+        }
+      ],
+      "amount": "14"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55479"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22195"
+        }
+      ],
+      "amount": "15"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55480"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22195"
+        }
+      ],
+      "amount": "16"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77659"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55480"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22196"
+        }
+      ],
+      "amount": "17"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77658"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55481"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22196"
+        }
+      ],
+      "amount": "18"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77658"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55481"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22196"
+        }
+      ],
+      "amount": "19"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77658"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55482"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22197"
+        }
+      ],
+      "amount": "20"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77658"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55482"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22197"
+        }
+      ],
+      "amount": "21"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77657"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55483"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22198"
+        }
+      ],
+      "amount": "22"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77657"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55483"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22198"
+        }
+      ],
+      "amount": "23"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77658"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55483"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22198"
+        }
+      ],
+      "amount": "24"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77658"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55484"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22199"
+        }
+      ],
+      "amount": "25"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77657"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55485"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22199"
+        }
+      ],
+      "amount": "26"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77657"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55485"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22199"
+        }
+      ],
+      "amount": "27"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77657"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55485"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22200"
+        }
+      ],
+      "amount": "28"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77657"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55486"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22200"
+        }
+      ],
+      "amount": "29"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55486"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22201"
+        }
+      ],
+      "amount": "30"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55486"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22201"
+        }
+      ],
+      "amount": "31"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55487"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22201"
+        }
+      ],
+      "amount": "32"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55488"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22202"
+        }
+      ],
+      "amount": "33"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55488"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22202"
+        }
+      ],
+      "amount": "34"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55488"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22202"
+        }
+      ],
+      "amount": "35"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55489"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22203"
+        }
+      ],
+      "amount": "36"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77656"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55490"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22203"
+        }
+      ],
+      "amount": "37"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77655"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55490"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22204"
+        }
+      ],
+      "amount": "38"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77655"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55490"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22204"
+        }
+      ],
+      "amount": "39"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77655"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55491"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22204"
+        }
+      ],
+      "amount": "40"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77655"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55491"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22205"
+        }
+      ],
+      "amount": "41"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77654"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55492"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22205"
+        }
+      ],
+      "amount": "42"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77654"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55492"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22205"
+        }
+      ],
+      "amount": "43"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77654"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55493"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22206"
+        }
+      ],
+      "amount": "44"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77655"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55493"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22206"
+        }
+      ],
+      "amount": "45"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77654"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55494"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22207"
+        }
+      ],
+      "amount": "46"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77654"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55494"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22207"
+        }
+      ],
+      "amount": "47"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77654"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55494"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22207"
+        }
+      ],
+      "amount": "48"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77654"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55495"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22208"
+        }
+      ],
+      "amount": "49"
+    },
+    {
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "ambiguous": true,
+          "exact": true,
+          "change": "-77653"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "ambiguous": true,
+          "exact": true,
+          "change": "55496"
+        },
+        {
+          "id": "77777777-7777-4777-8777-777777777777",
+          "ambiguous": true,
+          "exact": true,
+          "change": "22208"
+        }
+      ],
+      "amount": "50"
+    }
+  ],
+  "rebalanceDate": "2026-11-06",
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "74e2f0ab15ee687f36f27eaf1e5117898d41c026297142089890ae1c1a453f94",
+    "harnessSha256": "0194cdb3f891cf0733ca96585d18c7c7241e88923f1825948aac5f94cf0299c5",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-06T00:11:18.229412+00:00",
+    "options": {
+      "date": "2026-11-05",
+      "startExclusive": null,
+      "trades": false,
+      "rebalance": true,
+      "rebalanceMulti": null,
+      "rebalanceExcludeStock": false,
+      "rebalanceRounding": true,
+      "rebalanceParent": true,
+      "rebalanceWeight": "2500",
+      "hashPerturb": "1",
+      "splitPrecision": false,
+      "planPrecision": false,
+      "quoteQuality": false,
+      "svd": false,
+      "linearRebalancing": false,
+      "events": false,
+      "interest": false,
+      "interestLong": false,
+      "payments": false,
+      "eonia": false,
+      "irrCases": false,
+      "weights": null,
+      "portfolio": null,
+      "account": null,
+      "portfolios": null,
+      "accounts": null,
+      "generatePlans": false
+    }
+  }
+}

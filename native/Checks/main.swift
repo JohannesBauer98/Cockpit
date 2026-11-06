@@ -23,13 +23,13 @@ do {
   }
   let core = modules.contains("core") ? try runCoreChecks() : 0
   let io = modules.contains("io") ? try runIOChecks() + runImportBatchChecks() : 0
-  let persistence = modules.contains("persistence") ? try runPersistenceChecks() : 0
+  let persistence = modules.contains("persistence") ? try runPersistenceChecks() + runBatchDeletionChecks() : 0
   let privateChecks = modules.contains("private") ? try runPrivateCoreChecks() : 0
   let market =
     modules.contains("market")
     ? try runMarketDataChecks() + runExchangeQuoteChecks() + runAMFIQuoteChecks()
       + (try await runSecuritySearchChecks()) + (try await runCSSiftingQuoteChecks())
-      + (try await runQuoteCacheLeewayChecks()) : 0
+      + (try await runQuoteCacheLeewayChecks()) + (try await runFinnhubQuandlChecks()) : 0
   let authentication = modules.contains("authentication") ? try await runAuthenticationChecks() : 0
   print(
     "Native Prüfungen bestanden: \(core + io + persistence + privateChecks + market + authentication) (Kern \(core), XML \(io), Datenbank \(persistence), Kurse \(market), Anmeldung \(authentication), private Referenz \(privateChecks))"

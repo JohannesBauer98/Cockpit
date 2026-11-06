@@ -1,0 +1,185 @@
+{
+  "formatVersion": 1,
+  "generatedAtUTC": "2026-11-06T00:22:02.683426+00:00",
+  "scope": "Allgemeine native Taxonomie-Umschichtung, Commons-Math-SVD und Fixed-Sum-Verfahren; keine Vollparitätsbehauptung.",
+  "execution": {
+    "nativeIntegrated": {
+      "total": 1713,
+      "core": 807,
+      "xml": 493,
+      "database": 68,
+      "market": 269,
+      "authentication": 5,
+      "privatePPReference": 71,
+      "note": "Vor Ergänzung der beiden nachfolgenden Finite-Grenztests; vollständiger Release-Lauf folgt separat."
+    },
+    "nativeCoreOptimized": {
+      "passed": 809,
+      "compiler": "swiftc -O",
+      "additionalFiniteBoundaries": 2
+    },
+    "oracle": "Portfolio Performance 0.90.0 / Apache Commons Math 3.6.1",
+    "allChecksPassed": true,
+    "nativeCoreDebug": {
+      "passed": 809,
+      "additionalFiniteBoundaries": 2
+    }
+  },
+  "independentComparisons": {
+    "svdMatrices": 11,
+    "fixedSumMatrices": 8,
+    "parentWeightMatrices": 505,
+    "parentTaxonomyItemChecks": 45,
+    "baselineTaxonomyItemChecks": 6,
+    "overlapTaxonomyItemChecks": 6,
+    "inexactTaxonomyItemChecks": 6,
+    "excludedTaxonomyItemChecks": 6,
+    "fields": [
+      "solution and cent rounding",
+      "rank",
+      "ambiguity",
+      "exactness",
+      "constraint residuals",
+      "minimum norm",
+      "fixed total when inexact"
+    ],
+    "parentWeightCentTolerance": "Individual rounded entries may differ by at most one cent; unrounded equations and minimum-norm orthogonality are checked."
+  },
+  "qualifiedDifferences": {
+    "reason": "PP uses identity-dependent Java HashMap/HashSet iteration; independently rounded ambiguous or inexact asset proposals can differ by a cent. The native API emits a visible warning; different rounded proposal sums are warned separately.",
+    "sameInputOriginalRuns": [
+      {
+        "hashPerturb": "1",
+        "inputSha256": "74e2f0ab15ee687f36f27eaf1e5117898d41c026297142089890ae1c1a453f94",
+        "stockWeightBasisPoints": 2500,
+        "amountCents": -39,
+        "accountChangeCents": 55454,
+        "golden": "reference/rebalance-parent-hash-1.pp-0.90.0.json"
+      },
+      {
+        "hashPerturb": "10",
+        "inputSha256": "74e2f0ab15ee687f36f27eaf1e5117898d41c026297142089890ae1c1a453f94",
+        "stockWeightBasisPoints": 2500,
+        "amountCents": -39,
+        "accountChangeCents": 55455,
+        "golden": "reference/rebalance-parent-hash-10.pp-0.90.0.json"
+      }
+    ],
+    "intentionalRejection": "PP may include a deliberately excluded parent assignment in its result. Native rejects that case rather than proposing a change to the excluded asset."
+  },
+  "limits": [
+    "At most 128 variables and 512 equations; non-finite, excessively large and nonconverging systems are rejected.",
+    "Task cancellation is checked during decomposition, inverse construction, and taxonomy traversal.",
+    "Fixed-sum inexact-variable elimination is deterministic in native code; PP chooses from a Java HashSet.",
+    "Independent cases do not establish full parity for all taxonomies or numerical edge cases.",
+    "Finite Eingaben, die nichtendliche Zerlegungswerte, Toleranzen oder Lösungen erzeugen, werden abgewiesen."
+  ],
+  "originalGoldens": [
+    {
+      "path": "reference/svd-matrices.pp-0.90.0.json",
+      "sha256": "d7e06ac312a89868a44a1a2305feb7c8f907beb590b3b6a6e986bcfedf4bb0d4"
+    },
+    {
+      "path": "reference/linear-rebalancing.pp-0.90.0.json",
+      "sha256": "16b2388bb620490bb932fcef6f96d0bfd3f75ecd697aa347d3182d027a55d240"
+    },
+    {
+      "path": "reference/rebalancing.pp-0.90.0.json",
+      "sha256": "4eaadff714bab05ff0d202f06a4f44bc758dfbbfeeffc74850b3331e96142ad7"
+    },
+    {
+      "path": "reference/rebalance-overlap.pp-0.90.0.json",
+      "sha256": "ff285681c4a0a100bf6f61be17f86c8fc0b8dd064fc45a22fefe6dd786f05b5f"
+    },
+    {
+      "path": "reference/rebalance-inexact.pp-0.90.0.json",
+      "sha256": "f9e0dddf01687eeaa269d49c5bfc240c77143691b56fc1de8ababe5a7e737380"
+    },
+    {
+      "path": "reference/rebalance-excluded.pp-0.90.0.json",
+      "sha256": "8ad215cf20dfff532267961326d5549a0f018dafa3f22275088fdd745f20ce72"
+    },
+    {
+      "path": "reference/rebalance-excluded-balanced.pp-0.90.0.json",
+      "sha256": "dfc8e92a0740e4c2b3659ccf27d5a4f941ab6c2ea02fa7674395a0fde2354288"
+    },
+    {
+      "path": "reference/rebalance-parent-excluded.pp-0.90.0.json",
+      "sha256": "ab1023233828cb395a9f6fc92181b79bcc1029343d66e042bb812f36d32ee893"
+    },
+    {
+      "path": "reference/rebalance-parent-hash-1.pp-0.90.0.json",
+      "sha256": "c89de67f1c28440804d829ee83c6354cf4ff1b8e61f0f73a96444946ff52f215"
+    },
+    {
+      "path": "reference/rebalance-parent-hash-10.pp-0.90.0.json",
+      "sha256": "f2655884bb06673f9ce0ba04901df1f97df3cbb5b45241860f3e974e60e929d7"
+    },
+    {
+      "path": "reference/rebalance-parent-weight-100.pp-0.90.0.json",
+      "sha256": "5c791db28dcdad22abe09439ffd68c0d56e47d598e026c79e63b08d500fa5446"
+    },
+    {
+      "path": "reference/rebalance-parent-weight-2500.pp-0.90.0.json",
+      "sha256": "a9e41731dc8b588e80ff7118f28e8eb317ce4060d2cec1e180fc6dfee9a17ced"
+    },
+    {
+      "path": "reference/rebalance-parent-weight-5000.pp-0.90.0.json",
+      "sha256": "2ffd050b5f3a1511dc4fad4106931eaeed06d241ee815a4644367560b9f5ac75"
+    },
+    {
+      "path": "reference/rebalance-parent-weight-7500.pp-0.90.0.json",
+      "sha256": "ffa4783fc536608440323478f3f9875c7680100600986a5ce289f7c71627e174"
+    },
+    {
+      "path": "reference/rebalance-parent-weight-9900.pp-0.90.0.json",
+      "sha256": "0e714ca256e8377688aa046de2ec61cb08a1cb4a304927e23b1da097164ca181"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "native/Sources/PortfolioCore/CommonsSVD.swift",
+      "sha256": "2879cea7999fd7783870ffa1d44847daafb8601c87a4c11906dd191206d43200"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/LinearRebalancer.swift",
+      "sha256": "6ac973b1f5aa4f9a5d6b02343cfb4ed40ee4d512e09744911b63e64bc920f341"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/GeneralRebalancing.swift",
+      "sha256": "ca59825277d11ea9183419c06be43156d5f119538847690ca9d753d87d24621b"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/Allocation.swift",
+      "sha256": "a54a806391fc949f3fc1a150cb2cdeb5512d119c3e0da808a1763915dc15e68b"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/Rebalancing.swift",
+      "sha256": "ec3a5adaa6a415e1b777d956e423ce8a1803eb82109e032983fe79bf52795142"
+    },
+    {
+      "path": "native/Checks/CoreChecks.swift",
+      "sha256": "b19f7a268a9cf6365623ab96af1e02ad0f3cacea9bfd0d1230acadfe1d5829e0"
+    },
+    {
+      "path": "tools/oracle/PortfolioOracle.java",
+      "sha256": "56a0da37c397f290bcc0f5673a9a8d45f6033dd68196f8b7ab5e946b5aca99f9"
+    },
+    {
+      "path": "tools/oracle/run.py",
+      "sha256": "8b7cf5ec322349e1d7304adb23aec5b2eb4a9d64b161ff3e3a9facb7473a3e9d"
+    },
+    {
+      "path": "native/ThirdParty/Apache-Commons-Math-LICENSE.txt",
+      "sha256": "64f23963615950bad9ddd31569a7f09afbbe11b81d94873ffd9b1cac6081a11d"
+    },
+    {
+      "path": "native/ThirdParty/Apache-Commons-Math-NOTICE.txt",
+      "sha256": "5495442a32bfc2b93b4a8f2c34c5c218d16cca434aa5684fb953d9419120e3fa"
+    },
+    {
+      "path": "native/ThirdParty/Apache-Commons-Math-HERKUNFT.txt",
+      "sha256": "faae4003ef8b3e44c17a9ec9bd091a6e46b4fbd1f8fece394eee37900e1b90b7"
+    }
+  ]
+}

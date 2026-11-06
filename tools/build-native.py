@@ -55,6 +55,9 @@ info = {
 }
 for notice in ["LICENSE", "NOTICE"]:
     shutil.copy2(ROOT / notice, contents / "Resources" / notice)
+third_party = ROOT / "native" / "ThirdParty"
+if third_party.is_dir():
+    shutil.copytree(third_party, contents / "Resources" / "ThirdParty", dirs_exist_ok=True)
 if args.data_directory:
     info["VermoegenDataDirectory"] = str(args.data_directory.resolve())
 with (contents / "Info.plist").open("wb") as handle:
