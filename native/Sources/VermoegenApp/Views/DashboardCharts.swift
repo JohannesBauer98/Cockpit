@@ -214,7 +214,6 @@ struct DashboardSeriesChart: View {
   let currency: String
   var showYAxis = true
   var height: CGFloat = 190
-  @Environment(\.colorScheme) private var colorScheme
   @State private var selection = ChartSelection<Date>()
 
   private let dates: [Date]
@@ -269,9 +268,11 @@ struct DashboardSeriesChart: View {
       let chart = Chart {
         ForEach(layers) { layer in
           let series = layer.series
-          let stroke = StrokeStyle(
-            lineWidth: series.width,
-            dash: series.stroke.dashPattern(width: series.width).map { CGFloat($0) })
+          let stroke = output.usesProfileStyles
+            ? StrokeStyle(
+              lineWidth: series.width,
+              dash: series.stroke.dashPattern(width: series.width).map { CGFloat($0) })
+            : WorkbenchChartStyle.lineStroke
           ForEach(series.points) { point in
             if series.bar {
               barMark(point, layer: layer)
@@ -288,12 +289,8 @@ struct DashboardSeriesChart: View {
                   x: .value("Datum", point.date), y: .value("Wert", point.value),
                   series: .value("Datenreihe", series.id), stacking: .unstacked
                 ).zIndex(layer.areaZ)
-                let tint = color(series, index: layer.paletteIndex)
-                if output.usesProfileStyles {
-                  area.foregroundStyle(tint.opacity(50.0 / 255))
-                } else {
-                  area.foregroundStyle(chartAreaGradient(tint))
-                }
+                area.foregroundStyle(
+                  WorkbenchChartStyle.areaGradient(color(series, index: layer.paletteIndex)))
               }
               LineMark(
                 x: .value("Datum", point.date), y: .value("Wert", point.value),
@@ -380,8 +377,9 @@ struct DashboardSeriesChart: View {
       stacking: output.usesProfileStyles ? .unstacked : .standard
     )
     .foregroundStyle(
-      color(layer.series, index: layer.paletteIndex, value: point.value)
-        .opacity(output.usesProfileStyles ? 208.0 / 255 : 0.75)
+      WorkbenchChartStyle.barGradient(
+        color(layer.series, index: layer.paletteIndex, value: point.value),
+        isNegative: point.value < 0)
     )
     .cornerRadius(3)
     .opacity(selection.value == nil || selection.value == point.date ? 1 : 0.48)
@@ -421,8 +419,10 @@ struct DashboardSeriesChart: View {
   private func color(
     _ series: DashboardChartOutput.Series, index: Int, value: Double = 0
   ) -> Color {
-    series.colorCode(for: value, dark: colorScheme == .dark).map(dashboardColor)
-      ?? WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
+    let positive = WorkbenchChartStyle.seriesColor(at: index)
+    guard series.signedBars && value < 0 else { return positive }
+    return positive == WorkbenchChartStyle.muted
+      ? WorkbenchChartStyle.primary : WorkbenchChartStyle.muted
   }
 }
 
@@ -631,13 +631,6 @@ enum DashboardChartAggregation: String, CaseIterable, Identifiable, Sendable {
     }
     return result
   }
-}
-
-func dashboardColor(_ code: UInt32) -> Color {
-  Color(
-    red: Double(code >> 16 & 0xff) / 255,
-    green: Double(code >> 8 & 0xff) / 255,
-    blue: Double(code & 0xff) / 255)
 }
 
 func dashboardChartHeight(_ raw: String?) -> CGFloat {

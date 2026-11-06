@@ -364,13 +364,10 @@ private struct DashboardReportView: View {
         let peak = points.map { abs($0.value) }.filter(\.isFinite).max() ?? 0
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 83), spacing: 5)], spacing: 5) {
           ForEach(points) { point in
-            let strength = peak > 0 && point.value.isFinite ? abs(point.value) / peak : 0
-            let tint = point.value < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal
             ChartHeatmapCell(
               title: point.label,
               value: formatDashboardNumber(DashboardNumber(value: point.value, style: style)),
-              tint: point.value == 0
-                ? .secondary.opacity(0.06) : tint.opacity(0.08 + strength * 0.16),
+              tint: WorkbenchChartStyle.heatmapTint(point.value, scale: peak),
               caption: point.label)
           }
         }
@@ -390,8 +387,7 @@ private struct DashboardReportView: View {
         }
         return AllocationRingChart.Slice(
           id: slice.id, title: slice.name, amount: amount,
-          color: slice.color.map(dashboardColor)
-            ?? WorkbenchStyle.palette[index % WorkbenchStyle.palette.count])
+          color: WorkbenchChartStyle.seriesColor(at: index))
       }
       if chart.isEmpty {
         Text("Keine positiven Positionen am Stichtag.").font(.caption).foregroundStyle(.secondary)
@@ -519,7 +515,7 @@ private struct DashboardAllocationChart: View {
         guard let amount = WorkbenchFormat.decimal(source), amount > 0 else { return nil }
         return AllocationRingChart.Slice(
           id: row.id, title: row.name, amount: amount,
-          color: WorkbenchStyle.palette[index % WorkbenchStyle.palette.count])
+          color: WorkbenchChartStyle.seriesColor(at: index))
       }
       if slices.isEmpty {
         Text("Keine positiven Werte für das Diagramm.").font(.caption).foregroundStyle(.secondary)
@@ -543,7 +539,8 @@ private struct DashboardAllocationChart: View {
           comparisonBar(row, amount: row.actualValue, title: "Istwert")
           comparisonBar(row, amount: row.targetValue, title: "Zielwert")
         }
-        .chartForegroundStyleScale(["Istwert": WorkbenchStyle.teal, "Zielwert": WorkbenchStyle.gold])
+        .chartForegroundStyleScale(
+          ["Istwert": WorkbenchChartStyle.primary, "Zielwert": WorkbenchChartStyle.muted])
         .chartXAxis {
           AxisMarks(values: .automatic(desiredCount: 4)) { tick in
             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
@@ -572,10 +569,10 @@ private struct DashboardAllocationChart: View {
             [
               ChartDetailValue(
                 label: "Istwert", value: WorkbenchFormat.money($0.actualValue, value.currency),
-                color: WorkbenchStyle.teal),
+                color: WorkbenchChartStyle.primary),
               ChartDetailValue(
                 label: "Zielwert", value: WorkbenchFormat.money($0.targetValue, value.currency),
-                color: WorkbenchStyle.gold),
+                color: WorkbenchChartStyle.muted),
             ]
           } ?? [])
       }

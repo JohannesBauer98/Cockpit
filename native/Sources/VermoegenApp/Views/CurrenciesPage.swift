@@ -200,22 +200,22 @@ struct PriceHistoryChart: View {
                 x: .value("Datum", point.date), yStart: .value("Untergrenze", baseline),
                 yEnd: .value(valueLabel, point.value)
               )
-              .foregroundStyle(chartAreaGradient(WorkbenchStyle.teal))
+              .foregroundStyle(WorkbenchChartStyle.areaGradient())
               .accessibilityHidden(true)
               LineMark(x: .value("Datum", point.date), y: .value(valueLabel, point.value))
-                .foregroundStyle(WorkbenchStyle.teal)
-                .lineStyle(StrokeStyle(lineWidth: 2.25))
+                .foregroundStyle(WorkbenchChartStyle.primary)
+                .lineStyle(WorkbenchChartStyle.lineStroke)
                 .accessibilityValue(point.detail)
             } else {
               PointMark(x: .value("Datum", point.date), y: .value(valueLabel, point.value))
-                .foregroundStyle(WorkbenchStyle.teal)
+                .foregroundStyle(WorkbenchChartStyle.primary)
                 .accessibilityValue(point.detail)
             }
           }
           if let selected {
             ChartSelectionRule(date: selected.date)
             PointMark(x: .value("Datum", selected.date), y: .value(valueLabel, selected.value))
-              .foregroundStyle(WorkbenchStyle.teal)
+              .foregroundStyle(WorkbenchChartStyle.primary)
               .symbolSize(48)
               .accessibilityHidden(true)
           }
@@ -235,7 +235,7 @@ struct PriceHistoryChart: View {
         ChartDetailStrip(
           title: selected.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.date)) },
           values: selected.map {
-            [.init(label: valueLabel, value: $0.detail, color: WorkbenchStyle.teal)]
+            [.init(label: valueLabel, value: $0.detail, color: WorkbenchChartStyle.primary)]
           } ?? [])
       }
       .onChange(of: first.date) { _, _ in selection.reset() }
