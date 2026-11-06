@@ -10,7 +10,7 @@ import subprocess
 import sys
 import uuid
 
-from native_release import native_source_hash, parse_factory_tests, parse_native_checks, parse_view_checks, sha256, verification_inputs
+from native_release import native_source_hash, parse_factory_tests, parse_native_checks, parse_view_checks, sha256, summarize_pdf_corpus, verification_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -110,7 +110,7 @@ def main() -> None:
             raise RuntimeError('Der ausgeführte PDF-Korpus enthält Abweichungen.')
         if datetime.datetime.fromisoformat(corpus['checkedAt'].replace('Z', '+00:00')) < started.replace(microsecond=0):
             raise RuntimeError('Der PDF-Korpusbericht wurde nicht in diesem Lauf erneuert.')
-        checkpoint['pdfOriginalCorpus'] = {'matched': corpus['matched'], 'total': corpus['total'], 'mismatchesAmongAccepted': 0, 'reportSha256': sha256(corpus_path)}
+        checkpoint['pdfOriginalCorpus'] = summarize_pdf_corpus(corpus, sha256(corpus_path))
     elif prior.get('pdfOriginalCorpus'):
         checkpoint['historicalPDFCorpus'] = prior['pdfOriginalCorpus']
     temporary = checkpoint_path.with_suffix('.json.tmp')

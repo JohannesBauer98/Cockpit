@@ -225,8 +225,9 @@ struct PlansPage: View {
   }
 }
 
-private struct PlanSheet: View {
+struct PlanSheet: View {
   let row: InvestmentPlan?
+  private let launch: SecurityPlanLaunch?
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
   @State private var name: String
@@ -245,14 +246,16 @@ private struct PlanSheet: View {
   @State private var error: String?
   @State private var deleting = false
 
-  init(row: InvestmentPlan?, model: AppModel) {
+  init(row: InvestmentPlan?, model: AppModel, launch: SecurityPlanLaunch? = nil) {
     self.row = row
     self.model = model
+    self.launch = launch
     _name = State(initialValue: row?.name ?? "")
     _type = State(initialValue: row?.type ?? "PURCHASE_OR_DELIVERY")
     _account = State(initialValue: row?.accountId ?? "")
     _portfolio = State(initialValue: row?.portfolioId ?? "")
-    _security = State(initialValue: row?.securityId ?? "")
+    let selectedSecurity = launch?.security(in: model.document, project: model.documentIdentity)
+    _security = State(initialValue: row?.securityId ?? selectedSecurity?.id ?? "")
     _date = State(initialValue: WorkbenchFormat.day(row?.start) ?? Date())
     _interval = State(initialValue: (row?.interval ?? 1) % 100)
     _weekly = State(initialValue: (row?.interval ?? 1) > 100)
@@ -317,19 +320,6 @@ private struct PlanSheet: View {
       { document in
         let name = try WorkbenchFormat.validatedName(name)
         let purchase = type == "PURCHASE_OR_DELIVERY"
-        if purchase {
-          guard !security.isEmpty, !portfolio.isEmpty else {
-            throw ViewInputError("Wähle ein Wertpapier und ein Depot aus.")
-          }
-          if account.isEmpty,
-            document.portfolios.first(where: { $0.id == portfolio })?.referenceAccountId == nil
-          {
-            throw ViewInputError(
-              "Das Depot benötigt ein Verrechnungskonto zur Bestimmung der Währung.")
-          }
-        } else if account.isEmpty {
-          throw ViewInputError("Wähle ein Konto aus.")
-        }
         let amount = try cents(self.amount, label: "Betrag")
         let fees = try cents(purchase ? self.fees : "0", label: "Gebühren", defaultZero: true)
         let taxes = try cents(self.taxes, label: "Steuern", defaultZero: true)
@@ -346,7 +336,8 @@ private struct PlanSheet: View {
           autoGenerate: autoGenerate, start: WorkbenchFormat.iso(date) + "T00:00",
           interval: interval + (weekly ? 100 : 0), amount: amount, fees: fees, taxes: taxes,
           type: type, transactionIds: row?.transactionIds ?? [], sourcePath: row?.sourcePath)
-        upsert(plan, in: &document.plans)
+        try applyInvestmentPlanDraft(
+          plan, launch: launch, project: model.documentIdentity, to: &document)
       })
     {
       dismiss()

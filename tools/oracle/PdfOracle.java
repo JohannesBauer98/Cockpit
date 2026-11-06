@@ -32,11 +32,26 @@ public class PdfOracle {
             var input = new ArrayList<Extractor.InputFile>();
             for (int f = n; f < (combined ? args.length : n + 1); f++) {
                 var source = Path.of(args[f]);
-                input.addAll(args[0].equals("ibflex") ? List.of(new Extractor.InputFile(source.toFile())) : PDFInputFile.createTestCase(source.getFileName().toString(), Files.readString(source)));
+                input.addAll(args[0].equals("ibflex") ? List.of(new Extractor.InputFile(source.toFile())) : PDFInputFile.createTestCase(source.getFileName().toString(), new String(Files.readAllBytes(source), java.nio.charset.StandardCharsets.UTF_8)));
             }
             var items = extractor.extract(input, errors);
             var transactions = new ArrayList<Object>();
+            var skippedItems = new ArrayList<Object>();
             for (var item : items) {
+                if (item.isSkipped()) {
+                    var row = new LinkedHashMap<String,Object>();
+                    var originalMethod = item.getClass().getDeclaredMethod("getOriginalItem"); originalMethod.setAccessible(true);
+                    var original = (Extractor.Item) originalMethod.invoke(item);
+                    var reasonMethod = item.getClass().getDeclaredMethod("getSkipReason"); reasonMethod.setAccessible(true);
+                    row.put("reason", reasonMethod.invoke(item)); row.put("date", item.getDate().toString());
+                    row.put("amount", Long.toString(item.getAmount().getAmount())); row.put("currency", item.getAmount().getCurrencyCode());
+                    row.put("shares", Long.toString(item.getShares())); row.put("source", item.getSource());
+                    row.put("isin", item.getSecurity() == null ? null : item.getSecurity().getIsin());
+                    row.put("wkn", item.getSecurity() == null ? null : item.getSecurity().getWkn());
+                    row.put("securityCurrency", item.getSecurity() == null ? null : item.getSecurity().getCurrencyCode());
+                    row.put("type", original.getSubject() instanceof AccountTransaction tx ? tx.getType().name() : original.getTypeInformation());
+                    skippedItems.add(row); continue;
+                }
                 List<Transaction> subjects;
                 if (item.getSubject() instanceof BuySellEntry entry) subjects = List.of(entry.getPortfolioTransaction());
                 else if (item.getSubject() instanceof AccountTransferEntry entry) subjects = List.of(entry.getSourceTransaction(), entry.getTargetTransaction());
@@ -46,7 +61,7 @@ public class PdfOracle {
                 String type = tx instanceof AccountTransaction account ? account.getType().name() : ((PortfolioTransaction) tx).getType().name();
                 var row = new LinkedHashMap<String,Object>();
                 row.put("type", type); row.put("date", tx.getDateTime().toString()); row.put("currency", tx.getCurrencyCode());
-                row.put("source", tx.getSource());
+                row.put("source", tx.getSource()); row.put("note", tx.getNote());
                 row.put("amount", Long.toString(tx.getAmount())); row.put("shares", Long.toString(tx.getShares()));
                 row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
@@ -70,7 +85,7 @@ public class PdfOracle {
                 row.put("failure", item.getFailureMessage()); transactions.add(row);
                 }
             }
-            outputs.add(Map.of("file", path.getFileName().toString(), "transactions", transactions, "errors", errors.stream().map(Exception::toString).toList()));
+            outputs.add(Map.of("file", path.getFileName().toString(), "transactions", transactions, "skippedItems", skippedItems, "errors", errors.stream().map(Exception::toString).toList()));
             if (combined) break;
         }
         System.out.println(new GsonBuilder().serializeNulls().setPrettyPrinting().create().toJson(outputs));

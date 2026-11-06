@@ -7,7 +7,7 @@ func runNativePDFCorpusChecks() throws -> Int {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     let reports = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(".local/oracle/native-pdf-corpus-values.json"))) as! [[String: Any]]
     let context = ImportContext(accountId: "a", portfolioId: "p", baseCurrency: "EUR")
-    var checked = 0, total = 0, mismatches: [String] = [], results: [[String: Any]] = []
+    var checked = 0, skipped = 0, total = 0, mismatches: [String] = [], results: [[String: Any]] = []
     func decimal(_ s: String) -> Decimal { Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))! }
     func str(_ n: Decimal) -> String { NSDecimalNumber(decimal: n).stringValue }
     func normalized(_ row: [String: Any]) -> [String: String] {
@@ -36,19 +36,35 @@ func runNativePDFCorpusChecks() throws -> Int {
             }
             let originalErrors = item["errors"] as! [String], failed = (item["transactions"] as! [[String: Any]]).contains { $0["failure"] as? String != nil }
             if actual != expected || !originalErrors.isEmpty || failed { mismatches.append(bank + "/" + file); cases.append(["file": file, "status": "mismatch", "actual": actual, "expected": expected]); continue }
+            let originalSkips = item["skippedItems"] as? [[String: Any]] ?? []
+            let nativeSkips = result.skippedItems ?? []
+            if !originalSkips.isEmpty || !nativeSkips.isEmpty {
+                let sameSkips = originalSkips.count == nativeSkips.count && zip(originalSkips, nativeSkips).allSatisfy { original, native in
+                    let date = original["date"] as? String ?? ""
+                    return native.date == (date.count == 16 ? date + ":00" : date)
+                        && native.currency == original["currency"] as? String
+                        && native.isin == original["isin"] as? String
+                        && str(decimal(native.amount) * 100) == original["amount"] as? String
+                        && str(decimal(native.shares) * 100000000) == original["shares"] as? String
+                }
+                guard sameSkips, actual.isEmpty, !nativeSkips.isEmpty, !result.warnings.isEmpty else {
+                    mismatches.append(bank + "/" + file); cases.append(["file": file, "status": "mismatch", "reason": "Explicit original skipped items differ"]); continue
+                }
+                skipped += 1; cases.append(["file": file, "status": "skipped", "reason": nativeSkips[0].reason]); continue
+            }
             matched += 1; checked += 1; cases.append(["file": file, "status": "matched"])
         }
-        results.append(["bank": bank, "matched": matched, "total": cases.count, "cases": cases, "originalProvenance": report["provenance"]!])
+        results.append(["bank": bank, "matched": matched, "skipped": cases.filter { $0["status"] as? String == "skipped" }.count, "total": cases.count, "cases": cases, "originalProvenance": report["provenance"]!])
     }
     let prior = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/native-pdf-corpus.comparison.json"))) as! [String: Any]
-    let supported = Set(results.flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { $0["status"] as? String == "matched" }.map { bank + "/" + ($0["file"] as! String) } })
-    let previouslySupported = Set((prior["reports"] as! [[String: Any]]).flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { $0["status"] as? String == "matched" }.map { bank + "/" + ($0["file"] as! String) } })
+    let supported = Set(results.flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { ["matched", "skipped"].contains($0["status"] as? String ?? "") }.map { bank + "/" + ($0["file"] as! String) } })
+    let previouslySupported = Set((prior["reports"] as! [[String: Any]]).flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { ["matched", "skipped"].contains($0["status"] as? String ?? "") }.map { bank + "/" + ($0["file"] as! String) } })
     let regressions = previouslySupported.subtracting(supported).sorted()
-    let summary: [String: Any] = ["passed": mismatches.isEmpty && regressions.isEmpty, "regressions": regressions, "implementation": "Native Swift PortfolioIO", "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b", "total": total, "matched": checked, "unsupported": total - checked - mismatches.count, "mismatches": mismatches, "reports": results, "checkedAt": ISO8601DateFormatter().string(from: Date())]
+    let summary: [String: Any] = ["passed": mismatches.isEmpty && regressions.isEmpty, "regressions": regressions, "implementation": "Native Swift PortfolioIO", "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b", "total": total, "matched": checked, "skipped": skipped, "unsupported": total - checked - skipped - mismatches.count, "mismatches": mismatches, "reports": results, "checkedAt": ISO8601DateFormatter().string(from: Date())]
     let data = try JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys])
     try data.write(to: root.appendingPathComponent(".local/oracle/native-pdf-corpus.comparison.json"), options: .atomic)
     try require(mismatches.isEmpty, "Native PDF original mismatches: \(mismatches)")
     try require(regressions.isEmpty, "Native PDF accepted-case regression: \(regressions)")
     try require(checked >= 280, "Native PDF coverage regression: \(checked)/\(total)")
-    return checked
+    return checked + skipped
 }

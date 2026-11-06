@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T02:19:30.237881+00:00",
+  "implementation": "Native generic HTML/JSON variable URL fetch and aggregation",
+  "originalCases": 19,
+  "originalQuoteRows": 221,
+  "originalTransportRequests": 43,
+  "newNativeConsumerChecks": 79,
+  "additionalPlannerChecks": 43,
+  "marketSuite": 1034,
+  "originalMethod": "Original PP0.90.0 HTMLTableQuoteFeed / GenericJSONQuoteFeed getHistoricalQuotes and previewHistoricalQuotes; only transport methods overridden, original iteration and parser bytecode unchanged",
+  "originalProvenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "inputSha256": "ea0a60100d3232bfbf2f35619772b3cbd28995c08aedf3649d1745e418037761",
+    "harnessSha256": "fee6de7e7de272ed41e56ff2e2355bb7a4a892e7b7ddcb2b6469bcf07393445f",
+    "runnerSha256": "847a60979552ee7e228ff65fb46a25a0d4b6245bbb8569487e4745c11165175e",
+    "executedAt": "2026-11-06T02:16:45.358823+00:00"
+  },
+  "fixtureSha256": "ea0a60100d3232bfbf2f35619772b3cbd28995c08aedf3649d1745e418037761",
+  "oracleSha256": "3b44ed855463d48761ae751bbfa0836430fd81a08a706e6bfba2b9d241059474",
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/GenericQuoteDownload.swift": "d9b2359e5f31b38ded743a0f52192f6b1862a9d6c859b753894e62c9cb472ed4",
+    "native/Sources/PortfolioMarketData/VariableQuoteURLs.swift": "2d7e14cfd762b72cc2a93603853dca05d11f053b62cb56e74b72346eb753d42c",
+    "native/Sources/PortfolioMarketData/HTMLQuotes.swift": "b17d0de4aff4f604ad1670f8104d595758aaa1d16818038c3537d506109e831d",
+    "native/Sources/PortfolioMarketData/JSONQuotes.swift": "ac2870c123e4480e25cee075419671b4c04be0012a7c3e5a6c82a9652e9c24d3",
+    "native/Sources/PortfolioMarketData/LatestQuotes.swift": "d65383d2091b53d1947b6ba4aff79f550a7e60a29e94a0cd22d40b0d3958712e",
+    "native/Sources/VermoegenApp/AppModel.swift": "57ac744b59dbc85ab8f6c4b63072b2426572b3e541c466fa95d3ca262e7f172c",
+    "native/Checks/GenericQuoteDownloadChecks.swift": "795279d975d3c99d305c35783d4a73e5564193092dd439185b47dae935492c68",
+    "native/Checks/JSONArraySelectorChecks.swift": "91f492242b208db01caf9d4b2ef6522d308c00841e1baddc7dda45defa63a5be"
+  },
+  "logSha256": "511cc6a06c5e59867dbd881c773f51d5fa4b66d2e8c564d9666f1f1430360a8b",
+  "scope": [
+    "19 independently executed complete-provider cases: page ordering, first duplicate-date winner across and within responses, empty/error termination, date-based forward/backward requests, failure-counter reset, future history and preview cutoff at 100 unique dates.",
+    "221 original quote rows and 43 original fixture requests are compared; latest high/low/volume follows the first accepted row for its day. Invalid auxiliary fields skip only their row with a warning, including invalid-first/valid-second duplicates.",
+    "HTML and JSON entry points share the same lazy pure planner. Security substitutions and tested TODAY/PAGE/DATE/Period forms are separately evidenced in native-variable-urls.comparison.json.",
+    "Historical and latest-only results retain visible warnings. LatestQuote carries transient warnings to AppModel and CLI; they are not stored in the portfolio metadata.",
+    "Default 100 requests, 36600 scanned days, 100MiB total response bodies, 20MiB per body, 200000 unique dates. Request/scan exhaustion is visibly incomplete; size/price overflow rejects the complete update. Cancellation is checked before and after fetches and during aggregation.",
+    "Existing HTTPS/public-address/redirect validation applies to each expanded URL before the injected transport. No actual network or private portfolio URL was used in this proof."
+  ],
+  "limits": [
+    "This is bounded compatibility, not complete provider or graphical parity. The original supports further Java date formats/locales and has different invalid-template/null behavior; native rejected cases are listed in the planner report.",
+    "Native errors redact raw transport/server details and URLs, while original errors can include URLs/bodies. Native total/request/scan bounds and nonpositive/nonfinite price checks are deliberate protections.",
+    "The per-date first-wins correction supersedes the previous native JSON duplicate merge behavior. The older JSON selector reports retain their original execution/source hashes; their existing cases are rerun in the 1034-check suite.",
+    "No persistent original-style response cache is claimed here. Original transport methods are substituted only in the development harness, not copied into the native runtime.",
+    "UI warning propagation is included in the source; this parser/transport proof does not establish visible GUI behavior. The Mac remains locked."
+  ],
+  "relatedEvidence": [
+    "reference/native-variable-urls.comparison.json",
+    "reference/native-html-table.comparison.json",
+    "reference/native-json-array-selectors.comparison.json"
+  ]
+}

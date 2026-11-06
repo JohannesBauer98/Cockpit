@@ -200,9 +200,11 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
-      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen.",
+      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert.",
       "evidence": [
-        "reference/native-dashboard-reorder.comparison.json"
+        "reference/native-dashboard-reorder.comparison.json",
+        "reference/native-dashboard-series.comparison.json",
+        "reference/native-dashboard-opening-series.comparison.json"
       ]
     },
     {
@@ -242,7 +244,7 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
-      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Filter, Rekursion und Funktionen bleiben offen. HTML-Kurstabellen: 41 Originalfälle/46 Originalkurszeilen, 89 neue Prüfungen; Original-Spalten-/Zahlen-/Datums-/Tagesauswahl und Latest-Metadaten begrenzt belegt. Unmögliche Kalenderdaten werden bewusst ausgelassen; Variablen-URLs und ungeprüfte Seiten bleiben offen.",
+      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Filter, Rekursion und Funktionen bleiben offen. HTML-Kurstabellen: 41 Originalfälle/46 Originalkurszeilen, 89 neue Prüfungen; Original-Spalten-/Zahlen-/Datums-/Tagesauswahl und Latest-Metadaten begrenzt belegt. Unmögliche Kalenderdaten werden bewusst ausgelassen; Variablen-URLs und ungeprüfte Seiten bleiben offen. Variable HTML-/JSON-URLs: 43 reine Plannerprüfungen sowie 19 vollständige Original-Anbieterszenarien mit 221 Kurszeilen/43 Abrufen und 79 Consumerprüfungen. PAGE/DATE/TODAY und Wertpapiermakros mit begrenzter Formatmenge; erster gültiger Kurs pro Datum und sichtbare Teilfehler. Weitere Formate/Locales und echte Seiten bleiben offen.",
       "evidence": [
         "reference/native-public-indices.comparison.json",
         "reference/latest-provider-fixtures.pp-0.90.0.json",
@@ -253,7 +255,9 @@
         "reference/native-leeway-cache.comparison.json",
         "reference/native-finnhub-quandl.comparison.json",
         "reference/native-json-array-selectors.comparison.json",
-        "reference/native-html-table.comparison.json"
+        "reference/native-html-table.comparison.json",
+        "reference/native-variable-urls.comparison.json",
+        "reference/native-generic-download.comparison.json"
       ]
     },
     {
@@ -1233,12 +1237,13 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:125",
-      "scope": "25/32 vollständig inventarisierte Originalbelege mit allen Buchungs-/Unit-Feldern verglichen; zusätzlich EUR-/USD-Kupons und drei Erträge mit genau zwei ausgewiesenen 50-Prozent-Steueranteilen. 45 Postbank-Grenzprüfungen; sieben Varianten bleiben geschützt/offen. Gesamtkorpus 547/594 ohne Regression. Isolierter IO-Lauf 1163; neue Wertpapiere im Originalvergleich, keine allgemeine Währungsüberschreibung vorhandener Wertpapiere belegt.",
+      "scope": "Alle 32 Originalbelege inventarisiert: 27 finanzielle Matches, ein separat geprüfter steuerfreier Skip, vier geschützte Lücken. Zusätzlich TAXES-Vorabpauschale und eng begrenztes modernes SEPA-Seitenfragment; 75 Postbank-Grenzprüfungen. Frischer 594er-Korpus: 549 finanzielle Matches plus ein Skip, keine Regression der bisherigen 547. Isoliert 1199 IO-Prüfungen, kein neuer integrierter Release; keine allgemeine Bestandswährungsüberschreibung.",
       "evidence": [
         "reference/native-postbank.comparison.json",
         "reference/native-postbank-expanded.comparison.json",
         "reference/native-postbank-income.comparison.json",
-        "reference/native-pdf-corpus.comparison.json"
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/native-postbank-cash.comparison.json"
       ]
     },
     {

@@ -2117,12 +2117,13 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "25/32 vollständig inventarisierte Originalbelege mit allen Buchungs-/Unit-Feldern verglichen; zusätzlich EUR-/USD-Kupons und drei Erträge mit genau zwei ausgewiesenen 50-Prozent-Steueranteilen. 45 Postbank-Grenzprüfungen; sieben Varianten bleiben geschützt/offen. Gesamtkorpus 547/594 ohne Regression. Isolierter IO-Lauf 1163; keine neue integrierte Releasezahl. Vorhandene Wertpapier-Währungsüberschreibungen separat offen.",
+    "scope": "Alle 32 Originalbelege inventarisiert: 27 finanzielle Matches, ein separat geprüfter steuerfreier Skip, vier geschützte Lücken. Zusätzlich TAXES-Vorabpauschale und eng begrenztes modernes SEPA-Seitenfragment; 75 Postbank-Grenzprüfungen. Frischer 594er-Korpus: 549 finanzielle Matches plus ein Skip, keine Regression der bisherigen 547. Isoliert 1199 IO-Prüfungen, kein neuer integrierter Release; keine allgemeine Bestandswährungsüberschreibung.",
     "evidence": [
       "reference/native-postbank.comparison.json",
       "reference/native-postbank-expanded.comparison.json",
       "reference/native-postbank-income.comparison.json",
-      "reference/native-pdf-corpus.comparison.json"
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/native-postbank-cash.comparison.json"
     ]
   },
   {
@@ -3279,7 +3280,7 @@
     "features": [
       "quotes.providers"
     ],
-    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Filter, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen. HTML-Tabellen sind begrenzt originalgeprüft; variable Kurs-URLs und weitere Tabellenkonfigurationen bleiben offen.",
+    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Filter, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen. HTML-Tabellen sind begrenzt originalgeprüft; weitere Tabellenkonfigurationen bleiben offen. Variablen-URL-Basis ist belegt; zusätzliche Java-Datumsformate, Locales, persistenter Antwortcache und echte Anbieterseiten bleiben gesonderte Arbeit.",
     "acceptance": [
       "Aktiven nativen Providerumfang gegen PP-Registry abgleichen; stillgelegtes PortfolioReport nicht als funktionsfähigen Provider darstellen.",
       "Bestehende Finnhub-/Quandl-Originalwerte sowie Paging/Fehler/Schlüssel-/Cache-Grenzen erhalten.",
@@ -3289,7 +3290,9 @@
     "evidence": [
       "reference/native-finnhub-quandl.comparison.json",
       "reference/native-json-array-selectors.comparison.json",
-      "reference/native-html-table.comparison.json"
+      "reference/native-html-table.comparison.json",
+      "reference/native-variable-urls.comparison.json",
+      "reference/native-generic-download.comparison.json"
     ]
   },
   {
@@ -3483,6 +3486,51 @@
     ],
     "evidence": [
       "reference/native-html-table.comparison.json"
+    ]
+  },
+  {
+    "id": "quotes-variable-urls-baseline",
+    "title": "Variable HTML-/JSON-Kurs-URLs mit originalverglichener Abrufsteuerung",
+    "owner": "root",
+    "status": "done",
+    "dependsOn": [
+      "quotes-html-table-baseline"
+    ],
+    "features": [
+      "quotes.providers"
+    ],
+    "scope": "43 reine Plannerprüfungen und 79 Consumerprüfungen; 19 Originalabläufe mit 221 Kursen/43 simulierten Abrufen. Begrenzte Datumsformate und ausdrückliche Schutzabweichungen; keine vollständige Webseiten- oder GUI-Parität.",
+    "acceptance": [
+      "Wertpapiermakros, TODAY/Period und PAGE/DATE gegen Originalklassen prüfen.",
+      "Originale erste Tageswerte, Fehlversuchszähler, Requestreihenfolge und Vorschaugrenze mit unverändertem Originalprovider ausführen.",
+      "Grenzen, Abbruch und Warnungsweitergabe in Historie und aktuellem Kurs sicherstellen."
+    ],
+    "evidence": [
+      "reference/native-variable-urls.comparison.json",
+      "reference/native-generic-download.comparison.json"
+    ]
+  },
+  {
+    "id": "dashboard-client-series-baseline",
+    "title": "Originale Zahlungsdiagramme und Starttaggrenzen",
+    "owner": "ui",
+    "status": "done",
+    "dependsOn": [
+      "returns",
+      "local-baseline"
+    ],
+    "features": [
+      "dashboards.edit"
+    ],
+    "scope": "13 Originalfälle ×19 Reihen/50939 Tageswerte, actual Widget-/Assetprofil-Pfade, Nettozins mit Belastungen und Starttag-Zahlungen. Keine vollständige Widget- oder visuelle Parität.",
+    "acceptance": [
+      "Originale Tagesarrays für Mandant, Konto, Depot und FX unabhängig vergleichen.",
+      "Zinsbelastung und erste Tageszahlungen korrekt darstellen, Renditeanker separat erhalten.",
+      "Fehlende FX mit sichtbarer Lücke und einmaliger Scope-Gewichtung absichern."
+    ],
+    "evidence": [
+      "reference/native-dashboard-series.comparison.json",
+      "reference/native-dashboard-opening-series.comparison.json"
     ]
   }
 ]

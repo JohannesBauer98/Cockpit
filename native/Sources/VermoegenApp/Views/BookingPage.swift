@@ -11,6 +11,7 @@ struct BookingPage: View {
   let create: (BookingContext) -> Void
   let edit: (PortfolioCore.Transaction) -> Void
   let openDetail: (LedgerDetailTarget) -> Void
+  let duplicate: (String, DocumentStamp) -> Void
   @State private var search = ""
   @State private var filterDates = false
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
@@ -29,6 +30,7 @@ struct BookingPage: View {
 
   var body: some View {
     let document = model.document
+    let stamp = DocumentStamp(model)
     let journal = BookingJournal(document)
     let dates = filterDates ? WorkbenchFormat.iso(from)...WorkbenchFormat.iso(until) : nil
     let rows = journal.rows(scope: scope, kind: type, dates: dates, search: search)
@@ -74,7 +76,7 @@ struct BookingPage: View {
           }.padding(.horizontal, 14)
         }
         if !selected.isEmpty {
-          selectionBar(selected, journal: journal).padding(.horizontal, 14)
+          selectionBar(selected, journal: journal, stamp: stamp).padding(.horizontal, 14)
         }
         if rows.isEmpty {
           EmptyPanel(
@@ -84,7 +86,8 @@ struct BookingPage: View {
         } else {
           BookingTable(
             rows: rows, document: document, selection: $selection, order: $order,
-            counterpartNames: journal.counterpartNames(for: rows), edit: edit
+            counterpartNames: journal.counterpartNames(for: rows),
+            duplicate: { duplicate($0, stamp) }, edit: edit
           )
           .accessibilityHint("Mit Umschalt oder Befehl mehrere Buchungen auswählen.")
         }
@@ -151,14 +154,23 @@ struct BookingPage: View {
     Toggle("Zeitraum", isOn: $filterDates)
   }
 
-  private func selectionBar(_ rows: [PortfolioCore.Transaction], journal: BookingJournal)
-    -> some View
-  {
+  private func selectionBar(
+    _ rows: [PortfolioCore.Transaction], journal: BookingJournal, stamp: DocumentStamp
+  ) -> some View {
     HStack {
       Label("\(rows.count) ausgewählt", systemImage: "checkmark.circle")
         .font(.caption).foregroundStyle(.secondary)
       Spacer()
       Button("Auswahl aufheben") { selection = [] }.buttonStyle(.link)
+      if let row = rows.first, rows.count == 1 {
+        let supported = BookingCopyDraft.supports(row, in: model.document)
+        Button("Duplizieren …") { duplicate(row.id, stamp) }
+          .disabled(!supported)
+          .help(
+            supported
+              ? "Als neuen Entwurf öffnen"
+              : "Nur einfache Kontobuchungen ohne Gegenbuchung, Zusatzbeträge oder Sparplan")
+      }
       Button(role: .destructive) {
         let ids = Set(rows.map(\.id))
         deletion = PendingDeletion(

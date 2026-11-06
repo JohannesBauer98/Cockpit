@@ -82,3 +82,11 @@ Die Depotdetailansicht materialisiert zuerst den originalen Depotfilter. Wert, h
 Ein Import aus der Konto-/Depotdetailansicht übergibt nur typisierte Ziel-IDs und die Projektidentität an ein frisches Formular. Konten und Depots werden vor der Analyse erneut aufgelöst; die Vorschau bleibt ein eigener, revisionsgeprüfter Übernahmeschritt. Gleichnamige Ziele erhalten eindeutige sichtbare Zusätze. Vorschauen lösen Konto-, Depot- und Wertpapiernamen getrennt auf, sodass gleiche IDs verschiedener Objekttypen keine falsche Beschriftung erzeugen.
 
 Die generische HTML-Kursauswertung verwendet zunächst die begrenzt originalverglichenen Spalten-, Zahlen-, Datums- und Intraday-Regeln. Explizite eigene Spaltenkonfigurationen verwenden einen getrennten bestehenden Pfad. Beide Pfade begrenzen Dokumentgröße, Tabellen und globale Zeilenanzahl und prüfen Abbruch. Die vollständige Abdeckung aller HTML-Seitenformen oder variabler URL-Makros ist damit nicht gegeben.
+
+## Variable Kursquellen und Diagrammgrenzen
+
+Generische HTML- und JSON-Quellen teilen einen reinen URL-Planer für die geprüfte Teilmenge der PP-Makros sowie einen begrenzten Abrufzyklus. Jede expandierte Adresse wird vor dem Abruf geprüft. Die erste gültige Zeile je Datum gewinnt; Seiten ohne neue Daten steuern den originalen Abbruchzähler. Warnungen bleiben sowohl bei historischen als auch bei aktuellen Kursen sichtbar und werden nicht als Kursmetadaten gespeichert.
+
+Zahlungsdiagramme haben im Original eine inklusive erste Tageszeile, während der Performanceanker separat behandelt wird. `dashboardTimelineWithOpeningDay` ergänzt deshalb ausschließlich die Tagesdetailfelder im bereits materialisierten Diagrammkontext. Allgemeine Snapshots, Renditen, Risiko- und Umschlagskennzahlen verwenden weiter ihre unveränderten Daten. Die Diagramme nutzen Nettozins inklusive Zinsbelastungen und Tageszu-/abflüsse. Fehlende Umrechnungskurse bleiben als Lücke sichtbar; eine kumulierte Reihe wird nach der ersten unbekannten Zahlung nicht weiter als vollständig dargestellt.
+
+Importvorschauen können ausdrückliche, originalbelegte `skippedItems` enthalten. Ein steuerfreier Beleg erzeugt dadurch weder eine Nullbuchung noch ein unbenutztes Wertpapier. Dateiherkunft und Auswahl bleiben im Stapel erhalten; Releaseberichte zählen finanzielle Matches und bewusste Skips getrennt.

@@ -24,5 +24,5 @@ func runPostbankChecks() throws -> Int {
     for name in ["Kauf05", "DividendeStorno01"] {
         try rejects(input(name, rejected: true), "Postbank combined, modern or cancellation layout cannot partially commit: " + name)
     }
-    return 9 + (try runPostbankModernChecks()) + (try runPostbankIncomeChecks())
+    return 9 + (try runPostbankModernChecks()) + (try runPostbankIncomeChecks()) + (try runPostbankCashChecks())
 }

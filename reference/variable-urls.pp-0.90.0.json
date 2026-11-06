@@ -1,0 +1,493 @@
+{
+  "localToday": "2026-11-06",
+  "timezone": "Europe/Berlin",
+  "locale": "de",
+  "cases": [
+    {
+      "input": "https://example.org/{ISIN}/{WKN}/{TICKER}/{CURRENCY}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/LU0635178014/ETF127/E127/EUR"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/2026-11-06"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:yyyyMMdd:-P1Y}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/20251106"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:unixtime:-P2M}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/1788652800"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY::P1W}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/2026-11-13"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/2026-11-06"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY::}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/2026-11-06"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:yyyy-MM-dd:P}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{TODAY:yyyy-MM-dd:P}"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:yyyy-MM-dd:P1Q}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{TODAY:yyyy-MM-dd:P1Q}"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:yyyy-MM-dd:-P1M2D}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/2026-10-04"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:yyyy-MM-dd:--P1Y}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{TODAY:yyyy-MM-dd:--P1Y}"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:dd.MM.yyyy}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/06.11.2026"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:MMMM-yyyy}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/November-2026"
+      ]
+    },
+    {
+      "input": "https://example.org/{PAGE}/{PAGE}",
+      "type": "PageURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/1/1",
+        "https://example.org/2/2",
+        "https://example.org/3/3",
+        "https://example.org/4/4"
+      ]
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}/{ISIN}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026-11/LU0635178014",
+        "https://example.org/2026-10/LU0635178014",
+        "https://example.org/2026-09/LU0635178014",
+        "https://example.org/2026-08/LU0635178014"
+      ]
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy}",
+      "type": "DateURL",
+      "maxFailedAttempts": 1,
+      "values": [
+        "https://example.org/2026",
+        "https://example.org/2025",
+        "https://example.org/2024",
+        "https://example.org/2023"
+      ]
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM-dd}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{DATE:yyyy-MM-dd}"
+      ]
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}/{PAGE}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{DATE:yyyy-MM}/{PAGE}"
+      ]
+    },
+    {
+      "input": "https://example.org/{UNKNOWN}/{ISIN}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{UNKNOWN}/{ISIN}"
+      ]
+    },
+    {
+      "input": "https://example.org/{TODAY:yyyy-MM-dd:PQ}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{TODAY:yyyy-MM-dd:PQ}"
+      ]
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}/{DATE:yyyy}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026-11/2026",
+        "https://example.org/2026-10/2026",
+        "https://example.org/2026-09/2026",
+        "https://example.org/2026-08/2026"
+      ]
+    },
+    {
+      "input": "https://example.org/{ISIN",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{ISIN"
+      ]
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2024-02",
+        "https://example.org/2024-03",
+        "https://example.org/2024-04",
+        "https://example.org/2024-05"
+      ]
+    },
+    {
+      "input": "https://example.org/{ISIN}/{WKN}/{TICKER}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/null/null/null"
+      ]
+    }
+  ],
+  "historyCases": [
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026-11"
+      ],
+      "scenario": "today"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [],
+      "scenario": "tomorrow"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [],
+      "scenario": "future"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026-11",
+        "https://example.org/2026-10",
+        "https://example.org/2026-09"
+      ],
+      "scenario": "latestOnly"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026-10",
+        "https://example.org/2026-11"
+      ],
+      "scenario": "unsorted"
+    }
+  ],
+  "patternCases": [
+    {
+      "input": "https://example.org/{DATE:yyyy-MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026-11",
+        "https://example.org/2026-10"
+      ],
+      "pattern": "yyyy-MM"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyyMM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/202611",
+        "https://example.org/202610"
+      ],
+      "pattern": "yyyyMM"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy}",
+      "type": "DateURL",
+      "maxFailedAttempts": 1,
+      "values": [
+        "https://example.org/2026",
+        "https://example.org/2025"
+      ],
+      "pattern": "yyyy"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy''MM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026'11",
+        "https://example.org/2026'10"
+      ],
+      "pattern": "yyyy''MM"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-'Q'Q}",
+      "type": "DateURL",
+      "maxFailedAttempts": 2,
+      "values": [
+        "https://example.org/2026-Q4",
+        "https://example.org/2026-Q3"
+      ],
+      "pattern": "yyyy-'Q'Q"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-ww}",
+      "type": "DateURL",
+      "maxFailedAttempts": 15,
+      "values": [
+        "https://example.org/2026-45",
+        "https://example.org/2026-44"
+      ],
+      "pattern": "yyyy-ww"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-'year'-MMM}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/2026-year-Nov.",
+        "https://example.org/2026-year-Okt."
+      ],
+      "pattern": "yyyy-'year'-MMM"
+    },
+    {
+      "input": "https://example.org/{DATE:YYYY-ww}",
+      "type": "DateURL",
+      "maxFailedAttempts": 15,
+      "values": [
+        "https://example.org/2026-45",
+        "https://example.org/2026-44"
+      ],
+      "pattern": "YYYY-ww"
+    },
+    {
+      "input": "https://example.org/{DATE:MMMM-yyyy}",
+      "type": "DateURL",
+      "maxFailedAttempts": 4,
+      "values": [
+        "https://example.org/November-2026",
+        "https://example.org/Oktober-2026"
+      ],
+      "pattern": "MMMM-yyyy"
+    },
+    {
+      "input": "https://example.org/{DATE:yyyy-MM-dd}",
+      "type": "ConstURL",
+      "maxFailedAttempts": 0,
+      "values": [
+        "https://example.org/{DATE:yyyy-MM-dd}"
+      ],
+      "pattern": "yyyy-MM-dd"
+    }
+  ],
+  "fixedDateIterator": [
+    {
+      "stopExclusive": "2023-12-31",
+      "input": "x/{DATE:yyyy-MM}",
+      "step": -1,
+      "values": [
+        "x/2024-03",
+        "x/2024-02",
+        "x/2024-01"
+      ],
+      "maxFailedAttempts": 4,
+      "start": "2024-03-31"
+    },
+    {
+      "stopExclusive": "2024-05-01",
+      "input": "x/{DATE:yyyy-MM}",
+      "step": 1,
+      "values": [
+        "x/2024-01",
+        "x/2024-02",
+        "x/2024-03",
+        "x/2024-04"
+      ],
+      "maxFailedAttempts": 4,
+      "start": "2024-01-31"
+    },
+    {
+      "stopExclusive": "2022-12-31",
+      "input": "x/{DATE:yyyy}",
+      "step": -1,
+      "values": [
+        "x/2025",
+        "x/2024",
+        "x/2023"
+      ],
+      "maxFailedAttempts": 1,
+      "start": "2025-01-02"
+    },
+    {
+      "stopExclusive": "2023-12-31",
+      "input": "x/{DATE:yyyy''MM}",
+      "step": -1,
+      "values": [
+        "x/2024'03",
+        "x/2024'02",
+        "x/2024'01"
+      ],
+      "maxFailedAttempts": 4,
+      "start": "2024-03-01"
+    },
+    {
+      "stopExclusive": "2023-12-31",
+      "input": "x/{DATE:yyyy-'Q'Q}",
+      "step": -1,
+      "values": [
+        "x/2024-Q2",
+        "x/2024-Q1"
+      ],
+      "maxFailedAttempts": 2,
+      "start": "2024-06-30"
+    },
+    {
+      "stopExclusive": "2023-12-20",
+      "input": "x/{DATE:yyyy-ww}",
+      "step": -1,
+      "values": [
+        "x/2024-02",
+        "x/2024-01",
+        "x/2023-01",
+        "x/2023-52",
+        "x/2023-51"
+      ],
+      "maxFailedAttempts": 15,
+      "start": "2024-01-10"
+    },
+    {
+      "stopExclusive": "2023-12-31",
+      "input": "x/{DATE:yyyy-MM}/{DATE:yyyy}",
+      "step": -1,
+      "values": [
+        "x/2024-03/2024",
+        "x/2024-02/2024",
+        "x/2024-01/2024"
+      ],
+      "maxFailedAttempts": 4,
+      "start": "2024-03-01"
+    },
+    {
+      "stopExclusive": "2023-12-31",
+      "input": "x/{DATE:yyyy-'year'-MMM}",
+      "step": -1,
+      "values": [
+        "x/2024-year-März",
+        "x/2024-year-Feb.",
+        "x/2024-year-Jan."
+      ],
+      "maxFailedAttempts": 4,
+      "start": "2024-03-01"
+    }
+  ],
+  "periodArithmeticReference": [
+    {
+      "result": "2025-02-28",
+      "date": "2024-02-29",
+      "period": "P1Y"
+    },
+    {
+      "result": "2024-02-29",
+      "date": "2024-03-31",
+      "period": "-P1M"
+    },
+    {
+      "result": "2023-02-28",
+      "date": "2023-01-31",
+      "period": "P1M"
+    },
+    {
+      "result": "2024-03-07",
+      "date": "2024-02-29",
+      "period": "P1W"
+    }
+  ],
+  "limitations": "Today.resolve and DateURL.iterator use LocalDate.now; fixedDateIterator calls original DateIterator directly; fixed Period examples call same Java LocalDate/Period primitives, not Today.resolve with an injected clock.",
+  "provenance": {
+    "engine": "Portfolio Performance 0.90.0",
+    "commit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "sourceSha256": "9e691794ada78e85af1ba78d8b27448eb07927add1398b5e9761ae5238a76405",
+    "runnerSha256": "fc07153bd62bf0e6d68e762eab1d0f1c319a22f6d98b5931639f04236516df83",
+    "executedAtUTC": "2026-11-06T02:09:13.705479+00:00"
+  }
+}

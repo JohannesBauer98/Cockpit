@@ -1,35 +1,35 @@
 {
-  "checkedAt": "2026-11-06T02:03:41.333867+00:00",
-  "runId": "20261106T015837Z-0b9ff562",
+  "checkedAt": "2026-11-06T02:56:46.989346+00:00",
+  "runId": "20261106T025052Z-cfb714a1",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "0c907e748553c7413dd551200d8e50e1fef8efb7032855aacfae52742a575f24",
+  "sourceTreeSha256": "219b351f493b18ce4697fe5312eff43b26933cfbba3b6eb859a80ca0e66449c4",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "a88f33e7e9edaff3d8492a99c4f44649f2b12f4a641ed352bdac37fa770e16a7",
+  "releaseBinarySha256": "48bd2e631950d2f6272ef608452290065c784cf3b6b012f3b31d08638185b2f9",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 3639,
-    "core": 910,
-    "xmlAndImports": 1163,
+    "total": 3817,
+    "core": 930,
+    "xmlAndImports": 1199,
     "sqlite": 77,
-    "marketData": 1411,
+    "marketData": 1533,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 207,
+  "nativeViewAssertions": 600,
   "optimizedNativeChecks": {
-    "total": 3639,
-    "core": 910,
-    "xmlAndImports": 1163,
+    "total": 3817,
+    "core": 930,
+    "xmlAndImports": 1199,
     "sqlite": 77,
-    "marketData": 1411,
+    "marketData": 1533,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
   "factoryChecks": "passed",
-  "factoryUnitTests": 18,
+  "factoryUnitTests": 19,
   "optionalChecksEnabled": [
     "PP_AMFI_NAV",
     "PP_AMFI_ORACLE",
@@ -58,42 +58,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T015837Z-0b9ff562/factory.log",
+      "path": ".local/releases/20261106T025052Z-cfb714a1/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T015837Z-0b9ff562/factory-tests.log",
-      "sha256": "9dd2445c6c5e547b81936ba81d02b0c1737e604bd6ef00c1fd2a4f3e99c71157",
+      "path": ".local/releases/20261106T025052Z-cfb714a1/factory-tests.log",
+      "sha256": "d544bf41ee77b20cf6a7304e4543046b18504b31584608162d3cf0357e321d14",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T015837Z-0b9ff562/native-checks.log",
-      "sha256": "918bb392e95269bbfce609e1c6a6e06fe2c05e1c05139d1f936b51cfb574da06",
+      "path": ".local/releases/20261106T025052Z-cfb714a1/native-checks.log",
+      "sha256": "f9ab1f882b88a163de966b428f2087898dc4d0b751791c6c7a683172da296dbf",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T015837Z-0b9ff562/optimized-native-checks.log",
-      "sha256": "086b7a2a051d9d504fd4984b44b0267267b12d193ae64dc61bc7652af0aea9f3",
+      "path": ".local/releases/20261106T025052Z-cfb714a1/optimized-native-checks.log",
+      "sha256": "7d97ce5afbe725a8051b0c673f80ae5e00e9c60ebdabcab1572c7707ffa8dbf1",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T015837Z-0b9ff562/view-checks.log",
-      "sha256": "f1a675263edcafb415a92cd36e4bc94dafe40f4195faf98f1fde3d52147c4bba",
+      "path": ".local/releases/20261106T025052Z-cfb714a1/view-checks.log",
+      "sha256": "0f832ab0513db339e95b8ae1360f4cdab9ebdd1d396df301f4ba1bc426cedab2",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T015837Z-0b9ff562/release-build.log",
-      "sha256": "a04be61ff5705ec0c864bfb26cc314a8a9251d92f7a603291cffd6e60510a069",
+      "path": ".local/releases/20261106T025052Z-cfb714a1/release-build.log",
+      "sha256": "8535d3b15542b72b29602f49dab733708f1255631e4b790a238d24c306a91566",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T015837Z-0b9ff562/signature.log",
+      "path": ".local/releases/20261106T025052Z-cfb714a1/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "c2cbf84d4fccf8b099f98b87b00d6b2a045f0bda1b3504e6560f547f3633fc03",
+  "verificationInputsSha256": "66acb8cf3de2ff8cf9b1653133104d94e69a967a5b523dea32e1ca0b7586f0ba",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -339,6 +339,11 @@
   },
   "htmlTableEvidence": "reference/native-html-table.comparison.json",
   "postbankIncomeEvidence": "reference/native-postbank-income.comparison.json",
+  "variableURLsEvidence": "reference/native-variable-urls.comparison.json",
+  "genericDownloadEvidence": "reference/native-generic-download.comparison.json",
+  "postbankCashEvidence": "reference/native-postbank-cash.comparison.json",
+  "dashboardSeriesEvidence": "reference/native-dashboard-series.comparison.json",
+  "dashboardOpeningEvidence": "reference/native-dashboard-opening-series.comparison.json",
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -373,9 +378,11 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 547,
+    "matched": 549,
+    "skipped": 1,
+    "unsupported": 44,
     "total": 594,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "204f9db0fb2300b6955f9ad7c5532d4bb1c8fa754e117d7e420fc702526079af"
+    "reportSha256": "dc1b3b094787c60a0720b6de6f17608ca609397677649ecbaa295a45f9fb8999"
   }
 }

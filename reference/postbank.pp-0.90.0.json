@@ -2,14 +2,69 @@
   "bank": "postbank",
   "cases": [
     {
-      "errors": [],
-      "file": "postbank-Dividende01.txt",
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-08-01T00:00",
+          "currency": "EUR",
+          "source": "postbank-Depotauszug02.txt",
+          "note": "SEPA Überweisung",
+          "amount": "110000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-08-01T00:00",
+          "currency": "EUR",
+          "source": "postbank-Depotauszug02.txt",
+          "note": "SEPA Lastschrifteinzug",
+          "amount": "800",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-08-01T00:00",
+          "currency": "EUR",
+          "source": "postbank-Depotauszug02.txt",
+          "note": "SEPA Lastschrifteinzug",
+          "amount": "1947",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "postbank-Depotauszug02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2021-03-09T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende01.txt",
+          "note": "Abrechnungsnr. 12345678999 | Quartalsdividende",
           "amount": "864",
           "shares": "1200000000",
           "fees": "0",
@@ -41,17 +96,19 @@
           "exchangeRate": "0.8389261745",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende01.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2021-03-02T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende02.txt",
+          "note": "Abrechnungsnr. 56024913320",
           "amount": "440",
           "shares": "2000000000",
           "fees": "0",
@@ -62,17 +119,19 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende02.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2021-04-08T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende03.txt",
+          "note": "Abrechnungsnr. 12345678901",
           "amount": "6840",
           "shares": "11400000000",
           "fees": "0",
@@ -83,17 +142,19 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende03.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende05.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2021-02-24T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende05.txt",
+          "note": "Abrechnungsnr. 55626672580",
           "amount": "965",
           "shares": "8100000000",
           "fees": "0",
@@ -117,17 +178,19 @@
           "exchangeRate": "0.8155276464",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende05.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2022-01-14T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende06.txt",
+          "note": "Abrechnungsnr. 11111111111",
           "amount": "12402",
           "shares": "12000000000",
           "fees": "0",
@@ -159,17 +222,19 @@
           "exchangeRate": "0.8747375787",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende06.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2022-08-16T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende07.txt",
+          "note": "Abrechnungsnr. 72953370000",
           "amount": "7438",
           "shares": "143000000000",
           "fees": "0",
@@ -225,17 +290,19 @@
           "exchangeRate": "0.9811616954",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende07.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2022-09-09T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende08.txt",
+          "note": "Abrechnungsnr. 11223344550",
           "amount": "1776",
           "shares": "170000000000",
           "fees": "0",
@@ -267,17 +334,19 @@
           "exchangeRate": "1.1457378552",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende08.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende09.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2022-09-29T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende09.txt",
+          "note": "Abrechnungsnr. 77122332030 | Zinsschein 365 Tag(e)",
           "amount": "57980",
           "shares": "15000000000",
           "fees": "0",
@@ -321,17 +390,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende09.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende10.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2022-09-14T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende10.txt",
+          "note": "Abrechnungsnr. 75805627080 | Zinsschein 180 Tag(e)",
           "amount": "12244",
           "shares": "19000000000",
           "fees": "0",
@@ -387,17 +458,19 @@
           "exchangeRate": "1.0003000900",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende10.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende11.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2019-12-04T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende11.txt",
+          "note": "Abrechnungsnr. 83904157190",
           "amount": "156",
           "shares": "1330240000",
           "fees": "0",
@@ -421,17 +494,19 @@
           "exchangeRate": "0.8984725966",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende11.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende12.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2023-01-16T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende12.txt",
+          "note": null,
           "amount": "30923",
           "shares": "16000000000",
           "fees": "0",
@@ -459,17 +534,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende12.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Dividende13.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2023-01-25T00:00",
           "currency": "EUR",
           "source": "postbank-Dividende13.txt",
+          "note": null,
           "amount": "21044",
           "shares": "20000000000",
           "fees": "0",
@@ -509,17 +586,19 @@
           "exchangeRate": "0.9146620324",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Dividende13.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2020-02-04T08:00:04",
           "currency": "EUR",
           "source": "postbank-Kauf01.txt",
+          "note": "Limit 63,00 EUR",
           "amount": "997818",
           "shares": "15800000000",
           "fees": "5246",
@@ -568,6 +647,7 @@
           "date": "2020-02-04T08:00:04",
           "currency": "EUR",
           "source": "postbank-Kauf01.txt",
+          "note": "Limit 43,00 EUR",
           "amount": "606219",
           "shares": "14000000000",
           "fees": "4779",
@@ -611,17 +691,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf01.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2020-02-05T00:00",
           "currency": "EUR",
           "source": "postbank-Kauf02.txt",
+          "note": "Auftragsnummer 242816/24.00",
           "amount": "25090",
           "shares": "3677010000",
           "fees": "90",
@@ -641,17 +723,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf02.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2020-01-01T00:00",
           "currency": "EUR",
           "source": "postbank-Kauf03.txt",
+          "note": "Auftragsnummer 123456/26.00",
           "amount": "100090",
           "shares": "1240850000",
           "fees": "90",
@@ -671,17 +755,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf03.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2022-07-29T17:35:23",
           "currency": "EUR",
           "source": "postbank-Kauf04.txt",
+          "note": "Auftragsnummer 69123/22.01 | Limit 0,84 GBP",
           "amount": "176516",
           "shares": "170000000000",
           "fees": "7496",
@@ -729,17 +815,19 @@
           "exchangeRate": "1.2007684918",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf04.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf06.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2024-07-23T09:04",
           "currency": "EUR",
           "source": "postbank-Kauf06.txt",
+          "note": "Belegnummer 1222222222 / 22212322",
           "amount": "744135",
           "shares": "2200000000",
           "fees": "4055",
@@ -767,17 +855,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf06.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf07.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2026-04-07T08:00:50",
           "currency": "EUR",
           "source": "postbank-Kauf07.txt",
+          "note": "Belegnummer 9867409933 / 344685043",
           "amount": "10000",
           "shares": "65260000",
           "fees": "0",
@@ -788,17 +878,19 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf07.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf08.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2026-06-01T15:34:02",
           "currency": "EUR",
           "source": "postbank-Kauf08.txt",
+          "note": "Belegnummer 1603718970 / 128935901",
           "amount": "172095",
           "shares": "1400000000",
           "fees": "2107",
@@ -826,17 +918,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf08.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Kauf09.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2026-10-06T00:00",
           "currency": "EUR",
           "source": "postbank-Kauf09.txt",
+          "note": "Belegnummer 7654421234 / 8989898",
           "amount": "301500",
           "shares": "3000000000",
           "fees": "0",
@@ -847,17 +941,19 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Kauf09.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-SammelabrechnungKaufVerkauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
           "date": "2019-12-05T00:00",
           "currency": "EUR",
           "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "note": "Auftragsnummer 189617/56.00",
           "amount": "18090",
           "shares": "360270000",
           "fees": "90",
@@ -882,6 +978,7 @@
           "date": "2019-12-05T00:00",
           "currency": "EUR",
           "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "note": "Auftragsnummer 189663/67.00",
           "amount": "52590",
           "shares": "868920000",
           "fees": "90",
@@ -906,6 +1003,7 @@
           "date": "2019-12-05T00:00",
           "currency": "EUR",
           "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "note": "Auftragsnummer 189751/60.00",
           "amount": "48090",
           "shares": "923080000",
           "fees": "90",
@@ -930,6 +1028,7 @@
           "date": "2019-12-05T00:00",
           "currency": "EUR",
           "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "note": "Auftragsnummer 189908/99.00",
           "amount": "18090",
           "shares": "566930000",
           "fees": "90",
@@ -954,6 +1053,7 @@
           "date": "2019-12-05T00:00",
           "currency": "EUR",
           "source": "postbank-SammelabrechnungKaufVerkauf01.txt",
+          "note": "Auftragsnummer 190945/98.00",
           "amount": "14590",
           "shares": "2998970000",
           "fees": "90",
@@ -973,17 +1073,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-SammelabrechnungKaufVerkauf01.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Verkauf01.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
           "date": "2021-03-11T16:34:51",
           "currency": "EUR",
           "source": "postbank-Verkauf01.txt",
+          "note": "Auftragsnummer 724152/50.00 | Limit 23,15 EUR",
           "amount": "314158",
           "shares": "13700000000",
           "fees": "2997",
@@ -1011,17 +1113,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Verkauf01.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Verkauf02.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
           "date": "2016-12-13T10:35:11",
           "currency": "EUR",
           "source": "postbank-Verkauf02.txt",
+          "note": "Auftragsnummer 12345678999/50.00 | Limit bestens",
           "amount": "109473",
           "shares": "1000000000",
           "fees": "860",
@@ -1073,17 +1177,19 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Verkauf02.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Verkauf03.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
           "date": "2016-12-14T00:00",
           "currency": "EUR",
           "source": "postbank-Verkauf03.txt",
+          "note": "Auftragsnummer 12345678/32.00 | Barabfindung wegen Fusion",
           "amount": "127969",
           "shares": "700000000",
           "fees": "995",
@@ -1115,17 +1221,19 @@
           "exchangeRate": "0.9399733048",
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Verkauf03.txt",
+      "errors": []
     },
     {
-      "errors": [],
-      "file": "postbank-Verkauf04.txt",
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
           "date": "2020-01-14T00:00",
           "currency": "EUR",
           "source": "postbank-Verkauf04.txt",
+          "note": "Auftragsnummer 123456/37.00",
           "amount": "4901",
           "shares": "79180000",
           "fees": "0",
@@ -1153,7 +1261,51 @@
           ],
           "failure": null
         }
-      ]
+      ],
+      "file": "postbank-Verkauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2024-01-02T00:00",
+          "currency": "EUR",
+          "source": "postbank-Vorabpauschale01.txt",
+          "note": null,
+          "amount": "2641",
+          "shares": "8800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009769760",
+          "wkn": "976976",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "postbank-Vorabpauschale01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2026-01-15T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "7000000000",
+          "source": null,
+          "isin": "IE00BK5BQT80",
+          "wkn": "A2PKXG",
+          "securityCurrency": "EUR",
+          "type": "TAXES"
+        }
+      ],
+      "transactions": [],
+      "file": "postbank-Vorabpauschale02.txt",
+      "errors": []
     }
   ],
   "provenance": {
@@ -1161,9 +1313,14 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "fe77da6affa6f2c495a51f6781f6df5d8db12c26db28603bec19d69e70ce169d",
+    "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
     "fixtures": [
+      {
+        "file": "postbank-Depotauszug02.txt",
+        "sha256": "3295e9686a8eee42495eb58bee22b698393b1f66b569008d5eed649a7f7ff975"
+      },
       {
         "file": "postbank-Dividende01.txt",
         "sha256": "82fe5788863ce4d51101b34c8cfb78a848b7fb6e28e706239275e0851f6546e4"
@@ -1263,8 +1420,16 @@
       {
         "file": "postbank-Verkauf04.txt",
         "sha256": "b4aabe0ec8b68e208e27f021248611c0af2d9230df2bf7783c17376d0754efc7"
+      },
+      {
+        "file": "postbank-Vorabpauschale01.txt",
+        "sha256": "a4f84cb19403fccc36051780dba0f1d51b8d34e0659801137372114fc543d2e0"
+      },
+      {
+        "file": "postbank-Vorabpauschale02.txt",
+        "sha256": "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
       }
     ],
-    "executedAt": "2026-11-06T01:40:49.391631+00:00"
+    "executedAt": "2026-11-06T02:10:27.968026+00:00"
   }
 }

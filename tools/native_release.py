@@ -62,3 +62,15 @@ def parse_factory_tests(log: str) -> int:
     if len(matches) != 1 or int(matches[0]) <= 0 or not re.search(r'^OK$', log, re.MULTILINE):
         raise ValueError('Erfolgreiches Ergebnis der Factory-Tests fehlt.')
     return int(matches[0])
+
+
+def summarize_pdf_corpus(corpus: dict, report_hash: str) -> dict:
+    """A deliberate no-booking result must not count as a matched financial import."""
+    matched, total = corpus['matched'], corpus['total']
+    skipped = corpus.get('skipped', 0)
+    unsupported = corpus.get('unsupported', total - matched - skipped)
+    values = (matched, skipped, unsupported, total)
+    if any(type(value) is not int or value < 0 for value in values) or matched + skipped + unsupported != total:
+        raise ValueError('PDF-Prüfzahlen sind inkonsistent; Skips dürfen nicht als finanzielle Matches zählen.')
+    return {'matched': matched, 'skipped': skipped, 'unsupported': unsupported, 'total': total,
+            'mismatchesAmongAccepted': 0, 'reportSha256': report_hash}

@@ -1,13 +1,9 @@
 import PortfolioCore
 import SwiftUI
 
-struct DocumentStamp: Equatable {
-  let identity: UUID
-  let revision: Int64
-
+extension DocumentStamp {
   @MainActor init(_ model: AppModel) {
-    identity = model.documentIdentity
-    revision = model.documentRevision
+    self.init(identity: model.documentIdentity, revision: model.documentRevision)
   }
 }
 
@@ -234,7 +230,8 @@ struct RootView: View {
     case .transactions:
       BookingPage(
         model: model, scope: $bookingScope, type: $bookingType,
-        create: createBooking, edit: editBooking, openDetail: openLedgerDetail)
+        create: createBooking, edit: editBooking, openDetail: openLedgerDetail,
+        duplicate: openBookingCopy)
     case .performance:
       PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
     case .allocation:
@@ -311,6 +308,16 @@ struct RootView: View {
 
   private func editBooking(_ row: PortfolioCore.Transaction) {
     editor = .transaction(editableTransaction(row, in: model.document))
+  }
+
+  private func openBookingCopy(_ id: String, stamp: DocumentStamp) {
+    guard model.databaseReady, stamp == DocumentStamp(model),
+      let draft = BookingCopyDraft(sourceId: id, document: model.document, stamp: stamp)
+    else {
+      model.error = "Die Buchung wurde geändert. Wähle sie erneut aus."
+      return
+    }
+    editor = .bookingCopy(draft)
   }
 
   private var searchSections: [WorkbenchSearchSection] {

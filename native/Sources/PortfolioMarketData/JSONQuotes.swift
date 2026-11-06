@@ -56,7 +56,9 @@ private func jsonQuoteDate(
   return parser.string(from: date.addingTimeInterval(Double(offset)))
 }
 
-public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Date = Date()) throws
+public func parseJSONQuotes(
+  _ data: Data, properties: [String: String], now: Date = Date(), allowEmpty: Bool = false
+) throws
   -> QuoteResult
 {
   guard data.count <= 20 * 1024 * 1024,
@@ -120,7 +122,6 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
     guard rounded > 0, rounded * 100_000_000 <= Decimal(Int64.max) else {
       throw MarketDataError.invalid("Ein JSON-Kurs überschreitet den unterstützten Wertebereich.")
     }
-    prices[date] = Price(date: date, value: NSDecimalNumber(decimal: rounded).stringValue)
     func auxiliaryPrice(_ rows: [Any]?) throws -> String? {
       guard let rows else { return nil }
       if rows[index] is NSNull { return "0" }
@@ -131,31 +132,41 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
       }
       return scaled
     }
-    var volume: String?
-    if let volumes {
-      if volumes[index] is NSNull {
-        volume = "0"
-      } else if let string = volumes[index] as? String, let integer = Int64(string) {
-        volume = integer == -1 ? nil : String(integer)
-      } else if volumes[index] is String, var number = quoteDecimal(volumes[index]) {
-        var integer = Decimal()
-        NSDecimalRound(&integer, &number, 0, .plain)
-        guard integer >= 0, integer <= Decimal(Int64.max) else {
-          throw MarketDataError.invalid("Ein JSON-Handelsvolumen ist ungültig.")
+    do {
+      var volume: String?
+      if let volumes {
+        if volumes[index] is NSNull {
+          volume = "0"
+        } else if let string = volumes[index] as? String, let integer = Int64(string) {
+          volume = integer == -1 ? nil : String(integer)
+        } else if volumes[index] is String, var number = quoteDecimal(volumes[index]) {
+          var integer = Decimal()
+          NSDecimalRound(&integer, &number, 0, .plain)
+          guard integer >= 0, integer <= Decimal(Int64.max) else {
+            throw MarketDataError.invalid("Ein JSON-Handelsvolumen ist ungültig.")
+          }
+          volume = NSDecimalNumber(decimal: integer).stringValue
+        } else {
+          guard let parsed = quoteVolume(volumes[index], truncate: true) else {
+            throw MarketDataError.invalid("Ein JSON-Handelsvolumen ist ungültig.")
+          }
+          volume = parsed
         }
-        volume = NSDecimalNumber(decimal: integer).stringValue
-      } else {
-        guard let parsed = quoteVolume(volumes[index], truncate: true) else {
-          throw MarketDataError.invalid("Ein JSON-Handelsvolumen ist ungültig.")
-        }
-        volume = parsed
       }
+      let rowDetails = try LatestQuoteDetails(
+        high: auxiliaryPrice(highs), low: auxiliaryPrice(lows), volume: volume)
+      // The original provider inserts raw parser rows into a date-keyed TreeSet.
+      // Its first row for a date wins, including all of that row's metadata.
+      if prices[date] == nil {
+        prices[date] = Price(date: date, value: NSDecimalNumber(decimal: rounded).stringValue)
+        details[date] = rowDetails
+      }
+    } catch {
+      skipped += 1
     }
-    details[date] = try .init(
-      high: auxiliaryPrice(highs), low: auxiliaryPrice(lows), volume: volume)
   }
   try Task.checkCancellation()
-  guard !prices.isEmpty else {
+  guard !prices.isEmpty || (allowEmpty && dates.isEmpty) else {
     throw MarketDataError.invalid("Die JSON-Pfade liefern keine gültigen Kurse.")
   }
   let ordered = prices.values.sorted { $0.date < $1.date }
@@ -169,9 +180,5 @@ public func parseJSONQuotes(_ data: Data, properties: [String: String], now: Dat
 }
 
 public func downloadJSONQuotes(for security: Security) async throws -> QuoteResult {
-  guard let url = security.feedUrl else {
-    throw MarketDataError.invalid("Die JSON-Kursquelle benötigt eine HTTPS-Adresse.")
-  }
-  let data = try await downloadPublicQuoteDocument(url)
-  return try parseJSONQuotes(data, properties: security.feedProperties ?? [:])
+  try await downloadGenericQuotes(for: security, format: .json)
 }

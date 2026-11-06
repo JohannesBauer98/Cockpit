@@ -236,6 +236,7 @@ struct SecuritiesPage: View {
     if let security = selected.first, selected.count == 1 {
       Button("Details öffnen") { focusedId = security.id }
       SecurityBookingMenu(security: security, model: model, edit: edit)
+      SecurityPlanButton(securityId: security.id, model: model, edit: edit)
     }
     if selected.contains(where: { $0.retired == true }) {
       Button("Aktivieren …") { requestStatus(ids, retired: false) }
@@ -344,6 +345,25 @@ func tableHeight(_ count: Int, rowHeight: CGFloat = 30, maxHeight: CGFloat = 490
   min(maxHeight, max(68, CGFloat(count) * rowHeight + 35))
 }
 
+private struct SecurityPlanButton: View {
+  let securityId: String
+  @ObservedObject var model: AppModel
+  let edit: (NativeEditor) -> Void
+
+  var body: some View {
+    let project = model.documentIdentity
+    Button {
+      let launch = SecurityPlanLaunch(securityId: securityId, project: project)
+      guard model.databaseReady,
+        launch.security(in: model.document, project: model.documentIdentity) != nil
+      else { return }
+      edit(.securityPlan(launch))
+    } label: {
+      Label("Sparplan anlegen …", systemImage: "calendar.badge.plus")
+    }
+  }
+}
+
 private struct SecurityDetail: View {
   let security: Security
   @ObservedObject var model: AppModel
@@ -372,6 +392,7 @@ private struct SecurityDetail: View {
     ) {
       HStack {
         SecurityBookingMenu(security: security, model: model, edit: edit)
+        SecurityPlanButton(securityId: security.id, model: model, edit: edit)
         let historical = canUpdateHistoricalQuotes(security)
         let latest = canUpdateLatestQuote(security)
         if historical || latest {
@@ -679,6 +700,7 @@ struct BookingTable: View {
   var selection: Binding<Set<String>>? = nil
   var order: Binding<[KeyPathComparator<PortfolioCore.Transaction>]>? = nil
   var counterpartNames: [String: String] = [:]
+  var duplicate: ((String) -> Void)? = nil
   let edit: (PortfolioCore.Transaction) -> Void
   @State private var localSelection: Set<String> = []
   @State private var localSortOrder = [
@@ -732,6 +754,9 @@ struct BookingTable: View {
     .contextMenu(forSelectionType: String.self) { ids in
       if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) {
         Button("Buchung bearbeiten") { edit(row) }
+        if let duplicate, BookingCopyDraft.supports(row, in: document) {
+          Button("Buchung duplizieren …") { duplicate(row.id) }
+        }
       }
     } primaryAction: { ids in
       if ids.count == 1, let row = rows.first(where: { ids.contains($0.id) }) { edit(row) }

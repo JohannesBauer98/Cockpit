@@ -127,6 +127,11 @@ public func assembleImportBatch(_ batch: ImportBatchPreview, including fileIds: 
     result.warnings += file.preview.warnings.map { "\(file.filename): \($0)" }
     result.errors += file.preview.errors.map { "\(file.filename): \($0)" }
     guard file.preview.errors.isEmpty else { continue }
+    for var skipped in file.preview.skippedItems ?? [] {
+      skipped.sourceFileId = file.id; skipped.sourceFilename = file.filename
+      if result.skippedItems == nil { result.skippedItems = [] }
+      result.skippedItems?.append(skipped)
+    }
     for transaction in file.preview.transactions {
       if sources[transaction.id] != nil {
         result.errors.append("\(file.filename): Doppelte Buchungskennung; bitte erneut einlesen.")

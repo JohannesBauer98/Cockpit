@@ -1,0 +1,40 @@
+{
+  "generatedAtUTC": "2026-11-06T02:14:19.340724+00:00",
+  "scope": "Variable URL planner: original substitution, TODAY/Period, PAGE, DATE month/year/quarter, Java quoted literals, history and latest distinctions.",
+  "isolatedChecks": 43,
+  "limitations": [
+    "Native rejects unknown, mixed, missing-value, malformed or unsupported macro formats; original returns whole template literally or inserts null.",
+    "Only numeric y=4, M/d=1-2, Q=1-2 and quoted literals are supported; locale-sensitive week years and month names remain rejected.",
+    "Original Today.resolve and DateURL.iterator use actual LocalDate.now; fixed-date tests call original DateIterator and Java LocalDate/Period primitives.",
+    "Request and calendar scanning limits, cancellation, and URL length limits are native protective differences; termination reports its reason.",
+    "Network consumer and original failure-count response behavior are outside these pure-planner checks.",
+    "Nach TODAY-Perioden und bei Datumssuche werden Jahre außerhalb 1 bis 9999 ausdrücklich abgewiesen; Java kann größere bzw. vorchristliche Jahre formatieren."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioMarketData/VariableQuoteURLs.swift",
+      "sha256": "2d7e14cfd762b72cc2a93603853dca05d11f053b62cb56e74b72346eb753d42c"
+    },
+    {
+      "path": "native/Checks/VariableQuoteURLChecks.swift",
+      "sha256": "d02c05a1376e07be904e3e6a2513262b3334be8526bfa70b8a9c3d6e658d4632"
+    },
+    {
+      "path": "tools/oracle/VariableURLOracle.java",
+      "sha256": "9e691794ada78e85af1ba78d8b27448eb07927add1398b5e9761ae5238a76405"
+    },
+    {
+      "path": "tools/oracle/run-variable-urls.py",
+      "sha256": "fc07153bd62bf0e6d68e762eab1d0f1c319a22f6d98b5931639f04236516df83"
+    },
+    {
+      "path": "reference/variable-urls.pp-0.90.0.json",
+      "sha256": "66c99998c62979cf0384bd79a121d3d3d0c33885cd92474407586eae1637152c"
+    }
+  ],
+  "passed": true,
+  "implementation": "Native Swift PortfolioMarketData VariableQuoteURLPlan",
+  "integrationCheckedAt": "2026-11-06T02:19:49.376762+00:00",
+  "integrationMarketSuite": 1034,
+  "integrationLogSha256": "511cc6a06c5e59867dbd881c773f51d5fa4b66d2e8c564d9666f1f1430360a8b"
+}

@@ -164,3 +164,7 @@ Ausgeführter eigener Integrationslauf: 1129 Prüfungen (126 Core, 791 XML/Impor
 ## Historischer Stand f72c2ac
 
 Der vorangehende native Release `20261106T012909Z-33c1fd6d` bestand 3480 Prüfungen in Debug und Release (867 Core, 1136 IO, 77 SQLite, 1322 Marktdaten, 7 Anmeldung, 71 private Vergleiche), 181 Ansichtsprüfungen und 18 Factorytests. Der damals akzeptierte Bankkorpus umfasste 542/594 Fälle. Der Stand enthielt Konto-/Depotdetails, begrenzte JSON-Arraybereiche und Indexlisten sowie zusätzliche Postbank-Basisbelege. Spätere Depotdetail-, HTML- und Ertragsnachweise gehören zu ihren eigenen Ausführungszeitpunkten.
+
+## Historischer Stand ed58925
+
+Release `20261106T015837Z-0b9ff562`: 3639 native Prüfungen in Debug und Release, 207 Ansichtsprüfungen, 18 Factorytests; PDF547/594. Dieser Stand führte originale HTML-Tabellenregeln, korrigierte Depotdetails, kontextbezogene Importe und zusätzliche Postbank-Erträge zusammen. Der danach vollständig geprüfte Zwischenstand mit3797/216/19 wurde wegen neu entdeckter Diagrammabweichungen nicht verpackt. Nettozins- und Starttagkorrekturen wurden anschließend separat originalverglichen und in einem neuen Gesamtprüflauf gesichert.
