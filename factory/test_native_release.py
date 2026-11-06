@@ -9,12 +9,14 @@ spec.loader.exec_module(release)
 
 
 class ReleaseEvidenceTests(unittest.TestCase):
-    def test_financial_matches_and_deliberate_skips_are_distinct(self):
-        corpus = {'matched': 549, 'skipped': 1, 'unsupported': 44, 'total': 594}
+    def test_financial_matches_skips_and_verified_corrections_are_distinct(self):
+        corpus = {'matched': 549, 'skipped': 1, 'corrected': 2, 'unsupported': 42, 'total': 594}
         result = release.summarize_pdf_corpus(corpus, 'proof')
-        self.assertEqual((result['matched'], result['skipped'], result['unsupported']), (549, 1, 44))
-        self.assertEqual(release.summarize_pdf_corpus({'matched': 547, 'total': 594}, 'old')['skipped'], 0)
-        for update in ({'matched': 550}, {'skipped': -1}, {'unsupported': True}, {'total': 595}):
+        self.assertEqual((result['matched'], result['skipped'], result['corrected'], result['unsupported']), (549, 1, 2, 42))
+        old = release.summarize_pdf_corpus({'matched': 547, 'total': 594}, 'old')
+        self.assertEqual((old['skipped'], old['corrected'], old['unsupported']), (0, 0, 47))
+        for update in ({'matched': 550}, {'skipped': -1}, {'corrected': True}, {'corrected': '2'},
+                       {'corrected': 3}, {'unsupported': True}, {'total': 595}):
             with self.assertRaises(ValueError):
                 release.summarize_pdf_corpus(dict(corpus, **update), 'invalid')
 

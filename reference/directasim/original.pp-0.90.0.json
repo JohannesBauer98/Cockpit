@@ -1,0 +1,222 @@
+{
+  "bank": "directasim",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Buy01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-01-05T14:02:36",
+          "currency": "EUR",
+          "source": "Buy01.txt",
+          "note": "Ordine T1673620593440",
+          "exDate": null,
+          "amount": "307929",
+          "shares": "2900000000",
+          "fees": "500",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VANGUARD FTSE ALL-WORLD UCITS",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-01-09T11:57:34",
+          "currency": "EUR",
+          "source": "Buy02.txt",
+          "note": "Ordine X4171246514720",
+          "exDate": null,
+          "amount": "151158",
+          "shares": "290000000000",
+          "fees": "950",
+          "taxes": "0",
+          "isin": "LU000FXZOR04",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES EUR ULTRALONG BOND",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "950",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-04-12T09:04:21",
+          "currency": "EUR",
+          "source": "Buy03.txt",
+          "note": "Ordine P9417565891845",
+          "exDate": null,
+          "amount": "82915",
+          "shares": "700000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BK5BQT80",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VANGUARD FTSE ALL-WORLD UCITS",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Buy04.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-09-25T15:30:14",
+          "currency": "EUR",
+          "source": "Buy04.txt",
+          "note": "Ordine c6954896449059",
+          "exDate": null,
+          "amount": "73144",
+          "shares": "900000000",
+          "fees": "845",
+          "taxes": "0",
+          "isin": "US2270461096",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "CROCS INC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "845",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "72299",
+              "forexCurrency": "USD",
+              "forexAmount": "76977",
+              "exchangeRate": "0.9392317085"
+            }
+          ],
+          "grossValue": "72299",
+          "forexGrossValue": "76977",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9392317085",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Sell01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-11-18T10:10:45",
+          "currency": "EUR",
+          "source": "Sell01.txt",
+          "note": "Ordine B6023301689031",
+          "exDate": null,
+          "amount": "1091019",
+          "shares": "200000000000",
+          "fees": "950",
+          "taxes": "10151",
+          "isin": "IE000RHYOR04",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES EUR ULTRASHORT BOND",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "10151",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "950",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "a0979735dc3d51a7b38a3dc6bd5c0d1b320c2c20811a06cf2643fa686312201d",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Buy01.txt",
+        "sha256": "e449861dff6b40f242f91dd27dca1795f71d2ca94abdb8ca322624ae992c55b2"
+      },
+      {
+        "file": "Buy02.txt",
+        "sha256": "ee4c6f511130d0b07696a614814ef06d1e6020f4f654a0114375df985679a57f"
+      },
+      {
+        "file": "Buy03.txt",
+        "sha256": "857691ab7c50f2b06290f273bd51e63329172ab1a412fcdd1e08c490ee3b5774"
+      },
+      {
+        "file": "Buy04.txt",
+        "sha256": "0f02588cb62adc0782796505e49a151aca63eae791c8c2ab5158b3ad4f8a1c1d"
+      },
+      {
+        "file": "Sell01.txt",
+        "sha256": "c3c550d6cef4e6a3d48b8f121cae2d90f61791e48122b4c6c25b1aa94472613b"
+      }
+    ],
+    "executedAt": "2026-11-06T13:01:01.707552+00:00"
+  }
+}

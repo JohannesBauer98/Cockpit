@@ -180,6 +180,15 @@ public class PdfOracle {
                 case "apobank" -> new ApoBankPDFExtractor(client);
                 case "vanguardgroupeurope" -> new VanguardGroupEuropePDFExtractor(client);
                 case "cetesdirecto" -> new CetesDirectoPDFExtractor(client);
+                case "schelhammercapitalbankag" -> new SchelhammerCapitalBankAG(client);
+                case "gladbacherbankag" -> new GladbacherBankAGPDFExtractor(client);
+                case "umweltbankag" -> new UmweltbankAGPDFExtractor(client);
+                case "boursedirect" -> new BourseDirectPDFExtractor(client);
+                case "boursobank" -> new BoursoBankPDFExtractor(client);
+                case "directasim" -> new DirectaSimPDFExtractor(client);
+                case "hellobank" -> new HelloBankPDFExtractor(client);
+                case "renaultbankdirekt" -> new RenaultBankDirektPDFExtractor(client);
+                case "bancobilbaovizcayaargentaria" -> new BancoBilbaoVizcayaArgentariaPDFExtractor(client);
                 case "swissquote" -> new SwissquotePDFExtractor(client) {
                     @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
                         return List.of(new SecuritySearchProvider() {

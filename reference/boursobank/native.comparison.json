@@ -1,0 +1,198 @@
+{
+  "passed": true,
+  "scope": "BoursoBank. Französische Börsen- und Fondsorders sowie Couponübersichten.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "aae23093ef142b9711feb019c6a15eb6f58e38b6911a4ead4bde4567c69ba791",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "AChat01.txt",
+        "sha256": "1437b3aa4004da2c5587468b10f1d6f4184dc9c79bfd68ca5d282b9998353805"
+      },
+      {
+        "file": "AChat02.txt",
+        "sha256": "7ca7d22c28101cf197db50878a22c6e9b95ef3a25ebede0e744a76947a07fd18"
+      },
+      {
+        "file": "AChat03.txt",
+        "sha256": "38885b36f30996c897fcb7c56befc20004bcfd34371688283d142a0e6f122a5b"
+      },
+      {
+        "file": "AChat04.txt",
+        "sha256": "e6c641d6af8e6031f5e64f91357c8408da519f6ad1b7e434a47d1ad86e90a2bd"
+      },
+      {
+        "file": "AChat05.txt",
+        "sha256": "3d66dd2be35eafc6f9ee8f870d4d6ddb842ac1ac8a5fb67e1df2c22d49885ccb"
+      },
+      {
+        "file": "AChat06.txt",
+        "sha256": "08f45ac1ee8414c127098b52c46a31093ddade634dceaa292e581b7baf11adca"
+      },
+      {
+        "file": "AChat07.txt",
+        "sha256": "04b1ff8ba10eaf65dc64304d0ecb163088057e36da84d3e791549935f17228f0"
+      },
+      {
+        "file": "Achat08.txt",
+        "sha256": "49d114c5c80ff4bb72c12e84a598c9fe6621b894cf49867004d4114051ab31b1"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "f9548339aba05785316956b046d9ab1ba35c793d155dcc5c2af4044f3a8e0fda"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "cd613fa73c15a265f3ee6d1ee91be8edbf9f4e420f96e9e9efbde8e0caaed491"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "f1e4ecfc3e5d855e178a8d92ab1b90ef6df454edc10a4466e2ed7bb6d81e8ae0"
+      },
+      {
+        "file": "Vente01.txt",
+        "sha256": "81fba3d7ce45fd1dae663a8ba8e626c0cb262511aa94b3ec0ab364581066f965"
+      },
+      {
+        "file": "Vente02.txt",
+        "sha256": "6d10512ea80907f87a27dd3b3e177dd304ed587d04866223127bb5e583f83ae5"
+      },
+      {
+        "file": "Vente03.txt",
+        "sha256": "8f0c28bfe17de585bbfe1953acfa24c05ae9394bd4f92401330665068d4856a5"
+      },
+      {
+        "file": "Vente04.txt",
+        "sha256": "932199e2622a743df69b9bcae472ac788be9600e1d4d974274faf22260479fef"
+      }
+    ],
+    "executedAt": "2026-11-06T12:57:51.828102+00:00"
+  },
+  "originalExtractorSha256": "e9fd828df9e34a03813d15306c8accad386526a3be6fd292982f3a3386157d76",
+  "corpusFiles": 15,
+  "nativeMatchedFiles": 15,
+  "exactOriginalBookingsByType": {
+    "BUY": 8,
+    "DIVIDENDS": 12,
+    "SELL": 4
+  },
+  "exactOriginalUnitsByType": {
+    "FEE": 16,
+    "TAX": 8,
+    "GROSS_VALUE": 3
+  },
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "assertionsPerConfiguration": 83,
+    "debugLogSha256": "ca48cac1cdacd6eadc4a402a45ae48af8f56201932643f4807badaf67288e699",
+    "releaseLogSha256": "ca48cac1cdacd6eadc4a402a45ae48af8f56201932643f4807badaf67288e699",
+    "coverage": [
+      "Alle 15 öffentlichen Belege im unveränderten PP-0.90.0-Core-JAR ausgeführt.",
+      "Identische Buchungsarten, Beträge, Stückzahlen, Daten, Ausführungszeiten, Notizen, Wertpapierdaten und geordnete Buchungseinheiten.",
+      "Börsenkäufe und -verkäufe, Fondszeichnungen und -rücknahmen sowie USD-Kurse mit EUR-Verrechnung.",
+      "Ein- und mehrseitige Couponübersichten mit Quellensteuer sowie Abgleich der Couponsumme.",
+      "Zwei öffentliche Altbelege ohne Bankfooter werden über das vollständige französische Tabellenlayout erkannt.",
+      "Abweichende Wechselkurse, Buchungsrichtungen, Couponbeträge oder nicht zugeordnete Rückzahlungen sperren den Beleg atomar."
+    ]
+  },
+  "limitations": [
+    "Der öffentliche Korpus belegt EUR-Verrechnung, Wertpapiere in EUR und USD sowie EUR-Couponübersichten.",
+    "Positive Rückzahlungen in Couponübersichten benötigen eine eigene Zuordnung.",
+    "Automatisierte Prüfung mit extrahiertem öffentlichem Belegtext."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/BoursoBankPDFImport.swift",
+      "sha256": "e7dc291b3b5a441be8160da5432825de2593c737056e695f2ea557f0044d16fa"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/BoursoBankPDFTradeAmounts.swift",
+      "sha256": "3a54ab068d19d05139b8f31399a452b69e6e7ac868f3ee80434503e4756584af"
+    },
+    {
+      "path": "native/Checks/BoursoBankChecks.swift",
+      "sha256": "6f214214be44909e3bc96482a5cbd0e20b57117229d2552b119a34e0d5e2e141"
+    },
+    {
+      "path": "reference/boursobank/original.pp-0.90.0.json",
+      "sha256": "be9276fdd1fd0f080a279732ad59e31000c2a49d35df0c7a3c902de09917f867"
+    },
+    {
+      "path": "reference/boursobank/AChat01.txt",
+      "sha256": "1437b3aa4004da2c5587468b10f1d6f4184dc9c79bfd68ca5d282b9998353805"
+    },
+    {
+      "path": "reference/boursobank/AChat02.txt",
+      "sha256": "7ca7d22c28101cf197db50878a22c6e9b95ef3a25ebede0e744a76947a07fd18"
+    },
+    {
+      "path": "reference/boursobank/AChat03.txt",
+      "sha256": "38885b36f30996c897fcb7c56befc20004bcfd34371688283d142a0e6f122a5b"
+    },
+    {
+      "path": "reference/boursobank/AChat04.txt",
+      "sha256": "e6c641d6af8e6031f5e64f91357c8408da519f6ad1b7e434a47d1ad86e90a2bd"
+    },
+    {
+      "path": "reference/boursobank/AChat05.txt",
+      "sha256": "3d66dd2be35eafc6f9ee8f870d4d6ddb842ac1ac8a5fb67e1df2c22d49885ccb"
+    },
+    {
+      "path": "reference/boursobank/AChat06.txt",
+      "sha256": "08f45ac1ee8414c127098b52c46a31093ddade634dceaa292e581b7baf11adca"
+    },
+    {
+      "path": "reference/boursobank/AChat07.txt",
+      "sha256": "04b1ff8ba10eaf65dc64304d0ecb163088057e36da84d3e791549935f17228f0"
+    },
+    {
+      "path": "reference/boursobank/Achat08.txt",
+      "sha256": "49d114c5c80ff4bb72c12e84a598c9fe6621b894cf49867004d4114051ab31b1"
+    },
+    {
+      "path": "reference/boursobank/Dividende01.txt",
+      "sha256": "f9548339aba05785316956b046d9ab1ba35c793d155dcc5c2af4044f3a8e0fda"
+    },
+    {
+      "path": "reference/boursobank/Dividende02.txt",
+      "sha256": "cd613fa73c15a265f3ee6d1ee91be8edbf9f4e420f96e9e9efbde8e0caaed491"
+    },
+    {
+      "path": "reference/boursobank/Dividende03.txt",
+      "sha256": "f1e4ecfc3e5d855e178a8d92ab1b90ef6df454edc10a4466e2ed7bb6d81e8ae0"
+    },
+    {
+      "path": "reference/boursobank/Vente01.txt",
+      "sha256": "81fba3d7ce45fd1dae663a8ba8e626c0cb262511aa94b3ec0ab364581066f965"
+    },
+    {
+      "path": "reference/boursobank/Vente02.txt",
+      "sha256": "6d10512ea80907f87a27dd3b3e177dd304ed587d04866223127bb5e583f83ae5"
+    },
+    {
+      "path": "reference/boursobank/Vente03.txt",
+      "sha256": "8f0c28bfe17de585bbfe1953acfa24c05ae9394bd4f92401330665068d4856a5"
+    },
+    {
+      "path": "reference/boursobank/Vente04.txt",
+      "sha256": "932199e2622a743df69b9bcae472ac788be9600e1d4d974274faf22260479fef"
+    },
+    {
+      "path": "reference/boursobank/NOTICE.md",
+      "sha256": "ad8f361f2e928e3f187260f8db2ffae54c7c70e31373a6e99500f243782616b7"
+    },
+    {
+      "path": "reference/boursobank/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

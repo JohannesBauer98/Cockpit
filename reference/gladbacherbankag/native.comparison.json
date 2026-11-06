@@ -1,0 +1,136 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Gladbacher Bank AG",
+  "checks": {
+    "nativeChecks": 38,
+    "originalDocuments": 4,
+    "financialMatchedDocuments": 3,
+    "originalFinancialRows": 3,
+    "protectedOriginalDocuments": 1,
+    "xmlRoundTrips": 3,
+    "existingSecurityOriginalCases": 1,
+    "syntheticOracleCases": 2,
+    "protectedMutations": 11
+  },
+  "rowsByType": {
+    "BUY": 1,
+    "DIVIDENDS": 1,
+    "SELL": 1
+  },
+  "protectedOriginal": {
+    "file": "Verkauf02.txt",
+    "currency": "EUR",
+    "documentGross": "2184.60",
+    "originalImpliedGross": "2219.83",
+    "creditableTax": "35.23"
+  },
+  "syntheticOracleCases": [
+    {
+      "source": "Verkauf02.txt",
+      "mutation": "Zeile Anrechenbare Quellensteuer 35,23- EUR entfernt.",
+      "fixtureSha256": "beb63889b9dc6c4a5ba59d0a0afd220dd3cdb0929761e84e51ea9f42e57c0daf",
+      "originalType": "SELL",
+      "originalAmount": "209261",
+      "units": [
+        {
+          "type": "TAX",
+          "currency": "EUR",
+          "amount": "7289",
+          "forexCurrency": null,
+          "forexAmount": null,
+          "exchangeRate": null
+        },
+        {
+          "type": "TAX",
+          "currency": "EUR",
+          "amount": "400",
+          "forexCurrency": null,
+          "forexAmount": null,
+          "exchangeRate": null
+        },
+        {
+          "type": "FEE",
+          "currency": "EUR",
+          "amount": "1500",
+          "forexCurrency": null,
+          "forexAmount": null,
+          "exchangeRate": null
+        },
+        {
+          "type": "FEE",
+          "currency": "EUR",
+          "amount": "10",
+          "forexCurrency": null,
+          "forexAmount": null,
+          "exchangeRate": null
+        }
+      ]
+    },
+    {
+      "source": "Dividende01.txt",
+      "mutation": "Zeile Einbehaltene Quellensteuer 15 % auf 13,00 USD 1,76- EUR entfernt.",
+      "fixtureSha256": "2d197a4d314ca596d6f80be5a17271eaead78dd3e56e275b7538b655fe488455",
+      "originalType": "DIVIDENDS",
+      "originalAmount": "871",
+      "units": [
+        {
+          "type": "GROSS_VALUE",
+          "currency": "EUR",
+          "amount": "1170",
+          "forexCurrency": "USD",
+          "forexAmount": "1300",
+          "exchangeRate": "0.9001710325"
+        },
+        {
+          "type": "TAX",
+          "currency": "EUR",
+          "amount": "117",
+          "forexCurrency": null,
+          "forexAmount": null,
+          "exchangeRate": null
+        },
+        {
+          "type": "TAX",
+          "currency": "EUR",
+          "amount": "6",
+          "forexCurrency": null,
+          "forexAmount": null,
+          "exchangeRate": null
+        },
+        {
+          "type": "TAX",
+          "currency": "EUR",
+          "amount": "176",
+          "forexCurrency": null,
+          "forexAmount": null,
+          "exchangeRate": null
+        }
+      ]
+    }
+  ],
+  "scope": [
+    "Wertpapierkauf, Wertpapierverkauf und Bardividende mit EUR-Abrechnung.",
+    "Handelszeit, Valuta, Teilstücke, Fremdwährungskurs, Steuern, Gebühren und Belegreferenzen.",
+    "Bardividende in USD bei vorhandenem EUR-Wertpapier."
+  ],
+  "limits": [
+    "Vier öffentliche extrahierte Belegtexte. Weitere Layouts, Geschäftsarten und Währungskombinationen sind durch den Vergleich nicht belegt."
+  ],
+  "provenance": {
+    "original": "reference/gladbacherbankag/original.pp-0.90.0.json",
+    "existingSecurityOriginal": "reference/gladbacherbankag/existing-security.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/GladbacherBankAGPDFExtractor.java",
+    "sourceSha256": "a299b5ec5d5da8aa3b351004f29874b95037ea726381947b53cb806f271dc4ef",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "native/Checks/GladbacherBankChecks.swift": "8094a7f8c33b2c619fdcc4d3740f44d80f4f5e2b147380be9e0084dae6280494",
+      "native/Sources/PortfolioIO/GladbacherBankPDFCosts.swift": "86dc7b8f9d88198778447d0d813edc0646062cb35cf59940d53eb8092e6df775",
+      "native/Sources/PortfolioIO/GladbacherBankPDFImport.swift": "2adcf31bf700e1863540f2b3ea572ed75dedc34dacdbbb8517668de3a68d7c95",
+      "reference/gladbacherbankag/existing-security.pp-0.90.0.json": "989a47924c54213692baa3f3011a56de95abb1ef7be05a78ae275c029650d353",
+      "reference/gladbacherbankag/original.pp-0.90.0.json": "7ec409ff7d342a7bf42dd501ac9e7cfa5dd83c2153acdf2a510e374e7b40e5a3"
+    },
+    "nativeLogSha256": "becd4a94ba1afb42bc7f1ab2fd05aaf10e89fb04b9c858725f95b57ec6cd1676"
+  }
+}

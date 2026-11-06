@@ -17,9 +17,25 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Auch der Original-Extractor verarbeitet diese Abschnitte nicht; kein fehlender Originalport wird daraus abgeleitet. |
 
-127 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 15 Familien bleiben offen. Der Originalkorpus vergleicht 2049 finanzielle Belege und 18 reine Hinweise aus 2434 Originaltexten. 367 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+142 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. Der Originalkorpus vergleicht 2137 finanzielle Belege und 18 reine Hinweise aus 2535 Originaltexten. Ein weiterer Beleg stimmt mit einer separat geprüften Upstream-Korrektur überein. 379 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
 
 Für mehrwährungsfähige PDF-Adapter wie ebase und Swissquote lässt sich je Buchungswährung ein vorhandenes Konto auswählen. Bei Kontoüberträgen wird das gleichwährige Gegenkonto separat gewählt.
+
+- **apoBank.** EUR-Kauf, Verkauf mit Fremdwährung und Dividende. Bestandswertpapier und belegte FX-Rundung separat geprüft.
+- **BBVA.** Fonds, Dividenden mit Fremdwährungsabrechnung und Depotgebühren. Zwei widersprüchliche Aktienabrechnungen bleiben gesperrt, die abgestimmten Varianten sind separat geprüft.
+- **Bourse Direct.** Französische Auszüge mit Dividenden, Einzahlung, Fremdwährungsverkauf und Depotgebühr. Zwei Originale mit weiteren Bargeldbewegungen oder widersprüchlicher Transaktionssteuer bleiben geschützt.
+- **BoursoBank.** Börsenhandel, Fondszeichnungen und -rücknahmen, Fremdwährungsorders sowie Couponübersichten mit Steuer und Sammelsaldo.
+- **Cetesdirecto.** MXN-Auszug mit Käufen, Rückzahlungen, zugehöriger Quellensteuer und BONDDIA-Käufen. Der Saldenabgleich stimmt mit der separat ausgeführten Upstream-Korrektur #6175 überein.
+- **Directa SIM.** Italienische Handelsabrechnungen mit Einzelausführung in EUR und USD-Kauf mit EUR-Abrechnung.
+- **Drei Banken EDV.** EUR-Kauf, -Verkauf und Ausschüttungen mit Fremdwährungsangaben. Ein Original mit widersprüchlichem FX-Brutto bleibt geschützt.
+- **Gladbacher Bank.** Kauf, Verkauf und Dividende. Ein Verkauf mit widersprüchlicher Behandlung anrechenbarer Quellensteuer bleibt gesperrt.
+- **Hello Bank.** Österreichischer Wertpapierhandel, Erträge und freie Einlieferungen mit EUR-Abrechnung und Fremdwährungen. Eine Ausschüttung mit widersprüchlicher Valuta und FX-Referenz bleibt geschützt.
+- **Renault Bank direkt.** EUR-Tages- und Festgeldauszüge mit Einzahlungen, Entnahmen und Zinsen. Drei Originale mit widersprüchlichen Salden, Storno oder doppelter Steuer bleiben geschützt.
+- **Schelhammer Capital Bank.** EUR-Handel und Dividenden einschließlich Nullauszahlung mit zwei Steuerabzügen. Der Absender unterscheidet diese Belege von DADAT.
+- **Score Priority.** USD-Auszüge mit Wertpapierhandel, Quellensteuer, Fortsetzungsseiten und Kontobewegungen. Ein Original mit ungültiger Wertpapierkennung bleibt geschützt.
+- **Sunrise.** Fondsabrechnungen und Ausschüttung mit vollständiger Steuerbelastung. Eine abgeleitete Variante prüft die positive Auszahlung mit zugeordnetem Steuerblock.
+- **UmweltBank.** EUR-Käufe und einseitige Kontoauszüge. Ein Festpreiskauf mit vom Beleg abweichendem Original-JAR-Zahlbetrag bleibt gesperrt.
+- **Vanguard Group Europe.** Fondskäufe, Rücknahme und Barausschüttungen mit Abgleich der Steuerbeilage und Dublettenschutz für Dividendenseiten.
 
 - **Findependent.** CHF-Handel, Ausschüttungen, Gebühren und Einzahlungen. Neun Bestandskontexte und ein zusammengefügtes Kaufpaket sind separat verglichen.
 - **GenoBroker.** EUR-Wertpapierhandel und Ausschüttungen mit ausgewiesenen Gebühren und Steuern. Vier widersprüchliche Originale bleiben geschützt.

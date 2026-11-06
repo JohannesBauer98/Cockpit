@@ -1,0 +1,506 @@
+{
+  "bank": "boursedirect",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "ReleveDeCompte01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2024-12-10T09:04:28",
+          "currency": "EUR",
+          "source": "ReleveDeCompte01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "497830",
+          "shares": "17300000000",
+          "fees": "448",
+          "taxes": "0",
+          "isin": "FR0011550185",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BNPP S&P500EUR ETF",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "448",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-12-10T09:04:18",
+          "currency": "EUR",
+          "source": "ReleveDeCompte01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "409080",
+          "shares": "25000000000",
+          "fees": "380",
+          "taxes": "0",
+          "isin": "FR0011550193",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "BNPETF STOXX 600",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "380",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2024-12-10T09:04:11",
+          "currency": "EUR",
+          "source": "ReleveDeCompte01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "88698",
+          "shares": "3700000000",
+          "fees": "190",
+          "taxes": "0",
+          "isin": "FR0013412020",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "AM.PEA MS.EM M.ACC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "190",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "ReleveDeCompte02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-08-05T16:35:33",
+          "currency": "EUR",
+          "source": "ReleveDeCompte02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "36359",
+          "shares": "700000000",
+          "fees": "99",
+          "taxes": "145",
+          "isin": "FR0000120271",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "TOTALENERGIES SE",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "145",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-08-05T16:29:06",
+          "currency": "EUR",
+          "source": "ReleveDeCompte02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "21693",
+          "shares": "100000000",
+          "fees": "108",
+          "taxes": "0",
+          "isin": "IE00B4BNMY34",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ACCENTURE CL.A",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "108",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-08-05T16:31:21",
+          "currency": "EUR",
+          "source": "ReleveDeCompte02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "27559",
+          "shares": "200000000",
+          "fees": "99",
+          "taxes": "0",
+          "isin": "LU1681047236",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "A.E.ST.50 U.EUR C",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-08-05T16:32:51",
+          "currency": "EUR",
+          "source": "ReleveDeCompte02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "26579",
+          "shares": "200000000",
+          "fees": "99",
+          "taxes": "0",
+          "isin": "NL0000395903",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "WOLTERS KLUWER",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "99",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-08-05T16:37:38",
+          "currency": "EUR",
+          "source": "ReleveDeCompte02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "17418",
+          "shares": "2300000000",
+          "fees": "87",
+          "taxes": "0",
+          "isin": "NL00150001Q9",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "STELLANTIS",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "87",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "ReleveDeCompte03.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-08-06T00:00",
+          "currency": "EUR",
+          "source": "ReleveDeCompte03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "408",
+          "shares": "300000000",
+          "fees": "0",
+          "taxes": "72",
+          "isin": "NL0010273215",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ASML HOLDING",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "72",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "ReleveDeCompte04.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2021-02-24T00:00",
+          "currency": "EUR",
+          "source": "ReleveDeCompte04.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "240000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "ReleveDeCompte05.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-03-16T19:50:11",
+          "currency": "EUR",
+          "source": "ReleveDeCompte05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "297753",
+          "shares": "4500000000",
+          "fees": "850",
+          "taxes": "1",
+          "isin": "US0995021062",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "BOOZ ALLEN CL.A",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "850",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "298604",
+              "forexCurrency": "USD",
+              "forexAmount": "356400",
+              "exchangeRate": "0.8378338416"
+            }
+          ],
+          "grossValue": "298604",
+          "forexGrossValue": "356400",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8378338416",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2021-03-16T19:45:03",
+          "currency": "EUR",
+          "source": "ReleveDeCompte05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "317878",
+          "shares": "2000000000",
+          "fees": "850",
+          "taxes": "1",
+          "isin": "US5024311095",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "L3HARRIS TECHN.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "850",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "318729",
+              "forexCurrency": "USD",
+              "forexAmount": "380420",
+              "exchangeRate": "0.8378338416"
+            }
+          ],
+          "grossValue": "318729",
+          "forexGrossValue": "380420",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8378338416",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "ReleveDeCompte06.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-03-30T00:00",
+          "currency": "EUR",
+          "source": "ReleveDeCompte06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "955",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "779",
+          "isin": "US5024311095",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "L3HARRIS TECHN.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "779",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "ReleveDeCompte07.txt",
+      "transactions": [
+        {
+          "type": "FEES",
+          "date": "2021-07-06T00:00",
+          "currency": "EUR",
+          "source": "ReleveDeCompte07.txt",
+          "note": "DDG ETG 2T21",
+          "exDate": null,
+          "amount": "81",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "70450ee0ca874feb9b382994baab2c559414fc445ee698613e1046845f596c55",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "ReleveDeCompte01.txt",
+        "sha256": "9f255269c0823c39fcd5e448c11e67d08701db722a8d3d54a7d83c52128cc0a3"
+      },
+      {
+        "file": "ReleveDeCompte02.txt",
+        "sha256": "5a77e543b92949dc3a151fa41169a5b8a76c30e7f2df0d6cb7bab737b013f1d6"
+      },
+      {
+        "file": "ReleveDeCompte03.txt",
+        "sha256": "543acf88587672eb56e700b0bf198f649f88d577b167e99edb09b506a3d046b9"
+      },
+      {
+        "file": "ReleveDeCompte04.txt",
+        "sha256": "96d74ed0e571452176e3dd88933e9a9c70e9ee87878df59d5f1df70af5a15e5e"
+      },
+      {
+        "file": "ReleveDeCompte05.txt",
+        "sha256": "4395ce7cce20d18d6044362239c7037655c3198132cb8ab221789ce225a057eb"
+      },
+      {
+        "file": "ReleveDeCompte06.txt",
+        "sha256": "5f1768e197136c2ee581670cf601d291da49c3af5078da6a44ee19b146caf125"
+      },
+      {
+        "file": "ReleveDeCompte07.txt",
+        "sha256": "6b72a12f63ce2765be89909d171e4e41ff98cdce6779d659a01c930ff3ab0377"
+      }
+    ],
+    "executedAt": "2026-11-06T12:57:16.425852+00:00"
+  }
+}
