@@ -1,0 +1,275 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T01:10:45.686567+00:00",
+  "implementation": "Native Swift Postbank single-statement parser",
+  "checks": {
+    "originalCorpusFixtures": 32,
+    "matchedPostbank": 14,
+    "unsupportedPostbank": 18,
+    "publicRegressionFixtures": 14,
+    "boundaryChecks": 10,
+    "fullIO": 1106,
+    "previousBankCorpusMatched": 522,
+    "previousBankCorpusTotal": 562,
+    "combinedMatched": 536,
+    "combinedTotal": 594,
+    "mismatches": [],
+    "regressions": []
+  },
+  "scope": [
+    "Explicit Postbank issuer plus single typed statement and nominal ISIN/WKN position; no generic cross-bank layout routing",
+    "Investment-fund purchases, domestic/FX stock trades, fund redemption and selected domestic/USD/GBP dividends",
+    "All accepted transaction counts, types, dates, amounts, currencies, shares and complete FEE/TAX/GROSS_VALUE unit fields match original PP",
+    "Original date precedence preserved, including Zahlbarkeit before bank value date and Valuta fallback when original Schlusstag grammar does not match",
+    "No partial transaction commit on ambiguous, unsupported or inconsistent statement"
+  ],
+  "inventory": [
+    {
+      "errors": [
+        "Postbank-Kontoauszug benötigt eigene Buchungs-/Jahreszuordnung"
+      ],
+      "file": "Depotauszug01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Postbank-Kontoauszug benötigt eigene Buchungs-/Jahreszuordnung"
+      ],
+      "file": "Depotauszug02.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "Dividende01.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Dividende02.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Dividende03.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Postbank-Investmentertrag mit anrechenbarer Quellensteuer benötigt eigene Bruttozuordnung"
+      ],
+      "file": "Dividende04.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "Dividende05.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Dividende06.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung"
+      ],
+      "file": "Dividende07.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "Dividende08.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung"
+      ],
+      "file": "Dividende09.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung"
+      ],
+      "file": "Dividende10.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "Dividende11.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Postbank-Kuponlayout benötigt eigene Nominal-/Steuerzuordnung"
+      ],
+      "file": "Dividende12.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Postbank-Kuponlayout benötigt eigene Nominal-/Steuerzuordnung"
+      ],
+      "file": "Dividende13.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Postbank-Storno benötigt Originalzuordnung"
+      ],
+      "file": "DividendeStorno01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Postbank: genau eine unterstützte Einzelabrechnung erwartet; Sammel-/Kupon-/Steuer-/Kontoauszugsformat noch offen"
+      ],
+      "file": "Kauf01.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "Kauf02.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Kauf03.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Kauf04.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+      ],
+      "file": "Kauf05.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+      ],
+      "file": "Kauf06.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+      ],
+      "file": "Kauf07.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+      ],
+      "file": "Kauf08.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+      ],
+      "file": "Kauf09.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Postbank: genau eine unterstützte Einzelabrechnung erwartet; Sammel-/Kupon-/Steuer-/Kontoauszugsformat noch offen"
+      ],
+      "file": "SammelabrechnungKaufVerkauf01.txt",
+      "status": "unsupported"
+    },
+    {
+      "file": "Verkauf01.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Verkauf02.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Verkauf03.txt",
+      "status": "matched"
+    },
+    {
+      "file": "Verkauf04.txt",
+      "status": "matched"
+    },
+    {
+      "errors": [
+        "Postbank-Vorabpauschale benötigt eigene Steuer-/Nullbetragsregeln"
+      ],
+      "file": "Vorabpauschale01.txt",
+      "status": "unsupported"
+    },
+    {
+      "errors": [
+        "Postbank-Vorabpauschale benötigt eigene Steuer-/Nullbetragsregeln"
+      ],
+      "file": "Vorabpauschale02.txt",
+      "status": "unsupported"
+    }
+  ],
+  "originalReferences": {
+    "reference/postbank.pp-0.90.0.json": "2f6be6cb971b00df33b180fed5d5b1f6b3ad4e10fd8f3aec8683270bb2e36c7e",
+    "reference/postbank-corpus.pp-0.90.0.json": "f147ca72c49f8dde91a78c94148f5adaa51add4bc8998106e108d196ebb46963"
+  },
+  "nativeSourcesSha256": {
+    "native/Checks/ComdirectChecks.swift": "c46cd3ab982001423aa3e23194f10661dbc11c79a81b2f97b1b142eabe5e0172",
+    "native/Checks/ComdirectFXChecks.swift": "3daf6c36923785a6e5c8e06bf7187b7928f512afd1ade34978e49cff8aebeec1",
+    "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca",
+    "native/Checks/CommerzbankChecks.swift": "53d50e0b307f5e9f3a2b8a36c38d98a88163106154f6172b27e7a3cbb0bea55c",
+    "native/Checks/ConsorsBoundaryChecks.swift": "f8b80398d73ecbab6b348709caabe10f950c8312f88ea572ff7d75eca2258675",
+    "native/Checks/DKBChecks.swift": "52501bbce39bc1bf8fcc06349dc43ec312e37f102df2ce5900f41f75e2adc7a5",
+    "native/Checks/DashboardReorderChecks.swift": "126d1c2440705133986d46552d23d717a305dec756cf0f769b6d2b692dd45ed8",
+    "native/Checks/IOChecks.swift": "247ae66c22207bdac3843cb9e07f36ef9e094348d0ee59df203bb201d2fb2874",
+    "native/Checks/ImportChecks.swift": "c8429d0d27bf7223eca84c31ae8907f0da2774d7426381ed1628b2d37921d445",
+    "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
+    "native/Checks/PDFCorpusChecks.swift": "c085a73feb052d74ee07c8b6a4dfe62d34bf79dbd6a32a0c13904fa6586d68ac",
+    "native/Checks/PostbankChecks.swift": "e318ebf38003e53d6e40bd1e917c1a2066aa4eef27041089d6e3e39bc4b66b34",
+    "native/Checks/SBrokerChecks.swift": "fec05d9cacb1bde8f4b007c8286f3f62873f2db202be078afa9ba6c3b6f14838",
+    "native/Checks/SecurityEventIOChecks.swift": "643a2d28d0f2d0b888bc89e059f90e99a6c271182152e97cd12759283f9bb79b",
+    "native/Checks/TRDividendConflictChecks.swift": "71707183aed24c2d2ac8e0198bd56c713db2c6f06fcfde2abc831ddd9650eb92",
+    "native/Sources/PortfolioCore/Models.swift": "7ca5868fcfa7e60553f7d1b4cdece0f7baaa7770714d2a286ca411a092942aa4",
+    "native/Sources/PortfolioCore/TransactionFX.swift": "752d77e11ed4dde77dde0b3152dbc369f4e271fee4d9ac862d1334af1e2bf184",
+    "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
+    "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
+    "native/Sources/PortfolioIO/CSVImport.swift": "ae8a7090c9adfcd268f00204f6d2041fb14094f1099a29053f556f2b48336493",
+    "native/Sources/PortfolioIO/ComdirectDividend.swift": "f29220b7fce352b223c07da748d57cabeb2c7ed3c28edf12c51ad0887486f9af",
+    "native/Sources/PortfolioIO/ComdirectTax.swift": "47116dde85eb93b9099266dc518cfbe5b90e91c6a3fa9d73177bf2f3e1d7ab84",
+    "native/Sources/PortfolioIO/ComdirectTradeFX.swift": "4d8aac19f75685bc5e8faf7a22f5c465db51fccbefd619642b3886b14ef7f257",
+    "native/Sources/PortfolioIO/CommerzbankPDFImport.swift": "9dbcb56da93fa103c936a0fbc2c1caf1d3c8613e8bcc582c7ebe7487fb4ce3a7",
+    "native/Sources/PortfolioIO/CommerzbankReconciliation.swift": "88a9ade714b3c6f57cfc9081d13d1a963e10f4102e7c52d6e5d688d5006381a4",
+    "native/Sources/PortfolioIO/ConsorsDividend.swift": "938c7a3bad8a4793e004ae013c910a63eb6a536856868952547f69d0c13731dd",
+    "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "0a311bda6323e6163dd3a499f3eb6fdc0423c3ed77eae05d995779573d82c0d9",
+    "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8bcd3bb6e33f0e615620fd6490aa6149229410aa6da27fc7208176dec604de8e",
+    "native/Sources/PortfolioIO/DKBPosition.swift": "8d433fe2ed8b0091760a3ce19d3ec44e9717dcaf840fd2c5d1bc02f2a10c8339",
+    "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
+    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "d9e39bfa567102595877102c49705de593fbf07f45aba1903976c1dfc19948ce",
+    "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
+    "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
+    "native/Sources/PortfolioIO/ImportBatch.swift": "1b0310a68cecb8bad8597bc5ac68fd496ab75aebf3d6f8c9bc021f8633e0afad",
+    "native/Sources/PortfolioIO/ImportPreview.swift": "cff2d4fcb5ff66a95554a5bb952396da42769ac2ac41b866eb7211bd307fe7d9",
+    "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
+    "native/Sources/PortfolioIO/LegacyMetadata.swift": "388eeb3321e4c2945bc422dd92b529dc4a10a4d145fec48f4043a672cd49331e",
+    "native/Sources/PortfolioIO/PDFImport.swift": "a394f4f35d798c46fac3e6e91e5a9b9d13215c51518c5de6aee403197996eada",
+    "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
+    "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
+    "native/Sources/PortfolioIO/PortfolioXML.swift": "6e95f9e96b545c7b86fa3105b5fe502023c9e7314e1021c563007933c3d1b842",
+    "native/Sources/PortfolioIO/PostbankPDFImport.swift": "50c99eb4a441db4560731f38e4dca6536fcd7bd7d6617e822d70d35b6cbb3226",
+    "native/Sources/PortfolioIO/PriceCSV.swift": "55e294eb8157c111073ed6de59750e17065312e831bb925817db0e294eb9ef65",
+    "native/Sources/PortfolioIO/SBrokerPDFImport.swift": "1a36716b348f35ef67b707d9a10bf007f71179b34cee3559b3a60d44dd977017",
+    "native/Sources/PortfolioIO/SecurityAttributesXML.swift": "c4090ed9e5a1da73b16d82c73dd316f5ba465305207b7fef1f0bfa1321dad48a",
+    "native/Sources/PortfolioIO/TradeRepublicCash.swift": "55998fe69d3f05953b5d566fd115648d8bde6277fd636a7fbe74a3ad1991c149",
+    "native/Sources/PortfolioIO/XMLExport.swift": "bdc71d8f0b739806e0af40710a307a579b63c99b72237861f64ed73a20acb7bf",
+    "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da"
+  },
+  "oracleSourceSha256": {
+    "tools/oracle/PdfOracle.java": "fe77da6affa6f2c495a51f6781f6df5d8db12c26db28603bec19d69e70ce169d",
+    "tools/oracle/regenerate-corpus.py": "180bd60ef277aaa0fa43231a25e64b75076cae22ce4383632282e0a9ae7fe831",
+    "tools/oracle/regenerate-fixtures.py": "f54ae85501eebcd66982411181cee8ba52c5cd4c902709d3c5265e711897bd89"
+  },
+  "validationLogSha256": "954b1473c9b5daa88fe6836f2f8cb14b91718d88d51653a47d1aa1648c3eb24f",
+  "limitations": [
+    "All32 Postbank fixtures included; denominator increases by32, not merely the14 supported statements",
+    "18 unsupported fixtures retain individual reasons; joint-account tax, new purchase/rebate/nominal layouts, coupons, tax advances, account statements, combined trades and cancellation remain open",
+    "Existing-security currency overrides beyond the fresh-security original fixtures and all bank variants are not universally verified"
+  ]
+}

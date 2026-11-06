@@ -11,14 +11,12 @@ struct SecurityDiscoverySheet: View {
   @State private var identity: UUID
   @State private var provider = SecurityDiscoveryProvider.portfolioPerformance
   @State private var query = ""
-  @State private var results: [SecuritySearchResult] = []
+  @State private var answer: SecurityDiscoveryAnswer?
   @State private var selectedId: String?
   @State private var suggested: Security?
   @State private var error: String?
-  @State private var attempted = false
   @State private var task: Task<Void, Never>?
   @State private var generation = UUID()
-  @State private var resultRequest: SecurityDiscoveryRequest?
 
   init(model: AppModel, openExisting: @escaping (String) -> Void) {
     self.model = model
@@ -42,7 +40,9 @@ struct SecurityDiscoverySheet: View {
   }
 
   private var searchContent: some View {
-    let rows = visibleResults
+    let request = requestStamp
+    let response = answer?.matching(request)
+    let rows = response?.results ?? []
     let selected = rows.first { $0.id == selectedId }
     let duplicates =
       selected.map {
@@ -77,10 +77,13 @@ struct SecurityDiscoverySheet: View {
         Label(error, systemImage: "exclamationmark.circle")
           .foregroundStyle(.red).font(.subheadline)
       } else if rows.isEmpty {
-        EmptyPanel(
-          attempted ? "Keine Treffer" : "Wertpapier finden",
-          attempted ? "Ändere den Suchbegriff oder den Suchdienst." : "Gib einen Suchbegriff ein.",
-          symbol: "magnifyingglass")
+        if let response {
+          EmptyPanel(
+            response.warnings.isEmpty ? "Keine Treffer" : "Keine Treffer in der Teilantwort",
+            "Ändere den Suchbegriff oder den Suchdienst.", symbol: "magnifyingglass")
+        } else {
+          EmptyPanel("Wertpapier finden", "Gib einen Suchbegriff ein.", symbol: "magnifyingglass")
+        }
       } else {
         resultsTable(rows)
         if let selected {
@@ -88,6 +91,7 @@ struct SecurityDiscoverySheet: View {
             .font(.caption).foregroundStyle(.secondary)
         }
       }
+      if let response { responseNotes(response) }
       if !duplicates.isEmpty { duplicateList(duplicates) }
       Divider()
       HStack {
@@ -95,12 +99,23 @@ struct SecurityDiscoverySheet: View {
         Spacer()
         Button("Schließen", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
         Button(duplicates.isEmpty ? "Übernehmen …" : "Als neues Wertpapier anlegen …") {
-          if let selected { use(selected) }
+          if let selected { use(selected.id, from: request) }
         }
         .buttonStyle(.borderedProminent).disabled(selected == nil || task != nil)
       }
     }.padding(17).frame(width: 740)
       .onAppear { queryFocused = true }
+  }
+
+  @ViewBuilder private func responseNotes(_ response: SecuritySearchResponse) -> some View {
+    ForEach(response.warnings.indices, id: \.self) { index in
+      Label(response.warnings[index], systemImage: "exclamationmark.triangle")
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    if response.moreResultsAvailable {
+      Label("Weitere Treffer verfügbar. Verfeinere den Suchbegriff.", systemImage: "ellipsis")
+        .font(.caption).foregroundStyle(.secondary)
+    }
   }
 
   @ViewBuilder private var providerInfo: some View {
@@ -165,14 +180,9 @@ struct SecurityDiscoverySheet: View {
     SecurityDiscoveryRequest(
       project: model.documentIdentity, generation: generation, provider: provider, query: query)
   }
-  private var visibleResults: [SecuritySearchResult] {
-    resultRequest == requestStamp ? results : []
-  }
-
   private func startSearch() {
     guard sameProject, optional(query) != nil, task == nil, !missingKey else { return }
     resetResults()
-    attempted = true
     do {
       let request = requestStamp
       let text = try request.provider.searchQuery(request.query)
@@ -186,12 +196,11 @@ struct SecurityDiscoverySheet: View {
       }
       task = Task {
         do {
-          let matches = try await searchSecurities(
+          let response = try await searchSecuritiesResponse(
             query: text, provider: request.provider.rawValue, apiKey: key)
           guard !Task.isCancelled, sameProject, request == requestStamp else { return }
-          results = matches
-          resultRequest = request
-          selectedId = matches.first?.id
+          answer = SecurityDiscoveryAnswer(request: request, response: response)
+          selectedId = response.results.first?.id
         } catch {
           guard !Task.isCancelled, sameProject, request == requestStamp else { return }
           self.error = error.localizedDescription
@@ -203,8 +212,10 @@ struct SecurityDiscoverySheet: View {
     }
   }
 
-  private func use(_ result: SecuritySearchResult) {
-    guard sameProject, resultRequest == requestStamp else { return }
+  private func use(_ id: String, from request: SecurityDiscoveryRequest) {
+    guard sameProject, request == requestStamp,
+      let result = answer?.result(id: id, matching: request)
+    else { return }
     suggested = discoveredSecurity(result)
   }
 
@@ -227,11 +238,9 @@ struct SecurityDiscoverySheet: View {
 
   private func resetResults() {
     cancelSearch()
-    results = []
-    resultRequest = nil
+    answer = nil
     selectedId = nil
     error = nil
-    attempted = false
   }
 
   private func cancelSearch() {

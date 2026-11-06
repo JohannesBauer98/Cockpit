@@ -199,8 +199,10 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
-      "scope": "Konfigurationen erhalten und bearbeiten; vollständige PP-Widget-Parität offen.",
-      "evidence": []
+      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen.",
+      "evidence": [
+        "reference/native-dashboard-reorder.comparison.json"
+      ]
     },
     {
       "id": "transactions.edit",
@@ -257,11 +259,12 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/SecuritySearchProvider.java",
-      "scope": "Alle acht registrierten PP-Suchanbieter haben native Behandlung: Yahoo/PP sowie TwelveData, Finnhub, EODHD, Leeway, CoinGecko und DivvyDiary. Sechs ergänzte Anbieter: 77 Originalfälle/83 synthetische Treffer, 175 öffentliche Treffer, 304 Offline- und 353 optionale Assertions. Native HTTP-Proben für TwelveData-Demo und CoinGecko bestanden. Übernehmbare Feed-Konfiguration und fehlende Währung explizit; Yahoo-Lookup-Aggregation, weitere Konfigurationen, persönliche authentifizierte Schlüssel und sichtbare UI-Bedienung bleiben ungeprüft/teilweise offen.",
+      "scope": "Alle acht registrierten PP-Suchanbieter haben native Behandlung: Yahoo/PP sowie TwelveData, Finnhub, EODHD, Leeway, CoinGecko und DivvyDiary. Sechs ergänzte Anbieter: 77 Originalfälle/83 synthetische Treffer, 175 öffentliche Treffer, 304 Offline- und 353 optionale Assertions. Native HTTP-Proben für TwelveData-Demo und CoinGecko bestanden. Übernehmbare Feed-Konfiguration und fehlende Währung explizit; Yahoo-Lookup-/Symbolaggregation zusätzlich mit 13 Originalfällen/57 synthetischen + 25 öffentlichen Treffern geprüft; weitere Konfigurationen, persönliche authentifizierte Schlüssel und sichtbare UI-Bedienung bleiben ungeprüft/teilweise offen.",
       "evidence": [
         "reference/security-search-fixtures.pp-0.90.0.json",
         "reference/native-security-search.comparison.json",
-        "reference/native-additional-search.comparison.json"
+        "reference/native-additional-search.comparison.json",
+        "reference/native-yahoo-aggregation.comparison.json"
       ]
     },
     {
@@ -1225,10 +1228,13 @@
       "id": "pdf.PostbankPDFExtractor",
       "title": "Postbank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:125",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "14/32 vollständig inventarisierte Original-Postbank-Belege in Buchungen und sämtlichen Unit-Feldern verglichen; zehn Fehlergrenzen. 18 Varianten mit konkretem Grund offen/gesperrt. Bisheriger Korpus mit neun Banken: 522/562 unverändert; gesamt 536/594.",
+      "evidence": [
+        "reference/native-postbank.comparison.json",
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.PostfinancePDFExtractor",

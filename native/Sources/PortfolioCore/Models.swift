@@ -426,6 +426,8 @@ public struct Holding: Codable, Sendable, Equatable {
   public var gainPercent: Double?
   public var portfolioId: String?
   public var warnings: [String]
+  /// Historical purchase basis in the overview's report currency.
+  public var costBasisInReportCurrency: String? = nil
 }
 public struct AccountBalance: Codable, Sendable, Equatable {
   public var accountId: String

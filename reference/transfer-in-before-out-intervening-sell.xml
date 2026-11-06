@@ -1,0 +1,256 @@
+<client>
+  <version>70</version>
+  <baseCurrency>EUR</baseCurrency>
+  <securities>
+    <security>
+      <uuid>11111111-1111-4111-8111-111111111111</uuid>
+      <name>Test</name>
+      <currencyCode>EUR</currencyCode>
+      <prices>
+        <price t="2024-01-01" v="10000000000" />
+        <price t="2025-01-01" v="8000000000" />
+      </prices>
+      <isRetired>false</isRetired>
+    </security>
+  </securities>
+  <watchlists />
+  <accounts>
+    <account>
+      <uuid>22222222-2222-4222-8222-222222222222</uuid>
+      <name>Konto</name>
+      <currencyCode>EUR</currencyCode>
+      <isRetired>false</isRetired>
+      <transactions />
+    </account>
+  </accounts>
+  <portfolios>
+    <portfolio>
+      <uuid>33333333-3333-4333-8333-333333333333</uuid>
+      <name>Depot</name>
+      <isRetired>false</isRetired>
+      <referenceAccount reference="../../../accounts/account" />
+      <transactions>
+        <portfolio-transaction>
+          <uuid>55555555-5555-4555-8555-555555555555</uuid>
+          <date>2025-01-01T00:00</date>
+          <currencyCode>EUR</currencyCode>
+          <amount>80000</amount>
+          <security reference="../../../../../securities/security" />
+          <shares>500000000</shares>
+          <type>SELL</type>
+        </portfolio-transaction>
+        <portfolio-transaction>
+          <uuid>477baff3-e843-40b2-9c1f-5c44ad32302f</uuid>
+          <date>2024-07-01T09:00</date>
+          <currencyCode>EUR</currencyCode>
+          <amount>0</amount>
+          <security reference="../../../../../securities/security" />
+          <crossEntry class="portfolio-transfer">
+            <portfolioFrom>
+              <uuid>27d5c2a5-f5b3-48b0-a94a-a0aa096885d6</uuid>
+              <name>Short transfer source</name>
+              <isRetired>false</isRetired>
+              <referenceAccount reference="../../../../../../../accounts/account" />
+              <transactions>
+                <portfolio-transaction>
+                  <uuid>44444444-4444-4444-8444-444444444444</uuid>
+                  <date>2024-01-01T00:00</date>
+                  <currencyCode>EUR</currencyCode>
+                  <amount>100000</amount>
+                  <security reference="../../../../../../../../../securities/security" />
+                  <shares>1000000000</shares>
+                  <type>BUY</type>
+                </portfolio-transaction>
+                <portfolio-transaction>
+                  <uuid>bd84720d-928b-4b0d-8a94-678cb1d1023a</uuid>
+                  <date>2024-07-01T10:00</date>
+                  <currencyCode>EUR</currencyCode>
+                  <amount>0</amount>
+                  <security reference="../../../../../../../../../securities/security" />
+                  <crossEntry class="portfolio-transfer" reference="../../../.." />
+                  <shares>500000000</shares>
+                  <updatedAt>2026-11-05T21:50:11.035485Z</updatedAt>
+                  <type>TRANSFER_OUT</type>
+                </portfolio-transaction>
+                <portfolio-transaction>
+                  <uuid>aaaabbbb-cccc-4ddd-8eee-ffffffffffff</uuid>
+                  <date>2024-07-01T09:30</date>
+                  <currencyCode>EUR</currencyCode>
+                  <amount>30000</amount>
+                  <security reference="../../../../../../../../../securities/security" />
+                  <shares>200000000</shares>
+                  <type>SELL</type>
+                </portfolio-transaction>
+              </transactions>
+              <updatedAt>2026-11-05T21:50:11.035362Z</updatedAt>
+            </portfolioFrom>
+            <transactionFrom reference="../portfolioFrom/transactions/portfolio-transaction[2]" />
+            <portfolioTo reference="../../../.." />
+            <transactionTo reference="../.." />
+          </crossEntry>
+          <shares>500000000</shares>
+          <updatedAt>2026-11-05T21:50:11.035485Z</updatedAt>
+          <type>TRANSFER_IN</type>
+        </portfolio-transaction>
+      </transactions>
+    </portfolio>
+    <portfolio reference="../portfolio/transactions/portfolio-transaction[2]/crossEntry/portfolioFrom" />
+  </portfolios>
+  <plans />
+  <taxonomies />
+  <dashboards />
+  <properties />
+  <settings>
+    <bookmarks>
+      <bookmark>
+        <label>finance.yahoo.com</label>
+        <pattern>https://finance.yahoo.com/quote/{tickerSymbol}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>onvista.de</label>
+        <pattern>https://www.onvista.de/suche.html?SEARCH_VALUE={isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>finanzen.net</label>
+        <pattern>https://www.finanzen.net/suchergebnis.asp?frmAktiensucheTextfeld={isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>ariva.de</label>
+        <pattern>https://www.ariva.de/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>justetf.com  (ETF)</label>
+        <pattern>https://www.justetf.com/etf-profile.html?isin={isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>fondsweb.com</label>
+        <pattern>https://www.fondsweb.com/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>morningstar.de</label>
+        <pattern>https://www.morningstar.de/de/funds/SecuritySearchResults.aspx?type=ALL&amp;search={isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>extraETF.com (ETF)</label>
+        <pattern>https://extraetf.com/etf-profile/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>alleaktien.de (Aktie)</label>
+        <pattern>https://www.alleaktien.de/data/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>comdirect.de (Aktie)</label>
+        <pattern>https://www.comdirect.de/inf/aktien/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>comdirect.de (ETF)</label>
+        <pattern>https://www.comdirect.de/inf/etfs/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>divvydiary.com</label>
+        <pattern>https://divvydiary.com/symbols/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>trackingdifferences.com (ETF)</label>
+        <pattern>https://www.trackingdifferences.com/ETF/ISIN/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>tradingview.com</label>
+        <pattern>https://www.tradingview.com/chart/?symbol=XETR:{tickerSymbolPrefix}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>cnbc.com (Aktie)</label>
+        <pattern>https://www.cnbc.com/quotes/{tickerSymbolPrefix}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>nasdaq.com (Aktie)</label>
+        <pattern>https://www.nasdaq.com/market-activity/stocks/{tickerSymbolPrefix}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>aktienfinder.net (Aktie)</label>
+        <pattern>https://aktienfinder.net/aktien-profil/{isin}</pattern>
+      </bookmark>
+      <bookmark>
+        <label>aktien.guide (Aktie)</label>
+        <pattern>http://aktien.guide/isin/aktien/{isin}</pattern>
+      </bookmark>
+    </bookmarks>
+    <attributeTypes>
+      <attribute-type>
+        <id>logo</id>
+        <name>Logo</name>
+        <columnLabel>Logo</columnLabel>
+        <target>name.abuchen.portfolio.model.Security</target>
+        <type>java.lang.String</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$ImageConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>logo</id>
+        <name>Logo</name>
+        <columnLabel>Logo</columnLabel>
+        <target>name.abuchen.portfolio.model.Account</target>
+        <type>java.lang.String</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$ImageConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>logo</id>
+        <name>Logo</name>
+        <columnLabel>Logo</columnLabel>
+        <target>name.abuchen.portfolio.model.Portfolio</target>
+        <type>java.lang.String</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$ImageConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>logo</id>
+        <name>Logo</name>
+        <columnLabel>Logo</columnLabel>
+        <target>name.abuchen.portfolio.model.InvestmentPlan</target>
+        <type>java.lang.String</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$ImageConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>ter</id>
+        <name>Gesamtkostenquote (TER)</name>
+        <columnLabel>TER</columnLabel>
+        <source>ter</source>
+        <target>name.abuchen.portfolio.model.Security</target>
+        <type>java.lang.Double</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$PercentConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>aum</id>
+        <name>Fondsgröße</name>
+        <columnLabel>Fondsgröße</columnLabel>
+        <target>name.abuchen.portfolio.model.Security</target>
+        <type>java.lang.Long</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$AmountPlainConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>vendor</id>
+        <name>Anbieter</name>
+        <columnLabel>Anbieter</columnLabel>
+        <source>vendor</source>
+        <target>name.abuchen.portfolio.model.Security</target>
+        <type>java.lang.String</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$StringConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>acquisitionFee</id>
+        <name>Kaufgebühr (prozentual)</name>
+        <columnLabel>Kaufgebühr</columnLabel>
+        <target>name.abuchen.portfolio.model.Security</target>
+        <type>java.lang.Double</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$PercentConverter</converterClass>
+      </attribute-type>
+      <attribute-type>
+        <id>managementFee</id>
+        <name>Verwaltungsgebühr (prozentual)</name>
+        <columnLabel>Verwaltungsgebühr</columnLabel>
+        <target>name.abuchen.portfolio.model.Security</target>
+        <type>java.lang.Double</type>
+        <converterClass>name.abuchen.portfolio.model.AttributeType$PercentConverter</converterClass>
+      </attribute-type>
+    </attributeTypes>
+    <configurationSets />
+  </settings>
+</client>

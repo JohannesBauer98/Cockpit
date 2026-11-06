@@ -2103,7 +2103,7 @@
     "id": "pdf.PostbankPDFExtractor",
     "title": "PDF-Adapter Postbank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -2115,8 +2115,11 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "14/32 vollständig inventarisierte Original-Postbank-Belege in Buchungen und sämtlichen Unit-Feldern verglichen; zehn Fehlergrenzen. 18 Varianten mit konkretem Grund offen/gesperrt. Bisheriger Korpus mit neun Banken: 522/562 unverändert; gesamt 536/594.",
+    "evidence": [
+      "reference/native-postbank.comparison.json",
+      "reference/native-pdf-corpus.comparison.json"
+    ]
   },
   {
     "id": "pdf.PostfinancePDFExtractor",
@@ -3284,23 +3287,24 @@
   },
   {
     "id": "search-remaining-providers",
-    "title": "Suchaggregation und verbleibende Anbieter-Konfigurationen",
+    "title": "Verbleibende Suchanbieter-Konfigurationen und Bedienabnahme",
     "owner": "root",
     "status": "planned",
     "dependsOn": [
-      "search-additional-providers-baseline"
+      "search-additional-providers-baseline",
+      "search-yahoo-aggregation-baseline"
     ],
     "features": [
       "search.providers"
     ],
-    "scope": "Alle acht registrierten Suchanbieter sind begrenzt implementiert; offene Yahoo-Lookup-Aggregation, ungeprüfte Konfigurationen und reale persönliche Zugänge bleiben getrennte Arbeit.",
+    "scope": "Alle acht registrierten Anbieter und begrenzte Yahoo-Lookup-Aggregation sind implementiert; weitere Konfigurationen, reale persönliche Zugänge und sichtbare Bedienung bleiben getrennte Arbeit.",
     "acceptance": [
-      "Yahoo-Lookup-Aggregation unabhängig von vorhandener Symbolsuche mit Originaltreffern vergleichen.",
       "Weitere Feed-/Börsen-/Währungskonfigurationen anhand konkreter Originalfälle absichern; bewusste native Unterschiede dokumentieren.",
       "Persönliche authentifizierte Anfragen und sichtbare Keychain-/Suchbedienung nur bei tatsächlich ausgeführtem Nachweis als geprüft erfassen."
     ],
     "evidence": [
-      "reference/native-additional-search.comparison.json"
+      "reference/native-additional-search.comparison.json",
+      "reference/native-yahoo-aggregation.comparison.json"
     ]
   },
   {
@@ -3430,6 +3434,27 @@
     ],
     "evidence": [
       "reference/native-additional-search.comparison.json"
+    ]
+  },
+  {
+    "id": "search-yahoo-aggregation-baseline",
+    "title": "Yahoo-Lookup und Symbolsuche mit begrenztem Originalvergleich",
+    "owner": "root",
+    "status": "done",
+    "dependsOn": [
+      "search-additional-providers-baseline"
+    ],
+    "features": [
+      "search.providers"
+    ],
+    "scope": "13 Originalfälle/57 synthetische Treffer, 25 öffentliche AAPL-Treffer und native HTTP-Abfrage; 130 Offline- und 8 öffentliche Assertions. Fehlende Namen, Teilerfolg und weitere Schutzunterschiede ausdrücklich qualifiziert.",
+    "acceptance": [
+      "Original-Lookup-/Symbolaggregation mit Ergebnisidentitäten und Mehr-Ergebnis-Hinweis in zwölf Fällen vergleichen.",
+      "Öffentlichen25er-Satz und native HTTP-Suche ausführen; originalen fehlenden Namen ausdrücklich als Tickerfallback kennzeichnen.",
+      "Teilerfolg mit sichtbarer Endpunktwarnung und andere Schutzunterschiede von Originalparität trennen."
+    ],
+    "evidence": [
+      "reference/native-yahoo-aggregation.comparison.json"
     ]
   }
 ]

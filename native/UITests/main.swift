@@ -211,6 +211,44 @@ try require(
         != SecurityDiscoveryRequest(
           project: project, generation: generation, provider: .finnhub, query: "OTHER"),
     "Projektwechsel, Abbruch, Anbieterwechsel und neue Eingabe verwerfen alte Suchtreffer")
+
+  let partial = SecuritySearchResponse(
+    results: [SecuritySearchResult(provider: "YAHOO", symbol: "TEST", name: "Treffer")],
+    warnings: ["Yahoo-Symbolsuche war vorübergehend nicht verfügbar."], moreResultsAvailable: true)
+  let answer = SecurityDiscoveryAnswer(request: request, response: partial)
+  try require(
+    answer.matching(request) == partial && answer.matching(request)?.results.count == 1,
+    "Teilantwort hält echte Treffer, Warnung und nicht auswählbaren Weitere-Treffer-Hinweis getrennt"
+  )
+  let staleRequests = [
+    SecurityDiscoveryRequest(
+      project: UUID(), generation: generation, provider: .finnhub, query: "TEST"),
+    SecurityDiscoveryRequest(
+      project: project, generation: UUID(), provider: .finnhub, query: "TEST"),
+    SecurityDiscoveryRequest(
+      project: project, generation: generation, provider: .yahoo, query: "TEST"),
+    SecurityDiscoveryRequest(
+      project: project, generation: generation, provider: .finnhub, query: "OTHER"),
+  ]
+  try require(
+    staleRequests.allSatisfy { answer.matching($0) == nil },
+    "Treffer, Teilantwortwarnung und Weitere-Treffer-Hinweis verschwinden gemeinsam bei Wechsel oder Abbruch"
+  )
+  let original = partial.results[0]
+  var updated = original
+  updated.name = "Aktualisierter Treffer"
+  updated.feedURL = "https://example.invalid/new"
+  let refreshed = SecurityDiscoveryAnswer(
+    request: request, response: SecuritySearchResponse(results: [updated]))
+  let currentRow = refreshed.result(id: original.id, matching: request).map {
+    discoveredSecurity($0)
+  }
+  try require(
+    currentRow?.name == updated.name && currentRow?.feedUrl == updated.feedURL
+      && refreshed.result(id: "unbekannt", matching: request) == nil
+      && staleRequests.allSatisfy { refreshed.result(id: original.id, matching: $0) == nil },
+    "Übernahme löst gleiche Treffer-ID im aktuellen gestempelten Ergebnis mit neuen Metadaten auf"
+  )
 }
 
 try checkSecurityDiscoveryProviders()
@@ -1225,15 +1263,72 @@ let securityLedgerRows = securityLedgerBookings(searchSecurity.id, document: sec
 try require(
   securityLedgerRows == [portfolioTrade, historicDelivery],
   "Wertpapierhistorie zeigt originale Depotbuchung eines verknüpften Kaufs genau einmal")
-let securityPositionRows = try securityLedgerHoldings(
+let securityPositions = try securityLedgerPositions(
   searchSecurity.id, document: securityLedgerDocument, date: "2025-01-04", costMethod: "fifo")
 try require(
   Dictionary(
-    uniqueKeysWithValues: securityPositionRows.compactMap { row in
+    uniqueKeysWithValues: securityPositions.holdings.compactMap { row in
       row.portfolioId.map { ($0, row.shares) }
     })
     == [firstPortfolio.id: "3", secondPortfolio.id: "1"],
   "Wertpapierbestände werden separat für jedes Originaldepot bewertet")
+
+@MainActor func checkHistoricalSecurityPositions() throws {
+  struct OriginalLots: Decodable {
+    struct Lot: Decodable {
+      let portfolioId: String
+      let currency: String
+      let net: String
+    }
+    let date: String
+    let baseCurrency: String
+    let fifoLots: [Lot]
+  }
+
+  let fixture = "reference/transfer-in-before-out-fx"
+  var document = try parsePortfolioXML(String(contentsOfFile: fixture + ".xml", encoding: .utf8))
+  let original = try JSONDecoder().decode(
+    OriginalLots.self, from: Data(contentsOf: URL(fileURLWithPath: fixture + "-lots.pp-0.90.0.json")))
+  let securityId = document.securities[0].id
+  document.exchangeRates = [
+    ExchangeRate(date: "2023-12-29", baseCurrency: "EUR", currency: "USD", rate: "1.2"),
+    ExchangeRate(date: original.date, baseCurrency: "EUR", currency: "USD", rate: "2"),
+  ]
+  let positions = try securityLedgerPositions(
+    securityId, document: document, date: original.date, costMethod: "fifo")
+  let expected = Dictionary(
+    uniqueKeysWithValues: original.fifoLots.filter { $0.currency == original.baseCurrency }.map {
+      let amount = NSDecimalNumber(decimal: Decimal(string: $0.net)! / 100).stringValue
+      return ($0.portfolioId, WorkbenchFormat.money(amount, $0.currency))
+    })
+  let actual = Dictionary(
+    uniqueKeysWithValues: positions.holdings.compactMap { holding in
+      holding.portfolioId.map { ($0, positions.historicalCostText(holding)) }
+    })
+  try require(
+    positions.showsHistoricalCost && positions.reportCurrency == original.baseCurrency
+      && actual == expected
+      && actual.count == 2 && positions.holdings.allSatisfy { $0.costBasis == "500" },
+    "Depotdetail zeigt PP-FIFO-Einstände in EUR neben USD und verwendet den historischen Kurs")
+
+  document.exchangeRates?.removeFirst()
+  let unavailable = try securityLedgerPositions(
+    securityId, document: document, date: original.date, costMethod: "fifo")
+  try require(
+    unavailable.showsHistoricalCost && unavailable.holdings.count == 2
+      && unavailable.holdings.allSatisfy { unavailable.historicalCostText($0) == "Offen" },
+    "Ein Kurs am Stichtag ersetzt keinen fehlenden historischen Kurs im Depotdetail")
+
+  document.baseCurrency = "USD"
+  let matching = try securityLedgerPositions(
+    securityId, document: document, date: original.date, costMethod: "fifo")
+  try require(
+    matching.reportCurrency == "USD" && matching.holdings.count == 2
+      && !matching.showsHistoricalCost,
+    "Depotdetail lässt die zusätzliche Einstandsspalte bei gleicher Währung weg")
+}
+
+try checkHistoricalSecurityPositions()
 
 var noteDocument = try parsePortfolioXML(
   String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
@@ -1557,4 +1652,73 @@ try checkRebalancingView()
 }
 
 try checkDividendPresentation()
+
+@MainActor func checkDashboardLayoutEditing() throws {
+  let originalDocument = try parsePortfolioXML(
+    String(
+      contentsOfFile: "reference/dashboard-reorder.xml", encoding: .utf8))
+  guard let original = originalDocument.dashboards.first else {
+    throw CheckFailure(description: "Dashboard für Layoutprüfung fehlt")
+  }
+  let a = original.columns[0].widgets[0]
+  let b = original.columns[0].widgets[1]
+  let c = original.columns[1].widgets[0]
+  let fresh = DashboardWidget(type: "HEADING", label: "Neu")
+  var draft = original
+  draft.columns.append(DashboardColumn(weight: 20, widgets: [fresh]))
+  let movedColumn = moveDashboardColumn(from: 2, to: 0, in: &draft.columns)
+  try require(
+    movedColumn
+      && draft.columns.map(\.sourcePath) == [
+        nil, original.columns[0].sourcePath, original.columns[1].sourcePath,
+      ],
+    "Spaltenverschiebung übernimmt dieselben Originalpfade neben neuen Spalten")
+  let down = moveDashboardWidget(
+    from: DashboardPosition(column: 1, widget: 0), to: DashboardPosition(column: 1, widget: 1),
+    in: &draft.columns)
+  let across = moveDashboardWidget(
+    from: DashboardPosition(column: 1, widget: 1), to: DashboardPosition(column: 0, widget: 0),
+    in: &draft.columns)
+  let inserted = moveDashboardWidget(
+    from: DashboardPosition(column: 0, widget: 1), to: DashboardPosition(column: 1, widget: 0),
+    in: &draft.columns)
+  try require(
+    down && across && inserted && draft.columns.map(\.widgets) == [[a], [fresh, b], [c]],
+    "Widgets verschieben sich innerhalb und zwischen Spalten ohne Konfigurations- oder Pfadänderung"
+  )
+  let beforeInvalid = draft.columns
+  let invalid = moveDashboardWidget(
+    from: DashboardPosition(column: 1, widget: 0), to: DashboardPosition(column: 0, widget: 2),
+    in: &draft.columns)
+  try require(
+    !invalid && draft.columns == beforeInvalid,
+    "Ungültiges Verschiebeziel lässt das Layout unverändert")
+  var changedElsewhere = originalDocument
+  changedElsewhere.dashboards[0].name = "Zwischenzeitlich geändert"
+  let staleEdit = Result {
+    try updateDashboardDraft(draft, original: original, in: &changedElsewhere)
+  }
+  if case .failure = staleEdit {
+    try require(
+      changedElsewhere.dashboards[0].columns == original.columns,
+      "Veralteter Editor überschreibt keine neuere Dashboard-Version")
+  } else {
+    throw CheckFailure(description: "Veraltete Dashboard-Änderung wurde gespeichert")
+  }
+  var candidate = originalDocument
+  try updateDashboardDraft(draft, original: original, in: &candidate)
+  let xml = try exportPortfolioXML(candidate)
+  let reopened = try parsePortfolioXML(xml)
+  try require(
+    reopened.dashboards[0].columns.map(\.weight) == [20, 40, 60]
+      && reopened.dashboards[0].columns.map { $0.widgets.map(\.label) } == [
+        ["A"], ["Neu", "B"], ["C"],
+      ]
+      && xml.contains("extension=\"keep-config\"")
+      && xml.contains("<unknownData marker=\"A\">alpha</unknownData>")
+      && xml.contains("<unknownLink reference=") && xml.contains("<securityLink reference="),
+    "PP-XML-Rundlauf speichert verschobene Widgets und Spalten mit unbekannten Metadaten und Links")
+}
+
+try checkDashboardLayoutEditing()
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

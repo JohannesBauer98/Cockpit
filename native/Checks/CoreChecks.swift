@@ -542,5 +542,76 @@ repeatedShortCycles.transactions += [Transaction(id: "short-again", ownerType: "
 var repeatedShortRejected = false
 do { _ = try calculatePayments(repeatedShortCycles, options: OverviewOptions(date: "2025-06-30", from: "2023-12-31", costMethod: "movingAverage"), mode: .trades, gross: false) } catch { repeatedShortRejected = true }
 try require(repeatedShortRejected, "unverified repeated short phases are rejected")
-return 834
+var earlyInbound = paymentTransferDoc
+earlyInbound.transactions[1].date = "2024-07-01T10:00"
+earlyInbound.transactions[2].date = "2024-07-01T09:00"
+let earlyOverview = try calculateOverview(earlyInbound, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31"))
+try require(earlyOverview.holdings.count == 2 && earlyOverview.holdings.allSatisfy { $0.shares == "5" && $0.costBasis == "500" } && earlyOverview.invested == "1000", "PP FIFO transfer with inbound earlier than outbound retains both lots")
+var interveningTransfer = earlyInbound
+interveningTransfer.transactions.append(Transaction(id: "between-transfer", ownerType: "portfolio", ownerId: "source", type: "BUY", date: "2024-07-01T09:30", amount: "100", currency: "EUR", shares: "1", securityId: "ts"))
+let interveningOverview = try calculateOverview(interveningTransfer, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31"))
+try require(interveningOverview.holdings.first(where: { $0.portfolioId == "source" })?.costBasis == "600" && interveningOverview.holdings.first(where: { $0.portfolioId == "destination" })?.costBasis == "500", "PP intervening purchase retains both transferred lots")
+var interveningSale = earlyInbound
+interveningSale.transactions.append(Transaction(id: "between-sale", ownerType: "portfolio", ownerId: "source", type: "SELL", date: "2024-07-01T09:30", amount: "300", currency: "EUR", shares: "2", securityId: "ts"))
+let saleOverview = try calculateOverview(interveningSale, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31"))
+try require(saleOverview.holdings.first(where: { $0.portfolioId == "source" })?.costBasis == "300" && saleOverview.holdings.first(where: { $0.portfolioId == "destination" })?.costBasis == "500", "PP intervening sale consumes source after transfer")
+var nextDayTransfer = earlyInbound
+nextDayTransfer.transactions[1].date = "2024-07-02T10:00"
+let nextDayOverview = try calculateOverview(nextDayTransfer, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31"))
+try require(nextDayOverview.holdings.count == 2 && nextDayOverview.holdings.allSatisfy { $0.costBasis == "500" && $0.shares == "5" }, "PP inbound transfer before outbound on a later day retains both lots")
+let beforeOutbound = try calculateOverview(nextDayTransfer, options: OverviewOptions(date: "2024-07-01", from: "2023-12-31"))
+try require(beforeOutbound.holdings.first(where: { $0.portfolioId == "destination" })?.costBasis == nil, "a future outbound does not invent report-date transfer basis")
+var earlyInboundFX = earlyInbound
+earlyInboundFX.securities[0].currency = "USD"
+for index in earlyInboundFX.transactions.indices { earlyInboundFX.transactions[index].currency = "USD" }
+earlyInboundFX.exchangeRates = [ExchangeRate(date: "2023-12-29", baseCurrency: "EUR", currency: "USD", rate: "1.2")]
+let earlyFXOverview = try calculateOverview(earlyInboundFX, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31", currency: "EUR"))
+try require(earlyFXOverview.holdings.count == 2 && earlyFXOverview.holdings.allSatisfy { $0.shares == "5" && $0.costBasis == "500" } && earlyFXOverview.invested == "833.33", "PP earlier inbound transfer preserves original FX cost and rounding")
+var earlyInboundMissingFX = earlyInboundFX
+earlyInboundMissingFX.exchangeRates = []
+let missingFXOverview = try calculateOverview(earlyInboundMissingFX, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31", currency: "EUR"))
+try require(missingFXOverview.holdings.count == 2 && missingFXOverview.holdings.allSatisfy { $0.costBasis == "500" && $0.costBasisInReportCurrency == nil } && missingFXOverview.invested == nil, "missing historical FX leaves converted cost unknown while native costs survive")
+for method in ["fifo", "movingAverage"] {
+  let options = OverviewOptions(date: "2024-12-31", from: "2023-12-31", costMethod: method)
+  let result = try calculateOverview(earlyInbound, options: options)
+  let attribution = try calculateAttribution(earlyInbound, options: options)
+  try require(result.invested == "1000" && attribution.realizedGain == "0" && attribution.unrealizedGain == "0", "PP earlier inbound transfer leaves valuation and attribution unchanged, \(method)")
+}
+for time in ["2024-07-01T09:00", "2024-07-01T10:00"] {
+  var simultaneous = earlyInbound
+  simultaneous.transactions.append(Transaction(id: "same-time", ownerType: "portfolio", ownerId: "source", type: "BUY", date: time, amount: "100", currency: "EUR", shares: "1", securityId: "ts"))
+  let overview = try calculateOverview(simultaneous, options: OverviewOptions(date: "2024-12-31", from: "2023-12-31"))
+  try require(overview.holdings.first(where: { $0.portfolioId == "destination" })?.costBasis == nil, "transfer with same-time security transaction remains explicitly unknown \(time)")
+}
+struct TransferLotGolden: Decodable {
+  struct Lot: Decodable { var portfolioId: String; var currency: String; var shares: String; var gross: String; var net: String }
+  var fifoLots: [Lot]
+}
+let transferLotGolden = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/transfer-in-before-out-lots.pp-0.90.0.json")))
+let transferFXLotGolden = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/transfer-in-before-out-fx-lots.pp-0.90.0.json")))
+let transferOwnerIds = ["27d5c2a5-f5b3-48b0-a94a-a0aa096885d6": "source", "33333333-3333-4333-8333-333333333333": "destination"]
+for (golden, overview, currency) in [(transferLotGolden, earlyOverview, "EUR"), (transferFXLotGolden, earlyFXOverview, "USD")] {
+  for lot in golden.fifoLots where lot.currency == currency {
+    let cost = NSDecimalNumber(decimal: Decimal(string: lot.gross)! / 100).stringValue
+    let shares = NSDecimalNumber(decimal: Decimal(string: lot.shares)! / 100_000_000).stringValue
+    let holding = overview.holdings.first { $0.portfolioId == transferOwnerIds[lot.portfolioId] }
+    try require(holding?.costBasis == cost && holding?.shares == shares, "original PP per-portfolio FIFO lot \(currency) \(lot.portfolioId)")
+  }
+}
+for (name, result) in [("next-day", nextDayOverview), ("intervening-buy", interveningOverview), ("intervening-sell", saleOverview)] {
+  let path = "reference/transfer-in-before-out-\(name).pp-0.90.0.json"
+  let original = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+  for holding in result.holdings {
+    let originalLots = original.fifoLots.filter { transferOwnerIds[$0.portfolioId] == holding.portfolioId && $0.currency == "EUR" }
+    let cents = originalLots.compactMap { Int($0.gross) }.reduce(0, +)
+    let shares = originalLots.compactMap { Int($0.shares) }.reduce(0, +)
+    try require(!originalLots.isEmpty && holding.costBasis == NSDecimalNumber(decimal: Decimal(cents) / 100).stringValue && holding.shares == NSDecimalNumber(decimal: Decimal(shares) / 100_000_000).stringValue, "original PP per-owner lots for \(name) \(holding.portfolioId ?? "unknown")")
+  }
+}
+let originalConvertedLots = transferFXLotGolden.fifoLots.filter { $0.currency == "EUR" }
+try require(originalConvertedLots.count == 2 && Set(originalConvertedLots.map(\.gross)) == Set(["41666", "41667"]) && originalConvertedLots.compactMap { Int($0.gross) }.reduce(0,+) == 83333 && originalConvertedLots.allSatisfy { lot in
+  let expected = NSDecimalNumber(decimal: Decimal(string: lot.gross)! / 100).stringValue
+  return earlyFXOverview.holdings.first(where: { $0.portfolioId == transferOwnerIds[lot.portfolioId] })?.costBasisInReportCurrency == expected
+}, "native per-portfolio FX lots match PP 416.66/416.67 rounding")
+return 856
 }

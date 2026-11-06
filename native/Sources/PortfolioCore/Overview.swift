@@ -126,6 +126,13 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
   }
   var positions: [String: Position] = [:]
   var moved: [String: [Lot]] = [:]
+  var movedEarly: Set<String> = []
+  var transferGroups: [String: [Transaction]] = [:]
+  for transaction in transactions {
+    if let group = transaction.crossEntryId {
+      transferGroups[group, default: []].append(transaction)
+    }
+  }
   var averages: [String: Average] = [:]
   var lastByPosition: [String: Transaction] = [:]
   var lastBySecurity: [String: Transaction] = [:]
@@ -169,6 +176,31 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
       {
         position.lots.append(contentsOf: lots)
         moved.removeValue(forKey: id)
+      } else if let id = t.crossEntryId, let pair = transferGroups[id], pair.count == 2,
+        let peer = pair.first(where: {
+          $0.id != t.id && $0.ownerType == "portfolio" && $0.type == "TRANSFER_OUT"
+        }),
+        peer.ownerId != t.ownerId, peer.securityId == sid,
+        transactionTimeKey(peer.date) > transactionTimeKey(t.date),
+        try decimal(peer.shares) == shares, shares > 0,
+        !portfolioTransactions.contains(where: { other in
+          other.securityId == sid && other.id != t.id && other.id != peer.id
+            && transactionTimeKey(other.date) >= transactionTimeKey(t.date)
+            && transactionTimeKey(other.date) <= transactionTimeKey(peer.date)
+            && (transactionTimeKey(other.date) == transactionTimeKey(t.date)
+              || transactionTimeKey(other.date) == transactionTimeKey(peer.date)
+              || !["BUY", "SELL"].contains(other.type))
+        }),
+        var source = positions[positionKey(peer.ownerId, sid)],
+        source.lots.reduce(Decimal(0), { $0 + $1.shares }) >= shares
+      {
+        // PP moves FIFO lots on TRANSFER_IN even when its paired OUT has a
+        // later time, including a later day. Strictly intermediate purchases and
+        // sales are processed after the move; tied and other operations remain guarded.
+        let parts = takeLots(&source, shares)
+        positions[positionKey(peer.ownerId, sid)] = source
+        position.lots.append(contentsOf: parts)
+        movedEarly.insert(id)
       } else {
         position.lots.append(Lot(shares: shares, cost: nil, targetCost: nil))
         position.warnings.append("Einstandswert des Depotübertrags ist nicht bestimmbar.")
@@ -176,8 +208,12 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
     case "SELL", "DELIVERY_OUTBOUND", "TRANSFER_OUT":
       position.shares -= shares
       if position.shares < 0 { position.hadShort = true }
-      let consumed = takeLots(&position, shares)
-      if t.type == "TRANSFER_OUT", let id = t.crossEntryId { moved[id] = consumed }
+      if t.type == "TRANSFER_OUT", let id = t.crossEntryId, movedEarly.remove(id) != nil {
+        // The corresponding inbound already moved these lots above.
+      } else {
+        let consumed = takeLots(&position, shares)
+        if t.type == "TRANSFER_OUT", let id = t.crossEntryId { moved[id] = consumed }
+      }
     default: position.warnings.append("Buchung \(t.type) wird nicht unterstützt.")
     }
     positions[key] = position
@@ -262,12 +298,28 @@ public func calculateOverview(_ doc: PortfolioDocument, options: OverviewOptions
     let gain: Decimal? = if let market, let basis { market - basis } else { nil }
     let percent: Double? =
       if let gain, let basis, basis != 0 { asDouble(gain / basis * 100) } else { nil }
-    holdings.append(
-      Holding(
-        securityId: p.securityId, name: security.name, currency: security.currency,
-        shares: decimalString(p.shares), price: price?.value, value: market.map(decimalString),
-        costBasis: basis.map(decimalString), gain: gain.map(decimalString), gainPercent: percent,
-        portfolioId: p.portfolioId, warnings: hw))
+    let reportBasis: Decimal?
+    if options.costMethod == "movingAverage" {
+      if let avg = averages[p.securityId], let cost = avg.targetCost {
+        let heldLots = p.lots.reduce(Decimal(0)) { $0 + $1.shares }
+        reportBasis = avg.shares > 0 ? rounded(cost * heldLots / avg.shares) : 0
+      } else {
+        reportBasis = nil
+      }
+    } else if p.lots.contains(where: { $0.targetCost == nil })
+      || hw.contains(where: { $0.hasPrefix("Buchung ") })
+    {
+      reportBasis = nil
+    } else {
+      reportBasis = p.lots.reduce(Decimal(0)) { $0 + ($1.targetCost ?? 0) }
+    }
+    var holding = Holding(
+      securityId: p.securityId, name: security.name, currency: security.currency,
+      shares: decimalString(p.shares), price: price?.value, value: market.map(decimalString),
+      costBasis: basis.map(decimalString), gain: gain.map(decimalString), gainPercent: percent,
+      portfolioId: p.portfolioId, warnings: hw)
+    holding.costBasisInReportCurrency = reportBasis.map(decimalString)
+    holdings.append(holding)
   }
   func convertSum(_ items: [(String, Decimal?)], _ label: String) -> Decimal? {
     var sum: Decimal = 0

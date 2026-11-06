@@ -1,6 +1,7 @@
 import Charts
 import Foundation
 import PortfolioCore
+import PortfolioIO
 import SwiftUI
 
 private let supportedWidgets = DashboardWidgetKind.allCases
@@ -13,11 +14,6 @@ private let reportingPeriods: [(String, String)] = [
 
 private func widgetTitle(_ widget: DashboardWidget) -> String {
   widget.label ?? DashboardWidgetKind(rawValue: widget.type)?.label ?? "Importiertes Element"
-}
-
-private struct DashboardPosition: Hashable, Sendable {
-  let column: Int
-  let widget: Int
 }
 
 private struct DashboardGroup: Identifiable {
@@ -510,18 +506,29 @@ private struct DashboardSheet: View {
   let onSave: (String) -> Void
   private let chartCatalog: DashboardChartCatalog
   @Environment(\.dismiss) private var dismiss
+  @State private var identity: UUID
   @State private var name: String
   @State private var columns: [DashboardColumn]
   @State private var selected = 0
   @State private var add = ""
   @State private var error: String?
   @State private var deleting = false
+  @State private var movedLayout = false
+  @State private var validation: LayoutValidation?
+
+  private struct LayoutValidation: Identifiable {
+    let id = UUID()
+    let dashboardId: String
+    let document: PortfolioDocument
+    let stamp: DocumentStamp
+  }
 
   init(row: Dashboard?, model: AppModel, onSave: @escaping (String) -> Void) {
     self.row = row
     self.model = model
     self.onSave = onSave
     chartCatalog = DashboardChartCatalog(rawXML: model.document.rawXml)
+    _identity = State(initialValue: model.documentIdentity)
     _name = State(initialValue: row?.name ?? "")
     _columns = State(
       initialValue: row?.columns ?? [
@@ -532,9 +539,11 @@ private struct DashboardSheet: View {
   }
 
   var body: some View {
+    let request = validation
     SheetLayout(
       title: row == nil ? "Dashboard hinzufügen" : "Dashboard bearbeiten", subtitle: nil,
-      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save,
+      submitting: request != nil
     ) {
       TextField("Name", text: $name)
       HStack {
@@ -543,6 +552,8 @@ private struct DashboardSheet: View {
             ForEach(columns.indices, id: \.self) { Text("Spalte \($0 + 1)").tag($0) }
           }
         }
+        columnMoveButton(offset: -1)
+        columnMoveButton(offset: 1)
         Button {
           columns.append(DashboardColumn())
           selected = columns.count - 1
@@ -566,6 +577,24 @@ private struct DashboardSheet: View {
     .confirmationDialog("Dashboard löschen?", isPresented: $deleting) {
       Button("Löschen", role: .destructive, action: remove)
     }
+    .task(id: request?.id) { if let request { await validateLayout(request) } }
+    .onChange(of: model.documentIdentity) { _, _ in if !sameProject { dismiss() } }
+    .onChange(of: model.databaseReady) { _, _ in if !sameProject { dismiss() } }
+  }
+
+  private var sameProject: Bool { model.databaseReady && identity == model.documentIdentity }
+
+  private func columnMoveButton(offset: Int) -> some View {
+    let destination = selected + offset
+    let label = offset < 0 ? "Spalte nach links verschieben" : "Spalte nach rechts verschieben"
+    return Button {
+      if moveDashboardColumn(from: selected, to: destination, in: &columns) {
+        selected = destination
+        movedLayout = true
+      }
+    } label: {
+      Image(systemName: offset < 0 ? "arrow.left" : "arrow.right")
+    }.disabled(!columns.indices.contains(destination)).help(label).accessibilityLabel(label)
   }
 
   @ViewBuilder private func columnEditor(_ index: Int) -> some View {
@@ -657,8 +686,16 @@ private struct DashboardSheet: View {
           DashboardWidgetOptions(
             kind: kind, widget: $columns[index].widgets[position], document: model.document)
         }
-        Button("Element entfernen", role: .destructive) {
-          columns[index].widgets.remove(at: position)
+        HStack {
+          if columns.count > 1 || columns[index].widgets.count > 1 {
+            widgetMoveMenu(column: index, widget: position)
+          }
+          Spacer(minLength: 0)
+          Button("Element entfernen", role: .destructive) {
+            guard columns.indices.contains(index), columns[index].widgets.indices.contains(position)
+            else { return }
+            columns[index].widgets.remove(at: position)
+          }
         }
       }
     }
@@ -667,18 +704,52 @@ private struct DashboardSheet: View {
       ForEach(supportedWidgets) { Text($0.label).tag($0.rawValue) }
     }
     .onChange(of: add) { _, value in
-      if !value.isEmpty {
-        columns[index].widgets.append(
-          DashboardWidget(
-            type: value,
-            configuration: DashboardWidgetKind(rawValue: value)?.needsPeriod == true
-              ? ["REPORTING_PERIOD": "L1Y0"] : [:]))
-        if value == DashboardWidgetKind.topContributors.rawValue {
-          columns[index].widgets[columns[index].widgets.count - 1].configuration["LAYOUT"] =
-            "ONLY_SECURITIES"
-        }
-        add = ""
+      guard !value.isEmpty else { return }
+      add = ""
+      guard selected == index, columns.indices.contains(index) else { return }
+      var widget = DashboardWidget(
+        type: value,
+        configuration: DashboardWidgetKind(rawValue: value)?.needsPeriod == true
+          ? ["REPORTING_PERIOD": "L1Y0"] : [:])
+      if value == DashboardWidgetKind.topContributors.rawValue {
+        widget.configuration["LAYOUT"] = "ONLY_SECURITIES"
       }
+      columns[index].widgets.append(widget)
+    }
+  }
+
+  private func widgetMoveMenu(column: Int, widget: Int) -> some View {
+    let source = DashboardPosition(column: column, widget: widget)
+    return Menu {
+      Button("Nach oben") {
+        moveWidget(source, to: DashboardPosition(column: column, widget: widget - 1))
+      }
+      .disabled(widget == 0)
+      Button("Nach unten") {
+        moveWidget(source, to: DashboardPosition(column: column, widget: widget + 1))
+      }
+      .disabled(widget == columns[column].widgets.count - 1)
+      if columns.count > 1 {
+        Divider()
+        ForEach(columns.indices.filter { $0 != column }, id: \.self) { destination in
+          Button("Ans Ende von Spalte \(destination + 1)") {
+            guard columns.indices.contains(destination) else { return }
+            moveWidget(
+              source,
+              to: DashboardPosition(column: destination, widget: columns[destination].widgets.count)
+            )
+          }
+        }
+      }
+    } label: {
+      Label("Element verschieben", systemImage: "arrow.up.arrow.down")
+    }
+  }
+
+  private func moveWidget(_ source: DashboardPosition, to destination: DashboardPosition) {
+    if moveDashboardWidget(from: source, to: destination, in: &columns) {
+      selected = destination.column
+      movedLayout = true
     }
   }
 
@@ -731,16 +802,42 @@ private struct DashboardSheet: View {
   }
 
   private func save() {
-    let id = row?.id ?? UUID().uuidString
-    if model.updateDocument(
-      "Dashboard gespeichert",
-      { document in
-        let name = try WorkbenchFormat.validatedName(name)
-        upsert(
-          Dashboard(
-            id: id, name: name, configuration: row?.configuration ?? [:], columns: columns,
-            sourcePath: row?.sourcePath), in: &document.dashboards)
-      })
+    guard sameProject, validation == nil else { return }
+    do {
+      let draft = Dashboard(
+        id: row?.id ?? UUID().uuidString, name: try WorkbenchFormat.validatedName(name),
+        configuration: row?.configuration ?? [:], columns: columns, sourcePath: row?.sourcePath)
+      var candidate = model.document
+      try updateDashboardDraft(draft, original: row, in: &candidate)
+      error = nil
+      if movedLayout {
+        validation = LayoutValidation(
+          dashboardId: draft.id, document: candidate, stamp: DocumentStamp(model))
+      } else {
+        finishSave(candidate, id: draft.id)
+      }
+    } catch { self.error = error.localizedDescription }
+  }
+
+  private func validateLayout(_ request: LayoutValidation) async {
+    let candidate = request.document
+    do {
+      try await calculateReport { _ = try exportPortfolioXML(candidate) }
+      guard sameProject, request.stamp == DocumentStamp(model) else {
+        throw ViewInputError(
+          "Das Portfolio wurde während der Layoutprüfung geändert. Speichere erneut.")
+      }
+      finishSave(candidate, id: request.dashboardId)
+    } catch {
+      guard !Task.isCancelled else { return }
+      self.error = error.localizedDescription
+    }
+    if validation?.id == request.id { validation = nil }
+  }
+
+  private func finishSave(_ document: PortfolioDocument, id: String) {
+    if model.saveDocument(
+      document, description: movedLayout ? "Dashboard-Layout gespeichert" : "Dashboard gespeichert")
     {
       onSave(id)
       dismiss()
@@ -751,7 +848,11 @@ private struct DashboardSheet: View {
   }
 
   private func remove() {
-    guard let row else { return }
+    guard sameProject, let row else { return }
+    guard model.document.dashboards.first(where: { $0.id == row.id }) == row else {
+      error = "Das Dashboard wurde inzwischen geändert. Öffne es erneut."
+      return
+    }
     if model.updateDocument("Dashboard gelöscht", { $0.dashboards.removeAll { $0.id == row.id } }) {
       dismiss()
     } else {

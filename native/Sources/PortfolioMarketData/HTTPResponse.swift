@@ -7,7 +7,7 @@ func boundedResponse(for request: URLRequest, session: URLSession, limit: Int) a
   let (bytes, response) = try await session.bytes(for: request)
   defer { bytes.task.cancel() }
   guard response.expectedContentLength <= limit else {
-    throw MarketDataError.invalid("Die Antwort des Dienstes ist zu groß.")
+    throw MarketDataError.responseTooLarge
   }
   var result = Data()
   if response.expectedContentLength > 0 {
@@ -15,7 +15,7 @@ func boundedResponse(for request: URLRequest, session: URLSession, limit: Int) a
   }
   for try await byte in bytes {
     guard result.count < limit else {
-      throw MarketDataError.invalid("Die Antwort des Dienstes ist zu groß.")
+      throw MarketDataError.responseTooLarge
     }
     result.append(byte)
   }

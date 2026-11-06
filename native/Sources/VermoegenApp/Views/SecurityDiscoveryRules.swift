@@ -75,6 +75,19 @@ struct SecurityDiscoveryRequest: Equatable {
   let query: String
 }
 
+struct SecurityDiscoveryAnswer {
+  let request: SecurityDiscoveryRequest
+  let response: SecuritySearchResponse
+
+  func matching(_ current: SecurityDiscoveryRequest) -> SecuritySearchResponse? {
+    request == current ? response : nil
+  }
+
+  func result(id: String, matching current: SecurityDiscoveryRequest) -> SecuritySearchResult? {
+    matching(current)?.results.first { $0.id == id }
+  }
+}
+
 struct SecurityDuplicate: Identifiable {
   let security: Security
   let matchesISIN: Bool
