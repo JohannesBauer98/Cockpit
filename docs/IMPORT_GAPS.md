@@ -19,6 +19,8 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 
 95 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 47 Familien bleiben offen. Der Originalkorpus vergleicht 1651 finanzielle Belege und 15 reine Hinweise aus 1995 Originaltexten. 329 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
 
+Für mehrwährungsfähige PDF-Adapter wie ebase und Swissquote lässt sich je Buchungswährung ein vorhandenes Konto auswählen. Bei Kontoüberträgen wird das gleichwährige Gegenkonto separat gewählt.
+
 - **Alpian.** CHF-Einzelbelege für Handel, Dividenden, Gebühren und Zahlungen, einschließlich belegter EUR-Devisenabrechnungen. Zwei verwaltete Portfolioauszüge bleiben geschützt.
 - **Arkéa Direct Bank.** Wertpapierhandel, Erträge, PEA-Liquidität und Finanztransaktionssteuern mit dateiübergreifendem Abgleich.
 - **BISON.** EUR-Kryptohandel, Gutscheine, Staking-Einlieferungen und Fiatbewegungen aus Info-Reports sowie Vorabpauschalen.

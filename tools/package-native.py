@@ -48,8 +48,8 @@ try:
     (destination / 'Start.txt').write_text(
         'Vermögen für macOS\n\n'
         'Vermoegen.app öffnen. Unter Ablage → PP-XML importieren lässt sich eine unverschlüsselte Portfolio-Performance-Datei übernehmen. Die Quelldatei bleibt erhalten.\n\n'
-        'Standard-Datenbank: ~/Library/Application Support/Vermoegen/portfolio.sqlite\n'
-        'Weitere Datenbanken: Ablage → Neu / Öffnen. Sicherung und XML-Export: Import & Export.\n\n'
+        'Beim Start ein Vermögen auswählen. Vorgeschlagener Ordner für neue Dateien: ~/Library/Application Support/Vermoegen/Portfolios/\n'
+        'Ablage → Vermögen schließen führt zurück zur Auswahl. Sicherung und XML-Export stehen im Menü Ablage.\n\n'
         'Vermoegen-Mac.zip enthält dieselbe Mac-App. Vermoegen-Quellcode.zip enthält den Swift-/SwiftUI-Quellcode, die Factory und die Entwicklungsanleitung README.md. Kein Node-Server erforderlich.\n\n'
         'Testanleitung.md beschreibt die Einrichtung einer separaten Testdatei und die Testabläufe. Pruefstand.json dokumentiert die ausgeführten Prüfungen und ihren Umfang.\n\n'
         'Lokaler Quellstand: ' + commit + '\n', encoding='utf-8')

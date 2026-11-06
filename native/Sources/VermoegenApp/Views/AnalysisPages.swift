@@ -38,6 +38,8 @@ extension ReportAnalysisRequest {
 
 struct PerformancePage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let onSecurity: (String) -> Void
   let edit: (PortfolioCore.Transaction) -> Void
   @State private var tab: AnalysisTab = .returns
@@ -51,7 +53,13 @@ struct PerformancePage: View {
   @State private var completed: AnalysisKey?
   @State private var failure: String?
 
-  private var key: AnalysisKey { AnalysisKey(model, selection: tab.rawValue + benchmarkId) }
+  private var benchmarks: [Security] { visibility.securities(in: model.document) }
+  private var selectedBenchmark: String {
+    benchmarks.contains { $0.id == benchmarkId } ? benchmarkId : ""
+  }
+  private var key: AnalysisKey {
+    AnalysisKey(model, selection: tab.rawValue + selectedBenchmark)
+  }
   private var pending: Bool { completed != key }
 
   var body: some View {
@@ -84,7 +92,10 @@ struct PerformancePage: View {
   private var returnsPanel: some View {
     let overview = model.overview
     return Group {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: 10)], spacing: 10) {
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(minimum: 145), spacing: 10), count: 3),
+        spacing: 10
+      ) {
         MetricCard(
           title: "Interner Zinsfuß", value: WorkbenchFormat.percent(overview?.irr, signed: true),
           detail: "Geldgewichtete Rendite", symbol: "chart.xyaxis.line", featured: true)
@@ -192,9 +203,16 @@ struct PerformancePage: View {
   }
 
   private var securityPanel: some View {
-    let rows = items.filter { search.isEmpty || $0.name.localizedStandardContains(search) }.sorted {
-      (WorkbenchFormat.decimal($0.endValue) ?? 0) > (WorkbenchFormat.decimal($1.endValue) ?? 0)
-    }.map(SecurityResult.init)
+    let securities = visibility.visibleSecurityIDs(in: model.document)
+    let visible = items.filter { securities.contains($0.securityId) }
+    let rows = visible.filter { search.isEmpty || $0.name.localizedStandardContains(search) }
+      .sorted { left, right in
+        if hidesFinancialValues {
+          return left.name.localizedStandardCompare(right.name) == .orderedAscending
+        }
+        return (WorkbenchFormat.decimal(left.endValue) ?? 0)
+          > (WorkbenchFormat.decimal(right.endValue) ?? 0)
+      }.map(SecurityResult.init)
     return Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(title: "Wertpapierperformance", subtitle: "Rendite und Erträge je Wertpapier") {
@@ -204,36 +222,47 @@ struct PerformancePage: View {
           ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         } else if rows.isEmpty {
           EmptyPanel(
-            "Keine Wertpapierperformance", "Für diese Auswahl liegen keine Kennzahlen vor.")
+            "Keine Wertpapierperformance",
+            visible.isEmpty && !items.isEmpty
+              ? "Inaktive Wertpapiere kannst du unter Einstellungen → Allgemein einblenden."
+              : "Für diese Auswahl liegen keine Kennzahlen vor.")
         } else {
           Table(rows) {
             TableColumn("Wertpapier") { row in
               Button(row.value.name) { onSecurity(row.id) }.buttonStyle(.link).lineLimit(1)
             }.width(min: 140)
             TableColumn("Endwert") { row in
-              Text(WorkbenchFormat.money(row.value.endValue, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.endValue, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 74, ideal: 100)
             TableColumn("Zeitgew. Rendite") { row in
-              Text(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
             }.width(min: 80, ideal: 96)
             TableColumn("Int. Zinsfuß") { row in
-              Text(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
             }.width(min: 67, ideal: 85)
             TableColumn("Dividenden") { row in
-              Text(WorkbenchFormat.money(row.value.dividends, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.dividends, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 71, ideal: 92)
             TableColumn("Gebühren") { row in
-              Text(WorkbenchFormat.money(row.value.fees, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.fees, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 62, ideal: 76)
             TableColumn("Steuern") { row in
-              Text(WorkbenchFormat.money(row.value.taxes, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.taxes, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 56, ideal: 70)
           }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
             height: tableHeight(rows.count))
         }
         DataWarnings(
           title: "Hinweise zur Wertpapierperformance",
-          messages: items.flatMap { row in row.warnings.map { "\(row.name): \($0)" } }
+          messages: visible.flatMap { row in row.warnings.map { "\(row.name): \($0)" } }
         )
         .padding(.horizontal, 14).padding(.bottom, 8)
       }
@@ -245,9 +274,14 @@ struct PerformancePage: View {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle(title: "Benchmark", subtitle: "Vergleich mit dem Kursverlauf eines Wertpapiers")
         {
-          Picker("Wertpapier", selection: $benchmarkId) {
+          Picker(
+            "Wertpapier",
+            selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
+          ) {
             Text("Benchmark wählen").tag("")
-            ForEach(model.document.securities) { Text($0.name).tag($0.id) }
+            ForEach(benchmarks) {
+              Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
+            }
           }.labelsHidden().frame(maxWidth: 215)
         }
         if pending {
@@ -264,7 +298,10 @@ struct PerformancePage: View {
               "Portfolio, zeitgewichtet", WorkbenchFormat.percent(model.overview?.twr, signed: true)
             )
           }
-          BenchmarkChart(benchmark: benchmark, portfolio: model.overview?.timeline ?? [])
+          FinancialContent(minHeight: 215) {
+            BenchmarkChart(benchmark: benchmark, portfolio: model.overview?.timeline ?? [])
+              .id(selectedBenchmark)
+          }
           DataWarnings(title: "Benchmark-Hinweise", messages: benchmark.warnings)
         } else {
           EmptyPanel(
@@ -279,7 +316,7 @@ struct PerformancePage: View {
     let key = key
     let request = ReportAnalysisRequest(model)
     let selection = tab
-    let securityId = benchmarkId
+    let securityId = selectedBenchmark
     failure = nil
     do {
       switch selection {
@@ -361,7 +398,9 @@ private struct PerformanceProfilePanel: View {
           } else if let rendered {
             switch rendered.report {
             case .chart(let output, let isReturn):
-              DashboardSeriesChart(output: output, isReturn: isReturn, height: 230)
+              DashboardSeriesChart(
+                output: output, isReturn: isReturn, currency: model.document.baseCurrency,
+                height: 230)
             case .unavailable(let message):
               DataWarnings(title: "Profil konnte nicht berechnet werden", messages: [message])
             default: EmptyView()
@@ -405,39 +444,135 @@ private struct SecurityResult: Identifiable {
 }
 
 private struct BenchmarkChart: View {
-  let benchmark: BenchmarkResult
-  let portfolio: [TimelinePoint]
+  private struct Point: Identifiable {
+    let date: Date
+    var portfolio: Double?
+    var benchmark: Double?
+    var id: Date { date }
+  }
+
+  private let points: [Point]
+  private let dates: [Date]
+  private let portfolioCount: Int
+  private let benchmarkCount: Int
+  private let baseline: Double
+  @State private var selection = ChartSelection<Date>()
+
+  init(benchmark: BenchmarkResult, portfolio: [TimelinePoint]) {
+    var byDate: [Date: Point] = [:]
+    for point in portfolio {
+      guard let date = WorkbenchFormat.day(point.date), let value = point.returnPercent,
+        value.isFinite
+      else { continue }
+      byDate[date, default: Point(date: date)].portfolio = value
+    }
+    for point in benchmark.timeline {
+      guard let date = WorkbenchFormat.day(point.date), point.returnPercent.isFinite else { continue }
+      byDate[date, default: Point(date: date)].benchmark = point.returnPercent
+    }
+    let dates = byDate.keys.sorted()
+    let points = dates.compactMap { byDate[$0] }
+    let portfolioValues = points.compactMap(\.portfolio)
+    self.dates = dates
+    self.points = points
+    portfolioCount = portfolioValues.count
+    benchmarkCount = points.count { $0.benchmark != nil }
+    baseline = portfolioValues.min() ?? 0
+  }
+
   var body: some View {
-    Chart {
-      ForEach(benchmark.timeline, id: \.date) { point in
-        if let day = WorkbenchFormat.day(point.date) {
-          LineMark(
-            x: .value("Datum", day), y: .value("Rendite", point.returnPercent),
-            series: .value("Reihe", "Benchmark")
-          )
-          .foregroundStyle(WorkbenchStyle.gold)
+    if let first = dates.first, let last = dates.last {
+      let selected = selection.value.flatMap { date in points.first { $0.date == date } }
+      let calendar = WorkbenchFormat.calendar
+      VStack(alignment: .leading, spacing: 9) {
+        Chart {
+          ForEach(points) { point in
+            if let value = point.portfolio {
+              if portfolioCount > 1 {
+                AreaMark(
+                  x: .value("Datum", point.date), yStart: .value("Untergrenze", baseline),
+                  yEnd: .value("Rendite", value)
+                )
+                .foregroundStyle(WorkbenchChartStyle.areaGradient())
+                .accessibilityHidden(true)
+                LineMark(
+                  x: .value("Datum", point.date), y: .value("Rendite", value),
+                  series: .value("Reihe", "Portfolio")
+                )
+                .foregroundStyle(WorkbenchChartStyle.primary)
+                .lineStyle(WorkbenchChartStyle.lineStroke)
+              } else {
+                returnPoint(date: point.date, value: value, color: WorkbenchChartStyle.primary)
+              }
+            }
+            if let value = point.benchmark {
+              if benchmarkCount > 1 {
+                LineMark(
+                  x: .value("Datum", point.date), y: .value("Rendite", value),
+                  series: .value("Reihe", "Benchmark")
+                )
+                .foregroundStyle(WorkbenchChartStyle.muted)
+                .lineStyle(WorkbenchChartStyle.comparisonStroke)
+              } else {
+                returnPoint(date: point.date, value: value, color: WorkbenchChartStyle.muted)
+              }
+            }
+          }
+          if let selected {
+            ChartSelectionRule(date: selected.date)
+            if let value = selected.portfolio, portfolioCount > 1 {
+              returnPoint(date: selected.date, value: value, color: WorkbenchChartStyle.primary)
+                .accessibilityHidden(true)
+            }
+            if let value = selected.benchmark, benchmarkCount > 1 {
+              returnPoint(date: selected.date, value: value, color: WorkbenchChartStyle.muted)
+                .accessibilityHidden(true)
+            }
+          }
         }
-      }
-      ForEach(portfolio, id: \.date) { point in
-        if let day = WorkbenchFormat.day(point.date), let change = point.returnPercent {
-          LineMark(
-            x: .value("Datum", day), y: .value("Rendite", change),
-            series: .value("Reihe", "Portfolio")
-          )
-          .foregroundStyle(WorkbenchStyle.teal)
+        .chartPointerSelection($selection) { proxy, point, _ in
+          nearestChartValue(to: proxy.value(atX: point.x, as: Date.self), in: dates)
         }
+        .workbenchDateAxis(spansYears: !calendar.isDate(first, equalTo: last, toGranularity: .year))
+        .workbenchValueAxis { WorkbenchFormat.percent($0, fractionDigits: 0...2) }
+        .frame(height: 215)
+        .accessibilityLabel("Vergleich von Benchmark und Portfolio")
+
+        HStack(spacing: 14) {
+          Label("Portfolio", systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
+          Label("Benchmark", systemImage: "ellipsis").foregroundStyle(WorkbenchChartStyle.muted)
+        }.font(.caption)
+
+        ChartDetailStrip(
+          title: selected.map { WorkbenchFormat.dayLabel(WorkbenchFormat.iso($0.date)) },
+          values: [
+            .init(
+              label: "Portfolio", value: WorkbenchFormat.percent(selected?.portfolio, signed: true),
+              color: WorkbenchChartStyle.primary),
+            .init(
+              label: "Benchmark", value: WorkbenchFormat.percent(selected?.benchmark, signed: true),
+              color: WorkbenchChartStyle.muted),
+          ])
       }
-    }.frame(height: 215).accessibilityLabel("Vergleich von Benchmark und Portfolio")
-    HStack {
-      Label("Benchmark", systemImage: "minus").foregroundStyle(WorkbenchStyle.gold)
-      Label("Portfolio", systemImage: "minus").foregroundStyle(WorkbenchStyle.teal)
-    }.font(.caption)
+      .onChange(of: first) { _, _ in selection.reset() }
+      .onChange(of: last) { _, _ in selection.reset() }
+    } else {
+      EmptyPanel(
+        "Keine bewertbare Zeitreihe", "Für den Zeitraum liegen keine vollständigen Renditen vor.",
+        symbol: "chart.xyaxis.line")
+    }
+  }
+
+  private func returnPoint(date: Date, value: Double, color: Color) -> some ChartContent {
+    PointMark(x: .value("Datum", date), y: .value("Rendite", value))
+      .foregroundStyle(color)
+      .symbolSize(48)
   }
 }
 
-func metricDetail(_ title: String, _ value: String) -> some View {
+@MainActor func metricDetail(_ title: String, _ value: String) -> some View {
   VStack(alignment: .leading, spacing: 4) {
     Text(title).font(.caption).foregroundStyle(.secondary)
-    Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+    FinancialValue(value).font(.subheadline.weight(.semibold)).monospacedDigit()
   }.accessibilityElement(children: .combine)
 }

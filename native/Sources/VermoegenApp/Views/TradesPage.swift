@@ -3,6 +3,8 @@ import SwiftUI
 
 struct TradesPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let onSecurity: (String) -> Void
   @State private var report: TradeCollection?
   @State private var status: TradeStatusFilter = .all
@@ -19,9 +21,14 @@ struct TradesPage: View {
     let names = Dictionary(
       document.securities.map { ($0.id, $0.name) } + document.portfolios.map { ($0.id, $0.name) },
       uniquingKeysWith: { first, _ in first })
-    let all = pending ? [] : report.map(TradeReportRow.rows) ?? []
+    let securities = visibility.visibleSecurityIDs(in: document)
+    let portfolios = visibility.visiblePortfolioIDs(in: document)
+    let all = (pending ? [] : report.map(TradeReportRow.rows) ?? []).filter {
+      securities.contains($0.securityId) && portfolios.contains($0.portfolioId)
+    }
+    let visibleOutcome = hidesFinancialValues ? TradeOutcomeFilter.all : outcome
     let rows = all.filter {
-      $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
+      $0.matches(status, visibleOutcome, search: WorkbenchFormat.trimmed(search), names: names)
     }
     PageTitle(
       title: "Trades", subtitle: "Offene Positionen und realisierte Handelsabschlüsse je Depot."
@@ -46,9 +53,11 @@ struct TradesPage: View {
         ).padding([.horizontal, .top], 14)
         HStack {
           SearchField(placeholder: "Wertpapier oder Depot suchen", value: $search)
-          Picker("Ergebnis", selection: $outcome) {
+          Picker(
+            "Ergebnis", selection: Binding(get: { visibleOutcome }, set: { outcome = $0 })
+          ) {
             ForEach(TradeOutcomeFilter.allCases) { Text($0.rawValue).tag($0) }
-          }.frame(maxWidth: 210)
+          }.frame(maxWidth: 210).disabled(hidesFinancialValues)
           Spacer(minLength: 0)
         }.padding(.horizontal, 14)
         if pending {
@@ -104,22 +113,24 @@ struct TradesPage: View {
         }
       }.width(min: 70)
       TableColumn("Stück") { trade in
-        Text(WorkbenchFormat.number(trade.shares)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.number(trade.shares)).monospacedDigit()
       }.width(min: 46)
       TableColumn("Einstieg") { trade in
-        Text(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
       }.width(min: 70, ideal: 90)
       TableColumn("Aktuell / Ausstieg") { trade in
-        Text(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
       }.width(min: 81, ideal: 106)
       TableColumn("Ergebnis") { trade in
-        Text(WorkbenchFormat.money(trade.profitLoss, trade.currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(trade.profitLoss, trade.currency)).monospacedDigit()
       }.width(min: 69, ideal: 93)
       TableColumn("Rendite") { trade in
         VStack(alignment: .leading, spacing: 2) {
-          Text(WorkbenchFormat.percent(trade.returnPercent, signed: true))
-            .foregroundStyle(WorkbenchFormat.percentColor(trade.returnPercent))
-          if let irr = trade.irr {
+          FinancialValue(WorkbenchFormat.percent(trade.returnPercent, signed: true))
+            .foregroundStyle(
+              hidesFinancialValues ? Color.secondary
+                : WorkbenchFormat.percentColor(trade.returnPercent))
+          if !hidesFinancialValues, let irr = trade.irr {
             Text("IZF \(WorkbenchFormat.percent(irr, signed: true))")
               .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
           }

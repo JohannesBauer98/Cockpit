@@ -14,6 +14,8 @@ struct DashboardInvestmentHeatmapView: View {
     if rows.isEmpty {
       Text("Der Zeitraum umfasst keine Monate.").font(.caption).foregroundStyle(.secondary)
     } else {
+      let peak = rows.lazy.flatMap { $0.months + [$0.total, $0.average] }
+        .compactMap { $0 }.map { abs(Double($0)) }.max() ?? 0
       ScrollView(.horizontal) {
         Grid(alignment: .trailing, horizontalSpacing: 6, verticalSpacing: 5) {
           GridRow {
@@ -26,10 +28,12 @@ struct DashboardInvestmentHeatmapView: View {
             GridRow {
               Text(String(row.year)).font(.caption.weight(.medium))
               ForEach(months.indices, id: \.self) { month in
-                cell(row.months[month], label: "\(months[month]) \(row.year)")
+                cell(row.months[month], label: "\(months[month]) \(row.year)", scale: peak)
               }
-              cell(row.total, label: "Jahressumme \(row.year)")
-              if showAverage { cell(row.average, label: "Monatsdurchschnitt \(row.year)") }
+              cell(row.total, label: "Jahressumme \(row.year)", scale: peak)
+              if showAverage {
+                cell(row.average, label: "Monatsdurchschnitt \(row.year)", scale: peak)
+              }
             }
           }
         }
@@ -37,21 +41,17 @@ struct DashboardInvestmentHeatmapView: View {
     }
   }
 
-  private func cell(_ value: Int64?, label: String) -> some View {
-    let amount = value.map {
-      (Decimal($0) / 100).formatted(
+  @ViewBuilder private func cell(_ value: Int64?, label: String, scale: Double) -> some View {
+    if let value {
+      let amount = (Decimal(value) / 100).formatted(
         .currency(code: currency).precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
-    } ?? ""
-    return Text(amount)
-      .font(.caption.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-      .frame(minWidth: 62, minHeight: 23, alignment: .trailing)
-      .padding(.horizontal, 4)
-      .background(
-        value.map { ($0 < 0 ? Color.red : WorkbenchStyle.teal).opacity($0 == 0 ? 0.04 : 0.14) }
-          ?? .clear, in: RoundedRectangle(cornerRadius: 4))
-      .help(amount)
-      .accessibilityLabel(label)
-      .accessibilityValue(amount)
-      .accessibilityHidden(value == nil)
+      ChartHeatmapCell(
+        title: label, value: amount,
+        tint: WorkbenchChartStyle.heatmapTint(Double(value), scale: scale)
+      )
+      .frame(minWidth: 70)
+    } else {
+      Color.clear.frame(width: 70, height: 25).accessibilityHidden(true)
+    }
   }
 }

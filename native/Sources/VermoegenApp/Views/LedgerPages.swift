@@ -1,4 +1,3 @@
-import Charts
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -6,11 +5,12 @@ import SwiftUI
 
 struct SecuritiesPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   @Binding var focusedId: String?
   let edit: (NativeEditor) -> Void
   @State private var search = ""
   @State private var tab = "list"
-  @State private var status = "all"
+  @State private var onlyInactive = false
   @State private var watchlist = ""
   @State private var discovering = false
   @State private var selectedIds: Set<String> = []
@@ -30,6 +30,7 @@ struct SecuritiesPage: View {
   }
 
   private var filtered: [Security] {
+    let status: AssetVisibility = visibility == .all && onlyInactive ? .inactive : visibility
     let membership = selectedWatchlist.map {
       Set($0.securityIds)
     }
@@ -38,7 +39,7 @@ struct SecuritiesPage: View {
         search.isEmpty
         || [security.name, security.isin, security.wkn, security.ticker].compactMap { $0 }.contains
         { $0.localizedStandardContains(search) }
-      return match && (status == "all" || (security.retired == true) == (status == "retired"))
+      return match && status.includes(retired: security.retired)
         && (membership?.contains(security.id) ?? true)
     }.sorted(using: sortOrder)
   }
@@ -116,7 +117,9 @@ struct SecuritiesPage: View {
               EmptyPanel(
                 model.document.securities.isEmpty
                   ? "Keine Wertpapiere" : "Keine passenden Wertpapiere",
-                "Lege ein Wertpapier an oder ändere die Auswahl.")
+                visibility == .active && !model.document.securities.isEmpty
+                  ? "Passe die Suche an oder blende inaktive Wertpapiere unter Einstellungen → Allgemein ein."
+                  : "Lege ein Wertpapier an oder ändere die Auswahl.")
             } else {
               securityTable(rows)
             }
@@ -126,7 +129,11 @@ struct SecuritiesPage: View {
           if !ids.contains(watchlist) { watchlist = "" }
         }
         .onChange(of: search) { _, _ in selectedIds = [] }
-        .onChange(of: status) { _, _ in selectedIds = [] }
+        .onChange(of: onlyInactive) { _, _ in selectedIds = [] }
+        .onChange(of: visibility) { _, current in
+          selectedIds = []
+          if current != .all { onlyInactive = false }
+        }
         .onChange(of: watchlist) { _, _ in selectedIds = [] }
         .confirmationDialog(
           "Wertpapierstatus ändern?",
@@ -145,11 +152,9 @@ struct SecuritiesPage: View {
 
   @ViewBuilder private var filters: some View {
     SearchField(placeholder: "Name, ISIN oder Ticker", value: $search)
-    Picker("Status", selection: $status) {
-      Text("Alle").tag("all")
-      Text("Aktiv").tag("active")
-      Text("Inaktiv").tag("retired")
-    }.frame(maxWidth: 150)
+    if visibility == .all {
+      Toggle("Nur inaktive", isOn: $onlyInactive)
+    }
     if !model.document.watchlists.isEmpty {
       Picker("Watchlist", selection: $watchlist) {
         Text("Alle").tag("")
@@ -176,7 +181,7 @@ struct SecuritiesPage: View {
       TableColumn("Letzter Kurs") { row in
         VStack(alignment: .leading, spacing: 2) {
           let price = lastPrice(row)
-          Text(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
+          FinancialValue(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
           Text(WorkbenchFormat.dayLabel(price?.date)).font(.caption2).foregroundStyle(.secondary)
         }
       }.width(min: 83, ideal: 105)
@@ -365,6 +370,7 @@ private struct SecurityPlanButton: View {
 }
 
 private struct SecurityDetail: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let security: Security
   @ObservedObject var model: AppModel
   let back: () -> Void
@@ -413,13 +419,14 @@ private struct SecurityDetail: View {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 22) {
           let newest = lastPrice(security)
-          Text(
-            "Kursstand \(WorkbenchFormat.quote(newest?.value, security.currency))")
+          LabeledContent("Kursstand") {
+            FinancialValue(WorkbenchFormat.quote(newest?.value, security.currency))
+          }.fixedSize(horizontal: true, vertical: false)
           Text(WorkbenchFormat.dayLabel(newest?.date))
           if let wkn = security.wkn { Text("WKN: \(wkn)") }
           StatusPill(active: security.retired != true)
         }.font(.subheadline).monospacedDigit()
-        if let note = security.note, !note.isEmpty {
+        if !hidesFinancialValues, let note = security.note, !note.isEmpty {
           Text(note).foregroundStyle(.secondary).textSelection(.enabled)
         }
       }.padding(13)
@@ -476,7 +483,7 @@ private struct SecurityDetail: View {
               Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
             }.width(min: 105, ideal: 150)
             TableColumn("Kurs") { row in
-              Text(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
             }
             TableColumn(" ") { row in
               EditButton(label: "Historischen Kurs bearbeiten") {
@@ -509,20 +516,26 @@ private struct SecurityDetail: View {
         }
         if let latest = security.latest {
           HStack(spacing: 10) {
-            Text(WorkbenchFormat.quote(latest.value, security.currency))
+            FinancialValue(WorkbenchFormat.quote(latest.value, security.currency))
               .font(.headline).monospacedDigit()
             Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
           }.accessibilityElement(children: .combine)
           if let details = security.latestDetails {
             HStack(spacing: 16) {
               if let high = details.high {
-                Text("Tageshoch \(WorkbenchFormat.quote(high, security.currency))")
+                LabeledContent("Tageshoch") {
+                  FinancialValue(WorkbenchFormat.quote(high, security.currency))
+                }.fixedSize(horizontal: true, vertical: false)
               }
               if let low = details.low {
-                Text("Tagestief \(WorkbenchFormat.quote(low, security.currency))")
+                LabeledContent("Tagestief") {
+                  FinancialValue(WorkbenchFormat.quote(low, security.currency))
+                }.fixedSize(horizontal: true, vertical: false)
               }
               if let volume = details.volume {
-                Text("Volumen \(WorkbenchFormat.number(volume))")
+                LabeledContent("Volumen") {
+                  FinancialValue(WorkbenchFormat.number(volume))
+                }.fixedSize(horizontal: true, vertical: false)
               }
             }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
           }
@@ -542,46 +555,40 @@ private struct SecurityDetail: View {
     }
   }
 
-  @ViewBuilder private var quoteChart: some View {
+  private var quoteChart: some View {
     let quotes = historicalQuotes
-    if quotes.isEmpty {
-      EmptyPanel(
-        "Kein Kursverlauf", "Bewertbare Kurse erscheinen hier.", symbol: "chart.xyaxis.line")
-    } else {
-      let end = WorkbenchFormat.day(quotes.first?.price.date) ?? Date()
-      let from =
-        WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso)
-        ?? ""
-      let values = quotes.reversed().filter { interval == "all" || $0.price.date >= from }
-      Chart(values) { quote in
-        if let date = WorkbenchFormat.day(quote.price.date),
-          let value = WorkbenchFormat.decimal(quote.price.value)
-        {
-          LineMark(
-            x: .value("Datum", date), y: .value("Kurs", NSDecimalNumber(decimal: value).doubleValue)
-          )
-          .foregroundStyle(WorkbenchStyle.teal)
-          if values.count == 1 {
-            PointMark(
-              x: .value("Datum", date),
-              y: .value("Kurs", NSDecimalNumber(decimal: value).doubleValue)
-            )
-            .foregroundStyle(WorkbenchStyle.teal)
-          }
-        }
-      }.chartYScale(domain: .automatic(includesZero: false)).frame(height: 215).accessibilityLabel(
-        "Historischer Kursverlauf")
+    let end = WorkbenchFormat.day(quotes.first?.price.date) ?? Date()
+    let from =
+      WorkbenchFormat.calendar.date(byAdding: .year, value: -1, to: end).map(WorkbenchFormat.iso)
+      ?? ""
+    let points: [PriceHistoryChart.Point] = quotes.reversed().compactMap { quote in
+      guard interval == "all" || quote.price.date >= from,
+        let day = WorkbenchFormat.day(quote.price.date),
+        let decimal = WorkbenchFormat.decimal(quote.price.value)
+      else { return nil }
+      let value = NSDecimalNumber(decimal: decimal).doubleValue
+      guard value.isFinite else { return nil }
+      return PriceHistoryChart.Point(
+        date: day, value: value, detail: WorkbenchFormat.quote(quote.price.value, security.currency))
     }
+    return PriceHistoryChart(
+      points: points, valueLabel: "Kurs", chartLabel: "Historischer Kursverlauf", height: 215
+    )
+    .id(security.id)
+    .id(interval)
   }
 }
 
 struct AccountsPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let edit: (NativeEditor) -> Void
   let openDetail: (LedgerDetailTarget) -> Void
   let openBookings: (LedgerDetailTarget) -> Void
 
   var body: some View {
+    let accounts = visibility.accounts(in: model.document)
+    let portfolios = visibility.portfolios(in: model.document)
     PageTitle("Konten & Depots", "Kontostände und Wertpapierbestände je Konto oder Depot.")
     Panel {
       VStack(alignment: .leading, spacing: 8) {
@@ -596,8 +603,13 @@ struct AccountsPage: View {
           EmptyPanel(
             "Keine Konten", "Lege ein Konto für Einlagen, Erträge oder Wertpapierkäufe an.",
             symbol: "building.columns")
+        } else if accounts.isEmpty {
+          EmptyPanel(
+            "Keine aktiven Konten",
+            "Inaktive Konten kannst du unter Einstellungen → Allgemein einblenden.",
+            symbol: "building.columns")
         } else {
-          accountTable
+          accountTable(accounts)
         }
       }
     }
@@ -614,20 +626,24 @@ struct AccountsPage: View {
           EmptyPanel(
             "Keine Depots", "Lege ein Depot an, um Wertpapierpositionen zu verwalten.",
             symbol: "tray.full")
+        } else if portfolios.isEmpty {
+          EmptyPanel(
+            "Keine aktiven Depots",
+            "Inaktive Depots kannst du unter Einstellungen → Allgemein einblenden.",
+            symbol: "tray.full")
         } else {
-          portfolioTable
+          portfolioTable(portfolios)
         }
       }
     }
   }
 
-  private var accountTable: some View {
+  private func accountTable(_ accounts: [Account]) -> some View {
     let date = WorkbenchFormat.iso(model.valuationDate)
     let plus = Set([
       "DEPOSIT", "SELL", "DIVIDENDS", "INTEREST", "TAX_REFUND", "FEES_REFUND", "TRANSFER_IN",
     ])
     let minus = Set(["REMOVAL", "BUY", "INTEREST_CHARGE", "TAXES", "FEES", "TRANSFER_OUT"])
-    let accounts = model.document.accounts
     let balances = model.document.transactions.reduce(into: [String: Decimal]()) { result, row in
       guard row.ownerType == "account", String(row.date.prefix(10)) <= date,
         accounts.first(where: { $0.id == row.ownerId })?.currency == row.currency,
@@ -646,7 +662,7 @@ struct AccountsPage: View {
       }.width(min: 130, ideal: 220)
       TableColumn("Währung", value: \.currency).width(min: 62, ideal: 82)
       TableColumn("Saldo") { row in
-        Text(
+        FinancialValue(
           WorkbenchFormat.money(
             NSDecimalNumber(decimal: balances[row.id] ?? 0).stringValue, row.currency)
         ).monospacedDigit()
@@ -660,10 +676,10 @@ struct AccountsPage: View {
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
   }
 
-  private var portfolioTable: some View {
+  private func portfolioTable(_ portfolios: [Portfolio]) -> some View {
     let names = Dictionary(
       model.document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    return Table(model.document.portfolios) {
+    return Table(portfolios) {
       TableColumn("Depot") { row in
         Button {
           openDetail(.portfolio(row.id))
@@ -681,7 +697,7 @@ struct AccountsPage: View {
       }
         .width(min: 51, ideal: 62)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-      height: tableHeight(model.document.portfolios.count))
+      height: tableHeight(portfolios.count))
   }
 
   private func ledgerActions(
@@ -701,6 +717,7 @@ struct AccountsPage: View {
 }
 
 struct BookingTable: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let rows: [PortfolioCore.Transaction]
   let document: PortfolioDocument
   var selection: Binding<Set<String>>? = nil
@@ -745,17 +762,19 @@ struct BookingTable: View {
       TableColumn("Wertpapier") { row in
         VStack(alignment: .leading, spacing: 2) {
           Text(row.securityId.flatMap { securities[$0] } ?? "—").lineLimit(1)
-          if let note = row.note, !note.isEmpty {
+          if !hidesFinancialValues, let note = row.note, !note.isEmpty {
             Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(note)
           }
         }
       }.width(min: 112, ideal: 210)
       TableColumn("Stück") { row in
-        Text(WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares))
-          .monospacedDigit()
+        FinancialValue(
+          WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares)
+        ).monospacedDigit()
       }.width(min: 55, ideal: 72)
       TableColumn("Betrag") { row in
-        Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit().fontWeight(.medium)
+        FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
+          .monospacedDigit().fontWeight(.medium)
       }.width(min: 83, ideal: 110)
       TableColumn(" ") { row in EditButton(label: "Buchung bearbeiten") { edit(row) } }.width(30)
     }

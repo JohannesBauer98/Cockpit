@@ -2,7 +2,6 @@ import SwiftUI
 
 struct DashboardMonthlyHeatmapView: View {
   let matrix: DashboardMonthlyHeatmap
-  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     Text(matrix.seriesDescription)
@@ -43,25 +42,19 @@ struct DashboardMonthlyHeatmapView: View {
     column: DashboardMonthlyHeatmap.Column
   ) -> some View {
     let value = cell.number
-    let rgb = value.map {
-      matrix.schema.rgb($0, background: colorScheme == .dark ? 0x292929 : 0xffffff)
-    }
-    let background =
-      rgb.map(dashboardColor)
-      ?? (cell == .unavailable ? Color.secondary.opacity(0.07) : .clear)
-    let foreground =
-      rgb.map { code -> Color in
-        DashboardYearlyHeatmapConfiguration.ColorSchema.usesDarkText(on: code) ? .black : .white
-      } ?? .secondary
     let label = cell == .outsidePeriod ? "" : WorkbenchFormat.percent(value, signed: true)
     let rowTitle = row.id == "geom" ? "Geometrisches Mittel" : row.title
-    return Text(label)
-      .font(.caption2.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.70)
-      .frame(width: 70, height: 25)
-      .foregroundStyle(foreground)
-      .background(background, in: RoundedRectangle(cornerRadius: 4))
-      .accessibilityLabel("\(rowTitle), \(column.help)")
-      .accessibilityValue(value == nil ? "Offen" : label)
-      .accessibilityHidden(cell == .outsidePeriod)
+    return Group {
+      if cell == .outsidePeriod {
+        Color.clear.accessibilityHidden(true)
+      } else {
+        ChartHeatmapCell(
+          title: "\(rowTitle) · \(column.help)",
+          value: value == nil ? "—" : label, tint: WorkbenchChartStyle.heatmapTint(value),
+          foreground: value == nil ? .secondary : .primary,
+          detail: value == nil ? "Kein bewertbarer Wert" : nil)
+      }
+    }
+    .frame(width: 70, height: 25)
   }
 }

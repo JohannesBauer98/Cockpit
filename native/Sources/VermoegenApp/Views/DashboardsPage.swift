@@ -48,6 +48,7 @@ private func dashboardGroups(_ column: DashboardColumn) -> [DashboardGroup] {
 
 struct DashboardsPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   @State private var selection = ""
   @State private var editor: EditableItem<Dashboard>?
@@ -60,7 +61,9 @@ struct DashboardsPage: View {
     model.document.dashboards.first { $0.id == selection } ?? model.document.dashboards.first
   }
 
-  private var key: AnalysisKey { AnalysisKey(model, selection: dashboard?.id ?? "") }
+  private var key: AnalysisKey {
+    AnalysisKey(model, selection: "\(dashboard?.id ?? "")/\(visibility.includes(retired: true))")
+  }
   private var pending: Bool { completed != key }
 
   var body: some View {
@@ -176,7 +179,7 @@ struct DashboardsPage: View {
     case .heading:
       Text(widgetTitle(widget)).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
     case .description:
-      Text(widget.label ?? "").font(.subheadline).textSelection(.enabled)
+      FinancialValue(widget.label ?? "").font(.subheadline).textSelection(.enabled)
     case .spacer:
       Color.clear.frame(
         height: CGFloat(min(300, max(0, Int(widget.configuration["HEIGHT"] ?? "") ?? 20)))
@@ -206,7 +209,8 @@ struct DashboardsPage: View {
             ProgressView().controlSize(.small).accessibilityLabel("Wird berechnet")
           } else if let result = results[position] {
             DashboardReportView(
-              report: result.report, configuration: widget.configuration, onSecurity: onSecurity)
+              report: result.report, kind: kind, configuration: widget.configuration,
+              currency: model.document.baseCurrency, onSecurity: onSecurity)
             DataWarnings(title: "Bewertungshinweise", messages: result.warnings)
           }
         }.padding(13)
@@ -236,6 +240,8 @@ struct DashboardsPage: View {
     let key = key
     let date = model.valuationDate
     let document = model.document
+    let hiddenSecurities = visibility.hiddenSecurityIDs(in: document)
+    let hiddenPortfolios = visibility.hiddenPortfolioIDs(in: document)
     let scope = model.reportScopeSelection
     let costMethod = model.costMethod
     failure = nil
@@ -244,7 +250,8 @@ struct DashboardsPage: View {
         let reportScope = try scope.resolve(in: document)
         let filtered = try materializePortfolioReport(document, scope: reportScope)
         var cache = DashboardReportCache(
-          document: filtered, costMethod: costMethod, original: document, reportScope: reportScope)
+          document: filtered, costMethod: costMethod, original: document, reportScope: reportScope,
+          hiddenSecurities: hiddenSecurities, hiddenPortfolios: hiddenPortfolios)
         var values: [DashboardPosition: DashboardReportResult] = [:]
         for (column, group) in dashboard.columns.enumerated() {
           for (position, widget) in group.widgets.enumerated() {
@@ -303,14 +310,29 @@ private func interval(for widget: DashboardWidget, dashboard: Dashboard?, date: 
 
 private struct DashboardReportView: View {
   let report: DashboardReport
+  let kind: DashboardWidgetKind
   let configuration: [String: String]
+  let currency: String
   let onSecurity: (String) -> Void
 
   var body: some View {
     switch report {
+    case .number, .earnings, .chart, .website:
+      reportContent
+    case .rows where ![.topContributors, .topContributorsReturn, .limitExceeded].contains(kind):
+      reportContent
+    default:
+      FinancialContent { reportContent }
+    }
+  }
+
+  @ViewBuilder private var reportContent: some View {
+    switch report {
     case .number(let value):
-      Text(formatDashboardNumber(value)).font(.title2.weight(.semibold)).monospacedDigit()
-      if let detail = value.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+      FinancialValue(formatDashboardNumber(value)).font(.title2.weight(.semibold)).monospacedDigit()
+      if let detail = value.detail {
+        FinancialValue(detail).font(.caption).foregroundStyle(.secondary)
+      }
     case .rows(let rows):
       if rows.isEmpty {
         Text("Keine Einträge im Zeitraum.").font(.caption).foregroundStyle(.secondary)
@@ -324,33 +346,30 @@ private struct DashboardReportView: View {
             Text(row.title).lineLimit(2).help(row.title)
           }
           Spacer()
-          Text(formatDashboardNumber(row.value)).monospacedDigit().lineLimit(1)
+          FinancialValue(formatDashboardNumber(row.value)).monospacedDigit().lineLimit(1)
         }.font(.subheadline).accessibilityElement(children: .combine)
         if let detail = row.value.detail {
-          Text(detail).font(.caption2).foregroundStyle(.secondary)
+          FinancialValue(detail).font(.caption2).foregroundStyle(.secondary)
         }
       }
     case .chart(let value, let isReturn):
       DashboardSeriesChart(
-        output: value, isReturn: isReturn,
+        output: value, isReturn: isReturn, currency: currency,
         showYAxis: configuration["SHOW_Y_AXIS"]?.lowercased() != "false",
         height: dashboardChartHeight(configuration["HEIGHT"]))
     case .heatmap(let points, let style):
       if points.isEmpty {
         Text("Keine bewertbaren Daten im Zeitraum.").font(.caption).foregroundStyle(.secondary)
-      }
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 5)], spacing: 5) {
-        ForEach(points) { point in
-          VStack(alignment: .leading, spacing: 3) {
-            Text(point.label).font(.caption2).foregroundStyle(.secondary)
-            Text(formatDashboardNumber(DashboardNumber(value: point.value, style: style)))
-              .font(.caption.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.72)
-          }.frame(maxWidth: .infinity, alignment: .leading).padding(6)
-            .background(
-              (point.value < 0 ? Color.red : WorkbenchStyle.teal).opacity(
-                point.value == 0 ? 0.035 : 0.16), in: RoundedRectangle(cornerRadius: 5)
-            )
-            .accessibilityElement(children: .combine)
+      } else {
+        let peak = points.map { abs($0.value) }.filter(\.isFinite).max() ?? 0
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 83), spacing: 5)], spacing: 5) {
+          ForEach(points) { point in
+            ChartHeatmapCell(
+              title: point.label,
+              value: formatDashboardNumber(DashboardNumber(value: point.value, style: style)),
+              tint: WorkbenchChartStyle.heatmapTint(point.value, scale: peak),
+              caption: point.label)
+          }
         }
       }
     case .yearlyHeatmap(let matrix):
@@ -362,32 +381,22 @@ private struct DashboardReportView: View {
     case .allocation(let value, let kind):
       DashboardAllocationChart(value: value, kind: kind)
     case .pie(let slices, let currency):
-      if slices.isEmpty {
+      let chart = slices.enumerated().compactMap { index, slice -> AllocationRingChart.Slice? in
+        guard slice.value > 0, let amount = WorkbenchFormat.decimal(String(slice.value)) else {
+          return nil
+        }
+        return AllocationRingChart.Slice(
+          id: slice.id, title: slice.name, amount: amount,
+          color: WorkbenchChartStyle.seriesColor(at: index))
+      }
+      if chart.isEmpty {
         Text("Keine positiven Positionen am Stichtag.").font(.caption).foregroundStyle(.secondary)
       } else {
-        Chart(Array(slices.enumerated()), id: \.element.id) { index, slice in
-          SectorMark(angle: .value("Wert", slice.value), innerRadius: .ratio(0.62), angularInset: 1)
-            .foregroundStyle(
-              slice.color.map(dashboardColor)
-                ?? WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
-            )
-            .accessibilityLabel(slice.name).accessibilityValue(
-              WorkbenchFormat.money(slice.value, currency))
-        }.frame(height: 180).chartLegend(.hidden)
-        ForEach(slices.prefix(10)) { slice in
-          HStack {
-            Text(slice.name).lineLimit(1).help(slice.name)
-            Spacer()
-            Text(WorkbenchFormat.money(slice.value, currency)).monospacedDigit()
-          }.font(.caption)
-        }
-        if slices.count > 10 {
-          Text("\(slices.count - 10) weitere Positionen im Diagramm").font(.caption2)
-            .foregroundStyle(.secondary)
-        }
+        AllocationRingChart(slices: chart, currency: currency, title: "Verteilung")
+        dashboardRingLegend(chart, currency: currency)
       }
     case .earnings(let months, let currency, let total, let layout, let currentMonth):
-      Text(total.map { WorkbenchFormat.money($0, currency) } ?? "—").font(.headline)
+      FinancialValue(total.map { WorkbenchFormat.money($0, currency) } ?? "—").font(.headline)
         .monospacedDigit()
       ForEach(months) { month in
         DashboardEarningsMonthView(
@@ -418,18 +427,23 @@ private struct DashboardEarningsMonthView: View {
 
   var body: some View {
     DisclosureGroup(isExpanded: $expanded) {
+      if month.hasHiddenRows {
+        Text("Die Monatssumme enthält ausgeblendete Anlagen.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
       ForEach(Array(month.rows.enumerated()), id: \.offset) { _, row in
         HStack {
           Text(row.title).lineLimit(2)
           Spacer()
-          Text(formatDashboardNumber(row.value)).monospacedDigit()
+          FinancialValue(formatDashboardNumber(row.value)).monospacedDigit()
         }.font(.caption)
       }
     } label: {
       HStack {
         Text(month.month)
         Spacer()
-        Text(month.total.map { WorkbenchFormat.money($0, currency) } ?? "—").monospacedDigit()
+        FinancialValue(month.total.map { WorkbenchFormat.money($0, currency) } ?? "—")
+          .monospacedDigit()
       }.font(.subheadline)
     }
   }
@@ -462,48 +476,126 @@ private func formatDashboardNumber(_ number: DashboardNumber) -> String {
   }
 }
 
+@MainActor
+private func dashboardRingLegend(
+  _ slices: [AllocationRingChart.Slice], currency: String
+) -> some View {
+  VStack(alignment: .leading, spacing: 5) {
+    ForEach(slices.prefix(10)) { slice in
+      HStack(spacing: 6) {
+        Circle().fill(slice.color).frame(width: 7, height: 7).accessibilityHidden(true)
+        Text(slice.title).lineLimit(1).help(slice.title)
+        Spacer(minLength: 5)
+        Text(slice.money(currency)).monospacedDigit()
+      }.font(.caption)
+    }
+    if slices.count > 10 {
+      Text("\(slices.count - 10) weitere Positionen im Diagramm").font(.caption2)
+        .foregroundStyle(.secondary)
+    }
+  }
+}
+
 private struct DashboardAllocationChart: View {
   let value: TaxonomyAllocation
   let kind: DashboardWidgetKind
+  @State private var selection = ChartSelection<String>()
 
   private var categories: [CategoryAllocation] { value.items.filter { $0.depth == 1 } }
 
   var body: some View {
+    let categories = categories
     if categories.isEmpty {
       Text("Keine Kategorien auf der ersten Ebene.").font(.caption).foregroundStyle(.secondary)
     } else if kind == .rebalancingChart {
-      Chart(categories) { row in
-        if let actual = row.actualValue.flatMap(Double.init) {
-          BarMark(x: .value("Marktwert", actual), y: .value("Kategorie", row.name)).foregroundStyle(
-            by: .value("Reihe", "Istwert")
-          )
-          .position(by: .value("Reihe", "Istwert"))
-        }
-        if let target = row.targetValue.flatMap(Double.init) {
-          BarMark(x: .value("Marktwert", target), y: .value("Kategorie", row.name)).foregroundStyle(
-            by: .value("Reihe", "Zielwert")
-          )
-          .position(by: .value("Reihe", "Zielwert"))
-        }
-      }.chartForegroundStyleScale(["Istwert": WorkbenchStyle.teal, "Zielwert": WorkbenchStyle.gold])
-        .frame(height: min(300, max(100, CGFloat(categories.count) * 30)))
+      comparison(categories)
     } else {
-      let selected = categories.filter { amount($0).map { $0 > 0 } == true }
-      if selected.isEmpty {
+      let slices = categories.enumerated().compactMap { index, row -> AllocationRingChart.Slice? in
+        let source = kind == .targetChart ? row.targetValue : row.actualValue
+        guard let amount = WorkbenchFormat.decimal(source), amount > 0 else { return nil }
+        return AllocationRingChart.Slice(
+          id: row.id, title: row.name, amount: amount,
+          color: WorkbenchChartStyle.seriesColor(at: index))
+      }
+      if slices.isEmpty {
         Text("Keine positiven Werte für das Diagramm.").font(.caption).foregroundStyle(.secondary)
       } else {
-        Chart(selected) { row in
-          if let amount = amount(row) {
-            SectorMark(angle: .value("Wert", amount), innerRadius: .ratio(0.62), angularInset: 1)
-              .foregroundStyle(by: .value("Kategorie", row.name))
-          }
-        }.frame(height: 180)
+        AllocationRingChart(slices: slices, currency: value.currency, title: kind.label)
+        dashboardRingLegend(slices, currency: value.currency)
       }
     }
   }
 
-  private func amount(_ row: CategoryAllocation) -> Double? {
-    (kind == .targetChart ? row.targetValue : row.actualValue).flatMap(Double.init)
+  private func comparison(_ categories: [CategoryAllocation]) -> some View {
+    let rows = categories.filter { plotted($0.actualValue) != nil || plotted($0.targetValue) != nil }
+    let selected = rows.first { $0.id == selection.value }
+    let names = Dictionary(rows.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+    return VStack(alignment: .leading, spacing: 8) {
+      if rows.isEmpty {
+        Text("Keine bewerteten Kategorien für das Diagramm.")
+          .font(.caption).foregroundStyle(.secondary)
+      } else {
+        Chart(rows) { row in
+          comparisonBar(row, amount: row.actualValue, title: "Istwert")
+          comparisonBar(row, amount: row.targetValue, title: "Zielwert")
+        }
+        .chartForegroundStyleScale(
+          ["Istwert": WorkbenchChartStyle.primary, "Zielwert": WorkbenchChartStyle.muted])
+        .chartXAxis {
+          AxisMarks(values: .automatic(desiredCount: 4)) { tick in
+            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
+            AxisValueLabel {
+              if let amount = tick.as(Double.self) {
+                Text(amount, format: .number.notation(.compactName).locale(WorkbenchFormat.locale))
+              }
+            }
+          }
+        }
+        .chartYAxis {
+          AxisMarks(position: .leading) { tick in
+            AxisValueLabel {
+              if let id = tick.as(String.self), let name = names[id] {
+                Text(name).lineLimit(1).frame(maxWidth: 110, alignment: .trailing)
+              }
+            }
+          }
+        }
+        .chartPointerSelection($selection, axis: .vertical)
+        .frame(height: min(340, max(120, CGFloat(rows.count) * 32)))
+        .accessibilityLabel("Vergleich von Ist- und Zielwert")
+        ChartDetailStrip(
+          title: selected?.name,
+          values: selected.map {
+            [
+              ChartDetailValue(
+                label: "Istwert", value: WorkbenchFormat.money($0.actualValue, value.currency),
+                color: WorkbenchChartStyle.primary),
+              ChartDetailValue(
+                label: "Zielwert", value: WorkbenchFormat.money($0.targetValue, value.currency),
+                color: WorkbenchChartStyle.muted),
+            ]
+          } ?? [])
+      }
+    }.onChange(of: rows.map(\.id)) { _, _ in selection.reset() }
+  }
+
+  @ChartContentBuilder private func comparisonBar(
+    _ row: CategoryAllocation, amount: String?, title: String
+  ) -> some ChartContent {
+    if let number = plotted(amount) {
+      BarMark(x: .value("Marktwert", number), y: .value("Kategorie", row.id))
+        .foregroundStyle(by: .value("Reihe", title))
+        .position(by: .value("Reihe", title))
+        .cornerRadius(3)
+        .opacity(selection.value == nil || selection.value == row.id ? 1 : 0.35)
+        .accessibilityLabel("\(row.name), \(title)")
+        .accessibilityValue(WorkbenchFormat.money(amount, value.currency))
+    }
+  }
+
+  private func plotted(_ amount: String?) -> Double? {
+    guard let value = amount.flatMap(Double.init), value.isFinite else { return nil }
+    return value
   }
 }
 
@@ -512,6 +604,7 @@ private struct DashboardSheet: View {
   @ObservedObject var model: AppModel
   let onSave: (String) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var identity: UUID
   @State private var name: String
   @State private var columns: [DashboardColumn]
@@ -627,9 +720,16 @@ private struct DashboardSheet: View {
           }
         }
         if DashboardWidgetKind(rawValue: widget.type)?.requiresSecurity == true {
+          let securities = visibility.securities(in: model.document)
+          let current = widget.configuration["DATA_SERIES"] ?? ""
           Picker("Wertpapier", selection: widgetSetting(index, position, "DATA_SERIES")) {
             Text("Bitte wählen").tag("")
-            ForEach(model.document.securities) { Text($0.name).tag("Security" + $0.id) }
+            if !current.isEmpty && !securities.contains(where: { "Security" + $0.id == current }) {
+              Text("Gespeicherte Auswahl").tag(current)
+            }
+            ForEach(securities) {
+              Text(assetStatusLabel($0.name, retired: $0.retired)).tag("Security" + $0.id)
+            }
           }
         }
         if DashboardWidgetKind(rawValue: widget.type)?.acceptsTaxonomy == true {

@@ -7,6 +7,8 @@ struct WorkbenchSearchSheet: View {
   let sections: [WorkbenchSearchSection]
   let open: (WorkbenchSearchDestination) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @FocusState private var searchFocused: Bool
   @State private var query = ""
   @State private var index: WorkbenchSearchIndex?
@@ -32,7 +34,10 @@ struct WorkbenchSearchSheet: View {
         ProgressView("Suche wird vorbereitet").frame(maxWidth: .infinity, maxHeight: .infinity)
       } else if matches.isEmpty {
         EmptyPanel(
-          "Keine Treffer", "Suche nach einem Namen, einem Kürzel oder einem Buchungstext.",
+          "Keine Treffer",
+          hidesFinancialValues
+            ? "Suche nach einem Namen, einem Kürzel oder einer Buchungsart."
+            : "Suche nach einem Namen, einem Kürzel oder einem Buchungstext.",
           symbol: "magnifyingglass"
         )
         .frame(maxHeight: .infinity)
@@ -69,11 +74,14 @@ struct WorkbenchSearchSheet: View {
     .frame(width: 625, height: 450)
     .onAppear { searchFocused = true }
     .onChange(of: query) { _, _ in updateMatches() }
+    .onChange(of: visibility) { _, _ in updateMatches() }
     .task(id: stamp) {
       let document = document
       let sections = sections
+      let hidesFinancialValues = hidesFinancialValues
       let result = await Task.detached(priority: .userInitiated) {
-        WorkbenchSearchIndex(document: document, sections: sections)
+        WorkbenchSearchIndex(
+          document: document, sections: sections, hidesFinancialValues: hidesFinancialValues)
       }.value
       guard !Task.isCancelled else { return }
       index = result
@@ -97,7 +105,7 @@ struct WorkbenchSearchSheet: View {
   }
 
   private func updateMatches() {
-    matches = index?.results(matching: query) ?? []
+    matches = index?.results(matching: query, visibility: visibility) ?? []
     selected = matches.first?.id
   }
 

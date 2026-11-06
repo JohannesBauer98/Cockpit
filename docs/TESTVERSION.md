@@ -4,13 +4,13 @@ Plane fünf bis zehn Minuten ein. Halte für den PDF-Test einen textbasierten Ka
 
 ## 1. Eine eigene Testdatei öffnen
 
-1. Entpacke das App-ZIP und öffne `Vermoegen.app` im Finder. Für einen isolierten Start kannst du im Terminal aus dem entpackten Ordner den folgenden Befehl ausführen. Die App legt darin beim ersten Start eine eigene Testdatenbank an.
+1. Entpacke das App-ZIP und öffne `Vermoegen.app` im Finder. Für einen isolierten Start kannst du im Terminal aus dem entpackten Ordner den folgenden Befehl ausführen. Die Startmaske verwendet den Testordner für ihre Dateiliste und schlägt ihn beim Anlegen einer Testdatenbank vor.
 
    ```sh
    open -n --env VERMOEGEN_DATA_DIR="$PWD/Vermoegen-Testdaten" "$PWD/Vermoegen.app"
    ```
 
-2. Über **Ablage → Neues Vermögen …** kannst du eine weitere separate Datei anlegen. Wenn du mit einer Kopie eines vorhandenen Vermögens testen willst, erstelle sie über **Ablage → Datenbank sichern …** und öffne die Kopie über **Ablage → Vermögen öffnen …**. Über **Einstellungen → Im Finder zeigen** kannst du prüfen, welche Datei geöffnet ist.
+2. Wähle **Neues Vermögen …** und speichere die Testdatei. Über **Ablage → Vermögen schließen** kehrst du zur Auswahl zurück. Wenn du mit einer Kopie eines vorhandenen Vermögens testen willst, erstelle sie über **Ablage → Datenbank sichern …** und öffne die Kopie über **Datei öffnen …** in der Startmaske. Über **Einstellungen → Im Finder zeigen** kannst du prüfen, welche Datei geöffnet ist.
 3. Lege unter **Konten & Depots** ein Konto in der Buchungswährung des Belegs an. Für einen Kauf oder Verkauf lege auch ein Depot an und wähle das Konto als Verrechnungskonto. Wenn du bereits eine unverschlüsselte Portfolio-Performance-XML hast, kannst du stattdessen in die Testdatei über **Ablage → PP-XML importieren …** importieren. Der Import übernimmt die Daten in die geöffnete Datenbank und lässt die XML-Quelldatei unverändert.
 
 ## 2. Einen Trade-Republic-Beleg prüfen und übernehmen
@@ -55,6 +55,14 @@ Wähle eine Zeile im Journal. Mit ⌘Z und ⇧⌘Z kannst du jetzt die Portfolio
 Füge unter **Dashboards** das Widget für die Investitions-Heatmap hinzu. In den Widgetoptionen kannst du zwischen Zugängen und saldierten Beträgen sowie zwischen Brutto und Netto wechseln und den Monatsdurchschnitt einblenden.
 
 Öffne **Sparpläne → Sparplan hinzufügen**. Gib als Namen „Testeinlage“ ein, wähle **Einlage**, das Testkonto und den Betrag 25 in Kontowährung. Setze **Beginn** auf heute und wähle einen Monat Abstand. Lass die automatische Buchungserzeugung ausgeschaltet. Speichere den Plan und öffne über das Kalendersymbol die Terminansicht. Setze **Termine bis** auf zwei Monate nach Beginn und klicke auf **Fällige Termine prüfen**. Die fälligen Tage erscheinen als Liste. Mit **Abbrechen** schließt du die Vorschau, ohne Buchungen zu erzeugen.
+
+## 7. Inaktive Einträge einblenden
+
+Aktiviere unter **Einstellungen → Allgemein** den Schalter **Inaktive Einträge anzeigen**. Prüfe die Wertpapierliste und beide Listen unter **Konten & Depots**. Die Einstellung gilt für alle Portfolios und bleibt beim Wechsel der Datenbank und nach einem Neustart erhalten. Standardmäßig blendet Vermögen inaktive Einträge in diesen Listen aus.
+
+Die Einstellung gilt auch für gefilterte Auswahlen, Bestandslisten sowie Wertpapiere und Depots in der Suche. Unter **Wertpapiere → Stammdaten** kannst du bei eingeschaltetem Schalter gezielt nur inaktive Wertpapiere anzeigen.
+
+Buchungshistorien und berechnete Gesamtsummen bleiben vollständig. Wenn du einen bestehenden Eintrag bearbeitest, bleibt seine bisherige Auswahl erhalten, auch wenn sie inaktiv ist.
 
 ## Was diese Testversion abdeckt
 

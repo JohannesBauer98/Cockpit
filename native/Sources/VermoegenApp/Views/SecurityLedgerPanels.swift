@@ -2,7 +2,9 @@ import PortfolioCore
 import SwiftUI
 
 struct SecurityPositionsPanel: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let security: Security
   @State private var completed: Key?
   @State private var positions: SecurityLedgerPositions?
@@ -29,41 +31,48 @@ struct SecurityPositionsPanel: View {
 
   var body: some View {
     let key = key
+    let portfolios = visibility.visiblePortfolioIDs(in: model.document)
+    let holdings = positions?.holdings.filter { $0.portfolioId.map(portfolios.contains) ?? true } ?? []
     Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
-          "Bestände je Depot", "Alle Depots zum \(WorkbenchFormat.dayLabel(key.date))"
+          "Bestände je Depot", "Bestände zum \(WorkbenchFormat.dayLabel(key.date))"
         ).padding([.horizontal, .top], 14)
         if completed != key {
           ProgressView("Bestände werden berechnet").frame(maxWidth: .infinity, minHeight: 80)
         } else if let failure {
           DataWarnings(title: "Bestände konnten nicht berechnet werden", messages: [failure])
             .padding([.horizontal, .bottom], 14)
-        } else if let positions, !positions.holdings.isEmpty {
-          holdingsTable(positions)
+        } else if let positions, !holdings.isEmpty {
+          holdingsTable(positions, holdings: holdings)
           DataWarnings(
-            title: "Bewertungshinweise", messages: positions.holdings.flatMap(\.warnings)
+            title: "Bewertungshinweise", messages: holdings.flatMap(\.warnings)
           )
           .padding(.horizontal, 14)
         } else {
           EmptyPanel(
-            "Keine offenen Bestände", "Zum Stichtag besteht keine Position in diesem Wertpapier.")
+            "Keine sichtbaren Bestände",
+            "Prüfe den Stichtag oder blende inaktive Depots unter Einstellungen → Allgemein ein.")
         }
       }
     }.task(id: key) { await load(key) }
   }
 
-  @ViewBuilder private func holdingsTable(_ positions: SecurityLedgerPositions) -> some View {
-    let owners = LedgerOwnerNames(model.document)
-    let rows = positions.holdings.map { row in
-      Position(holding: row, name: row.portfolioId.flatMap { owners[.portfolio($0)] } ?? "Depot")
+  @ViewBuilder private func holdingsTable(_ positions: SecurityLedgerPositions, holdings: [Holding])
+    -> some View
+  {
+    let names = Dictionary(
+      model.document.portfolios.map { ($0.id, assetStatusLabel($0.name, retired: $0.retired)) },
+      uniquingKeysWith: { first, _ in first })
+    let rows = holdings.map { row in
+      Position(holding: row, name: row.portfolioId.flatMap { names[$0] } ?? "Depot")
     }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     Group {
       if positions.showsHistoricalCost {
         Table(rows) {
           positionColumns
           TableColumn("Einstand in \(positions.reportCurrency) (historisch)") {
-            Text(positions.historicalCostText($0.holding)).monospacedDigit()
+            FinancialValue(positions.historicalCostText($0.holding)).monospacedDigit()
           }.width(min: 150, ideal: 180)
         }
       } else {
@@ -76,17 +85,19 @@ struct SecurityPositionsPanel: View {
   @TableColumnBuilder<Position, Never>
   private var positionColumns: some TableColumnContent<Position, Never> {
     TableColumn("Depot") { Text($0.name).lineLimit(1) }.width(min: 125)
-    TableColumn("Stück") { Text(WorkbenchFormat.number($0.holding.shares)).monospacedDigit() }
-      .width(min: 58, ideal: 86)
+    TableColumn("Stück") {
+      FinancialValue(WorkbenchFormat.number($0.holding.shares)).monospacedDigit()
+    }.width(min: 58, ideal: 86)
     TableColumn("Kurswert") {
-      Text(WorkbenchFormat.money($0.holding.value, $0.holding.currency)).monospacedDigit()
+      FinancialValue(WorkbenchFormat.money($0.holding.value, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
     TableColumn("Einstand") {
-      Text(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency)).monospacedDigit()
+      FinancialValue(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
     TableColumn("Kursgewinn") {
-      Text(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
-        .foregroundStyle(WorkbenchFormat.percentColor($0.holding.gainPercent))
+      FinancialValue(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
+        .foregroundStyle(
+          hidesFinancialValues ? .secondary : WorkbenchFormat.percentColor($0.holding.gainPercent))
     }.width(min: 88, ideal: 120)
   }
 

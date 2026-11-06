@@ -60,13 +60,13 @@ struct RiskReturnComparisons: Sendable {
 
 func loadRiskReturnComparisons(
   _ document: PortfolioDocument, options: OverviewOptions, includeSecurities: Bool,
-  benchmarkId: String?
+  benchmarkId: String?, securityIDs: Set<String>? = nil
 ) -> RiskReturnComparisons {
   var result = RiskReturnComparisons()
   if includeSecurities {
     do {
       let items = try calculateSecurityPerformance(document, options: options)
-      for item in items {
+      for item in items where securityIDs?.contains(item.securityId) != false {
         result.series.append(
           RiskReturnSeries(
             id: "security/\(item.securityId)", name: item.name, kind: .security,

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct RootView: View {
   @ObservedObject var model: AppModel
+  @Binding var hidesFinancialValues: Bool
   @State private var editor: NativeEditorPresentation?
   @State private var focusedSecurity: String?
   @State private var ledgerDetail: LedgerDetailTarget?
@@ -11,46 +12,18 @@ struct RootView: View {
   @State private var bookingType = ""
   @State private var searching = false
   @State private var searchDestination: WorkbenchSearchDestination?
+  @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
+
+  private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
 
   var body: some View {
-    NavigationSplitView {
-      List(
-        selection: Binding<AppSection?>(
-          get: { model.selection },
-          set: { value in
-            if let value { model.selection = value }
-          })
-      ) {
-        sidebarSection(
-          "Portfolio",
-          sections: [.overview, .securities, .accounts, .groups, .watchlists])
-        sidebarSection(
-          "Analyse", sections: [.performance, .allocation, .trades, .payments, .dashboards])
-        sidebarSection("Buchungen & Import", sections: [.transactions, .plans, .transfer])
-        sidebarSection("Verwaltung", sections: [.currencies, .settings])
+    Group {
+      if model.databaseReady {
+        workbench
+      } else {
+        PortfolioSelectionPage(model: model)
       }
-      .listStyle(.sidebar)
-      .disabled(!model.databaseReady)
-      .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
-      .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
-    } detail: {
-      ScrollView {
-        VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
-          if model.databaseReady { sectionContent } else { DatabaseRecoveryPage(model: model) }
-        }
-        .id(model.documentIdentity)
-        .frame(maxWidth: 1380, alignment: .leading)
-        .padding(.horizontal, 26)
-        .padding(.top, 24)
-        .padding(.bottom, 30)
-        .frame(maxWidth: .infinity, alignment: .center)
-      }
-      .id(model.selection == .accounts ? ledgerDetail : nil)
-      .background(WorkbenchStyle.background)
-      .toolbar { toolbar }
-      .navigationTitle(model.databaseReady ? model.selection.title : "Vermögen öffnen")
     }
-    .navigationSplitViewStyle(.balanced)
     .tint(WorkbenchStyle.accent)
     .environment(\.locale, WorkbenchFormat.locale)
     .background {
@@ -83,6 +56,21 @@ struct RootView: View {
     .onChange(of: model.selection) { _, section in
       if section != .transfer { contextualImport = nil }
     }
+    .onChange(of: assetVisibility) { _, current in
+      if let focusedSecurity,
+        let security = model.document.securities.first(where: { $0.id == focusedSecurity }),
+        !current.includes(retired: security.retired)
+      {
+        self.focusedSecurity = nil
+      }
+      if let owner = ledgerDetail?.resolve(in: model.document) {
+        let retired = switch owner {
+        case .account(let account): account.retired
+        case .portfolio(let portfolio): portfolio.retired
+        }
+        if !current.includes(retired: retired) { ledgerDetail = nil }
+      }
+    }
     .sheet(item: $editor) { value in
       NativeEditorSheet(presentation: value, model: model)
     }
@@ -93,6 +81,7 @@ struct RootView: View {
         searchDestination = destination
         searching = false
       }
+      .id(hidesFinancialValues)
     }
     .alert(
       "Aktion fehlgeschlagen",
@@ -100,8 +89,49 @@ struct RootView: View {
     ) {
       Button("OK", role: .cancel) { model.error = nil }
     } message: {
-      Text(model.error ?? "")
+      Text(hidesFinancialValues ? FinancialVisibility.hiddenLabel : model.error ?? "")
     }
+    .environment(\.assetVisibility, assetVisibility)
+    .environment(\.hidesFinancialValues, hidesFinancialValues)
+  }
+
+  private var workbench: some View {
+    NavigationSplitView {
+      List(
+        selection: Binding<AppSection?>(
+          get: { model.selection },
+          set: { value in
+            if let value { model.selection = value }
+          })
+      ) {
+        sidebarSection(
+          "Portfolio",
+          sections: [.overview, .securities, .accounts, .groups, .watchlists])
+        sidebarSection(
+          "Analyse", sections: [.performance, .allocation, .trades, .payments, .dashboards])
+        sidebarSection("Buchungen & Import", sections: [.transactions, .plans, .transfer])
+        sidebarSection("Verwaltung", sections: [.currencies, .settings])
+      }
+      .listStyle(.sidebar)
+      .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
+      .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
+    } detail: {
+      ScrollView {
+        VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { sectionContent }
+          .id(model.documentIdentity)
+          .frame(maxWidth: 1380, alignment: .leading)
+          .padding(.horizontal, 26)
+          .padding(.top, 24)
+          .padding(.bottom, 30)
+          .frame(maxWidth: .infinity, alignment: .center)
+      }
+      .id(model.selection == .accounts ? ledgerDetail : nil)
+      .background(WorkbenchStyle.background)
+      .toolbar { toolbar }
+      .navigationTitle(model.projectName)
+      .navigationSubtitle(model.selection.title)
+    }
+    .navigationSplitViewStyle(.balanced)
     .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
   }
 
@@ -139,9 +169,24 @@ struct RootView: View {
         }
         .keyboardShortcut("k", modifiers: [.command])
         .help("Im Vermögen suchen (⌘K)")
+        Button {
+          hidesFinancialValues.toggle()
+        } label: {
+          Label(
+            financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye"
+          )
+          .labelStyle(.iconOnly)
+        }
+        .help(financialVisibilityAction)
+        .accessibilityIdentifier("financial-visibility-toggle")
+        .accessibilityValue(hidesFinancialValues ? FinancialVisibility.hiddenLabel : "Werte sichtbar")
         sectionToolbar
       }
     }
+  }
+
+  private var financialVisibilityAction: String {
+    hidesFinancialValues ? "Werte einblenden" : "Werte ausblenden"
   }
 
   @ViewBuilder private var sectionToolbar: some View {
@@ -196,7 +241,11 @@ struct RootView: View {
         Spacer(minLength: 8)
         if model.busy { ProgressView().controlSize(.mini) }
         if model.databaseReady {
-          Text(model.status.isEmpty ? "Lokal gespeichert" : model.status).lineLimit(1)
+          Text(
+            hidesFinancialValues
+              ? FinancialVisibility.hiddenLabel
+              : (model.status.isEmpty ? "Lokal gespeichert" : model.status)
+          ).lineLimit(1)
         }
       }.font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 13).padding(.vertical, 5)
     }.background(.bar)
@@ -258,7 +307,7 @@ struct RootView: View {
         TransferPage(model: model)
       }
     case .settings:
-      SettingsPage(model: model)
+      SettingsPage(model: model, showsInactiveAssets: $showsInactiveAssets)
     }
   }
 

@@ -1,10 +1,10 @@
-import Charts
 import Foundation
 import PortfolioCore
 import SwiftUI
 
 struct OverviewPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   let onImport: () -> Void
   let onFirstBooking: () -> Void
@@ -93,14 +93,14 @@ struct OverviewPage: View {
   }
 
   private func positions(_ holdings: [Holding]) -> some View {
-    Panel {
+    let visible = visibility.visibleHoldings(holdings, in: model.document)
+    return Panel {
       VStack(alignment: .leading, spacing: 10) {
-        PanelTitle(title: "Positionen", subtitle: "\(holdings.count) offene Bestände zum Stichtag") {
+        PanelTitle(title: "Positionen", subtitle: "\(visible.count) offene Bestände zum Stichtag") {
           Button("Alle Wertpapiere", action: onAllPositions)
         }.padding([.horizontal, .top], WorkbenchStyle.panelInset)
         HoldingsTable(
-          holdings: holdings, document: model.document, onSecurity: onSecurity,
-          limit: 7)
+          holdings: holdings, document: model.document, onSecurity: onSecurity)
       }
     }
   }
@@ -145,7 +145,7 @@ private struct OverviewHistoryPanel: View {
       Text(showsReturn ? "Zeitgewichtete Rendite" : "Gesamtvermögen")
         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
-      Text(
+      FinancialValue(
         showsReturn
           ? WorkbenchFormat.percent(overview?.twr, signed: true)
           : WorkbenchFormat.money(overview?.totalValue, currency)
@@ -177,6 +177,7 @@ private struct OverviewHistoryPanel: View {
 }
 
 private struct OverviewAssetMix: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let overview: Overview
   let onAllocation: () -> Void
 
@@ -190,8 +191,8 @@ private struct OverviewAssetMix: View {
 
   var body: some View {
     let slices = [
-      Slice(label: "Wertpapiere", value: overview.securitiesValue, color: WorkbenchStyle.teal),
-      Slice(label: "Konten", value: overview.cashValue, color: WorkbenchStyle.blue),
+      Slice(label: "Wertpapiere", value: overview.securitiesValue, color: WorkbenchChartStyle.primary),
+      Slice(label: "Konten", value: overview.cashValue, color: WorkbenchChartStyle.muted),
     ]
     let total = WorkbenchFormat.decimal(overview.totalValue)
     let amounts = slices.compactMap(\.amount)
@@ -200,19 +201,14 @@ private struct OverviewAssetMix: View {
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle("Vermögensmix", "Wertpapiere und Kontensalden")
-        if showChart {
-          Chart(slices) { slice in
-            if let amount = slice.amount, amount > 0 {
-              SectorMark(
-                angle: .value("Wert", NSDecimalNumber(decimal: amount).doubleValue),
-                innerRadius: .ratio(0.72), angularInset: 1.5
-              )
-              .cornerRadius(2)
-              .foregroundStyle(slice.color)
-            }
-          }
-          .frame(height: 114)
-          .accessibilityHidden(true)
+        if showChart || hidesFinancialValues {
+          AllocationRingChart(
+            slices: slices.compactMap { slice in
+              guard let amount = slice.amount, amount > 0 else { return nil }
+              return AllocationRingChart.Slice(
+                id: slice.id, title: slice.label, amount: amount, color: slice.color)
+            },
+            currency: overview.baseCurrency, title: "Vermögensmix", height: 114)
         }
         VStack(spacing: 8) {
           ForEach(slices) { slice in
@@ -220,7 +216,7 @@ private struct OverviewAssetMix: View {
               Circle().fill(slice.color).frame(width: 8, height: 8).accessibilityHidden(true)
               Text(slice.label)
               Spacer(minLength: 4)
-              Text(WorkbenchFormat.money(slice.value, overview.baseCurrency))
+              FinancialValue(WorkbenchFormat.money(slice.value, overview.baseCurrency))
                 .monospacedDigit().fontWeight(.medium)
             }
             .font(.subheadline)
@@ -239,21 +235,35 @@ private struct OverviewAssetMix: View {
 
 struct ReportScopePicker: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
+
   var body: some View {
     let document = model.document
     let labels = BookingImportLabels(document)
+    let portfolios = visibility.portfolios(in: document)
+    let hiddenSelection: Bool = {
+      if case .portfolio(let id) = model.reportScopeSelection {
+        return !portfolios.contains { $0.id == id }
+      }
+      return false
+    }()
     if !document.accounts.isEmpty || !document.portfolios.isEmpty {
-      Picker("Berichtsbereich", selection: $model.reportScopeSelection) {
+      Picker(
+        "Berichtsbereich",
+        selection: Binding(
+          get: { hiddenSelection ? .client : model.reportScopeSelection },
+          set: { model.reportScopeSelection = $0 })
+      ) {
         Text("Gesamtes Portfolio").tag(ReportScopeSelection.client)
         if let groups = document.portfolioGroups, !groups.isEmpty {
           Section("Kontengruppen") {
             ForEach(groups) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
           }
         }
-        if !document.portfolios.isEmpty {
+        if !portfolios.isEmpty {
           Section("Depots mit Verrechnungskonto") {
-            ForEach(document.portfolios) {
-              Text("Depot · \(labels.portfolio($0.id))")
+            ForEach(portfolios) {
+              Text("Depot · \(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))")
                 .tag(ReportScopeSelection.portfolio($0.id))
             }
           }
@@ -268,6 +278,9 @@ struct ReportScopePicker: View {
       }
       .frame(maxWidth: 280)
       .help("Gemeinsamer Filter für Übersicht und Berichte")
+      .onChange(of: hiddenSelection, initial: true) { _, hidden in
+        if hidden { model.reportScopeSelection = .client }
+      }
     }
   }
 }
@@ -303,44 +316,70 @@ func valuationWarnings(_ overview: Overview?) -> [String] {
 }
 
 struct HoldingsTable: View {
+  @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @State private var sortOrder: [KeyPathComparator<Item>]?
+  @State private var privateNameOrder: SortOrder = .forward
   let holdings: [Holding]
   let document: PortfolioDocument
   let onSecurity: (String) -> Void
-  var limit: Int = 100_000
 
   private struct Item: Identifiable {
     let id: String
     let holding: Holding
     let ticker: String?
+    let shares: Decimal?
+    let price: Decimal?
+    let value: Decimal?
   }
 
-  private var rows: [Item] {
+  private func rows(_ holdings: [Holding]) -> [Item] {
     let securities = Dictionary(
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    let commonCurrency = Set(holdings.map(\.currency)).count == 1
-    let sorted = holdings.sorted { lhs, rhs in
-      if commonCurrency, let left = WorkbenchFormat.decimal(lhs.value),
-        let right = WorkbenchFormat.decimal(rhs.value), left != right
-      {
-        return left > right
-      }
-      return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
-    }
-    return sorted.prefix(limit).map { holding in
+    return holdings.map { holding in
       Item(
         id: "\(holding.securityId)/\(holding.portfolioId ?? "")", holding: holding,
-        ticker: securities[holding.securityId]?.ticker)
+        ticker: securities[holding.securityId]?.ticker,
+        shares: WorkbenchFormat.decimal(holding.shares), price: WorkbenchFormat.decimal(holding.price),
+        value: WorkbenchFormat.decimal(holding.value))
     }
   }
 
   var body: some View {
-    if holdings.isEmpty {
-      EmptyPanel(
-        "Keine offenen Positionen",
-        "Bestände erscheinen nach einem Import oder einer Wertpapierbuchung.")
+    let visible = visibility.visibleHoldings(holdings, in: document)
+    if visible.isEmpty {
+      if holdings.isEmpty {
+        EmptyPanel(
+          "Keine offenen Positionen",
+          "Bestände erscheinen nach einem Import oder einer Wertpapierbuchung.")
+      } else {
+        EmptyPanel(
+          "Keine sichtbaren Positionen",
+          "Inaktive Bestände kannst du unter Einstellungen → Allgemein einblenden.")
+      }
     } else {
-      Table(rows) {
-        TableColumn("Wertpapier") { row in
+      let nameSort = KeyPathComparator(\Item.holding.name, comparator: .localizedStandard)
+      let defaultSort = Set(visible.map(\.currency)).count == 1
+        ? KeyPathComparator(\Item.value, order: .reverse)
+        : nameSort
+      let sorting = Binding(
+        get: {
+          guard hidesFinancialValues else { return sortOrder ?? [defaultSort] }
+          return [KeyPathComparator(
+            \Item.holding.name, comparator: .localizedStandard, order: privateNameOrder)]
+        },
+        set: { comparators in
+          if hidesFinancialValues {
+            if let name = comparators.first(where: { $0.keyPath == \Item.holding.name }) {
+              privateNameOrder = name.order
+            }
+          } else {
+            sortOrder = comparators
+          }
+        })
+      let sortedRows = rows(visible).sorted(using: sorting.wrappedValue + [nameSort])
+      Table(sortedRows, sortOrder: sorting) {
+        TableColumn("Wertpapier", sortUsing: nameSort) { row in
           Button {
             onSecurity(row.holding.securityId)
           } label: {
@@ -350,28 +389,34 @@ struct HoldingsTable: View {
             }
           }.buttonStyle(.plain)
         }.width(min: 170)
-        TableColumn("Stück") { row in
-          Text(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
+        TableColumn("Stück", sortUsing: KeyPathComparator(\Item.shares)) { row in
+          FinancialValue(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
-        TableColumn("Kurs") { row in
-          Text(WorkbenchFormat.money(row.holding.price, row.holding.currency)).monospacedDigit()
+        TableColumn("Kurs", sortUsing: KeyPathComparator(\Item.price)) { row in
+          FinancialValue(
+            WorkbenchFormat.money(row.holding.price, row.holding.currency)
+          ).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
-        TableColumn("Marktwert") { row in
-          Text(WorkbenchFormat.money(row.holding.value, row.holding.currency)).monospacedDigit()
+        TableColumn("Marktwert", sortUsing: KeyPathComparator(\Item.value)) { row in
+          FinancialValue(
+            WorkbenchFormat.money(row.holding.value, row.holding.currency)
+          ).monospacedDigit()
             .fontWeight(.medium)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 90, ideal: 115)
-        TableColumn("Kursgewinn") { row in
-          Text(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
-            .foregroundStyle(WorkbenchFormat.percentColor(row.holding.gainPercent))
+        TableColumn("Kursgewinn", sortUsing: KeyPathComparator(\Item.holding.gainPercent)) { row in
+          FinancialValue(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
+            .foregroundStyle(
+              hidesFinancialValues ? Color.secondary
+                : WorkbenchFormat.percentColor(row.holding.gainPercent))
             .monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 80, ideal: 92)
       }
       .tableStyle(.inset(alternatesRowBackgrounds: true))
-      .frame(height: min(310, CGFloat(min(limit, holdings.count) * 37 + 30)))
+      .frame(height: tableHeight(visible.count, rowHeight: 37, maxHeight: 310))
     }
   }
 }

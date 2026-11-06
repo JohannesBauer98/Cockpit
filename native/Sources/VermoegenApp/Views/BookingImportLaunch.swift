@@ -59,13 +59,14 @@ struct BookingImportTargets: Equatable, Sendable {
 
   func context(
     in document: PortfolioDocument, currencyAccounts: [String: String] = [:],
+    pdfTransferAccountId: String? = nil,
     allowPortfolioOnly: Bool = false
   ) throws -> ImportContext {
     if let portfolioId, !document.portfolios.contains(where: { $0.id == portfolioId }) {
       throw ViewInputError("Das gewählte Zieldepot ist nicht mehr vorhanden.")
     }
     guard let accountId else {
-      guard allowPortfolioOnly, let portfolioId else {
+      guard allowPortfolioOnly, let portfolioId, pdfTransferAccountId == nil else {
         throw ViewInputError("Wähle ein Zielkonto aus.")
       }
       return ImportContext(
@@ -79,9 +80,18 @@ struct BookingImportTargets: Equatable, Sendable {
       currency != account.currency
         && document.accounts.contains { $0.id == id && $0.currency == currency }
     }
+    let pdfTransferAccount: Account?
+    if let id = pdfTransferAccountId {
+      guard id != account.id,
+        let target = document.accounts.first(where: { $0.id == id && $0.currency == account.currency })
+      else { throw ViewInputError("Wähle ein anderes Gegenkonto in derselben Währung.") }
+      pdfTransferAccount = target
+    } else {
+      pdfTransferAccount = nil
+    }
     return ImportContext(
       accountId: account.id, portfolioId: portfolioId, baseCurrency: document.baseCurrency,
       existingSecurities: document.securities, accountCurrency: account.currency,
-      currencyAccountIds: mappedAccounts)
+      currencyAccountIds: mappedAccounts, pdfTransferAccount: pdfTransferAccount)
   }
 }

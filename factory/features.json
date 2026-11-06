@@ -393,9 +393,11 @@
       "area": "storage",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Lokale autoritative Datenbank; PP nutzt XML als Dateiformat. Komprimierter echter XML/SQLite/XML-Rundlauf mit Original-PP-Bericht verglichen; alle7 geprüften Sektionen identisch.",
+      "scope": "Pro Vermögen eine autoritative lokale SQLite-Datei. Startauswahl mit getrennten Dateien und Umstieg vom alten Speicherpfad. Modellprüfungen decken den Wechsel mit eigenem Undo/Redo, ungültige und verschobene Pfade sowie eine unabhängig bearbeitete Sicherung ab. Der frühere XML/SQLite/XML-Rundlauf stimmt in allen sieben geprüften Sektionen mit dem Originalbericht überein.",
       "evidence": [
-        "reference/native-compressed-roundtrip.comparison.json"
+        "reference/native-compressed-roundtrip.comparison.json",
+        "native/Checks/PersistenceChecks.swift",
+        "native/UITests/AppModelPortfolioLifecycleChecks.swift"
       ]
     },
     {
@@ -404,13 +406,26 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; der Checkpoint führt die sichtbare Bedienprobe separat. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten. Prüfbarer Testumfang: PDF-Buchungsdetails mit einzelnen Gebühren/Steuern/FX und Gegenbuchungen; direkte Konto-/Einzahlungsaktionen für neue Dateien; Projekt-/Revisionsbindung für Bearbeitungsdialoge, CSV und Dateiersatz. Neu gruppierte Seitenleiste, native Vermögens-/Renditeübersicht, Kennzahlen, Positionen und Aufteilung. Import- und Vorschaupfade überarbeitet. Journal, Suche und Detailnavigation behandeln Konto und Depot typisiert.",
+      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; der Checkpoint führt die sichtbare Bedienprobe separat. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten. 17 tatsächliche AppModel-/SQLite-Prüfungen: fehlerhafte und veraltete CSV-Vorschauen ohne Mutation, gültiger FX-Kauf als eine Revision, Wiederöffnen, XML, Duplikate und gemeinsames Undo/Redo. Test-Workspace wird explizit injiziert, ohne Credentials oder Scheduler zu starten. Prüfbarer Testumfang: PDF-Buchungsdetails mit einzelnen Gebühren/Steuern/FX und Gegenbuchungen; direkte Konto-/Einzahlungsaktionen für neue Dateien; Projekt-/Revisionsbindung für Bearbeitungsdialoge, CSV und Dateiersatz. Neu gruppierte Seitenleiste, native Vermögens-/Renditeübersicht, Kennzahlen, Positionen und Aufteilung. Die Übersicht zeigt alle offenen Bestände im gewählten Berichtsbereich gemäß dem Sichtbarkeitsfilter. Bei eingeblendeten Werten wechseln alle fünf Spaltenköpfe zwischen aufsteigender und absteigender Sortierung. Import- und Vorschaupfade überarbeitet. Journal, Suche und Detailnavigation behandeln Konto und Depot typisiert. Der native Datenschutzmodus maskiert Finanzwerte in Ansichten und Tabellen, blendet Diagramme und Finanzvorschauen aus und nimmt Beträge aus der Suche. Native Prüfungen decken den Suchindex und den Buchungsfilter im ausgeblendeten Zustand ab.",
       "evidence": [
         "native/UITests/main.swift",
         "reference/native-checkpoint.json",
         "reference/dashboard-series-selection.pp-0.90.0.json",
         "reference/native-app-import.comparison.json",
         "reference/native-testable-workflows.comparison.json"
+      ]
+    },
+    {
+      "id": "ui.asset-visibility",
+      "title": "Inaktive Wertpapiere, Konten und Depots einblenden",
+      "area": "ui",
+      "status": "implemented",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
+      "scope": "Inaktive Wertpapiere und Depots sind in Stammdaten, Bestandszeilen, gefilterten Auswahlen und Suche standardmäßig ausgeblendet. Unter Konten & Depots gilt das für beide Listen. Die globale Anzeigeeinstellung unter Einstellungen → Allgemein blendet sie wieder ein und bleibt über Datenbankwechsel und Neustarts hinweg erhalten. Bestehende Buchungen, gewählte Referenzen und berechnete Portfoliogesamtwerte bleiben erhalten. Einzelne Auswertungen wie die Marktwertverteilung beziehen sich auf die sichtbaren Zeilen. Der PP-Vergleich deckt aktive und vollständige Modelllisten ab.",
+      "evidence": [
+        "native/UITests/AssetVisibilityChecks.swift",
+        "reference/asset-visibility.pp-0.90.0.json",
+        "reference/native-asset-visibility.comparison.json"
       ]
     },
     {

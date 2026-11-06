@@ -49,6 +49,7 @@ private struct ChartProfilesSheet: View {
   @ObservedObject var model: AppModel
   let onSave: (ChartProfile?) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var profiles: [ChartProfile]
   @State private var set: ChartProfileSet
   @State private var selected: String
@@ -170,8 +171,11 @@ private struct ChartProfilesSheet: View {
         let existing = Set(rows.map(\.id))
         let offered = options.filter {
           !existing.contains($0.id) && $0.matches(search)
+            && (set != .performance || visibility.includes(retired: $0.retired))
         }
-        if set == .performance { TextField("Benchmarks suchen", text: $search) }
+        if set == .performance {
+          TextField("Benchmarks suchen", text: $search)
+        }
         Picker("Reihe hinzufügen", selection: $addID) {
           Text("Bitte wählen").tag("")
           if !addID.isEmpty && !offered.contains(where: { $0.id == addID }) {

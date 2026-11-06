@@ -5,6 +5,7 @@ import SwiftUI
 struct WatchlistsPage: View {
   @ObservedObject var model: AppModel
   let onSecurity: (String) -> Void
+  @Environment(\.assetVisibility) private var visibility
   @State private var editing: EditableItem<Watchlist>?
 
   var body: some View {
@@ -25,31 +26,32 @@ struct WatchlistsPage: View {
       }
     } else {
       let securities = Dictionary(
-        model.document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        visibility.securities(in: model.document).map { ($0.id, $0) },
+        uniquingKeysWith: { first, _ in first })
       LazyVGrid(
         columns: [GridItem(.adaptive(minimum: 230), spacing: 10)], alignment: .leading, spacing: 10
       ) {
         ForEach(model.document.watchlists) { list in
+          let members = list.securityIds.compactMap { securities[$0] }
           Panel {
             VStack(alignment: .leading, spacing: 8) {
-              PanelTitle(title: list.name, subtitle: "\(list.securityIds.count) Wertpapiere") {
+              PanelTitle(title: list.name, subtitle: "\(members.count) sichtbare Wertpapiere") {
                 EditButton(label: "\(list.name) bearbeiten") { editing = EditableItem(row: list) }
               }
               SelectionQuoteUpdateMenu(
-                model: model, securities: list.securityIds.compactMap { securities[$0] },
+                model: model, securities: members,
                 title: "Kurse dieser Watchlist")
-              if list.securityIds.isEmpty {
-                Text("Noch keine Wertpapiere zugeordnet.").font(.caption).foregroundStyle(
-                  .secondary)
+              if members.isEmpty {
+                Text(list.securityIds.isEmpty
+                  ? "Noch keine Wertpapiere zugeordnet." : "Keine sichtbaren Wertpapiere.")
+                  .font(.caption).foregroundStyle(.secondary)
               }
-              ForEach(list.securityIds, id: \.self) { id in
-                if let item = securities[id] {
-                  Button {
-                    onSecurity(id)
-                  } label: {
-                    Label(item.name, systemImage: "arrow.up.right")
-                  }.buttonStyle(.link).lineLimit(1)
-                }
+              ForEach(members) { item in
+                Button {
+                  onSecurity(item.id)
+                } label: {
+                  Label(assetStatusLabel(item.name, retired: item.retired), systemImage: "arrow.up.right")
+                }.buttonStyle(.link).lineLimit(1)
               }
               Spacer(minLength: 0)
             }.padding(12)
@@ -67,6 +69,7 @@ private struct WatchlistSheet: View {
   let row: Watchlist?
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var name: String
   @State private var members: Set<String>
   @State private var search = ""
@@ -89,13 +92,13 @@ private struct WatchlistSheet: View {
       Section("\(members.count) ausgewählt") {
         SearchField(placeholder: "Wertpapier suchen", value: $search)
         ForEach(
-          model.document.securities.filter {
+          visibility.securities(in: model.document).filter {
             search.isEmpty || $0.name.localizedStandardContains(search)
               || $0.isin?.localizedStandardContains(search) == true
           }
         ) { item in
           Toggle(
-            item.name,
+            assetStatusLabel(item.name, retired: item.retired),
             isOn: Binding(
               get: { members.contains(item.id) },
               set: { selected in
@@ -198,7 +201,7 @@ struct PlansPage: View {
         Text(row.interval > 100 ? "Alle \(row.interval - 100) W." : "Alle \(row.interval) M.")
       }.width(min: 69, ideal: 89)
       TableColumn("Betrag") { row in
-        Text(WorkbenchFormat.money(row.amount, currency(row))).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(row.amount, currency(row))).monospacedDigit()
       }.width(min: 72)
       TableColumn("Ausführungen") { row in Text(String(row.transactionIds.count)).monospacedDigit()
       }.width(min: 69)
@@ -230,6 +233,7 @@ struct PlanSheet: View {
   private let launch: SecurityPlanLaunch?
   @ObservedObject var model: AppModel
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var name: String
   @State private var type: String
   @State private var account: String
@@ -278,11 +282,15 @@ struct PlanSheet: View {
       if type == "PURCHASE_OR_DELIVERY" {
         Picker("Wertpapier", selection: $security) {
           Text("Bitte wählen").tag("")
-          ForEach(model.document.securities) { Text($0.name).tag($0.id) }
+          ForEach(visibility.securities(in: model.document, retaining: [security])) {
+            Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
+          }
         }
         Picker("Depot", selection: $portfolio) {
           Text("Bitte wählen").tag("")
-          ForEach(model.document.portfolios) { Text($0.name).tag($0.id) }
+          ForEach(visibility.portfolios(in: model.document, retaining: [portfolio])) {
+            Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
+          }
         }
       }
       Picker("Konto", selection: $account) {
@@ -302,7 +310,7 @@ struct PlanSheet: View {
       TextField("Notiz", text: $note, axis: .vertical).lineLimit(2...3)
       Toggle("Fällige Buchungen automatisch erzeugen", isOn: $autoGenerate)
       if autoGenerate {
-        Text("Beim App-Start und täglich bei geöffneter App.").font(.caption).foregroundStyle(
+        Text("Beim Öffnen des Vermögens und täglich, solange es geöffnet ist.").font(.caption).foregroundStyle(
           .secondary)
       }
       if row != nil { Button("Sparplan löschen …", role: .destructive) { deleting = true } }

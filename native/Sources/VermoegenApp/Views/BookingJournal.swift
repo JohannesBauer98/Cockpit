@@ -88,10 +88,10 @@ struct BookingJournal {
 
   func rows(
     scope: BookingJournalScope, kind: String = "", dates: ClosedRange<String>? = nil,
-    search: String = ""
+    search: String = "", includeFinancialDetails: Bool = true
   ) -> [Transaction] {
     let query = WorkbenchFormat.trimmed(search)
-    let number = BookingNumberPrefix(query)
+    let number = includeFinancialDetails ? BookingNumberPrefix(query) : nil
     let kindGroup = BookingKindGroup(rawValue: kind)
     let members: Set<LedgerDetailTarget>?
     if case .group(let id) = scope {
@@ -122,7 +122,8 @@ struct BookingJournal {
       let security = row.securityId.flatMap { securities[$0] }
       let fields = [
         security?.name, security?.isin, security?.wkn, security?.ticker, names[row],
-        counterpart.flatMap { names[$0] }, row.note, bookingLabel(row.type), row.type,
+        counterpart.flatMap { names[$0] }, includeFinancialDetails ? row.note : nil,
+        bookingLabel(row.type), row.type,
       ]
       return fields.compactMap { $0 }.contains { $0.localizedStandardContains(query) }
         || number?.matches(row.amount) == true || number?.matches(row.shares) == true

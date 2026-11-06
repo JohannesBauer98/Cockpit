@@ -30,17 +30,20 @@ struct BookingDefaults: Equatable {
     case .portfolio(let portfolio): selectedPortfolio = portfolio
     case nil: break
     }
-    let portfolio =
-      selectedPortfolio
-      ?? document.portfolios.first { $0.retired != true } ?? document.portfolios.first
+    let portfolio = selectedPortfolio ?? document.portfolios.first { $0.retired != true }
     let account =
       selectedAccount
       ?? document.accounts.first { $0.retired != true } ?? document.accounts.first
     let type = context?.type ?? ""
-    let accountOnly = accountBookingTypes.contains(type) && !portfolioBookingTypes.contains(type)
+    let canUseAccount = accountBookingTypes.contains(type)
+    let canUsePortfolio = portfolioBookingTypes.contains(type)
+    let accountOnly = canUseAccount && !canUsePortfolio
+    let portfolioOnly = canUsePortfolio && !canUseAccount
+    let hasPortfolioChoice = portfolio != nil
+      || (!document.portfolios.isEmpty && (portfolioOnly || account == nil))
     let usePortfolio =
       selectedPortfolio != nil
-      || (selectedAccount == nil && portfolio != nil && (!accountOnly || account == nil))
+      || (selectedAccount == nil && hasPortfolioChoice && (!accountOnly || account == nil))
 
     ownerType = usePortfolio ? "portfolio" : "account"
     ownerId = (usePortfolio ? portfolio?.id : account?.id) ?? ""
