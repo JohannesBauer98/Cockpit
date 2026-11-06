@@ -191,7 +191,7 @@ struct SecuritiesPage: View {
       TableColumn(L10n.text("Letzter Kurs")) { row in
         VStack(alignment: .leading, spacing: 2) {
           let price = lastPrice(row)
-          FinancialValue(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
+          Text(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
           Text(WorkbenchFormat.dayLabel(price?.date)).font(.caption2).foregroundStyle(.secondary)
         }
       }.width(min: 83, ideal: 105)
@@ -432,7 +432,7 @@ private struct SecurityDetail: View {
         HStack(spacing: 22) {
           let newest = lastPrice(security)
           LabeledContent(L10n.text("Kursstand")) {
-            FinancialValue(WorkbenchFormat.quote(newest?.value, security.currency))
+            Text(WorkbenchFormat.quote(newest?.value, security.currency))
           }.fixedSize(horizontal: true, vertical: false)
           Text(WorkbenchFormat.dayLabel(newest?.date))
           if let wkn = security.wkn { Text("WKN: \(wkn)") }
@@ -504,7 +504,7 @@ private struct SecurityDetail: View {
               Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
             }.width(min: 105, ideal: 150)
             TableColumn(L10n.text("Kurs")) { row in
-              FinancialValue(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
+              Text(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
             }
             TableColumn(" ") { row in
               EditButton(label: L10n.text("Historischen Kurs bearbeiten")) {
@@ -541,7 +541,7 @@ private struct SecurityDetail: View {
         }
         if let latest = security.latest {
           HStack(spacing: 10) {
-            FinancialValue(WorkbenchFormat.quote(latest.value, security.currency))
+            Text(WorkbenchFormat.quote(latest.value, security.currency))
               .font(.headline).monospacedDigit()
             Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
           }.accessibilityElement(children: .combine)
@@ -549,17 +549,17 @@ private struct SecurityDetail: View {
             HStack(spacing: 16) {
               if let high = details.high {
                 LabeledContent(L10n.text("Tageshoch")) {
-                  FinancialValue(WorkbenchFormat.quote(high, security.currency))
+                  Text(WorkbenchFormat.quote(high, security.currency))
                 }.fixedSize(horizontal: true, vertical: false)
               }
               if let low = details.low {
                 LabeledContent(L10n.text("Tagestief")) {
-                  FinancialValue(WorkbenchFormat.quote(low, security.currency))
+                  Text(WorkbenchFormat.quote(low, security.currency))
                 }.fixedSize(horizontal: true, vertical: false)
               }
               if let volume = details.volume {
                 LabeledContent(L10n.text("Volumen")) {
-                  FinancialValue(WorkbenchFormat.number(volume))
+                  Text(WorkbenchFormat.number(volume))
                 }.fixedSize(horizontal: true, vertical: false)
               }
             }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -804,9 +804,7 @@ struct BookingTable: View {
         }
       }.width(min: 112, ideal: 210)
       TableColumn(L10n.text("Stück")) { row in
-        FinancialValue(
-          WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares)
-        ).monospacedDigit()
+        Text(WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares)).monospacedDigit()
       }.width(min: 55, ideal: 72)
       TableColumn(L10n.text("Betrag")) { row in
         FinancialValue(WorkbenchFormat.money(row.amount, row.currency))

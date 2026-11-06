@@ -2,6 +2,14 @@ import Charts
 import Foundation
 import SwiftUI
 
+// Use one unit-free scale for all lines so the chart retains their relative shape.
+func chartTrendScale(_ values: some Sequence<Double>) -> Double {
+  let magnitude = values.reduce(0.0) { largest, value in
+    value.isFinite ? max(largest, abs(value)) : largest
+  }
+  return magnitude > 0 ? magnitude : 1
+}
+
 struct ChartSelection<Value: Equatable>: Equatable {
   private var hovered: Value?
   private var pinned: Value?
