@@ -2,9 +2,10 @@ import SwiftUI
 
 @main struct VermoegenApp: App {
   @StateObject private var model = AppModel()
+  @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
   var body: some Scene {
     WindowGroup("Vermögen") {
-      RootView(model: model)
+      RootView(model: model, hidesFinancialValues: $hidesFinancialValues)
         .frame(minWidth: 1080, minHeight: 700)
         .onOpenURL { url in
           if url.pathExtension.lowercased() == "sqlite" { model.openDatabase(url) }
@@ -31,6 +32,11 @@ import SwiftUI
           !model.databaseReady || !model.redoAvailable)
       }
       CommandGroup(after: .toolbar) {
+        Button(hidesFinancialValues ? "Werte einblenden" : "Werte ausblenden") {
+          hidesFinancialValues.toggle()
+        }
+        .keyboardShortcut("h", modifiers: [.command, .shift])
+        Divider()
         Button("Neu berechnen", action: model.refresh).keyboardShortcut("r").disabled(
           !model.databaseReady)
       }

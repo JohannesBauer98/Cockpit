@@ -89,7 +89,7 @@ struct CurrenciesPage: View {
         }
         Divider()
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-          Text(
+          FinancialValue(
             "1 \(selected.id.base) = \(formattedReferenceRate(rows.last?.rate)) \(selected.id.quote)"
           )
           .font(.title2.weight(.semibold)).monospacedDigit()
@@ -97,7 +97,9 @@ struct CurrenciesPage: View {
             Text(WorkbenchFormat.dayLabel(latest.id)).font(.caption).foregroundStyle(.secondary)
           }
         }.accessibilityElement(children: .combine)
-        CurrencyHistoryChart(rows: rows, pair: selected.id)
+        FinancialContent(minHeight: 244) {
+          CurrencyHistoryChart(rows: rows, pair: selected.id)
+        }
       }.padding(14)
     }
     Panel {
@@ -119,7 +121,7 @@ struct CurrenciesPage: View {
           TableColumn("Basiswährung") { _ in Text(selected.id.base) }.width(min: 74, ideal: 99)
           TableColumn("Kurswährung") { _ in Text(selected.id.quote) }.width(min: 74, ideal: 99)
           TableColumn("Wechselkurs") { row in
-            Text(formattedReferenceRate(row.rate)).monospacedDigit()
+            FinancialValue(formattedReferenceRate(row.rate)).monospacedDigit()
               .textSelection(.enabled)
           }.width(min: 100, ideal: 180)
         }

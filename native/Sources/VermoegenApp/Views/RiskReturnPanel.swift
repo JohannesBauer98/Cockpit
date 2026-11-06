@@ -5,6 +5,7 @@ import SwiftUI
 struct RiskReturnPanel: View {
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let portfolioRisk: RiskMetrics
   let onSecurity: (String) -> Void
   @State private var returns: RiskReturnMetric = .twr
@@ -61,7 +62,7 @@ struct RiskReturnPanel: View {
             "Wähle einen Zeitraum mit Kursen und Beständen oder ergänze einen Benchmark.",
             symbol: "chart.dots.scatter")
         } else {
-          chart(points)
+          FinancialContent(minHeight: 258) { chart(points) }
           table(points)
           let unavailable = series.count - points.count
           if unavailable > 0 {
@@ -153,7 +154,13 @@ struct RiskReturnPanel: View {
   }
 
   private func table(_ points: [RiskReturnPoint]) -> some View {
-    Table(points.sorted { $0.volatility < $1.volatility }) {
+    let ordered = points.sorted { left, right in
+      if hidesFinancialValues {
+        return left.series.name.localizedStandardCompare(right.series.name) == .orderedAscending
+      }
+      return left.volatility < right.volatility
+    }
+    return Table(ordered) {
       TableColumn("Datenreihe") { point in
         if let id = point.series.securityId {
           Button(point.series.name) { onSecurity(id) }.buttonStyle(.link).lineLimit(1)
@@ -165,10 +172,10 @@ struct RiskReturnPanel: View {
         Text(point.series.kind.rawValue).foregroundStyle(color(point.series.kind))
       }.width(min: 70, ideal: 90)
       TableColumn(measure.rawValue) { point in
-        Text(WorkbenchFormat.percent(point.volatility)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.percent(point.volatility)).monospacedDigit()
       }.width(min: 96, ideal: 116)
       TableColumn(returns.title) { point in
-        Text(WorkbenchFormat.percent(point.performance, signed: true)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.percent(point.performance, signed: true)).monospacedDigit()
       }.width(min: 100, ideal: 140)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
       .frame(height: tableHeight(points.count, rowHeight: 26, maxHeight: 245))

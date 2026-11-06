@@ -215,6 +215,10 @@ struct DashboardSeriesChart: View {
   @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
+    FinancialContent(minHeight: height) { chartContent }
+  }
+
+  @ViewBuilder private var chartContent: some View {
     if !output.series.contains(where: \.drawsMarks) {
       if output.series.contains(where: { !$0.points.isEmpty }) {
         EmptyPanel(

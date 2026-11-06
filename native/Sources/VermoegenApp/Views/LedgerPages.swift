@@ -182,7 +182,7 @@ struct SecuritiesPage: View {
       TableColumn("Letzter Kurs") { row in
         VStack(alignment: .leading, spacing: 2) {
           let price = lastPrice(row)
-          Text(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
+          FinancialValue(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
           Text(WorkbenchFormat.dayLabel(price?.date)).font(.caption2).foregroundStyle(.secondary)
         }
       }.width(min: 83, ideal: 105)
@@ -371,6 +371,7 @@ private struct SecurityPlanButton: View {
 }
 
 private struct SecurityDetail: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let security: Security
   @ObservedObject var model: AppModel
   let back: () -> Void
@@ -419,13 +420,14 @@ private struct SecurityDetail: View {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 22) {
           let newest = lastPrice(security)
-          Text(
-            "Kursstand \(WorkbenchFormat.quote(newest?.value, security.currency))")
+          LabeledContent("Kursstand") {
+            FinancialValue(WorkbenchFormat.quote(newest?.value, security.currency))
+          }.fixedSize(horizontal: true, vertical: false)
           Text(WorkbenchFormat.dayLabel(newest?.date))
           if let wkn = security.wkn { Text("WKN: \(wkn)") }
           StatusPill(active: security.retired != true)
         }.font(.subheadline).monospacedDigit()
-        if let note = security.note, !note.isEmpty {
+        if !hidesFinancialValues, let note = security.note, !note.isEmpty {
           Text(note).foregroundStyle(.secondary).textSelection(.enabled)
         }
       }.padding(13)
@@ -441,7 +443,7 @@ private struct SecurityDetail: View {
             Text("Gesamt").tag("all")
           }.pickerStyle(.segmented).labelsHidden().frame(width: 110)
         }
-        quoteChart
+        FinancialContent(minHeight: 215) { quoteChart }
         let feed = security.feed ?? "MANUAL"
         if feed != "MANUAL" {
           HStack {
@@ -482,7 +484,7 @@ private struct SecurityDetail: View {
               Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
             }.width(min: 105, ideal: 150)
             TableColumn("Kurs") { row in
-              Text(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
             }
             TableColumn(" ") { row in
               EditButton(label: "Historischen Kurs bearbeiten") {
@@ -515,20 +517,26 @@ private struct SecurityDetail: View {
         }
         if let latest = security.latest {
           HStack(spacing: 10) {
-            Text(WorkbenchFormat.quote(latest.value, security.currency))
+            FinancialValue(WorkbenchFormat.quote(latest.value, security.currency))
               .font(.headline).monospacedDigit()
             Text(WorkbenchFormat.dayLabel(latest.date)).font(.caption).foregroundStyle(.secondary)
           }.accessibilityElement(children: .combine)
           if let details = security.latestDetails {
             HStack(spacing: 16) {
               if let high = details.high {
-                Text("Tageshoch \(WorkbenchFormat.quote(high, security.currency))")
+                LabeledContent("Tageshoch") {
+                  FinancialValue(WorkbenchFormat.quote(high, security.currency))
+                }.fixedSize(horizontal: true, vertical: false)
               }
               if let low = details.low {
-                Text("Tagestief \(WorkbenchFormat.quote(low, security.currency))")
+                LabeledContent("Tagestief") {
+                  FinancialValue(WorkbenchFormat.quote(low, security.currency))
+                }.fixedSize(horizontal: true, vertical: false)
               }
               if let volume = details.volume {
-                Text("Volumen \(WorkbenchFormat.number(volume))")
+                LabeledContent("Volumen") {
+                  FinancialValue(WorkbenchFormat.number(volume))
+                }.fixedSize(horizontal: true, vertical: false)
               }
             }.font(.caption).foregroundStyle(.secondary).monospacedDigit()
           }
@@ -664,7 +672,7 @@ struct AccountsPage: View {
       }.width(min: 130, ideal: 220)
       TableColumn("Währung", value: \.currency).width(min: 62, ideal: 82)
       TableColumn("Saldo") { row in
-        Text(
+        FinancialValue(
           WorkbenchFormat.money(
             NSDecimalNumber(decimal: balances[row.id] ?? 0).stringValue, row.currency)
         ).monospacedDigit()
@@ -719,6 +727,7 @@ struct AccountsPage: View {
 }
 
 struct BookingTable: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let rows: [PortfolioCore.Transaction]
   let document: PortfolioDocument
   var selection: Binding<Set<String>>? = nil
@@ -763,17 +772,19 @@ struct BookingTable: View {
       TableColumn("Wertpapier") { row in
         VStack(alignment: .leading, spacing: 2) {
           Text(row.securityId.flatMap { securities[$0] } ?? "—").lineLimit(1)
-          if let note = row.note, !note.isEmpty {
+          if !hidesFinancialValues, let note = row.note, !note.isEmpty {
             Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(note)
           }
         }
       }.width(min: 112, ideal: 210)
       TableColumn("Stück") { row in
-        Text(WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares))
-          .monospacedDigit()
+        FinancialValue(
+          WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares)
+        ).monospacedDigit()
       }.width(min: 55, ideal: 72)
       TableColumn("Betrag") { row in
-        Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit().fontWeight(.medium)
+        FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
+          .monospacedDigit().fontWeight(.medium)
       }.width(min: 83, ideal: 110)
       TableColumn(" ") { row in EditButton(label: "Buchung bearbeiten") { edit(row) } }.width(30)
     }

@@ -99,6 +99,20 @@ try require(
   Set(transactionMatches.map(\.id)) == [.transaction("cashBuy"), .transaction("portfolioBuy")]
     && searchIndex.results(matching: "unbekannter Name").isEmpty,
   "Globale Suche findet Buchungen über mehrere Felder")
+let privateSearchIndex = WorkbenchSearchIndex(
+  document: lookupDocument, sections: [], hidesFinancialValues: true)
+let privateTransactions = privateSearchIndex.results(matching: "kauf appl")
+try require(
+  Set(privateTransactions.map(\.id)) == [.transaction("cashBuy"), .transaction("portfolioBuy")]
+    && privateTransactions.allSatisfy {
+      !$0.subtitle.contains("100") && !$0.subtitle.contains("Teilposition")
+    },
+  "Ausgeblendete Buchungswerte und Notizen fehlen in den Suchergebnissen; die Navigation bleibt möglich")
+try require(
+  !searchIndex.results(matching: "100").isEmpty
+    && privateSearchIndex.results(matching: "100").isEmpty
+    && privateSearchIndex.results(matching: "Teilposition").isEmpty,
+  "Die Suche verrät ausgeblendete Beträge und Notizen auch nicht über die Trefferliste")
 try require(
   discoveryCurrency("USD") == "USD" && discoveryCurrency(nil) == nil
     && discoveryCurrency("GBp") == nil && discoveryCurrency("EUR ") == nil,
@@ -2665,6 +2679,14 @@ try require(
   try require(
     journal.rows(scope: .all, search: "10,0").isEmpty,
     "Dezimale Präfixsuche verlangt denselben Vorkommaanteil")
+  for search in ["100,9", "1,235", "Verbleibt"] {
+    try require(
+      journal.rows(scope: .all, search: search, includeFinancialDetails: false).isEmpty,
+      "Journal-Suche mit ausgeblendeten Werten berücksichtigt Betrag, Stück und Notiz nicht")
+  }
+  try require(
+    journal.rows(scope: .all, search: "AB1234", includeFinancialDetails: false) == [purchase],
+    "Journal-Suche mit ausgeblendeten Werten findet weiterhin Wertpapierkennungen")
   try require(
     journal.rows(scope: .all, kind: BookingKindGroup.taxes.rawValue) == [purchase]
       && journal.rows(scope: .all, kind: BookingKindGroup.fees.rawValue) == [purchase]
