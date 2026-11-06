@@ -1,0 +1,1110 @@
+{
+  "method": "YahooSearchProvider.search (unchanged provider/parser bytecode; fixture-only WebAccess)",
+  "cases": [
+    {
+      "id": "lookup-precedence",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "AAPL",
+          "name": "Lookup name",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "AAPL.DE",
+          "name": "German",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "symbol-identity-not-exchange",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "ABC",
+          "name": "Lookup",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "abc",
+          "name": "Case sensitive",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "empty-lookup",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "X",
+          "name": "X",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "empty-symbols",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "Y",
+          "name": "Y",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "both-empty",
+      "results": [],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "nine-results",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "S0",
+          "name": "S0",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S1",
+          "name": "S1",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S2",
+          "name": "S2",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S3",
+          "name": "S3",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S4",
+          "name": "S4",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S5",
+          "name": "S5",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S6",
+          "name": "S6",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S7",
+          "name": "S7",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S8",
+          "name": "S8",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "ten-results",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "S0",
+          "name": "S0",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S1",
+          "name": "S1",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S2",
+          "name": "S2",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S3",
+          "name": "S3",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S4",
+          "name": "S4",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S5",
+          "name": "S5",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S6",
+          "name": "S6",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S7",
+          "name": "S7",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S8",
+          "name": "S8",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S9",
+          "name": "S9",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": true,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "lookup-25",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "S0",
+          "name": "S0",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S1",
+          "name": "S1",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S2",
+          "name": "S2",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S3",
+          "name": "S3",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S4",
+          "name": "S4",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S5",
+          "name": "S5",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S6",
+          "name": "S6",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S7",
+          "name": "S7",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S8",
+          "name": "S8",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S9",
+          "name": "S9",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S10",
+          "name": "S10",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S11",
+          "name": "S11",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S12",
+          "name": "S12",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S13",
+          "name": "S13",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S14",
+          "name": "S14",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S15",
+          "name": "S15",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S16",
+          "name": "S16",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S17",
+          "name": "S17",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S18",
+          "name": "S18",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S19",
+          "name": "S19",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S20",
+          "name": "S20",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S21",
+          "name": "S21",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S22",
+          "name": "S22",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S23",
+          "name": "S23",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S24",
+          "name": "S24",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "S25",
+          "name": "S25",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": true,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "name-type-priority",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "ETF",
+          "name": "Full",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "Xetra",
+          "securityType": "ETF"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "FUND",
+          "name": "Long fund",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "offener Fonds"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "invalid-rows-skipped",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "OK",
+          "name": "OK",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "lookup-first-result-only",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "FIRST",
+          "name": "FIRST",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        },
+        {
+          "provider": "YAHOO",
+          "symbol": "NEXT",
+          "name": "NEXT",
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": "NMS",
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "missing-name-ticker-display",
+      "results": [
+        {
+          "provider": "YAHOO",
+          "symbol": "NAMELESS",
+          "name": null,
+          "currency": null,
+          "isin": null,
+          "wkn": null,
+          "exchange": null,
+          "securityType": "Aktie"
+        }
+      ],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "AAPL / EUR & +"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "AAPL / EUR & +",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    },
+    {
+      "id": "empty-finance-result",
+      "results": [],
+      "moreResultsAvailable": false,
+      "requests": [
+        {
+          "parameters": {
+            "region": "DE",
+            "start": "0",
+            "corsDomain": "de.finance.yahoo.com",
+            "count": "25",
+            "lang": "de-DE",
+            "formatted": "true",
+            "type": "all",
+            "query": "No such symbol"
+          },
+          "path": "/v1/finance/lookup",
+          "host": "query2.finance.yahoo.com"
+        },
+        {
+          "parameters": {
+            "multiQuoteQueryId": "multi_quote_single_token_query",
+            "quotesQueryId": "tss_match_phrase_query",
+            "region": "DE",
+            "enableCb": "false",
+            "enableNavLinks": "false",
+            "quotesCount": "6",
+            "lang": "de-DE",
+            "newsCount": "0",
+            "enableEnhancedTrivialQuery": "false",
+            "enableFuzzyQuery": "false",
+            "q": "No such symbol",
+            "newsQueryId": "news_cie_vespa"
+          },
+          "path": "/v1/finance/search",
+          "host": "query2.finance.yahoo.com"
+        }
+      ]
+    }
+  ],
+  "network": false,
+  "errors": [],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "40feab5520684769818c9beb6811e196df579167f8fc5cfd06075281ddeb3bb3",
+    "harnessSha256": "d4f567677e1a8e2724452ce84837e55de159b5e48b520dd5168c424dd98f17ad",
+    "transportFixtureSha256": "e4ed2fae201559a05bcbdc8805cda1e8e8bdc065b4279292c9d903267a39f081",
+    "originalHelperBytecodeSha256": {
+      "name/abuchen/portfolio/util/OnlineHelper.class": "2610d76b4993035deaa9d9c1743f834712f134ee99fffef6a1022d27623c050e",
+      "name/abuchen/portfolio/util/TextUtil.class": "ff07250771e70468fbd361e18f070a5598e131e808df88d32095a0a8e60e06be"
+    },
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-06T01:10:46.942178+00:00"
+  }
+}

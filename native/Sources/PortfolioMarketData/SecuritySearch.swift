@@ -93,14 +93,19 @@ public func parseYahooSecuritySearch(_ data: Data) throws -> [SecuritySearchResu
   guard let json = try searchJSON(data) as? [String: Any] else {
     throw MarketDataError.invalid("Yahoo hat keine gültige Suchantwort geliefert.")
   }
+  if let finance = json["finance"] as? [String: Any],
+    let error = finance["error"], !(error is NSNull) {
+    throw MarketDataError.invalid("Yahoo meldet einen Fehler bei der Suche.")
+  }
   let rows: [Any]
   if let quotes = json["quotes"] as? [Any] {
     rows = quotes
   } else if let finance = json["finance"] as? [String: Any],
-    let results = finance["result"] as? [[String: Any]],
-    let documents = results.first?["documents"] as? [Any]
+    let results = finance["result"] as? [[String: Any]]
   {
-    rows = documents
+    if results.isEmpty { rows = [] }
+    else if let documents = results.first?["documents"] as? [Any] { rows = documents }
+    else { throw MarketDataError.invalid("Yahoo-Suchergebnisse sind unvollständig.") }
   } else {
     throw MarketDataError.invalid(
       "Yahoo-Suchergebnisse fehlen oder der Dienst meldet einen Fehler.")
@@ -165,7 +170,7 @@ public func parsePPSecuritySearch(_ data: Data) throws -> [SecuritySearchResult]
   return uniqueSearchResults(results)
 }
 
-private final class SecuritySearchRedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
+final class SecuritySearchRedirectGuard: NSObject, URLSessionTaskDelegate, Sendable {
   func urlSession(
     _ session: URLSession, task: URLSessionTask,
     willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
@@ -173,15 +178,39 @@ private final class SecuritySearchRedirectGuard: NSObject, URLSessionTaskDelegat
   ) { completionHandler(nil) }
 }
 
-/// Sends only the entered query. Public PP and Yahoo search do not require a token.
-/// The optional token is reserved for API compatibility and is never sent to public search.
+/// Complete-result convenience API. Use searchSecuritiesResponse to display qualified
+/// partial results. The optional token is never sent to public search.
 public func searchSecurities(
   query: String, provider: String = "YAHOO", accessToken: String? = nil, apiKey: String? = nil
 )
   async throws -> [SecuritySearchResult]
 {
+  let response = try await searchSecuritiesResponse(query: query, provider: provider,
+    accessToken: accessToken, apiKey: apiKey)
+  guard response.warnings.isEmpty else {
+    throw MarketDataError.invalid(response.warnings.joined(separator: "\n"))
+  }
+  return response.results
+}
+
+public struct SecuritySearchResponse: Sendable, Equatable {
+  public var results: [SecuritySearchResult]
+  public var warnings: [String]
+  public var moreResultsAvailable: Bool
+  public init(results: [SecuritySearchResult], warnings: [String] = [], moreResultsAvailable: Bool = false) {
+    self.results = results
+    self.warnings = warnings
+    self.moreResultsAvailable = moreResultsAvailable
+  }
+}
+
+public func searchSecuritiesResponse(
+  query: String, provider: String = "YAHOO", accessToken: String? = nil, apiKey: String? = nil
+) async throws -> SecuritySearchResponse {
+  if provider == "YAHOO" { return try await searchYahooSecurities(query: query) }
   if provider != "YAHOO" && provider != "PP" {
-    return try await searchAdditionalSecurities(query: query, provider: provider, apiKey: apiKey)
+    return SecuritySearchResponse(results:
+      try await searchAdditionalSecurities(query: query, provider: provider, apiKey: apiKey))
   }
   let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
   guard !query.isEmpty, query.utf8.count <= 256,
@@ -192,13 +221,6 @@ public func searchSecurities(
   }
   var url: URLComponents
   switch provider {
-  case "YAHOO":
-    url = URLComponents(string: "https://query2.finance.yahoo.com/v1/finance/search")!
-    url.queryItems = [
-      .init(name: "q", value: query), .init(name: "region", value: "DE"),
-      .init(name: "lang", value: "de-DE"), .init(name: "quotesCount", value: "25"),
-      .init(name: "newsCount", value: "0"), .init(name: "enableFuzzyQuery", value: "false"),
-    ]
   case "PP":
     url = URLComponents(string: "https://api.portfolio-performance.info/v1/search")!
     url.queryItems = [.init(name: "q", value: query)]
@@ -233,5 +255,5 @@ public func searchSecurities(
       "Der Suchanbieter ist momentan nicht verfügbar (\(response.statusCode)).")
   }
   try Task.checkCancellation()
-  return try provider == "YAHOO" ? parseYahooSecuritySearch(data) : parsePPSecuritySearch(data)
+  return SecuritySearchResponse(results: try parsePPSecuritySearch(data))
 }

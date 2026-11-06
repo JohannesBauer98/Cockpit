@@ -1,0 +1,130 @@
+{
+  "formatVersion": 1,
+  "generatedAtUTC": "2026-11-06T01:11:08.115413+00:00",
+  "scope": "PP FIFO-Kosten bei paarigem Depottransfer mit IN vor OUT: gleiche und verschiedene Kalendertage, zwischenliegender Kauf oder Verkauf, EUR und USD/EUR.",
+  "execution": {
+    "isolatedCoreChecks": 856,
+    "engine": "Portfolio Performance 0.90.0"
+  },
+  "originalValues": {
+    "EUR": {
+      "sourceShares": "5",
+      "targetShares": "5",
+      "combinedFifoCost": "1000",
+      "realizedGain": "0",
+      "unrealizedGain": "0",
+      "sourceFifoCost": "500",
+      "targetFifoCost": "500"
+    },
+    "USD_to_EUR": {
+      "sourceShares": "5",
+      "targetShares": "5",
+      "combinedFifoCostEUR": "833.33",
+      "sourceFifoCostUSD": "500",
+      "targetFifoCostUSD": "500",
+      "sourceFifoCostEUR": "416.66",
+      "targetFifoCostEUR": "416.67"
+    },
+    "additionalCases": {
+      "nextDayEUR": {
+        "source": "500",
+        "target": "500"
+      },
+      "interveningBuyEUR": {
+        "source": "600",
+        "target": "500"
+      },
+      "interveningSellEUR": {
+        "source": "300",
+        "target": "500"
+      }
+    }
+  },
+  "qualification": "Depot-FIFO-Lose wurden über die Originalklasse CostCalculation je Eigentümer direkt ausgelesen. Native Holdings stimmen sowohl in Wertpapierwährung als auch je Depot in Berichtswährung exakt überein (416,66 / 416,67 EUR); fehlende historische Wechselkurse ergeben ausdrücklich nil. FIFO und Moving Average Attribution stimmen in den geprüften PP-Kategorien.",
+  "limits": [
+    "Ein vorzeitiger Losübertrag benötigt ein eindeutiges Paar gleicher Stückzahl, dessen beide Buchungen im Bericht liegen.",
+    "Andere zwischenliegende Buchungsarten und zeitgleiche Wertpapierbuchungen bleiben ausdrücklich unbestimmt; ein Stichtag vor dem Ausgang ist nicht freigegeben.",
+    "Die zusätzlichen Folgetag-/Zwischenbuchungsfälle prüfen FIFO-Lose je Depot; weitergehende FX- oder Attribution-Parität dieser Varianten ist nicht behauptet.",
+    "Original vor dem OUT: FIFO-Lose bereits 500/500 EUR, Bestände aber noch 10/5 Stück; native Zielkosten bleiben für diesen Stichtag unbekannt. Diese PP-Abweichung ist nicht implementiert."
+  ],
+  "goldens": [
+    {
+      "path": "reference/transfer-in-before-out.xml",
+      "sha256": "1b89a681915857e0caf5dd095b2d5b20d2ee514d5c45e5e34be7547acefbfcff"
+    },
+    {
+      "path": "reference/transfer-in-before-out.pp-0.90.0.json",
+      "sha256": "7d3a371e586cedbb9311d79296699e4cb4279502762ff2a426d62ac3d7177842"
+    },
+    {
+      "path": "reference/transfer-in-before-out-fx.xml",
+      "sha256": "1e5cad526b7772d3d17de0f1cdf9eae4e69bde4affc34aae995ce261daa56d2d"
+    },
+    {
+      "path": "reference/transfer-in-before-out-fx.pp-0.90.0.json",
+      "sha256": "90e82ae20eb8cb6165ed866728f543e0770359244501cef3f34b9a6b7b37b55f"
+    },
+    {
+      "path": "reference/payment-short-long-fx-rates.xml",
+      "sha256": "30bb70ee4a31af370e35634114f43da52f4ac6538aa719e49761d2fa16ac0b61"
+    },
+    {
+      "path": "reference/transfer-in-before-out-lots.pp-0.90.0.json",
+      "sha256": "756d56f039031ecb6a2b1f358ca5c3ddb084f919d3023f7278c392236176b9ea"
+    },
+    {
+      "path": "reference/transfer-in-before-out-fx-lots.pp-0.90.0.json",
+      "sha256": "4b9f02e0753910cb154c5c90361414759dcb5d5d8d1c26b6f44d810f8c914e90"
+    },
+    {
+      "path": "reference/transfer-in-before-out-next-day.xml",
+      "sha256": "497a27318cec20fcc0c2d99d99c4189560fdf353fe5245a75f2b235b5048ad71"
+    },
+    {
+      "path": "reference/transfer-in-before-out-next-day.pp-0.90.0.json",
+      "sha256": "db95adff40ae666fe3c5f63afdad8bbbac3d21cff0b6a2a4045718d09aaa25fe"
+    },
+    {
+      "path": "reference/transfer-in-before-out-intervening-buy.xml",
+      "sha256": "81ac9060ad29592451e97bdba64df6d87b3836cc78d5eac74a54ef826f0e17a4"
+    },
+    {
+      "path": "reference/transfer-in-before-out-intervening-buy.pp-0.90.0.json",
+      "sha256": "55b4e23baa459c38f27cdb00cb9c7777d78655c297d42b2cf9edc32d36a6fd01"
+    },
+    {
+      "path": "reference/transfer-in-before-out-intervening-sell.xml",
+      "sha256": "8cd7e9c12ab3ae21ac89d849acb2b35df11b929edafc9d803cd3c8cb4e7a17db"
+    },
+    {
+      "path": "reference/transfer-in-before-out-intervening-sell.pp-0.90.0.json",
+      "sha256": "5fbde3f657cea04f59b284a6235c92907dac675e66faf6413864b319eb114a0d"
+    },
+    {
+      "path": "reference/transfer-in-before-out-next-day-before-out.pp-0.90.0.json",
+      "sha256": "eefcb00779673cebfd3020adad62275a5b62560e8045b49a8634fecfb62e3756"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "native/Sources/PortfolioCore/Overview.swift",
+      "sha256": "d2fcb45e26395719328f95391ba21085f45e79d1463036b924d86d52614ff844"
+    },
+    {
+      "path": "native/Checks/CoreChecks.swift",
+      "sha256": "89521c93d4a097bcd75f00649e47567c489267e50be84eb6f08634087cf89153"
+    },
+    {
+      "path": "tools/oracle/PortfolioOracle.java",
+      "sha256": "2f27eaa1e21c26ad6c3e4729caca5c64324891f12af7f1d874d835248cf356dc"
+    },
+    {
+      "path": "tools/oracle/run.py",
+      "sha256": "286ea22608ce053ac6b794fd952fe7b153b3283352b5a24c555092b29b372bd8"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/Models.swift",
+      "sha256": "7ca5868fcfa7e60553f7d1b4cdece0f7baaa7770714d2a286ca411a092942aa4"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-06T00:49:24Z",
+  "checkedAt": "2026-11-06T01:09:43Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 522,
+  "matched": 536,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -4831,11 +4831,339 @@
         "version": "0.90.0"
       },
       "total": 23
+    },
+    {
+      "bank": "postbank",
+      "cases": [
+        {
+          "errors": [
+            "Postbank-Kontoauszug benötigt eigene Buchungs-/Jahreszuordnung"
+          ],
+          "file": "Depotauszug01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Postbank-Kontoauszug benötigt eigene Buchungs-/Jahreszuordnung"
+          ],
+          "file": "Depotauszug02.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Dividende01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende03.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Postbank-Investmentertrag mit anrechenbarer Quellensteuer benötigt eigene Bruttozuordnung"
+          ],
+          "file": "Dividende04.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Dividende05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende06.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung"
+          ],
+          "file": "Dividende07.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Dividende08.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung"
+          ],
+          "file": "Dividende09.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Postbank-Gemeinschaftskonto benötigt separat geprüfte Steueraufteilung"
+          ],
+          "file": "Dividende10.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Dividende11.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Postbank-Kuponlayout benötigt eigene Nominal-/Steuerzuordnung"
+          ],
+          "file": "Dividende12.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Postbank-Kuponlayout benötigt eigene Nominal-/Steuerzuordnung"
+          ],
+          "file": "Dividende13.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Postbank-Storno benötigt Originalzuordnung"
+          ],
+          "file": "DividendeStorno01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Postbank: genau eine unterstützte Einzelabrechnung erwartet; Sammel-/Kupon-/Steuer-/Kontoauszugsformat noch offen"
+          ],
+          "file": "Kauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Kauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf04.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+          ],
+          "file": "Kauf05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+          ],
+          "file": "Kauf06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+          ],
+          "file": "Kauf07.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+          ],
+          "file": "Kauf08.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Neues Postbank-WKN/Nominal-/Rabattlayout noch nicht geprüft"
+          ],
+          "file": "Kauf09.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Postbank: genau eine unterstützte Einzelabrechnung erwartet; Sammel-/Kupon-/Steuer-/Kontoauszugsformat noch offen"
+          ],
+          "file": "SammelabrechnungKaufVerkauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Verkauf01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf04.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Postbank-Vorabpauschale benötigt eigene Steuer-/Nullbetragsregeln"
+          ],
+          "file": "Vorabpauschale01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Postbank-Vorabpauschale benötigt eigene Steuer-/Nullbetragsregeln"
+          ],
+          "file": "Vorabpauschale02.txt",
+          "status": "unsupported"
+        }
+      ],
+      "matched": 14,
+      "originalProvenance": {
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine": "Portfolio Performance",
+        "executedAt": "2026-11-06T01:06:21.071449+00:00",
+        "fixtures": [
+          {
+            "file": "Depotauszug01.txt",
+            "sha256": "804641f38c4267304ae735d9040cd2a32f8aec0ca5aaf56d99daeb4f30a55eec"
+          },
+          {
+            "file": "Depotauszug02.txt",
+            "sha256": "3295e9686a8eee42495eb58bee22b698393b1f66b569008d5eed649a7f7ff975"
+          },
+          {
+            "file": "Dividende01.txt",
+            "sha256": "82fe5788863ce4d51101b34c8cfb78a848b7fb6e28e706239275e0851f6546e4"
+          },
+          {
+            "file": "Dividende02.txt",
+            "sha256": "9dcd88ca477f1a44ce6cd3daf4c3764b224411994888c5ec83debeba02485d02"
+          },
+          {
+            "file": "Dividende03.txt",
+            "sha256": "85036a9e8e1846ffafa53025f93dac29413b5bfbbecd22072393854e263376a1"
+          },
+          {
+            "file": "Dividende04.txt",
+            "sha256": "6f5cf25213db06f3b469640cbcbafdf706fd0c5e0837907a471a824818849b1e"
+          },
+          {
+            "file": "Dividende05.txt",
+            "sha256": "211f77782653ff508cc8327b6e7187efc68d103c5a459c7e02c98acc99bcb237"
+          },
+          {
+            "file": "Dividende06.txt",
+            "sha256": "6e29f07747ca24fad75b1642f49a00bb90a024257a521018186cae399d2a6190"
+          },
+          {
+            "file": "Dividende07.txt",
+            "sha256": "e14c4b2a8dee61be3daeae8cda544b486d99bead0be446860466e1482b12855e"
+          },
+          {
+            "file": "Dividende08.txt",
+            "sha256": "52f0609f911f0eb3fbbf828b16a85b2cedb35a4527112f03448f451a4f5e12e5"
+          },
+          {
+            "file": "Dividende09.txt",
+            "sha256": "d0598fa0649c293554844478a649c93fbca604f3a432226ca5961904b2dbe0e8"
+          },
+          {
+            "file": "Dividende10.txt",
+            "sha256": "e256c9b393b6d5ff9768a17e179f746d7aec7200a8c21d6ee5c3a33f43ef678e"
+          },
+          {
+            "file": "Dividende11.txt",
+            "sha256": "df78aaf4dddb42ccfafa6bb8df5c25c3fba3919562b411dd033459e8eb9cfc26"
+          },
+          {
+            "file": "Dividende12.txt",
+            "sha256": "5110372da61b263c758de0f43eabbe17b45a5932ebe1d065b66a09e5340d08a6"
+          },
+          {
+            "file": "Dividende13.txt",
+            "sha256": "b399005cab3813dbceba1e85150219d827711667c6454bb52078947ba45e5b9f"
+          },
+          {
+            "file": "DividendeStorno01.txt",
+            "sha256": "21b0845b566a387ba4f4f8f817f23983a05592910c3d2cb0ee793d9cfdd70553"
+          },
+          {
+            "file": "Kauf01.txt",
+            "sha256": "3ac9139ab404869df641820019507a0cf9b9f1514c2418a6911e93801a216367"
+          },
+          {
+            "file": "Kauf02.txt",
+            "sha256": "88164ad2c20c720e0206a7dbeacf006a76385e8351e736acca9c294c802502a6"
+          },
+          {
+            "file": "Kauf03.txt",
+            "sha256": "b9dc899448786489695377714c395883b341060f50c888a36660aaec095bea5c"
+          },
+          {
+            "file": "Kauf04.txt",
+            "sha256": "df445460d89a792c35c2b21b4db37edd00ed8d6c183f2e55a0693e0b4b281a0c"
+          },
+          {
+            "file": "Kauf05.txt",
+            "sha256": "b3c51f7eb0486676bd759ff6d4b1be66e9241e5cca56d45432aba0585af48fb1"
+          },
+          {
+            "file": "Kauf06.txt",
+            "sha256": "7e1ca0f9a42993d5af72da2a18cea39624cbfb08862cd81e8a0cce7ec71251a1"
+          },
+          {
+            "file": "Kauf07.txt",
+            "sha256": "e37e86755ed7dba0a019128d60517ef9eb5f8de7a5b09761bada52d8dedc29ad"
+          },
+          {
+            "file": "Kauf08.txt",
+            "sha256": "31a48e90fa0614e265c446718f4bd92a39f2b365ef83982956bf62e5daf40c82"
+          },
+          {
+            "file": "Kauf09.txt",
+            "sha256": "b1620759c7d3f6ce7256d1ce767b288c8ffd2248d3689be63c957ac0b45e7b90"
+          },
+          {
+            "file": "SammelabrechnungKaufVerkauf01.txt",
+            "sha256": "6e57bc57d44c93512b9c5b586bed54f11e597d7fb2b6b27e4a8e93329125de84"
+          },
+          {
+            "file": "Verkauf01.txt",
+            "sha256": "ba7fe4454f62c14370d01109f92e4ec1ed29480b5d294d308c88e56261f41757"
+          },
+          {
+            "file": "Verkauf02.txt",
+            "sha256": "f434e1085a923b6fb423de862d7d18d021deaba06948431c1d18eb98d363e00a"
+          },
+          {
+            "file": "Verkauf03.txt",
+            "sha256": "f061c950d03600be1ff693764514f390f5556bdf1920a2ee93d8113363da4730"
+          },
+          {
+            "file": "Verkauf04.txt",
+            "sha256": "b4aabe0ec8b68e208e27f021248611c0af2d9230df2bf7783c17376d0754efc7"
+          },
+          {
+            "file": "Vorabpauschale01.txt",
+            "sha256": "a4f84cb19403fccc36051780dba0f1d51b8d34e0659801137372114fc543d2e0"
+          },
+          {
+            "file": "Vorabpauschale02.txt",
+            "sha256": "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
+          }
+        ],
+        "harnessSha256": "fe77da6affa6f2c495a51f6781f6df5d8db12c26db28603bec19d69e70ce169d",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "version": "0.90.0"
+      },
+      "total": 32
     }
   ],
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total": 562,
-  "unsupported": 40,
+  "total": 594,
+  "unsupported": 58,
   "nativeSourcesSha256": {
     "native/Checks/ComdirectChecks.swift": "c46cd3ab982001423aa3e23194f10661dbc11c79a81b2f97b1b142eabe5e0172",
     "native/Checks/ComdirectFXChecks.swift": "3daf6c36923785a6e5c8e06bf7187b7928f512afd1ade34978e49cff8aebeec1",
@@ -4843,14 +5171,16 @@
     "native/Checks/CommerzbankChecks.swift": "53d50e0b307f5e9f3a2b8a36c38d98a88163106154f6172b27e7a3cbb0bea55c",
     "native/Checks/ConsorsBoundaryChecks.swift": "f8b80398d73ecbab6b348709caabe10f950c8312f88ea572ff7d75eca2258675",
     "native/Checks/DKBChecks.swift": "52501bbce39bc1bf8fcc06349dc43ec312e37f102df2ce5900f41f75e2adc7a5",
-    "native/Checks/IOChecks.swift": "268fd37b0de58e9eecaf1e50a62e3ba8e99deceeedb37b6a2236b8acfc2a96d3",
-    "native/Checks/ImportChecks.swift": "35ca677f8d97d46fa220092d88d841d0460521187cfca0f5bdf5fcde27f8ebee",
+    "native/Checks/DashboardReorderChecks.swift": "126d1c2440705133986d46552d23d717a305dec756cf0f769b6d2b692dd45ed8",
+    "native/Checks/IOChecks.swift": "247ae66c22207bdac3843cb9e07f36ef9e094348d0ee59df203bb201d2fb2874",
+    "native/Checks/ImportChecks.swift": "c8429d0d27bf7223eca84c31ae8907f0da2774d7426381ed1628b2d37921d445",
     "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
     "native/Checks/PDFCorpusChecks.swift": "c085a73feb052d74ee07c8b6a4dfe62d34bf79dbd6a32a0c13904fa6586d68ac",
+    "native/Checks/PostbankChecks.swift": "e318ebf38003e53d6e40bd1e917c1a2066aa4eef27041089d6e3e39bc4b66b34",
     "native/Checks/SBrokerChecks.swift": "fec05d9cacb1bde8f4b007c8286f3f62873f2db202be078afa9ba6c3b6f14838",
     "native/Checks/SecurityEventIOChecks.swift": "643a2d28d0f2d0b888bc89e059f90e99a6c271182152e97cd12759283f9bb79b",
     "native/Checks/TRDividendConflictChecks.swift": "71707183aed24c2d2ac8e0198bd56c713db2c6f06fcfde2abc831ddd9650eb92",
-    "native/Sources/PortfolioCore/Models.swift": "9b6de3852a94a988755473e4df5bd55dd595b4dc66e4fcb0959ea731c135c33e",
+    "native/Sources/PortfolioCore/Models.swift": "7ca5868fcfa7e60553f7d1b4cdece0f7baaa7770714d2a286ca411a092942aa4",
     "native/Sources/PortfolioCore/TransactionFX.swift": "752d77e11ed4dde77dde0b3152dbc369f4e271fee4d9ac862d1334af1e2bf184",
     "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
     "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
@@ -4872,15 +5202,16 @@
     "native/Sources/PortfolioIO/ImportPreview.swift": "cff2d4fcb5ff66a95554a5bb952396da42769ac2ac41b866eb7211bd307fe7d9",
     "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
     "native/Sources/PortfolioIO/LegacyMetadata.swift": "388eeb3321e4c2945bc422dd92b529dc4a10a4d145fec48f4043a672cd49331e",
-    "native/Sources/PortfolioIO/PDFImport.swift": "1c4ac31c5bafe74a61e36b69744008d58eb7565100c615e55c137256ab94e674",
+    "native/Sources/PortfolioIO/PDFImport.swift": "a394f4f35d798c46fac3e6e91e5a9b9d13215c51518c5de6aee403197996eada",
     "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
     "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
     "native/Sources/PortfolioIO/PortfolioXML.swift": "6e95f9e96b545c7b86fa3105b5fe502023c9e7314e1021c563007933c3d1b842",
+    "native/Sources/PortfolioIO/PostbankPDFImport.swift": "50c99eb4a441db4560731f38e4dca6536fcd7bd7d6617e822d70d35b6cbb3226",
     "native/Sources/PortfolioIO/PriceCSV.swift": "55e294eb8157c111073ed6de59750e17065312e831bb925817db0e294eb9ef65",
     "native/Sources/PortfolioIO/SBrokerPDFImport.swift": "1a36716b348f35ef67b707d9a10bf007f71179b34cee3559b3a60d44dd977017",
     "native/Sources/PortfolioIO/SecurityAttributesXML.swift": "c4090ed9e5a1da73b16d82c73dd316f5ba465305207b7fef1f0bfa1321dad48a",
     "native/Sources/PortfolioIO/TradeRepublicCash.swift": "55998fe69d3f05953b5d566fd115648d8bde6277fd636a7fbe74a3ad1991c149",
-    "native/Sources/PortfolioIO/XMLExport.swift": "b391ade35da21a1f7cb83a14d49a20949bb72eaee52143705e924083c20e8f8c",
+    "native/Sources/PortfolioIO/XMLExport.swift": "bdc71d8f0b739806e0af40710a307a579b63c99b72237861f64ed73a20acb7bf",
     "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da"
   }
 }

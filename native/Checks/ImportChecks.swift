@@ -55,7 +55,7 @@ func runNativeImportChecks() throws -> Int {
     let mapped = parsePriceCSV("Date,Close\n2025-01-01,\"1,234.50\"", mapping: PriceCSVMapping(dateColumn: "Date", closeColumn: "Close", decimalSeparator: "."))
     try require(mapped.errors.isEmpty && mapped.prices.first?.value == "1234.5", "Mapped English price CSV")
     var count = 26
-    for bank in ["traderepublic", "scalablecapital", "baaderbank", "ingdiba", "dkb", "comdirect", "consorsbank", "sbroker", "commerzbank", "ibflex"] {
+    for bank in ["traderepublic", "scalablecapital", "baaderbank", "ingdiba", "dkb", "comdirect", "consorsbank", "sbroker", "commerzbank", "postbank", "ibflex"] {
         let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/\(bank).pp-0.90.0.json"))) as! [String: Any]
         for item in oracle["cases"] as! [[String: Any]] {
             let expected = item["transactions"] as! [[String: Any]]
@@ -102,5 +102,5 @@ func runNativeImportChecks() throws -> Int {
     try require(!parsePDFText(sparkasse.replacingOccurrences(of: "Stadtsparkasse München", with: "Unbekanntes Institut"), context: context).errors.isEmpty, "Sparkassen layout alone does not identify an issuer")
     count += 2
     let unknown = parsePDFText("Unbekannte Bank", context: context); try require(!unknown.errors.isEmpty && unknown.transactions.isEmpty, "Unknown native PDF fails closed")
-    return count + 1 + (try runCommerzbankBoundaryChecks()) + (try runComdirectChecks()) + (try runComdirectFXChecks()) + (try runTRDividendConflictChecks()) + (try runSBrokerChecks()) + (try runDKBChecks()) + (try runConsorsBoundaryChecks()) + (try runNativePDFCorpusChecks())
+    return count + 1 + (try runCommerzbankBoundaryChecks()) + (try runComdirectChecks()) + (try runComdirectFXChecks()) + (try runTRDividendConflictChecks()) + (try runSBrokerChecks()) + (try runDKBChecks()) + (try runConsorsBoundaryChecks()) + (try runPostbankChecks()) + (try runNativePDFCorpusChecks())
 }

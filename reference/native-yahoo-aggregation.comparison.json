@@ -1,0 +1,102 @@
+{
+  "passed": true,
+  "implementation": "Native Swift Yahoo lookup + symbol-search aggregation",
+  "originalCases": 13,
+  "originalSyntheticResultRows": 57,
+  "newOfflineChecks": 130,
+  "newPublicChecks": 8,
+  "marketSuiteIncludingPublicYahoo": 762,
+  "originalMethod": "YahooSearchProvider.search (unchanged provider/parser bytecode; fixture-only WebAccess)",
+  "originalProvenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "40feab5520684769818c9beb6811e196df579167f8fc5cfd06075281ddeb3bb3",
+    "harnessSha256": "d4f567677e1a8e2724452ce84837e55de159b5e48b520dd5168c424dd98f17ad",
+    "transportFixtureSha256": "e4ed2fae201559a05bcbdc8805cda1e8e8bdc065b4279292c9d903267a39f081",
+    "originalHelperBytecodeSha256": {
+      "name/abuchen/portfolio/util/OnlineHelper.class": "2610d76b4993035deaa9d9c1743f834712f134ee99fffef6a1022d27623c050e",
+      "name/abuchen/portfolio/util/TextUtil.class": "ff07250771e70468fbd361e18f070a5598e131e808df88d32095a0a8e60e06be"
+    },
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-06T01:10:46.942178+00:00"
+  },
+  "fixtureSha256": "40feab5520684769818c9beb6811e196df579167f8fc5cfd06075281ddeb3bb3",
+  "oracleSha256": "3084d460007290911d0df182640434711765cd69c77f049577e933d5f0798520",
+  "sourceSha256": {
+    "native/Sources/PortfolioMarketData/SecuritySearch.swift": "b118c78afbc2919b33706854ec6f7ee197c077c212e2c759ce088d4342886c64",
+    "native/Sources/PortfolioMarketData/YahooSecuritySearch.swift": "6260e388bec85db4bc42cbf50a40def90a0b8e7357b51361f6bf0fcc01957337",
+    "native/Checks/YahooSearchChecks.swift": "22eb6362a773d5df54ca1e6e6fd79a90694c8a6372dc81b722874ad40c13b223",
+    "tools/oracle/YahooSearchOracle.java": "d4f567677e1a8e2724452ce84837e55de159b5e48b520dd5168c424dd98f17ad",
+    "tools/oracle/yahoo-http-fixture/WebAccess.java": "e4ed2fae201559a05bcbdc8805cda1e8e8bdc065b4279292c9d903267a39f081",
+    "tools/oracle/run-yahoo-search.py": "112784f57fdbc749719a2e20fad7920f113144b08f48ad71df35436d57c6b98c",
+    "native/Sources/PortfolioMarketData/ECB.swift": "a6469376714faebfe342b5bdfcafe38eed541945da1ac353a87479e0a329e1e1",
+    "native/Sources/PortfolioMarketData/HTTPResponse.swift": "278d54982fc2170c0006b335a061a3248ad0e6f3ef9d0d066e8a06be8b18fea8"
+  },
+  "public": {
+    "resultRows": 25,
+    "exactOriginalNameRows": 24,
+    "originalMissingNameDisplayedAsTicker": [
+      "AAPLYXX"
+    ],
+    "inputSha256": "cd4a691d0bbfa24572aeaa82ccbe7c686abefa2f9b8666fe0cfa3f6733a282bb",
+    "oracleSha256": "537e770f98d954afdaa5a61212ed4d9adc385aaa755588f699ba5c9397036f81",
+    "originalProvenance": {
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "inputSha256": "cd4a691d0bbfa24572aeaa82ccbe7c686abefa2f9b8666fe0cfa3f6733a282bb",
+      "harnessSha256": "d4f567677e1a8e2724452ce84837e55de159b5e48b520dd5168c424dd98f17ad",
+      "transportFixtureSha256": "e4ed2fae201559a05bcbdc8805cda1e8e8bdc065b4279292c9d903267a39f081",
+      "originalHelperBytecodeSha256": {
+        "name/abuchen/portfolio/util/OnlineHelper.class": "2610d76b4993035deaa9d9c1743f834712f134ee99fffef6a1022d27623c050e",
+        "name/abuchen/portfolio/util/TextUtil.class": "ff07250771e70468fbd361e18f070a5598e131e808df88d32095a0a8e60e06be"
+      },
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "executedAt": "2026-11-06T01:05:40.663913+00:00"
+    },
+    "httpResponses": [
+      {
+        "checkedAt": "2026-11-06T01:05:35.655475+00:00",
+        "status": 200,
+        "bytes": 12512,
+        "sha256": "602026f37ae66065049be44a4c5d9201fad482896172c7a31894a2c94712314b",
+        "query": "AAPL",
+        "endpoint": "https://query2.finance.yahoo.com/v1/finance/lookup",
+        "file": ".local/public-yahoo-lookup.json"
+      },
+      {
+        "checkedAt": "2026-11-06T01:05:35.673990+00:00",
+        "status": 200,
+        "bytes": 1965,
+        "sha256": "d240708ff63a1018f2e98aecdb367a615ea69f0f7bd654ad61b45b89daad8d03",
+        "query": "AAPL",
+        "endpoint": "https://query2.finance.yahoo.com/v1/finance/search",
+        "file": ".local/public-yahoo-search.json"
+      }
+    ],
+    "nativeURLSessionCLI": {
+      "passed": true,
+      "resultRows": 25,
+      "warnings": 0,
+      "moreResultsAvailable": true,
+      "authenticated": false
+    }
+  },
+  "logSha256": {
+    "work/native-yahoo-public-checks.log": "435475805cdf63199fd43b3907ba701921579cef220e88274f83e47e7752b0fe",
+    "work/native-yahoo-search-live.log": "44052eab35bb8a3ebf361812a25a952edda0d3c5d57ee1cd5a4dea52461c90f0"
+  },
+  "checkedAt": "2026-11-06T01:15:20.277889+00:00",
+  "limits": [
+    "The unchanged original provider and parser bytecode run against fixture-only WebAccess; original OnlineHelper and TextUtil bytes are copied unchanged to the isolated classpath to avoid signed/unsigned Java-package mixing. Installed JAR is unchanged.",
+    "Native partial success with visible endpoint warnings deliberately differs from original lookup failure behavior. Legacy array-only API refuses a qualified partial result.",
+    "Original null names display their ticker; one public listing AAPLYXX and one synthetic fixture exercise this explicitly. No missing currency is inferred.",
+    "Identical selectable IDs within one endpoint collapse in the existing parser; malformed/oversized data and control characters are rejected. These protective differences are not universal parser parity.",
+    "More-results hint uses original aggregate threshold >=10; it is not a selectable security.",
+    "Authenticated providers and visible Keychain/UI workflows remain outside this proof. Public live responses are historical captured evidence, not a permanent availability claim.",
+    "Empty finance.result arrays are valid zero-result responses. An explicit finance.error rejects that endpoint even if documents coexist; original ignores that conflicting error. A typed response-size failure from the shared streaming reader remains distinguishable without exposing arbitrary transport text."
+  ]
+}

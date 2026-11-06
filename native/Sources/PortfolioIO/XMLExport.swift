@@ -110,7 +110,7 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
     let source = document.rawXml ?? "<client><version>70</version><baseCurrency>EUR</baseCurrency><securities/><accounts/><portfolios/><watchlists/><plans/><taxonomies/><dashboards/></client>"
     let original = try parsePortfolioXML(source)
     let document = hydrateLegacyMetadata(document, original: original)
-    if document.rawXml != nil, normalized(original) == normalized(document) { return source }
+    if document.rawXml != nil, original.dashboards == document.dashboards, normalized(original) == normalized(document) { return source }
     let g = try ExportGraph(source), root = g.graph.root
     try g.reconcile("securities", "security", document.securities.map(\.id), &g.securities)
     try g.reconcile("accounts", "account", document.accounts.map(\.id), &g.accounts)
@@ -239,11 +239,32 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
     dashParent.children.removeAll { n in n.name == "dashboard" && !oldDash.contains { wantedDash.contains($0.key) && $0.value === n } }
     for dashboard in document.dashboards {
         let n = oldDash[dashboard.id] ?? dashParent.add("dashboard"); if oldDash[dashboard.id] == nil { n.set("id", dashboard.id) }; n.attributes["name"] = dashboard.name; config(n, dashboard.configuration)
-        let cols = n.container("columns"), oldColumns = cols.all("column"); cols.children.removeAll { $0.name == "column" }
-        for (i, column) in dashboard.columns.enumerated() {
-            let c = column.sourcePath.flatMap { g.graph.paths[$0] } ?? (oldColumns.indices.contains(i) ? oldColumns[i] : XMLNodeModel("column")); c.set("weight", String(column.weight))
-            let widgets = c.container("widgets"), oldWidgets = widgets.all("widget"); widgets.children.removeAll { $0.name == "widget" }
-            for (j, widget) in column.widgets.enumerated() { let w = widget.sourcePath.flatMap { g.graph.paths[$0] } ?? (oldWidgets.indices.contains(j) ? oldWidgets[j] : XMLNodeModel("widget")); w.attributes["type"] = widget.type; w.set("label", widget.label); config(w, widget.configuration); widgets.append(w) }
+        let imported = original.dashboards.first { $0.id == dashboard.id }
+        let columnPaths = Set(imported?.columns.compactMap(\.sourcePath) ?? [])
+        let widgetPaths = Set(imported?.columns.flatMap { $0.widgets.compactMap(\.sourcePath) } ?? [])
+        var used = Set<String>()
+        func node(_ path: String?, tag: String, allowed: Set<String>) throws -> XMLNodeModel {
+            guard let path else { return XMLNodeModel(tag) }
+            guard allowed.contains(path), used.insert(path).inserted,
+                  let existing = g.graph.paths[path], existing.name == tag else {
+                throw PortfolioIOError.invalid("Dashboard enthält einen doppelten oder fremden XML-Quellpfad: \(tag)")
+            }
+            return existing
+        }
+        // Detach every imported widget first: a move can target a column processed earlier.
+        for path in widgetPaths {
+            if let widget = g.graph.paths[path] { widget.parent?.children.removeAll { $0 === widget }; widget.parent = nil }
+        }
+        let cols = n.container("columns"); cols.children.removeAll { $0.name == "column" }
+        for column in dashboard.columns {
+            let c = try node(column.sourcePath, tag: "column", allowed: columnPaths)
+            c.parent?.children.removeAll { $0 === c }; c.set("weight", String(column.weight))
+            let widgets = c.container("widgets")
+            for widget in column.widgets {
+                let w = try node(widget.sourcePath, tag: "widget", allowed: widgetPaths)
+                w.attributes["type"] = widget.type; w.set("label", widget.label); config(w, widget.configuration)
+                widgets.append(w)
+            }
             cols.append(c)
         }
     }

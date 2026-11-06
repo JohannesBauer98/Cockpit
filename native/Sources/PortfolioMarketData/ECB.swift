@@ -7,9 +7,10 @@ import PortfolioCore
 
 public enum MarketDataError: Error, LocalizedError {
   case invalid(String)
+  case responseTooLarge
   public var errorDescription: String? {
     if case .invalid(let text) = self { return text }
-    return nil
+    return "Die Antwort des Dienstes ist zu groß."
   }
 }
 

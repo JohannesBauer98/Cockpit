@@ -63,10 +63,13 @@ do {
     guard !arguments.contains("--demo") || arguments[1] == "TWELVEDATA" else {
       fail("Der dokumentierte öffentliche Such-Demo-Zugang gilt nur für Twelve Data.")
     }
-    let matches = try await searchSecurities(
+    let response = try await searchSecuritiesResponse(
       query: arguments[2], provider: arguments[1],
       apiKey: arguments.contains("--demo") ? "demo" : nil)
+    let matches = response.results
     print("\(arguments[1]): \(matches.count) Suchtreffer.")
+    for warning in response.warnings { print("Hinweis: \(warning)") }
+    if response.moreResultsAvailable { print("Weitere Treffer verfügbar; Suchbegriff verfeinern.") }
     for match in matches.prefix(5) {
       print("\(match.symbol) · \(match.currency ?? "Währung offen") · \(match.provider)")
     }

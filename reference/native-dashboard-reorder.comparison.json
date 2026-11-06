@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T01:06:01.575220+00:00",
+  "implementation": "Native dashboard XML identity and reorder",
+  "checks": {
+    "reorderAndBoundary": 13,
+    "fullIO": 1068,
+    "corpusMatched": 522,
+    "corpusTotal": 562,
+    "regressions": []
+  },
+  "scope": [
+    "New nil-sourcePath columns/widgets always create independent nodes; no positional fallback",
+    "Imported sourcePath identity retained across column/widget reorder, including equal modeled widgets with differing unknown metadata",
+    "All imported widgets detached before rebuilding columns; cross-column moves cannot retain stale earlier parent membership",
+    "Unknown child fields, attributes and links survive native roundtrip; duplicate, foreign and invalid source paths reject",
+    "Existing metadata hydration leaves dashboard identity unchanged; no unproven positional recovery of missing legacy paths"
+  ],
+  "originalSchemaCheck": {
+    "reference": "reference/dashboard-reorder-native.pp-0.90.0.json",
+    "referenceSha256": "2adb0dc377f8aa4c29e628034072f2f9ca6900c192e34b06ca10dc0fc4cb55d9",
+    "nativeXML": "reference/dashboard-reorder-native.xml",
+    "dashboards": 1,
+    "columns": 3,
+    "widgets": 5,
+    "scope": "Original PP successfully loads the separately generated schema-valid reordered document; original oracle exposes counts, not all widget fields"
+  },
+  "limitations": [
+    "Intentional unknown future XML elements in dashboard-reorder.xml are native preservation tests; original PP0.90 rejects those unknown fields",
+    "No visual UI verification or general PP-widget parity implied"
+  ],
+  "sourceSha256": {
+    "native/Sources/PortfolioIO/XMLExport.swift": "bdc71d8f0b739806e0af40710a307a579b63c99b72237861f64ed73a20acb7bf",
+    "native/Sources/PortfolioIO/LegacyMetadata.swift": "388eeb3321e4c2945bc422dd92b529dc4a10a4d145fec48f4043a672cd49331e",
+    "native/Checks/DashboardReorderChecks.swift": "126d1c2440705133986d46552d23d717a305dec756cf0f769b6d2b692dd45ed8",
+    "native/Checks/IOChecks.swift": "247ae66c22207bdac3843cb9e07f36ef9e094348d0ee59df203bb201d2fb2874",
+    "reference/dashboard-reorder.xml": "8e012048f3fc8c2001cfcd86328fd923607c3594d1d290a0bb2838ce8f31eff4",
+    "reference/dashboard-reorder-native.xml": "7dd9912d9a3ca234fb9672dc9631d306105e7b823a6a0b9b33a5fe28c137c5bb"
+  },
+  "validationLogSha256": "58f9fc224a93fceca63a27603dc0243ced3dea661a8180798055e5adb4fba1ba"
+}

@@ -1,30 +1,30 @@
 {
-  "checkedAt": "2026-11-06T01:01:06.874280+00:00",
-  "runId": "20261106T005538Z-c508fb00",
+  "checkedAt": "2026-11-06T01:20:23.693544+00:00",
+  "runId": "20261106T011524Z-c4f4e75b",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "6922cd85cefb67b560643b70c490e4c36ac22433dc6cd2c3c61f8876d4f0a716",
+  "sourceTreeSha256": "5ef239e313f49c04d2d9910dc7f0f14150a8d48f926c00175982d02a555daef0",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "cfc12c13878f27cf94274b72b977a3be4d6c29a0803e8cae2fc78281659649d0",
+  "releaseBinarySha256": "aa248019d968d90d371d5a721fc20269b1c84553c15ad5af20d90caa4c752825",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 3159,
-    "core": 834,
-    "xmlAndImports": 1055,
+    "total": 3370,
+    "core": 856,
+    "xmlAndImports": 1106,
     "sqlite": 77,
-    "marketData": 1115,
+    "marketData": 1253,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 166,
+  "nativeViewAssertions": 177,
   "optimizedNativeChecks": {
-    "total": 3159,
-    "core": 834,
-    "xmlAndImports": 1055,
+    "total": 3370,
+    "core": 856,
+    "xmlAndImports": 1106,
     "sqlite": 77,
-    "marketData": 1115,
+    "marketData": 1253,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
@@ -52,46 +52,48 @@
     "PP_ORACLE_PORTFOLIO_FILE",
     "PP_PDF_CORPUS",
     "PP_SEARCH_CASES_FILE",
-    "PP_SEARCH_ORACLE_FILE"
+    "PP_SEARCH_ORACLE_FILE",
+    "PP_YAHOO_SEARCH_CASES",
+    "PP_YAHOO_SEARCH_ORACLE"
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T005538Z-c508fb00/factory.log",
+      "path": ".local/releases/20261106T011524Z-c4f4e75b/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T005538Z-c508fb00/factory-tests.log",
-      "sha256": "eedee955c51ce74e08c4a2bc6a2b9bfcd75b8e1a15d1500332e66bce9f9e8c04",
+      "path": ".local/releases/20261106T011524Z-c4f4e75b/factory-tests.log",
+      "sha256": "d9c37ae641dfd984d9c5042a1b3bb0a877b5f395fcdbf4f8e9ec416c034a7187",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T005538Z-c508fb00/native-checks.log",
-      "sha256": "33bf3c47f128b6daba6acee580dd5304057cd0fa2296df084281ced9edbd89b6",
+      "path": ".local/releases/20261106T011524Z-c4f4e75b/native-checks.log",
+      "sha256": "95fa9ec54b2e1fb46d99a46aa5acc0ddb6312a93f4a4d905b7a7d16c9c47c764",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T005538Z-c508fb00/optimized-native-checks.log",
-      "sha256": "4b3b94f38abd7ee90336a71db811faf176b84a44dc126303273782bd03619e0a",
+      "path": ".local/releases/20261106T011524Z-c4f4e75b/optimized-native-checks.log",
+      "sha256": "1548fddf7c5942922e26b3bf87678844525102048c05c52c7796abae36b44892",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T005538Z-c508fb00/view-checks.log",
-      "sha256": "0b1957cbc2dce9a23f4bb644e09847146fd63764493ab3774a0383f526ac77c1",
+      "path": ".local/releases/20261106T011524Z-c4f4e75b/view-checks.log",
+      "sha256": "d0916fc33f329233e97b2cb3a46f9297941efb659369f537dff78fa9dfc42bfb",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T005538Z-c508fb00/release-build.log",
-      "sha256": "c33a8f7d663a2360b5dbc67fa185f40680d7ffa444980fd2b4bbefc641d07c53",
+      "path": ".local/releases/20261106T011524Z-c4f4e75b/release-build.log",
+      "sha256": "457dafee2980e3b84efbbc40ca91639ae5233c4106ddeae0452cbb585ff597f0",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T005538Z-c508fb00/signature.log",
+      "path": ".local/releases/20261106T011524Z-c4f4e75b/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "f234ef1c1aa8dec67572b63d7bac1745fe4ce285f26e82db21bf23c29b1e7bbc",
+  "verificationInputsSha256": "b174dc8faa12d25196b2b2899427e345bfea4b3966b976819823550c411f4938",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -112,7 +114,9 @@
     "PP_DIVIDEND_CASES_FILE": "cb7995e5b89541c2838f32121df5c03c62546abf7c63864e9f76f3e5ecd7798a",
     "PP_DIVIDEND_ORACLE_FILE": "97a5d8a568e54051489e5512281d1db9162d7d600f8897da866b308e8331d126",
     "PP_SEARCH_CASES_FILE": "28c06eed361e781d1383f5372351a20de8796ccff784e05e709745f27ff48c46",
-    "PP_SEARCH_ORACLE_FILE": "f31402ea170306985cef208cd6320f766230bd5533b1e07626cd41312d5b35b0"
+    "PP_SEARCH_ORACLE_FILE": "f31402ea170306985cef208cd6320f766230bd5533b1e07626cd41312d5b35b0",
+    "PP_YAHOO_SEARCH_CASES": "cd4a691d0bbfa24572aeaa82ccbe7c686abefa2f9b8666fe0cfa3f6733a282bb",
+    "PP_YAHOO_SEARCH_ORACLE": "537e770f98d954afdaa5a61212ed4d9adc385aaa755588f699ba5c9397036f81"
   },
   "limitations": [
     "Full product parity is not established.",
@@ -158,7 +162,10 @@
     "holdings per portfolio and original transaction history",
     "NOTE creation/edit/deletion with XML metadata preservation",
     "DivvyDiary event updates for selected or active securities with progress and cancellation",
-    "Explicit ex-date suggestion and optional account-transaction ex-date editing"
+    "Explicit ex-date suggestion and optional account-transaction ex-date editing",
+    "Yahoo lookup/symbol aggregation with stamped partial-response warnings",
+    "Dashboard column and widget reordering with XML identity preservation",
+    "Historical report-currency cost basis in foreign-currency holding details"
   ],
   "leewayQuotesEvidence": "reference/native-leeway-cache.comparison.json",
   "securityEventsEvidence": "reference/native-security-events.comparison.json",
@@ -241,6 +248,10 @@
   },
   "additionalSearchEvidence": "reference/native-additional-search.comparison.json",
   "shortLongPaymentsEvidence": "reference/native-payment-short-long.comparison.json",
+  "yahooAggregationEvidence": "reference/native-yahoo-aggregation.comparison.json",
+  "dashboardReorderEvidence": "reference/native-dashboard-reorder.comparison.json",
+  "postbankEvidence": "reference/native-postbank.comparison.json",
+  "transferOrderEvidence": "reference/native-transfer-in-before-out.comparison.json",
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -275,9 +286,83 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 522,
-    "total": 562,
+    "matched": 536,
+    "total": 594,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "c863e8cc1fc70457ddb09be89b9d7243e7b61c4d65099453a6785b4aa2931e44"
+    "reportSha256": "cc6f97019fd34f9196167cba31e9aa98761554b7aaf7df2c2e352c0e6fc71e78"
+  },
+  "dashboardPrivateRoundtripEvidence": {
+    "checkedAt": "2026-11-06T01:21:11.967502+00:00",
+    "passed": true,
+    "workflow": "Original XML -> native SQLite after dashboard-reorder changes -> native XML -> original PP JAR",
+    "comparison": {
+      "date": true,
+      "baseCurrency": true,
+      "units": true,
+      "counts": true,
+      "balances": true,
+      "performance": true,
+      "holdings": true
+    },
+    "holdingComparison": "Exact values sorted by portfolioId/securityId; unordered collection order ignored.",
+    "inputSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+    "exportSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+    "nativeSourceSha256": "5ef239e313f49c04d2d9910dc7f0f14150a8d48f926c00175982d02a555daef0",
+    "baselineOracleSha256": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
+    "roundtripOracleSha256": "017e824c73984f407d8400852b45d7135fc2cd0fbd1066699d454ae8434a0e04",
+    "provenance": {
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "inputSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+      "harnessSha256": "2f27eaa1e21c26ad6c3e4729caca5c64324891f12af7f1d874d835248cf356dc",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "executedAt": "2026-11-06T01:21:11.868708+00:00",
+      "options": {
+        "date": "2026-11-05",
+        "startExclusive": "2025-11-05",
+        "trades": false,
+        "fifoLots": false,
+        "lotCurrencies": null,
+        "rebalance": false,
+        "rebalanceMulti": null,
+        "rebalanceExcludeStock": false,
+        "rebalanceExcludeParent": false,
+        "rebalanceRounding": false,
+        "rebalanceParent": false,
+        "rebalanceOverlap": false,
+        "rebalanceInexact": false,
+        "rebalanceWeight": null,
+        "hashPerturb": null,
+        "splitPrecision": false,
+        "planPrecision": false,
+        "quoteQuality": false,
+        "svd": false,
+        "linearRebalancing": false,
+        "events": false,
+        "interest": false,
+        "interestLong": false,
+        "payments": false,
+        "eonia": false,
+        "irrCases": false,
+        "weights": null,
+        "portfolio": null,
+        "account": null,
+        "portfolios": null,
+        "accounts": null,
+        "generatePlans": false
+      },
+      "ratesSha256": "fc45388474fe2f5ae3d1fdade5ccb2a4c9093ca8d7793918ab832ef40d435fd8"
+    },
+    "privateSourceUnchanged": true
+  },
+  "historicalBasisUIEvidence": {
+    "headlessAssertions": 177,
+    "newFocusedAssertions": 4,
+    "passed": true,
+    "logSha256": "d0916fc33f329233e97b2cb3a46f9297941efb659369f537dff78fa9dfc42bfb",
+    "appTargetBuildLogSha256": "15ae1060b1cc8498781ec111378b6978789028aa6368e111675464247379dce2",
+    "scope": "Current search-row metadata and stale-request guards; per-portfolio historical EUR FIFO cost 416.66/416.67 against original; missing historical FX stays unknown; same-currency extra column hidden. Headless only, no visible workflow proof."
   }
 }

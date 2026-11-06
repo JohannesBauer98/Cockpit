@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "id": "lookup-precedence",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"AAPL\", \"shortName\": \"Lookup name\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"AAPL\", \"shortName\": \"Symbol name\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"AAPL.DE\", \"shortName\": \"German\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "symbol-identity-not-exchange",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"ABC\", \"shortName\": \"Lookup\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"ABC\", \"shortName\": \"Different exchange\", \"quoteType\": \"equity\", \"exchange\": \"XETR\"}, {\"symbol\": \"abc\", \"shortName\": \"Case sensitive\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "empty-lookup",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": []}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"X\", \"shortName\": \"X\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "empty-symbols",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"Y\", \"shortName\": \"Y\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": []}"
+    },
+    {
+      "id": "both-empty",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": []}], \"error\": null}}",
+      "symbols": "{\"quotes\": []}"
+    },
+    {
+      "id": "nine-results",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"S0\", \"shortName\": \"S0\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S1\", \"shortName\": \"S1\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S2\", \"shortName\": \"S2\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S3\", \"shortName\": \"S3\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S4\", \"shortName\": \"S4\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S5\", \"shortName\": \"S5\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S6\", \"shortName\": \"S6\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"S7\", \"shortName\": \"S7\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S8\", \"shortName\": \"S8\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "ten-results",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"S0\", \"shortName\": \"S0\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S1\", \"shortName\": \"S1\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S2\", \"shortName\": \"S2\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S3\", \"shortName\": \"S3\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S4\", \"shortName\": \"S4\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S5\", \"shortName\": \"S5\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S6\", \"shortName\": \"S6\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S7\", \"shortName\": \"S7\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S8\", \"shortName\": \"S8\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"S9\", \"shortName\": \"S9\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "lookup-25",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"S0\", \"shortName\": \"S0\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S1\", \"shortName\": \"S1\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S2\", \"shortName\": \"S2\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S3\", \"shortName\": \"S3\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S4\", \"shortName\": \"S4\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S5\", \"shortName\": \"S5\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S6\", \"shortName\": \"S6\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S7\", \"shortName\": \"S7\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S8\", \"shortName\": \"S8\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S9\", \"shortName\": \"S9\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S10\", \"shortName\": \"S10\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S11\", \"shortName\": \"S11\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S12\", \"shortName\": \"S12\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S13\", \"shortName\": \"S13\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S14\", \"shortName\": \"S14\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S15\", \"shortName\": \"S15\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S16\", \"shortName\": \"S16\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S17\", \"shortName\": \"S17\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S18\", \"shortName\": \"S18\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S19\", \"shortName\": \"S19\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S20\", \"shortName\": \"S20\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S21\", \"shortName\": \"S21\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S22\", \"shortName\": \"S22\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S23\", \"shortName\": \"S23\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S24\", \"shortName\": \"S24\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"S0\", \"shortName\": \"S0\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}, {\"symbol\": \"S25\", \"shortName\": \"S25\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "name-type-priority",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"ETF\", \"name\": \"Full\", \"longname\": \"Long\", \"shortName\": \"Short\", \"typeDisp\": \"ETF\", \"quoteType\": \"equity\", \"exchDisp\": \"Xetra\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"FUND\", \"longname\": \"Long fund\", \"quoteType\": \"mutualfund\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "invalid-rows-skipped",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [null, {\"name\": \"Missing ticker\"}, {\"symbol\": \"OK\", \"shortName\": \"OK\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [null, {\"shortName\": \"No symbol\"}]}"
+    },
+    {
+      "id": "lookup-first-result-only",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"FIRST\", \"shortName\": \"FIRST\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}, {\"documents\": [{\"symbol\": \"IGNORED\", \"shortName\": \"IGNORED\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}], \"error\": null}}",
+      "symbols": "{\"quotes\": [{\"symbol\": \"NEXT\", \"shortName\": \"NEXT\", \"quoteType\": \"equity\", \"exchange\": \"NMS\"}]}"
+    },
+    {
+      "id": "missing-name-ticker-display",
+      "query": "AAPL / EUR & +",
+      "lookup": "{\"finance\": {\"result\": [{\"documents\": [{\"symbol\": \"NAMELESS\", \"quoteType\": \"equity\"}]}]}}",
+      "symbols": "{\"quotes\": []}"
+    },
+    {
+      "id": "empty-finance-result",
+      "query": "No such symbol",
+      "lookup": "{\"finance\": {\"result\": [], \"error\": null}}",
+      "symbols": "{\"quotes\": []}"
+    }
+  ]
+}
