@@ -111,3 +111,17 @@ Vor dem SQLite-Commit führen Profiländerungen dieselbe `ExportGraph.emit`-Vorp
 JSON-Filter vergleichen Strings und Schlüssel anhand exakter UTF-16-Codeeinheiten, entsprechend dem geprüften Java-Pfad. Vor Foundation prüft ein begrenzter Scanner Schlüssel innerhalb jedes Objekts: Doppelte Namen und unterschiedliche, kanonisch gleichwertige Schreibweisen werden abgewiesen, weil Foundation und PP sonst verschiedene Werte auswählen beziehungsweise zusammenfallen lassen. Gleiche Namen in getrennten Objekten sind zulässig. Eingabelänge, Tiefe, Token-/Schlüsselanzahl und Cancellation werden begrenzt.
 
 Unicode und Escapes in JSON-Daten sind unterstützt. Unicode-/Steuerzeichen-Escapes in Filterprädikaten sowie nicht implementierte Operatoren bleiben ausdrücklich abgewiesen. Die getrennten Zahlen-/Faktorgrenzen gelten weiter. Diese Regeln ersetzen keine allgemeine JSONPath-Kompatibilität und verändern nicht die separaten numerischen Verträge anderer Anbieter.
+
+## Expliziter CSV-FX-Modus
+
+`CSVMapping.columns` ergänzt drei optionale Felder `gross`, `currencyGross`, `exchangeRate`; die öffentliche Vorschau-API bleibt unverändert. Der erste unterstützte Fremdwährungsmodus ist BUY USD→EUR mit explizitem Brutto und Kurs in Richtung Fremdwährung→Kontowährung. `CSVFX` prüft den vollständigen Feldsatz, numerische Grenzen und den Nettobetrag einschließlich EUR-Kosten. Er übernimmt die geprüfte Original-Double-Centrundung, leitet aber keine fehlenden Kurse ab und schreibt widersprüchliches Fremdwährungsbrutto nicht um.
+
+`parseCSV` arbeitet je Zeile auf einer Kopie der Vorschau. Erst eine vollständig angelegte, gültige Gegenbuchung veröffentlicht die Zeile; Fehler bleiben in der Gesamtvorschau sichtbar und blockieren den vorhandenen AppModel-Commit. Fehlende/leere CSV-Notizen werden gezielt auf nil normalisiert, ohne den XML-Metadatenvergleich aufzuweichen.
+
+## Originale Rundung und native Darstellung
+
+Kreuzkurse verwenden die originale Reihenfolge: inverse Teilreihe auf zehn Nachkommastellen HALF_DOWN, anschließend Multiplikation mit der direkten Teilreihe. Ein Datum vor dem ersten benötigten Kurs bleibt nativ unbekannt; zukünftige Kurse werden nicht rückwirkend verwendet.
+
+Gespeicherte Chartprofile werden ohne Änderung ihrer Wirewerte interpretiert. Strichart, Fläche, Linienbreite und Vorzeichenfarbe sind getrennte Werte. Der Profilrenderer ordnet Balken vor Linien und innerhalb eines Typs in umgekehrter Wire-Reihenfolge an; die Legende bleibt in gespeicherter Reihenfolge. Zahlungsbalken werden nicht gestapelt. Die übrigen Diagramme behalten ihren eigenen Darstellungsvertrag.
+
+Die Headless-Ansichtsprüfung baut jetzt auch PortfolioPersistence als echtes Swift-Modul und verwendet für Commit-Prüfungen AppModel mit einem ausdrücklich übergebenen temporären Store. Der normale App-Start bleibt für gespeicherte Projektpfade, Anmeldung und Hintergrundaufgaben zuständig.

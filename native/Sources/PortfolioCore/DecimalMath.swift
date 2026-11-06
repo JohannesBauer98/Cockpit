@@ -101,7 +101,8 @@ struct RateBook: Sendable {
     if let r = lookup(to, from, date) { return halfDown(1 / r, scale: 10) }
     for base in bases.sorted() {
       if let a = lookup(base, from, date), let b = lookup(base, to, date) {
-        return halfDown(b / a, scale: 10)
+        // PP chains an inverse series (rounded to ten places) with the direct series.
+        return halfDown(1 / a, scale: 10) * b
       }
     }
     return nil

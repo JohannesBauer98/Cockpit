@@ -26,9 +26,19 @@ struct DashboardChartOutput: Sendable {
     let points: [Point]
     let color: UInt32?
     let width: Double
-    let dashed: Bool
+    var stroke: DashboardChartStroke = .solid
     let bar: Bool
     var area = false
+    var signedBars = false
+    var negativeBarColor: UInt32? = nil
+
+    var drawsMarks: Bool { !points.isEmpty && (bar || stroke != .none) }
+
+    func colorCode(for value: Double, dark: Bool) -> UInt32? {
+      guard signedBars else { return color }
+      if value < 0 { return negativeBarColor ?? color ?? (dark ? 0xffb366 : 0xfd9c52) }
+      return color ?? (dark ? 0x4da6ff : 0x3c97da)
+    }
   }
   struct Point: Identifiable, Sendable {
     let id: String
@@ -38,6 +48,37 @@ struct DashboardChartOutput: Sendable {
 
   let series: [Series]
   let warnings: [String]
+  var usesProfileStyles = false
+
+  struct PlotLayer: Identifiable {
+    let series: Series
+    let paletteIndex: Int
+    let areaZ: Double
+    let markZ: Double
+    let groupedBar: Bool
+    var id: String { series.id }
+  }
+
+  var plotLayers: [PlotLayer] {
+    let indexed = Array(series.enumerated())
+    guard usesProfileStyles else {
+      return indexed.map {
+        PlotLayer(
+          series: $0.element, paletteIndex: $0.offset, areaZ: 0, markZ: 0, groupedBar: false)
+      }
+    }
+    let reverse = indexed.reversed()
+    let bars = reverse.filter { $0.element.bar }
+    let ordered = bars + reverse.filter { !$0.element.bar }
+    let grouped = bars.filter { !$0.element.signedBars && $0.element.drawsMarks }.count > 1
+    return ordered.enumerated().map { layer, item in
+      PlotLayer(
+        series: item.element, paletteIndex: item.offset, areaZ: Double(layer * 2),
+        markZ: Double(layer * 2 + 1),
+        groupedBar: grouped && item.element.bar
+          && !item.element.signedBars)
+    }
+  }
 }
 
 struct DashboardScopedLine {
@@ -86,15 +127,15 @@ struct DashboardChartCatalog {
     for row in chartProfileSeries(profile) {
       if Task.isCancelled { break }
       let id = row.id
-      let fields = row.fields
       guard !id.isEmpty, !series.contains(where: { $0.id == id }) else {
         continue
       }
-      if fields.indices.contains(5), fields[5].lowercased() == "false" { continue }
-      let color = fields.indices.contains(1) ? parseColor(fields[1]) : nil
-      let width = fields.indices.contains(4) ? min(4, max(0.5, Double(fields[4]) ?? 1.5)) : 1.8
-      let dashed = fields.indices.contains(2) && fields[2].contains("DASH")
-      let area = fields.indices.contains(3) && fields[3].lowercased() == "true"
+      let style = DashboardProfileStyle(row, isReturn: request.isReturn)
+      if !style.issues.isEmpty {
+        let details = style.issues.joined(separator: ", ")
+        warnings.append("Die Darstellung der Diagrammreihe \(id) wurde angepasst (\(details)).")
+      }
+      guard style.isVisible else { continue }
       let points: [(String, Double)]
       let label: String
       var bar = false
@@ -142,21 +183,19 @@ struct DashboardChartCatalog {
       }
       series.append(
         DashboardChartOutput.Series(
-          id: id, label: label, points: values, color: color, width: width, dashed: dashed,
-          bar: bar, area: area
+          id: id, label: label, points: values, color: style.color, width: style.width,
+          stroke: style.stroke, bar: bar, area: !bar && style.showsArea && style.stroke != .none,
+          signedBars: request.isReturn && id == "Client-delta_percentage",
+          negativeBarColor: request.isReturn && id == "Client-delta_percentage"
+            ? style.negativeColor : nil
         ))
     }
     if unsupported > 0 {
       warnings.append(
         "\(unsupported) importierte Datenreihen werden in dieser Ansicht noch nicht berechnet.")
     }
-    return DashboardChartOutput(series: series, warnings: warnings + clientSeries.warnings)
-  }
-
-  private func parseColor(_ value: String) -> UInt32? {
-    let hex = value.hasPrefix("#") ? String(value.dropFirst()) : value
-    guard hex.count == 6 else { return nil }
-    return UInt32(hex, radix: 16)
+    return DashboardChartOutput(
+      series: series, warnings: warnings + clientSeries.warnings, usesProfileStyles: true)
   }
 }
 
@@ -173,33 +212,54 @@ struct DashboardSeriesChart: View {
   let isReturn: Bool
   var showYAxis = true
   var height: CGFloat = 190
+  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
-    if output.series.allSatisfy({ $0.points.isEmpty }) {
-      EmptyPanel(
-        "Keine bewertbare Zeitreihe",
-        "Für dieses Diagramm sind keine vollständigen Bewertungsdaten vorhanden.",
-        symbol: "chart.xyaxis.line")
+    if !output.series.contains(where: \.drawsMarks) {
+      if output.series.contains(where: { !$0.points.isEmpty }) {
+        EmptyPanel(
+          "Keine Linie sichtbar", "Das Profil unterdrückt die Striche und Flächen der Reihen.",
+          symbol: "eye.slash")
+      } else {
+        EmptyPanel(
+          "Keine bewertbare Zeitreihe",
+          "Für dieses Diagramm sind keine vollständigen Bewertungsdaten vorhanden.",
+          symbol: "chart.xyaxis.line")
+      }
     } else {
-      Chart {
-        ForEach(Array(output.series.enumerated()), id: \.element.id) { index, series in
+      let chart = Chart {
+        ForEach(output.plotLayers) { layer in
+          let series = layer.series
+          let stroke = StrokeStyle(
+            lineWidth: series.width,
+            dash: series.stroke.dashPattern(width: series.width).map { CGFloat($0) })
           ForEach(series.points) { point in
             if series.bar {
-              BarMark(x: .value("Datum", point.date), y: .value("Wert", point.value))
-                .foregroundStyle(color(series, index: index).opacity(0.75))
+              barMark(point, layer: layer)
+            } else if series.stroke == .none {
+              // A visible NONE series still contributes to the original axis range.
+              LineMark(
+                x: .value("Datum", point.date), y: .value("Wert", point.value),
+                series: .value("Datenreihe", series.id)
+              )
+              .opacity(0).accessibilityHidden(true)
             } else {
               if series.area {
                 AreaMark(
                   x: .value("Datum", point.date), y: .value("Wert", point.value),
                   series: .value("Datenreihe", series.id), stacking: .unstacked
-                ).foregroundStyle(color(series, index: index).opacity(0.18))
+                ).foregroundStyle(
+                  color(series, index: layer.paletteIndex)
+                    .opacity(output.usesProfileStyles ? 50.0 / 255 : 0.18)
+                ).zIndex(layer.areaZ)
               }
               LineMark(
                 x: .value("Datum", point.date), y: .value("Wert", point.value),
                 series: .value("Datenreihe", series.id)
               )
-              .foregroundStyle(color(series, index: index))
-              .lineStyle(StrokeStyle(lineWidth: series.width, dash: series.dashed ? [4, 3] : []))
+              .foregroundStyle(color(series, index: layer.paletteIndex))
+              .lineStyle(stroke)
+              .zIndex(layer.markZ)
             }
           }
         }
@@ -220,20 +280,73 @@ struct DashboardSeriesChart: View {
         }
       }.frame(height: height).accessibilityLabel(
         isReturn ? "Renditeentwicklung" : "Vermögensentwicklung")
+      if output.usesProfileStyles && output.series.contains(where: { $0.bar && $0.drawsMarks }) {
+        chart.chartXScale(range: .plotDimension(padding: 8))
+      } else {
+        chart
+      }
+    }
+    if output.series.contains(where: { !$0.points.isEmpty }) {
       LazyVGrid(
         columns: [GridItem(.adaptive(minimum: 112), spacing: 6)], alignment: .leading, spacing: 3
       ) {
         ForEach(Array(output.series.enumerated()), id: \.element.id) { index, series in
-          Label(series.label, systemImage: series.bar ? "chart.bar" : "minus")
-            .foregroundStyle(color(series, index: index)).lineLimit(1).help(series.label)
+          legend(series, index: index)
         }
       }.font(.caption2)
     }
     DataWarnings(title: "Diagrammhinweise", messages: output.warnings)
   }
 
-  private func color(_ series: DashboardChartOutput.Series, index: Int) -> Color {
-    series.color.map(dashboardColor) ?? WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
+  @ChartContentBuilder private func barMark(
+    _ point: DashboardChartOutput.Point, layer: DashboardChartOutput.PlotLayer
+  ) -> some ChartContent {
+    let mark = BarMark(
+      x: .value("Datum", point.date), y: .value("Wert", point.value),
+      stacking: output.usesProfileStyles ? .unstacked : .standard
+    )
+    .foregroundStyle(
+      color(layer.series, index: layer.paletteIndex, value: point.value)
+        .opacity(output.usesProfileStyles ? 208.0 / 255 : 0.75)
+    )
+    .zIndex(layer.markZ)
+    if layer.groupedBar {
+      mark.position(by: .value("Zahlungsreihe", layer.id))
+    } else {
+      mark
+    }
+  }
+
+  @ViewBuilder private func legend(_ series: DashboardChartOutput.Series, index: Int) -> some View {
+    let primary = color(series, index: index)
+    let negative = color(series, index: index, value: -1)
+    if series.signedBars && primary != negative {
+      Label {
+        Text(series.label).lineLimit(1)
+      } icon: {
+        HStack(spacing: 2) {
+          Image(systemName: "plus.square.fill").foregroundStyle(primary)
+          Image(systemName: "minus.square.fill").foregroundStyle(negative)
+        }
+        .accessibilityHidden(true)
+      }
+      .help("\(series.label) mit getrennten Farben für nichtnegative und negative Werte")
+      .accessibilityHint("Zwei Farben für nichtnegative und negative Werte")
+    } else if !series.bar && series.stroke == .none {
+      Label(series.label, systemImage: "eye.slash")
+        .foregroundStyle(.secondary).lineLimit(1)
+        .help("Linie ausgeblendet").accessibilityHint("Linie ausgeblendet")
+    } else {
+      Label(series.label, systemImage: series.bar ? "chart.bar" : "minus")
+        .foregroundStyle(primary).lineLimit(1).help(series.label)
+    }
+  }
+
+  private func color(
+    _ series: DashboardChartOutput.Series, index: Int, value: Double = 0
+  ) -> Color {
+    series.colorCode(for: value, dark: colorScheme == .dark).map(dashboardColor)
+      ?? WorkbenchStyle.palette[index % WorkbenchStyle.palette.count]
   }
 }
 
@@ -389,7 +502,7 @@ func configuredClientChart(
     }
     return DashboardChartOutput.Series(
       id: aspect.rawValue, label: aspect.selectionLabel, points: points, color: nil, width: 1.7,
-      dashed: false, bar: values.bar)
+      bar: values.bar)
   }
   let warnings =
     selection.isEditable

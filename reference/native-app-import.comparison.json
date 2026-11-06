@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T04:55:57.322831+00:00",
+  "checks": 17,
+  "integratedHeadlessChecks": 744,
+  "scope": "Actual AppModel.commitImport, injected temporary SQLite store, public synthetic USD purchase CSV; no credential reads or interactive windows.",
+  "verified": [
+    "mixed valid/error CSV cannot commit: snapshot, revision and undo history unchanged",
+    "stale project identity and revision rejected",
+    "successful two-sided FX purchase committed as one revision and history step",
+    "independent SQLite reopen, PP XML export/reimport, duplicate rejection",
+    "undo/redo restores the complete persisted purchase"
+  ],
+  "originalBoundary": "Financial CSV fields are independently compared to the original CSVExtractor by reference/csv-fx.pp-0.90.0.json. AppModel/SQLite checks establish native application invariants, not original GUI parity.",
+  "limits": [
+    "No graphical window, keychain or live login verification.",
+    "USD purchase into EUR account only for this CSV FX contract."
+  ],
+  "logSha256": "f9d4e8315af2ab8c785ed0ab1fcdc1966c1f9a72df45e5f5145bc34e8b4b7e62",
+  "files": [
+    {
+      "path": "native/Sources/VermoegenApp/AppModel.swift",
+      "sha256": "62dbd67b7277d9cbc155c3c586267cbc395395c7095474c11a13c4dff3f2bb22"
+    },
+    {
+      "path": "native/UITests/AppModelChecks.swift",
+      "sha256": "c0e650f81b64b31b57f861af0ac4adb1f2fc35d3aa20321442ae6806cc222a76"
+    },
+    {
+      "path": "native/UITests/check.py",
+      "sha256": "d37964bff4c08c8b44f21d3800b2b4f73176d4ec86ce9e84cd1c918011c158bd"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/TransferPage.swift",
+      "sha256": "ba0bef2421a8935291f5b2cd219502d10c5d2afd9f896af7c5fd61579a70c0f1"
+    }
+  ]
+}

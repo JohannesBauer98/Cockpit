@@ -34,3 +34,5 @@ Typisierte ChartProfiles sind für zwei originale PICKER-Sets mit 37 XML-/Legacy
 Unicode-Filter erweitern die bisherige JSONPath-Teilmenge um exakten UTF-16-Vergleich und Schlüsselzugriff. Doppelte/kanonisch kollidierende Namen innerhalb eines Objekts werden vor Foundation abgewiesen. Weitere Prädikat-Escapes, Operatoren, rekursive Zugriffe und Funktionen bleiben eigene Originalvergleichsaufgaben. Zahlen- und Ressourcengrenzen bleiben Bestandteil der Abnahme.
 
 `7d2cc80` ist bis zum nächsten erfolgreichen Gesamtlauf der letzte integrierte Checkpoint. Die isolierten Profil-, UI-, Import- und Marktdatenstände ersetzen weder den vollständigen Debug-/Release-Lauf noch die sichtbare App-Prüfung.
+
+Der erste CSV-FX-Teilumfang ist separat abgeschlossen: expliziter BUY USD→EUR mit Brutto/Kurs und EUR-Kosten, 16 Originalfälle/49 native Prüfungen. Die übergeordnete Aufgabe `csv-fx-transfer` bleibt aktiv für andere Typen und Übertragszuordnung; implizite PP-Kursmodi und stille Bruttokorrekturen bleiben geschützt.

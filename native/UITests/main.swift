@@ -4,6 +4,7 @@ import Foundation
 import PortfolioCore
 import PortfolioIO
 import PortfolioMarketData
+import PortfolioPersistence
 
 struct CheckFailure: Error, CustomStringConvertible {
   let description: String
@@ -707,6 +708,167 @@ try checkSavedChartProfileEditor()
 }
 
 try checkCommentedChartProfileSave()
+
+@MainActor func checkChartProfileStyles() throws {
+  struct Original: Decodable {
+    struct Row: Decodable {
+      let id: String
+      let stroke: String
+      let width: Int
+      let showArea: Bool
+      let visible: Bool
+      let color: String
+      let negativeColor: String
+      let line: Bool
+    }
+    struct Sample: Decodable {
+      let id: String
+      let isReturn: Bool
+      let wire: String
+      let rows: [Row]?
+      let error: String?
+    }
+    let lineStyles: [String]
+    let cases: [Sample]
+  }
+  let original = try JSONDecoder().decode(
+    Original.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/chart-profile-style.pp-0.90.0.json")))
+  let originalStrokePatterns: [String: [Double]] = [
+    "NONE": [], "SOLID": [], "DASH": [3, 1], "DOT": [1, 1],
+    "DASHDOT": [3, 1, 1, 1], "DASHDOTDOT": [3, 1, 1, 1, 1, 1],
+  ]
+  try require(
+    original.cases.count == 21
+      && Set(original.lineStyles) == Set(DashboardChartStroke.allCases.map(\.rawValue)),
+    "21 PP-Stilfälle decken alle sechs originalen Linienarten ab")
+  let document = try parsePortfolioXML(
+    String(contentsOfFile: "reference/payments-charges.xml", encoding: .utf8))
+  let interval = DashboardInterval(start: "2024-12-31", end: "2025-06-30")
+  func render(_ wire: String, isReturn: Bool) throws -> DashboardChartOutput {
+    let kind: DashboardWidgetKind = isReturn ? .returnChart : .assetChart
+    let profile = ChartProfile(
+      id: "styles", set: isReturn ? .performance : .assets, name: "Stile", seriesWire: wire)
+    var scoped = document
+    scoped.chartProfiles = [profile]
+    var cache = DashboardReportCache(document: scoped, costMethod: "fifo")
+    let result = cache.evaluate(
+      DashboardWidget(type: kind.rawValue, configuration: ["CONFIG_UUID": profile.id]),
+      kind: kind, interval: interval)
+    guard case .chart(let output, let rendersReturn) = result.report, rendersReturn == isReturn else {
+      throw CheckFailure(description: "Gespeicherter Stil erreicht Diagramm nicht")
+    }
+    try require(
+      scoped.chartProfiles == [profile] && output.usesProfileStyles,
+      "Renderer interpretiert Stile ohne den Original-Wirewert zu ändern")
+    return output
+  }
+  func rgb(_ hex: String) -> UInt32? { UInt32(hex.dropFirst(), radix: 16) }
+
+  for sample in original.cases {
+    let output = try render(sample.wire, isReturn: sample.isReturn)
+    if sample.error != nil {
+      try require(
+        !output.warnings.isEmpty && output.series.count == 1,
+        "Fehler im Originalstil \(sample.id) bleibt nativ sichtbar und geschützt")
+      continue
+    }
+    if sample.id == "defaults-unresolved-performance" {
+      try require(
+        output.series.isEmpty && !output.warnings.isEmpty,
+        "Ungeklärte Datenreihe erhält keine irreführende Ersatzrendite")
+      continue
+    }
+    let visible = (sample.rows ?? []).filter(\.visible)
+    try require(
+      output.series.map(\.id) == visible.map(\.id),
+      "Originale Sichtbarkeit und Legendenreihenfolge in \(sample.id)")
+    for (series, row) in zip(output.series, visible) {
+      let width = Double(max(1, row.width))
+      try require(
+        series.stroke.rawValue == row.stroke && series.width == width && series.bar == !row.line
+          && series.area == (row.line && row.showArea && row.stroke != "NONE")
+          && series.drawsMarks == (!series.points.isEmpty && (!row.line || row.stroke != "NONE"))
+          && series.stroke.dashPattern(width: width)
+            == originalStrokePatterns[row.stroke]?.map { $0 * width },
+        "Strich, Cocoa-Muster, Breite, Fläche und Markierung folgen PP in \(sample.id)")
+      if row.color == "#336699" {
+        try require(
+          series.color == rgb(row.color)
+            && series.negativeBarColor == (series.signedBars ? rgb(row.negativeColor) : nil),
+          "Explizite Farben und Legacy-Negativfarbe in \(sample.id)")
+      } else if !sample.wire.isEmpty {
+        try require(
+          series.color == nil && series.negativeBarColor == nil,
+          "Legacy-Stilgruppe verwendet die Themefarben statt unvollständiger Felder")
+      }
+    }
+  }
+
+  let signed = try render(
+    "Client-delta_percentage;#336699;SOLID;false;2;true;#aa0022,Client-totals",
+    isReturn: true)
+  guard let daily = signed.series.first else {
+    throw CheckFailure(description: "Periodenrendite mit getrennten Farben fehlt")
+  }
+  try require(
+    daily.signedBars && daily.points.contains(where: { $0.value < 0 })
+      && daily.points.contains(where: { $0.value > 0 })
+      && daily.points.contains(where: { $0.value == 0 })
+      && daily.points.allSatisfy {
+        daily.colorCode(for: $0.value, dark: false) == ($0.value < 0 ? 0xaa0022 : 0x336699)
+      },
+    "Vorzeichenfarben werden an tatsächlich negativen, positiven und Null-Punkten angewandt")
+  let legacy = try render("Client-delta_percentage", isReturn: true)
+  try require(
+    legacy.series.first?.colorCode(for: 1, dark: false) == 0x3c97da
+      && legacy.series.first?.colorCode(for: -1, dark: false) == 0xfd9c52
+      && legacy.series.first?.colorCode(for: 1, dark: true) == 0x4da6ff
+      && legacy.series.first?.colorCode(for: -1, dark: true) == 0xffb366
+      && legacy.series.first?.points.map(\.value) == daily.points.map(\.value),
+    "Legacy-Rendite nutzt Themefarben und behält alle Finanzpunkte")
+  let equalColors = try render(
+    "Client-delta_percentage;#336699;SOLID;false;2;true", isReturn: true)
+  try require(
+    equalColors.series.first?.colorCode(for: -1, dark: false) == 0x336699,
+    "Älterer vollständiger Stil verwendet ohne siebtes Feld die Primärfarbe für Minuswerte")
+
+  let layers = try render(
+    "Client-totals,Client-interest;#336699;DOT;true;3;true;#aa0022,Client-invested_capital,"
+      + "Client-fees,Client-dividends;#336699;SOLID;false;2;false,Client-absolute_delta",
+    isReturn: false)
+  let legend = layers.series.map(\.id)
+  let plot = layers.plotLayers
+  try require(
+    legend == [
+      "Client-totals", "Client-interest", "Client-invested_capital", "Client-fees",
+      "Client-absolute_delta",
+    ] && plot.map(\.id) == [
+      "Client-fees", "Client-interest", "Client-absolute_delta", "Client-invested_capital",
+      "Client-totals",
+    ] && plot.map(\.paletteIndex) == [3, 1, 4, 2, 0]
+      && plot.map(\.groupedBar) == [true, true, false, false, false]
+      && plot.map(\.markZ) == [1, 3, 5, 7, 9] && plot[3].areaZ < plot[3].markZ,
+    "Profilbalken gruppieren sich hinter umgekehrt gezeichneten Linien bei stabiler Legende")
+  try require(
+    layers.series[1].points.contains(where: { $0.value < 0 })
+      && layers.series[1].colorCode(for: -1, dark: false) == 0x336699
+      && !layers.series[1].area,
+    "Negativer Zahlungsbalken bleibt einfarbig und ignoriert die Flächenoption")
+
+  let bounded = try render("Client-totals;#336699;DASHDOT;true;1000;true;", isReturn: false)
+  try require(
+    bounded.series.first?.width == DashboardProfileStyle.maximumLineWidth
+      && bounded.warnings.contains { $0.contains("Linienbreite für die Anzeige begrenzt") },
+    "Überbreiter Originalstil wird begrenzt und weist sichtbar darauf hin")
+  let withoutStroke = try render("Client-totals;#336699;NONE;true;2;true", isReturn: false)
+  let withStroke = try render("Client-totals;#336699;SOLID;true;2;true", isReturn: false)
+  try require(
+    withoutStroke.series.first?.points.map(\.value) == withStroke.series.first?.points.map(\.value)
+      && withoutStroke.series.first?.drawsMarks == false && withStroke.series.first?.drawsMarks == true,
+    "NONE bewahrt die Werte für die Achse ohne Linie oder Fläche")
+}
+
+try checkChartProfileStyles()
 
 @MainActor func checkDashboardClientSeriesAgainstOriginal() throws {
   struct Golden: Decodable {
@@ -2775,4 +2937,5 @@ try checkDividendPresentation()
 }
 
 try checkDashboardLayoutEditing()
+count += try runAppModelChecks()
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

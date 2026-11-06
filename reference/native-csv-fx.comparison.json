@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T04:56:26.446113+00:00",
+  "implementation": "Native Swift PortfolioIO CSV explicit-gross BUY mode",
+  "checks": {
+    "isolatedIO": 1419,
+    "csvFX": 49,
+    "originalExtractorScenarios": 16,
+    "supportedOriginalScenarios": 8,
+    "deliberatelyRejectedOriginalScenarios": 8,
+    "pdfFinancialMatches": 588,
+    "pdfSkipped": 1,
+    "pdfCorpusTotal": 741
+  },
+  "contract": {
+    "mapping": {
+      "gross": "Bruttobetrag",
+      "currencyGross": "Bruttowährung",
+      "exchangeRate": "Wechselkurs"
+    },
+    "originalHeaderAlias": "Währung Bruttobetrag",
+    "scope": "Only explicit BUY, EUR account, USD security, complete gross/currencyGross/exchangeRate triplet or all empty. Fees/taxes in EUR. Existing security currency must match USD.",
+    "example": "110 USD gross ×0.9 EUR/USD =99 EUR gross +1 EUR fee +2 EUR tax =102 EUR cash debit.",
+    "units": "Original ordered GROSS_VALUE, nonzero FEE, nonzero TAX on portfolio side; account shares0/units[].",
+    "rounding": "Original BigDecimal product of forex minor and supplied rate converted to Double, then positive Math.round-equivalent. No inverse rate or inferred-rate branch.",
+    "rowMutation": "Each row changes a candidate preview, published only after append succeeds; errors retained across rows. Empty or absent notes canonicalized to nil."
+  },
+  "limits": [
+    "No full CSV parity. SELL, delivery, dividends and transfer FX modes remain unsupported.",
+    "No rate-only or inferred-rate mode and no fixGrossValue adjustment of provided forex gross. Inconsistent supplied gross/net/charges rejects.",
+    "Gross and net >0 and <=1e10; rate0.000001...1000000 with at most12 fractional digits; converted product at most1e12 minor units; amount fields cent-precise.",
+    "Existing EUR/GBP versus USD gross intentionally rejected, though original extractor candidate rows are recorded.",
+    "Original execution covers CSVPortfolioTransactionExtractor row conversion/column formats, not original text tokenization, GUI or import actions. Native tokenizer and XML are independently exercised by native tests.",
+    "Mixed valid/error rows may remain visible, but errors block AppModel commit; actual SQLite/AppModel commit evidence is owned/reported separately by root.",
+    "Table CSV export remains an analysis export, not lossless reimport; price CSV unchanged."
+  ],
+  "original": {
+    "report": "reference/csv-fx.pp-0.90.0.json",
+    "sha256": "db3c78c3db5690ae59562570b41d7c8358deeed37414db6d9900709fa7e48128",
+    "provenance": {
+      "engine": "PP0.90.0 CSVPortfolioTransactionExtractor.extract",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "executedAt": "2026-11-06T04:51:51.120579+00:00",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "harnessSha256": "c0fda69e20cc1c12a3d8ed229e29828be9df9ec9854c6b08774883644c07c0a0",
+      "runnerSha256": "0120e3a3574fe0d85294e3f8658af173daaa7af8a1c109c43325a9a0aeaca3ab",
+      "fixture": "synthetic-csv-fx-scenarios.json",
+      "fixtureSha256": "16449f618f4cbface77db49fcb7058230d77171b3283c0558b480ef091de205d",
+      "sourceHashes": {
+        "CSVPortfolioTransactionExtractor.java": "7001b1ef24d87fa3be9efe4f60811546404b8a942791c8d2fd56b1e52fc30185",
+        "BaseCSVExtractor.java": "0ed53dbba83fe6f6c1d65b0382ef66ef5ea87cb2cba82f9c97309165f2594911",
+        "CSVExtractor.java": "26b7c03c8710caa910fd19404faa308e5904f5cdd10bb30291dbd8027337f203",
+        "CSVImporter.java": "bc2b657c4684fb83b0099d27af43896341712a56c833b71005e9bf563071c6b6"
+      },
+      "limits": "Actual original extractor/number/date/enum formats and paired results. Explicit row arrays as upstream unit tests; CSV text tokenization, GUI mapping and import actions/commit are not run."
+    }
+  },
+  "files": {
+    "native/Sources/PortfolioIO/CSVImport.swift": "39f0b40141c678d3e682c6ad87b6f3f61615f3fffbe391ecc7f9353444f8c870",
+    "native/Sources/PortfolioIO/CSVFX.swift": "28defdb96f62e8d75a06672156f200e8dd7f95601e84a33bf2b2fec43e27b087",
+    "native/Checks/CSVFXChecks.swift": "7da3f0f948be03c0021b249e89febba92c79b9cf0a0bead6e42aea573f6d63b8",
+    "native/Checks/ImportChecks.swift": "ce04fa3e1dbdb188c9fe5d80bf3bd07df88407996ae60ddcea8e997fb31c72f1",
+    "reference/importers/synthetic-csv-fx-scenarios.json": "16449f618f4cbface77db49fcb7058230d77171b3283c0558b480ef091de205d",
+    "reference/importers/synthetic-csv-fx-buy.csv": "49c2f79f72518145d738a624f5846d095e22226c146c4fd8c925cbf489163f80"
+  },
+  "logs": {
+    ".local/native-csv-fx-full.log": "738d7e1113b36bd212ea606b52e8db25739722341ff71143065e9681ab9a1cda",
+    ".local/native-csv-fx-isolated.log": "2584ed391e762d92e5ba7f26a860119d9deec6b083a81e2238ddda413dd54267"
+  }
+}

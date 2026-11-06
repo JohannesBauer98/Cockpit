@@ -1,0 +1,2 @@
+Datum;Typ;ISIN;Wertpapier;Betrag;Währung;Stück;Gebühren;Steuern;Bruttobetrag;Bruttowährung;Wechselkurs;Notiz
+2025-01-15T10:11:00;BUY;US0378331005;Synthetic USD equity;102;EUR;2;1;2;110;USD;0.9;FX CSV synthetic

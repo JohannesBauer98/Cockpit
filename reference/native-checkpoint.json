@@ -1,28 +1,28 @@
 {
-  "checkedAt": "2026-11-06T04:31:34.894416+00:00",
-  "runId": "20261106T042547Z-b1ce900b",
+  "checkedAt": "2026-11-06T05:05:32.826862+00:00",
+  "runId": "20261106T045953Z-713aab62",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "bcb9515133e4528b04c53fbf42791a379f8fb53d05d895a704c1f47c96ec79c2",
+  "sourceTreeSha256": "a1b3240f88203a6ef9e85ef949b286e1974e86252c9e0bfaf36f1d868fba543b",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "941f0f30baccc49a90ccb8b1c10e7ec730fab6b0da01f598647152656831b22d",
+  "releaseBinarySha256": "b4901d632be941eb0a6f99239b963b49b54d9f584e990704c39fd32559d8bbb7",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 4200,
-    "core": 938,
-    "xmlAndImports": 1370,
+    "total": 4597,
+    "core": 1286,
+    "xmlAndImports": 1419,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 638,
+  "nativeViewAssertions": 744,
   "optimizedNativeChecks": {
-    "total": 4200,
-    "core": 938,
-    "xmlAndImports": 1370,
+    "total": 4597,
+    "core": 1286,
+    "xmlAndImports": 1419,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
@@ -58,42 +58,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T042547Z-b1ce900b/factory.log",
+      "path": ".local/releases/20261106T045953Z-713aab62/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T042547Z-b1ce900b/factory-tests.log",
-      "sha256": "137e6113f212b8401b027a0e07cb666d45515a88a85cddccafb9b0f3fe02339b",
+      "path": ".local/releases/20261106T045953Z-713aab62/factory-tests.log",
+      "sha256": "88ff93f38f6b4b2e03f5980ce8fe28de43855f71c3b764e458dea92ebf88e256",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T042547Z-b1ce900b/native-checks.log",
-      "sha256": "9263f82af7454bc7fe26bab81641dd4d3f6770921c7a92d25616542da1b29601",
+      "path": ".local/releases/20261106T045953Z-713aab62/native-checks.log",
+      "sha256": "faceeb55e4cef7066bbdd0361b50ce6a3da2ff329a47396af6a98c194770b9e2",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T042547Z-b1ce900b/optimized-native-checks.log",
-      "sha256": "6498aa94716bae9e8702a7ee57311010a87e344ff5da67b27daf021e0dd751a9",
+      "path": ".local/releases/20261106T045953Z-713aab62/optimized-native-checks.log",
+      "sha256": "3b521a8c8d86cd62fe615ceae4a8d0d1fe6d8d8958be1b6a9c2501e788c9668f",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T042547Z-b1ce900b/view-checks.log",
-      "sha256": "c861da7d8f646865ab5a84109a3a5c24005704bae8ce71ac383714b6cd21f8a3",
+      "path": ".local/releases/20261106T045953Z-713aab62/view-checks.log",
+      "sha256": "f9d4e8315af2ab8c785ed0ab1fcdc1966c1f9a72df45e5f5145bc34e8b4b7e62",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T042547Z-b1ce900b/release-build.log",
-      "sha256": "cc8a45712221d6b0f4b8ee3faeffcaf435edab7889bcaecf99df0a8931215a2a",
+      "path": ".local/releases/20261106T045953Z-713aab62/release-build.log",
+      "sha256": "e7565f9079403c17f6f33d8bfd6cbde9d0166ff12209b42173f6697e04cb9923",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T042547Z-b1ce900b/signature.log",
+      "path": ".local/releases/20261106T045953Z-713aab62/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "1869ebaf868379d8f5368e58e89a87f9300f78889f214051f1aac81c73ae6175",
+  "verificationInputsSha256": "af155d1d26e6bdf498cb2b93dd4a84b4a2c1d0c591e11678f7e5a2744e1544a0",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -344,47 +344,6 @@
   "postbankCashEvidence": "reference/native-postbank-cash.comparison.json",
   "dashboardSeriesEvidence": "reference/native-dashboard-series.comparison.json",
   "dashboardOpeningEvidence": "reference/native-dashboard-opening-series.comparison.json",
-  "historicalProviderChecks": {
-    "checkedAt": "2026-11-05T23:52:54.099639+00:00",
-    "livePublicFeeds": {
-      "PP": "NVD.F:29 prices",
-      "Yahoo": "AAPL:26 prices",
-      "Kraken": "XBTEUR:36 prices",
-      "CoinGecko": "BTC/EUR:36 prices",
-      "EODHistoricalData": "MCD.US with public demo key:26 prices",
-      "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified",
-      "BinanceSpot": "BTCEUR:36 prices",
-      "BinanceUSDSMFutures": "BTCUSDT:36 prices",
-      "MFAPI": "119551:3344 prices",
-      "TwelveData": "AAPL with public demo key:26 prices",
-      "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
-      "EurostatHICP": "DE:370 monthly prices, all matched to original",
-      "Bitfinex": "BTCUSD:36 daily prices",
-      "MEXC": "BTCUSDT:500 daily prices; requested shorter range ignored by service, limitation reported",
-      "AMFIIndia": "INF846K01WO1 INR:one current NAV;39 sampled fund ISINs exact to original parser"
-    },
-    "liveLatestFeeds": {
-      "Yahoo": "AAPL USD: price and OHLC/volume received",
-      "PP": "AMZN USD: price and high/low received",
-      "CoinGecko": "BTC EUR: current price received",
-      "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
-      "TwelveData": "AAPL public demo: current price received",
-      "MFAPI": "119551 INR: latest NAV received",
-      "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified",
-      "Bitfinex": "BTCUSD:close/high/low/volume received",
-      "MEXC": "BTCUSDT:close/high/low/volume received",
-      "AMFIIndia": "INF846K01WO1 INR:one current NAV received"
-    }
-  },
-  "privateSourceUnchanged": true,
-  "pdfOriginalCorpus": {
-    "matched": 588,
-    "skipped": 1,
-    "unsupported": 152,
-    "total": 741,
-    "mismatchesAmongAccepted": 0,
-    "reportSha256": "3a65cb6fff42575330d922988c066410f0488c27f8800e79d74e96e7a09c9401"
-  },
   "chartProfilesPrivateRoundtripEvidence": {
     "checkedAt": "2026-11-06T04:32:00.241297+00:00",
     "passed": true,
@@ -455,5 +414,59 @@
   "chartProfilesEvidence": "reference/native-chart-profiles.comparison.json",
   "jsonUnicodeEvidence": "reference/native-json-unicode.comparison.json",
   "fintechFXEvidence": "reference/native-fintechgroupbank-fx.comparison.json",
-  "cashInterestFeeEvidence": "reference/native-cash-interest-fee.comparison.json"
+  "cashInterestFeeEvidence": "reference/native-cash-interest-fee.comparison.json",
+  "historicalProviderChecks": {
+    "checkedAt": "2026-11-05T23:52:54.099639+00:00",
+    "livePublicFeeds": {
+      "PP": "NVD.F:29 prices",
+      "Yahoo": "AAPL:26 prices",
+      "Kraken": "XBTEUR:36 prices",
+      "CoinGecko": "BTC/EUR:36 prices",
+      "EODHistoricalData": "MCD.US with public demo key:26 prices",
+      "AlphaVantage": "IBM public demo rejected; error handling verified, live prices not verified",
+      "BinanceSpot": "BTCEUR:36 prices",
+      "BinanceUSDSMFutures": "BTCUSDT:36 prices",
+      "MFAPI": "119551:3344 prices",
+      "TwelveData": "AAPL with public demo key:26 prices",
+      "ECBCombined": "EONIA/ESTR:7130 prices, all matched to original",
+      "EurostatHICP": "DE:370 monthly prices, all matched to original",
+      "Bitfinex": "BTCUSD:36 daily prices",
+      "MEXC": "BTCUSDT:500 daily prices; requested shorter range ignored by service, limitation reported",
+      "AMFIIndia": "INF846K01WO1 INR:one current NAV;39 sampled fund ISINs exact to original parser"
+    },
+    "liveLatestFeeds": {
+      "Yahoo": "AAPL USD: price and OHLC/volume received",
+      "PP": "AMZN USD: price and high/low received",
+      "CoinGecko": "BTC EUR: current price received",
+      "EODHistoricalData": "MCD.US public demo: price and OHLC/volume received",
+      "TwelveData": "AAPL public demo: current price received",
+      "MFAPI": "119551 INR: latest NAV received",
+      "BinanceSpot": "BTCEUR: empty result at local/UTC day boundary handled; no live latest quote verified",
+      "Bitfinex": "BTCUSD:close/high/low/volume received",
+      "MEXC": "BTCUSDT:close/high/low/volume received",
+      "AMFIIndia": "INF846K01WO1 INR:one current NAV received"
+    }
+  },
+  "privateSourceUnchanged": true,
+  "pdfOriginalCorpus": {
+    "matched": 588,
+    "skipped": 1,
+    "unsupported": 152,
+    "total": 741,
+    "mismatchesAmongAccepted": 0,
+    "reportSha256": "3110ff349dee18027e903e304c13bc688fa95378ec1caac98580a566748c1d9c"
+  },
+  "chartProfileStylesEvidence": "reference/native-chart-profile-style.comparison.json",
+  "crossCurrencyEvidence": "reference/native-cross-currency.comparison.json",
+  "csvFXEvidence": "reference/native-csv-fx.comparison.json",
+  "appImportEvidence": "reference/native-app-import.comparison.json",
+  "rootViewOffscreenEvidence": {
+    "attempts": 1,
+    "fixture": "reference/synthetic.xml",
+    "purpose": "Synthetic RootView ImageRenderer, no NSWindow or session inspection",
+    "interactiveAcceptance": false,
+    "layoutRepresentativeness": "unavailable",
+    "inspection": "ImageRenderer produced a yellow/red unsupported-view placeholder for the NavigationSplitView content. The synthetic project status footer rendered. Sidebar, toolbar, overview content and native table are not inspectable in this image.",
+    "pngSha256": "79c39c8d5fcad0e44d42b9d37654c4874bd70d4a5ca72a6bb8713028b6736771"
+  }
 }

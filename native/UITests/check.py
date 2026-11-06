@@ -35,18 +35,20 @@ if architecture not in {"arm64", "x86_64"}:
 with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     temp = Path(temporary)
     snapshot = temp / "Sources"
-    for folder in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence", "VermoegenApp"):
+    for folder in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence", "CSQLite", "VermoegenApp"):
         shutil.copytree(SOURCES / folder, snapshot / folder)
     snapshot_views = snapshot / "VermoegenApp" / "Views"
     main = temp / "main.swift"
     shutil.copy2(Path(__file__).with_name("main.swift"), main)
+    app_checks = temp / "AppModelChecks.swift"
+    shutil.copy2(Path(__file__).with_name("AppModelChecks.swift"), app_checks)
     environment = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(temp / "clang"))
-    base = ["swiftc", "-swift-version", "6", "-sdk", str(sdk), "-target", f"{architecture}-apple-macos14.0", "-I", str(temp), "-L", str(temp)]
+    base = ["swiftc", "-swift-version", "6", "-sdk", str(sdk), "-target", f"{architecture}-apple-macos14.0", "-I", str(temp), "-L", str(temp), "-I", str(snapshot / "CSQLite")]
 
     def compile_swift(arguments: list[str]) -> None:
         subprocess.run(base + arguments, check=True, env=environment, cwd=ROOT)
 
-    for module in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData"):
+    for module in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence"):
         files = [str(path) for path in sorted((snapshot / module).glob("*.swift"))]
         compile_swift([
             "-emit-library", "-static", "-emit-module", "-module-name", module,
@@ -65,6 +67,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         "CurrencyHistory.swift", "TradeReportRows.swift", "RiskReturnSeries.swift",
         "TransactionMoneyDraft.swift", "PaymentsPresentation.swift",
         "DashboardCatalog.swift", "DashboardReports.swift", "DashboardClientSeriesSelection.swift",
+        "DashboardProfileStyle.swift",
         "ChartProfileDraft.swift",
         "DashboardLayoutOperations.swift",
         "DashboardAdditionalReports.swift", "DashboardAttributesReports.swift",
@@ -74,7 +77,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     executable = temp / "view-checks"
     compile_swift([str(snapshot_views / name) for name in files] + [
         str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
-        str(snapshot / "PortfolioPersistence" / "LedgerCommands.swift"),
-        str(main), "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-o", str(executable),
+        str(snapshot / "VermoegenApp" / "AppModel.swift"),
+        str(app_checks), str(main), "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-lPortfolioPersistence", "-o", str(executable),
     ])
     subprocess.run([str(executable)], check=True, cwd=ROOT)

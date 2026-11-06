@@ -239,10 +239,11 @@
       "Unbekannte Profilreihen, Stile und XML-Metadaten erhalten; Originalkompatibilität getrennt vom nativen Metadatenerhalt ausweisen.",
       "Referenzierte und mehrdeutige Profile sowie neue hängende CONFIG_UUID-Verweise vor Speicherung abweisen; Legacy-Hydrierung ersetzt keine autoritativen Änderungen."
     ],
-    "scope": "Native Widget-/Filter-/Profilgrundlage und begrenzt bearbeitbare typisierte ChartProfiles vorhanden. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Weitere Originalserien, Styles, Typ-/Konfigurationsmatrix und sichtbare Bedienabnahme bleiben offen.",
+    "scope": "Native Widget-/Filter-/Profilgrundlage und begrenzt bearbeitbare typisierte ChartProfiles vorhanden. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Weitere Originalserien, Styles, Typ-/Konfigurationsmatrix und sichtbare Bedienabnahme bleiben offen. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme.",
     "evidence": [
       "reference/native-checkpoint.json",
-      "reference/native-chart-profiles.comparison.json"
+      "reference/native-chart-profiles.comparison.json",
+      "reference/native-chart-profile-style.comparison.json"
     ]
   },
   {
@@ -3159,7 +3160,7 @@
     "id": "csv-fx-transfer",
     "title": "CSV: explizite FX-, Kosten- und Übertragszuordnung",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "csv",
       "fx"
@@ -3168,13 +3169,15 @@
       "import.csv",
       "export.csv"
     ],
-    "scope": "Erweiterung des begrenzten CSV-Vertrags; bestehender Export bleibt klar gekennzeichnet.",
+    "scope": "Expliziter BUY USD→EUR mit vollständigem Bruttobetrag/Bruttowährung/Wechselkurs und EUR-Kosten ist mit 16 Originalfällen/49 nativen Prüfungen belegt. Fehlende/mehrdeutige FX-Felder, inkompatible Stammdaten und Original-Autokorrekturen bleiben geschützt. SELL-/Ertrags-/Lieferungs-FX sowie Gegenkonto-/Depotüberträge sind weiterhin offen; Tabellenexport bleibt nicht verlustfrei.",
     "acceptance": [
       "PP-CSV-Importspalten und Modi aus Originalquelle inventarisieren.",
       "Kosten-/FX-/Gegenkontozuordnung als expliziten Vertrag mit Vorschau definieren.",
       "Original-Fixtures und native Invarianten vergleichen; bisherigen Tabellenexport nicht als verlustfrei ausgeben."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-csv-fx.comparison.json"
+    ]
   },
   {
     "id": "ibflex-transfers",
@@ -3200,19 +3203,21 @@
     "id": "fx-cross-currency-matrix",
     "title": "FX: Währungs-/Datumsmatrix erweitern",
     "owner": "domain",
-    "status": "planned",
+    "status": "done",
     "dependsOn": [
       "fx"
     ],
     "features": [
       "valuation.fx"
     ],
-    "scope": "Breite der unabhängigen FX-Abdeckung; datierter Basisdienst existiert.",
+    "scope": "EUR/USD/CHF-Matrix mit 36 Originalfällen und 348 nativen Prüfungen: inverse Teilreihe zuerst HALF_DOWN auf zehn Stellen, anschließend Multiplikation ohne zusätzliche Kreuzkursrundung. Zehn Fälle vor dem ersten notwendigen Kurstag bleiben bewusst ohne Wert statt einen Zukunftskurs zu verwenden. Weitere Währungen, Anbietergraphen und allgemeine Präzisionsgrenzen sind nicht pauschal belegt.",
     "acceptance": [
       "EUR/USD/CHF-Kreuzkurse, fehlende Tage und Rundungsschwellen mit eigenen Originalgoldens prüfen.",
       "Keine Erweiterung über vorhandene Referenzfälle hinaus als verified ausweisen."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-cross-currency.comparison.json"
+    ]
   },
   {
     "id": "report-payments-boundaries",

@@ -19,3 +19,5 @@ Postbank-Vorabpauschale02 ist ein ausdrücklich ausgewiesener steuerfreier Skip 
 FinTechGroupBank/Flatex: Alle 39 aufgenommenen öffentlichen Belege bleiben bytegleich zu PP0.90.0. Alle 39 Texte sind gültiges UTF-8. Oracle und nativer Testdecoder folgen bei späteren ungültigen Eingaben der UTF-8-Ersatzregel des originalen Testlesers. Die unveränderten Quellbytes werden gehasht.
 
 Vier zusätzliche `synthetic-fintech-fx-*`-Texte sind gezielte Ableitungen öffentlicher Originalfixtures: drei Rundungsfälle und ein ausdrücklich abgewiesener nichtnulliger Gebühren-Auslassungsfall. Sie zählen nicht als zusätzliche ursprüngliche Bankkorpusfälle.
+
+`synthetic-csv-fx-scenarios.json` und `synthetic-csv-fx-buy.csv` sind synthetische Projektdaten. Die Szenarien werden mit expliziten Original-Spaltenformaten durch den unveränderten PP-CSV-Extractor ausgeführt; sie sind keine übernommenen Bankbelege und erhöhen den PDF-Korpusnenner nicht.

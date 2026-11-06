@@ -1,0 +1,2126 @@
+{
+  "cases": [
+    {
+      "id": "explicit-new-usd-buy",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "explicit-existing-usd-buy",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "existing-eur-conflict",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "EUR",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "EUR",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "existing-gbp-conflict",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "GBP",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "GBP",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "explicit-sale-contrast",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "SELL",
+            "date": "2025-01-15T10:11",
+            "amount": "9600",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "SELL",
+            "date": "2025-01-15T10:11",
+            "amount": "9600",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "inconsistent-gross-autofix",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "missing-rate-derived",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "10676",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9272727272727272"
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "zero-rate-derived",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "10676",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9272727272727272"
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "rate-only-opposite-direction",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9000000000"
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "negative-net-explicit-buy",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "negative-fee-absolute",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "missing-all-fx-existing-usd",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "explicit-german-buy",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "explicit-zero-charges",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "9900",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "9900",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "explicit-half-cent",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "1",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "1",
+                "currency": "EUR",
+                "forexAmount": "100",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.005"
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "1",
+            "currency": "EUR",
+            "shares": "0",
+            "note": "FX CSV synthetic",
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "explicit-empty-note",
+      "fields": [
+        {
+          "code": "date",
+          "name": "Datum"
+        },
+        {
+          "code": "time",
+          "name": "Uhrzeit"
+        },
+        {
+          "code": "isin",
+          "name": "ISIN"
+        },
+        {
+          "code": "ticker",
+          "name": "Ticker-Symbol"
+        },
+        {
+          "code": "wkn",
+          "name": "WKN"
+        },
+        {
+          "code": "name",
+          "name": "Wertpapiername"
+        },
+        {
+          "code": "value",
+          "name": "Wert"
+        },
+        {
+          "code": "currency",
+          "name": "Buchungswährung"
+        },
+        {
+          "code": "fees",
+          "name": "Gebühren"
+        },
+        {
+          "code": "taxes",
+          "name": "Steuern"
+        },
+        {
+          "code": "gross",
+          "name": "Bruttobetrag"
+        },
+        {
+          "code": "currencyGross",
+          "name": "Währung Bruttobetrag"
+        },
+        {
+          "code": "exchangeRate",
+          "name": "Wechselkurs"
+        },
+        {
+          "code": "shares",
+          "name": "Stück"
+        },
+        {
+          "code": "type",
+          "name": "Typ"
+        },
+        {
+          "code": "note",
+          "name": "Notiz"
+        },
+        {
+          "code": "account",
+          "name": "Konto"
+        },
+        {
+          "code": "portfolio",
+          "name": "Depot"
+        },
+        {
+          "code": "portfolio2nd",
+          "name": "Gegendepot"
+        }
+      ],
+      "entries": [
+        {
+          "failure": "",
+          "portfolio": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "200000000",
+            "note": null,
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": [
+              {
+                "type": "GROSS_VALUE",
+                "amount": "9900",
+                "currency": "EUR",
+                "forexAmount": "11000",
+                "forexCurrency": "USD",
+                "exchangeRate": "0.9"
+              },
+              {
+                "type": "FEE",
+                "amount": "100",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              },
+              {
+                "type": "TAX",
+                "amount": "200",
+                "currency": "EUR",
+                "forexAmount": null,
+                "forexCurrency": null,
+                "exchangeRate": null
+              }
+            ]
+          },
+          "account": {
+            "type": "BUY",
+            "date": "2025-01-15T10:11",
+            "amount": "10200",
+            "currency": "EUR",
+            "shares": "0",
+            "note": null,
+            "securityCurrency": "USD",
+            "isin": "US0378331005",
+            "units": []
+          }
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "engine": "PP0.90.0 CSVPortfolioTransactionExtractor.extract",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "executedAt": "2026-11-06T04:51:51.120579+00:00",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "c0fda69e20cc1c12a3d8ed229e29828be9df9ec9854c6b08774883644c07c0a0",
+    "runnerSha256": "0120e3a3574fe0d85294e3f8658af173daaa7af8a1c109c43325a9a0aeaca3ab",
+    "fixture": "synthetic-csv-fx-scenarios.json",
+    "fixtureSha256": "16449f618f4cbface77db49fcb7058230d77171b3283c0558b480ef091de205d",
+    "sourceHashes": {
+      "CSVPortfolioTransactionExtractor.java": "7001b1ef24d87fa3be9efe4f60811546404b8a942791c8d2fd56b1e52fc30185",
+      "BaseCSVExtractor.java": "0ed53dbba83fe6f6c1d65b0382ef66ef5ea87cb2cba82f9c97309165f2594911",
+      "CSVExtractor.java": "26b7c03c8710caa910fd19404faa308e5904f5cdd10bb30291dbd8027337f203",
+      "CSVImporter.java": "bc2b657c4684fb83b0099d27af43896341712a56c833b71005e9bf563071c6b6"
+    },
+    "limits": "Actual original extractor/number/date/enum formats and paired results. Explicit row arrays as upstream unit tests; CSV text tokenization, GUI mapping and import actions/commit are not run."
+  }
+}
