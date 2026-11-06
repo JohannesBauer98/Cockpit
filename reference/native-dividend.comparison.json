@@ -1,0 +1,79 @@
+{
+  "formatVersion": 1,
+  "generatedAtUTC": "2026-11-06T00:34:53.883763+00:00",
+  "scope": "Dividend provider, Ex-Datum-Suche, Ereignisabgleich und PP-XML-Rundläufe; keine vollständige Providerparität behauptet.",
+  "execution": {
+    "isolatedCoreChecks": 827,
+    "engine": "Portfolio Performance 0.90.0",
+    "network": "offline, vorbefüllter PageCache"
+  },
+  "coverage": {
+    "providerCases": 12,
+    "matchingCases": 8,
+    "mergeCases": 5,
+    "nativeExportEvents": 6,
+    "nativeExportAccountExDates": 2,
+    "xmlBeforeAfterEqual": true
+  },
+  "explicitLimits": [
+    "PP-Duplikatfälle werden zum Metadatenschutz ausdrücklich abgewiesen; das Original kann gleiche Ereignisse löschen oder duplizieren.",
+    "Die Merge-Referenz verwendet den Algorithmus aus UpdateDividendsJob mit originaler Security-/DividendEvent-Gleichheit; der UI-Job selbst wird nicht aufgerufen.",
+    "Fehlendes Ex-Datum ist im Swift-Modell ein leerer String, fehlendes Zahlungsdatum nil."
+  ],
+  "goldens": [
+    {
+      "path": "reference/dividend-provider-fixtures.json",
+      "sha256": "4a1bb80e41c8c384057d6b5b03d9a51e6bda401d558589809cd6a3b942ab09f9"
+    },
+    {
+      "path": "reference/dividend-provider-fixtures.pp-0.90.0.json",
+      "sha256": "e945f8f08051c04bcf8ab40b615ec40a115d226af74ba935a0a02c2cc77ab995"
+    },
+    {
+      "path": "reference/dividend-core.pp-0.90.0.json",
+      "sha256": "abe12490737d3f6821e11ef8c429630b5efda4f6d3f7ba38a01b7723591663a3"
+    },
+    {
+      "path": "reference/dividend-native-events.pp-0.90.0.json",
+      "sha256": "9d4cd3a2c7b251fe495b9ec086723956c5941693540e1cd82613cc39882371a8"
+    },
+    {
+      "path": "reference/dividend-native-account-exdates.pp-0.90.0.json",
+      "sha256": "f9e42a92d51da46c92b372e972f10f9513f1d64c2cd271bbc6af6f5dbaf7bed9"
+    },
+    {
+      "path": "reference/security-events-null.xml",
+      "sha256": "62f7f1002990f86c9f0ce9be3719827fa8933fb49aa46455ad872ff3687f7eae"
+    },
+    {
+      "path": "reference/account-exdates.xml",
+      "sha256": "658408ec716a0b740d18e13612edfa8aa8cd49ed94da78305a3be4ccb15bf6e6"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "native/Sources/PortfolioCore/DividendEvents.swift",
+      "sha256": "4896ada063506fe9a3a319fdbd312b26849bd3ff9eb9fd618b8b5cd85b350b5b"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/Models.swift",
+      "sha256": "9b6de3852a94a988755473e4df5bd55dd595b4dc66e4fcb0959ea731c135c33e"
+    },
+    {
+      "path": "native/Checks/CoreChecks.swift",
+      "sha256": "bde6bc8881d05c26dba9b55112880b68438bb853d9f429eb257cdde7b54d5769"
+    },
+    {
+      "path": "tools/oracle/DividendOracle.java",
+      "sha256": "d2ee4bd9e7961b07f7089bf6e9aee654fb472d798b9274d33d0a4211bcff5e25"
+    },
+    {
+      "path": "tools/oracle/run-dividends.py",
+      "sha256": "6c4527bb7967390ad433f34ed1b26c8728c7595dab1baef031e22a8cb97f904c"
+    },
+    {
+      "path": "NOTICE",
+      "sha256": "6c03f57a6a7701fed7d693ac7d277e0386027453d01e589995c4d067b3454497"
+    }
+  ]
+}

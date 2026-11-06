@@ -28,5 +28,9 @@ func runComdirectFXChecks() throws -> Int {
     let refund = parsePDFText(try input("VerkaufMitSteuerbehandlung09"), context: usd)
     let cash = refund.transactions.filter { $0.ownerType == "account" }.reduce(Decimal.zero) { $0 + Decimal(string: $1.amount)! }
     try require(refund.errors.isEmpty && cash == Decimal(string: "15958.22") && refund.transactions.filter { $0.type == "TAX_REFUND" }.count == 1, "USD sale plus separate tax refund reproduces printed total cash")
-    return 8
+    let nominal = try input("KaufMitSteuerbehandlung16")
+    let nominalResult = parsePDFText(nominal, context: eur)
+    try require(nominalResult.errors.isEmpty && nominalResult.transactions.first?.shares == "10" && nominalResult.transactions.first?.amount == "1000", "Comdirect percentage nominal scales by 100")
+    try require(!parsePDFText(nominal.replacingOccurrences(of: "100%", with: "100"), context: eur).errors.isEmpty, "Nominal quantity requires explicit percentage quote")
+    return 10
 }

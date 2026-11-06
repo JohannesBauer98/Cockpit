@@ -79,7 +79,7 @@ struct SettingsPage: View {
     }
     Panel {
       VStack(alignment: .leading, spacing: 11) {
-        PanelTitle("Kursanbieter", "API-Schlüssel werden im macOS-Schlüsselbund gespeichert.")
+        PanelTitle("Datenanbieter", "API-Schlüssel für Kurse und Dividenden im macOS-Schlüsselbund")
         ForEach(QuoteAPIProvider.allCases) { provider in
           Divider()
           quoteKeyRow(provider)
@@ -134,11 +134,12 @@ struct SettingsPage: View {
 
   private func quoteKeyRow(_ provider: QuoteAPIProvider) -> some View {
     let configured = model.configuredQuoteProviders.contains(provider.rawValue)
+    let status = configured ? "API-Schlüssel hinterlegt" : "Kein API-Schlüssel hinterlegt"
     let key = Binding(
       get: { quoteKeys[provider, default: ""] }, set: { quoteKeys[provider] = $0 })
     return ActionLine(
       symbol: "key", title: provider.title,
-      detail: configured ? "API-Schlüssel hinterlegt" : "Kein API-Schlüssel hinterlegt"
+      detail: provider == .divvyDiary ? "Dividendenereignisse · \(status)" : status
     ) {
       SecureField(
         "API-Schlüssel für \(provider.title)", text: key,

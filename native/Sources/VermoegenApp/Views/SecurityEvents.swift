@@ -1,6 +1,7 @@
 import Foundation
 import PortfolioCore
 import PortfolioIO
+import PortfolioMarketData
 import SwiftUI
 
 struct SecurityEventsPanel: View {
@@ -19,8 +20,9 @@ struct SecurityEventsPanel: View {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
           title: "Wertpapierereignisse",
-          subtitle: "Notizen, Aktiensplits und importierte Ereignisse"
+          subtitle: "Ausschüttungen, Notizen und Aktiensplits"
         ) {
+          dividendAction
           Button {
             note = NoteSelection()
           } label: {
@@ -32,11 +34,16 @@ struct SecurityEventsPanel: View {
             Label("Aktiensplit erfassen", systemImage: "arrow.branch")
           }
         }
-        let events = (security.events ?? []).enumerated().sorted {
+        DividendUpdateStatus(model: model)
+        let dividends = DividendEventRow.rows(security.events ?? [])
+        let events = (security.events ?? []).enumerated().filter {
+          $0.element.type != "DIVIDEND_PAYMENT"
+        }.sorted {
           $0.element.date == $1.element.date
             ? $0.offset < $1.offset : $0.element.date > $1.element.date
         }
-        if events.isEmpty {
+        if !dividends.isEmpty { dividendTable(dividends) }
+        if events.isEmpty && dividends.isEmpty {
           Text("Für dieses Wertpapier sind keine Ereignisse erfasst.").font(.subheadline)
             .foregroundStyle(.secondary)
         } else {
@@ -72,10 +79,50 @@ struct SecurityEventsPanel: View {
     }
   }
 
+  @ViewBuilder private var dividendAction: some View {
+    if canRequestDividendEvents(for: security) {
+      if model.configuredQuoteProviders.contains(QuoteAPIProvider.divvyDiary.rawValue) {
+        Button {
+          model.updateDividends(securityIds: [security.id])
+        } label: {
+          Label("Dividenden abrufen", systemImage: "arrow.clockwise")
+        }.disabled(model.dividendUpdating)
+          .help("Ruft Ausschüttungstermine und Beträge pro Anteil bei DivvyDiary ab.")
+      } else {
+        Button("DivvyDiary-Schlüssel hinterlegen …") { model.selection = .settings }
+      }
+    }
+  }
+
+  private func dividendTable(_ rows: [DividendEventRow]) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text("Ausschüttungen").font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
+      Table(rows) {
+        TableColumn("Ex-Datum") { row in dateCell(row.exDate) }.width(min: 76, ideal: 102)
+        TableColumn("Zahlungstag") { row in dateCell(row.paymentDate) }.width(min: 78, ideal: 102)
+        TableColumn("Betrag pro Anteil") { row in
+          Text(row.amountLabel).lineLimit(1).monospacedDigit().help(row.amountLabel)
+        }.width(min: 105, ideal: 135)
+        TableColumn("Quelle") { row in
+          VStack(alignment: .leading, spacing: 2) {
+            Text(row.sourceLabel).lineLimit(1).help(row.source ?? row.sourceLabel)
+            if let details = row.details {
+              Text(details).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(details)
+            }
+          }
+        }.width(min: 95, ideal: 140)
+      }.tableStyle(.inset(alternatesRowBackgrounds: true))
+        .frame(height: tableHeight(rows.count, rowHeight: 32, maxHeight: 295))
+    }
+  }
+
+  private func dateCell(_ day: String?) -> some View {
+    Text(day.map(WorkbenchFormat.dayLabel) ?? "Offen").monospacedDigit()
+  }
+
   private func eventTitle(_ type: String) -> String {
     switch type {
     case "STOCK_SPLIT": "Aktiensplit"
-    case "DIVIDEND_PAYMENT": "Dividendenzahlung"
     case "NOTE": "Notiz"
     default: type
     }

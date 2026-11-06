@@ -13,6 +13,7 @@ public func parsePortfolioXML(_ xml: String) throws -> PortfolioDocument {
     let objectIDs = try (securityNodes + accountNodes + portfolioNodes).map(id)
     guard Set(objectIDs).count == objectIDs.count else { throw PortfolioIOError.invalid("Doppelte Objekt-ID im Portfolio-XML") }
     var result = PortfolioDocument(version: 70, baseCurrency: base, rawXml: xml)
+    result.transactionMetadataVersion = 1
     result.securityAttributeDefinitions = try parseSecurityAttributeDefinitions(client)
     result.securities = try securityNodes.map { n in
         let properties = Dictionary(n.all("property").filter { $0.attributes["type"] == "FEED" }.compactMap { node in node.attributes["name"].map { ($0, node.text) } }, uniquingKeysWith: { _, latest in latest })
@@ -34,7 +35,7 @@ public func parsePortfolioXML(_ xml: String) throws -> PortfolioDocument {
                     let a = u.child("amount"), f = u.child("forex")
                     return TransactionUnit(type: u.attributes["type"] ?? "", amount: try scaled(a?.attributes["amount"], exponent: -2), currency: a?.attributes["currency"] ?? n.value("currencyCode") ?? base, forexAmount: try f.map { try scaled($0.attributes["amount"], exponent: -2) }, forexCurrency: f?.attributes["currency"], exchangeRate: u.value("exchangeRate"))
                 }
-                result.transactions.append(Transaction(id: identifier, ownerType: ownerType, ownerId: try id(owner), type: n.value("type") ?? "", date: n.value("date") ?? "", amount: try scaled(n.value("amount"), exponent: -2), currency: n.value("currencyCode") ?? base, shares: try scaled(n.value("shares"), exponent: -8), securityId: try graph.referencedID(n.child("security")), note: n.value("note"), crossEntryId: try graph.resolve(n.child("crossEntry"))?.path, units: units, sourcePath: n.path))
+                result.transactions.append(Transaction(id: identifier, ownerType: ownerType, ownerId: try id(owner), type: n.value("type") ?? "", date: n.value("date") ?? "", amount: try scaled(n.value("amount"), exponent: -2), currency: n.value("currencyCode") ?? base, shares: try scaled(n.value("shares"), exponent: -8), securityId: try graph.referencedID(n.child("security")), note: n.value("note"), crossEntryId: try graph.resolve(n.child("crossEntry"))?.path, units: units, sourcePath: n.path, exDate: ownerType == "account" ? n.value("exDate") : nil))
             }
         }
     }

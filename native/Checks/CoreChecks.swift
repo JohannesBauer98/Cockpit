@@ -448,5 +448,57 @@ try require(nonfiniteSVDResultRejected, "finite SVD inputs with overflowing solu
 var nonfiniteSVDToleranceRejected = false
 do { _ = try solvePortfolioLeastSquares([[1e308, 0], [0, 1e308]], target: [1, 1]) } catch { nonfiniteSVDToleranceRejected = true }
 try require(nonfiniteSVDToleranceRejected, "finite matrix producing overflow tolerance is rejected")
-return 809
+struct DividendCoreGolden: Decodable {
+  struct Event: Decodable { var date: String?; var type: String; var details: String?; var source: String?; var paymentDate: String?; var amount: String?; var currency: String? }
+  struct Match: Decodable { var id: String; var booking: String?; var events: [Event]; var exDate: String? }
+  struct Merge: Decodable { var id: String; var existing: [Event]; var incoming: [Event]; var events: [Event]; var changed: Bool }
+  var matching: [Match]; var merge: [Merge]
+}
+func dividendEvent(_ value: DividendCoreGolden.Event, path: String? = nil) -> SecurityEvent {
+  let amount = value.amount.map { NSDecimalNumber(decimal: Decimal(string: $0)! / 100).stringValue }
+  return SecurityEvent(date: value.date ?? "", type: value.type, details: value.details, source: value.source, paymentDate: value.paymentDate, amount: amount, currency: value.currency, sourcePath: path)
+}
+let dividendGolden = try JSONDecoder().decode(DividendCoreGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/dividend-core.pp-0.90.0.json")))
+for row in dividendGolden.matching {
+  let result = try findDividendExDate(paymentDate: row.booking, events: row.events.map { dividendEvent($0) })
+  try require(result == row.exDate, "PP dividend ex-date match \(row.id)")
+}
+for row in dividendGolden.merge {
+  let existing = row.existing.enumerated().map { dividendEvent($0.element, path: "original-\($0.offset)") }
+  let security = Security(id: "dividend-s", name: "Dividend", currency: "EUR", events: existing)
+  let incoming = row.incoming.map { dividendEvent($0) }
+  if row.id.hasPrefix("duplicate_") {
+    var rejected = false
+    do { _ = try mergeDividendEvents(security, incoming: incoming) } catch { rejected = true }
+    try require(rejected, "ambiguous PP dividend duplicates rejected \(row.id)")
+  } else {
+    let result = try mergeDividendEvents(security, incoming: incoming)
+    let clean = result.security.events?.map { event -> SecurityEvent in var copy = event; copy.sourcePath = nil; return copy } ?? []
+    let expected = row.events.map { dividendEvent($0) }
+    let metadataRetained = row.id != "retain_replace" || result.security.events?.first(where: { $0.date == "2025-01-01" })?.sourcePath == "original-1"
+    try require(clean == expected && result.changed == row.changed && metadataRetained, "PP dividend merge and metadata \(row.id)")
+  }
+}
+var invalidDividendDateRejected = false
+do { _ = try findDividendExDate(paymentDate: "2025-02-30", events: []) } catch { invalidDividendDateRejected = true }
+let absentDividendDate = try findDividendExDate(paymentDate: "", events: [])
+try require(invalidDividendDateRejected && absentDividendDate == nil, "dividend matching validates real dates and accepts empty booking")
+let nullDividend = SecurityEvent(date: "", type: "DIVIDEND_PAYMENT", source: "divvydiary.com", paymentDate: nil, amount: "0.5", currency: "EUR", sourcePath: "old-null")
+let nullDividendSecurity = Security(id: "null-div", name: "Null", currency: "EUR", events: [nullDividend])
+var sameDividend = nullDividend; sameDividend.sourcePath = nil; sameDividend.amount = "0.50"
+let nullMerge = try mergeDividendEvents(nullDividendSecurity, incoming: [sameDividend])
+let noMatch = try findDividendExDate(paymentDate: "2025-01-01", events: [sameDividend])
+try require(!nullMerge.changed && nullMerge.security.events?.first?.sourcePath == "old-null" && noMatch == nil, "null dividend dates and cent-equivalent values preserve metadata")
+let nilEvents = Security(id: "empty-div", name: "Empty", currency: "EUR")
+let emptyDividendMerge = try mergeDividendEvents(nilEvents, incoming: [])
+try require(!emptyDividendMerge.changed && emptyDividendMerge.security.events == nil, "empty dividend response leaves nil metadata untouched")
+let exTransaction = Transaction(id: "ex-t", ownerType: "account", ownerId: "a", type: "DIVIDENDS", date: "2025-01-02T00:00", amount: "1", currency: "EUR", shares: "0", exDate: "2025-01-01T08:09:10.123")
+let exRoundtrip = try JSONDecoder().decode(Transaction.self, from: JSONEncoder().encode(exTransaction))
+var legacyJSON = try JSONSerialization.jsonObject(with: JSONEncoder().encode(exTransaction)) as! [String: Any]; legacyJSON.removeValue(forKey: "exDate")
+let legacyTransaction = try JSONDecoder().decode(Transaction.self, from: JSONSerialization.data(withJSONObject: legacyJSON))
+try require(exRoundtrip.exDate == "2025-01-01T08:09:10.123" && legacyTransaction.exDate == nil, "transaction ex-date preserves time and decodes legacy records")
+let noteEvent = SecurityEvent(date: "2025-01-01", type: "NOTE", paymentDate: "2025-01-10")
+let ignoredNote = try findDividendExDate(paymentDate: "2025-01-10", events: [noteEvent])
+try require(ignoredNote == nil, "non-dividend security events are ignored in ex-date matching")
+return 827
 }

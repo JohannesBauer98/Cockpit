@@ -715,6 +715,7 @@ private struct TransactionEditor: View {
   @State private var fee: String
   @State private var tax: String
   @State private var foreignGross: ForeignGrossDraft
+  @State private var exDate: DividendExDateDraft
   @State private var error: String?
   @State private var deleting = false
 
@@ -735,6 +736,7 @@ private struct TransactionEditor: View {
     _ownerId = State(initialValue: row?.ownerId ?? defaults.ownerId)
     _type = State(initialValue: row?.type ?? defaults.type)
     _date = State(initialValue: WorkbenchFormat.day(row?.date) ?? Date())
+    _exDate = State(initialValue: DividendExDateDraft(row?.exDate))
     _time = State(initialValue: WorkbenchFormat.transactionTime(row?.date))
     _amount = State(initialValue: row?.amount ?? "")
     _currency = State(initialValue: row?.currency ?? defaults.currency)
@@ -830,6 +832,11 @@ private struct TransactionEditor: View {
           Text("Bitte wählen").tag("")
           ForEach(document.securities) { value in Text(value.name).tag(value.id) }
         }
+      }
+      if !isPortfolio && type == "DIVIDENDS" {
+        DividendExDateFields(
+          draft: $exDate, bookingDate: date,
+          security: document.securities.first { $0.id == securityId })
       }
       TextField("Betrag", text: $amount)
       if linkedTransfer != nil {
@@ -973,7 +980,8 @@ private struct TransactionEditor: View {
         date: date, amount: amount, currency: currency, shares: shares,
         securityId: includesSecurity ? optional(securityId) : nil, note: optional(note),
         crossEntryId: row?.crossEntryId,
-        units: units, sourcePath: row?.sourcePath)
+        units: units, sourcePath: row?.sourcePath,
+        exDate: !isPortfolio && type == "DIVIDENDS" ? exDate.value : row?.exDate)
       try foreignGross.apply(to: &transaction, original: row, pair: foreignPair)
       if model.saveTransaction(
         transaction, peerAccountId: optional(peer), targetOwnerId: optional(target),

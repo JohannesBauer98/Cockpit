@@ -60,6 +60,9 @@ struct SecuritiesPage: View {
               model.updateAllQuotes(mode: $0)
             }
           }
+          DividendUpdateMenu(
+            model: model,
+            selection: tab == "list" ? selectedSecurities(selectedIds, visible: filtered) : [])
           Button {
             discovering = true
           } label: {
@@ -78,6 +81,7 @@ struct SecuritiesPage: View {
       }
       QuoteUpdateProgress(model: model)
       DataWarnings(title: "Hinweise zum Kursabruf", messages: model.quoteWarnings)
+      DividendUpdateStatus(model: model)
       Picker("Ansicht", selection: $tab) {
         Text("Stammdaten").tag("list")
         Text("Bestände").tag("positions")
