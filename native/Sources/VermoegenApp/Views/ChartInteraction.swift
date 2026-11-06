@@ -131,9 +131,49 @@ func nearestChartValue(to date: Date?, in sortedDates: [Date]) -> Date? {
   return date.timeIntervalSince(before) <= after.timeIntervalSince(date) ? before : after
 }
 
-func chartAreaGradient(_ color: Color) -> LinearGradient {
-  LinearGradient(
-    colors: [color.opacity(0.25), color.opacity(0.015)], startPoint: .top, endPoint: .bottom)
+enum WorkbenchChartStyle {
+  static let primary = WorkbenchStyle.teal
+  static let muted = WorkbenchStyle.adaptive(light: (0.40, 0.53, 0.37), dark: (0.66, 0.77, 0.55))
+  static let lineStroke = StrokeStyle(lineWidth: 2.25)
+  static let comparisonStroke = StrokeStyle(lineWidth: 1.75, dash: [4, 3])
+
+  private static let seriesColors: [Color] = [
+    primary,
+    muted,
+    WorkbenchStyle.adaptive(light: (0.20, 0.62, 0.48), dark: (0.30, 0.56, 0.45)),
+    WorkbenchStyle.adaptive(light: (0.20, 0.32, 0.21), dark: (0.87, 0.94, 0.77)),
+    WorkbenchStyle.adaptive(light: (0.47, 0.70, 0.57), dark: (0.33, 0.69, 0.52)),
+    WorkbenchStyle.adaptive(light: (0.30, 0.42, 0.24), dark: (0.78, 0.86, 0.64)),
+    WorkbenchStyle.adaptive(light: (0.39, 0.62, 0.35), dark: (0.47, 0.62, 0.38)),
+    WorkbenchStyle.adaptive(light: (0.08, 0.30, 0.27), dark: (0.60, 0.87, 0.77)),
+  ]
+
+  static func seriesColor(at index: Int) -> Color {
+    seriesColors[index % seriesColors.count]
+  }
+
+  static func signedColor(isNegative: Bool) -> Color {
+    isNegative ? muted : primary
+  }
+
+  static func areaGradient(_ color: Color = primary) -> LinearGradient {
+    LinearGradient(
+      colors: [color.opacity(0.25), color.opacity(0.015)], startPoint: .top, endPoint: .bottom)
+  }
+
+  static func barGradient(_ color: Color, isNegative: Bool) -> LinearGradient {
+    LinearGradient(
+      colors: [color, color.opacity(0.58)],
+      startPoint: isNegative ? .bottom : .top, endPoint: isNegative ? .top : .bottom)
+  }
+
+  static func heatmapTint(_ value: Double?, scale: Double = 20) -> Color {
+    guard let value, value.isFinite, value != 0, scale > 0 else {
+      return .secondary.opacity(0.07)
+    }
+    let strength = min(abs(value) / scale, 1)
+    return signedColor(isNegative: value < 0).opacity(0.12 + strength * 0.28)
+  }
 }
 
 struct ChartDetailValue {

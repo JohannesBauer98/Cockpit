@@ -3,7 +3,6 @@ import SwiftUI
 
 struct DashboardYearlyHeatmapView: View {
   let matrix: DashboardYearlyHeatmap
-  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     if matrix.rows.isEmpty || matrix.columns.isEmpty {
@@ -37,17 +36,10 @@ struct DashboardYearlyHeatmapView: View {
   }
 
   private func cell(_ value: Double?, row: String, column: String) -> some View {
-    let rgb = value.map {
-      matrix.schema.rgb($0, background: colorScheme == .dark ? 0x292929 : 0xffffff)
-    }
-    let background = rgb.map(dashboardColor) ?? Color.secondary.opacity(0.07)
-    let foreground =
-      rgb.map { code -> Color in
-        DashboardYearlyHeatmapConfiguration.ColorSchema.usesDarkText(on: code) ? .black : .white
-      } ?? .secondary
     let label = WorkbenchFormat.percent(value, signed: true)
     return ChartHeatmapCell(
-      title: "\(row) · \(column)", value: label, tint: background, foreground: foreground,
+      title: "\(row) · \(column)", value: label, tint: WorkbenchChartStyle.heatmapTint(value),
+      foreground: value == nil ? .secondary : .primary,
       detail: value == nil ? "Kein bewertbarer Wert" : nil
     )
     .frame(width: 102, height: 25)
@@ -135,7 +127,7 @@ struct DashboardYearlyHeatmapOptions: View {
     let raw = widget.configuration[Config.schemaKey] ?? ""
     let unknown = !raw.isEmpty && Config.ColorSchema(rawValue: raw) == nil
     return Picker(
-      "Farbschema",
+      "Farbschema für Portfolio Performance",
       selection: Binding(
         get: { widget.configuration[Config.schemaKey] ?? "" },
         set: { widget.configuration[Config.schemaKey] = $0.isEmpty ? nil : $0 }
@@ -145,6 +137,7 @@ struct DashboardYearlyHeatmapOptions: View {
       if unknown { Text("Importiertes Farbschema").tag(raw) }
       ForEach(Config.ColorSchema.allCases, id: \.self) { Text($0.title).tag($0.rawValue) }
     }.disabled(unknown)
+      .help("Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne.")
   }
 
   private func move(_ index: Int, offset: Int, count: Int) -> some View {
