@@ -16,7 +16,7 @@ enum ReportScopeSelection: Hashable, Sendable {
     case .group(let id):
       guard let group = document.portfolioGroups?.first(where: { $0.id == id }) else {
         throw PortfolioCalculationError.unsupported(
-          "Die ausgewählte Kontengruppe ist nicht mehr vorhanden.")
+          L10n.text("Die ausgewählte Kontengruppe ist nicht mehr vorhanden."))
       }
       return .group(group)
     }
@@ -39,10 +39,10 @@ enum ReportScopeSelection: Hashable, Sendable {
 
   func title(in document: PortfolioDocument) -> String {
     switch self {
-    case .client: "Gesamtes Portfolio"
-    case .account(let id): document.accounts.first { $0.id == id }?.name ?? "Fehlendes Konto"
-    case .portfolio(let id): document.portfolios.first { $0.id == id }?.name ?? "Fehlendes Depot"
-    case .group(let id): document.portfolioGroups?.first { $0.id == id }?.name ?? "Fehlende Gruppe"
+    case .client: L10n.text("Gesamtes Portfolio")
+    case .account(let id): document.accounts.first { $0.id == id }?.name ?? L10n.text("Fehlendes Konto")
+    case .portfolio(let id): document.portfolios.first { $0.id == id }?.name ?? L10n.text("Fehlendes Depot")
+    case .group(let id): document.portfolioGroups?.first { $0.id == id }?.name ?? L10n.text("Fehlende Gruppe")
     }
   }
 }

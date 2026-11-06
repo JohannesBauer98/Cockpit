@@ -1,6 +1,6 @@
 # Vermögen für macOS
 
-Eine native Portfolio-Anwendung in **Swift und SwiftUI**. Die Daten liegen in einer lokalen SQLite-Datenbank. Portfolio-Performance-XML dient als Import- und Exportformat. Die App benötigt keinen Webserver, Browser oder Node-Laufzeitprozess.
+Eine native Portfolio-Anwendung in **Swift und SwiftUI**. Jedes Vermögen liegt in einer eigenen lokalen SQLite-Datei. Portfolio-Performance-XML dient als Import- und Exportformat. Die App benötigt keinen Webserver, Browser oder Node-Laufzeitprozess.
 
 Das Ziel bleibt die nachgewiesene Funktionsgleichheit mit Portfolio Performance 0.90.0. Der aktuelle Stand und noch offene Varianten stehen in `factory/features.json`. Erfolgreiche Einzelvergleiche bedeuten keine vollständige Produktparität.
 
@@ -19,7 +19,7 @@ open dist/Vermoegen.app
 
 Benötigt werden die Apple-Entwicklungswerkzeuge mit Swift. Das Buildskript verwendet auf diesem Mac das vorhandene macOS-26.5-SDK. Der neuere SDK enthält SwiftUI-Makros, deren Compiler-Plugin in der installierten Command-Line-Tools-Version fehlt. Eine vollständige Xcode-Installation ist für den hier verwendeten Build nicht erforderlich.
 
-Die lokale Anwendung speichert standardmäßig unter `~/Library/Application Support/Vermoegen/portfolio.sqlite`. Für isolierte Entwicklung lässt sich ein anderer Ordner über `VERMOEGEN_DATA_DIR` oder `python3 tools/build-native.py --debug --data-directory .local/native-test` festlegen.
+Beim Start wählst du ein Vermögen aus, öffnest eine vorhandene Datei oder legst ein neues Vermögen an. Als Speicherort schlägt die App `~/Library/Application Support/Vermoegen/Portfolios/` vor. Du kannst auch einen eigenen lokalen Ordner wählen. **Ablage → Vermögen schließen** führt zurück zur Auswahl. Für isolierte Entwicklung lässt sich ein anderer Datenordner über `VERMOEGEN_DATA_DIR` oder `python3 tools/build-native.py --debug --data-directory .local/native-test` festlegen.
 
 Über **Ablage → PP-XML importieren** wird eine unverschlüsselte Portfolio-Performance-Datei übernommen. Die Quelldatei wird dabei nicht verändert. Export und Datenbanksicherung verwenden native Mac-Dateidialoge. Änderungen und Importe lassen sich über den Änderungsverlauf zurücknehmen.
 

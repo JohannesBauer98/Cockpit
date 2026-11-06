@@ -9,12 +9,15 @@ struct ChartProfilePicker: View {
 
   var body: some View {
     if profiles.isEmpty && selection.isEmpty {
-      LabeledContent("Diagrammprofil", value: "Standard")
+      LabeledContent(L10n.text("Diagrammprofil"), value: L10n.text("Standard"))
     } else {
-      Picker("Diagrammprofil", selection: $selection) {
-        Text(profiles.first.map { "Automatisch (\($0.name))" } ?? "Standard").tag("")
+      Picker(L10n.text("Diagrammprofil"), selection: $selection) {
+        Text(
+          profiles.first.map { L10n.text("Automatisch (%@)", $0.name) }
+            ?? L10n.text("Standard")
+        ).tag("")
         if !selection.isEmpty && !profiles.contains(where: { $0.id == selection }) {
-          Text("Importiertes Profil fehlt").tag(selection)
+          Text(L10n.text("Importiertes Profil fehlt")).tag(selection)
         }
         ForEach(profiles) { profile in
           Text(profileChoiceTitle(profile, among: profiles)).tag(profile.id)
@@ -35,7 +38,7 @@ struct ChartProfileManagerButton: View {
     Button {
       presented = true
     } label: {
-      Label("Diagrammprofile", systemImage: "slider.horizontal.3")
+      Label(L10n.text("Diagrammprofile"), systemImage: "slider.horizontal.3")
     }
     .disabled(!model.databaseReady)
     .sheet(isPresented: $presented) {
@@ -82,16 +85,16 @@ private struct ChartProfilesSheet: View {
 
   var body: some View {
     SheetLayout(
-      title: "Diagrammprofile",
-      subtitle: "Profile stehen im Dashboard und in der Renditeansicht zur Auswahl.",
-      error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
+      title: L10n.text("Diagrammprofile"),
+      subtitle: L10n.text("Profile stehen im Dashboard und in der Renditeansicht zur Auswahl."),
+      error: error, actionTitle: L10n.text("Speichern"), cancel: { dismiss() }, submit: save
     ) {
-      Picker("Diagrammart", selection: $set) {
+      Picker(L10n.text("Diagrammart"), selection: $set) {
         ForEach(ChartProfileSet.allCases, id: \.self) { Text($0.title).tag($0) }
       }.pickerStyle(.segmented)
       if let index = selectedIndex {
         Picker(
-          "Profil",
+          L10n.text("Profil"),
           selection: Binding(get: { profiles[index].id }, set: { selected = $0 })
         ) {
           ForEach(availableProfiles) { profile in
@@ -103,17 +106,17 @@ private struct ChartProfilesSheet: View {
         profileCommands(profile, editable: editable)
         profileFields(index, profile: profile, editable: editable)
       } else {
-        Text("Für diese Diagrammart sind noch keine eigenen Profile gespeichert.")
+        Text(L10n.text("Für diese Diagrammart sind noch keine eigenen Profile gespeichert."))
           .font(.callout).foregroundStyle(.secondary)
-        Button("Neues Profil", action: create)
+        Button(L10n.text("Neues Profil"), action: create)
       }
     }
     .confirmationDialog(
-      "Diagrammprofil löschen?", isPresented: deletionRequested, presenting: deleting
+      L10n.text("Diagrammprofil löschen?"), isPresented: deletionRequested, presenting: deleting
     ) { profile in
-      Button("Löschen", role: .destructive) { remove(profile) }
+      Button(L10n.text("Löschen"), role: .destructive) { remove(profile) }
     } message: { profile in
-      Text("„\(profile.name)“ wird beim Speichern entfernt.")
+      Text(L10n.text("„%@“ wird beim Speichern entfernt.", profile.name))
     }
     .onChange(of: set) { _, _ in resetSeriesPicker() }
     .onChange(of: selected) { _, _ in resetSeriesPicker() }
@@ -129,10 +132,10 @@ private struct ChartProfilesSheet: View {
 
   private func profileCommands(_ profile: ChartProfile, editable: Bool) -> some View {
     HStack {
-      Button("Neues Profil", action: create)
-      Button("Duplizieren") { duplicate(profile) }.disabled(!editable)
+      Button(L10n.text("Neues Profil"), action: create)
+      Button(L10n.text("Duplizieren")) { duplicate(profile) }.disabled(!editable)
       Spacer()
-      Button("Löschen …", role: .destructive) { deleting = profile }.disabled(!editable)
+      Button(L10n.text("Löschen …"), role: .destructive) { deleting = profile }.disabled(!editable)
     }
     .buttonStyle(.bordered)
   }
@@ -141,17 +144,17 @@ private struct ChartProfilesSheet: View {
     -> some View
   {
     if editable {
-      TextField("Profilname", text: $profiles[index].name)
+      TextField(L10n.text("Profilname"), text: $profiles[index].name)
     } else {
-      LabeledContent("Profilname", value: profile.name)
-      Text("Importierte Reihen, Stile oder Metadaten dieses Profils sind geschützt.")
+      LabeledContent(L10n.text("Profilname"), value: profile.name)
+      Text(L10n.text("Importierte Reihen, Stile oder Metadaten dieses Profils sind geschützt."))
         .font(.caption).foregroundStyle(.secondary)
     }
     let rows = chartProfileSeries(ChartProfileDraft.withDefaults(profile))
     let options = ChartProfileDraft.options(set, in: model.document)
-    Section("Diagrammreihen") {
+    Section(L10n.text("Diagrammreihen")) {
       if profile.seriesWire.isEmpty {
-        Text("Dieses Profil verwendet die Standardreihen.")
+        Text(L10n.text("Dieses Profil verwendet die Standardreihen."))
           .font(.callout).foregroundStyle(.secondary)
       }
       ForEach(Array(rows.enumerated()), id: \.offset) { offset, row in
@@ -160,11 +163,11 @@ private struct ChartProfilesSheet: View {
           profileID: profile.id, editable: editable)
       }
       if editable && rows.count == 1 && rows.first?.visible != nil {
-        Text("Blende die letzte Reihe aus, wenn das Diagramm leer bleiben soll.")
+        Text(L10n.text("Blende die letzte Reihe aus, wenn das Diagramm leer bleiben soll."))
           .font(.caption).foregroundStyle(.secondary)
       }
       if editable && rows.contains(where: { $0.visible == nil }) {
-        Text("Bei älteren Reihen ohne Sichtbarkeitsfeld bleibt die Anzeige unverändert.")
+        Text(L10n.text("Bei älteren Reihen ohne Sichtbarkeitsfeld bleibt die Anzeige unverändert."))
           .font(.caption).foregroundStyle(.secondary)
       }
       if editable {
@@ -174,16 +177,16 @@ private struct ChartProfilesSheet: View {
             && (set != .performance || visibility.includes(retired: $0.retired))
         }
         if set == .performance {
-          TextField("Benchmarks suchen", text: $search)
+          TextField(L10n.text("Benchmarks suchen"), text: $search)
         }
-        Picker("Reihe hinzufügen", selection: $addID) {
-          Text("Bitte wählen").tag("")
+        Picker(L10n.text("Reihe hinzufügen"), selection: $addID) {
+          Text(L10n.text("Bitte wählen")).tag("")
           if !addID.isEmpty && !offered.contains(where: { $0.id == addID }) {
-            Text("Auswahl außerhalb der Suche").tag(addID)
+            Text(L10n.text("Auswahl außerhalb der Suche")).tag(addID)
           }
           ForEach(offered) { Text($0.title).tag($0.id) }
         }
-        Button("Reihe hinzufügen") {
+        Button(L10n.text("Reihe hinzufügen")) {
           change(profile.id) { try ChartProfileDraft.add(addID, to: &$0, in: model.document) }
           addID = ""
         }
@@ -196,7 +199,7 @@ private struct ChartProfilesSheet: View {
     _ row: ChartProfileSeries, offset: Int, count: Int, title: String?, profileID: String,
     editable: Bool
   ) -> some View {
-    let label = title ?? (row.id.isEmpty ? "Importierte Reihe" : row.id)
+    let label = title ?? (row.id.isEmpty ? L10n.text("Importierte Reihe") : row.id)
     return HStack(spacing: 7) {
       if editable, let visible = row.visible {
         Toggle(
@@ -223,14 +226,16 @@ private struct ChartProfilesSheet: View {
         } label: {
           Image(systemName: "minus.circle")
         }
-        .accessibilityLabel("Reihe \(label) entfernen")
+        .accessibilityLabel(L10n.text("Reihe %@ entfernen", label))
         .disabled(count == 1)
       }
     }.buttonStyle(.borderless)
   }
 
   private func moveButton(_ id: String, offset: Int, direction: Int, enabled: Bool) -> some View {
-    let label = direction < 0 ? "Reihe nach oben verschieben" : "Reihe nach unten verschieben"
+    let label =
+      direction < 0
+      ? L10n.text("Reihe nach oben verschieben") : L10n.text("Reihe nach unten verschieben")
     return Button {
       change(id) {
         try ChartProfileDraft.move(offset, offset: direction, in: &$0, document: model.document)

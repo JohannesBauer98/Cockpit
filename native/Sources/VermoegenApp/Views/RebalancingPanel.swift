@@ -37,29 +37,38 @@ struct RebalancingPanel: View {
     Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
-          "Umschichtung simulieren",
-          "Gesamtes Portfolio · Vorschläge aus den Zielgewichten und den ausgewählten Anlagen"
+          L10n.text("Umschichtung simulieren"),
+          L10n.text(
+            "Gesamtes Portfolio · Vorschläge aus den Zielgewichten und den ausgewählten Anlagen")
         )
-        Picker("Berechnung", selection: $draft.method) {
-          ForEach(RebalancingMethod.allCases) { Text($0.rawValue).tag($0) }
+        Picker(L10n.text("Berechnung"), selection: $draft.method) {
+          ForEach(RebalancingMethod.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
         }.frame(maxWidth: 365, alignment: .leading)
         Text(
           draft.method == .general
-            ? "Berücksichtigt verschachtelte Kategorien, direkte Zuordnungen und überlappende Gewichte."
-            : "Für vollständig und eindeutig zugeordnete Anlagen in einfachen Kategorien."
+            ? L10n.text(
+              "Berücksichtigt verschachtelte Kategorien, direkte Zuordnungen und überlappende Gewichte."
+            )
+            : L10n.text(
+              "Für vollständig und eindeutig zugeordnete Anlagen in einfachen Kategorien.")
         ).font(.caption).foregroundStyle(.secondary)
         HStack {
-          Picker("Kapitalfluss", selection: $draft.direction) {
-            ForEach(RebalancingDraft.Direction.allCases) { Text($0.rawValue).tag($0) }
+          Picker(L10n.text("Kapitalfluss"), selection: $draft.direction) {
+            ForEach(RebalancingDraft.Direction.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
           }.frame(maxWidth: 250)
           if draft.direction != .none {
             if hidesFinancialValues {
-              LabeledContent("Betrag in \(model.document.baseCurrency)") {
+              LabeledContent(
+                L10n.text("Betrag in %@", model.document.baseCurrency)
+              ) {
                 FinancialValue(draft.amount)
               }.frame(maxWidth: 240)
             } else {
-              TextField("Betrag in \(model.document.baseCurrency)", text: $draft.amount)
-                .frame(maxWidth: 240)
+              TextField(
+                L10n.text("Betrag in %@", model.document.baseCurrency),
+                text: $draft.amount
+              )
+              .frame(maxWidth: 240)
             }
           }
           Spacer()
@@ -67,21 +76,22 @@ struct RebalancingPanel: View {
         if !visible.isEmpty {
           assetSelection(visible, included: included, names: names)
         } else if !assigned.isEmpty {
-          Text("Der aktuelle Filter blendet alle zugeordneten Anlagen aus.")
+          Text(L10n.text("Der aktuelle Filter blendet alle zugeordneten Anlagen aus."))
             .font(.caption).foregroundStyle(.secondary)
         } else {
-          Text("Weise der Klassifizierung mindestens eine Anlage zu.")
+          Text(L10n.text("Weise der Klassifizierung mindestens eine Anlage zu."))
             .font(.caption).foregroundStyle(.secondary)
         }
         HStack {
           Button {
             calculate(included)
           } label: {
-            Label("Umschichtung berechnen", systemImage: "arrow.left.arrow.right")
+            Label(L10n.text("Umschichtung berechnen"), systemImage: "arrow.left.arrow.right")
           }.buttonStyle(.borderedProminent)
             .disabled(activeRequest != nil || included.isEmpty || hidesFinancialValues)
           if activeRequest != nil {
-            ProgressView().controlSize(.small).accessibilityLabel("Umschichtung wird berechnet")
+            ProgressView().controlSize(.small).accessibilityLabel(
+              L10n.text("Umschichtung wird berechnet"))
           }
         }
         if !hidesFinancialValues, let error {
@@ -109,17 +119,23 @@ struct RebalancingPanel: View {
       let order = (names[$0] ?? $0).localizedStandardCompare(names[$1] ?? $1)
       return order == .orderedSame ? $0 < $1 : order == .orderedAscending
     }
-    return DisclosureGroup("\(included.count) von \(assigned.count) Anlagen einbezogen") {
+    return DisclosureGroup(
+      L10n.text(
+        "%@ von %@ Anlagen einbezogen", String(describing: included.count),
+        String(describing: assigned.count))
+    ) {
       VStack(alignment: .leading, spacing: 7) {
         HStack {
-          Button("Alle auswählen") { excluded.subtract(assigned) }.disabled(included == assigned)
-          Button("Auswahl leeren") { excluded.formUnion(assigned) }.disabled(included.isEmpty)
+          Button(L10n.text("Alle auswählen")) { excluded.subtract(assigned) }.disabled(
+            included == assigned)
+          Button(L10n.text("Auswahl leeren")) { excluded.formUnion(assigned) }.disabled(
+            included.isEmpty)
         }
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 4) {
             ForEach(ordered, id: \.self) { id in
               Toggle(
-                names[id] ?? "Unbekannte Anlage",
+                names[id] ?? L10n.text("Unbekannte Anlage"),
                 isOn: Binding(
                   get: { !excluded.contains(id) },
                   set: { if $0 { excluded.remove(id) } else { excluded.insert(id) } }
@@ -176,44 +192,47 @@ struct RebalancingPanel: View {
     }
     let securities = Set(model.document.securities.map(\.id))
     Table(rows) {
-      TableColumn("Anlage") { row in
+      TableColumn(L10n.text("Anlage")) { row in
         if securities.contains(row.vehicleId) {
           Button(row.name) { onSecurity(row.vehicleId) }.buttonStyle(.link)
         } else {
           Text(row.name)
         }
       }.width(min: 140, ideal: 210)
-      TableColumn("Istwert") { row in
+      TableColumn(L10n.text("Istwert")) { row in
         FinancialValue(WorkbenchFormat.money(row.currentValue, result.currency)).monospacedDigit()
       }.width(min: 80, ideal: 110)
-      TableColumn("Ziel nach Kapitalfluss") { row in
+      TableColumn(L10n.text("Ziel nach Kapitalfluss")) { row in
         FinancialValue(WorkbenchFormat.money(row.targetValue, result.currency)).monospacedDigit()
       }.width(min: 135, ideal: 145)
-      TableColumn("Änderung") { row in
+      TableColumn(L10n.text("Änderung")) { row in
         let sign = WorkbenchFormat.decimal(row.change).map {
           NSDecimalNumber(decimal: $0).doubleValue
         }
         FinancialValue(
           (sign ?? 0 > 0 ? "+" : "") + WorkbenchFormat.money(row.change, result.currency)
         ).monospacedDigit()
-          .foregroundStyle(hidesFinancialValues ? Color.secondary : WorkbenchFormat.percentColor(sign))
+          .foregroundStyle(
+            hidesFinancialValues ? Color.secondary : WorkbenchFormat.percentColor(sign))
       }.width(min: 84, ideal: 115)
-      TableColumn("Lösung") { row in FinancialValue(rebalancingSolutionLabel(row)) }
+      TableColumn(L10n.text("Lösung")) { row in FinancialValue(rebalancingSolutionLabel(row)) }
         .width(min: 135, ideal: 183)
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
     .frame(height: tableHeight(rows.count, rowHeight: 28, maxHeight: 330))
     let sum = rows.compactMap { WorkbenchFormat.decimal($0.change) }.reduce(Decimal.zero, +)
     HStack(spacing: 4) {
-      Text("Summe der Vorschläge")
-      FinancialValue(WorkbenchFormat.money(NSDecimalNumber(decimal: sum).stringValue, result.currency))
+      Text(L10n.text("Summe der Vorschläge"))
+      FinancialValue(
+        WorkbenchFormat.money(NSDecimalNumber(decimal: sum).stringValue, result.currency))
     }.font(.caption).monospacedDigit()
       .accessibilityElement(children: .combine)
     if !hidesFinancialValues,
       rows.contains(where: { (WorkbenchFormat.decimal($0.targetValue) ?? 0) < 0 })
     {
       Label(
-        "Der Vorschlag enthält negative Zielwerte.", systemImage: "exclamationmark.triangle"
+        L10n.text("Der Vorschlag enthält negative Zielwerte."),
+        systemImage: "exclamationmark.triangle"
       )
       .font(.caption).foregroundStyle(.secondary)
     }

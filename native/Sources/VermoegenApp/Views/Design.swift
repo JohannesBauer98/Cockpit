@@ -54,7 +54,7 @@ enum WorkbenchFormat {
           of: #"^([0-9]+|[0-9]{1,3}(\.[0-9]{3})+),\#(fraction)$"#,
           options: .regularExpression) != nil
       else {
-        throw ViewInputError("\(label): Gib eine gültige Dezimalzahl ein.")
+        throw ViewInputError(L10n.text("%@: Gib eine gültige Dezimalzahl ein.", label))
       }
       source = source.replacingOccurrences(of: ".", with: "").replacingOccurrences(
         of: ",", with: ".")
@@ -62,7 +62,7 @@ enum WorkbenchFormat {
     guard source.range(of: #"^[0-9]{1,20}(\.\#(fraction))?$"#, options: .regularExpression) != nil,
       var result = decimal(source), result >= 0
     else {
-      throw ViewInputError("\(label): Gib eine positive Dezimalzahl ein.")
+      throw ViewInputError(L10n.text("%@: Gib eine positive Dezimalzahl ein.", label))
     }
     return NSDecimalString(&result, posix)
   }
@@ -114,7 +114,8 @@ enum WorkbenchFormat {
 
   static func dayLabel(_ value: String?) -> String {
     guard let date = day(value) else { return "—" }
-    return date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(locale))
+    return date.formatted(
+      .dateTime.day(.twoDigits).month(.twoDigits).year().locale(AppLanguage.current.locale))
   }
 
   static func transactionTime(_ value: String?) -> String {
@@ -133,7 +134,8 @@ enum WorkbenchFormat {
     }
     if input.isEmpty { return date }
     guard let normalized = normalizedClockTime(input) else {
-      throw ViewInputError("Gib die Uhrzeit als Stunden und Minuten ein, optional mit Sekunden.")
+      throw ViewInputError(
+        L10n.text("Gib die Uhrzeit als Stunden und Minuten ein, optional mit Sekunden."))
     }
     if let original, normalized == normalizedClockTime(originalTime) {
       return date + String(original.dropFirst(10))
@@ -158,14 +160,14 @@ enum WorkbenchFormat {
 
   static func validatedName(_ value: String, label: String = "Name") throws -> String {
     let result = trimmed(value)
-    guard !result.isEmpty else { throw ViewInputError("\(label) fehlt.") }
+    guard !result.isEmpty else { throw ViewInputError(L10n.text("%@ fehlt.", label)) }
     return result
   }
 
   static func validatedCurrency(_ value: String) throws -> String {
     let result = trimmed(value).uppercased()
     guard result.range(of: #"^[A-Z]{3}$"#, options: .regularExpression) != nil else {
-      throw ViewInputError("Die Währung muss aus drei Buchstaben bestehen.")
+      throw ViewInputError(L10n.text("Die Währung muss aus drei Buchstaben bestehen."))
     }
     return result
   }
@@ -185,7 +187,9 @@ let bookingLabels: [String: String] = [
   "DELIVERY_OUTBOUND": "Auslieferung", "TRANSFER_IN": "Umbuchung Eingang",
   "TRANSFER_OUT": "Umbuchung Ausgang",
 ]
-func bookingLabel(_ type: String) -> String { bookingLabels[type] ?? type }
+func bookingLabel(_ type: String) -> String {
+  bookingLabels[type].map { L10n.text($0) } ?? type
+}
 
 struct PageTitle<Actions: View>: View {
   let title: String
@@ -435,8 +439,11 @@ struct SheetLayout<Content: View>: View {
       Divider()
       HStack {
         Spacer()
-        if submitting { ProgressView().controlSize(.small).accessibilityLabel("Wird geprüft") }
-        Button("Abbrechen", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
+        if submitting {
+          ProgressView().controlSize(.small).accessibilityLabel(L10n.text("Wird geprüft"))
+        }
+        Button(L10n.text("Abbrechen"), role: .cancel, action: cancel).keyboardShortcut(
+          .cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction).buttonStyle(
           .borderedProminent
         ).disabled(submitting || hidesFinancialValues)
@@ -451,8 +458,8 @@ struct WealthChart: View {
   let currency: String
   var returnSeries = false
   var showCapital = true
-  var valueLabel = "Vermögen"
-  var chartLabel = "Vermögensentwicklung"
+  var valueLabel = L10n.text("Vermögen")
+  var chartLabel = L10n.text("Vermögensentwicklung")
   var chartHeight: CGFloat = 225
   @State private var selection = ChartSelection<Date>()
 
@@ -469,8 +476,8 @@ struct WealthChart: View {
     let spansYears = plottedPoints.first?.date.prefix(4) != plottedPoints.last?.date.prefix(4)
     if plottedPoints.isEmpty {
       EmptyPanel(
-        "Keine bewertbare Zeitreihe",
-        "Für diesen Zeitraum sind keine vollständigen Bewertungsdaten vorhanden.",
+        L10n.text("Keine bewertbare Zeitreihe"),
+        L10n.text("Für diesen Zeitraum sind keine vollständigen Bewertungsdaten vorhanden."),
         symbol: "chart.xyaxis.line")
     } else {
       VStack(alignment: .leading, spacing: 9) {
@@ -478,33 +485,38 @@ struct WealthChart: View {
           ForEach(plottedPoints, id: \.date) { point in
             if let day = WorkbenchFormat.day(point.date) {
               if returnSeries, let change = point.returnPercent {
-                LineMark(x: .value("Datum", day), y: .value("Rendite", change))
+                LineMark(
+                  x: .value(L10n.text("Datum"), day), y: .value(L10n.text("Rendite"), change)
+                )
                   .foregroundStyle(WorkbenchChartStyle.primary)
                   .lineStyle(WorkbenchChartStyle.lineStroke)
                 if plottedPoints.count == 1 || point.date == selectedPoint?.date {
-                  PointMark(x: .value("Datum", day), y: .value("Rendite", change))
+                  PointMark(
+                    x: .value(L10n.text("Datum"), day), y: .value(L10n.text("Rendite"), change)
+                  )
                     .foregroundStyle(WorkbenchChartStyle.primary)
                 }
               } else if !returnSeries {
                 AreaMark(
-                  x: .value("Datum", day), y: .value(valueLabel, point.value),
-                  series: .value("Reihe", valueLabel)
+                  x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value),
+                  series: .value(L10n.text("Reihe"), valueLabel)
                 )
                 .foregroundStyle(WorkbenchChartStyle.areaGradient())
                 LineMark(
-                  x: .value("Datum", day), y: .value(valueLabel, point.value),
-                  series: .value("Reihe", valueLabel)
+                  x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value),
+                  series: .value(L10n.text("Reihe"), valueLabel)
                 )
                 .foregroundStyle(WorkbenchChartStyle.primary)
                 .lineStyle(WorkbenchChartStyle.lineStroke)
                 if plottedPoints.count == 1 || point.date == selectedPoint?.date {
-                  PointMark(x: .value("Datum", day), y: .value(valueLabel, point.value))
+                  PointMark(x: .value(L10n.text("Datum"), day), y: .value(valueLabel, point.value))
                     .foregroundStyle(WorkbenchChartStyle.primary)
                 }
                 if showCapital {
                   LineMark(
-                    x: .value("Datum", day), y: .value("Kapital", point.invested),
-                    series: .value("Reihe", "Kapital")
+                    x: .value(L10n.text("Datum"), day),
+                    y: .value(L10n.text("Kapital"), point.invested),
+                    series: .value(L10n.text("Reihe"), L10n.text("Kapital"))
                   )
                   .foregroundStyle(WorkbenchChartStyle.muted)
                   .lineStyle(WorkbenchChartStyle.comparisonStroke)
@@ -525,14 +537,15 @@ struct WealthChart: View {
             value.formatted(.number.notation(.compactName).locale(WorkbenchFormat.locale))
         }
         .frame(height: chartHeight)
-        .accessibilityLabel(returnSeries ? "Zeitgewichtete Rendite" : chartLabel)
+        .accessibilityLabel(returnSeries ? L10n.text("Zeitgewichtete Rendite") : chartLabel)
         ChartDetailStrip(
           title: selectedPoint.map { WorkbenchFormat.dayLabel($0.date) },
           values: selectedPoint.map(detailValues) ?? [])
         if !returnSeries && showCapital {
           HStack(spacing: 14) {
             Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchChartStyle.primary)
-            Label("Anfangswert + Nettozuflüsse", systemImage: "ellipsis").foregroundStyle(
+            Label(L10n.text("Anfangswert + Nettozuflüsse"), systemImage: "ellipsis")
+              .foregroundStyle(
               WorkbenchChartStyle.muted)
           }.font(.caption)
         }
@@ -546,14 +559,18 @@ struct WealthChart: View {
 
   private func detailValues(_ point: TimelinePoint) -> [ChartDetailValue] {
     if returnSeries {
-      return [.init(label: "Rendite", value: WorkbenchFormat.percent(point.returnPercent, signed: true),
+      return [
+        .init(
+          label: L10n.text("Rendite"),
+          value: WorkbenchFormat.percent(point.returnPercent, signed: true),
                     color: WorkbenchChartStyle.primary)]
     }
     let value = ChartDetailValue(
       label: valueLabel, value: WorkbenchFormat.money(point.value, currency), color: WorkbenchChartStyle.primary)
     guard showCapital else { return [value] }
     return [value, .init(
-      label: "Anfangswert + Nettozuflüsse", value: WorkbenchFormat.money(point.invested, currency),
+        label: L10n.text("Anfangswert + Nettozuflüsse"),
+        value: WorkbenchFormat.money(point.invested, currency),
       color: WorkbenchChartStyle.muted)]
   }
 }

@@ -38,8 +38,18 @@ public final class PortfolioStore {
 
   /// Opening a user-selected file must never initialize an unrelated database.
   public static func openExisting(_ url: URL) throws -> PortfolioStore {
-    _ = try readBackup(url)
-    return try PortfolioStore(url: url)
+    try PortfolioStore(url: url.resolvingSymlinksInPath(), openingExisting: true)
+  }
+
+  public static func refersToSameFile(_ lhs: URL, _ rhs: URL) -> Bool {
+    guard lhs.isFileURL, rhs.isFileURL else { return false }
+    let left = lhs.resolvingSymlinksInPath().standardizedFileURL
+    let right = rhs.resolvingSymlinksInPath().standardizedFileURL
+    if left.path == right.path { return true }
+    var leftInfo = stat()
+    var rightInfo = stat()
+    return lstat(left.path, &leftInfo) == 0 && lstat(right.path, &rightInfo) == 0
+      && leftInfo.st_dev == rightInfo.st_dev && leftInfo.st_ino == rightInfo.st_ino
   }
 
   /// Reserve the destination atomically; a new portfolio never overwrites a file.
@@ -56,38 +66,64 @@ public final class PortfolioStore {
     return try PortfolioStore(url: url)
   }
 
-  public init(url: URL) throws {
+  public convenience init(url: URL) throws {
+    try self.init(url: url, openingExisting: false)
+  }
+
+  private init(url: URL, openingExisting: Bool) throws {
     self.url = url
-    try FileManager.default.createDirectory(
-      at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
-      attributes: [.posixPermissions: 0o700])
-    guard
-      sqlite3_open_v2(
-        url.path, &db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX, nil)
-        == SQLITE_OK
-    else {
+    let directory = url.deletingLastPathComponent()
+    if openingExisting {
+      var file = stat()
+      guard url.isFileURL, lstat(url.path, &file) == 0 else {
+        throw StoreError.sqlite("Die Vermögen-Datei ist nicht erreichbar.")
+      }
+      guard (file.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG) else {
+        throw StoreError.sqlite("Der gewählte Pfad verweist auf keine reguläre Datei.")
+      }
+      guard access(url.path, R_OK | W_OK) == 0 else {
+        throw StoreError.sqlite("Die Vermögen-Datei muss lesbar und beschreibbar sein.")
+      }
+      guard access(directory.path, W_OK | X_OK) == 0 else {
+        throw StoreError.sqlite("Der Ordner der Vermögen-Datei muss beschreibbar sein.")
+      }
+    } else {
+      try FileManager.default.createDirectory(
+        at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+    }
+    let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX
+      | (openingExisting ? 0 : SQLITE_OPEN_CREATE)
+    guard sqlite3_open_v2(url.path, &db, flags, nil) == SQLITE_OK else {
+      let message = failure()
       sqlite3_close(db)
       db = nil
-      throw StoreError.sqlite("Öffnen fehlgeschlagen")
+      throw message
     }
     do {
-      try Self.validateSchemaVersion(db)
-      try execute("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")
-      try execute(
-        """
-        CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS project(id INTEGER PRIMARY KEY CHECK(id=1), name TEXT NOT NULL, revision INTEGER NOT NULL, document BLOB NOT NULL, updated_at TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, description TEXT NOT NULL, created_at TEXT NOT NULL, document BLOB NOT NULL, name TEXT NOT NULL);
-        CREATE TABLE IF NOT EXISTS redo_history(id INTEGER PRIMARY KEY, description TEXT NOT NULL, created_at TEXT NOT NULL, document BLOB NOT NULL, name TEXT NOT NULL);
-        INSERT OR IGNORE INTO schema_migrations VALUES(1,datetime('now'));
-        INSERT OR IGNORE INTO schema_migrations VALUES(2,datetime('now'));
-        """)
-      if try scalar("SELECT count(*) FROM project") == 0 {
-        try save(
-          PortfolioDocument(), name: "Mein Vermögen", description: "Initialisiert",
-          recordHistory: false)
+      guard sqlite3_db_readonly(db, "main") == 0 else {
+        throw StoreError.sqlite("SQLite kann die Vermögen-Datei nur lesen.")
       }
-      try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+      sqlite3_busy_timeout(db, 5000)
+      let version = try Self.schemaVersion(db)
+      if openingExisting {
+        guard version > 0 else { throw StoreError.invalidData }
+        try validateExistingSchema(version: version)
+      }
+      try enableWAL()
+      try execute("PRAGMA foreign_keys=ON")
+      if !openingExisting || version < Self.supportedSchemaVersion {
+        try installSchema()
+      } else {
+        try execute("BEGIN IMMEDIATE; ROLLBACK;")
+      }
+      if !openingExisting {
+        if try scalar("SELECT count(*) FROM project") == 0 {
+          try save(
+            PortfolioDocument(), name: "Mein Vermögen", description: "Initialisiert",
+            recordHistory: false)
+        }
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+      }
     } catch {
       sqlite3_close(db)
       db = nil
@@ -95,6 +131,45 @@ public final class PortfolioStore {
     }
   }
   deinit { sqlite3_close(db) }
+
+  private func validateExistingSchema(version: Int64) throws {
+    let tables = version >= 2 ? "'project','history','redo_history'" : "'project','history'"
+    let count = try scalar(
+      "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN (\(tables))")
+    guard count == (version >= 2 ? 3 : 2) else { throw StoreError.invalidData }
+    try LedgerCommands.validate(snapshot().document)
+    let project = try prepare("SELECT updated_at FROM project LIMIT 0")
+    sqlite3_finalize(project)
+    let history = try prepare("SELECT id,description,created_at,document,name FROM history LIMIT 0")
+    sqlite3_finalize(history)
+    if version >= 2 {
+      let redo = try prepare("SELECT id,description,created_at,document,name FROM redo_history LIMIT 0")
+      sqlite3_finalize(redo)
+    }
+  }
+
+  private func enableWAL() throws {
+    let statement = try prepare("PRAGMA journal_mode=WAL")
+    defer { sqlite3_finalize(statement) }
+    guard sqlite3_step(statement) == SQLITE_ROW else { throw failure() }
+    guard string(statement, 0) == "wal" else {
+      throw StoreError.sqlite("SQLite kann im gewählten Ordner keine WAL-Datei führen.")
+    }
+  }
+
+  private func installSchema() throws {
+    try execute(
+      """
+      BEGIN IMMEDIATE;
+      CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS project(id INTEGER PRIMARY KEY CHECK(id=1), name TEXT NOT NULL, revision INTEGER NOT NULL, document BLOB NOT NULL, updated_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS history(id INTEGER PRIMARY KEY, description TEXT NOT NULL, created_at TEXT NOT NULL, document BLOB NOT NULL, name TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS redo_history(id INTEGER PRIMARY KEY, description TEXT NOT NULL, created_at TEXT NOT NULL, document BLOB NOT NULL, name TEXT NOT NULL);
+      INSERT OR IGNORE INTO schema_migrations VALUES(1,datetime('now'));
+      INSERT OR IGNORE INTO schema_migrations VALUES(2,datetime('now'));
+      COMMIT;
+      """)
+  }
 
   public func info() throws -> StoreInfo {
     let stmt = try prepare("SELECT name,revision FROM project WHERE id=1")
@@ -174,12 +249,15 @@ public final class PortfolioStore {
     let stmt = try prepare("SELECT id,description,created_at FROM history ORDER BY id DESC")
     defer { sqlite3_finalize(stmt) }
     var result: [HistoryEntry] = []
-    while sqlite3_step(stmt) == SQLITE_ROW {
+    var status = sqlite3_step(stmt)
+    while status == SQLITE_ROW {
       result.append(
         HistoryEntry(
           id: sqlite3_column_int64(stmt, 0), description: string(stmt, 1),
           createdAt: string(stmt, 2)))
+      status = sqlite3_step(stmt)
     }
+    guard status == SQLITE_DONE else { throw failure() }
     return result
   }
   public func undo(expectedRevision: Int64? = nil) throws {
@@ -232,19 +310,7 @@ public final class PortfolioStore {
     }
   }
   public func backup(to destination: URL) throws {
-    guard
-      destination.resolvingSymlinksInPath().standardizedFileURL
-        != url.resolvingSymlinksInPath().standardizedFileURL
-    else {
-      throw StoreError.sqlite("Die Sicherung benötigt einen anderen Dateinamen.")
-    }
-    var sourceIdentity = stat()
-    var destinationIdentity = stat()
-    if lstat(url.resolvingSymlinksInPath().path, &sourceIdentity) == 0,
-      lstat(destination.resolvingSymlinksInPath().path, &destinationIdentity) == 0,
-      sourceIdentity.st_dev == destinationIdentity.st_dev,
-      sourceIdentity.st_ino == destinationIdentity.st_ino
-    {
+    if Self.refersToSameFile(url, destination) {
       throw StoreError.sqlite("Die Sicherung verweist auf dieselbe Datenbankdatei.")
     }
     var output: OpaquePointer?
@@ -278,7 +344,7 @@ public final class PortfolioStore {
       throw StoreError.sqlite("Sicherung konnte nicht gelesen werden.")
     }
     defer { sqlite3_close(input) }
-    try validateSchemaVersion(input)
+    _ = try schemaVersion(input)
     var statement: OpaquePointer?
     guard
       sqlite3_prepare_v2(input, "SELECT document,name FROM project WHERE id=1", -1, &statement, nil)
@@ -293,7 +359,7 @@ public final class PortfolioStore {
     try LedgerCommands.validate(document)
     return (document, String(cString: name))
   }
-  private static func validateSchemaVersion(_ connection: OpaquePointer?) throws {
+  private static func schemaVersion(_ connection: OpaquePointer?) throws -> Int64 {
     var statement: OpaquePointer?
     guard
       sqlite3_prepare_v2(
@@ -307,7 +373,7 @@ public final class PortfolioStore {
     }
     let exists = sqlite3_column_int64(statement, 0) > 0
     sqlite3_finalize(statement)
-    guard exists else { return }
+    guard exists else { return 0 }
     statement = nil
     guard
       sqlite3_prepare_v2(
@@ -316,9 +382,9 @@ public final class PortfolioStore {
     else { throw StoreError.invalidData }
     defer { sqlite3_finalize(statement) }
     guard sqlite3_step(statement) == SQLITE_ROW else { throw StoreError.invalidData }
-    guard sqlite3_column_int64(statement, 0) <= supportedSchemaVersion else {
-      throw StoreError.newerVersion
-    }
+    let version = sqlite3_column_int64(statement, 0)
+    guard version <= supportedSchemaVersion else { throw StoreError.newerVersion }
+    return version
   }
   private func execute(_ sql: String) throws {
     guard sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK else { throw failure() }

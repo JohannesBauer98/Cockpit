@@ -53,7 +53,7 @@ struct WorkbenchSearchIndex: Sendable {
     let sectionEntries = sections.map { section in
       Entry(
         WorkbenchSearchResult(
-          id: .section(section.id), title: section.title, subtitle: "Ansicht", icon: section.icon),
+          id: .section(section.id), title: section.title, subtitle: L10n.text("Ansicht"), icon: section.icon),
         keys: section.keywords)
     }
     self.sections = sectionEntries.map(\.result)
@@ -65,7 +65,7 @@ struct WorkbenchSearchIndex: Sendable {
     }
     let securityEntries = document.securities.map { security in
       let identifiers = [security.isin, security.wkn, security.ticker].compactMap { $0 }
-      let kind = security.retired == true ? "Wertpapier (inaktiv)" : "Wertpapier"
+      let kind = security.retired == true ? L10n.text("Wertpapier (inaktiv)") : L10n.text("Wertpapier")
       return Entry(
         WorkbenchSearchResult(
           id: .security(security.id), title: security.name,
@@ -77,7 +77,7 @@ struct WorkbenchSearchIndex: Sendable {
     let accountEntries = document.accounts.map { account in
       Entry(
         WorkbenchSearchResult(
-          id: .account(account.id), title: account.name, subtitle: "Konto · \(account.currency)",
+          id: .account(account.id), title: account.name, subtitle: L10n.text("Konto · %@", account.currency),
           icon: "building.columns"),
         context: notes(account.note))
     }
@@ -85,7 +85,7 @@ struct WorkbenchSearchIndex: Sendable {
       Entry(
         WorkbenchSearchResult(
           id: .portfolio(portfolio.id), title: portfolio.name,
-          subtitle: portfolio.retired == true ? "Depot (inaktiv)" : "Depot",
+          subtitle: portfolio.retired == true ? L10n.text("Depot (inaktiv)") : L10n.text("Depot"),
           icon: "tray.full"),
         context: notes(portfolio.note) + [
           portfolio.referenceAccountId.flatMap { owners[.account($0)] } ?? ""
@@ -93,12 +93,12 @@ struct WorkbenchSearchIndex: Sendable {
     }
     let transactionEntries = document.transactions.sorted { $0.date > $1.date }.map { transaction in
       let security = transaction.securityId.flatMap { securities[$0] }
-      let owner = owners[transaction] ?? "Konto oder Depot"
+      let owner = owners[transaction] ?? L10n.text("Konto oder Depot")
       let type = bookingLabel(transaction.type)
       let day = WorkbenchFormat.dayLabel(transaction.date)
       let values = hidesFinancialValues
         ? [] : [WorkbenchFormat.money(transaction.amount, transaction.currency)]
-      let subtitle = (["Buchung", day, owner] + values + notes(transaction.note))
+      let subtitle = ([L10n.text("Buchung"), day, owner] + values + notes(transaction.note))
         .joined(separator: " · ")
       let title = security.map { "\(type) · \($0.name)" } ?? type
       let related = [security?.isin, security?.wkn, security?.ticker].compactMap { $0 }

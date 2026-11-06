@@ -23,6 +23,18 @@ func value(_ result: DashboardReportResult) -> Double? {
   return number.value
 }
 
+if CommandLine.arguments.contains("--check-english") {
+  try require(AppLanguage.current == .english, "Die gespeicherte Sprachkennung aktiviert Englisch")
+  try require(AppSection.settings.title == "Settings", "Navigation lädt den englischen Katalog")
+  try require(L10n.text("%@ fehlt.", "Name") == "Name is required.", "Formatierte Meldung auf Englisch")
+  try require(L10n.text("Unbekannter Schlüssel") == "Unbekannter Schlüssel", "Deutscher Rückfall")
+  print("\(count) Sprachprüfungen bestanden.")
+  exit(EXIT_SUCCESS)
+}
+
+try require(AppLanguage.current == .german, "Die deutsche Oberfläche ist aktiv")
+try require(AppSection.settings.title == "Einstellungen", "Deutscher Navigationstitel")
+
 let firstChartDate = Date(timeIntervalSinceReferenceDate: 0)
 let lastChartDate = Date(timeIntervalSinceReferenceDate: 300)
 let sparseChartDates = [firstChartDate, lastChartDate]
@@ -3023,6 +3035,7 @@ try checkDividendPresentation()
 
 try checkDashboardLayoutEditing()
 count += try runAppModelChecks()
+count += try runAppModelPortfolioLifecycleChecks()
 count += try runDocumentReplacementChecks()
 count += try runEditorSessionChecks()
 count += try runPlanPreviewChecks()
