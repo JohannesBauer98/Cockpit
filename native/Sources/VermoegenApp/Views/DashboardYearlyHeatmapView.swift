@@ -59,6 +59,7 @@ struct DashboardYearlyHeatmapView: View {
 struct DashboardYearlyHeatmapOptions: View {
   @Binding var widget: DashboardWidget
   let document: PortfolioDocument
+  @Environment(\.assetVisibility) private var visibility
   @State private var adding = ""
   private typealias Config = DashboardYearlyHeatmapConfiguration
 
@@ -90,7 +91,8 @@ struct DashboardYearlyHeatmapOptions: View {
       }
       if editable {
         let chosen = Set(rows.map(\.id))
-        let available = choices.filter { !chosen.contains($0.id) }
+        let available = visibleDashboardHeatmapOptions(document, visibility: visibility)
+          .filter { !chosen.contains($0.id) }
         Picker("Reihe hinzufügen", selection: $adding) {
           Text("Bitte wählen").tag("")
           if !adding.isEmpty && !available.contains(where: { $0.id == adding }) {

@@ -38,6 +38,7 @@ extension ReportAnalysisRequest {
 
 struct PerformancePage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   let edit: (PortfolioCore.Transaction) -> Void
   @State private var tab: AnalysisTab = .returns
@@ -51,7 +52,13 @@ struct PerformancePage: View {
   @State private var completed: AnalysisKey?
   @State private var failure: String?
 
-  private var key: AnalysisKey { AnalysisKey(model, selection: tab.rawValue + benchmarkId) }
+  private var benchmarks: [Security] { visibility.securities(in: model.document) }
+  private var selectedBenchmark: String {
+    benchmarks.contains { $0.id == benchmarkId } ? benchmarkId : ""
+  }
+  private var key: AnalysisKey {
+    AnalysisKey(model, selection: tab.rawValue + selectedBenchmark)
+  }
   private var pending: Bool { completed != key }
 
   var body: some View {
@@ -192,7 +199,9 @@ struct PerformancePage: View {
   }
 
   private var securityPanel: some View {
-    let rows = items.filter { search.isEmpty || $0.name.localizedStandardContains(search) }.sorted {
+    let securities = visibility.visibleSecurityIDs(in: model.document)
+    let visible = items.filter { securities.contains($0.securityId) }
+    let rows = visible.filter { search.isEmpty || $0.name.localizedStandardContains(search) }.sorted {
       (WorkbenchFormat.decimal($0.endValue) ?? 0) > (WorkbenchFormat.decimal($1.endValue) ?? 0)
     }.map(SecurityResult.init)
     return Panel {
@@ -204,7 +213,10 @@ struct PerformancePage: View {
           ProgressView().frame(maxWidth: .infinity, minHeight: 120)
         } else if rows.isEmpty {
           EmptyPanel(
-            "Keine Wertpapierperformance", "Für diese Auswahl liegen keine Kennzahlen vor.")
+            "Keine Wertpapierperformance",
+            visible.isEmpty && !items.isEmpty
+              ? "Mit „Inaktive anzeigen“ kannst du die ausgeblendeten Wertpapiere einblenden."
+              : "Für diese Auswahl liegen keine Kennzahlen vor.")
         } else {
           Table(rows) {
             TableColumn("Wertpapier") { row in
@@ -233,7 +245,7 @@ struct PerformancePage: View {
         }
         DataWarnings(
           title: "Hinweise zur Wertpapierperformance",
-          messages: items.flatMap { row in row.warnings.map { "\(row.name): \($0)" } }
+          messages: visible.flatMap { row in row.warnings.map { "\(row.name): \($0)" } }
         )
         .padding(.horizontal, 14).padding(.bottom, 8)
       }
@@ -245,9 +257,14 @@ struct PerformancePage: View {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle(title: "Benchmark", subtitle: "Vergleich mit dem Kursverlauf eines Wertpapiers")
         {
-          Picker("Wertpapier", selection: $benchmarkId) {
+          Picker(
+            "Wertpapier",
+            selection: Binding(get: { selectedBenchmark }, set: { benchmarkId = $0 })
+          ) {
             Text("Benchmark wählen").tag("")
-            ForEach(model.document.securities) { Text($0.name).tag($0.id) }
+            ForEach(benchmarks) {
+              Text(assetStatusLabel($0.name, retired: $0.retired)).tag($0.id)
+            }
           }.labelsHidden().frame(maxWidth: 215)
         }
         if pending {
@@ -279,7 +296,7 @@ struct PerformancePage: View {
     let key = key
     let request = ReportAnalysisRequest(model)
     let selection = tab
-    let securityId = benchmarkId
+    let securityId = selectedBenchmark
     failure = nil
     do {
       switch selection {

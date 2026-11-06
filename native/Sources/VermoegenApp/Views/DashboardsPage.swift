@@ -48,6 +48,7 @@ private func dashboardGroups(_ column: DashboardColumn) -> [DashboardGroup] {
 
 struct DashboardsPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   @State private var selection = ""
   @State private var editor: EditableItem<Dashboard>?
@@ -60,7 +61,9 @@ struct DashboardsPage: View {
     model.document.dashboards.first { $0.id == selection } ?? model.document.dashboards.first
   }
 
-  private var key: AnalysisKey { AnalysisKey(model, selection: dashboard?.id ?? "") }
+  private var key: AnalysisKey {
+    AnalysisKey(model, selection: "\(dashboard?.id ?? "")/\(visibility.includes(retired: true))")
+  }
   private var pending: Bool { completed != key }
 
   var body: some View {
@@ -236,6 +239,8 @@ struct DashboardsPage: View {
     let key = key
     let date = model.valuationDate
     let document = model.document
+    let hiddenSecurities = visibility.hiddenSecurityIDs(in: document)
+    let hiddenPortfolios = visibility.hiddenPortfolioIDs(in: document)
     let scope = model.reportScopeSelection
     let costMethod = model.costMethod
     failure = nil
@@ -244,7 +249,8 @@ struct DashboardsPage: View {
         let reportScope = try scope.resolve(in: document)
         let filtered = try materializePortfolioReport(document, scope: reportScope)
         var cache = DashboardReportCache(
-          document: filtered, costMethod: costMethod, original: document, reportScope: reportScope)
+          document: filtered, costMethod: costMethod, original: document, reportScope: reportScope,
+          hiddenSecurities: hiddenSecurities, hiddenPortfolios: hiddenPortfolios)
         var values: [DashboardPosition: DashboardReportResult] = [:]
         for (column, group) in dashboard.columns.enumerated() {
           for (position, widget) in group.widgets.enumerated() {
@@ -418,6 +424,10 @@ private struct DashboardEarningsMonthView: View {
 
   var body: some View {
     DisclosureGroup(isExpanded: $expanded) {
+      if month.hasHiddenRows {
+        Text("Die Monatssumme enthält ausgeblendete Anlagen.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
       ForEach(Array(month.rows.enumerated()), id: \.offset) { _, row in
         HStack {
           Text(row.title).lineLimit(2)
@@ -512,6 +522,7 @@ private struct DashboardSheet: View {
   @ObservedObject var model: AppModel
   let onSave: (String) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var identity: UUID
   @State private var name: String
   @State private var columns: [DashboardColumn]
@@ -551,6 +562,7 @@ private struct DashboardSheet: View {
       submitting: request != nil
     ) {
       TextField("Name", text: $name)
+      AssetVisibilityToggle()
       HStack {
         if !columns.isEmpty {
           Picker("Spalte", selection: $selected) {
@@ -627,9 +639,16 @@ private struct DashboardSheet: View {
           }
         }
         if DashboardWidgetKind(rawValue: widget.type)?.requiresSecurity == true {
+          let securities = visibility.securities(in: model.document)
+          let current = widget.configuration["DATA_SERIES"] ?? ""
           Picker("Wertpapier", selection: widgetSetting(index, position, "DATA_SERIES")) {
             Text("Bitte wählen").tag("")
-            ForEach(model.document.securities) { Text($0.name).tag("Security" + $0.id) }
+            if !current.isEmpty && !securities.contains(where: { "Security" + $0.id == current }) {
+              Text("Gespeicherte Auswahl").tag(current)
+            }
+            ForEach(securities) {
+              Text(assetStatusLabel($0.name, retired: $0.retired)).tag("Security" + $0.id)
+            }
           }
         }
         if DashboardWidgetKind(rawValue: widget.type)?.acceptsTaxonomy == true {

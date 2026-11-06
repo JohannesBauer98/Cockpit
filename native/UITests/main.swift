@@ -23,6 +23,8 @@ func value(_ result: DashboardReportResult) -> Double? {
   return number.value
 }
 
+try checkAssetVisibility()
+
 try require(DashboardWidgetKind.allCases.count == 63, "Vollständiger Widget-Katalog")
 
 try require(DashboardDataSeriesKind.allCases.count == 14, "Vollständiger Datenreihen-Katalog")

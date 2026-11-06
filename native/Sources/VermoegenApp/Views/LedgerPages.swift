@@ -6,11 +6,12 @@ import SwiftUI
 
 struct SecuritiesPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   @Binding var focusedId: String?
   let edit: (NativeEditor) -> Void
   @State private var search = ""
   @State private var tab = "list"
-  @State private var status = "all"
+  @State private var onlyInactive = false
   @State private var watchlist = ""
   @State private var discovering = false
   @State private var selectedIds: Set<String> = []
@@ -30,6 +31,7 @@ struct SecuritiesPage: View {
   }
 
   private var filtered: [Security] {
+    let status: AssetVisibility = visibility == .all && onlyInactive ? .inactive : visibility
     let membership = selectedWatchlist.map {
       Set($0.securityIds)
     }
@@ -38,7 +40,7 @@ struct SecuritiesPage: View {
         search.isEmpty
         || [security.name, security.isin, security.wkn, security.ticker].compactMap { $0 }.contains
         { $0.localizedStandardContains(search) }
-      return match && (status == "all" || (security.retired == true) == (status == "retired"))
+      return match && status.includes(retired: security.retired)
         && (membership?.contains(security.id) ?? true)
     }.sorted(using: sortOrder)
   }
@@ -116,7 +118,9 @@ struct SecuritiesPage: View {
               EmptyPanel(
                 model.document.securities.isEmpty
                   ? "Keine Wertpapiere" : "Keine passenden Wertpapiere",
-                "Lege ein Wertpapier an oder ändere die Auswahl.")
+                visibility == .active && !model.document.securities.isEmpty
+                  ? "Passe die Suche an oder blende inaktive Wertpapiere im Filter ein."
+                  : "Lege ein Wertpapier an oder ändere die Auswahl.")
             } else {
               securityTable(rows)
             }
@@ -126,7 +130,11 @@ struct SecuritiesPage: View {
           if !ids.contains(watchlist) { watchlist = "" }
         }
         .onChange(of: search) { _, _ in selectedIds = [] }
-        .onChange(of: status) { _, _ in selectedIds = [] }
+        .onChange(of: onlyInactive) { _, _ in selectedIds = [] }
+        .onChange(of: visibility) { _, current in
+          selectedIds = []
+          if current != .all { onlyInactive = false }
+        }
         .onChange(of: watchlist) { _, _ in selectedIds = [] }
         .confirmationDialog(
           "Wertpapierstatus ändern?",
@@ -145,11 +153,9 @@ struct SecuritiesPage: View {
 
   @ViewBuilder private var filters: some View {
     SearchField(placeholder: "Name, ISIN oder Ticker", value: $search)
-    Picker("Status", selection: $status) {
-      Text("Alle").tag("all")
-      Text("Aktiv").tag("active")
-      Text("Inaktiv").tag("retired")
-    }.frame(maxWidth: 150)
+    if visibility == .all {
+      Toggle("Nur inaktive", isOn: $onlyInactive)
+    }
     if !model.document.watchlists.isEmpty {
       Picker("Watchlist", selection: $watchlist) {
         Text("Alle").tag("")
@@ -577,11 +583,13 @@ private struct SecurityDetail: View {
 
 struct AccountsPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let edit: (NativeEditor) -> Void
   let openDetail: (LedgerDetailTarget) -> Void
   let openBookings: (LedgerDetailTarget) -> Void
 
   var body: some View {
+    let portfolios = visibility.portfolios(in: model.document)
     PageTitle("Konten & Depots", "Kontostände und Wertpapierbestände je Konto oder Depot.")
     Panel {
       VStack(alignment: .leading, spacing: 8) {
@@ -614,8 +622,13 @@ struct AccountsPage: View {
           EmptyPanel(
             "Keine Depots", "Lege ein Depot an, um Wertpapierpositionen zu verwalten.",
             symbol: "tray.full")
+        } else if portfolios.isEmpty {
+          EmptyPanel(
+            "Keine aktiven Depots",
+            "Wähle im Filter „Inaktive anzeigen“, um die Depots einzublenden.",
+            symbol: "tray.full")
         } else {
-          portfolioTable
+          portfolioTable(portfolios)
         }
       }
     }
@@ -660,10 +673,10 @@ struct AccountsPage: View {
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
   }
 
-  private var portfolioTable: some View {
+  private func portfolioTable(_ portfolios: [Portfolio]) -> some View {
     let names = Dictionary(
       model.document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-    return Table(model.document.portfolios) {
+    return Table(portfolios) {
       TableColumn("Depot") { row in
         Button {
           openDetail(.portfolio(row.id))
@@ -681,7 +694,7 @@ struct AccountsPage: View {
       }
         .width(min: 51, ideal: 62)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-      height: tableHeight(model.document.portfolios.count))
+      height: tableHeight(portfolios.count))
   }
 
   private func ledgerActions(

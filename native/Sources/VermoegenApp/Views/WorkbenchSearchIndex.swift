@@ -29,13 +29,18 @@ struct WorkbenchSearchIndex: Sendable {
     let title: String
     let aliases: [String]
     let searchable: String
+    let assetRetired: Bool?
 
-    init(_ result: WorkbenchSearchResult, keys: [String] = [], context: [String] = []) {
+    init(
+      _ result: WorkbenchSearchResult, keys: [String] = [], context: [String] = [],
+      assetRetired: Bool? = nil
+    ) {
       self.result = result
       title = WorkbenchSearchIndex.normalized(result.title)
       aliases = keys.map(WorkbenchSearchIndex.normalized)
       searchable = ([title] + aliases + [result.subtitle] + context)
         .map(WorkbenchSearchIndex.normalized).joined(separator: " ")
+      self.assetRetired = assetRetired
     }
   }
 
@@ -55,12 +60,14 @@ struct WorkbenchSearchIndex: Sendable {
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let securityEntries = document.securities.map { security in
       let identifiers = [security.isin, security.wkn, security.ticker].compactMap { $0 }
+      let kind = security.retired == true ? "Wertpapier (inaktiv)" : "Wertpapier"
       return Entry(
         WorkbenchSearchResult(
           id: .security(security.id), title: security.name,
-          subtitle: (["Wertpapier"] + identifiers).joined(separator: " · "),
+          subtitle: ([kind] + identifiers).joined(separator: " · "),
           icon: "chart.line.uptrend.xyaxis"),
-        keys: identifiers, context: [security.currency, security.note ?? ""])
+        keys: identifiers, context: [security.currency, security.note ?? ""],
+        assetRetired: security.retired ?? false)
     }
     let accountEntries = document.accounts.map { account in
       Entry(
@@ -72,11 +79,12 @@ struct WorkbenchSearchIndex: Sendable {
     let portfolioEntries = document.portfolios.map { portfolio in
       Entry(
         WorkbenchSearchResult(
-          id: .portfolio(portfolio.id), title: portfolio.name, subtitle: "Depot",
+          id: .portfolio(portfolio.id), title: portfolio.name,
+          subtitle: portfolio.retired == true ? "Depot (inaktiv)" : "Depot",
           icon: "tray.full"),
         context: [
           portfolio.note ?? "", portfolio.referenceAccountId.flatMap { owners[.account($0)] } ?? "",
-        ])
+        ], assetRetired: portfolio.retired ?? false)
     }
     let transactionEntries = document.transactions.sorted { $0.date > $1.date }.map { transaction in
       let security = transaction.securityId.flatMap { securities[$0] }
@@ -100,13 +108,16 @@ struct WorkbenchSearchIndex: Sendable {
       sectionEntries + securityEntries + accountEntries + portfolioEntries + transactionEntries
   }
 
-  func results(matching query: String, limit: Int = 36) -> [WorkbenchSearchResult] {
+  func results(
+    matching query: String, limit: Int = 36, visibility: AssetVisibility = .active
+  ) -> [WorkbenchSearchResult] {
     guard limit > 0 else { return [] }
     let tokens = Self.normalized(query).split(whereSeparator: \.isWhitespace)
     guard !tokens.isEmpty else { return Array(sections.prefix(limit)) }
     let phrase = tokens.joined(separator: " ")
     var matches = Array(repeating: [WorkbenchSearchResult](), count: 5)
     for entry in entries where tokens.allSatisfy({ entry.searchable.contains($0) }) {
+      if let retired = entry.assetRetired, !visibility.includes(retired: retired) { continue }
       let score: Int
       if entry.title == phrase {
         score = 0

@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 
 struct PositionCSVImportPanel: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   @State private var session: Session?
   @State private var accountId = ""
   @State private var portfolioId = ""
@@ -71,7 +72,9 @@ struct PositionCSVImportPanel: View {
         }.accessibilityIdentifier("positionCSV.account")
         Picker("Zieldepot", selection: $portfolioId) {
           Text("Bitte wählen").tag("")
-          ForEach(session.document.portfolios) { Text(labels.portfolio($0.id)).tag($0.id) }
+          ForEach(visibility.portfolios(in: session.document, retaining: [portfolioId])) {
+            Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
+          }
         }.accessibilityIdentifier("positionCSV.portfolio")
       }
       DisclosureGroup("CSV-Spalten und Trennzeichen") {
