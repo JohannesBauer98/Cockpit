@@ -33,7 +33,7 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isFidelityInternationalDocument(raw) { return parseFidelityInternationalPDF(raw, context: context) }
     if isFreiburgerKantonalbankDocument(raw) { return parseFreiburgerKantonalbankPDF(raw, context: context) }
     if isVolksbankWienDocument(raw) { return parseVolksbankWienPDF(raw, context: context) }
-    if isSimpelDocument(raw) { return parseSimpelPDF(raw, context: context) }
+    if isSimpelDocument(raw) && !isSunriseDocument(raw, tradeOnly: true) { return parseSimpelPDF(raw, context: context) }
     if isAvivaDocument(raw) { return parseAvivaPDF(raw, context: context) }
     if isWealthsimpleDocument(raw) { return parseWealthsimplePDF(raw, context: context) }
     if isThurgauerKantonalbankDocument(raw) { return parseThurgauerKantonalbankPDF(raw, context: context) }
@@ -63,6 +63,7 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isPostfinanceDocument(raw) { return parsePostfinancePDF(raw, context: context) }
     if isQuirinBankDocument(raw) { return parseQuirinBankPDF(raw, context: context) }
     if isErsteBankDocument(raw) { return parseErsteBankPDF(raw, context: context) }
+    if isSchelhammerCapitalBankDocument(raw) { return parseSchelhammerCapitalBankPDF(raw, context: context) }
     if isDADATDocument(raw) { return parseDADATPDF(raw, context: context) }
     if isFILFondbankDocument(raw) { return parseFILFondbankPDF(raw, context: context) }
     if isFondsdepotBankDocument(raw) { return parseFondsdepotBankPDF(raw, context: context) }
@@ -90,6 +91,20 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isTrading212Document(raw) { return parseTrading212PDF(raw, context: context) }
     if isWirBankDocument(raw) { return parseWirBankPDF(raw, context: context) }
     if isRevolutDocument(raw) { return parseRevolutPDF(raw, context: context) }
+    if isApoBankDocument(raw) { return parseApoBankPDF(raw, context: context) }
+    if isSunriseDocument(raw) { return parseSunrisePDF(raw, context: context) }
+    if isScorePriorityDocument(raw) { return parseScorePriorityPDF(raw, context: context) }
+    if isDreiBankenEDVDocument(raw) { return parseDreiBankenEDVPDF(raw, context: context) }
+    if isVanguardGroupEuropeDocument(raw) { return parseVanguardGroupEuropePDF(raw, context: context) }
+    if isCetesDirectoDocument(raw) { return parseCetesDirectoPDF(raw, context: context) }
+    if isBourseDirectDocument(raw) { return parseBourseDirectPDF(raw, context: context) }
+    if isUmweltBankDocument(raw) { return parseUmweltBankPDF(raw, context: context) }
+    if isBBVADocument(raw) { return parseBBVAPDF(raw, context: context) }
+    if isBoursoBankDocument(raw) { return parseBoursoBankPDF(raw, context: context) }
+    if isDirectaSimDocument(raw) { return parseDirectaSimPDF(raw, context: context) }
+    if isGladbacherBankDocument(raw) { return parseGladbacherBankPDF(raw, context: context) }
+    if isRenaultBankDirektDocument(raw) { return parseRenaultBankDirektPDF(raw, context: context) }
+    if isHelloBankDocument(raw) { return parseHelloBankPDF(raw, context: context) }
     if isLimeTradingDocument(raw) { return parseLimeTradingPDF(raw, context: context) }
     if isLibertyVorsorgeDocument(raw) { return parseLibertyVorsorgePDF(raw, context: context) }
     if isWeberbankDocument(raw) { return parseWeberbankPDF(raw, context: context) }

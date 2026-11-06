@@ -1,0 +1,13 @@
+{
+  "oracleMatched": [
+    "ReleveDeCompte03.txt",
+    "ReleveDeCompte04.txt",
+    "ReleveDeCompte05.txt",
+    "ReleveDeCompte06.txt",
+    "ReleveDeCompte07.txt"
+  ],
+  "protected": [
+    "ReleveDeCompte01.txt",
+    "ReleveDeCompte02.txt"
+  ]
+}

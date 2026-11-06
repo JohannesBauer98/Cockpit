@@ -1,0 +1,66 @@
+{
+  "checkedAt": "2026-11-06T12:59:30.460135+00:00",
+  "checks": {
+    "exactOriginalBookings": 6,
+    "guardedOriginalDocuments": 0,
+    "matchedOriginalBookings": 6,
+    "matchedOriginalDocuments": 6,
+    "matchedTradeCounterparts": 3,
+    "nativeAssertions": 66,
+    "nativeXMLRoundTrips": 6,
+    "originalDocuments": 6
+  },
+  "implementation": "Nativer Swift-PDF-Import für Schelhammer Capital Bank",
+  "limits": [
+    "Ein ausgewähltes EUR-Konto. Handelsbuchungen benötigen zusätzlich ein Depot.",
+    "Geprüft sind die ein- und zweiseitigen EUR-Abrechnungen im Originalkorpus. Fremdwährungen, andere Geschäftsarten und abweichende Layouts sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "89c9caeaadb2c0789f1d2e923fea13d8ba3ac383acc03d55fc4ae7b75cf12a17",
+  "nativeSources": {
+    "native/Checks/SchelhammerCapitalBankChecks.swift": "c5dab0201ecbeb762ae9900da46d640df08c2d4e710f7a4ce0ece23fc8e94cc1",
+    "native/Sources/PortfolioIO/SchelhammerCapitalBankPDFImport.swift": "83342f6a78675b860fd1bebebe2a6d9eca23bfda3552c33973c0b2d737922236"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Dividende01.txt": "a5f4ff2003ec1240e76bacc3a6ab96f66cf304335cbf3358cfd4e0b769361258",
+          "Dividende02.txt": "78fe1da779be23ad6e536d6dfa7428c6acc9403b5287d98bf1a2b5cc634c7108",
+          "Dividende03.txt": "f79e57af7c4827418afb6de16a4f8143ebe1c00a173e323465faf9a4fe3b9e9c",
+          "Kauf01.txt": "4d464a91af0e07f17cc6a86af78506c4220232bd7e2540fce0634fee5f8b634d",
+          "Kauf02.txt": "eba5666785903ebf7609ac5e8d2eb4392eae670924973de133c4d7f8a19c92f6",
+          "Verkauf01.txt": "83c286fab9bbc35198431be988d9917581590424e6b74f0470c77ad859f22f81"
+        },
+        "matchedBookings": 6,
+        "matchedBookingsByCurrency": {
+          "EUR": 6
+        },
+        "matchedBookingsByType": {
+          "BUY": 2,
+          "DIVIDENDS": 3,
+          "SELL": 1
+        },
+        "matchedDocuments": [
+          "Dividende01.txt",
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Kauf01.txt",
+          "Kauf02.txt",
+          "Verkauf01.txt"
+        ],
+        "report": "reference/schelhammercapitalbankag/original.pp-0.90.0.json",
+        "reportSha256": "c3501f78ae781c7388ec0938e4bee62a1d01deb07e4a6368f7934a798d0121ed"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "EUR-Handelskauf, Fondsausgabe aus Dauerauftrag, Verkauf und Ertragsabrechnungen in EUR.",
+    "Geprüft sind Ausführungszeit, Valuta und Ex-Tag, Beträge, Stückzahl, Wertpapier, Währung, Auftragsreferenz, Provision sowie in- und ausländische Kapitalertragsteuer.",
+    "Die Ertragsabrechnung mit vollständigem Steuerabzug und null Euro Auszahlung bleibt eine Dividendenbuchung. Die sechs Originale bestehen den XML-Rundlauf und die drei Handelsbelege enthalten ihre Kontogegenbuchung."
+  ]
+}

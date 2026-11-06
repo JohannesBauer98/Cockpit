@@ -41,6 +41,10 @@ all_layouts = (
     'questradegroup',
     'trading212', 'wirbank',
     'revolutltd', 'limetradingcorp', 'libertyvorsorgeag', 'weberbank', 'merkurprivatbank', 'vdkbanknv',
+    'apobank', 'sunrise', 'scorepriorityinc', 'dreibankenedv', 'vanguardgroupeurope', 'schelhammercapitalbankag', 'cetesdirecto',
+    'boursedirect', 'umweltbankag',
+    'bancobilbaovizcayaargentaria', 'boursobank', 'directasim', 'gladbacherbankag',
+    'renaultbankdirekt', 'hellobank',
 )
 extractor_names = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
 reports = []

@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T12:55:14.206951+00:00",
+  "implementation": "Nativer Swift-Adapter für Sunrise Securities GmbH",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 7,
+    "financialMatchedDocuments": 7,
+    "originalFinancialRows": 8,
+    "syntheticVariantsCompared": 1,
+    "originalMatchedSkippedItems": 1,
+    "protectedPublicDocuments": 0,
+    "nativeDebugChecks": 71,
+    "xmlRoundTrips": 8
+  },
+  "comparison": [
+    "Sechs Fondskäufe und die Ausschüttungsanzeige mit separater KESt-Buchung stimmen mit dem Original-JAR überein.",
+    "Die zusätzliche Ausschüttungsvariante mit positiver Auszahlung bestätigt anteilige Stückzahl, Steuer-Unit und den strukturiert übersprungenen Steuerblock.",
+    "Der Vergleich prüft Wertpapierdaten, Gegenbuchungen, XML-Rundläufe und den atomaren Schutz bei widersprüchlichen Beträgen und Kennungen."
+  ],
+  "limits": [
+    "Geprüft sind EUR-Fondskäufe und Ausschüttungsanzeigen mit dokumentierter Kapitalertragsteuer.",
+    "Der Swift-Test ruft den öffentlichen Textparser in einem separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/sunrise/sunrise.pp-0.90.0.json",
+    "originalReportSha256": "d6f58bc2edcea11770784bebd4784384480fcc3c7360d28c8ee00293a6f1a2ed",
+    "nativeSources": {
+      "native/Checks/SunriseChecks.swift": "e8b64c8f81c4629804d2dd88073f5dd8c0c6d0b44ad28d91d33d7018f98d5283",
+      "native/Sources/PortfolioIO/SunrisePDFImport.swift": "b9dae643ebe383d64656d99f9ad121ba2fcad7907ede9f6753e0aa599820e5ba"
+    },
+    "nativeExecutableSha256": "47ad0ccdbfce7adee4807b3ceb78ae69e0e0473b73deab008d020067f4612145",
+    "nativeDebugLogSha256": "b2def7bcd0ed5b22fbe6ec94cd3572b0c13bc3f76bd2eb13dc912a8d0e0bfc71"
+  }
+}
