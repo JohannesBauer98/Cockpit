@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 struct PaymentsPage: View {
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let edit: (PortfolioCore.Transaction) -> Void
   let onSecurity: (String) -> Void
   @State private var mode: PaymentMode = .earnings
@@ -168,10 +169,12 @@ struct PaymentsPage: View {
   }
 
   private func chartPanel(_ matrix: PaymentMatrix, currency: String) -> some View {
-    Panel {
+    let total = FinancialVisibility.display(
+      matrix.total.formatted(currency), hidden: hidesFinancialValues)
+    return Panel {
       VStack(alignment: .leading, spacing: 11) {
         PanelTitle(
-          title: mode.title, subtitle: "Gesamt im Zeitraum · \(matrix.total.formatted(currency))"
+          title: mode.title, subtitle: "Gesamt im Zeitraum · \(total)"
         ) {
           if grouping != .year { Toggle("Je Jahr kumuliert", isOn: $cumulative) }
         }
@@ -261,11 +264,14 @@ struct PaymentsPage: View {
       }.lineLimit(1).help(name).frame(width: 155, alignment: .leading)
       ForEach(periods) { period in
         let cell = (cells[period.id] ?? .zero).formatted(currency)
-        Text(cell).frame(width: 89, alignment: .trailing)
-          .accessibilityLabel("\(period.label), \(cell)")
+        FinancialValue(cell).frame(width: 89, alignment: .trailing)
+          .accessibilityLabel(
+            hidesFinancialValues ? "\(period.label), Wert ausgeblendet" : "\(period.label), \(cell)"
+          )
       }
-      Text(total.formatted(currency)).frame(width: 100, alignment: .trailing)
-        .accessibilityLabel("Summe \(total.formatted(currency))")
+      FinancialValue(total.formatted(currency)).frame(width: 100, alignment: .trailing)
+        .accessibilityLabel(
+          hidesFinancialValues ? "Summe ausgeblendet" : "Summe \(total.formatted(currency))")
     }.font(.caption).monospacedDigit().padding(.vertical, 7)
   }
 
@@ -288,7 +294,7 @@ struct PaymentsPage: View {
             month in
             VStack(alignment: .leading, spacing: 4) {
               Text(month.label).font(.caption).foregroundStyle(.secondary)
-              Text((matrix.totals[month.id] ?? .zero).formatted(currency))
+              FinancialValue((matrix.totals[month.id] ?? .zero).formatted(currency))
                 .font(.headline).monospacedDigit()
             }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
               .background(.quaternary.opacity(0.32), in: RoundedRectangle(cornerRadius: 8))

@@ -147,7 +147,7 @@ private struct OverviewHistoryPanel: View {
       Text(showsReturn ? "Zeitgewichtete Rendite" : "Gesamtvermögen")
         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
-      Text(
+      FinancialValue(
         showsReturn
           ? WorkbenchFormat.percent(overview?.twr, signed: true)
           : WorkbenchFormat.money(overview?.totalValue, currency)
@@ -179,6 +179,7 @@ private struct OverviewHistoryPanel: View {
 }
 
 private struct OverviewAssetMix: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let overview: Overview
   let onAllocation: () -> Void
 
@@ -202,19 +203,21 @@ private struct OverviewAssetMix: View {
     Panel {
       VStack(alignment: .leading, spacing: 12) {
         PanelTitle("Vermögensmix", "Wertpapiere und Kontensalden")
-        if showChart {
-          Chart(slices) { slice in
-            if let amount = slice.amount, amount > 0 {
-              SectorMark(
-                angle: .value("Wert", NSDecimalNumber(decimal: amount).doubleValue),
-                innerRadius: .ratio(0.72), angularInset: 1.5
-              )
-              .cornerRadius(2)
-              .foregroundStyle(slice.color)
+        if showChart || hidesFinancialValues {
+          FinancialContent(minHeight: 114) {
+            Chart(slices) { slice in
+              if let amount = slice.amount, amount > 0 {
+                SectorMark(
+                  angle: .value("Wert", NSDecimalNumber(decimal: amount).doubleValue),
+                  innerRadius: .ratio(0.72), angularInset: 1.5
+                )
+                .cornerRadius(2)
+                .foregroundStyle(slice.color)
+              }
             }
+            .frame(height: 114)
+            .accessibilityHidden(true)
           }
-          .frame(height: 114)
-          .accessibilityHidden(true)
         }
         VStack(spacing: 8) {
           ForEach(slices) { slice in
@@ -222,7 +225,7 @@ private struct OverviewAssetMix: View {
               Circle().fill(slice.color).frame(width: 8, height: 8).accessibilityHidden(true)
               Text(slice.label)
               Spacer(minLength: 4)
-              Text(WorkbenchFormat.money(slice.value, overview.baseCurrency))
+              FinancialValue(WorkbenchFormat.money(slice.value, overview.baseCurrency))
                 .monospacedDigit().fontWeight(.medium)
             }
             .font(.subheadline)
@@ -323,6 +326,7 @@ func valuationWarnings(_ overview: Overview?) -> [String] {
 
 struct HoldingsTable: View {
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let holdings: [Holding]
   let document: PortfolioDocument
   let onSecurity: (String) -> Void
@@ -339,7 +343,7 @@ struct HoldingsTable: View {
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let commonCurrency = Set(holdings.map(\.currency)).count == 1
     let sorted = holdings.sorted { lhs, rhs in
-      if commonCurrency, let left = WorkbenchFormat.decimal(lhs.value),
+      if !hidesFinancialValues, commonCurrency, let left = WorkbenchFormat.decimal(lhs.value),
         let right = WorkbenchFormat.decimal(rhs.value), left != right
       {
         return left > right
@@ -378,21 +382,27 @@ struct HoldingsTable: View {
           }.buttonStyle(.plain)
         }.width(min: 170)
         TableColumn("Stück") { row in
-          Text(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
+          FinancialValue(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
         TableColumn("Kurs") { row in
-          Text(WorkbenchFormat.money(row.holding.price, row.holding.currency)).monospacedDigit()
+          FinancialValue(
+            WorkbenchFormat.money(row.holding.price, row.holding.currency)
+          ).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
         TableColumn("Marktwert") { row in
-          Text(WorkbenchFormat.money(row.holding.value, row.holding.currency)).monospacedDigit()
+          FinancialValue(
+            WorkbenchFormat.money(row.holding.value, row.holding.currency)
+          ).monospacedDigit()
             .fontWeight(.medium)
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 90, ideal: 115)
         TableColumn("Kursgewinn") { row in
-          Text(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
-            .foregroundStyle(WorkbenchFormat.percentColor(row.holding.gainPercent))
+          FinancialValue(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
+            .foregroundStyle(
+              hidesFinancialValues ? Color.secondary
+                : WorkbenchFormat.percentColor(row.holding.gainPercent))
             .monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 80, ideal: 92)

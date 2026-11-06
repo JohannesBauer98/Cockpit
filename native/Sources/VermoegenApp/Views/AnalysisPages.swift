@@ -39,6 +39,7 @@ extension ReportAnalysisRequest {
 struct PerformancePage: View {
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let onSecurity: (String) -> Void
   let edit: (PortfolioCore.Transaction) -> Void
   @State private var tab: AnalysisTab = .returns
@@ -201,9 +202,14 @@ struct PerformancePage: View {
   private var securityPanel: some View {
     let securities = visibility.visibleSecurityIDs(in: model.document)
     let visible = items.filter { securities.contains($0.securityId) }
-    let rows = visible.filter { search.isEmpty || $0.name.localizedStandardContains(search) }.sorted {
-      (WorkbenchFormat.decimal($0.endValue) ?? 0) > (WorkbenchFormat.decimal($1.endValue) ?? 0)
-    }.map(SecurityResult.init)
+    let rows = visible.filter { search.isEmpty || $0.name.localizedStandardContains(search) }
+      .sorted { left, right in
+        if hidesFinancialValues {
+          return left.name.localizedStandardCompare(right.name) == .orderedAscending
+        }
+        return (WorkbenchFormat.decimal(left.endValue) ?? 0)
+          > (WorkbenchFormat.decimal(right.endValue) ?? 0)
+      }.map(SecurityResult.init)
     return Panel {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(title: "Wertpapierperformance", subtitle: "Rendite und Erträge je Wertpapier") {
@@ -223,22 +229,30 @@ struct PerformancePage: View {
               Button(row.value.name) { onSecurity(row.id) }.buttonStyle(.link).lineLimit(1)
             }.width(min: 140)
             TableColumn("Endwert") { row in
-              Text(WorkbenchFormat.money(row.value.endValue, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.endValue, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 74, ideal: 100)
             TableColumn("Zeitgew. Rendite") { row in
-              Text(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
             }.width(min: 80, ideal: 96)
             TableColumn("Int. Zinsfuß") { row in
-              Text(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
+              FinancialValue(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
             }.width(min: 67, ideal: 85)
             TableColumn("Dividenden") { row in
-              Text(WorkbenchFormat.money(row.value.dividends, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.dividends, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 71, ideal: 92)
             TableColumn("Gebühren") { row in
-              Text(WorkbenchFormat.money(row.value.fees, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.fees, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 62, ideal: 76)
             TableColumn("Steuern") { row in
-              Text(WorkbenchFormat.money(row.value.taxes, row.value.currency)).monospacedDigit()
+              FinancialValue(
+                WorkbenchFormat.money(row.value.taxes, row.value.currency)
+              ).monospacedDigit()
             }.width(min: 56, ideal: 70)
           }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
             height: tableHeight(rows.count))
@@ -281,7 +295,9 @@ struct PerformancePage: View {
               "Portfolio, zeitgewichtet", WorkbenchFormat.percent(model.overview?.twr, signed: true)
             )
           }
-          BenchmarkChart(benchmark: benchmark, portfolio: model.overview?.timeline ?? [])
+          FinancialContent(minHeight: 215) {
+            BenchmarkChart(benchmark: benchmark, portfolio: model.overview?.timeline ?? [])
+          }
           DataWarnings(title: "Benchmark-Hinweise", messages: benchmark.warnings)
         } else {
           EmptyPanel(
@@ -452,9 +468,9 @@ private struct BenchmarkChart: View {
   }
 }
 
-func metricDetail(_ title: String, _ value: String) -> some View {
+@MainActor func metricDetail(_ title: String, _ value: String) -> some View {
   VStack(alignment: .leading, spacing: 4) {
     Text(title).font(.caption).foregroundStyle(.secondary)
-    Text(value).font(.subheadline.weight(.semibold)).monospacedDigit()
+    FinancialValue(value).font(.subheadline.weight(.semibold)).monospacedDigit()
   }.accessibilityElement(children: .combine)
 }

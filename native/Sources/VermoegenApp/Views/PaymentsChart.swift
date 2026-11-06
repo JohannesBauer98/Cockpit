@@ -36,6 +36,10 @@ struct PaymentsChart: View {
   }
 
   var body: some View {
+    FinancialContent(minHeight: cumulative ? 263 : 253) { chartBody }
+  }
+
+  @ViewBuilder private var chartBody: some View {
     let points = points
     let unknown = matrix.totals.values.filter { $0 == .unknown }.count
     if points.isEmpty {

@@ -3,6 +3,7 @@ import PortfolioCore
 import SwiftUI
 
 struct CurrencyConverterPanel: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let currencies: [String]
   let rates: [ExchangeRate]
   @State private var source: String
@@ -29,7 +30,11 @@ struct CurrencyConverterPanel: View {
           "Währungsumrechner", "Letzter verfügbarer Referenzkurs am oder vor dem gewählten Datum.")
         HStack(alignment: .top, spacing: 12) {
           VStack(alignment: .leading, spacing: 9) {
-            TextField("Betrag", text: $amount, prompt: Text("100,00"))
+            if hidesFinancialValues {
+              LabeledContent("Betrag") { FinancialValue(amount) }
+            } else {
+              TextField("Betrag", text: $amount, prompt: Text("100,00"))
+            }
             Picker("Ausgangswährung", selection: Binding(get: { base }, set: { source = $0 })) {
               currencyOptions
             }
@@ -48,7 +53,7 @@ struct CurrencyConverterPanel: View {
               currencyOptions
             }
             Text("Umgerechneter Betrag").font(.caption).foregroundStyle(.secondary)
-            Text(
+            FinancialValue(
               outcome.amount?.formatted(
                 .currency(code: quote).precision(.fractionLength(2)).locale(WorkbenchFormat.locale))
                 ?? "—"
@@ -63,10 +68,10 @@ struct CurrencyConverterPanel: View {
             .controlSize(.small)
         } else {
           if let rate = outcome.rate {
-            Text("1 \(base) = \(formattedReferenceRate(rate)) \(quote)")
+            FinancialValue("1 \(base) = \(formattedReferenceRate(rate)) \(quote)")
               .monospacedDigit().textSelection(.enabled)
           }
-          if let message = outcome.message {
+          if !hidesFinancialValues, let message = outcome.message {
             Label(message, systemImage: "exclamationmark.circle")
               .foregroundStyle(.secondary)
           }
