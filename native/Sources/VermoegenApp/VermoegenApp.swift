@@ -2,11 +2,17 @@ import SwiftUI
 
 @main struct VermoegenApp: App {
   @StateObject private var model = AppModel()
+  @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
   var body: some Scene {
-    WindowGroup("Vermögen") {
+    Window("Vermögen", id: "portfolio") {
       RootView(model: model, hidesFinancialValues: $hidesFinancialValues)
         .frame(minWidth: 1080, minHeight: 700)
+        .background {
+          PortfolioWindowLifecycle(model: model)
+            .frame(width: 0, height: 0)
+        }
+        .onAppear { appDelegate.model = model }
         .onOpenURL { url in
           if url.pathExtension.lowercased() == "sqlite" { model.openDatabase(url) }
         }
@@ -16,6 +22,7 @@ import SwiftUI
       CommandGroup(replacing: .newItem) {
         Button("Neues Vermögen …", action: model.chooseNewDatabase).keyboardShortcut("n")
         Button("Vermögen öffnen …", action: model.chooseOpenDatabase).keyboardShortcut("o")
+        Button("Vermögen schließen", action: model.closeDatabase).disabled(!model.databaseReady)
         Divider()
         Button("PP-XML importieren …", action: model.chooseImport).keyboardShortcut(
           "i", modifiers: [.command, .shift]
@@ -40,6 +47,66 @@ import SwiftUI
         Button("Neu berechnen", action: model.refresh).keyboardShortcut("r").disabled(
           !model.databaseReady)
       }
+    }
+  }
+}
+
+private final class PortfolioAppDelegate: NSObject, NSApplicationDelegate {
+  weak var model: AppModel?
+
+  func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    guard model?.confirmLeavingDatabase() != false else { return .terminateCancel }
+    model?.endDatabaseSession()
+    return .terminateNow
+  }
+}
+
+private struct PortfolioWindowLifecycle: NSViewRepresentable {
+  let model: AppModel
+
+  func makeNSView(context: Context) -> LifecycleView { LifecycleView(model: model) }
+  func updateNSView(_ nsView: LifecycleView, context: Context) {}
+
+  final class LifecycleView: NSView, NSWindowDelegate {
+    private weak var model: AppModel?
+    private weak var trackedWindow: NSWindow?
+    // SwiftUI still handles the window delegate callbacks that we do not intercept.
+    nonisolated(unsafe) private weak var previousDelegate: (any NSWindowDelegate)?
+
+    init(model: AppModel) {
+      self.model = model
+      super.init(frame: .zero)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func viewDidMoveToWindow() {
+      super.viewDidMoveToWindow()
+      guard window !== trackedWindow else { return }
+      if trackedWindow?.delegate === self { trackedWindow?.delegate = previousDelegate }
+      if window != nil || model?.portfolioWindow === trackedWindow { model?.portfolioWindow = window }
+      trackedWindow = window
+      previousDelegate = window?.delegate
+      window?.delegate = self
+    }
+
+    override func responds(to selector: Selector!) -> Bool {
+      super.responds(to: selector) || previousDelegate?.responds(to: selector) == true
+    }
+
+    override func forwardingTarget(for selector: Selector!) -> Any? {
+      if let previousDelegate, previousDelegate.responds(to: selector) { return previousDelegate }
+      return super.forwardingTarget(for: selector)
+    }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+      guard previousDelegate?.windowShouldClose?(sender) != false else { return false }
+      return model?.confirmLeavingDatabase() != false
+    }
+
+    func windowWillClose(_ notification: Notification) {
+      model?.endDatabaseSession()
+      previousDelegate?.windowWillClose?(notification)
     }
   }
 }

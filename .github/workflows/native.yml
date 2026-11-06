@@ -28,6 +28,8 @@ jobs:
           VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
         run: python3 tools/check-native.py
       - name: Check native report and import view models
+        env:
+          VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
         run: python3 native/UITests/check.py
       - name: Build and verify the Apple Silicon disk image
         shell: bash

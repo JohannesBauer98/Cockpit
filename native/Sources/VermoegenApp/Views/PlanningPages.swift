@@ -310,7 +310,7 @@ struct PlanSheet: View {
       TextField("Notiz", text: $note, axis: .vertical).lineLimit(2...3)
       Toggle("Fällige Buchungen automatisch erzeugen", isOn: $autoGenerate)
       if autoGenerate {
-        Text("Beim App-Start und täglich bei geöffneter App.").font(.caption).foregroundStyle(
+        Text("Beim Öffnen des Vermögens und täglich, solange es geöffnet ist.").font(.caption).foregroundStyle(
           .secondary)
       }
       if row != nil { Button("Sparplan löschen …", role: .destructive) { deleting = true } }

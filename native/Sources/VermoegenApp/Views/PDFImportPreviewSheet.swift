@@ -12,15 +12,17 @@ struct PDFImportSheetItem: Identifiable {
 struct PDFImportPreviewSheet: View {
   let item: PDFImportSheetItem
   @ObservedObject var model: AppModel
+  let onCommit: () -> Void
   @Environment(\.dismiss) private var dismiss
   @State private var review: PDFImportReview
   @State private var error: String?
   @State private var inspectedBooking: String?
   @State private var showingDetails = false
 
-  init(item: PDFImportSheetItem, model: AppModel) {
+  init(item: PDFImportSheetItem, model: AppModel, onCommit: @escaping () -> Void) {
     self.item = item
     self.model = model
+    self.onCommit = onCommit
     _review = State(initialValue: item.initialReview)
   }
 
@@ -219,6 +221,7 @@ struct PDFImportPreviewSheet: View {
       source, includingDuplicates: review.includedDuplicates,
       expectedRevision: item.document.revision, expectedIdentity: item.document.identity)
     {
+      onCommit()
       dismiss()
     } else {
       error = model.error
