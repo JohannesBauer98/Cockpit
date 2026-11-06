@@ -84,7 +84,13 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
 @MainActor final class AppModel: ObservableObject {
   @Published var document = PortfolioDocument()
   @Published var overview: Overview?
-  @Published var selection: AppSection = .overview
+  @Published var selection: AppSection = .overview {
+    didSet {
+      if reportScopeSelection != .client && (oldValue == .overview) != (selection == .overview) {
+        refresh()
+      }
+    }
+  }
   @Published var error: String?
   @Published var busy = false
   @Published var status = L10n.text("Kein Vermögen geöffnet")
@@ -447,7 +453,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     calculation?.cancel()
     let snapshot = document
     let request = options
-    let scope = reportScopeSelection
+    let scope: ReportScopeSelection = selection == .overview ? .client : reportScopeSelection
     overview = nil
     busy = true
     calculation = Task {

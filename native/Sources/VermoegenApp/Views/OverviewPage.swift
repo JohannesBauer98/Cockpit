@@ -16,12 +16,7 @@ struct OverviewPage: View {
     let overview = model.overview
     let currency = overview?.baseCurrency ?? model.document.baseCurrency
     let firstAction = FirstBookingAction(model.document)
-    PageTitle(
-      title: L10n.text("Übersicht"),
-      subtitle: L10n.text("Vermögen, Bestände und Entwicklung im gewählten Bereich.")
-    ) {
-      ReportScopePicker(model: model)
-    }
+    PageTitle(L10n.text("Übersicht"), L10n.text("Vermögen, Bestände und Entwicklung."))
     if let firstAction {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
@@ -69,7 +64,7 @@ struct OverviewPage: View {
           detail: L10n.text("Marktwert der Positionen"), symbol: "chart.xyaxis.line")
         MetricCard(
           title: L10n.text("Konten"), value: WorkbenchFormat.money(overview?.cashValue, currency),
-          detail: L10n.text("Saldo im Berichtsbereich"), symbol: "wallet.bifold")
+          detail: L10n.text("Saldo der Konten"), symbol: "wallet.bifold")
         MetricCard(
           title: L10n.text("Kursgewinn"), value: WorkbenchFormat.money(overview?.gain, currency),
           detail: overview?.gainPercent == nil
@@ -261,12 +256,12 @@ struct ReportScopePicker: View {
     let document = model.document
     let labels = BookingImportLabels(document)
     let portfolios = visibility.portfolios(in: document)
-    let hiddenSelection: Bool = {
-      if case .portfolio(let id) = model.reportScopeSelection {
-        return !portfolios.contains { $0.id == id }
-      }
-      return false
-    }()
+    let accounts = visibility.accounts(in: document)
+    let hiddenSelection: Bool = switch model.reportScopeSelection {
+    case .portfolio(let id): !portfolios.contains { $0.id == id }
+    case .account(let id): !accounts.contains { $0.id == id }
+    case .client, .group: false
+    }
     if !document.accounts.isEmpty || !document.portfolios.isEmpty {
       Picker(
         L10n.text("Berichtsbereich"),
@@ -293,17 +288,21 @@ struct ReportScopePicker: View {
             }
           }
         }
-        if !document.accounts.isEmpty {
+        if !accounts.isEmpty {
           Section(L10n.text("Konten")) {
-            ForEach(document.accounts) {
-              Text(L10n.text("Konto · %@", String(describing: labels.account($0.id)))).tag(
-                ReportScopeSelection.account($0.id))
+            ForEach(accounts) {
+              Text(
+                L10n.text(
+                  "Konto · %@",
+                  String(describing: assetStatusLabel(labels.account($0.id), retired: $0.retired))
+                )
+              )
+              .tag(ReportScopeSelection.account($0.id))
             }
           }
         }
       }
       .frame(maxWidth: 280)
-      .help(L10n.text("Gemeinsamer Filter für Übersicht und Berichte"))
       .onChange(of: hiddenSelection, initial: true) { _, hidden in
         if hidden { model.reportScopeSelection = .client }
       }
