@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import plistlib
+import re
 import shutil
 import struct
 import subprocess
@@ -12,14 +13,18 @@ from native_toolchain import CACHE, ROOT, macos_sdk, swift_environment, swiftpm_
 parser = argparse.ArgumentParser()
 parser.add_argument("--debug", action="store_true")
 parser.add_argument("--data-directory", type=Path, help="Use an isolated development database directory")
+parser.add_argument("--output", type=Path, default=ROOT / "dist" / "Vermoegen.app", help="Write the app bundle to this path")
+parser.add_argument("--version", help="Set the bundle version from a release tag (MAJOR.MINOR.PATCH)")
 args = parser.parse_args()
+if args.version is not None and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version):
+    parser.error("--version requires MAJOR.MINOR.PATCH")
 configuration = "debug" if args.debug else "release"
 sdk = macos_sdk()
 environment = swift_environment()
 common = swiftpm_command("build", sdk) + ["-c", configuration]
 subprocess.run(common + ["--product", "Vermoegen"], env=environment, check=True, cwd=ROOT)
 binary_directory = Path(subprocess.check_output(common + ["--show-bin-path"], env=environment, text=True, cwd=ROOT).strip().splitlines()[-1])
-bundle = ROOT / "dist" / "Vermoegen.app"
+bundle = args.output.resolve()
 contents = bundle / "Contents"
 (contents / "MacOS").mkdir(parents=True, exist_ok=True)
 (contents / "Resources").mkdir(parents=True, exist_ok=True)
@@ -40,7 +45,8 @@ shutil.copy2(icon, contents / "Resources" / "Vermoegen.icns")
 info = {
     "CFBundleName": "Vermögen", "CFBundleDisplayName": "Vermögen",
     "CFBundleIdentifier": "de.johannes.vermoegen", "CFBundleExecutable": "Vermoegen",
-    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.2.1", "CFBundleVersion": "3",
+    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": args.version or "0.2.1",
+    "CFBundleVersion": args.version or "3",
     "CFBundleIconFile": "Vermoegen.icns",
     "LSMinimumSystemVersion": "14.0", "LSApplicationCategoryType": "public.app-category.finance",
     "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication",

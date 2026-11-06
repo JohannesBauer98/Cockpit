@@ -65,4 +65,33 @@ Der Release prüft das Vermögen-Beispiel und die öffentlichen Referenzen in De
 
 Committe den geprüften Stand lokal. `python3 tools/package-native.py <neuer-Ausgabeordner>` erzeugt App und Quellarchive aus genau diesem Stand und überprüft die Hashes. Das Paket enthält keine private Datenbank. Es wird dabei nichts hochgeladen oder veröffentlicht.
 
+## Ein GitHub Release erstellen
+
+Setze den nächsten Versions-Tag auf einen geprüften Commit, der den Release-Workflow bereits enthält, und pushe ihn einzeln. Beispiel:
+
+```sh
+git tag -a v0.2.2 -m 'Vermögen 0.2.2'
+git push origin v0.2.2
+```
+
+GitHub Actions führt die Prüfungen aus, übernimmt die Version aus dem Tag und veröffentlicht danach `Vermoegen-macOS-arm64.dmg` und `Vermoegen-Quellcode.zip` im Release. Die README verlinkt die DMG des neuesten Releases. Solange das Repository privat ist, können Personen mit Repository-Zugriff die Dateien herunterladen. Für einen Download ohne GitHub-Zugang braucht es ein öffentliches Release-Repository.
+
+## Eine DMG lokal erstellen
+
+```sh
+python3 tools/build-dmg.py dist/Vermoegen-Testversion.dmg
+```
+
+Das Skript baut die App frisch und packt sie mit einem Link zu **Programme** und einer kurzen Startanleitung in eine DMG. Der Build enthält keine Testdatenbank oder Beispiel-XML. Die DMG enthält die Prozessorarchitektur des Build-Macs. Für die Weitergabe legst du `Vermoegen-Quellcode.zip` aus demselben geprüften Quellstand bei. Die lokale Signatur eignet sich für Tests; nach einem Download kann macOS den ersten Start blockieren.
+
+Wenn die Anwendungsquellen bereits in `HEAD` stehen, kannst du ein reines Build-Quellarchiv ohne lokale Prüfdaten erzeugen:
+
+```sh
+git archive --format=zip --prefix=Vermoegen-Quellcode/ \
+  --output=dist/Vermoegen-Quellcode.zip HEAD \
+  native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/icon.swift
+```
+
+Für einen öffentlichen Direktdownload bleiben die App und der Quellcode kostenlos. Signiere die App mit **Developer ID Application**, Hardened Runtime und Zeitstempel, bevor du die öffentliche DMG erzeugst. Signiere auch die DMG, reiche sie mit `xcrun notarytool` bei Apple ein und hefte das Ticket mit `xcrun stapler` an. Prüfe den Start nach einem Download auf einem separaten Mac. Stelle die DMG zusammen mit dem passenden Quellcode und den Lizenzhinweisen bereit. Apples [Anleitung zur Direktverteilung](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution) beschreibt die Schritte.
+
 Weitere Details stehen in `ARCHITECTURE.md`, `VERIFICATION.md` und `IMPORT_GAPS.md`.
