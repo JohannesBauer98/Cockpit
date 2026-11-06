@@ -242,7 +242,12 @@ private struct PortfolioPositionsTable: View {
     let tickers = Dictionary(
       document.securities.compactMap { security in security.ticker.map { (security.id, $0) } },
       uniquingKeysWith: { first, _ in first })
-    Table(positions) {
+    let rows = hidesFinancialValues
+      ? positions.sorted {
+        $0.holding.name.localizedStandardCompare($1.holding.name) == .orderedAscending
+      }
+      : positions
+    Table(rows) {
       TableColumn(L10n.text("Wertpapier")) { position in
         Button {
           onSecurity(position.id)
@@ -254,7 +259,7 @@ private struct PortfolioPositionsTable: View {
         }.buttonStyle(.plain)
       }.width(min: 145, ideal: 205)
       TableColumn(L10n.text("Stück")) { position in
-        FinancialValue(WorkbenchFormat.number(position.holding.shares)).monospacedDigit()
+        Text(WorkbenchFormat.number(position.holding.shares)).monospacedDigit()
       }.width(min: 52, ideal: 68)
       TableColumn(L10n.text("Marktwert (%@)", currency)) { position in
         FinancialValue(WorkbenchFormat.money(position.metrics.value, currency)).monospacedDigit()
@@ -263,17 +268,15 @@ private struct PortfolioPositionsTable: View {
         FinancialValue(WorkbenchFormat.money(position.metrics.costBasis, currency)).monospacedDigit()
       }.width(min: 96, ideal: 118)
       TableColumn(L10n.text("Gewinn (%@)", currency)) { position in
-        FinancialValue(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
+        Text(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
       }.width(min: 90, ideal: 112)
       TableColumn(L10n.text("Gewinn (%)")) { position in
         if !hidesFinancialValues, let help = position.gainPercentHelp {
           Text(position.gainPercentText).foregroundStyle(.secondary)
             .help(help).accessibilityLabel(help)
         } else {
-          FinancialValue(position.gainPercentText).monospacedDigit()
-            .foregroundStyle(
-              hidesFinancialValues
-                ? .secondary : WorkbenchFormat.percentColor(position.metrics.gainPercent))
+          Text(position.gainPercentText).monospacedDigit()
+            .foregroundStyle(WorkbenchFormat.percentColor(position.metrics.gainPercent))
         }
       }.width(min: 104, ideal: 122)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
