@@ -40,12 +40,12 @@ print(json.dumps({
     "cases": cases,
     "provenance": {
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-        "engine": "PP 0.90.0 Client.getActiveSecurities, getActivePortfolios, getSecurities und getPortfolios",
+        "engine": "PP 0.90.0 Client.getActiveSecurities, getActiveAccounts, getActivePortfolios, getSecurities, getAccounts und getPortfolios",
         "coreJarSha256": sha(core),
         "compilerSha256": sha(compiler),
         "harnessSha256": sha(harness),
         "runnerSha256": sha(Path(__file__)),
         "executedAtUTC": datetime.now(timezone.utc).isoformat(),
-        "limits": "Synthetische Stammdaten mit aktiven und inaktiven Wertpapieren in EUR sowie Depots. Der Lauf prüft die PP-Modelllisten ohne PP-Oberfläche."
+        "limits": "Synthetische Stammdaten mit aktiven und inaktiven Wertpapieren, Konten und Depots. Der Lauf prüft die PP-Modelllisten ohne PP-Oberfläche."
     },
 }, indent=2, ensure_ascii=False))
