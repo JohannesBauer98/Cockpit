@@ -763,6 +763,8 @@
 "Map fields to different column headers as needed." = "Ordne Feldern bei Bedarf abweichende Spaltenüberschriften zu.";
 "Mar" = "Mär";
 "Market Value Allocation" = "Marktwertanteile";
+"Market Value Distribution" = "Marktwertverteilung";
+"Total Market Value" = "Gesamtmarktwert";
 "Market Value of Holdings" = "Marktwert der Positionen";
 "Market Value" = "Marktwert";
 "Market Values" = "Marktwerte";

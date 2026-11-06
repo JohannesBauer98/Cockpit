@@ -154,7 +154,15 @@ struct RootView: View {
   private func sidebarSection(_ name: String, sections: [AppSection]) -> some View {
     Section(name) {
       ForEach(sections) { section in
-        Label(section.title, systemImage: section.icon).tag(section)
+        Label(section.title, systemImage: section.icon)
+          .tag(section)
+          .listItemTint(model.selection == .allocation ? AllocationStyle.accent : nil)
+          .listRowBackground(
+            section == .allocation && model.selection == .allocation
+              ? RoundedRectangle(cornerRadius: 5).fill(AllocationStyle.accent)
+                .padding(.horizontal, 10)
+              : nil
+          )
       }
     }
   }
