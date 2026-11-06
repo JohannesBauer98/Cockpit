@@ -5,8 +5,21 @@ import PortfolioCore
 
 func csvExplicitFXUnit(type: String, currency: String, amount: String, units: [TransactionUnit],
                        gross: String, grossCurrency: String, exchangeRate: String, locale: String) throws -> TransactionUnit? {
-    let fields = [gross, grossCurrency, exchangeRate].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var fields = [gross, grossCurrency, exchangeRate].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
     guard fields.contains(where: { !$0.isEmpty }) else { return nil }
+    if !fields[0].isEmpty, !fields[1].isEmpty, fields[2].isEmpty {
+        let foreign = decimalValue(try importNumber(fields[0], locale: locale, precision: 2))
+        let booking = decimalValue(amount)
+        guard foreign > 0, foreign <= 10_000_000_000, booking > 0, booking <= 10_000_000_000, units.isEmpty else {
+            throw PortfolioIOError.invalid("CSV: an implied exchange rate requires positive amounts within the supported range and no transaction costs.")
+        }
+        let inferred = rounded(booking / foreign, scale: 12)
+        guard inferred * foreign == booking else {
+            throw PortfolioIOError.invalid("CSV: supply the exchange rate when the two amounts do not imply an exact stored rate.")
+        }
+        // The inferred decimal must be read as a canonical value even for comma-formatted input.
+        fields[2] = locale == "de" ? decimalString(inferred).replacingOccurrences(of: ".", with: ",") : decimalString(inferred)
+    }
     guard fields.allSatisfy({ !$0.isEmpty }) else { throw PortfolioIOError.invalid("CSV-FX benötigt Bruttobetrag, Bruttowährung und Wechselkurs gemeinsam") }
     let portfolioTypes = ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"]
     guard portfolioTypes.contains(type) || ["DIVIDENDS", "TAXES", "TAX_REFUND", "FEES", "FEES_REFUND"].contains(type) else {
@@ -43,17 +56,16 @@ func csvExplicitFXUnit(type: String, currency: String, amount: String, units: [T
         guard rateValue == 1 else { throw PortfolioIOError.invalid("Identische Brutto-/Buchungswährung benötigt Kurs 1") }
         return nil
     }
-    // Deliberately reject PP's implicit-rate and fixGrossValue rewrites of user-supplied gross values.
     return TransactionUnit(type: "GROSS_VALUE", amount: decimalString(converted), currency: currency,
                            forexAmount: foreign, forexCurrency: fields[1], exchangeRate: rate)
 }
 
 // When only an exchange rate is supplied, PP expects booking currency to security currency.
-func csvAccountRateOnlyUnit(type: String, currency: String, amount: String, units: [TransactionUnit],
-                            securityCurrency: String?, exchangeRate: String, locale: String) throws -> TransactionUnit? {
-    guard ["DIVIDENDS", "TAXES", "TAX_REFUND", "FEES", "FEES_REFUND"].contains(type),
+func csvRateOnlyUnit(type: String, currency: String, amount: String, units: [TransactionUnit],
+                     securityCurrency: String?, exchangeRate: String, locale: String) throws -> TransactionUnit? {
+    guard ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND", "DIVIDENDS", "TAXES", "TAX_REFUND", "FEES", "FEES_REFUND"].contains(type),
           let securityCurrency, csvFXCurrencies.contains(securityCurrency) else {
-        throw PortfolioIOError.invalid("CSV: Ein einzelner Wechselkurs erfordert eine Dividende, Steuer- oder Gebührenbuchung mit bekannter Wertpapierwährung")
+        throw PortfolioIOError.invalid("CSV: the booking type or security currency does not support a standalone exchange rate.")
     }
     let rate = decimalValue(try importNumber(exchangeRate, locale: locale, precision: 12))
     guard rate >= Decimal(string: "0.000001")!, rate <= 1_000_000 else {
@@ -65,7 +77,8 @@ func csvAccountRateOnlyUnit(type: String, currency: String, amount: String, unit
         }
         return nil
     }
-    let gross = decimalValue(amount) + units.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
+    let charges = units.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
+    let gross = decimalValue(amount) + (["BUY", "DELIVERY_INBOUND"].contains(type) ? -charges : charges)
     let product = gross * 100 * rate
     guard gross > 0, gross <= 10_000_000_000, product <= 1_000_000_000_000,
           let originalDouble = Double(decimalString(product)), originalDouble.isFinite else {

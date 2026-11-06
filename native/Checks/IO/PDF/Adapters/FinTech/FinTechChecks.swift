@@ -97,7 +97,62 @@ func runFinTechChecks() throws -> Int {
     count += 4
     let batch = parsePDFBatch([PDFImportInput(id: "buy", filename: "buy.pdf", text: buy), PDFImportInput(id: "bad", filename: "bad.pdf", text: try changed(buy, "760,09", "760,10"))], context: context)
     try require(!assembleImportBatch(batch, including: ["buy", "bad"]).preview.errors.isEmpty && assembleImportBatch(batch, including: ["buy"]).preview.transactions.count == 2, "FinTech batch failure blocks selected document; explicit exclusion rebuilds valid pair"); count += 1
-    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund())
+    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund()) + (try checkFinTechSummaries())
+}
+
+private func checkFinTechSummaries() throws -> Int {
+    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-summary")
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
+    let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
+    let unitKeys = ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"]
+    func units(_ source: [[String: Any]]) -> [[String?]] { source.map { unit in unitKeys.map { unit[$0] as? String } } }
+    func input(_ file: String) throws -> String {
+        String(decoding: try Data(contentsOf: folder.appendingPathComponent(file)), as: UTF8.self)
+    }
+    var count = 0
+    for example in oracle["cases"] as! [[String: Any]] {
+        let file = example["file"] as! String
+        let original = example["transactions"] as! [[String: Any]]
+        var target = context
+        target.accountCurrency = original.first?["currency"] as? String
+        let preview = parsePDFText(try input(file), context: target)
+        if file == "FlatExDegiroSammelabrechnung11.txt" {
+            try require(!original.isEmpty && !preview.errors.isEmpty && preview.transactions.isEmpty && preview.securities.isEmpty,
+                        "A rate printed for the purchase cannot supply the missing rate for the separate sale")
+            count += 1
+            continue
+        }
+        let native = preview.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }
+        try require(preview.errors.isEmpty && native.count == original.count, "Flatex summary \(file): \(preview.errors)")
+        count += 1
+        for (booking, expected) in zip(native, original) {
+            let security = preview.securities.first { $0.id == booking.securityId }
+            try require(booking.type == expected["type"] as? String && booking.note == expected["note"] as? String
+                && booking.date == (expected["date"] as! String) + ":00" && booking.currency == expected["currency"] as? String
+                && Decimal(string: booking.amount).map { $0 * 100 } == Decimal(string: expected["amount"] as! String)
+                && Decimal(string: booking.shares).map { $0 * 100_000_000 } == Decimal(string: expected["shares"] as! String)
+                && security?.isin == expected["isin"] as? String && security?.wkn == expected["wkn"] as? String
+                && security?.currency == expected["securityCurrency"] as? String
+                && units(originalScaleImportUnits(booking)) == units(expected["units"] as! [[String: Any]]),
+                "Flatex summary ordered financial fields match the original: \(file)")
+            count += 1
+            if booking.type == "FEES" || booking.type == "TAX_REFUND" {
+                let linked = preview.linkedBookingIds(including: [booking.id])
+                try require(linked.count == 3 && preview.transactions.filter { linked.contains($0.id) }.map(\.type).sorted() == ["SELL", "SELL", booking.type].sorted(),
+                            "The separate summary booking stays linked only to its sale and cash counterpart")
+                count += 1
+            }
+        }
+    }
+    let sample = try input("FinTechSammelabrechnung01.txt")
+    for (printed, changed) in [("6.043,00", "6.043,01"), ("59,4890", "59,5000"), ("Eigene Spesen", "Unknown Charge")] {
+        let mutated = sample.replacingOccurrences(of: printed, with: changed)
+        let preview = parsePDFText(mutated, context: context)
+        try require(mutated != sample && !preview.errors.isEmpty && preview.transactions.isEmpty && preview.securities.isEmpty && preview.atomicBookingGroups == nil,
+                    "An inconsistent or unknown position blocks the entire Flatex summary")
+        count += 1
+    }
+    return count
 }
 
 private func checkFinTechPurchaseRefund() throws -> Int {
