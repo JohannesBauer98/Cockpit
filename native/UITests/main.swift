@@ -54,6 +54,15 @@ chartSelection.togglePin(firstChartDate)
 chartSelection.hover(nil)
 try require(chartSelection.value == nil, "Erneuter Klick löst die fixierte Auswahl")
 
+let chartAmounts = [-240.0, 0, 120]
+let trendScale = chartTrendScale(chartAmounts)
+let scaledAmounts = chartAmounts.map { $0 * 100 }
+try require(
+  chartAmounts.map { $0 / trendScale } == [-1, 0, 0.5]
+    && scaledAmounts.map { $0 / chartTrendScale(scaledAmounts) } == [-1, 0, 0.5]
+    && chartTrendScale([0, .nan, .infinity]) == 1,
+  "Der relative Diagrammverlauf bewahrt Vorzeichen und Verhältnisse unabhängig von der Betragshöhe")
+
 try checkAssetVisibility()
 
 try require(DashboardWidgetKind.allCases.count == 63, "Vollständiger Widget-Katalog")

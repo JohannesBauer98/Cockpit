@@ -735,7 +735,6 @@
 "Gehaltene" = "Held";
 "Gelb, Weiß, Schwarz" = "Yellow, White, Black";
 "Geldgewichtete Rendite" = "Money-Weighted Return";
-"Gemeinsamer Filter für Übersicht und Berichte" = "Shared filter for the overview and reports";
 "Geometrisches Mittel" = "Geometric Mean";
 "Gesamt" = "Total";
 "Gesamt im Zeitraum · %@" = "Total in Period · %@";
@@ -1280,7 +1279,7 @@
 "Salden in der jeweiligen Kontowährung" = "Balances in each account’s currency";
 "Salden konnten nicht berechnet werden" = "Could not calculate balances";
 "Saldo" = "Balance";
-"Saldo im Berichtsbereich" = "Balance in Reporting Scope";
+"Saldo der Konten" = "Account Balance";
 "Saldo oder Bestand" = "Balance or holdings";
 "Saldoverlauf" = "Balance History";
 "Saldoverlauf wird berechnet" = "Calculating balance history";
@@ -1421,7 +1420,7 @@
 "Vermögen schließen" = "Close Portfolio File";
 "Vermögen öffnen" = "Open Portfolio File";
 "Vermögen öffnen …" = "Open Portfolio File …";
-"Vermögen, Bestände und Entwicklung im gewählten Bereich." = "Assets, holdings and performance in the selected scope.";
+"Vermögen, Bestände und Entwicklung." = "Assets, holdings and performance.";
 "Vermögensentwicklung" = "Portfolio Value Over Time";
 "Vermögensentwicklung wird berechnet" = "Calculating Asset Performance";
 "Vermögensmix" = "Asset Mix";
