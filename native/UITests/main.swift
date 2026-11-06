@@ -2182,7 +2182,8 @@ try checkHistoricalSecurityPositions()
   let usd = Account(id: "detail-usd", name: "Abrechnung", currency: "USD")
   let eur = Account(id: "detail-eur", name: "Abrechnung", currency: "EUR", retired: true)
   let first = Portfolio(id: "detail-depot", name: "Depot", referenceAccountId: usd.id)
-  let second = Portfolio(id: "detail-other", name: "Depot", referenceAccountId: eur.id)
+  let second = Portfolio(
+    id: "detail-other", name: "Depot", referenceAccountId: eur.id, retired: true)
   let empty = Portfolio(id: "detail-empty", name: "Leeres Depot")
   let transactions = [
     Transaction(
@@ -2204,7 +2205,7 @@ try checkHistoricalSecurityPositions()
       date: "2025-01-03", amount: "20", currency: "EUR", shares: "0", crossEntryId: "detail-transfer"),
     Transaction(
       id: "detail-other-security", ownerType: "portfolio", ownerId: second.id,
-      type: "DELIVERY_INBOUND", date: "2025-01-01", amount: "20", currency: "USD", shares: "2",
+      type: "DELIVERY_INBOUND", date: "2025-01-01", amount: "28", currency: "USD", shares: "2",
       securityId: security.id),
     Transaction(
       id: "detail-future-funding", ownerType: "account", ownerId: usd.id, type: "DEPOSIT",
@@ -2236,14 +2237,23 @@ try checkHistoricalSecurityPositions()
   let balances = try calculateLedgerBalances(document: document, date: options.date)
   try require(
     balances.cashValue == "450" && balances.accountBalances == [usd.id: "860", eur.id: "20"]
-      && balances.portfolioValues == [first.id: "60", second.id: "12", empty.id: "0"],
-    "Listenwerte zum Stichtag: alle Konten, FX, getrennte Depotwerte ohne Verrechnungskonto")
+      && balances.portfolioValues == [first.id: "60", second.id: "12", empty.id: "0"]
+      && balances.portfolioTotal == "72",
+    "Listenwerte zum Stichtag: FX und beide Summen mit inaktiven Konten und Depots")
+
+  var withoutQuotes = document
+  withoutQuotes.securities[0].prices = []
+  let fallback = try calculateLedgerBalances(document: withoutQuotes, date: options.date)
+  try require(
+    fallback.portfolioValues[first.id] == "50" && fallback.portfolioValues[second.id] == "14"
+      && fallback.portfolioTotal == "64",
+    "Die Depotsumme addiert die getrennten Bewertungen aus den letzten Depotbuchungen")
 
   document.exchangeRates = []
   let missingFX = try calculateLedgerBalances(document: document, date: options.date)
   try require(
     missingFX.cashValue == nil && missingFX.accountBalances == balances.accountBalances
-      && missingFX.portfolioValues == [empty.id: "0"],
+      && missingFX.portfolioValues == [empty.id: "0"] && missingFX.portfolioTotal == nil,
     "Fehlende Wechselkurse lassen nur betroffene Werte offen")
   let unavailable = try calculateLedgerDetail(
     .portfolio(first.id), document: document, options: options)

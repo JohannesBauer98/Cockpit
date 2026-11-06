@@ -56,6 +56,7 @@ struct LedgerBalancesReport: Sendable {
   let cashValue: String?
   let accountBalances: [String: String]
   let portfolioValues: [String: String]
+  let portfolioTotal: String?
 }
 
 func calculateLedgerBalances(
@@ -66,7 +67,7 @@ func calculateLedgerBalances(
   try Task.checkCancellation()
   let fx = try PortfolioFX(document)
   let holdings = Dictionary(grouping: snapshot.holdings, by: \.portfolioId)
-  func marketValue(of positions: [Holding]) throws -> String? {
+  func marketValue(of positions: [Holding]) throws -> Decimal? {
     var total: Decimal = 0
     for holding in positions {
       guard let value = holding.value,
@@ -76,18 +77,24 @@ func calculateLedgerBalances(
       else { return nil }
       total += amount
     }
-    return NSDecimalNumber(decimal: total).stringValue
+    return total
   }
   var values: [String: String] = [:]
+  var total: Decimal = 0
   for portfolio in document.portfolios {
     try Task.checkCancellation()
-    values[portfolio.id] = try marketValue(of: holdings[portfolio.id] ?? [])
+    if let value = try marketValue(of: holdings[portfolio.id] ?? []) {
+      values[portfolio.id] = NSDecimalNumber(decimal: value).stringValue
+      total += value
+    }
   }
   return LedgerBalancesReport(
     cashValue: snapshot.cashValue,
     accountBalances: Dictionary(
       uniqueKeysWithValues: snapshot.balances.map { ($0.accountId, $0.balance) }),
-    portfolioValues: values)
+    portfolioValues: values,
+    portfolioTotal: values.count == document.portfolios.count
+      ? NSDecimalNumber(decimal: total).stringValue : nil)
 }
 
 struct LedgerDetailReport: Sendable {
