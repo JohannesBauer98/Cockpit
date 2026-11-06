@@ -28,14 +28,29 @@ struct AllocationPage: View {
 
   var body: some View {
     PageTitle(
-      title: L10n.text("Allocation"),
-      subtitle: L10n.text("Market value allocation and classifications of your assets.")
-    ) { ReportScopePicker(model: model) }
+      L10n.text("Allocation"),
+      L10n.text("Market value allocation and classifications of your assets.")
+    )
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 16) {
+        modePicker
+        Spacer(minLength: 12)
+        ReportScopePicker(model: model)
+      }
+      VStack(alignment: .leading, spacing: 10) {
+        modePicker
+        ReportScopePicker(model: model)
+      }
+    }
+    .tint(AllocationStyle.accent)
+    if mode == "market" { marketPanel } else { taxonomyPanel }
+  }
+
+  private var modePicker: some View {
     Picker(L10n.text("View"), selection: $mode) {
       Text(L10n.text("Market Values")).tag("market")
       Text(L10n.text("Classifications")).tag("taxonomy")
-    }.pickerStyle(.segmented).labelsHidden().frame(maxWidth: 255)
-    if mode == "market" { marketPanel } else { taxonomyPanel }
+    }.pickerStyle(.segmented).labelsHidden().frame(width: 255)
   }
 
   private var marketPanel: some View {
@@ -61,18 +76,22 @@ struct AllocationPage: View {
       }
       : grouped
     let total = grouped.reduce(Decimal.zero) { $0 + $1.value }
-    let other = grouped.dropFirst(7).reduce(Decimal.zero) { $0 + $1.value }
-    let chart =
-      Array(grouped.prefix(7))
-      + (other > 0 ? [Share(id: "", name: L10n.text("Other Holdings"), value: other)] : [])
+    let featured = grouped.prefix(AllocationStyle.holdingColors.count)
+    let other = grouped.dropFirst(featured.count).reduce(Decimal.zero) { $0 + $1.value }
+    let slices = featured.enumerated().map { index, row in
+      AllocationRingChart.Slice(
+        id: row.id, title: row.name, amount: row.value, color: AllocationStyle.holdingColors[index])
+    }
+    let colors = Dictionary(uniqueKeysWithValues: slices.map { ($0.id, $0.color) })
     return Group {
       DataWarnings(
         title: L10n.text("Valuation Notes"), messages: valuationWarnings(model.overview))
       Panel {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 16) {
           PanelTitle(
-            title: L10n.text("Securities Allocation"),
-            subtitle: L10n.text("Visible holdings with positive market value in their quote currency")
+            title: L10n.text("Market Value Distribution"),
+            subtitle: L10n.text(
+              "Visible holdings with positive market value in their quote currency")
           ) {
             if currencies.count > 1 {
               Picker(
@@ -80,95 +99,133 @@ struct AllocationPage: View {
                 selection: Binding(get: { selected }, set: { currency = $0 })
               ) {
                 ForEach(currencies, id: \.self) { Text($0).tag($0) }
-              }.frame(width: 145)
+              }.frame(width: 145).tint(AllocationStyle.accent)
             }
           }
-          FinancialContent(minHeight: 210) {
-            if chart.isEmpty {
+          if grouped.isEmpty {
+            FinancialContent(minHeight: 210) {
               EmptyPanel(
                 L10n.text("No Valued Holdings"),
                 L10n.text(
                   "This allocation requires securities with a positive market value."
                 ),
                 symbol: "chart.pie")
-            } else {
-              ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 20) {
-                  donut(chart, currency: selected)
-                  legend(chart, total: total)
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                  donut(chart, currency: selected)
-                  legend(chart, total: total)
-                }
+            }
+          } else {
+            let chart = marketChart(slices, other: other, total: total, currency: selected)
+            let table = marketTable(rows, total: total, currency: selected, colors: colors)
+            ViewThatFits(in: .horizontal) {
+              HStack(alignment: .top, spacing: 18) {
+                chart.frame(width: 244).padding(.top, 28)
+                Rectangle()
+                  .fill(WorkbenchStyle.panelBorder)
+                  .frame(width: 1)
+                  .frame(maxHeight: .infinity)
+                  .accessibilityHidden(true)
+                table.frame(minWidth: 535)
+              }
+              .fixedSize(horizontal: false, vertical: true)
+              VStack(spacing: 16) {
+                chart.frame(maxWidth: 244)
+                table
               }
             }
           }
-        }.padding(14)
+        }.padding(WorkbenchStyle.panelInset)
       }
-      if !grouped.isEmpty {
-        Panel {
-          VStack(alignment: .leading, spacing: 8) {
-            PanelTitle(
-              L10n.text("Market Value Allocation"),
-              L10n.text("Valued holdings in %@", selected)
-            ).padding(
-              [.top, .horizontal], 14)
-            Table(rows) {
-              TableColumn(L10n.text("Security")) { row in
-                Button(row.name) { onSecurity(row.id) }.buttonStyle(.link)
-              }.width(min: 145)
-              TableColumn(L10n.text("Market Value")) { row in
-                FinancialValue(
-                  WorkbenchFormat.money(NSDecimalNumber(decimal: row.value).stringValue, selected)
-                ).monospacedDigit()
-              }.width(min: 86)
-              TableColumn(L10n.text("Share")) { row in
-                FinancialValue(
-                  WorkbenchFormat.percent(
-                    NSDecimalNumber(decimal: row.value / total * 100).doubleValue)
-                ).monospacedDigit()
-              }.width(min: 70)
-            }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-              height: tableHeight(grouped.count))
+    }
+  }
+
+  private func marketChart(
+    _ slices: [AllocationRingChart.Slice], other: Decimal, total: Decimal, currency: String
+  ) -> some View {
+    let otherLabel = L10n.text("Other Holdings")
+    let remainder = AllocationRingChart.Slice(
+      id: "", title: otherLabel, amount: other, color: AllocationStyle.other)
+    return FinancialContent(minHeight: 224) {
+      VStack(spacing: 10) {
+        AllocationRingChart(
+          slices: other > 0 ? slices + [remainder] : slices,
+          currency: currency, title: L10n.text("Donut chart of market value allocation"),
+          totalLabel: L10n.text("Total Market Value"), height: 224, emphasizesTotal: true
+        )
+        if other > 0 {
+          HStack(spacing: 8) {
+            holdingDot(AllocationStyle.other)
+            Text(otherLabel)
+            Text(WorkbenchFormat.percent(fraction(other, of: total) * 100))
+              .monospacedDigit()
           }
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .accessibilityElement(children: .combine)
         }
       }
     }
   }
 
-  private func donut(_ items: [Share], currency: String) -> some View {
-    AllocationRingChart(
-      slices: items.enumerated().map { index, row in
-        AllocationRingChart.Slice(
-          id: row.id, title: row.name, amount: row.value,
-          color: WorkbenchChartStyle.seriesColor(at: index))
-      },
-      currency: currency, title: L10n.text("Donut chart of market value allocation"),
-      totalLabel: L10n.text("Market Value"),
-      height: 210
-    )
-    .frame(width: 220)
-  }
-
-  private func legend(_ items: [Share], total: Decimal) -> some View {
-    VStack(alignment: .leading, spacing: 6) {
-      ForEach(Array(items.enumerated()), id: \.element.id) { index, row in
-        HStack {
-          Circle().fill(WorkbenchChartStyle.seriesColor(at: index)).frame(width: 7, height: 7)
-            .accessibilityHidden(true)
-          if row.id.isEmpty {
-            Text(row.name)
-          } else {
-            Button(row.name) { onSecurity(row.id) }.buttonStyle(.link).lineLimit(1)
-          }
-          Spacer(minLength: 10)
-          Text(
-            WorkbenchFormat.percent(NSDecimalNumber(decimal: row.value / total * 100).doubleValue)
-          ).monospacedDigit()
+  private func marketTable(
+    _ rows: [Share], total: Decimal, currency: String, colors: [String: Color]
+  ) -> some View {
+    let largest = rows.map(\.value).max() ?? total
+    return Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
+      GridRow {
+        Text(L10n.text("Security"))
+        Text(L10n.text("Market Value")).gridColumnAlignment(.trailing)
+        Text(L10n.text("Share")).gridColumnAlignment(.trailing)
+        if !hidesFinancialValues {
+          Color.clear.frame(width: 76, height: 0).accessibilityHidden(true)
         }
       }
-    }.font(.subheadline).frame(minWidth: 180, maxWidth: .infinity)
+      .font(.subheadline.weight(.medium))
+      .foregroundStyle(.secondary)
+      .accessibilityAddTraits(.isHeader)
+      .padding(.vertical, 8)
+      ForEach(rows) { row in
+        let color = colors[row.id] ?? AllocationStyle.other
+        Divider().gridCellUnsizedAxes(.horizontal)
+        GridRow {
+          Button {
+            onSecurity(row.id)
+          } label: {
+            HStack(spacing: 8) {
+              if !hidesFinancialValues { holdingDot(color) }
+              Text(row.name)
+                .fontWeight(.medium)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+          }
+          .buttonStyle(.plain)
+          .help(row.name)
+          FinancialValue(
+            row.value.formatted(.currency(code: currency).locale(WorkbenchFormat.locale))
+          )
+          .monospacedDigit().lineLimit(1)
+          FinancialValue(WorkbenchFormat.percent(fraction(row.value, of: total) * 100))
+            .monospacedDigit().lineLimit(1)
+          if !hidesFinancialValues {
+            Capsule().fill(.quaternary)
+              .frame(width: 76, height: 6)
+              .overlay(alignment: .leading) {
+                Capsule().fill(color).frame(width: 76 * fraction(row.value, of: largest))
+              }
+              .accessibilityHidden(true)
+          }
+        }
+        .padding(.vertical, 8)
+      }
+    }
+    .font(.subheadline)
+  }
+
+  private func holdingDot(_ color: Color) -> some View {
+    Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
+  }
+
+  private func fraction(_ amount: Decimal, of total: Decimal) -> Double {
+    NSDecimalNumber(decimal: amount / total).doubleValue
   }
 
   private var taxonomyPanel: some View {
