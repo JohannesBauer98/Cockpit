@@ -6,6 +6,7 @@ import SwiftUI
 struct SettingsPage: View {
   @ObservedObject var model: AppModel
   @Binding var showsInactiveAssets: Bool
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var currency = ""
   @State private var undo = false
   @State private var quoteKeys: [QuoteAPIProvider: String] = [:]
@@ -116,7 +117,9 @@ struct SettingsPage: View {
             symbol: "clock.arrow.circlepath")
         } else {
           Table(model.history) {
-            TableColumn("Änderung", value: \.description).width(min: 140)
+            TableColumn("Änderung") { row in
+              FinancialValue(row.description)
+            }.width(min: 140)
             TableColumn("Zeitpunkt") { row in
               let date = ISO8601DateFormatter().date(from: row.createdAt)
               Text(
@@ -141,7 +144,7 @@ struct SettingsPage: View {
         Button("Abbrechen", role: .cancel) {}
       } message: {
         Text(
-          model.history.first?.description
+          (hidesFinancialValues ? nil : model.history.first?.description)
             ?? "Das Portfolio wird auf den vorherigen Stand zurückgesetzt.")
       }
   }

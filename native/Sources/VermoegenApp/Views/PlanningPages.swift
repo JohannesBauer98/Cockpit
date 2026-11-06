@@ -201,7 +201,7 @@ struct PlansPage: View {
         Text(row.interval > 100 ? "Alle \(row.interval - 100) W." : "Alle \(row.interval) M.")
       }.width(min: 69, ideal: 89)
       TableColumn("Betrag") { row in
-        Text(WorkbenchFormat.money(row.amount, currency(row))).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(row.amount, currency(row))).monospacedDigit()
       }.width(min: 72)
       TableColumn("Ausführungen") { row in Text(String(row.transactionIds.count)).monospacedDigit()
       }.width(min: 69)

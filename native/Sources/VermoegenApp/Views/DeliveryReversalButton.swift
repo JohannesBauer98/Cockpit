@@ -3,6 +3,7 @@ import SwiftUI
 
 struct DeliveryReversalButton: View {
   @ObservedObject var model: AppModel
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let row: PortfolioCore.Transaction
   @State private var pending: Pending?
 
@@ -36,15 +37,15 @@ struct DeliveryReversalButton: View {
         Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 7) {
           GridRow {
             Text("Alter Nettobetrag")
-            Text("\(preview.before.amount) \(currency)").monospacedDigit()
+            FinancialValue("\(preview.before.amount) \(currency)").monospacedDigit()
           }
           GridRow {
             Text("Neuer Nettobetrag")
-            Text("\(preview.after.amount) \(currency)").monospacedDigit()
+            FinancialValue("\(preview.after.amount) \(currency)").monospacedDigit()
           }
           GridRow {
             Text("Bruttobetrag")
-            Text("\(preview.grossAmount) \(currency)").monospacedDigit()
+            FinancialValue("\(preview.grossAmount) \(currency)").monospacedDigit()
           }
         }
         if !current {
@@ -57,7 +58,7 @@ struct DeliveryReversalButton: View {
             if model.commitDeliveryReversal(preview, expected: pending.stamp) {
               self.pending = nil
             }
-          }.buttonStyle(.borderedProminent).disabled(!current)
+          }.buttonStyle(.borderedProminent).disabled(!current || hidesFinancialValues)
             .accessibilityIdentifier("deliveryReversal.commit")
         }
       }.padding(22).frame(minWidth: 420)

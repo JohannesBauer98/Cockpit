@@ -2,6 +2,7 @@ import PortfolioCore
 import SwiftUI
 
 struct SecurityPositionsPanel: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
   let security: Security
@@ -71,7 +72,7 @@ struct SecurityPositionsPanel: View {
         Table(rows) {
           positionColumns
           TableColumn("Einstand in \(positions.reportCurrency) (historisch)") {
-            Text(positions.historicalCostText($0.holding)).monospacedDigit()
+            FinancialValue(positions.historicalCostText($0.holding)).monospacedDigit()
           }.width(min: 150, ideal: 180)
         }
       } else {
@@ -84,17 +85,19 @@ struct SecurityPositionsPanel: View {
   @TableColumnBuilder<Position, Never>
   private var positionColumns: some TableColumnContent<Position, Never> {
     TableColumn("Depot") { Text($0.name).lineLimit(1) }.width(min: 125)
-    TableColumn("Stück") { Text(WorkbenchFormat.number($0.holding.shares)).monospacedDigit() }
-      .width(min: 58, ideal: 86)
+    TableColumn("Stück") {
+      FinancialValue(WorkbenchFormat.number($0.holding.shares)).monospacedDigit()
+    }.width(min: 58, ideal: 86)
     TableColumn("Kurswert") {
-      Text(WorkbenchFormat.money($0.holding.value, $0.holding.currency)).monospacedDigit()
+      FinancialValue(WorkbenchFormat.money($0.holding.value, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
     TableColumn("Einstand") {
-      Text(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency)).monospacedDigit()
+      FinancialValue(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
     TableColumn("Kursgewinn") {
-      Text(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
-        .foregroundStyle(WorkbenchFormat.percentColor($0.holding.gainPercent))
+      FinancialValue(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
+        .foregroundStyle(
+          hidesFinancialValues ? .secondary : WorkbenchFormat.percentColor($0.holding.gainPercent))
     }.width(min: 88, ideal: 120)
   }
 

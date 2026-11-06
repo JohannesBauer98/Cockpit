@@ -2,6 +2,7 @@ import PortfolioCore
 import SwiftUI
 
 struct LedgerDetailPage: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @ObservedObject var model: AppModel
   let owner: LedgerDetailOwner
   let back: () -> Void
@@ -64,7 +65,7 @@ struct LedgerDetailPage: View {
   @ViewBuilder private func heading(
     _ name: String, subtitle: String, note: String?, retired: Bool
   ) -> some View {
-    let note = note.flatMap(optional)
+    let note = hidesFinancialValues ? nil : note.flatMap(optional)
     let stamp = DocumentStamp(model)
     PageTitle(title: name, subtitle: subtitle) {
       Button("Stammdaten bearbeiten") { editOwner(from: stamp) }
@@ -202,7 +203,7 @@ private struct PortfolioDetailPanel: View {
           HStack {
             Text(account.name)
             Spacer()
-            Text(WorkbenchFormat.money(report.referenceBalance?.balance, account.currency))
+            FinancialValue(WorkbenchFormat.money(report.referenceBalance?.balance, account.currency))
               .monospacedDigit().fontWeight(.medium)
           }
           DataWarnings(title: "Hinweise zum Verrechnungskonto", messages: report.referenceWarnings)
@@ -219,6 +220,7 @@ private struct PortfolioDetailPanel: View {
 }
 
 private struct PortfolioPositionsTable: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let positions: [LedgerReportPosition]
   let currency: String
   let document: PortfolioDocument
@@ -240,29 +242,33 @@ private struct PortfolioPositionsTable: View {
         }.buttonStyle(.plain)
       }.width(min: 145, ideal: 205)
       TableColumn("Stück") { position in
-        Text(WorkbenchFormat.number(position.holding.shares)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.number(position.holding.shares)).monospacedDigit()
       }.width(min: 52, ideal: 68)
       TableColumn("Marktwert (\(currency))") { position in
-        Text(WorkbenchFormat.money(position.metrics.value, currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(position.metrics.value, currency)).monospacedDigit()
       }.width(min: 96, ideal: 118)
       TableColumn("Einstand (\(currency))") { position in
-        Text(WorkbenchFormat.money(position.metrics.costBasis, currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(position.metrics.costBasis, currency)).monospacedDigit()
       }.width(min: 96, ideal: 118)
       TableColumn("Gewinn (\(currency))") { position in
-        Text(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
+        FinancialValue(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
       }.width(min: 90, ideal: 112)
       TableColumn("Gewinn (%)") { position in
-        if let help = position.gainPercentHelp {
+        if !hidesFinancialValues, let help = position.gainPercentHelp {
           Text(position.gainPercentText).foregroundStyle(.secondary)
             .help(help).accessibilityLabel(help)
         } else {
-          Text(position.gainPercentText).monospacedDigit()
-            .foregroundStyle(WorkbenchFormat.percentColor(position.metrics.gainPercent))
+          FinancialValue(position.gainPercentText).monospacedDigit()
+            .foregroundStyle(
+              hidesFinancialValues
+                ? .secondary : WorkbenchFormat.percentColor(position.metrics.gainPercent))
         }
       }.width(min: 104, ideal: 122)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
       .frame(height: tableHeight(positions.count, maxHeight: 330))
-    if positions.contains(where: { WorkbenchFormat.decimal($0.metrics.costBasis) == 0 }) {
+    if !hidesFinancialValues,
+      positions.contains(where: { WorkbenchFormat.decimal($0.metrics.costBasis) == 0 })
+    {
       Text("Bei einem Einstand von 0 bleibt der prozentuale Gewinn offen.")
         .font(.caption).foregroundStyle(.secondary).padding([.horizontal, .bottom], 14)
     }
