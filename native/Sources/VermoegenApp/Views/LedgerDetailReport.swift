@@ -5,6 +5,14 @@ enum LedgerDetailTarget: Hashable, Sendable {
   case account(String)
   case portfolio(String)
 
+  init?(_ transaction: Transaction) {
+    switch transaction.ownerType {
+    case "account": self = .account(transaction.ownerId)
+    case "portfolio": self = .portfolio(transaction.ownerId)
+    default: return nil
+    }
+  }
+
   func resolve(in document: PortfolioDocument) -> LedgerDetailOwner? {
     switch self {
     case .account(let id):
@@ -12,6 +20,23 @@ enum LedgerDetailTarget: Hashable, Sendable {
     case .portfolio(let id):
       return document.portfolios.first { $0.id == id }.map(LedgerDetailOwner.portfolio)
     }
+  }
+}
+
+struct LedgerOwnerNames: Sendable {
+  private let names: [LedgerDetailTarget: String]
+
+  init(_ document: PortfolioDocument) {
+    names = Dictionary(
+      document.accounts.map { (LedgerDetailTarget.account($0.id), $0.name) }
+        + document.portfolios.map { (LedgerDetailTarget.portfolio($0.id), $0.name) },
+      uniquingKeysWith: { first, _ in first })
+  }
+
+  subscript(target: LedgerDetailTarget) -> String? { names[target] }
+
+  subscript(transaction: Transaction) -> String? {
+    LedgerDetailTarget(transaction).flatMap { names[$0] }
   }
 }
 

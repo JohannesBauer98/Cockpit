@@ -27,6 +27,7 @@ enum DashboardReport: Sendable {
   case heatmap([DashboardPeriodPoint], style: DashboardNumber.Style)
   case yearlyHeatmap(DashboardYearlyHeatmap)
   case monthlyHeatmap(DashboardMonthlyHeatmap)
+  case investmentHeatmap([InvestmentHeatmapYear], currency: String, showAverage: Bool)
   case allocation(TaxonomyAllocation, kind: DashboardWidgetKind)
   case pie([DashboardSlice], currency: String)
   case earnings(
@@ -251,7 +252,7 @@ struct DashboardReportCache {
       if kind.acceptsTaxonomy { return try taxonomyReport(widget, kind: kind, interval: interval) }
       if kind == .exchangeRate { return try exchangeRateReport(widget, interval: interval) }
       if kind == .investmentsHeatmap {
-        return investmentHeatmap(widget, scope: scope, interval: interval)
+        return try investmentHeatmap(widget, scope: scope, interval: interval)
       }
       if kind == .dividendEvents {
         return try dividendReport(widget, scope: scope, today: interval.end)

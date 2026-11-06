@@ -2,6 +2,8 @@
   "bank": "traderepublic",
   "cases": [
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -76,11 +78,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "AccountStatementSummary01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -245,11 +247,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "AccountStatementSummary02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -270,11 +272,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Achat01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -304,11 +306,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Achat02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -329,11 +331,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Achat03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -354,11 +356,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Achat04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -379,11 +381,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Achat05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -404,11 +406,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Achat06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -438,11 +440,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Acquisto01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -463,11 +465,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Acquisto02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -488,11 +490,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Acquisto03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -513,11 +515,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Ausbuchung01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -567,11 +569,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Barausschüttung01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -601,11 +603,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Buy01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -626,11 +628,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Buy02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -651,11 +653,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Compra01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -672,6 +674,7 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Ethereum",
+          "securityTicker": "ETH",
           "units": [
             {
               "type": "FEE",
@@ -685,11 +688,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -706,15 +709,16 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Bitcoin",
+          "securityTicker": "BTC",
           "units": [],
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -731,6 +735,7 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Bitcoin",
+          "securityTicker": "BTC",
           "units": [
             {
               "type": "FEE",
@@ -744,11 +749,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -765,6 +770,7 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Bitcoin",
+          "securityTicker": "BTC",
           "units": [
             {
               "type": "FEE",
@@ -778,11 +784,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -799,6 +805,7 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Ethereum",
+          "securityTicker": "ETH",
           "units": [
             {
               "type": "FEE",
@@ -812,11 +819,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -833,15 +840,16 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Bitcoin",
+          "securityTicker": "BTC",
           "units": [],
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -858,15 +866,16 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Bitcoin",
+          "securityTicker": "BTC",
           "units": [],
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -883,15 +892,16 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "XRP",
+          "securityTicker": "XRP",
           "units": [],
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -908,15 +918,16 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Bitcoin",
+          "securityTicker": "BTC",
           "units": [],
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoKauf09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -933,6 +944,7 @@
           "wkn": null,
           "securityCurrency": "EUR",
           "securityName": "Ethereum",
+          "securityTicker": "ETH",
           "units": [
             {
               "type": "FEE",
@@ -946,11 +958,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "CryptoVerkauf01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -971,11 +983,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "DepotuebertragEingehend.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -996,11 +1008,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Distribuzione01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1034,11 +1046,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1080,11 +1092,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1105,11 +1117,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1151,11 +1163,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1197,11 +1209,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1243,11 +1255,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1289,11 +1301,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1335,11 +1347,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1381,11 +1393,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividend09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1435,11 +1447,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1497,11 +1509,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1567,11 +1579,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1592,11 +1604,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1638,11 +1650,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1700,11 +1712,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1746,11 +1758,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1800,11 +1812,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1842,11 +1854,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1900,11 +1912,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende10.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -1934,11 +1946,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende11.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -2003,11 +2015,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende12.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2045,11 +2057,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende13.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2099,11 +2111,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende14.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2153,11 +2165,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende15.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2222,11 +2234,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende16.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2268,11 +2280,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende17.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2318,11 +2330,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende18.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2378,11 +2390,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende19.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2424,11 +2436,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende20.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2474,11 +2486,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende21.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2499,11 +2511,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende22.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2545,11 +2557,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende23.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2599,11 +2611,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende24.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2659,11 +2671,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende25.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2684,11 +2696,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende26.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2730,11 +2742,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende27.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2784,11 +2796,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende28.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2830,11 +2842,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende29.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2884,11 +2896,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende30.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -2938,11 +2950,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende31.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -3008,11 +3020,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividende32.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -3101,11 +3113,11 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "DividendeStorno01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -3147,11 +3159,11 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "DividendeStorno02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -3181,11 +3193,11 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "DividendeStorno03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -3227,11 +3239,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Dividendo01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -3252,11 +3264,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Einzahlungsabrechnung01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -3277,11 +3289,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Einzahlungsabrechnung02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -3302,11 +3314,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Einzahlungsabrechnung03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -3471,12 +3483,10 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "EstrattoContoRiassuntivo01.txt"
     },
     {
-      "transactions": [],
+      "errors": [],
       "skippedItems": [
         {
           "reason": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
@@ -3491,11 +3501,11 @@
           "type": "FEES"
         }
       ],
-      "errors": [],
+      "transactions": [],
       "file": "ExAnte01.txt"
     },
     {
-      "transactions": [],
+      "errors": [],
       "skippedItems": [
         {
           "reason": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
@@ -3510,11 +3520,11 @@
           "type": "FEES"
         }
       ],
-      "errors": [],
+      "transactions": [],
       "file": "ExAnte02.txt"
     },
     {
-      "transactions": [],
+      "errors": [],
       "skippedItems": [
         {
           "reason": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
@@ -3529,11 +3539,11 @@
           "type": "FEES"
         }
       ],
-      "errors": [],
+      "transactions": [],
       "file": "ExAnte03.txt"
     },
     {
-      "transactions": [],
+      "errors": [],
       "skippedItems": [
         {
           "reason": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
@@ -3548,11 +3558,11 @@
           "type": "FEES"
         }
       ],
-      "errors": [],
+      "transactions": [],
       "file": "ExAnte04.txt"
     },
     {
-      "transactions": [],
+      "errors": [],
       "skippedItems": [
         {
           "reason": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung.",
@@ -3567,10 +3577,12 @@
           "type": "FEES"
         }
       ],
-      "errors": [],
+      "transactions": [],
       "file": "ExAnte05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_OUTBOUND",
@@ -3609,11 +3621,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Fusion01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -3647,11 +3659,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Fusion02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -3681,11 +3693,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "InformeDeIntereses01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -3706,11 +3718,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "InterestInvoice01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -3731,11 +3743,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "InterestInvoice02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -3756,11 +3768,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "KapitalerhoehungGegenBar01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DIVIDENDS",
@@ -3810,11 +3822,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kapitalreduktion01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3844,11 +3856,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3878,11 +3890,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3912,11 +3924,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3946,11 +3958,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -3980,11 +3992,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4014,11 +4026,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4048,11 +4060,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4082,11 +4094,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4116,11 +4128,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4150,11 +4162,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf10.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4184,11 +4196,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf11.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4209,11 +4221,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf12.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4234,11 +4246,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf13.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4268,11 +4280,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf14.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4302,11 +4314,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf15.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4336,11 +4348,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf16.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4370,11 +4382,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf17.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4395,11 +4407,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf18.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4445,11 +4457,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf19.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4479,11 +4491,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf20.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4521,11 +4533,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf21.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4555,11 +4567,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf22.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -4589,11 +4601,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kauf23.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -4686,11 +4698,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -4711,11 +4723,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -4736,11 +4748,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -4797,11 +4809,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -4984,11 +4996,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -5351,11 +5363,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -5988,11 +6000,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6265,11 +6277,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -6380,11 +6392,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -6423,11 +6435,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug10.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -6592,11 +6604,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug11.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -6815,11 +6827,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug12.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -7038,11 +7050,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug13.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -7135,11 +7147,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug14.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -7250,11 +7262,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug15.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -7329,11 +7341,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug16.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -7354,11 +7366,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug17.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -7415,11 +7427,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug18.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -7656,11 +7668,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug19.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -7699,11 +7711,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug20.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -8138,11 +8150,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug21.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -8163,11 +8175,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug22.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -8242,11 +8254,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug23.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -8303,11 +8315,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug24.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -8364,11 +8376,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug25.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -8749,11 +8761,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug26.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -9746,11 +9758,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug27.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -9771,11 +9783,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug28.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -9814,11 +9826,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug29.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -10919,11 +10931,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug30.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -11196,11 +11208,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug31.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -11221,11 +11233,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug32.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -11300,11 +11312,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug33.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -11379,11 +11391,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug34.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -11422,11 +11434,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug35.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -11483,11 +11495,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug36.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -11526,11 +11538,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug37.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -11569,11 +11581,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug38.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -11594,11 +11606,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug39.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -11655,11 +11667,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug40.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -11698,11 +11710,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Kontoauszug41.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -11723,11 +11735,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "LiquidacionDeValoresSaveback01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -11748,11 +11760,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "PianoDinvestimento01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -11773,11 +11785,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "PlanDeInvestion01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -11798,11 +11810,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "PlanDeInvestion02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -11823,11 +11835,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "RapportDInterets01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -11865,11 +11877,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "RapportDInterets02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -11890,11 +11902,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "ReglementDuVersement01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -12005,11 +12017,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "ReleveDeCompte01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -12084,11 +12096,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "ReleveDeCompte02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -12181,11 +12193,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "ReleveDeCompte03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -12206,11 +12218,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Repayment01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -12231,11 +12243,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "RescontoInteressiMaturati01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -12265,11 +12277,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sell01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12290,11 +12302,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12315,11 +12327,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12340,11 +12352,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12374,11 +12386,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12399,11 +12411,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12424,11 +12436,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12449,11 +12461,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12474,11 +12486,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12499,11 +12511,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12524,11 +12536,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan10.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12558,11 +12570,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan11.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12583,11 +12595,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan12.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -12608,11 +12620,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Sparplan13.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -12633,11 +12645,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "SpinOff01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -12658,11 +12670,11 @@
           "failure": "Aktiensplit-Transaktionen werden vom Import nicht unterstützt. Verwende den Split-Assistenten, um den Split manuell einzugeben."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Split01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -12683,11 +12695,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steuerabrechnung01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -12708,11 +12720,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steuerabrechnung02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -12733,11 +12745,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steuerabrechnung03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -12758,11 +12770,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steuerabrechnung04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -12796,11 +12808,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steuerkorrektur01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_OUTBOUND",
@@ -12821,11 +12833,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "SteuerlicherUmtausch01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -12846,11 +12858,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "SteuerlicherUmtausch02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -12871,11 +12883,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steueroptimierung01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -12896,11 +12908,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steueroptimierung02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -12921,11 +12933,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Steueroptimierung03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAX_REFUND",
@@ -12959,11 +12971,11 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "StornoSteuerkorrektur01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "FEES",
@@ -12984,11 +12996,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Synthese01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -13027,11 +13039,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Tilgung01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -13052,11 +13064,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Tilgung02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -13077,11 +13089,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Tilgung03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_OUTBOUND",
@@ -13120,11 +13132,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Titelumtausch01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -15107,11 +15119,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -19704,11 +19716,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -20053,11 +20065,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -20096,11 +20108,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -20193,11 +20205,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -20254,11 +20266,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -20369,11 +20381,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -20520,11 +20532,11 @@
           "failure": "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -20581,11 +20593,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -20642,11 +20654,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "TransaccionesDeCuenta10.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -20667,11 +20679,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Ueberweisungsdetails01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -20692,11 +20704,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Ueberweisungsdetails02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -20717,11 +20729,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Umtausch01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_INBOUND",
@@ -20742,11 +20754,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Umtausch02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -20776,11 +20788,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Venta01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -20801,11 +20813,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Vente01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DELIVERY_OUTBOUND",
@@ -20844,11 +20856,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Vergleichsverfahren01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -20894,11 +20906,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -20946,11 +20958,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -20998,11 +21010,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21023,11 +21035,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21057,11 +21069,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21100,11 +21112,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21152,11 +21164,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21204,11 +21216,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21246,11 +21258,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21296,11 +21308,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf10.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21338,11 +21350,11 @@
           "failure": "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf11.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21388,11 +21400,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf12.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21446,11 +21458,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf13.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21496,11 +21508,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf14.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21546,11 +21558,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf15.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -21596,11 +21608,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Verkauf16.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -21621,11 +21633,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Vorabpauschale01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -21646,11 +21658,11 @@
           "failure": "Buchung wird nicht unterstützt bzw. benötigt."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Vorabpauschale02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -21671,11 +21683,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Vorabpauschale03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -21696,11 +21708,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Vorabpauschale04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -21721,11 +21733,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Vorabpauschale05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -21763,11 +21775,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -21805,11 +21817,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung02.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -21847,11 +21859,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung03.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -21924,11 +21936,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung04.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -21966,11 +21978,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung05.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -22043,11 +22055,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung06.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -22068,11 +22080,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung07.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -22145,11 +22157,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung08.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -22195,11 +22207,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung09.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "INTEREST",
@@ -22229,11 +22241,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung10.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "TAXES",
@@ -22254,11 +22266,11 @@
           "failure": "Steuerkorrekturen werden vom Import nicht unterstützt. Bitte die Korrekturbuchung manuell erfassen."
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zinsabrechnung11.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -22292,11 +22304,11 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "Zwangsuebernahme01.txt"
     },
     {
+      "errors": [],
+      "skippedItems": [],
       "transactions": [
         {
           "type": "BUY",
@@ -22326,8 +22338,6 @@
           "failure": null
         }
       ],
-      "skippedItems": [],
-      "errors": [],
       "file": "ipo01.txt"
     }
   ],
@@ -22340,7 +22350,7 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "a954e317fdc5262c2aafdb1728e3f3d66ed4ea51e34be192867c6c8fc7112844",
+    "harnessSha256": "bacc0dbc1d6eadca869e84682ffb9b1245c460279ba98306c4d6cab474faffa4",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
     "fixtures": [
@@ -23337,6 +23347,7 @@
         "sha256": "65b767a0fc37b513e245ff984b05e870e7ad570a4defc8ebdb91cbd869fe9334"
       }
     ],
-    "executedAt": "2026-11-06T07:05:48.123761+00:00"
+    "executedAt": "2026-11-06T08:32:13.695892+00:00",
+    "cryptoLookup": "Originaler Offline-Fallback ohne erreichbaren CoinGecko-Katalog"
   }
 }

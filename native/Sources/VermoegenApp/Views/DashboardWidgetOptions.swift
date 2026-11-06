@@ -27,8 +27,23 @@ struct DashboardWidgetOptions: View {
     if kind == .investmentsHeatmap {
       optionPicker(
         "Buchungsauswahl", key: "EARNING_TYPE",
-        options: [("INVESTMENTS_MINUS_REVENUE", "Käufe und Verkäufe"), ("INVESTMENTS", "Käufe")])
-      grossNetPicker
+        options: [
+          ("INVESTMENTS_MINUS_REVENUE", "Zugänge abzüglich Abgänge"),
+          ("INVESTMENTS", "Nur Käufe und Einlieferungen"),
+        ], defaultLabel: "Zugänge abzüglich Abgänge")
+      optionPicker("Berechnung", key: "NET_GROSS",
+        options: [("NET", "Netto"), ("GROSS", "Brutto")], defaultLabel: "Netto")
+      if settingValues(widget, "LAYOUT").isSubset(of: ["AVERAGE"]) {
+        Toggle(
+          "Monatsdurchschnitt pro Jahr anzeigen",
+          isOn: Binding(
+            get: { settingValues(widget, "LAYOUT").contains("AVERAGE") },
+            set: { widget.configuration["LAYOUT"] = $0 ? "AVERAGE" : nil }
+          ))
+      } else {
+        Text("Das importierte Layout enthält unbekannte Optionen und bleibt erhalten.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
     }
     if kind == .returnChart {
       optionPicker(

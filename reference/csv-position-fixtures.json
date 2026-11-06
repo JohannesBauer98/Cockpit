@@ -1,0 +1,257 @@
+[
+  {
+    "id": "new",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "existing",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "wrong-existing",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    },
+    "existingCurrency": "EUR"
+  },
+  {
+    "id": "zero-value",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "0",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "zero-shares",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "0",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "negative-shares",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "-2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "missing-date",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "missing-quote-date",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": ""
+    }
+  },
+  {
+    "id": "missing-shares",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "invalid-quote",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "bad",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "time",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02",
+      "time": "10:11"
+    }
+  },
+  {
+    "id": "zero-quote",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "0",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "negative-value",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "-250.00",
+      "note": "synthetic",
+      "quote": "125.00",
+      "date-quote": "2025-01-02"
+    }
+  },
+  {
+    "id": "no-quote",
+    "extractor": "portfolio",
+    "primaryCurrency": "USD",
+    "secondaryCurrency": "USD",
+    "values": {
+      "date": "2025-01-02",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Apple",
+      "currency": "USD",
+      "shares": "2",
+      "value": "250.00",
+      "note": "synthetic",
+      "quote": "",
+      "date-quote": ""
+    }
+  }
+]

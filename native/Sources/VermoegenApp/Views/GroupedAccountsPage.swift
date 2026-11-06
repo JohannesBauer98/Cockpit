@@ -5,7 +5,7 @@ import SwiftUI
 struct GroupedAccountsPage: View {
   @ObservedObject var model: AppModel
   let onSecurity: (String) -> Void
-  let openBookings: (String) -> Void
+  let openBookings: (LedgerDetailTarget) -> Void
   @State private var selectedId: String?
   @State private var editor: EditableItem<PortfolioGroup>?
   @State private var overview: Overview?
@@ -147,7 +147,7 @@ struct GroupedAccountsPage: View {
   }
 
   private struct Member: Identifiable {
-    let id: String
+    let id: LedgerDetailTarget
     let name: String
     let role: String
     let weight: Int?
@@ -164,12 +164,12 @@ struct GroupedAccountsPage: View {
     let rows =
       document.accounts.filter { accounts.contains($0.id) }.map {
         Member(
-          id: $0.id, name: $0.name, role: "Konto", weight: group.weights?[$0.id],
+          id: .account($0.id), name: $0.name, role: "Konto", weight: group.weights?[$0.id],
           detail: WorkbenchFormat.money(balances[$0.id]?.balance, $0.currency))
       }
       + document.portfolios.filter { portfolios.contains($0.id) }.map {
         Member(
-          id: $0.id, name: $0.name, role: "Depot", weight: group.weights?[$0.id],
+          id: .portfolio($0.id), name: $0.name, role: "Depot", weight: group.weights?[$0.id],
           detail: overview == nil ? "—" : "\(positions[$0.id]?.count ?? 0) offene Positionen")
       }
     return Panel {

@@ -399,6 +399,19 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @discardableResult func deleteTransaction(_ id: String) -> Bool {
     updateDocument("Buchung gelöscht") { LedgerCommands.deleteTransaction(id, in: &$0) }
   }
+  @discardableResult func commitDeliveryReversal(
+    _ preview: DeliveryReversalPreview, expected: DocumentStamp
+  ) -> Bool {
+    guard requireCurrentDocument(expected) else { return false }
+    do {
+      let updated = try applyDeliveryReversal(preview, to: document)
+      return saveDocument(updated, description: "Lieferrichtung umgekehrt")
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
+  }
+
   @discardableResult func deleteTransactions(
     _ ids: Set<String>, expectedIdentity: UUID, expectedRevision: Int64
   ) -> Bool {
@@ -969,6 +982,22 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     }
     return saveDocument(updated,
       description: "Wertpapier-CSV: \(preview.created.count) neu, \(preview.updates.count) geändert")
+  }
+
+  @discardableResult func commitPositionCSV(
+    _ preview: PositionCSVPreview, expectedRevision: Int64, expectedIdentity: UUID
+  ) -> Bool {
+    guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
+      error = "Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen."
+      return false
+    }
+    do {
+      let updated = try applyPositionCSV(preview, to: document)
+      return saveDocument(updated, description: "Bestandsliste: \(preview.transactions.count / 2) Käufe importiert")
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
   }
 
   @discardableResult func commitImport(

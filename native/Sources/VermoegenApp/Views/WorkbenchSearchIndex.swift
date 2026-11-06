@@ -50,7 +50,7 @@ struct WorkbenchSearchIndex: Sendable {
         keys: section.keywords)
     }
     self.sections = sectionEntries.map(\.result)
-    let names = ledgerNames(document)
+    let owners = LedgerOwnerNames(document)
     let securities = Dictionary(
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let securityEntries = document.securities.map { security in
@@ -74,11 +74,13 @@ struct WorkbenchSearchIndex: Sendable {
         WorkbenchSearchResult(
           id: .portfolio(portfolio.id), title: portfolio.name, subtitle: "Depot",
           icon: "tray.full"),
-        context: [portfolio.note ?? "", portfolio.referenceAccountId.flatMap { names[$0] } ?? ""])
+        context: [
+          portfolio.note ?? "", portfolio.referenceAccountId.flatMap { owners[.account($0)] } ?? "",
+        ])
     }
     let transactionEntries = document.transactions.sorted { $0.date > $1.date }.map { transaction in
       let security = transaction.securityId.flatMap { securities[$0] }
-      let owner = names[transaction.ownerId] ?? "Konto oder Depot"
+      let owner = owners[transaction] ?? "Konto oder Depot"
       let type = bookingLabel(transaction.type)
       let day = WorkbenchFormat.dayLabel(transaction.date)
       let amount = WorkbenchFormat.money(transaction.amount, transaction.currency)

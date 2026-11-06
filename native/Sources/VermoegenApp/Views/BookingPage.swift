@@ -39,12 +39,8 @@ struct BookingPage: View {
     let ordered = rows.sorted(using: order)
     let selected = visibleBookingSelection(selection, rows: ordered)
     PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
-      if let id = scope.ownerId {
-        if LedgerDetailTarget.account(id).resolve(in: document) != nil {
-          Button("Kontodetails") { openDetail(.account(id)) }
-        } else if LedgerDetailTarget.portfolio(id).resolve(in: document) != nil {
-          Button("Depotdetails") { openDetail(.portfolio(id)) }
-        }
+      if let target = scope.target, let owner = target.resolve(in: document) {
+        Button(owner.detailLabel) { openDetail(target) }
       }
       if document.accounts.isEmpty && document.portfolios.isEmpty {
         Button(action: onFirstBooking) {
@@ -52,7 +48,7 @@ struct BookingPage: View {
         }.buttonStyle(.borderedProminent)
       } else {
         Button {
-          create(BookingContext(ownerId: scope.ownerId, type: bookingCreationType(type)))
+          create(BookingContext(owner: scope.target, type: bookingCreationType(type)))
         } label: {
           Label("Buchung erfassen", systemImage: "plus")
         }.buttonStyle(.borderedProminent)
@@ -144,6 +140,7 @@ struct BookingPage: View {
   }
 
   @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
+    let labels = BookingImportLabels(document)
     SearchField(placeholder: "Name, ISIN, Notiz oder Betrag", value: $search)
     Picker("Buchungsbereich", selection: $scope) {
       Text("Alle Buchungen").tag(BookingJournalScope.all)
@@ -154,12 +151,18 @@ struct BookingPage: View {
       }
       if !document.accounts.isEmpty {
         Section("Konten") {
-          ForEach(document.accounts) { Text($0.name).tag(BookingJournalScope.owner($0.id)) }
+          ForEach(document.accounts) {
+            Text("Konto · \(labels.account($0.id))")
+              .tag(BookingJournalScope.owner(.account($0.id)))
+          }
         }
       }
       if !document.portfolios.isEmpty {
         Section("Depots") {
-          ForEach(document.portfolios) { Text($0.name).tag(BookingJournalScope.owner($0.id)) }
+          ForEach(document.portfolios) {
+            Text("Depot · \(labels.portfolio($0.id))")
+              .tag(BookingJournalScope.owner(.portfolio($0.id)))
+          }
         }
       }
     }.frame(maxWidth: 245)
@@ -197,6 +200,11 @@ struct BookingPage: View {
             supported
               ? "Als neuen Entwurf öffnen"
               : "Nur einfache Kontobuchungen ohne Gegenbuchung, Zusatzbeträge oder Sparplan")
+        if row.ownerType == "portfolio", row.crossEntryId == nil,
+          ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(row.type)
+        {
+          DeliveryReversalButton(model: model, row: row).id(row.id)
+        }
       }
       Button(role: .destructive) {
         let ids = Set(rows.map(\.id))
@@ -230,5 +238,14 @@ struct BookingPage: View {
         to: url, atomically: true, encoding: .utf8)
       model.status = "\(rows.count) Buchungen exportiert"
     } catch { model.error = error.localizedDescription }
+  }
+}
+
+private extension LedgerDetailOwner {
+  var detailLabel: String {
+    switch self {
+    case .account: "Kontodetails"
+    case .portfolio: "Depotdetails"
+    }
   }
 }

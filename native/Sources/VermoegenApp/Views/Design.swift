@@ -5,11 +5,28 @@ import PortfolioCore
 import SwiftUI
 
 enum WorkbenchStyle {
-  static let teal = Color(nsColor: NSColor(srgbRed: 0.15, green: 0.47, blue: 0.39, alpha: 1))
-  static let gold = Color(nsColor: NSColor(srgbRed: 0.68, green: 0.52, blue: 0.28, alpha: 1))
-  static let palette: [Color] = [teal, gold, .blue, .mint, .indigo, .orange, .purple, .pink]
-  static let panel = Color(nsColor: .controlBackgroundColor)
-  static let background = Color(nsColor: .windowBackgroundColor)
+  static let accent = Color(nsColor: NSColor(srgbRed: 0.12, green: 0.40, blue: 0.37, alpha: 1))
+  static let teal = adaptive(light: (0.12, 0.40, 0.37), dark: (0.43, 0.76, 0.69))
+  static let gold = adaptive(light: (0.50, 0.34, 0.17), dark: (0.87, 0.69, 0.43))
+  static let blue = adaptive(light: (0.26, 0.40, 0.65), dark: (0.55, 0.69, 0.92))
+  static let negative = adaptive(light: (0.70, 0.22, 0.24), dark: (1.0, 0.56, 0.55))
+  static let palette: [Color] = [teal, gold, blue, .mint, .indigo, .orange, .purple, .pink]
+  static let panel = adaptive(light: (1, 1, 1), dark: (0.16, 0.18, 0.20))
+  static let background = adaptive(light: (0.955, 0.963, 0.970), dark: (0.105, 0.12, 0.14))
+  static let panelBorder = Color(nsColor: .separatorColor)
+  static let panelCorner: CGFloat = 14
+  static let panelInset: CGFloat = 18
+  static let pageSpacing: CGFloat = 18
+
+  private static func adaptive(
+    light: (CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat)
+  ) -> Color {
+    Color(nsColor: NSColor(name: nil) { appearance in
+      let components = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+      return NSColor(
+        srgbRed: components.0, green: components.1, blue: components.2, alpha: 1)
+    })
+  }
 }
 
 enum WorkbenchFormat {
@@ -80,7 +97,7 @@ enum WorkbenchFormat {
 
   static func percentColor(_ value: Double?) -> Color {
     guard let value, value != 0 else { return .secondary }
-    return value < 0 ? .red : WorkbenchStyle.teal
+    return value < 0 ? WorkbenchStyle.negative : WorkbenchStyle.teal
   }
 
   static func day(_ value: String?) -> Date? {
@@ -191,10 +208,11 @@ struct PageTitle<Actions: View>: View {
   }
 
   var heading: some View {
-    VStack(alignment: .leading, spacing: 5) {
-      Text(title).font(.system(size: 32, weight: .semibold)).tracking(-1.05)
+    VStack(alignment: .leading, spacing: 6) {
+      Text(title).font(.system(size: 34, weight: .semibold)).tracking(-1.1)
         .accessibilityAddTraits(.isHeader)
       Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
 }
@@ -211,8 +229,13 @@ struct Panel<Content: View>: View {
   var body: some View {
     content()
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 14))
-      .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.separator.opacity(0.44)) }
+      .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
+      .overlay {
+        RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
+          .strokeBorder(WorkbenchStyle.panelBorder)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+      }
   }
 }
 
@@ -222,13 +245,24 @@ struct PanelTitle<Trailing: View>: View {
   @ViewBuilder var trailing: () -> Trailing
 
   var body: some View {
-    HStack(alignment: .center, spacing: 10) {
-      VStack(alignment: .leading, spacing: 3) {
-        Text(title).font(.headline).accessibilityAddTraits(.isHeader)
-        if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .center, spacing: 12) {
+        heading
+        Spacer(minLength: 10)
+        trailing()
       }
-      Spacer()
-      trailing()
+      VStack(alignment: .leading, spacing: 8) {
+        heading
+        trailing()
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private var heading: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(title).font(.system(size: 16, weight: .semibold)).accessibilityAddTraits(.isHeader)
+      if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
     }
   }
 }
@@ -302,26 +336,35 @@ struct MetricCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 7) {
-      HStack(spacing: 5) {
-        Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+      HStack(spacing: 8) {
+        Text(title).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
         Spacer(minLength: 0)
         Image(systemName: symbol)
           .font(.system(size: 13, weight: .semibold))
           .foregroundStyle(WorkbenchStyle.teal)
-          .frame(width: 27, height: 27)
-          .background(WorkbenchStyle.teal.opacity(0.11), in: RoundedRectangle(cornerRadius: 7))
+          .frame(width: 28, height: 28)
+          .background(WorkbenchStyle.teal.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+          .accessibilityHidden(true)
       }
-      Text(value).font(.system(size: 24, weight: .semibold)).monospacedDigit().lineLimit(1)
-        .minimumScaleFactor(0.64)
-      Text(detail).font(.caption2).foregroundStyle(detailColor).lineLimit(1)
+      Text(value).font(.system(size: 25, weight: .semibold)).monospacedDigit().lineLimit(1)
+        .minimumScaleFactor(0.60)
+      Text(detail).font(.caption).foregroundStyle(detailColor).lineLimit(1).help(detail)
     }
-    .padding(12)
+    .padding(14)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(
-      featured ? WorkbenchStyle.teal.opacity(0.13) : WorkbenchStyle.panel,
-      in: RoundedRectangle(cornerRadius: 12)
+      WorkbenchStyle.teal.opacity(featured ? 0.10 : 0),
+      in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
     )
-    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.separator.opacity(0.45)) }
+    .background(
+      WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
+    )
+    .overlay {
+      RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner)
+        .strokeBorder(WorkbenchStyle.panelBorder)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
     .accessibilityElement(children: .combine)
   }
 }
@@ -341,7 +384,7 @@ struct SymbolTile: View {
         name.unicodeScalars.reduce(UInt32(0)) { $0 &+ $1.value }
           % UInt32(WorkbenchStyle.palette.count))]
     Text(mark.uppercased()).font(.system(size: 10, weight: .bold, design: .rounded))
-      .foregroundStyle(color)
+      .foregroundStyle(.primary)
       .frame(width: 34, height: 34)
       .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: 8))
       .accessibilityHidden(true)
@@ -361,16 +404,16 @@ struct SheetLayout<Content: View>: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 4) {
-        Text(title).font(.title2.weight(.semibold))
-        if let subtitle { Text(subtitle).foregroundStyle(.secondary) }
-      }.padding(18)
+        Text(title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
+        if let subtitle { Text(subtitle).font(.subheadline).foregroundStyle(.secondary) }
+      }.padding(WorkbenchStyle.panelInset)
       Divider()
       Form { content() }
         .formStyle(.grouped)
         .frame(minHeight: 160, idealHeight: 345, maxHeight: 520)
         .disabled(submitting)
       if let error {
-        Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.red)
+        Label(error, systemImage: "exclamationmark.circle").foregroundStyle(WorkbenchStyle.negative)
           .font(.subheadline).padding([.horizontal, .bottom], 15)
       }
       Divider()
@@ -380,7 +423,7 @@ struct SheetLayout<Content: View>: View {
         Button("Abbrechen", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
         Button(actionTitle, action: submit).keyboardShortcut(.defaultAction).buttonStyle(
           .borderedProminent
-        ).tint(WorkbenchStyle.teal).disabled(submitting)
+        ).disabled(submitting)
       }.padding(14)
     }
     .frame(width: 470)
@@ -394,16 +437,20 @@ struct WealthChart: View {
   var showCapital = true
   var valueLabel = "Vermögen"
   var chartLabel = "Vermögensentwicklung"
+  var chartHeight: CGFloat = 225
   @State private var selectedDate: Date?
 
-  private var selectedPoint: TimelinePoint? {
+  private func selectedPoint(in points: [TimelinePoint]) -> TimelinePoint? {
     guard let selectedDate else { return nil }
     let key = WorkbenchFormat.iso(selectedDate)
     return points.first(where: { $0.date >= key }) ?? points.last
   }
 
   var body: some View {
-    if points.isEmpty {
+    let plottedPoints = returnSeries ? points.filter { $0.returnPercent?.isFinite == true } : points
+    let selection = selectedPoint(in: plottedPoints)
+    let spansYears = plottedPoints.first?.date.prefix(4) != plottedPoints.last?.date.prefix(4)
+    if plottedPoints.isEmpty {
       EmptyPanel(
         "Keine bewertbare Zeitreihe",
         "Für diesen Zeitraum sind keine vollständigen Bewertungsdaten vorhanden.",
@@ -411,11 +458,16 @@ struct WealthChart: View {
     } else {
       VStack(alignment: .leading, spacing: 9) {
         Chart {
-          ForEach(points, id: \.date) { point in
+          ForEach(plottedPoints, id: \.date) { point in
             if let day = WorkbenchFormat.day(point.date) {
               if returnSeries, let change = point.returnPercent {
                 LineMark(x: .value("Datum", day), y: .value("Rendite", change))
                   .foregroundStyle(WorkbenchStyle.teal)
+                  .lineStyle(StrokeStyle(lineWidth: 2.25))
+                if plottedPoints.count == 1 {
+                  PointMark(x: .value("Datum", day), y: .value("Rendite", change))
+                    .foregroundStyle(WorkbenchStyle.teal)
+                }
               } else if !returnSeries {
                 AreaMark(
                   x: .value("Datum", day), y: .value(valueLabel, point.value),
@@ -431,7 +483,11 @@ struct WealthChart: View {
                   series: .value("Reihe", valueLabel)
                 )
                 .foregroundStyle(WorkbenchStyle.teal)
-                .lineStyle(StrokeStyle(lineWidth: 2))
+                .lineStyle(StrokeStyle(lineWidth: 2.25))
+                if plottedPoints.count == 1 {
+                  PointMark(x: .value("Datum", day), y: .value(valueLabel, point.value))
+                    .foregroundStyle(WorkbenchStyle.teal)
+                }
                 if showCapital {
                   LineMark(
                     x: .value("Datum", day), y: .value("Kapital", point.invested),
@@ -443,18 +499,23 @@ struct WealthChart: View {
               }
             }
           }
-          if let point = selectedPoint, let date = WorkbenchFormat.day(point.date) {
-            RuleMark(x: .value("Auswahl", date)).foregroundStyle(.secondary.opacity(0.55))
+          if let point = selection, let date = WorkbenchFormat.day(point.date) {
+            RuleMark(x: .value("Auswahl", date))
+              .foregroundStyle(.secondary.opacity(0.55))
+              .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+              .accessibilityHidden(true)
           }
         }
         .chartXSelection(value: $selectedDate)
         .chartXAxis {
           AxisMarks(values: .automatic(desiredCount: 6)) { value in
-            AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
             AxisValueLabel {
               if let date = value.as(Date.self) {
-                Text(
-                  date, format: .dateTime.day().month(.abbreviated).locale(WorkbenchFormat.locale))
+                if spansYears {
+                  Text(date, format: .dateTime.month(.abbreviated).year().locale(WorkbenchFormat.locale))
+                } else {
+                  Text(date, format: .dateTime.day().month(.abbreviated).locale(WorkbenchFormat.locale))
+                }
               }
             }
           }
@@ -473,28 +534,31 @@ struct WealthChart: View {
             }
           }
         }
-        .frame(height: 225)
+        .frame(height: chartHeight)
         .accessibilityLabel(returnSeries ? "Zeitgewichtete Rendite" : chartLabel)
-        if let point = selectedPoint {
-          HStack {
+        if let point = selection {
+          HStack(spacing: 12) {
             Text(WorkbenchFormat.dayLabel(point.date)).fontWeight(.semibold)
             Text(
               returnSeries
-                ? WorkbenchFormat.percent(point.returnPercent)
-                : WorkbenchFormat.money(point.value, currency))
+                ? "Rendite \(WorkbenchFormat.percent(point.returnPercent, signed: true))"
+                : "\(valueLabel) \(WorkbenchFormat.money(point.value, currency))")
             if !returnSeries && showCapital {
-              Text(WorkbenchFormat.money(point.invested, currency)).foregroundStyle(
-                WorkbenchStyle.gold)
+              Text("Anfangswert + Nettozuflüsse \(WorkbenchFormat.money(point.invested, currency))")
+                .foregroundStyle(WorkbenchStyle.gold)
             }
           }.font(.caption).monospacedDigit()
+            .accessibilityElement(children: .combine)
         } else if !returnSeries && showCapital {
           HStack(spacing: 14) {
-            Label("Depot und Konten", systemImage: "minus").foregroundStyle(WorkbenchStyle.teal)
+            Label(valueLabel, systemImage: "minus").foregroundStyle(WorkbenchStyle.teal)
             Label("Anfangswert + Nettozuflüsse", systemImage: "ellipsis").foregroundStyle(
               WorkbenchStyle.gold)
           }.font(.caption)
         }
       }
+      .onChange(of: plottedPoints.first?.date) { _, _ in selectedDate = nil }
+      .onChange(of: plottedPoints.last?.date) { _, _ in selectedDate = nil }
     }
   }
 }

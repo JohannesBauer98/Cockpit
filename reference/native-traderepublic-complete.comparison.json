@@ -1,83 +1,86 @@
 {
   "passed": true,
-  "checkedAt": "2026-11-06T07:36:54.432397+00:00",
-  "implementation": "Native Swift Trade Republic full public inventory, bounded accepted subset",
+  "checkedAt": "2026-11-06T08:33:17.284215+00:00",
+  "implementation": "Native Swift PortfolioIO, Trade Republic, abgegrenzter Importvertrag",
   "checks": {
     "originalFixtures": 248,
-    "financialMatchedDocuments": 119,
-    "skippedOnlyDocuments": 0,
-    "protectedOrUnsupportedDocuments": 129,
-    "matchedOriginalFinancialRows": 128,
-    "matchedOriginalSkippedItems": 0,
-    "nativeXMLRoundTrips": 119,
-    "isolatedScenariosPassed": 270,
-    "priorAcceptedDocumentsPreserved": 115,
-    "newChargedAdvanceTaxDocuments": 4,
-    "fixedIncorrectEnglishDividends": 7
+    "financialMatchedDocuments": 188,
+    "skippedOnlyDocuments": 5,
+    "protectedOrUnsupportedDocuments": 55,
+    "matchedOriginalFinancialRows": 244,
+    "matchedOriginalSkippedItems": 5,
+    "nativeXMLRoundTrips": 188,
+    "skipOnlyEmptyXMLRoundTrips": 5,
+    "isolatedScenariosPassed": 281,
+    "priorAcceptedDocumentsPreserved": 119,
+    "newFinancialMatches": 69,
+    "newStatementDocuments": 24,
+    "newCryptoDocuments": 10,
+    "newInternationalTradeAndIPODocuments": 18,
+    "newStandaloneCashDocuments": 7,
+    "newCashCorporateAndDistributionDocuments": 10
   },
   "statusCounts": {
-    "missing-native-layout": 70,
+    "financial-match": 188,
+    "original-document-conflict-protected": 4,
     "original-error-protected": 47,
-    "financial-match": 119,
-    "original-document-conflict-protected": 3,
     "requires-original-association-protected": 4,
-    "original-skip-not-yet-represented": 5
+    "skip-match": 5
   },
   "scope": [
-    "All248 pinned public TradeRepublic fixtures actually executed by original0.90.0 JAR and native public parsePDFText;115 previously accepted remain accepted, four charged advance-tax documents added.",
-    "128 exact original financial rows across119 documents: buys/sales, savings plans/Saveback/Roundup, nominal trades, dividends incl USD/other proven FX, standalone taxes/refunds and single/multiple cash-interest sections.",
-    "Seven English dividend variants corrected: Withholding Tax for US issuer is no longer silently omitted or absorbed into a rewritten gross amount.",
-    "Original tax-before-fee order, explicit zero tax units, foreign unit amounts/currencies/rates, gross-unit move after correction, original names/notes and exDates preserved.",
-    "Charged advance tax01/03/04/05: mixed source decimal punctuation, component/net/settlement validation; tax02 is original failure, not fabricated skip.",
-    "Errors clear entire TR preview including already-created transactions/securities; incomplete/misidentified/duplicate tax/foreign-cost and contradictory sums reject."
+    "Alle 248 öffentlichen Textbelege mit unverändertem installiertem PP 0.90.0 und parsePDFText ausgeführt. Alle 119 zuvor akzeptierten Belege bleiben akzeptiert.",
+    "69 weitere finanzielle Matches: 24 deutsche und spanische Kontoauszüge, zehn Kryptoabrechnungen, 18 internationale Handels-/Sparplan-/Saveback-/Roundup- und IPO-Belege, sieben einzelne Einzahlungen/Überweisungsbestätigungen/Kartengebühren sowie zehn ausgewählte Barausgleiche, Tilgungen und Ausschüttungen.",
+    "Fünf Ex-ante-Kosteninformationen ergeben dieselben sichtbaren Skips wie das Original: kein Wertpapier und keine Buchung; Grund, Datum, EUR-Betrag, Menge und ISIN sind verglichen.",
+    "244 Originalbuchungen in 188 Dokumenten einschließlich aller vorherigen Gebühren/Steuern, expliziter Null-Units, Unit-Reihenfolge, FX, Notizen und Ex-Datum. Die Krypto-Identität umfasst den Original-Ticker ETH/BTC/XRP ohne erfundene ISIN.",
+    "281 native Szenarien enthalten die 248 Fallentscheidungen, strikte XML-Überprüfung für alle 188 finanziellen Dokumente, fünf leere XML-Rundläufe für Skip-Belege und 33 zusätzliche Schutz- und Herkunftsfälle."
   ],
   "comparison": {
     "strictFields": [
-      "type",
-      "date",
-      "amount",
-      "currency",
-      "shares",
-      "ordered units including all zero/null/forex fields",
-      "security ISIN/WKN/currency/name",
-      "note",
-      "exDate",
-      "BuySell cash shares0 and units[]",
-      "native XML roundtrip metadata/units"
+      "Typ, Datum, Betrag, Währung, Stückzahl, geordnete Units mit Null-/FX-Werten, Notiz, Ex-Datum",
+      "Wertpapier-ID-Verknüpfung, ISIN, WKN, Währung, Name und Ticker",
+      "Konto-Gegenbuchung mit identischem Betrag, Datum, Währung, Wertpapier und Notiz, null Stücken und ohne Units",
+      "XML-Rundlauf: dieselben Transaktionen und IDs, Eigentümer, Wertpapierbezüge, Gruppierung der Gegenbuchungen und Buchungsmetadaten"
     ],
     "normalizations": [
-      "Original minute-resolution LocalDateTime receives :00 seconds.",
-      "Mathematically equal exchange-rate strings compare without requiring trailing zero padding.",
-      "Empty original note canonicalizes to nil; application-generated Trade Republic labels were removed in favor of actual original notes.",
-      "Existing documented layout normalization maps language labels and decimal punctuation; no original PDF-byte/text-layout equivalence claim. Existing security names/currencies stay authoritative rather than being overwritten.",
-      "Explicit zero tax units are now preserved, unlike the previous aggregate unit comparison that ignored them."
+      "Originalzeit ohne Sekunden bekommt :00; numerisch gleicher Wechselkurs darf anders aufgefüllt sein; leere Originalnotiz wird nil.",
+      "Drei ältere spanische Belege haben im PP-Original durch die leere Namensfortsetzung ein abschließendes Leerzeichen; dieses wird wie beim PP-XML-Einlesen normalisiert. Text und Kennungen bleiben erhalten.",
+      "Die XML-Darstellung identifiziert Gegenbuchungen über einen Knotenpfad; verglichen wird die Zuordnung der tatsächlichen Buchungs-IDs."
     ],
-    "original": "Unchanged installed PP0.90.0 JAR, copied isolated PdfOracle harness/classes; exact source bytes and UTF-8 replacement decoding. No GUI actions or PDF-binary extraction used in family suite.",
-    "native": "Separate SwiftPM PortfolioCore/PortfolioIO/TRChecks modules; public parser exercised all248.119 accepted native XML export/parse roundtrips.270 scenario checks passed; integrated root Debug/Release and app database suite pending."
+    "original": {
+      "engine": "Portfolio Performance 0.90.0, installiertes JAR",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "bacc0dbc1d6eadca869e84682ffb9b1245c460279ba98306c4d6cab474faffa4",
+      "executedAt": "2026-11-06T08:32:13.695892+00:00",
+      "cryptoLookup": "Originaler Offline-Fallback ohne erreichbaren CoinGecko-Katalog",
+      "reproduce": "python3 reference/traderepublic-complete/oracle/run-oracle.py"
+    },
+    "native": "Separat gebaute Module PortfolioCore/PortfolioIO mit macOS 26.5 SDK; native/Checks/TradeRepublicChecks.swift. Keine PDF-Binärextraktion im Textfixture-Vergleich."
   },
   "realGaps": [
-    "70 remaining ordinary original-financial layouts are not supported natively, including account statements, crypto, international trades, deposits/payments and selected corporate/redemption layouts; these are inventory entries, not claimed implementations.",
-    "47 original-error cases,3 document/original contradictions (Dividende12/19/25),4 cancellation/association cases,5 original skip-only documents remain separately protected. Do not label original failures as missing supported original features.",
-    "No automatic cancellation association, automatic matching of counter-statements or fabricated zero transactions.",
-    "Original fixGrossValue behavior remains exercised for accepted fixtures; this is exact source-output comparison, not a blanket authenticity/reconciliation guarantee for anonymized fixture print totals.",
-    "No universal FX, arbitrary locale or complete Trade Republic coverage claim."
+    "55 geschützte Dokumente: 47 Fehler oder Alternative-Dokument-erforderlich im Original, vier Widersprüche zwischen Beleg und Original sowie vier erforderliche Stornozuordnungen.",
+    "AccountStatementSummary01: Das Original liefert für Referral Refund for your gift einen Abgang von 10,01 EUR. Der gedruckte Saldo erhöht sich von 103,00 auf 113,01 EUR. Der ganze Beleg bleibt gesperrt.",
+    "Kontoauszüge übernehmen belegte Geldbewegungen. Wertpapierumsätze und verbundene Steuerzeilen benötigen den Einzelbeleg; enthaltene Zinsabrechnungsfälle mit Originalfehler blockieren die ganze Datei. Anonymisierte Salden sind kein allgemeiner Saldoabgleich.",
+    "Die französische Ausführungsbestätigung im Korpus liefert wie das Original einen Verkauf mit Gegenbuchung, obwohl sie keinen separaten Zahlungsabschnitt enthält. Die Vorschau weist auf möglichen Doppelimport mit der späteren Abrechnung hin.",
+    "Barausgleich ist auf einzelne, positive, nachvollziehbare Positionen begrenzt. Keine automatische Zuordnung komplexer Fusionen, Stornos oder Depotüberträge. Fremdwährungs- und Kostenregeln werden nur für die verglichenen Varianten behauptet.",
+    "Kryptoimporte verwenden den gedruckten Ticker. Online-CoinGecko-Anreicherung und automatische Kursquellen sind nicht Teil dieses Imports."
   ],
   "deduplication": {
-    "existingAppIdentity": "ownerType/ownerId/type/normalized date/amount/currency/shares/securityId; notes/exDate/unit details excluded, unchanged by this parser batch.",
-    "consequence": "New metadata and tax-unit corrections do not bypass existing duplicate detection. Already stored transactions are not retroactively rewritten; corrected reimport previews remain subject to the existing duplicate review."
+    "existingAppIdentity": "Eigentümertyp und -ID, Typ, Datum, Betrag, Währung, Stückzahl, Wertpapier-ID.",
+    "consequence": "Gespeicherte Buchungen werden durch die Parseränderung nicht umgeschrieben; Dublettenprüfung bleibt wirksam."
   },
   "cases": [
     {
       "file": "AccountStatementSummary01.txt",
       "sha256": "754019f2e9bc842d542b9c1fbbbec5e21b38f733b4020cd1944eaad4f3e5d68f",
-      "status": "missing-native-layout",
+      "status": "original-document-conflict-protected",
       "financialMatch": false,
       "originalFinancialRows": 4,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Rückerstattungsrichtung widerspricht dem Original-Kontoumsatz"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -93,162 +96,140 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Achat01.txt",
       "sha256": "974206042ce159cafc0a28b60747822f3dd612e22a8cab68db764fa93950b903",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Achat02.txt",
       "sha256": "738c7346c8889d681fed236df7eef5376ae1c24bc9d7b98c59f6ef359ce4746f",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Achat03.txt",
       "sha256": "1c7f9d62743abbc0704a4cd8a6096dca1ac4b1cffc18c40c78b5b2a2c39e7ca4",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Achat04.txt",
       "sha256": "1ccf558d17c5b195ac6eba403face6d4e275c6fc08ead417237ba814cab660ca",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Achat05.txt",
       "sha256": "c41d818ecec7e2f1fb2191f51fdd096e5f1a9a643471abe9c63ff4202d1f5623",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Achat06.txt",
       "sha256": "2d07b843e1d81b011eb9dc1f83b6704c8f97ecc344cfbb176441e306318b4d95",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Acquisto01.txt",
       "sha256": "f07b6347d58cd8880a44f08f2ffa7bb397cc4734b6f5998da155e94198c88a4e",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Acquisto02.txt",
       "sha256": "36cbfd1fbf7a2ac06b5d32467dd313f883dcb7ea9cbf842ac8c871389b54c589",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Acquisto03.txt",
       "sha256": "e8bfbe0d68755a7a6deb1bb70d519f8f95543fb3e8d6ae1c3c634e57a8efc749",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Ausbuchung01.txt",
       "sha256": "0187bb0312ee4789148e7a4459c326b781f98802284e88e54ae5c234a8c0798e",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Barausschüttung01.txt",
       "sha256": "705a00929a9106b7726fe334c38e454c8eeeec3100e2ad08a045077a8461290b",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -266,169 +247,145 @@
     {
       "file": "Buy02.txt",
       "sha256": "d32fde851989703b97747ab87484c57c3f7659ad9e650a0f7d34fcfcb44fb6a3",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Ausführung wurde nicht eindeutig erkannt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Compra01.txt",
       "sha256": "3e8ce2f408d4da91d5153b12c26fdaeeb074e4df53868a4409caf534bdc02131",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf01.txt",
       "sha256": "dcff16f3f69debd420540593941d69421de136771b48d2891cb8d715e36df6ef",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf02.txt",
       "sha256": "f9d13aa76c967f2f5f9465e9eb9f23c10189f16c6dca3f24914cf9ec6724cc2d",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf03.txt",
       "sha256": "abb9a9700afb86fcb51c91c513d8ec7a5fa9b6e2bed62fa1ec1d7245595f5686",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf04.txt",
       "sha256": "851141466691c04b37efbf66b4cdda87dd5f67f11b15064fe0654164b7b3916a",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf05.txt",
       "sha256": "b02eb0479da13bb7a7104014b92c5efda71c887db48ccad2920bb2fb5898a677",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf06.txt",
       "sha256": "49e1ff820e3a4705130e6e0d369fcc8988a1fbe7975b2344d0a316011c319b51",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf07.txt",
       "sha256": "3759e440770a3272e48dc79b74295d135e07b38bf4f95413fa9acac54aa8744d",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf08.txt",
       "sha256": "f7e883a5258b8d521b1f6e2e71a13e700dfb56b24ebc630aadbe49284527aaf1",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoKauf09.txt",
       "sha256": "7ddc50d139304c61f934042594c667489697d5fad71b722faeaba3e48c2fc782",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "CryptoVerkauf01.txt",
       "sha256": "821dec89be07be454e6f9fd4d18a2a668708758d6e19194c3ac74dcb80700911",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -450,15 +407,13 @@
     {
       "file": "Distribuzione01.txt",
       "sha256": "bc78353f8a8ee0e56882725c99fad676c0a93287dbc99c679316cd9d2f768a95",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -1025,43 +980,37 @@
     {
       "file": "Einzahlungsabrechnung01.txt",
       "sha256": "13ecd7d6236d41f8a846eca6887087b614b9e95ec96591a2ecaedcb41619f94c",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Einzahlungsabrechnung02.txt",
       "sha256": "ed0a83a5b87c1acb9b0c08cbcaf7c6bd218fd4ea7ed1307e843483f0eba69705",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Einzahlungsabrechnung03.txt",
       "sha256": "3ecea0cc12302c8bec3d1d55f77cfcfe93044366c4097870bd09536a05c00b63",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -1076,79 +1025,84 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "ExAnte01.txt",
       "sha256": "a32cea9c5eb5833dfdaeedbc0594525c42ee905dbb0007e66ed62185ecfb81e1",
-      "status": "original-skip-not-yet-represented",
+      "status": "skip-match",
       "financialMatch": false,
       "originalFinancialRows": 0,
       "originalSkippedItems": 1,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Ex-ante-Kosteninformation: Die tatsächliche Buchung benötigt die Wertpapierabrechnung."
+      ]
     },
     {
       "file": "ExAnte02.txt",
       "sha256": "c1129501ee7d61edb0de7249eb586b31724c7b2bfb064a99ddca9a4275a5f5f2",
-      "status": "original-skip-not-yet-represented",
+      "status": "skip-match",
       "financialMatch": false,
       "originalFinancialRows": 0,
       "originalSkippedItems": 1,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Ex-ante-Kosteninformation: Die tatsächliche Buchung benötigt die Wertpapierabrechnung."
+      ]
     },
     {
       "file": "ExAnte03.txt",
       "sha256": "18d4943d085953977fbce7c159f6d775617c0dee4da2975a6efb717194977cba",
-      "status": "original-skip-not-yet-represented",
+      "status": "skip-match",
       "financialMatch": false,
       "originalFinancialRows": 0,
       "originalSkippedItems": 1,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Ex-ante-Kosteninformation: Die tatsächliche Buchung benötigt die Wertpapierabrechnung."
+      ]
     },
     {
       "file": "ExAnte04.txt",
       "sha256": "c8dccfdc3db828460462b5e7c8ca5be9548298e0a8809abc9932bca8e2834534",
-      "status": "original-skip-not-yet-represented",
+      "status": "skip-match",
       "financialMatch": false,
       "originalFinancialRows": 0,
       "originalSkippedItems": 1,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Ex-ante-Kosteninformation: Die tatsächliche Buchung benötigt die Wertpapierabrechnung."
+      ]
     },
     {
       "file": "ExAnte05.txt",
       "sha256": "919ed9ced804576dee3dcec860240580ba02d6ee568313dbd0fa5d35d7bbd82a",
-      "status": "original-skip-not-yet-represented",
+      "status": "skip-match",
       "financialMatch": false,
       "originalFinancialRows": 0,
       "originalSkippedItems": 1,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Ex-ante-Kosteninformation: Die tatsächliche Buchung benötigt die Wertpapierabrechnung."
+      ]
     },
     {
       "file": "Fusion01.txt",
@@ -1163,22 +1117,20 @@
         "Buchung wird nicht unterstützt bzw. benötigt."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Kapitalmaßnahme mit Einbuchung oder Belegkorrektur benötigt eine eigene Zuordnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Fusion02.txt",
       "sha256": "2fcda1cd25ceb0f6c3d21be59005f8e7de6bf9cc578404745d886276ae51d040",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -1236,15 +1188,13 @@
     {
       "file": "Kapitalreduktion01.txt",
       "sha256": "3b67fe869ef5367a0a511e8d44acb1edaa2d191c82a80f87d319855ba9cfb9de",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -1526,57 +1476,55 @@
     {
       "file": "Kontoauszug01.txt",
       "sha256": "9d4190eaf667f6031148838acf693d32ce319f57b4ef11dee177ee4fce0b43da",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 5,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Wertpapierumsätze im Kontoauszug benötigen ihre eigene Abrechnung."
+      ]
     },
     {
       "file": "Kontoauszug02.txt",
       "sha256": "e639aba8807e0de2de44a78ade4b77be3a3a21bec9ee1e9077fd42012abe6ea8",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Unvollständiges Textfragment am Ende des Kontoauszugs enthält keinen buchbaren Betrag."
+      ]
     },
     {
       "file": "Kontoauszug03.txt",
       "sha256": "cd97121188a0edf6457b3a6f63a48cb0a03d9d9171d2ab7cbfe520df8a6abff3",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug04.txt",
       "sha256": "25b55237ac6fd00cc8d4c6353f7b03422865760790755b54c8c94f91871ca5b5",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 3,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -1593,7 +1541,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1609,7 +1557,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1625,7 +1573,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1644,7 +1592,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1660,7 +1608,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1676,7 +1624,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1694,7 +1642,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1711,37 +1659,39 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug13.txt",
       "sha256": "5012817a04f57f498da502a9e46d5a1cc3f7ccdd3d3bf3bbe62bcc4dc6efeaac",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 12,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Wertpapierumsätze und zugehörige Steuerpositionen im Kontoauszug benötigen ihre eigene Abrechnung."
+      ]
     },
     {
       "file": "Kontoauszug14.txt",
       "sha256": "8a264dc443c5642f262b528f39ab7a53f434347f8d31d3b5bd9aadf7d5f64e27",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 5,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Wertpapierumsätze und zugehörige Steuerpositionen im Kontoauszug benötigen ihre eigene Abrechnung."
+      ]
     },
     {
       "file": "Kontoauszug15.txt",
@@ -1755,50 +1705,44 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug16.txt",
       "sha256": "219199fa2a7f153ea2709a8c4f10579d149aab7614a5ba835fe388b716d89f3a",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 4,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug17.txt",
       "sha256": "cc674875dc51fc8605fbf741edb67b89364cf250b5accf4813737c891132eb47",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug18.txt",
       "sha256": "37abf886b8175a1fc60ef14a473c949a18425edd3b305d314b7caec07f9d5dcf",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 3,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -1814,23 +1758,24 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug20.txt",
       "sha256": "470aa14ef56cfe8a306815cb0ea0d4d7da49f58ce7d51552f13b70a9fa27cfbb",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 2,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Wertpapierumsätze und zugehörige Steuerpositionen im Kontoauszug benötigen ihre eigene Abrechnung."
+      ]
     },
     {
       "file": "Kontoauszug21.txt",
@@ -1849,23 +1794,24 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug22.txt",
       "sha256": "8e00beaa01f4db8452b90351133026ee454dddb188d8244646afcff2999c5482",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Wertpapierumsätze und zugehörige Steuerpositionen im Kontoauszug benötigen ihre eigene Abrechnung."
+      ]
     },
     {
       "file": "Kontoauszug23.txt",
@@ -1879,36 +1825,32 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug24.txt",
       "sha256": "cf9e52f073c4a17562a0bbb473e6f5e7dc01b0ca4b2e5b071eb9676bdf2f35d4",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 3,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug25.txt",
       "sha256": "124425e18375299b27a7325d757ce6ea596f44ef3a04a325139578734247480e",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 3,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -1924,7 +1866,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1940,37 +1882,36 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Genau eine ISIN erwartet, 2 erkannt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug28.txt",
       "sha256": "e659273ad746dc694c3f85ce6e8a3d3c98cdcea52a600ae8adeabb994b43db79",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug29.txt",
       "sha256": "67c6080e35dacb58030e7cbe5866b949a0f3248004c1c894595258ee87be5069",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 2,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Wertpapierumsätze und zugehörige Steuerpositionen im Kontoauszug benötigen ihre eigene Abrechnung."
+      ]
     },
     {
       "file": "Kontoauszug30.txt",
@@ -1985,7 +1926,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Genau eine ISIN erwartet, 12 erkannt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2001,50 +1942,44 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dividendenposition fehlt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug32.txt",
       "sha256": "55c7ba46ff336cd719b41cadaf87c621dc374c12303bee694d0ffc1f40b62ed1",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug33.txt",
       "sha256": "7578eff197fd641ac05af01152566b96e7491c1ceda53371f92c4b285df6a044",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 4,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug34.txt",
       "sha256": "e9cd4cba3e24bf7cb48d467eb8a3f326da603d7c062eceddcbc421b417bac568",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 4,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2059,36 +1994,35 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug36.txt",
       "sha256": "de759c61aba68b9d5ea660f17499485dfa780b28a48efde8167ea9beaa98ed48",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 3,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Wertpapierumsätze und zugehörige Steuerpositionen im Kontoauszug benötigen ihre eigene Abrechnung."
+      ]
     },
     {
       "file": "Kontoauszug37.txt",
       "sha256": "ee15de40ee700e8dd8e3841ffee3cc32192091c2b6c091ee2ec8ddc16e925022",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 2,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2103,22 +2037,20 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug39.txt",
       "sha256": "dd81b6ea684797b63de6a48d84745c7f53464837ae4fb2c8e1638b1983f9b691",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2133,78 +2065,68 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Kontoauszug41.txt",
       "sha256": "136703f60dd22d3251664ac0c46bee9ccb76d5015015fd7aa802778bd96c6843",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 2,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "LiquidacionDeValoresSaveback01.txt",
       "sha256": "a716a503c980865a84eb640aa6c0b3c4bba6d6212ed5e8cf1c6e130ce9c77772",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "PianoDinvestimento01.txt",
       "sha256": "500a6d515149568d4b6c4140c126fba830499de93514ef9fb210d5b90c380086",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "PlanDeInvestion01.txt",
       "sha256": "38747e66623106da51868d35728b5cad45b7e529e5e64e0ace0d51af85383d17",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "PlanDeInvestion02.txt",
       "sha256": "f6ab825cffb6c3205a27c465b6f8ae4c4d707b81b81f6ead380cf495154de30a",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2234,15 +2156,13 @@
     {
       "file": "ReglementDuVersement01.txt",
       "sha256": "fefadb700ee6ab8b1f705a6d72e527880fc72278362254bbac62b26b4e5c5912",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2258,7 +2178,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Absenderkopf fehlt"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2274,7 +2194,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Absenderkopf fehlt"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2292,22 +2212,20 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Absenderkopf fehlt"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Repayment01.txt",
       "sha256": "f5d6211cfb01719d39bcff623c5d0d89067564390acddbf9db9321e706052acf",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2669,57 +2587,49 @@
     {
       "file": "Synthese01.txt",
       "sha256": "2a2d7699ac48368b204af6ca33727f1d54f610fbe953a18173a286ff0ac8c47f",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Tilgung01.txt",
       "sha256": "b917273e4b661cad8826ad4fe768e9cf92b373d5faca4f4f8024d86ba18a1f28",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 2,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Tilgung02.txt",
       "sha256": "77ecb964a4cb6b334d87fca1ee3579efa8583de2baf4cc41fb78b6e4453d7fdd",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Tilgung03.txt",
       "sha256": "f7908362e789397dea45f4137f3c0a673a5d5370dfc81f0d3c1bfa6d601677cd",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2753,7 +2663,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Absenderkopf fehlt"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2777,7 +2687,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Absenderkopf fehlt"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2793,7 +2703,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade-Republic-Absenderkopf fehlt"
+        "Trade Republic: Absenderkopf fehlt"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2810,7 +2720,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2826,7 +2736,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2842,7 +2752,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2858,7 +2768,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2874,64 +2784,56 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
       ],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "TransaccionesDeCuenta09.txt",
       "sha256": "a8075f400eb91af575f0061e7a69bd232b259bdfb5d76f7d1a0cac9b5558c4cb",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 3,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "TransaccionesDeCuenta10.txt",
       "sha256": "2c0298767f36907c2ada96ba5eea3f2860c782140c4722446fd8c3d7994cff77",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 3,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Ueberweisungsdetails01.txt",
       "sha256": "9e28ea7123f962b4ac3437fffb695bec925385470829af94f531a25e36855ad1",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Ueberweisungsdetails02.txt",
       "sha256": "87913a0029ae51ae07efc063f66def5185d5c873e51e6fc3ee67dad978e9415f",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
@@ -2969,30 +2871,29 @@
     {
       "file": "Venta01.txt",
       "sha256": "08149d4c3c1d9664e02497e103972f8b36ad92ccdc69d08cd5fb1fc30d7b02b4",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "Vente01.txt",
       "sha256": "30f0fcaf2353ec59f69c2e6ee7b2028499014470037c7c402075ea4532c3cca1",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
-      "priorIncorrectWithholdingSuccess": false
+      "nativeErrors": [],
+      "priorIncorrectWithholdingSuccess": false,
+      "nativeWarnings": [
+        "Die Ausführungsbestätigung enthält keinen separaten Zahlungsabschnitt. Der Verkauf erzeugt eine Gegenbuchung. Bei der späteren Abrechnung auf Doppelimport achten."
+      ]
     },
     {
       "file": "Vergleichsverfahren01.txt",
@@ -3410,1056 +3311,26 @@
     {
       "file": "Zwangsuebernahme01.txt",
       "sha256": "a986898ddb61ea771cb503ce295c5b2b40f39555af18b1e3567ec8d80a17fffe",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     },
     {
       "file": "ipo01.txt",
       "sha256": "65b767a0fc37b513e245ff984b05e870e7ad570a4defc8ebdb91cbd869fe9334",
-      "status": "missing-native-layout",
-      "financialMatch": false,
+      "status": "financial-match",
+      "financialMatch": true,
       "originalFinancialRows": 1,
       "originalSkippedItems": 0,
       "originalErrors": [],
       "originalFailures": [],
-      "nativeErrors": [
-        "Ausführung wurde nicht eindeutig erkannt"
-      ],
+      "nativeErrors": [],
       "priorIncorrectWithholdingSuccess": false
     }
-  ],
-  "provenance": {
-    "original": {
-      "existingSecurity": {
-        "isin": null,
-        "currency": null
-      },
-      "engine": "Portfolio Performance",
-      "version": "0.90.0",
-      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-      "harnessSha256": "a954e317fdc5262c2aafdb1728e3f3d66ed4ea51e34be192867c6c8fc7112844",
-      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
-      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
-      "fixtures": [
-        {
-          "file": "AccountStatementSummary01.txt",
-          "sha256": "754019f2e9bc842d542b9c1fbbbec5e21b38f733b4020cd1944eaad4f3e5d68f"
-        },
-        {
-          "file": "AccountStatementSummary02.txt",
-          "sha256": "cb22a6651900d7a6b2922c737e430d31e272f5dbd5c75c342290df2317a9adca"
-        },
-        {
-          "file": "Achat01.txt",
-          "sha256": "974206042ce159cafc0a28b60747822f3dd612e22a8cab68db764fa93950b903"
-        },
-        {
-          "file": "Achat02.txt",
-          "sha256": "738c7346c8889d681fed236df7eef5376ae1c24bc9d7b98c59f6ef359ce4746f"
-        },
-        {
-          "file": "Achat03.txt",
-          "sha256": "1c7f9d62743abbc0704a4cd8a6096dca1ac4b1cffc18c40c78b5b2a2c39e7ca4"
-        },
-        {
-          "file": "Achat04.txt",
-          "sha256": "1ccf558d17c5b195ac6eba403face6d4e275c6fc08ead417237ba814cab660ca"
-        },
-        {
-          "file": "Achat05.txt",
-          "sha256": "c41d818ecec7e2f1fb2191f51fdd096e5f1a9a643471abe9c63ff4202d1f5623"
-        },
-        {
-          "file": "Achat06.txt",
-          "sha256": "2d07b843e1d81b011eb9dc1f83b6704c8f97ecc344cfbb176441e306318b4d95"
-        },
-        {
-          "file": "Acquisto01.txt",
-          "sha256": "f07b6347d58cd8880a44f08f2ffa7bb397cc4734b6f5998da155e94198c88a4e"
-        },
-        {
-          "file": "Acquisto02.txt",
-          "sha256": "36cbfd1fbf7a2ac06b5d32467dd313f883dcb7ea9cbf842ac8c871389b54c589"
-        },
-        {
-          "file": "Acquisto03.txt",
-          "sha256": "e8bfbe0d68755a7a6deb1bb70d519f8f95543fb3e8d6ae1c3c634e57a8efc749"
-        },
-        {
-          "file": "Ausbuchung01.txt",
-          "sha256": "0187bb0312ee4789148e7a4459c326b781f98802284e88e54ae5c234a8c0798e"
-        },
-        {
-          "file": "Barausschüttung01.txt",
-          "sha256": "705a00929a9106b7726fe334c38e454c8eeeec3100e2ad08a045077a8461290b"
-        },
-        {
-          "file": "Buy01.txt",
-          "sha256": "f0cb90bce0a50baa30e77dfb0d7865a27ec541848be883462158d5f3f48de86f"
-        },
-        {
-          "file": "Buy02.txt",
-          "sha256": "d32fde851989703b97747ab87484c57c3f7659ad9e650a0f7d34fcfcb44fb6a3"
-        },
-        {
-          "file": "Compra01.txt",
-          "sha256": "3e8ce2f408d4da91d5153b12c26fdaeeb074e4df53868a4409caf534bdc02131"
-        },
-        {
-          "file": "CryptoKauf01.txt",
-          "sha256": "dcff16f3f69debd420540593941d69421de136771b48d2891cb8d715e36df6ef"
-        },
-        {
-          "file": "CryptoKauf02.txt",
-          "sha256": "f9d13aa76c967f2f5f9465e9eb9f23c10189f16c6dca3f24914cf9ec6724cc2d"
-        },
-        {
-          "file": "CryptoKauf03.txt",
-          "sha256": "abb9a9700afb86fcb51c91c513d8ec7a5fa9b6e2bed62fa1ec1d7245595f5686"
-        },
-        {
-          "file": "CryptoKauf04.txt",
-          "sha256": "851141466691c04b37efbf66b4cdda87dd5f67f11b15064fe0654164b7b3916a"
-        },
-        {
-          "file": "CryptoKauf05.txt",
-          "sha256": "b02eb0479da13bb7a7104014b92c5efda71c887db48ccad2920bb2fb5898a677"
-        },
-        {
-          "file": "CryptoKauf06.txt",
-          "sha256": "49e1ff820e3a4705130e6e0d369fcc8988a1fbe7975b2344d0a316011c319b51"
-        },
-        {
-          "file": "CryptoKauf07.txt",
-          "sha256": "3759e440770a3272e48dc79b74295d135e07b38bf4f95413fa9acac54aa8744d"
-        },
-        {
-          "file": "CryptoKauf08.txt",
-          "sha256": "f7e883a5258b8d521b1f6e2e71a13e700dfb56b24ebc630aadbe49284527aaf1"
-        },
-        {
-          "file": "CryptoKauf09.txt",
-          "sha256": "7ddc50d139304c61f934042594c667489697d5fad71b722faeaba3e48c2fc782"
-        },
-        {
-          "file": "CryptoVerkauf01.txt",
-          "sha256": "821dec89be07be454e6f9fd4d18a2a668708758d6e19194c3ac74dcb80700911"
-        },
-        {
-          "file": "DepotuebertragEingehend.txt",
-          "sha256": "66b784c72fb5aae2b526780d580c7647eacde944ad828f7b27af5b99598deaaf"
-        },
-        {
-          "file": "Distribuzione01.txt",
-          "sha256": "bc78353f8a8ee0e56882725c99fad676c0a93287dbc99c679316cd9d2f768a95"
-        },
-        {
-          "file": "Dividend01.txt",
-          "sha256": "d98dca6f774f0d6ba924a0a101959bd810d043d7d2b4f8c5b994477d72f3f4e6"
-        },
-        {
-          "file": "Dividend02.txt",
-          "sha256": "6d0368583fdfce541bde2a57d9159aa541d4b11f1361aaf46f9a8d49bf497358"
-        },
-        {
-          "file": "Dividend03.txt",
-          "sha256": "6f3c11e531e21d76370f02e2ea660c24d01f4c9acd4d56b4caca40fb041d6fd8"
-        },
-        {
-          "file": "Dividend04.txt",
-          "sha256": "08b24d0ea022562790b35c02cf5428eb49c5f0c483975cbf8dd8521c421a7514"
-        },
-        {
-          "file": "Dividend05.txt",
-          "sha256": "d09a43ab0c587504af52e1bea4e9a3d38ed0d844ffdf53c77aad73f75b8f7804"
-        },
-        {
-          "file": "Dividend06.txt",
-          "sha256": "4ca4c3a094f3fb76913e270a185cadc3363ada946f7c5291fdd98d8b066aa0ad"
-        },
-        {
-          "file": "Dividend07.txt",
-          "sha256": "9dbd312badd95345e8ff843ffad9ab9de761a4fca11a0885da75634c54c7f4d1"
-        },
-        {
-          "file": "Dividend08.txt",
-          "sha256": "c79cb6809061d43b596f641eb453f091a92a326aaa8bb587fe8b599729f689c2"
-        },
-        {
-          "file": "Dividend09.txt",
-          "sha256": "e7894de90fad1d1e6490a30ba7c4dc925f77077e20ca13ad055892a267948c8e"
-        },
-        {
-          "file": "Dividende01.txt",
-          "sha256": "58995aa99cdb2ef181403e4441e28029833dbac251ada3e5178afde6def12b87"
-        },
-        {
-          "file": "Dividende02.txt",
-          "sha256": "072867bbd0e6c6be64075dbf5f58c8bad6740ae450ad98bc635950c44deecfeb"
-        },
-        {
-          "file": "Dividende03.txt",
-          "sha256": "25eabd31d6585cd936f4dbfb945ebaef249d20f64def892001e396b023f19cd1"
-        },
-        {
-          "file": "Dividende04.txt",
-          "sha256": "ab46e07087ecd29ceb648f168e09e3835b75b1b68a94f51e586468180f437314"
-        },
-        {
-          "file": "Dividende05.txt",
-          "sha256": "83c7fc33b6f3afae9c5c6752cfe8631132cf67192f773b9e91de2bdee41c3dfa"
-        },
-        {
-          "file": "Dividende06.txt",
-          "sha256": "32f6d1590b43599eacbbb3d566d7558ac77610009aad5cf8ccd1c5285b6d3e67"
-        },
-        {
-          "file": "Dividende07.txt",
-          "sha256": "826b7fceded3eab08458949f20ccccb660e11a8494374ed51dc9d4cf75b738c1"
-        },
-        {
-          "file": "Dividende08.txt",
-          "sha256": "b7e46ec6fffee44576eef47769cb1058828f2c5c8eb833c2aa9a66831122ea27"
-        },
-        {
-          "file": "Dividende09.txt",
-          "sha256": "4ec7b5692448a98b1293fe7bf152442a045c1897b429355b83df9184ae5a6124"
-        },
-        {
-          "file": "Dividende10.txt",
-          "sha256": "49596ace636570b81544bfc3864922a65f19949b5fdf6e84320e3d8e19bf0b51"
-        },
-        {
-          "file": "Dividende11.txt",
-          "sha256": "a018df6fe1598d430a17cb80551851e28968c842f4308375ea7152d832a5ec1b"
-        },
-        {
-          "file": "Dividende12.txt",
-          "sha256": "0ccf28f0a99785d922c9bb2b0bbf9119bd9405b8ec122bf8e8e752ba7121ef9e"
-        },
-        {
-          "file": "Dividende13.txt",
-          "sha256": "2ee842190cb1d647f7f274c3eef3da29c6124810ee6f388ac44eae9e4e88a866"
-        },
-        {
-          "file": "Dividende14.txt",
-          "sha256": "6020f5e1167802191e98706deba116e4ad824a06b0a417bf47b2a74d309e2dba"
-        },
-        {
-          "file": "Dividende15.txt",
-          "sha256": "60c6df722baa9b27db4bb4352c6a56b8eb7b561d9f7a8313430ed77c0780ea1f"
-        },
-        {
-          "file": "Dividende16.txt",
-          "sha256": "65f45bb2e4e62c207970b365b46640a478f2deca2707f2a7d55e4782092f2c70"
-        },
-        {
-          "file": "Dividende17.txt",
-          "sha256": "245016fa9eda12605c488c74b8267dcc2cfe6a8d929bdd6f27a457bce9aeddc9"
-        },
-        {
-          "file": "Dividende18.txt",
-          "sha256": "5a5a11ff64e857211a5c9e663559bb207e022f749d269f70c5cb6d09713d71d7"
-        },
-        {
-          "file": "Dividende19.txt",
-          "sha256": "64297c68d47c462ce9f2bd1edc152774c931a6b9041f7351383765b2e3e80865"
-        },
-        {
-          "file": "Dividende20.txt",
-          "sha256": "96d231c720e9c22f65369fbcf9258b051fdf2afb3b88034f4f47da475adb26b5"
-        },
-        {
-          "file": "Dividende21.txt",
-          "sha256": "68699177b90dcde3e7b5cc6077ccf7cc605e953bc344e8c6680fb852ce89f7b6"
-        },
-        {
-          "file": "Dividende22.txt",
-          "sha256": "a46e38850d9e81a20c7132476aedda5761cc8ae86fc341d30b3d4cab8c6256f1"
-        },
-        {
-          "file": "Dividende23.txt",
-          "sha256": "5b14e61cff1bc768a0a5b0598517061c6c9975474900f66ebfc3d212d5d9c942"
-        },
-        {
-          "file": "Dividende24.txt",
-          "sha256": "bc8b1011bcc79c7cebe75d66b6298da582bca9e0f2562d1bb48ab1f64dfbab77"
-        },
-        {
-          "file": "Dividende25.txt",
-          "sha256": "d6c3aa50be50bbf29328bfaec927f504ff852e8504152e6ae0b4c4e4e125592d"
-        },
-        {
-          "file": "Dividende26.txt",
-          "sha256": "a866645b5ad052207dd39506f785cf2a5164118779b988d33d42ab1b6619d80a"
-        },
-        {
-          "file": "Dividende27.txt",
-          "sha256": "84fddb22ad10d85d305a1603484a83b54c8d2744287b0e885dbc7bc56e39f94c"
-        },
-        {
-          "file": "Dividende28.txt",
-          "sha256": "1b5e2bedab42c6e0c19f5df7dbcaf0d8cc353fe0e777771e044100f2b2debaf1"
-        },
-        {
-          "file": "Dividende29.txt",
-          "sha256": "eb24ac6bbf92fad8d840e8121940d31abb6b0ffd0b04e3691aa4c0815a3fc06b"
-        },
-        {
-          "file": "Dividende30.txt",
-          "sha256": "52c3c6fce474cb688dc651cfa82b49e47dd228bedad97a522e25515b49b2348f"
-        },
-        {
-          "file": "Dividende31.txt",
-          "sha256": "c9d669ff0c74bbd6c224f9c8cef55c631799081d03f493bdec5b07e51a156579"
-        },
-        {
-          "file": "Dividende32.txt",
-          "sha256": "48afa8064833299253b4325a755f77ae056f692dcabcc998bdab6901b94ffd68"
-        },
-        {
-          "file": "DividendeStorno01.txt",
-          "sha256": "5c3deb61a7222ef4c02b58844f54d0b3fd920fbacffa41992f0bb8ccae9348ed"
-        },
-        {
-          "file": "DividendeStorno02.txt",
-          "sha256": "b25fc2c650445a2bf2f3f9de2eb9e45a82bfb89fc89dff83cf16954f8d81760e"
-        },
-        {
-          "file": "DividendeStorno03.txt",
-          "sha256": "635c56a8bac836eabd41289299e822d29493d425ee629e89d86abce7075980ee"
-        },
-        {
-          "file": "Dividendo01.txt",
-          "sha256": "eb689b654ed41b372015d772309952f251d53e1181439626346c65f0c1c1aeda"
-        },
-        {
-          "file": "Einzahlungsabrechnung01.txt",
-          "sha256": "13ecd7d6236d41f8a846eca6887087b614b9e95ec96591a2ecaedcb41619f94c"
-        },
-        {
-          "file": "Einzahlungsabrechnung02.txt",
-          "sha256": "ed0a83a5b87c1acb9b0c08cbcaf7c6bd218fd4ea7ed1307e843483f0eba69705"
-        },
-        {
-          "file": "Einzahlungsabrechnung03.txt",
-          "sha256": "3ecea0cc12302c8bec3d1d55f77cfcfe93044366c4097870bd09536a05c00b63"
-        },
-        {
-          "file": "EstrattoContoRiassuntivo01.txt",
-          "sha256": "2b7b34b20d2f1d982e685ddbdf3c43e30b6da682bb3f66cfc2449582d286eb39"
-        },
-        {
-          "file": "ExAnte01.txt",
-          "sha256": "a32cea9c5eb5833dfdaeedbc0594525c42ee905dbb0007e66ed62185ecfb81e1"
-        },
-        {
-          "file": "ExAnte02.txt",
-          "sha256": "c1129501ee7d61edb0de7249eb586b31724c7b2bfb064a99ddca9a4275a5f5f2"
-        },
-        {
-          "file": "ExAnte03.txt",
-          "sha256": "18d4943d085953977fbce7c159f6d775617c0dee4da2975a6efb717194977cba"
-        },
-        {
-          "file": "ExAnte04.txt",
-          "sha256": "c8dccfdc3db828460462b5e7c8ca5be9548298e0a8809abc9932bca8e2834534"
-        },
-        {
-          "file": "ExAnte05.txt",
-          "sha256": "919ed9ced804576dee3dcec860240580ba02d6ee568313dbd0fa5d35d7bbd82a"
-        },
-        {
-          "file": "Fusion01.txt",
-          "sha256": "06d13804f54b11db1e89fec44236fa38a4339417ea893dd8e7f2b1804e10db5c"
-        },
-        {
-          "file": "Fusion02.txt",
-          "sha256": "2fcda1cd25ceb0f6c3d21be59005f8e7de6bf9cc578404745d886276ae51d040"
-        },
-        {
-          "file": "InformeDeIntereses01.txt",
-          "sha256": "ed3c734e6e2d043159a409859b3c3acb52f3eb2e8be8078404991e71427abc19"
-        },
-        {
-          "file": "InterestInvoice01.txt",
-          "sha256": "1a9c40bd0457b162f0ec570dac78020392f4a7dc6bb8ea7a3113d11925235411"
-        },
-        {
-          "file": "InterestInvoice02.txt",
-          "sha256": "c32f5b647b99dc8350096ab73cbdfb104b0c504f0c098ab7cfdc2248c5cf071e"
-        },
-        {
-          "file": "KapitalerhoehungGegenBar01.txt",
-          "sha256": "35ea496d5caa9c38e5b8d202c88e3798e06c8a119ad4e13696816adc99238db5"
-        },
-        {
-          "file": "Kapitalreduktion01.txt",
-          "sha256": "3b67fe869ef5367a0a511e8d44acb1edaa2d191c82a80f87d319855ba9cfb9de"
-        },
-        {
-          "file": "Kauf01.txt",
-          "sha256": "63aee2d71015d078638264e00343167e6234d1cf46b820ff94bc6f8ba715fd43"
-        },
-        {
-          "file": "Kauf02.txt",
-          "sha256": "bfdb0c28acdbff3a8dfff0a220995b828e245984c169e2adc7813d1cd04dd61d"
-        },
-        {
-          "file": "Kauf03.txt",
-          "sha256": "b7edda47364bf0e90641ccb04774270f0a5ec5d4a4d036c1be8d964dacdc9ad8"
-        },
-        {
-          "file": "Kauf04.txt",
-          "sha256": "084b8aa5ab5698badad30c180227eff593e443754da939d361a6b17f8469d7d4"
-        },
-        {
-          "file": "Kauf05.txt",
-          "sha256": "9e5bd1d207b6256d6c448212f40e54883315a2d1dd3c0e98476fce208e2d7a16"
-        },
-        {
-          "file": "Kauf06.txt",
-          "sha256": "93b1f209ee1c76165af601d6c3c98a64b23ca49ad46ff23e84928fd358fa97ad"
-        },
-        {
-          "file": "Kauf07.txt",
-          "sha256": "b2ec6d5e226a8060a3632ee92709258461dc4367e90da1982e0db5a95933c9a9"
-        },
-        {
-          "file": "Kauf08.txt",
-          "sha256": "07de5d8dc43936ed57f56ff1606c92d49b1c574b578d99c2a7f76feeae6c249f"
-        },
-        {
-          "file": "Kauf09.txt",
-          "sha256": "de1558d8a769076dd152388660184f8291ab9d935ac6e8aba85c96df5ffcfc47"
-        },
-        {
-          "file": "Kauf10.txt",
-          "sha256": "7db4c39061ae708bbc9e86bc5b92d69d2fab6016fb93ec487644031168c69e1f"
-        },
-        {
-          "file": "Kauf11.txt",
-          "sha256": "e7a0583a31969ab19dd6d6a9de7a15bd2f72847a1a2d616cde65661cfabce899"
-        },
-        {
-          "file": "Kauf12.txt",
-          "sha256": "ec7521f9c9442dd7b67cc6094ecbf0cb8b6d5e9ca97613b97a4a529daab55484"
-        },
-        {
-          "file": "Kauf13.txt",
-          "sha256": "3f392a2fd41c3afc3416f864659a7d0814e1687898f55008249e5b40caf3ba19"
-        },
-        {
-          "file": "Kauf14.txt",
-          "sha256": "0caddaeb35df2120b6a216d286cdfb6832b1aa049a98e45f73556eabb26144aa"
-        },
-        {
-          "file": "Kauf15.txt",
-          "sha256": "15cad249f761c8cfa6abe5bb66914dc763e6cd8b343e1d124287fc33b3c5cdf2"
-        },
-        {
-          "file": "Kauf16.txt",
-          "sha256": "18121ab68a7bca8674393af33442cf5a398215c9231ea3de067d45e4e85c6b45"
-        },
-        {
-          "file": "Kauf17.txt",
-          "sha256": "bc5d518cb752ac871e4849296b5a694d007f6a75f69dac46ef27177dc31d12e6"
-        },
-        {
-          "file": "Kauf18.txt",
-          "sha256": "ae182041b280459b2ca967606f2776548f5e002959bd3f78cb4535627e3954a7"
-        },
-        {
-          "file": "Kauf19.txt",
-          "sha256": "c7b140741c4b20fc9c843ca1d4ccf8b9713d7749dabd4530e752007125763d79"
-        },
-        {
-          "file": "Kauf20.txt",
-          "sha256": "d0b5df1f1ad323176157e205daba1c173ca8dc8ab1c7462801cc25866db17e9a"
-        },
-        {
-          "file": "Kauf21.txt",
-          "sha256": "4218a433b111821d8056753c101817b95d13bea7ced1a8bf92c828d7da2122d4"
-        },
-        {
-          "file": "Kauf22.txt",
-          "sha256": "11d38bc09ca71c964aa811afa0c440a6b4cc7baf4bfbf5120a71848e775e4013"
-        },
-        {
-          "file": "Kauf23.txt",
-          "sha256": "68df1350a785c885e4a720ba283c01d8b77db5fa026bde386cc2c76028c69843"
-        },
-        {
-          "file": "Kontoauszug01.txt",
-          "sha256": "9d4190eaf667f6031148838acf693d32ce319f57b4ef11dee177ee4fce0b43da"
-        },
-        {
-          "file": "Kontoauszug02.txt",
-          "sha256": "e639aba8807e0de2de44a78ade4b77be3a3a21bec9ee1e9077fd42012abe6ea8"
-        },
-        {
-          "file": "Kontoauszug03.txt",
-          "sha256": "cd97121188a0edf6457b3a6f63a48cb0a03d9d9171d2ab7cbfe520df8a6abff3"
-        },
-        {
-          "file": "Kontoauszug04.txt",
-          "sha256": "25b55237ac6fd00cc8d4c6353f7b03422865760790755b54c8c94f91871ca5b5"
-        },
-        {
-          "file": "Kontoauszug05.txt",
-          "sha256": "2cc0518516c27c2c57b957c4d6321ca9202c102f71a80b17ed80d06cc454e7a7"
-        },
-        {
-          "file": "Kontoauszug06.txt",
-          "sha256": "eed534cea08912e9b6611f88133ea01593c7f6f0ac463d5d5bd07b30d0e34d6f"
-        },
-        {
-          "file": "Kontoauszug07.txt",
-          "sha256": "a7f0cf91bf20762dd1fa0a09814f7744a608a46e4987027b462106c4c9283517"
-        },
-        {
-          "file": "Kontoauszug08.txt",
-          "sha256": "528be3fb8fad38bd93728898294a08dcdd3f47d384bfa7dfe15a60ca384fff9e"
-        },
-        {
-          "file": "Kontoauszug09.txt",
-          "sha256": "33633093fbfbffb105cc8fbd6e6eeb26737111e9d10b75a78c572793551a9429"
-        },
-        {
-          "file": "Kontoauszug10.txt",
-          "sha256": "b9c19b15c8ce0fa02f3bda503f45fa228029a1dc33898d80002484004a830c3a"
-        },
-        {
-          "file": "Kontoauszug11.txt",
-          "sha256": "049793df208b72e2d96c11c73dc346d331e78059b745b74a8ed0287f96b058a4"
-        },
-        {
-          "file": "Kontoauszug12.txt",
-          "sha256": "b40b0ba6d38ff00c6eedec4f6ace4673ec26a53f544eb80f281feaf8bdc75f90"
-        },
-        {
-          "file": "Kontoauszug13.txt",
-          "sha256": "5012817a04f57f498da502a9e46d5a1cc3f7ccdd3d3bf3bbe62bcc4dc6efeaac"
-        },
-        {
-          "file": "Kontoauszug14.txt",
-          "sha256": "8a264dc443c5642f262b528f39ab7a53f434347f8d31d3b5bd9aadf7d5f64e27"
-        },
-        {
-          "file": "Kontoauszug15.txt",
-          "sha256": "f9bc3d94e152797d3c98e77abe4f0c584ed534308578ed148dea2473a0f8450d"
-        },
-        {
-          "file": "Kontoauszug16.txt",
-          "sha256": "219199fa2a7f153ea2709a8c4f10579d149aab7614a5ba835fe388b716d89f3a"
-        },
-        {
-          "file": "Kontoauszug17.txt",
-          "sha256": "cc674875dc51fc8605fbf741edb67b89364cf250b5accf4813737c891132eb47"
-        },
-        {
-          "file": "Kontoauszug18.txt",
-          "sha256": "37abf886b8175a1fc60ef14a473c949a18425edd3b305d314b7caec07f9d5dcf"
-        },
-        {
-          "file": "Kontoauszug19.txt",
-          "sha256": "ed7780701c2bde24bc17edb0b049d237dee14a635c7f599a48ade16f4bd3633f"
-        },
-        {
-          "file": "Kontoauszug20.txt",
-          "sha256": "470aa14ef56cfe8a306815cb0ea0d4d7da49f58ce7d51552f13b70a9fa27cfbb"
-        },
-        {
-          "file": "Kontoauszug21.txt",
-          "sha256": "d12941d290434bed7c80630d009a077878a6097d5783150b19ecf4f1c10732a9"
-        },
-        {
-          "file": "Kontoauszug22.txt",
-          "sha256": "8e00beaa01f4db8452b90351133026ee454dddb188d8244646afcff2999c5482"
-        },
-        {
-          "file": "Kontoauszug23.txt",
-          "sha256": "1560eacd42951c5d7a7dd6f5080d5406dc92765535ab72935ae0c307dab22c1b"
-        },
-        {
-          "file": "Kontoauszug24.txt",
-          "sha256": "cf9e52f073c4a17562a0bbb473e6f5e7dc01b0ca4b2e5b071eb9676bdf2f35d4"
-        },
-        {
-          "file": "Kontoauszug25.txt",
-          "sha256": "124425e18375299b27a7325d757ce6ea596f44ef3a04a325139578734247480e"
-        },
-        {
-          "file": "Kontoauszug26.txt",
-          "sha256": "3da8a6908e519b734473d7eef15ee8049cc400abe959dec292d77f4946f34ad3"
-        },
-        {
-          "file": "Kontoauszug27.txt",
-          "sha256": "449fd091ce58c8afb4cf76a079a794b478c867d8eb7088a0d9e0748c24f010de"
-        },
-        {
-          "file": "Kontoauszug28.txt",
-          "sha256": "e659273ad746dc694c3f85ce6e8a3d3c98cdcea52a600ae8adeabb994b43db79"
-        },
-        {
-          "file": "Kontoauszug29.txt",
-          "sha256": "67c6080e35dacb58030e7cbe5866b949a0f3248004c1c894595258ee87be5069"
-        },
-        {
-          "file": "Kontoauszug30.txt",
-          "sha256": "85ad1bb62be661bc0062a1f7c62bd470b6a3a008f7b9d00b35054f9b457c422a"
-        },
-        {
-          "file": "Kontoauszug31.txt",
-          "sha256": "8c673ccc091d1245355cd5e6656cb72d7469199c0c92e22cd55bc1e04e2fe7bf"
-        },
-        {
-          "file": "Kontoauszug32.txt",
-          "sha256": "55c7ba46ff336cd719b41cadaf87c621dc374c12303bee694d0ffc1f40b62ed1"
-        },
-        {
-          "file": "Kontoauszug33.txt",
-          "sha256": "7578eff197fd641ac05af01152566b96e7491c1ceda53371f92c4b285df6a044"
-        },
-        {
-          "file": "Kontoauszug34.txt",
-          "sha256": "e9cd4cba3e24bf7cb48d467eb8a3f326da603d7c062eceddcbc421b417bac568"
-        },
-        {
-          "file": "Kontoauszug35.txt",
-          "sha256": "41e47cbebd1d0861424da4474caaab6cb1c3028ec887eadaf9bf63bea4e69a05"
-        },
-        {
-          "file": "Kontoauszug36.txt",
-          "sha256": "de759c61aba68b9d5ea660f17499485dfa780b28a48efde8167ea9beaa98ed48"
-        },
-        {
-          "file": "Kontoauszug37.txt",
-          "sha256": "ee15de40ee700e8dd8e3841ffee3cc32192091c2b6c091ee2ec8ddc16e925022"
-        },
-        {
-          "file": "Kontoauszug38.txt",
-          "sha256": "d70f0fc084df435928a695dca90ba0455eccff9fd45f93c4cb854c4877a29960"
-        },
-        {
-          "file": "Kontoauszug39.txt",
-          "sha256": "dd81b6ea684797b63de6a48d84745c7f53464837ae4fb2c8e1638b1983f9b691"
-        },
-        {
-          "file": "Kontoauszug40.txt",
-          "sha256": "20e9edf0f1780d6838c9d70aceae2c8d99cb332b8761c40605b3580e7b3a0dfb"
-        },
-        {
-          "file": "Kontoauszug41.txt",
-          "sha256": "136703f60dd22d3251664ac0c46bee9ccb76d5015015fd7aa802778bd96c6843"
-        },
-        {
-          "file": "LiquidacionDeValoresSaveback01.txt",
-          "sha256": "a716a503c980865a84eb640aa6c0b3c4bba6d6212ed5e8cf1c6e130ce9c77772"
-        },
-        {
-          "file": "PianoDinvestimento01.txt",
-          "sha256": "500a6d515149568d4b6c4140c126fba830499de93514ef9fb210d5b90c380086"
-        },
-        {
-          "file": "PlanDeInvestion01.txt",
-          "sha256": "38747e66623106da51868d35728b5cad45b7e529e5e64e0ace0d51af85383d17"
-        },
-        {
-          "file": "PlanDeInvestion02.txt",
-          "sha256": "f6ab825cffb6c3205a27c465b6f8ae4c4d707b81b81f6ead380cf495154de30a"
-        },
-        {
-          "file": "RapportDInterets01.txt",
-          "sha256": "05670b84f59163e897d250098ae8769fe57593b12cdc99551e9fa4b46b708384"
-        },
-        {
-          "file": "RapportDInterets02.txt",
-          "sha256": "0ee6ef2822e2b55509d792be7a2677749f2e8697e36daa1a470b593a016240ac"
-        },
-        {
-          "file": "ReglementDuVersement01.txt",
-          "sha256": "fefadb700ee6ab8b1f705a6d72e527880fc72278362254bbac62b26b4e5c5912"
-        },
-        {
-          "file": "ReleveDeCompte01.txt",
-          "sha256": "b58f22d8eb30dc61abfb019bb44af2a11caa3e284b397520aca8f21b2838f257"
-        },
-        {
-          "file": "ReleveDeCompte02.txt",
-          "sha256": "2e72837115f44f1c367be05ca4cd6a99077621c2831125d33d0e04b93e7bab7c"
-        },
-        {
-          "file": "ReleveDeCompte03.txt",
-          "sha256": "550d1a552a08b46aa09f7e0d11e942467b8b3fbe01446ec397b216970d05e41b"
-        },
-        {
-          "file": "Repayment01.txt",
-          "sha256": "f5d6211cfb01719d39bcff623c5d0d89067564390acddbf9db9321e706052acf"
-        },
-        {
-          "file": "RescontoInteressiMaturati01.txt",
-          "sha256": "14f2a259f66df71852a6b0dffc1a98332723720886270432d3bac73ec0cb8ba6"
-        },
-        {
-          "file": "Sell01.txt",
-          "sha256": "a418e58c6df8985d5b989d2a51912fbf96139136e47b0068fb251309ce91bb6b"
-        },
-        {
-          "file": "Sparplan01.txt",
-          "sha256": "1b759c0bfa5b4d6906255d231f9266ab5db4fae59daba4ea5ad635e511ed50f1"
-        },
-        {
-          "file": "Sparplan02.txt",
-          "sha256": "6af99edb66a50e01a76c7835bff3944d2b37f20b883c4c346d30c686e5c1cccd"
-        },
-        {
-          "file": "Sparplan03.txt",
-          "sha256": "93a8c8d370b1e96b2e6f9f99f87c5f502b74b6d381768834ddb64f0acf2f8641"
-        },
-        {
-          "file": "Sparplan04.txt",
-          "sha256": "01a34b543768dce9bd5ffeaad990737cc0410f510a9162b98d0359096ddc32f0"
-        },
-        {
-          "file": "Sparplan05.txt",
-          "sha256": "d490233e90d4ddaa2ea75ee17097fd9d1963429ca702d8d45a46a8b3c71a9684"
-        },
-        {
-          "file": "Sparplan06.txt",
-          "sha256": "18e2f7560390104588df5e35794a0e687ca4cc9061865303c3526135f34cd1e4"
-        },
-        {
-          "file": "Sparplan07.txt",
-          "sha256": "5e326e122b70f2af4ba5ed247397198d7d243a970cd577f27dd192c4b8b7cbea"
-        },
-        {
-          "file": "Sparplan08.txt",
-          "sha256": "d560cd8b34c4675a2c39c12c2834c1953bb7a85070e7c6c9f1444233a8d972da"
-        },
-        {
-          "file": "Sparplan09.txt",
-          "sha256": "200a2a63b6b07cc960878dd47372eddb7d4f208e2464501687571a01141fea5f"
-        },
-        {
-          "file": "Sparplan10.txt",
-          "sha256": "1445ead59299bae8da5a49bfcdbb9cb662207cd7e1fb7cf9a44fb55a45c75e60"
-        },
-        {
-          "file": "Sparplan11.txt",
-          "sha256": "6bb1fd1771a6cdcc5b1c60a20e0706169c07cedcbcc3ab1a93d08f4da984ddfa"
-        },
-        {
-          "file": "Sparplan12.txt",
-          "sha256": "36a244fd0db9a754c4852d6e9faebec00baf3b78734154f2a1a942089e361703"
-        },
-        {
-          "file": "Sparplan13.txt",
-          "sha256": "fd6958e83832f96b0a95ecfce9b9e76c2f6865ecd5468af50e8b8de4a705a0e3"
-        },
-        {
-          "file": "SpinOff01.txt",
-          "sha256": "b3485b075c2d8a739c426d44292d2cf21f5346eaf6e46a00880fa63ff5744818"
-        },
-        {
-          "file": "Split01.txt",
-          "sha256": "f4fe31ec74322ccb802a9c1a37cdf1ae89808e3410a70b894d57fed970ccbb44"
-        },
-        {
-          "file": "Steuerabrechnung01.txt",
-          "sha256": "06652bb302e4a001e00866a6e028052f675fc66e185a24204c0b07992a214074"
-        },
-        {
-          "file": "Steuerabrechnung02.txt",
-          "sha256": "2cd68547cfdc8e8769f05d2222b5c3df3cea5f7e3373dd249d0c4ddbbeefacbf"
-        },
-        {
-          "file": "Steuerabrechnung03.txt",
-          "sha256": "8d3c18e394e50709a8f09189a65fa461cd2e614c31b7cc21cc2389b2df26aa90"
-        },
-        {
-          "file": "Steuerabrechnung04.txt",
-          "sha256": "345973a8f24305e4f2ac3d3f288e964a6708ac05844da58297ff979f05cd6d8a"
-        },
-        {
-          "file": "Steuerkorrektur01.txt",
-          "sha256": "f7c13cd8de06bb2e060dcf7eefc693f331f1156161804a1701ae92cce02711dc"
-        },
-        {
-          "file": "SteuerlicherUmtausch01.txt",
-          "sha256": "cb06be5693258500ec4c8a0d28ba5be31db1244f9e197ebfd063e9ae3b5abae7"
-        },
-        {
-          "file": "SteuerlicherUmtausch02.txt",
-          "sha256": "b760785acfabb50a19e9ad84541a850f2cfa91e2c7fea035224b7b0f88fd35ea"
-        },
-        {
-          "file": "Steueroptimierung01.txt",
-          "sha256": "969f33b31b7261543416ea0f3f4a8c6a156eaa260abf80b1824148d1cfb36e67"
-        },
-        {
-          "file": "Steueroptimierung02.txt",
-          "sha256": "5ff12834d9645d4a55da0b59ee810fb6831a9166d65d7c3aa89ba374e397180f"
-        },
-        {
-          "file": "Steueroptimierung03.txt",
-          "sha256": "9bd60e9b7ba1608398f33dd2f88900125bc056156452e6f5db18e69a1d0868a4"
-        },
-        {
-          "file": "StornoSteuerkorrektur01.txt",
-          "sha256": "525ab5ccf58396e70cc05e79e58cd732df7c72098db1cb7d608f82d90e484d16"
-        },
-        {
-          "file": "Synthese01.txt",
-          "sha256": "2a2d7699ac48368b204af6ca33727f1d54f610fbe953a18173a286ff0ac8c47f"
-        },
-        {
-          "file": "Tilgung01.txt",
-          "sha256": "b917273e4b661cad8826ad4fe768e9cf92b373d5faca4f4f8024d86ba18a1f28"
-        },
-        {
-          "file": "Tilgung02.txt",
-          "sha256": "77ecb964a4cb6b334d87fca1ee3579efa8583de2baf4cc41fb78b6e4453d7fdd"
-        },
-        {
-          "file": "Tilgung03.txt",
-          "sha256": "f7908362e789397dea45f4137f3c0a673a5d5370dfc81f0d3c1bfa6d601677cd"
-        },
-        {
-          "file": "Titelumtausch01.txt",
-          "sha256": "038ce2da64bf02a47a1ded8dd62058a870ecfc656eb1117ed5f10d69d49aeefb"
-        },
-        {
-          "file": "TransaccionesDeCuenta01.txt",
-          "sha256": "0f60e4ffb931af6269b748a30e6dece04ab3a197ad1f9f34a9fdfdabdfc225ea"
-        },
-        {
-          "file": "TransaccionesDeCuenta02.txt",
-          "sha256": "d16421a9db3d18bdb76dc5b04677320ac74ad176f91efbde711a4de0237ae832"
-        },
-        {
-          "file": "TransaccionesDeCuenta03.txt",
-          "sha256": "bef43d91c7a6ead8a320e5a70c287113c3b7a1a770b1ea3eb14727c98980ba79"
-        },
-        {
-          "file": "TransaccionesDeCuenta04.txt",
-          "sha256": "f9bf696aee84fe494e60153a3c8a63c3bf2b3e65f8f272913c3bc7496917e609"
-        },
-        {
-          "file": "TransaccionesDeCuenta05.txt",
-          "sha256": "15ced866fd8c9a85e6de850c372516066d7ec1a092c21c77d751b8490cadf37b"
-        },
-        {
-          "file": "TransaccionesDeCuenta06.txt",
-          "sha256": "b9dd55ce48a90555347eba405e4dcdb828d177b7f9a12acd473305d33698d330"
-        },
-        {
-          "file": "TransaccionesDeCuenta07.txt",
-          "sha256": "f6b5331632d96aa056403cbfd482fa84776465c5b4038bdbe5d7dcb8e83c8c2c"
-        },
-        {
-          "file": "TransaccionesDeCuenta08.txt",
-          "sha256": "3658f11ff2b12f4515093e94de44f9532f839dbc9846d275b4031a8da8c10852"
-        },
-        {
-          "file": "TransaccionesDeCuenta09.txt",
-          "sha256": "a8075f400eb91af575f0061e7a69bd232b259bdfb5d76f7d1a0cac9b5558c4cb"
-        },
-        {
-          "file": "TransaccionesDeCuenta10.txt",
-          "sha256": "2c0298767f36907c2ada96ba5eea3f2860c782140c4722446fd8c3d7994cff77"
-        },
-        {
-          "file": "Ueberweisungsdetails01.txt",
-          "sha256": "9e28ea7123f962b4ac3437fffb695bec925385470829af94f531a25e36855ad1"
-        },
-        {
-          "file": "Ueberweisungsdetails02.txt",
-          "sha256": "87913a0029ae51ae07efc063f66def5185d5c873e51e6fc3ee67dad978e9415f"
-        },
-        {
-          "file": "Umtausch01.txt",
-          "sha256": "eea1b5f87276b8b13f500bc50a396b0cf05b8d804cce806027ce38185829e9bd"
-        },
-        {
-          "file": "Umtausch02.txt",
-          "sha256": "3ba91b2e0483949c7db5cf0f1288ab03485978a4738dcb5a2d2955026df6a501"
-        },
-        {
-          "file": "Venta01.txt",
-          "sha256": "08149d4c3c1d9664e02497e103972f8b36ad92ccdc69d08cd5fb1fc30d7b02b4"
-        },
-        {
-          "file": "Vente01.txt",
-          "sha256": "30f0fcaf2353ec59f69c2e6ee7b2028499014470037c7c402075ea4532c3cca1"
-        },
-        {
-          "file": "Vergleichsverfahren01.txt",
-          "sha256": "78f6127138d3de2ef206696a2540deb66d0e3a2ab72e80612c39fed2b885a62d"
-        },
-        {
-          "file": "Verkauf01.txt",
-          "sha256": "776f0c8c3e58adab7c0c8b8de129add5a80463b3b33e186af2b1e7e81910d8e3"
-        },
-        {
-          "file": "Verkauf02.txt",
-          "sha256": "9073e81569d89f6b2136ac1ea0d75ffa3500ef4db97e1f2526ceea5e9bbf2fb7"
-        },
-        {
-          "file": "Verkauf03.txt",
-          "sha256": "be6fa06a89ef19bc0a8efeb59b77099b1228c99cec4f6bef53604557fdba7a44"
-        },
-        {
-          "file": "Verkauf04.txt",
-          "sha256": "9d9065d5d3e9475e80688c8ed63022fe532bf9a44a9b9d5db0d680e394a2b15d"
-        },
-        {
-          "file": "Verkauf05.txt",
-          "sha256": "ef8b5de1c8dde5264a55d9adac6315f4040622bba395ff36afa1c04156f91f00"
-        },
-        {
-          "file": "Verkauf06.txt",
-          "sha256": "c586ec939e4af96221ecd4974929473ea0509a201e377c4b41d69dea6a382447"
-        },
-        {
-          "file": "Verkauf07.txt",
-          "sha256": "b84c69a66100971170befdfb5d66d81bfb613983f826a3ff644c5357642c58d6"
-        },
-        {
-          "file": "Verkauf08.txt",
-          "sha256": "c91507fa3d696a78e6358bfbfe740af871267aef261ea4d83819b62297e95422"
-        },
-        {
-          "file": "Verkauf09.txt",
-          "sha256": "bda27a21cd13ea54bceb7347c79dc6994b1cae615c2ac83391eb4baa78c13787"
-        },
-        {
-          "file": "Verkauf10.txt",
-          "sha256": "317fef5f9d3506bf83f32ffd3fc009d2bc3374da89200a7c2553057e70496665"
-        },
-        {
-          "file": "Verkauf11.txt",
-          "sha256": "9cdfe57ffdce8fdf6021e1514abd5162574e8ceef6caa83086368c96a1c93f99"
-        },
-        {
-          "file": "Verkauf12.txt",
-          "sha256": "f956a7ae28184443ee30f7db3a6fb9aa0b36f884cbe6382c456a2003fbe223e5"
-        },
-        {
-          "file": "Verkauf13.txt",
-          "sha256": "db93637be3f8088e46b1c9776c15692a8d12e5c021066d6954c261f2a507345a"
-        },
-        {
-          "file": "Verkauf14.txt",
-          "sha256": "2ba61f932848f2d08f96fceed78353c67d6b373bfbdfd755b8a545690d606cfa"
-        },
-        {
-          "file": "Verkauf15.txt",
-          "sha256": "eea34824bf46d3647176fe406b58addee4734ab2b3d2b9232d4c96ddc4d70627"
-        },
-        {
-          "file": "Verkauf16.txt",
-          "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
-        },
-        {
-          "file": "Vorabpauschale01.txt",
-          "sha256": "9cb9a3e51ad96462cbc675a89afa236485609de2a1a74f166c21d72b592c3b14"
-        },
-        {
-          "file": "Vorabpauschale02.txt",
-          "sha256": "5127bed93248d1320c27703ae133e41e4e17116f6735e2c429cddbe860051d48"
-        },
-        {
-          "file": "Vorabpauschale03.txt",
-          "sha256": "4d6795551fb67e65550a7d9563e84c9c7a8768b14d667b2685fcc2c59fb2a6a2"
-        },
-        {
-          "file": "Vorabpauschale04.txt",
-          "sha256": "1df9f17d2960b1047119f5b165888cc45c11c18f272fa05a383d54a1a6298387"
-        },
-        {
-          "file": "Vorabpauschale05.txt",
-          "sha256": "dfd1ac1ef61d9c58f558f344c760b5db43b5aae9048adadc9d5e8ce504ff890c"
-        },
-        {
-          "file": "Zinsabrechnung01.txt",
-          "sha256": "0a19279cf05d49ceee446ab08b9361a1d630596fa54760074d586ac12066def5"
-        },
-        {
-          "file": "Zinsabrechnung02.txt",
-          "sha256": "d104a7ade6822b2ffbdeac6bd93b9a8cd9c169cc7ccf2d407bd36268cbb4414d"
-        },
-        {
-          "file": "Zinsabrechnung03.txt",
-          "sha256": "0f53863b65990846bc5abd0da040881b8a6907ef85072e7ebaafad69c3100e79"
-        },
-        {
-          "file": "Zinsabrechnung04.txt",
-          "sha256": "a3af2bbb094adb6004aa6891fa9ad1a3c3e920862436ce736bcd0b7b74f35261"
-        },
-        {
-          "file": "Zinsabrechnung05.txt",
-          "sha256": "c9f11c05912655800f4e500131f86cee079b0731e87d2138191fac627d4cb96a"
-        },
-        {
-          "file": "Zinsabrechnung06.txt",
-          "sha256": "29ab855f078523b2fb84b174cb72b48c5f683f6373c79ac31def1941b08fcb9a"
-        },
-        {
-          "file": "Zinsabrechnung07.txt",
-          "sha256": "3b1552f468fd128590fe1a1b4db8022aff52f737b6dfafc73f8274b7be34df45"
-        },
-        {
-          "file": "Zinsabrechnung08.txt",
-          "sha256": "42f12493d4c5d91846893bd1c79f8c533ccc16ce4b684df770e7c1266e99c42f"
-        },
-        {
-          "file": "Zinsabrechnung09.txt",
-          "sha256": "01de3ab0fb16b357f2353886483514f910eb9ad1b09ade0699bc15663bf3b36d"
-        },
-        {
-          "file": "Zinsabrechnung10.txt",
-          "sha256": "4c2a2bc0198dd6efbce9e051f13eba6f09e4c18d6accf5a065c2512b9d73efe5"
-        },
-        {
-          "file": "Zinsabrechnung11.txt",
-          "sha256": "83bc19aca2eaadb26fe3466c56e2f34bd2eb4e0b9fcb35bd32136558c39e4286"
-        },
-        {
-          "file": "Zwangsuebernahme01.txt",
-          "sha256": "a986898ddb61ea771cb503ce295c5b2b40f39555af18b1e3567ec8d80a17fffe"
-        },
-        {
-          "file": "ipo01.txt",
-          "sha256": "65b767a0fc37b513e245ff984b05e870e7ad570a4defc8ebdb91cbd869fe9334"
-        }
-      ],
-      "executedAt": "2026-11-06T07:05:48.123761+00:00"
-    },
-    "originalReference": "reference/traderepublic-complete/original.pp-0.90.0.json",
-    "originalReferenceSha256": "7f9d55609f979bf5157dff7d2bb8f013ce5f5ad8625de0badf64c261697d28be",
-    "originalSourceSha256": "b990d4c74d27767245dfbc8f6c88eb37e7c57ea140430e965518a7958ecd1a3b",
-    "harnessSnapshot": "reference/traderepublic-complete/oracle/PdfOracle.java",
-    "sourcesSha256": {
-      "native/Sources/PortfolioIO/PDFImport.swift": "34ae522c9dd123b0b760a4589d1a99682b0c5827924e09e43b48cffeb61010b5",
-      "native/Sources/PortfolioIO/TradeRepublicCash.swift": "fad4c477bbba7f0e1b5f5dec642c349fcff8434b980ca53f0a4f745af71c606a",
-      "native/Sources/PortfolioIO/TradeRepublicFields.swift": "f7ab9bb71c07b1e54f3940b7fdf04426540a20b78f7377ea124e56e507d23235",
-      "native/Sources/PortfolioIO/TradeRepublicAdvanceTax.swift": "838035ce592aea49715c16e0d767d61b1cfc6e5ee7a538b52954c1952212c721",
-      "native/Checks/TradeRepublicChecks.swift": "e4176032da4ef56dc285d92456fc12fbbf83d4fd97afed57463285b2db5201dd"
-    },
-    "supportManifestSha256": "1684b57af6e94d172ce0051a496fe86aa11fd67e0c603f0475f72425673ff416",
-    "isolatedPackageSha256": "607b9344ad939aa9695f8a7293cdbcc19081c7dbfe03d9be14f4ac9f8662cb74",
-    "isolatedExecutableSha256": "6958e5660e5981fe7a440c6221eb4025bef182981887414526be0f80d833735f",
-    "nativeResultsSha256": "8b709a7b7fcef99e00c91e8528b4ed9b34ef170e8e15f76c8a69a6fd44bc3962",
-    "nativeCheckLogSha256": "2c595db74ae0eb869d0e528ee27c4404a0ae38b3bf48cc49abcd5f8db77618b2"
-  }
+  ]
 }

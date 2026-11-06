@@ -1,0 +1,821 @@
+{
+  "cases": [
+    {
+      "id": "new",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "existing",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-existing",
+          "name": "Existing",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-existing",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-existing",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "wrong-existing",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-existing",
+          "name": "Existing",
+          "isin": "US0378331005",
+          "currency": "EUR",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-existing",
+          "isin": "US0378331005",
+          "securityCurrency": "EUR",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-existing",
+          "isin": "US0378331005",
+          "securityCurrency": "EUR",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "zero-value",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "0",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "0",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "zero-shares",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "negative-shares",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "missing-date",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2026-11-06T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2026-11-06T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "missing-quote-date",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2026-11-06",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "missing-shares",
+      "statuses": [],
+      "securities": [],
+      "transactions": [],
+      "errors": [
+        "java.io.IOException: Zeile 1: Pflichtfeld fehlt: Stück (Daten: [2025-01-02, , US0378331005, , , Apple, 250.00, USD, , synthetic, 2025-01-02, 125.00, , ])"
+      ],
+      "securityCount": 0
+    },
+    {
+      "id": "invalid-quote",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": []
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [
+        "java.io.IOException: Zeile 1: Fehler bei Umwandlung von 'bad' mit dem Muster 'null' (Daten: [2025-01-02, , US0378331005, , , Apple, 250.00, USD, 2, synthetic, 2025-01-02, bad, , ])"
+      ],
+      "securityCount": 1
+    },
+    {
+      "id": "time",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T10:11",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T10:11",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "zero-quote",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "negative-value",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": [
+            {
+              "date": "2025-01-02",
+              "value": "12500000000"
+            }
+          ]
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    },
+    {
+      "id": "no-quote",
+      "statuses": [
+        {
+          "message": "",
+          "code": "OK"
+        },
+        {
+          "message": "",
+          "code": "OK"
+        }
+      ],
+      "securities": [
+        {
+          "id": "security-new",
+          "name": "Apple",
+          "isin": "US0378331005",
+          "currency": "USD",
+          "ticker": null,
+          "feed": null,
+          "prices": []
+        }
+      ],
+      "transactions": [
+        {
+          "ownerId": "account-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "0",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        },
+        {
+          "ownerId": "portfolio-primary",
+          "type": "BUY",
+          "date": "2025-01-02T00:00",
+          "amount": "25000",
+          "currency": "USD",
+          "shares": "200000000",
+          "note": "synthetic",
+          "securityId": "security-new",
+          "isin": "US0378331005",
+          "securityCurrency": "USD",
+          "units": []
+        }
+      ],
+      "errors": [],
+      "securityCount": 1
+    }
+  ],
+  "provenance": {
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "engine": "PP 0.90.0 CSV extractor and actual InsertAction.apply",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "3df0885e1f54b95bc8150469a3f0b46d7c931f5d8d7e2859922edd4fe928d260",
+    "runnerSha256": "b43533989b39ea601c5bbffa4a99ae24edb676a42dbc5527b8539e8cf0ad7c39",
+    "fixtureSha256": "578c30a2e1ebaa93072521c6df39e3b4945e72fd7febf6778dd71c4c54165491",
+    "executedAt": "2026-11-06T08:20:09.228179+00:00",
+    "locale": "de-DE",
+    "limits": "Synthetic row arrays with explicit column formats; CSV UI and text tokenizer not executed. Missing quote date uses original LocalDate.now and actual execution day."
+  }
+}

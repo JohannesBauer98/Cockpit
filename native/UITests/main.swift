@@ -52,14 +52,14 @@ let lookupDocument = PortfolioDocument(
   securities: [searchSecurity], accounts: [euroAccount, dollarAccount],
   portfolios: [firstPortfolio, secondPortfolio], transactions: [cashTrade, portfolioTrade])
 let cashDefaults = BookingDefaults(
-  lookupDocument, context: BookingContext(ownerId: dollarAccount.id, type: "DIVIDENDS"))
+  lookupDocument, context: BookingContext(owner: .account(dollarAccount.id), type: "DIVIDENDS"))
 try require(
   cashDefaults.ownerType == "account" && cashDefaults.ownerId == dollarAccount.id
     && cashDefaults.type == "DIVIDENDS" && cashDefaults.currency == "USD"
     && cashDefaults.peerAccountId.isEmpty,
   "Buchung aus dem Kontojournal übernimmt Konto, Währung und Buchungsart")
 let depotDefaults = BookingDefaults(
-  lookupDocument, context: BookingContext(ownerId: secondPortfolio.id, type: "SELL"))
+  lookupDocument, context: BookingContext(owner: .portfolio(secondPortfolio.id), type: "SELL"))
 try require(
   depotDefaults.ownerType == "portfolio" && depotDefaults.ownerId == secondPortfolio.id
     && depotDefaults.type == "SELL" && depotDefaults.currency == "USD"
@@ -67,7 +67,7 @@ try require(
   "Buchung aus dem Depotjournal übernimmt Depot und Verrechnungskonto")
 let scopedDefaults = BookingDefaults(lookupDocument, context: BookingContext(type: "INTEREST"))
 let unsupportedDefaults = BookingDefaults(
-  lookupDocument, context: BookingContext(ownerId: euroAccount.id, type: "TRANSFER_IN"))
+  lookupDocument, context: BookingContext(owner: .account(euroAccount.id), type: "TRANSFER_IN"))
 try require(
   scopedDefaults.ownerType == "account" && scopedDefaults.type == "INTEREST"
     && unsupportedDefaults.ownerId == euroAccount.id && unsupportedDefaults.type == "DEPOSIT",
@@ -1548,8 +1548,10 @@ if case .pie(let slices, _) = grouped.report {
 let investments = advanced.evaluate(
   DashboardWidget(type: "HEATMAP_INVESTMENTS", configuration: ["NET_GROSS": "GROSS"]),
   kind: .investmentsHeatmap, interval: interval)
-if case .heatmap(let months, _) = investments.report {
-  try require(approximate(months.first?.value, 95), "Bruttoinvestition zieht Kaufgebühren ab")
+if case .investmentHeatmap(let years, let currency, let showsAverage) = investments.report {
+  try require(
+    years.first?.months.first == 9500 && currency == "EUR" && !showsAverage,
+    "Bruttoinvestition zieht Kaufgebühren ab")
 } else {
   throw CheckFailure(description: "Investitionsübersicht fehlt")
 }
@@ -2638,7 +2640,7 @@ try require(
   let journal = BookingJournal(journalDocument)
   try require(
     journal.rows(scope: .all) == [purchase, deposit, outgoing]
-      && journal.rows(scope: .owner(dollarAccount.id)).map(\.id) == [cashTrade.id, incoming.id],
+      && journal.rows(scope: .owner(.account(dollarAccount.id))).map(\.id) == [cashTrade.id, incoming.id],
     "Gesamtjournal entdoppelt Geschäfte, Kontojournal zeigt eigene gespeicherte Beine")
   let grouped = journal.rows(scope: .group(group.id))
   try require(
@@ -2944,7 +2946,11 @@ count += try runPlanPreviewChecks()
 count += try runPDFImportDetailChecks()
 count += try runAppModelTransferChecks()
 count += try runAppModelSecurityCSVChecks()
+count += try runAppModelPositionCSVChecks()
+count += try runAppModelDeliveryReversalChecks()
+try runTypedLedgerOwnerChecks { try require($0, $1) }
 try checkDashboardYearlyHeatmap()
 try checkDashboardMonthlyHeatmap()
+count += try runInvestmentHeatmapViewChecks()
 
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

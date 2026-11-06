@@ -1,0 +1,410 @@
+{
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "jarSha256": {
+      "name.abuchen.portfolio_0.90.0.jar": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "name.abuchen.portfolio.ui_0.90.0.jar": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587"
+    },
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "5263f82c266b32e5cf6fadb7669ab319ce018bcad78c0a52ed95dd7c7fc30f75",
+    "runnerSha256": "be9a5cc0a938a4dc3d21343683bdb79464e1bd42eb77bf5077a0ce7e9edac8c8"
+  },
+  "cases": [
+    {
+      "id": "standard",
+      "input": "payments-charges.xml",
+      "inputSha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59",
+      "fromDate": "2025-01-15",
+      "endDate": "2025-06-15",
+      "scope": "client",
+      "earningType": null,
+      "netGross": null,
+      "layout": null,
+      "rates": {},
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ"
+      ],
+      "rows": [
+        {
+          "label": "2025",
+          "values": [
+            "100500",
+            "0",
+            "0",
+            "0",
+            "-30000",
+            "0",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "70500"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brutto",
+      "input": "payments-charges.xml",
+      "inputSha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59",
+      "fromDate": "2025-01-15",
+      "endDate": "2025-06-15",
+      "scope": "client",
+      "earningType": null,
+      "netGross": "GROSS",
+      "layout": "AVERAGE",
+      "rates": {},
+      "rows": [
+        {
+          "values": [
+            "100000",
+            "0",
+            "0",
+            "0",
+            "-30000",
+            "0",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "70000",
+            "11667"
+          ],
+          "label": "2025"
+        }
+      ],
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "⌀"
+      ]
+    },
+    {
+      "id": "zugaenge",
+      "input": "payments-charges.xml",
+      "inputSha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59",
+      "fromDate": "2024-12-15",
+      "endDate": "2025-06-15",
+      "scope": "client",
+      "earningType": "INVESTMENTS",
+      "netGross": null,
+      "layout": "AVERAGE",
+      "rates": {},
+      "rows": [
+        {
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "0",
+            "0",
+            "0"
+          ],
+          "label": "2024"
+        },
+        {
+          "values": [
+            "100500",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "100500",
+            "16750"
+          ],
+          "label": "2025"
+        }
+      ],
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "⌀"
+      ]
+    },
+    {
+      "id": "depot-uebertrag",
+      "input": "dashboard-investment-transfer.xml",
+      "inputSha256": "125ae29d531524d7842e22db1d1153d6367611ed2e18cced0270472cceaae678",
+      "fromDate": "2024-06-30",
+      "endDate": "2024-07-05",
+      "scope": "portfolio",
+      "earningType": null,
+      "netGross": null,
+      "layout": "AVERAGE",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "⌀"
+      ],
+      "rates": {},
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "12345",
+            null,
+            null,
+            null,
+            null,
+            null,
+            "12345",
+            "12345"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alle-depots",
+      "input": "dashboard-investment-transfer.xml",
+      "inputSha256": "125ae29d531524d7842e22db1d1153d6367611ed2e18cced0270472cceaae678",
+      "fromDate": "2024-06-30",
+      "endDate": "2024-07-05",
+      "scope": "client",
+      "earningType": null,
+      "netGross": null,
+      "layout": "AVERAGE",
+      "rates": {},
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "⌀"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "0",
+            null,
+            null,
+            null,
+            null,
+            null,
+            "0",
+            "0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "anteilig",
+      "input": "dashboard-investment-transfer.xml",
+      "inputSha256": "125ae29d531524d7842e22db1d1153d6367611ed2e18cced0270472cceaae678",
+      "fromDate": "2024-06-30",
+      "endDate": "2024-08-01",
+      "scope": "weighted",
+      "earningType": null,
+      "netGross": "GROSS",
+      "layout": "AVERAGE",
+      "rates": {},
+      "rows": [
+        {
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "6172",
+            "0",
+            null,
+            null,
+            null,
+            null,
+            "6172",
+            "3086"
+          ],
+          "label": "2024"
+        }
+      ],
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "⌀"
+      ]
+    },
+    {
+      "id": "historisches-fx",
+      "input": "payment-fx.xml",
+      "inputSha256": "6c9cd444b6d57ab6bcf0b6b267ca56f7c381c76976a829c19ac65e9b7d28f6b2",
+      "fromDate": "2025-01-15",
+      "endDate": "2025-06-15",
+      "scope": "client",
+      "earningType": null,
+      "netGross": "GROSS",
+      "layout": "AVERAGE",
+      "rates": {
+        "2025-01-02|USD": "0.9228497601",
+        "2025-02-02|USD": "0.9228497601",
+        "2025-05-01|USD": "0.9228497601",
+        "2025-06-01|USD": "0.9228497601"
+      },
+      "rows": [
+        {
+          "values": [
+            "92285",
+            "55371",
+            "0",
+            "0",
+            "-77519",
+            "-35991",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "34146",
+            "5691"
+          ],
+          "label": "2025"
+        }
+      ],
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "⌀"
+      ]
+    },
+    {
+      "id": "monatsende",
+      "input": "payments-charges.xml",
+      "inputSha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59",
+      "fromDate": "2025-06-30",
+      "endDate": "2025-06-30",
+      "scope": "client",
+      "earningType": null,
+      "netGross": null,
+      "layout": "AVERAGE",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "⌀"
+      ],
+      "rates": {},
+      "rows": []
+    }
+  ]
+}

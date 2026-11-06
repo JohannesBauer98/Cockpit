@@ -357,6 +357,8 @@ private struct DashboardReportView: View {
       DashboardYearlyHeatmapView(matrix: matrix)
     case .monthlyHeatmap(let matrix):
       DashboardMonthlyHeatmapView(matrix: matrix)
+    case .investmentHeatmap(let rows, let currency, let showAverage):
+      DashboardInvestmentHeatmapView(rows: rows, currency: currency, showAverage: showAverage)
     case .allocation(let value, let kind):
       DashboardAllocationChart(value: value, kind: kind)
     case .pie(let slices, let currency):

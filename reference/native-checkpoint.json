@@ -1,28 +1,28 @@
 {
-  "checkedAt": "2026-11-06T07:53:08.680020+00:00",
-  "runId": "20261106T074644Z-41a6d300",
+  "checkedAt": "2026-11-06T08:43:27.203409+00:00",
+  "runId": "20261106T083634Z-3430b456",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "45ee1c3691a8538c0ad8d817c88a1e8d7ab94dcbdf862223c083e62bbee08e84",
+  "sourceTreeSha256": "91ec2f412af564f0e6eba97dd44c55aeb39eccb285900b14041ead8c6360f5e2",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "3667b620011c79b45c573aaf35f7be0670e50cebae79ab44c069d6e12dde6ab4",
+  "releaseBinarySha256": "4f4a74b0fa00e8ae59903fa2f516ed4df90ce4afcd3963280d0047a960faad17",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 5637,
+    "total": 5964,
     "core": 1321,
-    "xmlAndImports": 2424,
+    "xmlAndImports": 2751,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 1509,
+  "nativeViewAssertions": 1556,
   "optimizedNativeChecks": {
-    "total": 5637,
+    "total": 5964,
     "core": 1321,
-    "xmlAndImports": 2424,
+    "xmlAndImports": 2751,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
@@ -58,42 +58,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T074644Z-41a6d300/factory.log",
+      "path": ".local/releases/20261106T083634Z-3430b456/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T074644Z-41a6d300/factory-tests.log",
-      "sha256": "6d5e07a1b0b3f1bdde73abe27873dc658393bdc384fd858a7ca6b773c6e09595",
+      "path": ".local/releases/20261106T083634Z-3430b456/factory-tests.log",
+      "sha256": "532cddc0d069e2473e3becb8f8111110eb1a8fe32526744a154fcc6a8800eaf7",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T074644Z-41a6d300/native-checks.log",
-      "sha256": "84db631ee3ea2016e1a424b50b4ae65345e4ed7f7db6b8d4b780588b3b1a307f",
+      "path": ".local/releases/20261106T083634Z-3430b456/native-checks.log",
+      "sha256": "e279573d6847d2531b265cd55c4a6f18c142ee277ba509d0059aeea542de44a6",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T074644Z-41a6d300/optimized-native-checks.log",
-      "sha256": "4809ee5e14dd8bc39872ba5ba83c41a67ac68601a7acec966bd6d67a69ca8ec7",
+      "path": ".local/releases/20261106T083634Z-3430b456/optimized-native-checks.log",
+      "sha256": "80c9f376ea85c6a3ec0b37ed3e1b730559134b713082e9833af6f4da70679a86",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T074644Z-41a6d300/view-checks.log",
-      "sha256": "27df5083ce92a9e1f8113919187e74add383e9734a2b4099cf13ba5a2fe39ec0",
+      "path": ".local/releases/20261106T083634Z-3430b456/view-checks.log",
+      "sha256": "06ae8854088a6f96d2a2e4c05c4d168a57c0fa941cb50f42ae194d79c52278b0",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T074644Z-41a6d300/release-build.log",
-      "sha256": "6cc79e8e51969784cb05a3f2578386e29c8314a9044b4efe3a557d694d220f34",
+      "path": ".local/releases/20261106T083634Z-3430b456/release-build.log",
+      "sha256": "6df84a2c29fd0b986eeb1dbefa0177767e0938a68df091f20caaf85b90e39a01",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T074644Z-41a6d300/signature.log",
+      "path": ".local/releases/20261106T083634Z-3430b456/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "ae1d322152cf5ea830d4d95c1362a7962e36d1de232322456782578dfcb2bec1",
+  "verificationInputsSha256": "70dc4f3bc7a3ed04d4342f3fb6dfa99994ce0093e2abc7adb3f094aaa5143348",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -120,7 +120,7 @@
   },
   "limitations": [
     "Full product parity is not established.",
-    "Limited visible smoke test of prior build7e5cfd0 confirmed startup, overview and isolated new file. New test-version dialogs and full interactive workflow coverage remain pending.",
+    "Visible iteration 2 smoke test passed on an isolated synthetic database. Undo via the native menu worked. Cmd+Z did not trigger in the tested journal focus. Full workflow, keyboard/focus, dark mode and multiwindow verification remain partial.",
     "Seven OAuth protocol checks include real loopback callbacks with simulated identity responses; real user login and Keychain flow remain untested.",
     "All 63 dashboard IDs have rendering paths; custom configurations and filter/data-series variants remain partial.",
     "PDF support covers 13 bank families partially; 129 registered PP importers remain pending.",
@@ -460,6 +460,23 @@
     ],
     "scope": "Explicit two-target CSV transfers, actual AppModel/SQLite transfer commit, bounded payment lots/phases, monthly heatmap and Deutsche Bank subset. See per-report limits; no full product parity or interactive GUI claim."
   },
+  "tradeRepublicTestVersionEvidence": {
+    "status": "passed",
+    "releaseRunId": "20261106T074644Z-41a6d300",
+    "reports": [
+      "reference/native-traderepublic-complete.comparison.json",
+      "reference/native-security-csv.comparison.json",
+      "reference/native-plan-preview.comparison.json",
+      "reference/native-testable-workflows.comparison.json"
+    ],
+    "scope": "Trade Republic119/248 with129 blocked/unimplemented variants; security master CSV; PDF details, editor/document stamps and matching plan calendar. Other new bank ports deferred by user."
+  },
+  "priorBuildGUISmokeEvidence": {
+    "status": "passed",
+    "report": "reference/native-gui-smoke-7e5cfd0.comparison.json",
+    "releaseCommit": "7e5cfd0",
+    "scope": "Historical prior build only; no GUI parity claim for this source checkpoint."
+  },
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -494,28 +511,49 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 672,
-    "skipped": 6,
-    "unsupported": 282,
+    "matched": 741,
+    "skipped": 11,
+    "unsupported": 208,
     "total": 960,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "ec69a88eb1ac407f65360ca9382250d5533971639bc24d2df3d03c05a87b0004"
+    "reportSha256": "da231458543c3855416842d2f7c1917a138c129d01718a356e3ab0d8e74ae931"
   },
-  "tradeRepublicTestVersionEvidence": {
-    "status": "passed",
-    "releaseRunId": "20261106T074644Z-41a6d300",
-    "reports": [
-      "reference/native-traderepublic-complete.comparison.json",
-      "reference/native-security-csv.comparison.json",
-      "reference/native-plan-preview.comparison.json",
-      "reference/native-testable-workflows.comparison.json"
+  "iteration2Evidence": {
+    "tradeRepublic": "reference/native-traderepublic-complete.comparison.json",
+    "publicCorpusCases": "reference/native-pdf-corpus.comparison.json",
+    "domain": "reference/native-iteration-2-domain.comparison.json",
+    "privateOriginalRefresh": {
+      "passed": true,
+      "date": "2026-11-05",
+      "fields": [
+        "date",
+        "baseCurrency",
+        "units",
+        "counts",
+        "balances",
+        "holdings",
+        "performance"
+      ],
+      "reportSha256": "e58cff5d69e0c3d764f86c0852d93dbe7f622490bd4a1340c3f8cb915d6ddcc5"
+    }
+  },
+  "iteration2GUIEvidence": {
+    "passed": true,
+    "checkedAt": "2026-11-06T08:58:25.333612+00:00",
+    "releasedBinarySha256": "4f4a74b0fa00e8ae59903fa2f516ed4df90ce4afcd3963280d0047a960faad17",
+    "unsignedMachOSha256": "671ee324f6b8843b6d767710cc951561f3ddb97cd1525a4999ffcc7af3353419",
+    "isolation": "Separate application identity, ad-hoc signature and synthetic SQLite workspace. Unsigned Mach-O bytes match the production bundle.",
+    "observed": [
+      "Native window, grouped sidebar, total value, assets, holdings and allocation ring. Switched to time-weighted return.",
+      "Selected CSV and explicit account/depot, expanded review and observed new purchase in the booking journal.",
+      "Reviewed and changed a standalone inbound delivery to outbound. Reversed through the native Edit menu.",
+      "Imported a synthetic, fixture-derived crypto PDF through PDFKit, with two linked bookings. Review showed ETH quantity 0.0878, fee EUR 1 and cash leg EUR 300.87.",
+      "All three changes undone through the menu. Final XML export is byte-identical to the synthetic input. The test application was closed."
     ],
-    "scope": "Trade Republic119/248 with129 blocked/unimplemented variants; security master CSV; PDF details, editor/document stamps and matching plan calendar. Other new bank ports deferred by user."
-  },
-  "priorBuildGUISmokeEvidence": {
-    "status": "passed",
-    "report": "reference/native-gui-smoke-7e5cfd0.comparison.json",
-    "releaseCommit": "7e5cfd0",
-    "scope": "Historical prior build only; no GUI parity claim for this source checkpoint."
+    "limitations": [
+      "Cmd+Z did not trigger in the tested journal focus.",
+      "One-row position CSV labels use plural, and review amounts and dates use unlocalized display strings.",
+      "No complete interactive coverage, multiwindow test, or real PP-ID login."
+    ]
   }
 }

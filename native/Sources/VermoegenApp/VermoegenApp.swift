@@ -6,7 +6,6 @@ import SwiftUI
     WindowGroup("Vermögen") {
       RootView(model: model)
         .frame(minWidth: 1080, minHeight: 700)
-        .tint(Color(red: 0.22, green: 0.43, blue: 0.36))
         .onOpenURL { url in
           if url.pathExtension.lowercased() == "sqlite" { model.openDatabase(url) }
         }

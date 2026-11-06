@@ -54,9 +54,9 @@ struct SecurityPositionsPanel: View {
   }
 
   @ViewBuilder private func holdingsTable(_ positions: SecurityLedgerPositions) -> some View {
-    let names = ledgerNames(model.document)
+    let owners = LedgerOwnerNames(model.document)
     let rows = positions.holdings.map { row in
-      Position(holding: row, name: row.portfolioId.flatMap { names[$0] } ?? "Depot")
+      Position(holding: row, name: row.portfolioId.flatMap { owners[.portfolio($0)] } ?? "Depot")
     }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     Group {
       if positions.showsHistoricalCost {

@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "scope": "Nativer Fachvergleich für CSV-Bestandslisten, Korrektur einer selbstständigen Ein-/Auslieferung und die Investitionsheatmap.",
+  "executedAtUTC": "2026-11-06T08:31:55.831099+00:00",
+  "verification": {
+    "baseline": "ef302d2",
+    "sourceCommitPP": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "original": "Installierte Portfolio-Performance-0.90.0-Core-/UI-JARs mit geprüften Hashes; Original-Extractor und InsertAction, originale RevertDeliveryAction, originales InvestmentHeatmapWidget.",
+    "native": "Isolierter Checkout der Basis mit den drei Fachänderungen, öffentlicher I/O-Prüfmodus, Debug, macOS 26.5 SDK.",
+    "totalIoAssertions": 1988,
+    "totalFeatureAssertions": 242,
+    "nativeLogSha256": "edebac4ca9a1ad8938182de6154f883c6d8a6d07cf4fdbcf4b72134f5fc60f43"
+  },
+  "results": [
+    {
+      "id": "position-csv",
+      "originalCases": 14,
+      "matchedOriginalCases": 10,
+      "protectedCases": 4,
+      "nativeAssertions": 69,
+      "limits": "Ausgewähltes Konto und Depot, einheitliche Währung, nur Kaufpaare und optionale historische Tageskurse. Fehler sperren die ganze Übernahme. Native CSV-Syntax und sichere Ablehnungen separat geprüft. Original-Dateidialog und -Tokenizer außerhalb des Vergleichs."
+    },
+    {
+      "id": "delivery-reversal",
+      "originalCases": 7,
+      "nativeAssertions": 44,
+      "limits": "Nur selbstständige Ein-/Auslieferung ohne Gegenbuchung. Kauf-/Verkauf, negative oder inkonsistente Beträge und unklare FX-Einheiten werden abgewiesen. Allgemeine Merger-, Spin-off- und Stornoabläufe bleiben offen."
+    },
+    {
+      "id": "investment-heatmap",
+      "originalCases": 8,
+      "matchedOriginalCells": 111,
+      "nativeAssertions": 129,
+      "limits": "Belegte PP-Monatsgrenzen, Käufe/Einlieferungen und optional Verkäufe/Auslieferungen, Netto/Brutto, Jahressumme, Durchschnitt, FX und ausgewählte materialisierte Filter. Weitere Originalfilter und freie Optionen liegen außerhalb dieses Vergleichs."
+    }
+  ],
+  "sha256": {
+    "native/Sources/PortfolioIO/PositionCSV.swift": "c8467c70c0c6aa9e4a7c4f1e75b34a3bfde3ee5a502d18413b46900f1bdef3be",
+    "native/Sources/PortfolioCore/DeliveryReversal.swift": "acbdcb2c3dc7450be3816dfd58345afe22fcfee0eb2cce48e20d72a57146958b",
+    "native/Sources/PortfolioIO/DeliveryReversalXML.swift": "16492cc96eca3fc158f5191875a8b60cc14337ac4eea6855da4bd6c358157fbb",
+    "native/Sources/PortfolioCore/InvestmentHeatmap.swift": "34d1f5de26486d6ddeec02f2e107bf3188df1f4312f67dd9c7f5a19201ed2a40",
+    "native/Checks/PositionCSVChecks.swift": "a4a0662f1451b21fcf1f21b331fdfdba3e72f6eca9877a7d1a2cc714c20c4e4c",
+    "native/Checks/DeliveryReversalChecks.swift": "2fc7d2aa3386d889011a3d8954db18d9431da8a5ef1d85daeabdd021ebf73967",
+    "native/Checks/InvestmentHeatmapChecks.swift": "aa3e32a2827b0ca2823817e5f612e0f6561e10cf1d5b144f832f349bb016ea15",
+    "reference/csv-position-fixtures.json": "578c30a2e1ebaa93072521c6df39e3b4945e72fd7febf6778dd71c4c54165491",
+    "reference/csv-position.pp-0.90.0.json": "a8f4de2ed0f296219d44a9f8a568a6bcf0a3b81a86bad36b905e62a7afa0de33",
+    "reference/delivery-reversal.pp-0.90.0.json": "bb638bae55118a0766531f77612afbf0adead66e22be3bdb96a49c0ecfd069bf",
+    "reference/dashboard-investment-heatmap.pp-0.90.0.json": "dd305121215281f84ee8ecfa21bda8f33c21549b203d399b3d2cf1226e8233aa",
+    "reference/dashboard-investment-transfer.xml": "125ae29d531524d7842e22db1d1153d6367611ed2e18cced0270472cceaae678",
+    "reference/payment-fx.xml": "6c9cd444b6d57ab6bcf0b6b267ca56f7c381c76976a829c19ac65e9b7d28f6b2",
+    "reference/payments-charges.xml": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59",
+    "tools/oracle/CSVPortfolioPositionOracle.java": "3df0885e1f54b95bc8150469a3f0b46d7c931f5d8d7e2859922edd4fe928d260",
+    "tools/oracle/DashboardInvestmentHeatmapOracle.java": "5263f82c266b32e5cf6fadb7669ab319ce018bcad78c0a52ed95dd7c7fc30f75",
+    "tools/oracle/DeliveryReversalOracle.java": "42ab511e4604a64fb00ffd35a719d1a7444a17a58a10a771ec5823abfb2ba47c",
+    "tools/oracle/run-csv-position.py": "b43533989b39ea601c5bbffa4a99ae24edb676a42dbc5527b8539e8cf0ad7c39",
+    "tools/oracle/run-investment-delivery.py": "be9a5cc0a938a4dc3d21343683bdb79464e1bd42eb77bf5077a0ce7e9edac8c8"
+  }
+}

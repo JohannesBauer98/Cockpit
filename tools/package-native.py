@@ -43,6 +43,7 @@ try:
                 raise RuntimeError('Unerwarteter Quellpfad: ' + relative)
             archive.write(source, 'Vermoegen-Quellcode/' + relative)
     shutil.copy2(ROOT / 'reference/native-checkpoint.json', destination / 'Pruefstand.json')
+    shutil.copy2(ROOT / 'docs/TESTVERSION.md', destination / 'Testanleitung.md')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     (destination / 'Start.txt').write_text(
         'Vermögen für macOS\n\n'
@@ -50,7 +51,7 @@ try:
         'Standard-Datenbank: ~/Library/Application Support/Vermoegen/portfolio.sqlite\n'
         'Weitere Datenbanken: Ablage → Neu / Öffnen. Sicherung und XML-Export: Import & Export.\n\n'
         'Vermoegen-Mac.zip enthält dieselbe Mac-App. Vermoegen-Quellcode.zip enthält den Swift-/SwiftUI-Quellcode, die Factory und die Entwicklungsanleitung README.md. Kein Node-Server erforderlich.\n\n'
-        'Pruefstand.json dokumentiert ausgeführte Prüfungen und offene Grenzen. Vollständige Funktionsgleichheit mit Portfolio Performance ist noch nicht nachgewiesen; die interaktive Bildschirmprüfung und der echte PP-ID-Login stehen aus.\n\n'
+        'Testanleitung.md beschreibt die Einrichtung einer separaten Testdatei und die Testabläufe. Pruefstand.json dokumentiert die ausgeführten Prüfungen und ihren Umfang.\n\n'
         'Lokaler Quellstand: ' + commit + '\n', encoding='utf-8')
     subprocess.run(['codesign', '--verify', '--strict', str(destination / bundle.name)], check=True)
     manifest = {path.name: sha(path) for path in destination.iterdir() if path.is_file()}

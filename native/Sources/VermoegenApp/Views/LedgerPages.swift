@@ -579,7 +579,7 @@ struct AccountsPage: View {
   @ObservedObject var model: AppModel
   let edit: (NativeEditor) -> Void
   let openDetail: (LedgerDetailTarget) -> Void
-  let openBookings: (String) -> Void
+  let openBookings: (LedgerDetailTarget) -> Void
 
   var body: some View {
     PageTitle("Konten & Depots", "Kontostände und Wertpapierbestände je Konto oder Depot.")
@@ -653,7 +653,9 @@ struct AccountsPage: View {
       }.width(min: 90, ideal: 125)
       TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
         min: 65, ideal: 76)
-      TableColumn(" ") { row in ledgerActions(row.id, name: row.name, editor: .account(row)) }
+      TableColumn(" ") { row in
+        ledgerActions(.account(row.id), name: row.name, editor: .account(row))
+      }
         .width(min: 51, ideal: 62)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(height: tableHeight(accounts.count))
   }
@@ -674,16 +676,20 @@ struct AccountsPage: View {
       }.width(min: 112, ideal: 174)
       TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
         min: 65, ideal: 76)
-      TableColumn(" ") { row in ledgerActions(row.id, name: row.name, editor: .portfolio(row)) }
+      TableColumn(" ") { row in
+        ledgerActions(.portfolio(row.id), name: row.name, editor: .portfolio(row))
+      }
         .width(min: 51, ideal: 62)
     }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
       height: tableHeight(model.document.portfolios.count))
   }
 
-  private func ledgerActions(_ id: String, name: String, editor: NativeEditor) -> some View {
+  private func ledgerActions(
+    _ target: LedgerDetailTarget, name: String, editor: NativeEditor
+  ) -> some View {
     HStack(spacing: 9) {
       Button {
-        openBookings(id)
+        openBookings(target)
       } label: {
         Image(systemName: "list.bullet.rectangle")
       }.buttonStyle(.borderless)
@@ -708,7 +714,9 @@ struct BookingTable: View {
   ]
 
   var body: some View {
-    let names = ledgerNames(document)
+    let owners = LedgerOwnerNames(document)
+    let securities = Dictionary(
+      document.securities.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     let sort = order ?? $localSortOrder
     Table(
       rows.sorted(using: sort.wrappedValue), selection: selection ?? $localSelection,
@@ -726,7 +734,7 @@ struct BookingTable: View {
       TableColumn("Buchungsart") { row in Text(bookingLabel(row.type)) }.width(min: 80, ideal: 125)
       TableColumn("Konto / Depot") { row in
         VStack(alignment: .leading, spacing: 2) {
-          Text(names[row.ownerId] ?? "—").lineLimit(1)
+          Text(owners[row] ?? "—").lineLimit(1)
           if let counterpart = counterpartNames[row.id] {
             Text(counterpart).font(.caption2).foregroundStyle(.secondary)
               .lineLimit(1).help("Gegenkonto oder -depot: " + counterpart)
@@ -736,7 +744,7 @@ struct BookingTable: View {
       }.width(min: 90, ideal: 135)
       TableColumn("Wertpapier") { row in
         VStack(alignment: .leading, spacing: 2) {
-          Text(row.securityId.flatMap { names[$0] } ?? "—").lineLimit(1)
+          Text(row.securityId.flatMap { securities[$0] } ?? "—").lineLimit(1)
           if let note = row.note, !note.isEmpty {
             Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(note)
           }

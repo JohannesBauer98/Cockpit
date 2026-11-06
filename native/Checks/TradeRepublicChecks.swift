@@ -8,7 +8,14 @@ func runTradeRepublicChecks() throws -> Int {
     let cases = oracle["cases"] as! [[String: Any]]
     let support = try JSONSerialization.jsonObject(with:Data(contentsOf:root.appendingPathComponent("baseline-support.json"))) as! [String:Any]
     let protected = Set(support["expectedProtectedOrUnsupported"] as! [String])
-    try require(cases.count==248 && Set(cases.map{$0["file"] as! String}).count==248,"Complete pinned Trade Republic inventory")
+    let accepted = Set(support["expectedAccepted"] as! [String])
+    let previouslyAccepted = Set(support["previouslyAccepted"] as! [String])
+    let skippedOnly = Set(support["expectedSkippedOnly"] as! [String])
+    let files = Set(cases.map{$0["file"] as! String})
+    try require(cases.count == 248 && files.count == 248 && protected.isDisjoint(with: accepted) && files == accepted.union(protected)
+                && previouslyAccepted.count == 119 && previouslyAccepted.isSubset(of: accepted.subtracting(skippedOnly))
+                && accepted.count == 193 && skippedOnly.count == 5 && skippedOnly.isSubset(of: accepted),
+                "Complete pinned Trade Republic inventory and prior successes")
     func input(_ name: String) throws -> String { String(decoding: try Data(contentsOf: root.appendingPathComponent("fixtures/" + name)), as: UTF8.self) }
     func value(_ s: String, _ scale: Decimal = 1) -> String { NSDecimalNumber(decimal: Decimal(string: s)! * scale).stringValue }
     func datetime(_ s: String?) -> String? { s.map { $0.count == 16 ? $0 + ":00" : $0 } }
@@ -17,6 +24,9 @@ func runTradeRepublicChecks() throws -> Int {
         var row: [String: Any] = ["type": u.type, "currency": u.currency, "amount": value(u.amount,100)]
         if let x=u.forexCurrency { row["forexCurrency"]=x }; if let x=u.forexAmount { row["forexAmount"]=value(x,100) }; if let x=u.exchangeRate { row["exchangeRate"]=x }; return row
     } }
+    func pairMembers(_ txs: [Transaction]) -> Set<Set<String>> {
+        Set(Dictionary(grouping: txs.filter { $0.crossEntryId != nil }, by: { $0.crossEntryId! }).values.map { Set($0.map(\.id)) })
+    }
     let context = ImportContext(accountId: "a", portfolioId: "p")
     var count = 0
     for c in cases {
@@ -26,23 +36,47 @@ func runTradeRepublicChecks() throws -> Int {
         }
         let original = c["transactions"] as! [[String: Any]], originalSkips = c["skippedItems"] as! [[String: Any]]
         let txs = result.transactions.filter { $0.ownerType != "account" || $0.crossEntryId == nil }
-        try require(result.errors.isEmpty && (c["errors"] as! [String]).isEmpty && txs.count == original.count && (result.skippedItems ?? []).count == originalSkips.count, "Trade Republic counts/errors \(name): \(result.errors), \(txs.count)/\(original.count), skips\((result.skippedItems ?? []).count)/\(originalSkips.count)")
+        try require(result.errors.isEmpty && (c["errors"] as! [String]).isEmpty && original.allSatisfy { !($0["failure"] is String) }
+                    && txs.count == original.count && (result.skippedItems ?? []).count == originalSkips.count
+                    && txs.isEmpty == skippedOnly.contains(name), "Trade Republic counts/errors \(name): \(result.errors), \(txs.count)/\(original.count), skips\((result.skippedItems ?? []).count)/\(originalSkips.count)")
         for (tx,ref) in zip(txs,original) {
             try require(tx.type == ref["type"] as? String && tx.date == datetime(ref["date"] as? String) && tx.currency == ref["currency"] as? String && value(tx.amount,100) == ref["amount"] as? String && value(tx.shares,100000000) == ref["shares"] as? String, "Trade Republic exact original financial fields \(name)")
             try require(tx.note == ((ref["note"] as? String).flatMap { $0.isEmpty ? nil : $0 }) && tx.exDate == datetime(ref["exDate"] as? String) && units(trOriginalUnits(tx)) == units(ref["units"] as! [[String: Any]]), "Trade Republic exact ordered units/note/ex-date \(name)")
             let security = result.securities.first { $0.id == tx.securityId }
-            try require(security?.isin == ref["isin"] as? String && security?.wkn == ref["wkn"] as? String && security?.currency == ref["securityCurrency"] as? String && security?.name == ref["securityName"] as? String, "Trade Republic original security fields \(name)")
+            try require(security?.isin == ref["isin"] as? String && security?.wkn == ref["wkn"] as? String
+                        && security?.currency == ref["securityCurrency"] as? String
+                        && security?.name == (ref["securityName"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+                        && security?.ticker == ref["securityTicker"] as? String, "Trade Republic original security fields \(name)")
             if let pair = tx.crossEntryId {
                 let cash = result.transactions.filter { $0.crossEntryId == pair && $0.ownerType == "account" }
-                try require(cash.count == 1 && cash[0].amount == tx.amount && cash[0].currency == tx.currency && cash[0].date == tx.date && cash[0].shares == "0" && cash[0].units.isEmpty, "Trade Republic cash pair invariant \(name)")
+                try require(cash.count == 1 && cash[0].amount == tx.amount && cash[0].currency == tx.currency && cash[0].date == tx.date
+                            && cash[0].shares == "0" && cash[0].units.isEmpty && cash[0].securityId == tx.securityId
+                            && cash[0].note == tx.note && cash[0].type == tx.type && cash[0].ownerId == context.accountId
+                            && tx.ownerType == "portfolio" && tx.ownerId == context.portfolioId, "Trade Republic cash pair invariant \(name)")
+            } else {
+                try require(!["BUY", "SELL"].contains(tx.type) && tx.ownerType == "account" && tx.ownerId == context.accountId, "Trade Republic account movement invariant \(name)")
             }
         }
         for (skip,ref) in zip(result.skippedItems ?? [], originalSkips) {
-            try require(skip.date == datetime(ref["date"] as? String) && value(skip.amount,100) == ref["amount"] as? String && value(skip.shares,100000000) == ref["shares"] as? String && skip.currency == ref["currency"] as? String && skip.isin == ref["isin"] as? String && !skip.reason.isEmpty && !result.warnings.isEmpty, "Trade Republic visible original skip fields \(name)")
+            try require(skip.date == datetime(ref["date"] as? String) && value(skip.amount,100) == ref["amount"] as? String && value(skip.shares,100000000) == ref["shares"] as? String && skip.currency == ref["currency"] as? String && skip.isin == ref["isin"] as? String && skip.reason == ref["reason"] as? String && !result.warnings.isEmpty, "Trade Republic visible original skip fields \(name)")
         }
         var document = PortfolioDocument(); document.accounts = [Account(id: "a", name: "Test", currency: original.first?["currency"] as? String ?? "EUR")]; document.portfolios = [Portfolio(id: "p", name: "Test", referenceAccountId: "a")]; document.securities = result.securities; document.transactions = result.transactions
-        let reread = try parsePortfolioXML(exportPortfolioXML(document))
-        try require(reread.transactions.count == result.transactions.count && zip(reread.transactions.sorted { $0.id < $1.id },result.transactions.sorted { $0.id < $1.id }).allSatisfy { $0.note == $1.note && $0.exDate == $1.exDate && units(trOriginalUnits($0)) == units(trOriginalUnits($1)) }, "Trade Republic XML metadata/unit roundtrip \(name)")
+        let reread: PortfolioDocument
+        do { reread = try parsePortfolioXML(exportPortfolioXML(document)) }
+        catch { throw CheckFailure(description: "Trade Republic XML-Rundlauf \(name): \(error)") }
+        try require(reread.transactions.count == result.transactions.count
+                    && pairMembers(reread.transactions) == pairMembers(result.transactions)
+                    && zip(reread.transactions.sorted { $0.id < $1.id }, result.transactions.sorted { $0.id < $1.id }).allSatisfy {
+                        $0.id == $1.id && $0.ownerType == $1.ownerType && $0.ownerId == $1.ownerId && $0.type == $1.type && $0.date == $1.date
+                        && $0.currency == $1.currency && value($0.amount) == value($1.amount) && value($0.shares) == value($1.shares)
+                        && $0.securityId == $1.securityId
+                        && $0.note == $1.note && $0.exDate == $1.exDate && units(trOriginalUnits($0)) == units(trOriginalUnits($1))
+                    }, "Trade Republic XML booking/metadata/unit roundtrip \(name)")
+        try require(reread.securities.count == result.securities.count
+                    && zip(reread.securities.sorted { $0.id < $1.id }, result.securities.sorted { $0.id < $1.id }).allSatisfy {
+                        $0.id == $1.id && $0.name == $1.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                        && $0.isin == $1.isin && $0.wkn == $1.wkn && $0.ticker == $1.ticker && $0.currency == $1.currency
+                    }, "Trade Republic XML security identity roundtrip \(name)")
         count += 1
     }
     func reject(_ text:String,_ label:String,_ contextOverride:ImportContext?=nil)throws {
@@ -77,5 +111,32 @@ func runTradeRepublicChecks() throws -> Int {
     let included=assembleImportBatch(batch,including:["good","tax","bad"]),excluded=assembleImportBatch(batch,including:["good","tax"])
     try require(!included.preview.errors.isEmpty && excluded.preview.errors.isEmpty && excluded.preview.transactions.count==2,"TR failed selected file blocks batch, explicit exclusion rebuilds");count+=1
     try require(excluded.transactionSourceFileIds.values.allSatisfy{$0.count==1} && Set(excluded.transactionSourceFileIds.values.flatMap{$0})==Set(["good","tax"]),"TR exact selected source provenance");count+=1
+    let crypto = try input("CryptoKauf01.txt"), sale = try input("CryptoVerkauf01.txt"), statement = try input("Kontoauszug41.txt")
+    let foreign = try input("Achat02.txt"), corporate = try input("Fusion02.txt"), advisory = try input("ExAnte01.txt")
+    let transfer = try input("Ueberweisungsdetails02.txt")
+    try reject(change(crypto, "um 12:32 Uhr", "um 12:xx Uhr"), "crypto execution must not silently drop a damaged time")
+    try reject(change(crypto, "Fremdkostenzuschlag", "Neue Gebühr"), "unknown crypto costs clear security and trades")
+    try reject(crypto, "stock with same ticker is not a crypto", ImportContext(accountId: "a", portfolioId: "p",
+                   existingSecurities: [Security(id: "stock", name: "Stock", currency: "EUR", isin: "US0378331005", ticker: "ETH")]))
+    try reject(crypto, "duplicate active crypto ticker is ambiguous", ImportContext(accountId: "a", portfolioId: "p",
+                   existingSecurities: [Security(id: "s1", name: "Crypto1", currency: "EUR", ticker: "ETH"),
+                                        Security(id: "s2", name: "Crypto2", currency: "EUR", ticker: "ETH")]))
+    try reject(change(foreign, "-157,18 EUR\nApple", "-157,19 EUR\nApple"), "international printed net must equal cash")
+    try reject(change(statement, "Feb. SEPA-Lastschrift 10,00 €", "Feb. Unbekannter Abgang 10,00 €"), "unrecognized later statement row clears earlier row")
+    try reject(change(try input("Kontoauszug33.txt"), "42,89 € 3.762,94 €", "42,89 € 3.848,72 €"), "FX card settlement must agree with debit direction")
+    try reject(change(transfer, "0,00 € Ausgeführt", "1,00 € Ausgeführt"), "unallocated transfer fee is blocked")
+    try reject(change(corporate, "1.126900 USD/EUR", "1.000000 USD/EUR"), "cash merger cannot fabricate forex gross")
+    try reject(advisory + "\nWERTPAPIERABRECHNUNG\n", "advisory must not mask another settlement")
+    let cryptoBatch = parsePDFBatch([PDFImportInput(id: "first", filename: "purchase.pdf", text: crypto),
+                                     PDFImportInput(id: "second", filename: "sale.pdf", text: sale),
+                                     PDFImportInput(id: "advice", filename: "costs.pdf", text: advisory)], context: context)
+    let selection = assembleImportBatch(cryptoBatch, including: ["second", "advice"])
+    try require(selection.preview.errors.isEmpty && selection.preview.transactions.count == 2
+                && selection.preview.securities.count == 1 && selection.preview.securities[0].ticker == "ETH"
+                && selection.preview.transactions.allSatisfy { $0.securityId == selection.preview.securities[0].id }
+                && selection.preview.skippedItems?.first?.sourceFileId == "advice"
+                && selection.preview.skippedItems?.first?.sourceFilename == "costs.pdf"
+                && selection.transactionSourceFileIds.values.allSatisfy { $0 == ["second"] },
+                "TR cryptocurrency identity survives cache reuse and advisory has its own provenance"); count += 1
     return count
 }

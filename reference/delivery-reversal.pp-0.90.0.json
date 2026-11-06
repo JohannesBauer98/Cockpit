@@ -1,0 +1,72 @@
+{
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "jarSha256": {
+      "name.abuchen.portfolio_0.90.0.jar": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "name.abuchen.portfolio.ui_0.90.0.jar": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587"
+    },
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "42ab511e4604a64fb00ffd35a719d1a7444a17a58a10a771ec5823abfb2ba47c",
+    "runnerSha256": "be9a5cc0a938a4dc3d21343683bdb79464e1bd42eb77bf5077a0ce7e9edac8c8"
+  },
+  "cases": [
+    {
+      "gross": "10000",
+      "net": "10000",
+      "id": "einfach-ein",
+      "type": "DELIVERY_OUTBOUND",
+      "metadataPreserved": true,
+      "grossPreserved": true
+    },
+    {
+      "gross": "5000",
+      "net": "5000",
+      "id": "einfach-aus",
+      "type": "DELIVERY_INBOUND",
+      "metadataPreserved": true,
+      "grossPreserved": true
+    },
+    {
+      "gross": "10000",
+      "net": "9250",
+      "id": "kosten-ein",
+      "type": "DELIVERY_OUTBOUND",
+      "metadataPreserved": true,
+      "grossPreserved": true
+    },
+    {
+      "gross": "10000",
+      "net": "10750",
+      "id": "kosten-aus",
+      "type": "DELIVERY_INBOUND",
+      "metadataPreserved": true,
+      "grossPreserved": true
+    },
+    {
+      "gross": "9000",
+      "net": "8600",
+      "id": "fx-ein",
+      "type": "DELIVERY_OUTBOUND",
+      "metadataPreserved": true,
+      "grossPreserved": true
+    },
+    {
+      "gross": "9000",
+      "net": "9400",
+      "id": "fx-aus",
+      "type": "DELIVERY_INBOUND",
+      "metadataPreserved": true,
+      "grossPreserved": true
+    },
+    {
+      "gross": "100",
+      "net": "0",
+      "id": "null-aus",
+      "type": "DELIVERY_OUTBOUND",
+      "metadataPreserved": true,
+      "grossPreserved": true
+    }
+  ]
+}
