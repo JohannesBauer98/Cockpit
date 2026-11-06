@@ -1623,3 +1623,31 @@
 "trade.open" = "Offen";
 "unknown line style" = "unbekannte Linienart";
 "“%@” will be removed when you save." = "„%@“ wird beim Speichern entfernt.";
+
+/* Dashboard editor */
+"Actions for %@" = "Aktionen für %@";
+"Add %@" = "%@ hinzufügen";
+"Add a column or choose a widget from the library." = "Füge eine Spalte hinzu oder wähle ein Widget aus der Bibliothek.";
+"Add to" = "Hinzufügen zu";
+"Add Widget" = "Widget hinzufügen";
+"Arrange columns and customize widgets." = "Spalten anordnen und Widgets anpassen.";
+"Changes appear in the preview." = "Änderungen erscheinen direkt in der Vorschau.";
+"Charts" = "Diagramme";
+"Dashboard Actions" = "Dashboard-Aktionen";
+"Dashboard Inspector" = "Dashboard-Seitenleiste";
+"Drag a widget into a column or use its plus button." = "Ziehe ein Widget in eine Spalte oder nutze die Plus-Taste.";
+"Drag to move the widget" = "Widget durch Ziehen verschieben";
+"Drop Here" = "Hier einfügen";
+"Follow returns over time." = "Verfolge die Rendite im Zeitverlauf.";
+"Metrics" = "Kennzahlen";
+"No widgets match your search." = "Keine Widgets für diese Suche gefunden.";
+"Other" = "Weitere";
+"Remove Widget" = "Widget entfernen";
+"Search Widgets" = "Widgets suchen";
+"See how your holdings are distributed." = "Sieh, wie deine Bestände verteilt sind.";
+"See the largest drop from a previous high." = "Sieh den größten Rückgang seit einem Höchststand.";
+"Select a widget to edit its settings." = "Wähle ein Widget aus, um seine Einstellungen zu bearbeiten.";
+"Track the value of your portfolio." = "Verfolge den Wert deines Portfolios.";
+"Widget Category" = "Widget-Kategorie";
+"Widget Library" = "Widget-Bibliothek";
+"Widgets" = "Widgets";
