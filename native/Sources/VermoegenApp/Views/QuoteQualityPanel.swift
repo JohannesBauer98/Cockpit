@@ -2,6 +2,7 @@ import PortfolioCore
 import SwiftUI
 
 struct QuoteQualityPanel: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let security: Security
   @ObservedObject var model: AppModel
   @State private var checked: Key?
@@ -24,7 +25,10 @@ struct QuoteQualityPanel: View {
         if checked != key {
           ProgressView("Kursqualität wird geprüft").controlSize(.small)
         } else if let failure {
-          Label(failure, systemImage: "exclamationmark.triangle").foregroundStyle(.secondary)
+          Label(
+            hidesFinancialValues ? "Kursqualität konnte nicht geprüft werden" : failure,
+            systemImage: "exclamationmark.triangle"
+          ).foregroundStyle(.secondary)
         } else if let metrics, let period = metrics.checkInterval, period.start <= period.end {
           result(metrics, period: period)
         } else {
@@ -61,7 +65,7 @@ struct QuoteQualityPanel: View {
   private func metric(_ title: String, _ value: String) -> some View {
     VStack(alignment: .leading, spacing: 3) {
       Text(title).font(.caption).foregroundStyle(.secondary)
-      Text(value).font(.title3.weight(.medium)).monospacedDigit()
+      FinancialValue(value).font(.title3.weight(.medium)).monospacedDigit()
     }.accessibilityElement(children: .combine)
   }
 

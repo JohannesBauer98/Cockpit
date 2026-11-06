@@ -247,6 +247,10 @@ struct DashboardSeriesChart: View {
   }
 
   var body: some View {
+    FinancialContent(minHeight: height) { chartContent }
+  }
+
+  @ViewBuilder private var chartContent: some View {
     if dates.isEmpty {
       if output.series.contains(where: { !$0.points.isEmpty }) {
         EmptyPanel(

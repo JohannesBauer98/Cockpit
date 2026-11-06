@@ -15,6 +15,7 @@ struct BookingPage: View {
   let onFirstBooking: () -> Void
   let onImport: () -> Void
   @Environment(\.assetVisibility) private var visibility
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var search = ""
   @State private var filterDates = false
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
@@ -36,7 +37,9 @@ struct BookingPage: View {
     let stamp = DocumentStamp(model)
     let journal = BookingJournal(document)
     let dates = filterDates ? WorkbenchFormat.iso(from)...WorkbenchFormat.iso(until) : nil
-    let rows = journal.rows(scope: scope, kind: type, dates: dates, search: search)
+    let rows = journal.rows(
+      scope: scope, kind: type, dates: dates, search: search,
+      includeFinancialDetails: !hidesFinancialValues)
     let ordered = rows.sorted(using: order)
     let selected = visibleBookingSelection(selection, rows: ordered)
     PageTitle(title: "Buchungen", subtitle: "Einlagen, Käufe, Verkäufe und weitere Buchungen.") {
@@ -110,6 +113,9 @@ struct BookingPage: View {
         }
       }
     }
+    .onChange(of: hidesFinancialValues) { _, hidden in
+      if hidden { search = "" }
+    }
     .onChange(of: rows.map(\.id)) { _, visible in selection.formIntersection(visible) }
     .onChange(of: scope.exists(in: document), initial: true) { _, exists in
       if !exists { scope = .all }
@@ -144,7 +150,9 @@ struct BookingPage: View {
     let labels = BookingImportLabels(document)
     let retainedPortfolios: Set<String> = if case .portfolio(let id) = scope.target { [id] } else { [] }
     let portfolios = visibility.portfolios(in: document, retaining: retainedPortfolios)
-    SearchField(placeholder: "Name, ISIN, Notiz oder Betrag", value: $search)
+    SearchField(
+      placeholder: hidesFinancialValues ? "Name oder ISIN" : "Name, ISIN, Notiz oder Betrag",
+      value: $search)
     Picker("Buchungsbereich", selection: $scope) {
       Text("Alle Buchungen").tag(BookingJournalScope.all)
       if let groups = document.portfolioGroups, !groups.isEmpty {

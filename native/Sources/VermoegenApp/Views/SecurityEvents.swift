@@ -5,6 +5,7 @@ import PortfolioMarketData
 import SwiftUI
 
 struct SecurityEventsPanel: View {
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let security: Security
   @ObservedObject var model: AppModel
   @State private var splitting = false
@@ -54,13 +55,13 @@ struct SecurityEventsPanel: View {
                 width: 88, alignment: .leading)
               VStack(alignment: .leading, spacing: 3) {
                 Text(eventTitle(event.type)).fontWeight(.medium)
-                if let details = event.details, !details.isEmpty {
+                if !hidesFinancialValues, let details = event.details, !details.isEmpty {
                   Text(details).foregroundStyle(.secondary)
                 }
               }
               Spacer()
               if let amount = event.amount {
-                Text(WorkbenchFormat.money(amount, event.currency ?? security.currency))
+                FinancialValue(WorkbenchFormat.money(amount, event.currency ?? security.currency))
                   .monospacedDigit()
               }
               if isEditableSecurityNote(event) {
@@ -101,12 +102,13 @@ struct SecurityEventsPanel: View {
         TableColumn("Ex-Datum") { row in dateCell(row.exDate) }.width(min: 76, ideal: 102)
         TableColumn("Zahlungstag") { row in dateCell(row.paymentDate) }.width(min: 78, ideal: 102)
         TableColumn("Betrag pro Anteil") { row in
-          Text(row.amountLabel).lineLimit(1).monospacedDigit().help(row.amountLabel)
+          FinancialValue(row.amountLabel).lineLimit(1).monospacedDigit()
+            .help(hidesFinancialValues ? "" : row.amountLabel)
         }.width(min: 105, ideal: 135)
         TableColumn("Quelle") { row in
           VStack(alignment: .leading, spacing: 2) {
             Text(row.sourceLabel).lineLimit(1).help(row.source ?? row.sourceLabel)
-            if let details = row.details {
+            if !hidesFinancialValues, let details = row.details {
               Text(details).font(.caption2).foregroundStyle(.secondary).lineLimit(1).help(details)
             }
           }

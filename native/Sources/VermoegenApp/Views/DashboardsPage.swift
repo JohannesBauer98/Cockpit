@@ -179,7 +179,7 @@ struct DashboardsPage: View {
     case .heading:
       Text(widgetTitle(widget)).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
     case .description:
-      Text(widget.label ?? "").font(.subheadline).textSelection(.enabled)
+      FinancialValue(widget.label ?? "").font(.subheadline).textSelection(.enabled)
     case .spacer:
       Color.clear.frame(
         height: CGFloat(min(300, max(0, Int(widget.configuration["HEIGHT"] ?? "") ?? 20)))
@@ -209,7 +209,7 @@ struct DashboardsPage: View {
             ProgressView().controlSize(.small).accessibilityLabel("Wird berechnet")
           } else if let result = results[position] {
             DashboardReportView(
-              report: result.report, configuration: widget.configuration,
+              report: result.report, kind: kind, configuration: widget.configuration,
               currency: model.document.baseCurrency, onSecurity: onSecurity)
             DataWarnings(title: "Bewertungshinweise", messages: result.warnings)
           }
@@ -310,15 +310,29 @@ private func interval(for widget: DashboardWidget, dashboard: Dashboard?, date: 
 
 private struct DashboardReportView: View {
   let report: DashboardReport
+  let kind: DashboardWidgetKind
   let configuration: [String: String]
   let currency: String
   let onSecurity: (String) -> Void
 
   var body: some View {
     switch report {
+    case .number, .earnings, .chart, .website:
+      reportContent
+    case .rows where ![.topContributors, .topContributorsReturn, .limitExceeded].contains(kind):
+      reportContent
+    default:
+      FinancialContent { reportContent }
+    }
+  }
+
+  @ViewBuilder private var reportContent: some View {
+    switch report {
     case .number(let value):
-      Text(formatDashboardNumber(value)).font(.title2.weight(.semibold)).monospacedDigit()
-      if let detail = value.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
+      FinancialValue(formatDashboardNumber(value)).font(.title2.weight(.semibold)).monospacedDigit()
+      if let detail = value.detail {
+        FinancialValue(detail).font(.caption).foregroundStyle(.secondary)
+      }
     case .rows(let rows):
       if rows.isEmpty {
         Text("Keine Einträge im Zeitraum.").font(.caption).foregroundStyle(.secondary)
@@ -332,10 +346,10 @@ private struct DashboardReportView: View {
             Text(row.title).lineLimit(2).help(row.title)
           }
           Spacer()
-          Text(formatDashboardNumber(row.value)).monospacedDigit().lineLimit(1)
+          FinancialValue(formatDashboardNumber(row.value)).monospacedDigit().lineLimit(1)
         }.font(.subheadline).accessibilityElement(children: .combine)
         if let detail = row.value.detail {
-          Text(detail).font(.caption2).foregroundStyle(.secondary)
+          FinancialValue(detail).font(.caption2).foregroundStyle(.secondary)
         }
       }
     case .chart(let value, let isReturn):
@@ -382,7 +396,7 @@ private struct DashboardReportView: View {
         dashboardRingLegend(chart, currency: currency)
       }
     case .earnings(let months, let currency, let total, let layout, let currentMonth):
-      Text(total.map { WorkbenchFormat.money($0, currency) } ?? "—").font(.headline)
+      FinancialValue(total.map { WorkbenchFormat.money($0, currency) } ?? "—").font(.headline)
         .monospacedDigit()
       ForEach(months) { month in
         DashboardEarningsMonthView(
@@ -421,14 +435,15 @@ private struct DashboardEarningsMonthView: View {
         HStack {
           Text(row.title).lineLimit(2)
           Spacer()
-          Text(formatDashboardNumber(row.value)).monospacedDigit()
+          FinancialValue(formatDashboardNumber(row.value)).monospacedDigit()
         }.font(.caption)
       }
     } label: {
       HStack {
         Text(month.month)
         Spacer()
-        Text(month.total.map { WorkbenchFormat.money($0, currency) } ?? "—").monospacedDigit()
+        FinancialValue(month.total.map { WorkbenchFormat.money($0, currency) } ?? "—")
+          .monospacedDigit()
       }.font(.subheadline)
     }
   }
