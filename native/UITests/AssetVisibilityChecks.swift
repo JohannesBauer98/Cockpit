@@ -86,6 +86,14 @@ func checkAssetVisibility() throws {
 
   let archiveDocument = PortfolioDocument(
     securities: [inactive], accounts: [cash], portfolios: [archive])
+  let activeAccount = Account(id: "active-account", name: "Girokonto", currency: "EUR", retired: false)
+  let legacyAccount = Account(id: "legacy-account", name: "Tagesgeld", currency: "EUR")
+  let accounts = PortfolioDocument(accounts: [cash, activeAccount, legacyAccount])
+  try require(
+    AssetVisibility.active.accounts(in: accounts).map(\.id) == [activeAccount.id, legacyAccount.id]
+      && AssetVisibility.active.accounts(in: archiveDocument).isEmpty
+      && AssetVisibility.all.accounts(in: accounts).map(\.id) == [cash.id, activeAccount.id, legacyAccount.id],
+    "Kontenliste blendet inaktive Konten aus und beim Einschalten vollständig wieder ein")
   let newBooking = BookingDefaults(archiveDocument, context: BookingContext(type: "SELL"))
   let explicitBooking = BookingDefaults(
     archiveDocument, context: BookingContext(owner: .portfolio(archive.id), type: "SELL"))
