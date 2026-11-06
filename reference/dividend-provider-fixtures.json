@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "id": "normal",
+      "body": "{\"dividends\":[{\"exDate\":\"2025-01-02\",\"payDate\":\"2025-01-07\",\"amount\":1.25,\"currency\":\"EUR\"},{\"exDate\":\"2025-04-01\",\"payDate\":\"2025-04-08\",\"amount\":0.34,\"currency\":\"USD\"}]}"
+    },
+    {
+      "id": "rounding",
+      "body": "{\"dividends\":[{\"exDate\":\"2025-01-01\",\"payDate\":\"2025-01-02\",\"amount\":1.005,\"currency\":\"EUR\"},{\"exDate\":\"2025-02-01\",\"payDate\":\"2025-02-02\",\"amount\":1.015,\"currency\":\"EUR\"},{\"exDate\":\"2025-03-01\",\"payDate\":\"2025-03-02\",\"amount\":-0.005,\"currency\":\"EUR\"}]}"
+    },
+    {
+      "id": "null_dates",
+      "body": "{\"dividends\":[{\"exDate\":null,\"payDate\":null,\"amount\":0.5,\"currency\":\"EUR\"}]}"
+    },
+    {
+      "id": "literal_null",
+      "body": "{\"dividends\":[{\"exDate\":\"null\",\"payDate\":\"null\",\"amount\":0.5,\"currency\":\"EUR\"}]}"
+    },
+    {
+      "id": "quoted_na",
+      "body": "{\"dividends\":[{\"exDate\":\"\\\"N/A\\\"\",\"payDate\":\"\\\"N/A\\\"\",\"amount\":0.5,\"currency\":\"EUR\"}]}"
+    },
+    {
+      "id": "timestamps",
+      "body": "{\"dividends\":[{\"exDate\":\"2025-06-03T17:30:00Z\",\"payDate\":\"2025-06-07T00:00:00+02:00\",\"amount\":2.12,\"currency\":\"USD\"}]}"
+    },
+    {
+      "id": "empty",
+      "body": "{\"dividends\":[]}"
+    },
+    {
+      "id": "missing_list",
+      "body": "{}"
+    },
+    {
+      "id": "invalid_date",
+      "body": "{\"dividends\":[{\"exDate\":\"2025-02-30\",\"payDate\":\"2025-03-03\",\"amount\":1,\"currency\":\"EUR\"}]}"
+    },
+    {
+      "id": "wrong_amount",
+      "body": "{\"dividends\":[{\"exDate\":\"2025-01-01\",\"payDate\":\"2025-01-02\",\"amount\":\"1\",\"currency\":\"EUR\"}]}"
+    },
+    {
+      "id": "missing_amount",
+      "body": "{\"dividends\":[{\"exDate\":\"2025-01-01\",\"payDate\":\"2025-01-02\",\"currency\":\"EUR\"}]}"
+    },
+    {
+      "id": "malformed",
+      "body": "{"
+    }
+  ]
+}

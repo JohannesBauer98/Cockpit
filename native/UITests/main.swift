@@ -1388,4 +1388,70 @@ private struct RebalancingViewGolden: Decodable {
 }
 
 try checkRebalancingView()
+
+@MainActor func checkDividendPresentation() throws {
+  let eventDocument = try parsePortfolioXML(
+    String(
+      contentsOfFile: "reference/security-events-null.xml", encoding: .utf8))
+  guard var security = eventDocument.securities.first else {
+    throw CheckFailure(description: "Wertpapier für Dividendenereignisse fehlt")
+  }
+  let originalRows = DividendEventRow.rows(security.events ?? [])
+  try require(
+    originalRows.count == 3 && originalRows.map(\.exDate) == ["2025-04-01", nil, nil]
+      && originalRows.map(\.paymentDate) == [nil, "2025-03-15", nil]
+      && originalRows.map(\.amountLabel) == ["4,56 USD", "1,23 EUR", "7,89 EUR"]
+      && originalRows[1].sourceLabel == "Fixture",
+    "PP-Dividendenereignisse zeigen Ex-Datum, Zahlungstag und Originalwährung unabhängig an")
+  let fullEvent = SecurityEvent(
+    date: "2025-03-01", type: "DIVIDEND_PAYMENT", source: "divvydiary.com",
+    paymentDate: "2025-03-15", amount: "0.25", currency: "USD")
+  let openEvent = SecurityEvent(date: "2025-02-30", type: "DIVIDEND_PAYMENT")
+  security.events = [openEvent, fullEvent]
+  let rows = DividendEventRow.rows(security.events ?? [])
+  try require(
+    rows[0].sourceLabel == "DivvyDiary" && rows[1].exDate == nil && rows[1].paymentDate == nil
+      && rows[1].amountLabel == "Offen" && rows[1].sourceLabel == "Offen",
+    "Unbekannte Dividendenfelder erscheinen offen, die Anbieterbezeichnung ist lesbar")
+  security.events = [fullEvent]
+  let importedTime = "2025-05-31T07:35:08.123456"
+  var draft = DividendExDateDraft(importedTime)
+  let proposal = try DividendExDateProposal.find(for: security, bookingDay: "2025-03-17")
+  try require(
+    proposal?.exDate == "2025-03-01" && draft.value == importedTime
+      && proposal?.isCurrent(for: security.id, bookingDay: "2025-03-17") == true
+      && proposal?.isCurrent(for: security.id, bookingDay: "2025-03-18") == false
+      && proposal?.isCurrent(for: "other", bookingDay: "2025-03-17") == false,
+    "Ex-Datum-Vorschlag ändert die Eingabe nicht und bleibt an Titel und Buchungsdatum gebunden")
+  if let proposal { draft.choose(proposal.exDate) }
+  try require(
+    draft.value == "2025-03-01T00:00:00", "Explizite Übernahme setzt das Ex-Datum um Mitternacht")
+  draft.choose("2025-05-31")
+  try require(
+    draft.value == importedTime,
+    "Beim ursprünglichen Ex-Tag bleibt die importierte Uhrzeit exakt erhalten")
+  draft.clear()
+  try require(draft.value == nil, "Ex-Datum lässt sich ausdrücklich entfernen")
+
+  var booking = try parsePortfolioXML(
+    String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
+  guard let index = booking.transactions.firstIndex(where: { $0.type == "DIVIDENDS" }) else {
+    throw CheckFailure(description: "Dividendenbuchung für XML-Prüfung fehlt")
+  }
+  let id = booking.transactions[index].id
+  booking.transactions[index].exDate = importedTime
+  var imported = try parsePortfolioXML(exportPortfolioXML(booking))
+  guard let importedIndex = imported.transactions.firstIndex(where: { $0.id == id }) else {
+    throw CheckFailure(description: "Dividendenbuchung nach XML-Rundlauf fehlt")
+  }
+  let importedDraft = DividendExDateDraft(imported.transactions[importedIndex].exDate)
+  imported.transactions[importedIndex].exDate = draft.value
+  let cleared = try parsePortfolioXML(exportPortfolioXML(imported))
+  try require(
+    importedDraft.value == importedTime
+      && cleared.transactions.first(where: { $0.id == id })?.exDate == nil,
+    "PP-XML erhält die importierte Ex-Uhrzeit und übernimmt ein späteres Entfernen")
+}
+
+try checkDividendPresentation()
 print("\(count) native Ansichts- und CSV-Prüfungen bestanden.")

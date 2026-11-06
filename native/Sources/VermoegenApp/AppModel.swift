@@ -130,6 +130,11 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   @Published var quoteTotal = 0
   @Published var configuredQuoteProviders: Set<String> = []
   private var quoteTask: Task<Void, Never>?
+  @Published var dividendUpdating = false
+  @Published var dividendProgress = 0
+  @Published var dividendTotal = 0
+  @Published var dividendWarnings: [String] = []
+  private var dividendTask: Task<Void, Never>?
   private var exchangeRateTask: Task<Void, Never>?
   @Published private(set) var exchangeRatesUpdating = false
   @Published var ppSignedIn = false
@@ -199,6 +204,10 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     quoteTask = nil
     quoteUpdating = false
     quoteWarnings = []
+    dividendTask?.cancel()
+    dividendTask = nil
+    dividendUpdating = false
+    dividendWarnings = []
     exchangeRateTask?.cancel()
     exchangeRateTask = nil
     exchangeRatesUpdating = false
@@ -347,7 +356,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       // The transaction has committed. A later history read must not report the save as failed.
       history = []
       redoAvailable = false
-      self.error = "Die Änderung wurde gespeichert. Der Änderungsverlauf konnte nicht geladen werden: \(error.localizedDescription)"
+      self.error =
+        "Die Änderung wurde gespeichert. Der Änderungsverlauf konnte nicht geladen werden: \(error.localizedDescription)"
     }
     if !reportScopeSelection.exists(in: document) { reportScopeSelection = .client }
     refresh()
@@ -382,7 +392,8 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     _ ids: Set<String>, expectedIdentity: UUID, expectedRevision: Int64
   ) -> Bool {
     guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
-      error = "Das Portfolio wurde während der Auswahl geändert. Bitte die Buchungen erneut auswählen."
+      error =
+        "Das Portfolio wurde während der Auswahl geändert. Bitte die Buchungen erneut auswählen."
       return false
     }
     return updateDocument("Ausgewählte Buchungen gelöscht") {
@@ -666,6 +677,113 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       } else {
         status = "Keine neuen Kurse übernommen"
         if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
+      }
+    }
+  }
+  func cancelDividendUpdate() { dividendTask?.cancel() }
+  func updateDividends(securityIds: Set<String>? = nil) {
+    guard databaseReady, !dividendUpdating else { return }
+    let securities = document.securities.filter { security in
+      (securityIds.map { $0.contains(security.id) } ?? (security.retired != true))
+        && canRequestDividendEvents(for: security)
+    }
+    guard !securities.isEmpty else {
+      error = "Keine ausgewählten Wertpapiere mit gültiger ISIN vorhanden."
+      return
+    }
+    let key: String
+    do {
+      guard let savedKey = try QuoteAPIKeyStore.read(.divvyDiary), !savedKey.isEmpty else {
+        error = "Bitte unter Einstellungen den DivvyDiary-API-Schlüssel hinterlegen."
+        return
+      }
+      key = savedKey
+    } catch {
+      self.error = error.localizedDescription
+      return
+    }
+    dividendUpdating = true
+    dividendProgress = 0
+    dividendTotal = securities.count
+    dividendWarnings = []
+    let identity = documentIdentity
+    dividendTask = Task {
+      defer { if identity == documentIdentity { dividendUpdating = false } }
+      var downloads: [(Security, [SecurityEvent])] = []
+      var messages: [String] = []
+      for security in securities {
+        do {
+          try Task.checkCancellation()
+          let events = try await downloadDivvyDiaryDividends(for: security, apiKey: key)
+          downloads.append((security, events))
+        } catch is CancellationError {
+          if identity == documentIdentity { status = "Dividendenabruf abgebrochen" }
+          return
+        } catch { messages.append("\(security.name): \(error.localizedDescription)") }
+        guard identity == documentIdentity else { return }
+        dividendProgress += 1
+      }
+      guard identity == documentIdentity else { return }
+      guard !Task.isCancelled else {
+        status = "Dividendenabruf abgebrochen"
+        return
+      }
+      var updated = document
+      var accepted = 0
+      var added = 0
+      var removed = 0
+      for (snapshot, events) in downloads {
+        do {
+          guard let index = updated.securities.firstIndex(where: { $0.id == snapshot.id }) else {
+            throw MarketDataError.invalid("Das Wertpapier wurde inzwischen entfernt.")
+          }
+          let result = try mergeDownloadedDividendEvents(
+            events, snapshot: snapshot, into: &updated.securities[index])
+          if result.changed {
+            accepted += 1
+            added += result.added
+            removed += result.removed
+          }
+        } catch { messages.append("\(snapshot.name): \(error.localizedDescription)") }
+      }
+      dividendWarnings = messages
+      guard accepted > 0 else {
+        status = "Keine Dividendenereignisse geändert"
+        if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
+        return
+      }
+      // Export validation protects existing XML references and unknown event metadata before saving.
+      let candidate = updated
+      let expectedRevision = revision
+      let worker = Task.detached(priority: .userInitiated) { _ = try exportPortfolioXML(candidate) }
+      do {
+        try await withTaskCancellationHandler {
+          try await worker.value
+        } onCancel: {
+          worker.cancel()
+        }
+        guard identity == documentIdentity else { return }
+        guard !Task.isCancelled else {
+          status = "Dividendenabruf abgebrochen"
+          return
+        }
+        guard expectedRevision == revision else {
+          error =
+            "Das Portfolio wurde während der Prüfung geändert. Bitte die Dividendenereignisse erneut abrufen."
+          return
+        }
+        saveDocument(
+          candidate,
+          description:
+            "Dividendenereignisse für \(accepted) Wertpapiere aktualisiert (\(added) ergänzt, \(removed) entfernt)"
+        )
+      } catch {
+        guard identity == documentIdentity else { return }
+        if Task.isCancelled {
+          status = "Dividendenabruf abgebrochen"
+        } else {
+          self.error = error.localizedDescription
+        }
       }
     }
   }

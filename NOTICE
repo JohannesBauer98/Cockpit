@@ -19,3 +19,10 @@ oracle when explicitly running tools/oracle.
 
 REA is an optional MIT-licensed development tool installed separately under
 .local/tools; it is not included in the application bundle.
+
+The native Singulärwertzerlegung in PortfolioCore/CommonsSVD.swift is adapted
+from Apache Commons Math 3.6.1 (SingularValueDecomposition and FastMath.hypot),
+Copyright 2001–2016 The Apache Software Foundation, under Apache License 2.0.
+The Apache license and notices, including the Orekit attribution, are included
+in native/ThirdParty and in the packaged application's ThirdParty resources.
+Source: https://github.com/apache/commons-math/tree/MATH_3_6_1

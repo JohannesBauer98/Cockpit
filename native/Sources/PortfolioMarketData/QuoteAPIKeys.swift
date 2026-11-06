@@ -9,6 +9,7 @@ public enum QuoteAPIProvider: String, CaseIterable, Identifiable, Sendable {
   case leeway = "LEEWAY"
   case finnhub = "FINNHUB-CANDLE"
   case quandl = "QUANDL-DATASETS"
+  case divvyDiary = "DIVVYDIARY"
   public var id: String { rawValue }
   public var title: String {
     switch self {
@@ -20,6 +21,7 @@ public enum QuoteAPIProvider: String, CaseIterable, Identifiable, Sendable {
     case .leeway: "Leeway"
     case .finnhub: "Finnhub"
     case .quandl: "Nasdaq Data Link (Quandl)"
+    case .divvyDiary: "DivvyDiary"
     }
   }
 }

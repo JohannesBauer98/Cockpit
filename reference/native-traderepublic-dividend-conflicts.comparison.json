@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T00:35:15.718876+00:00",
+  "implementation": "Native Swift protected Trade Republic dividend conflicts",
+  "checks": 3,
+  "implementedVariants": 0,
+  "originalReference": "reference/traderepublic-dividend-conflicts.pp-0.90.0.json",
+  "originalReferenceSha256": "c2ab8e3f609dc38ffbff8403a0ab9e2424abe32d96d57f943e068ce2bcb261d6",
+  "cases": [
+    {
+      "file": "traderepublic-Dividende12.txt",
+      "printedNetCurrency": "EUR",
+      "printedNetMinor": "44",
+      "originalCombinedCashMinor": "43",
+      "differenceMinor": "-1",
+      "note": "Reinvestment: original BUY3100 and DIVIDENDS3143; printed booking line additionally labels the 0.44 settlement GBP."
+    },
+    {
+      "file": "traderepublic-Dividende19.txt",
+      "printedNetCurrency": "EUR",
+      "printedNetMinor": "11692",
+      "originalCombinedCashMinor": "13098",
+      "differenceMinor": "1406",
+      "note": "Opposite tax rows; original dividend11692 plus refund1406 exceeds printed net."
+    },
+    {
+      "file": "traderepublic-Dividende25.txt",
+      "printedNetCurrency": "EUR",
+      "printedNetMinor": "11692",
+      "originalCombinedCashMinor": "13098",
+      "differenceMinor": "1406",
+      "note": "Same documented conflict as dividend19 with different public statement metadata."
+    }
+  ],
+  "nativeBehavior": "Reject preview with no transactions. Original behavior is documented, not silently reproduced as an erroneous bank balance.",
+  "sourcesSha256": {
+    "native/Checks/TRDividendConflictChecks.swift": "71707183aed24c2d2ac8e0198bd56c713db2c6f06fcfde2abc831ddd9650eb92",
+    "native/Sources/PortfolioIO/PDFImport.swift": "1c4ac31c5bafe74a61e36b69744008d58eb7565100c615e55c137256ab94e674"
+  },
+  "limitations": [
+    "Reversals Dividende32/Storno01-03 and Verkauf11 remain separate unresolved association/original-semantics tasks.",
+    "No coverage increase for these three cases."
+  ]
+}

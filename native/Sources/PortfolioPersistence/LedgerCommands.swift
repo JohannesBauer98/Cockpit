@@ -102,6 +102,11 @@ public enum LedgerCommands {
       guard validDateTime(t.date) else {
         throw LedgerError.invalid("Eine Buchung enthält ein ungültiges Datum.")
       }
+      if let exDate = t.exDate {
+        guard t.ownerType == "account", exDate.contains("T"), validDateTime(exDate) else {
+          throw LedgerError.invalid("Das Ex-Datum benötigt eine Kontobuchung und einen gültigen Zeitpunkt.")
+        }
+      }
       for unit in t.units {
         guard ["FEE", "TAX", "GROSS_VALUE"].contains(unit.type), unit.currency == t.currency else {
           throw LedgerError.invalid("Gebühren-, Steuer- oder Umrechnungseinheit ist ungültig.")

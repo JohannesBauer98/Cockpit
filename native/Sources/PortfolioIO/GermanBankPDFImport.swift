@@ -137,8 +137,16 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
             let day = try pdfMatch(text, "^Gesch.ftstag : (\(pdfDay))", "Geschäftstag")[1], time = regexFirst(text, "^Handelszeit : ([0-9]{2}:[0-9]{2})", options: .anchorsMatchLines)?[1]
             date = try importDate(day + (time.map { " " + $0 } ?? ""))
             name = try pdfMatch(text, "^Wertpapier-Bezeichnung WPKNR/ISIN\\n(.+?) [A-Z0-9]{6}$", "Wertpapiername")[1]
-            let position = try pdfMatch(text, "^(?:Summe )?St\\. (\(pdfNumber)) ([A-Z]{3}) (\(pdfNumber))", "Stückzahl")
-            shares = try importNumber(position[1], locale: "de"); securityCurrency = position[2]
+            let position = regexFirst(text, "^(?:Summe )?St\\. (\(pdfNumber)) ([A-Z]{3}) (\(pdfNumber))", options: .anchorsMatchLines)
+            let executionPrice: String
+            if let position {
+                shares = try importNumber(position[1], locale: "de"); securityCurrency = position[2]; executionPrice = position[3]
+            } else {
+                guard text.contains("Nennwert Zum Preis von") else { throw PortfolioIOError.invalid("Stückzahl oder Prozentnominale nicht erkannt") }
+                let nominal = try pdfMatch(text, "^([A-Z]{3}) (\(pdfNumber)) (\(pdfNumber)) ?%$", "Nominale mit Prozentnotierung")
+                shares = decimalString(decimalValue(try importNumber(nominal[2], locale: "de")) / 100)
+                securityCurrency = nominal[1]; executionPrice = nominal[3]
+            }
             let net = try pdfMatch(text, "^.*Zu Ihren (Lasten|Gunsten)(?: vor Steuern)?\\n.*?\\b\(pdfDay) ([A-Z]{3}) (\(pdfNumber))(-?)$", "Kontobetrag")
             currency = net[2]; amount = try pdfAmount(net[3])
             negativeSale = net[4] == "-"
@@ -149,7 +157,7 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
             if let value { guard value[1] == securityCurrency else { throw PortfolioIOError.invalid("Kurswertwährung passt nicht zum Wertpapier") }; rawGross = decimalValue(try pdfAmount(value[2])) }
             else {
                 guard text.contains("Festpreis pro Stück") else { throw PortfolioIOError.invalid("Kurswert fehlt") }
-                rawGross = rounded(decimalValue(shares) * decimalValue(try importNumber(position[3], locale: "de")))
+                rawGross = rounded(decimalValue(shares) * decimalValue(try importNumber(executionPrice, locale: "de")))
             }
             var rate = Decimal(1)
             if currency != securityCurrency {

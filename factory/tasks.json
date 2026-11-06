@@ -916,14 +916,15 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "88/96 ausgewählte Original-Korpusfälle, 78 öffentliche Einzelbelege und 19 Original-Mehrdateiszenarien verglichen. Courtage/Börsenspesen, FX-Teilausführungen, Fondsrabatte, USD-Kontosteuer/-erstattung und negative Nettoverkäufe belegt. Ertrags-/Steuerpaare werden bankgetrennt neu aufgebaut; 59 native Batch-/Grenzprüfungen. Acht Handels-/Nullsteuer-/Widerspruchsfälle bleiben offen; erhöhte Fremdwährungs-Steuerbasis mit zusätzlicher Bruttokorrektur wird abgewiesen.",
+    "scope": "89/96 ausgewählte Original-Korpusfälle, 79 öffentliche Einzelbelege und 19 Original-Mehrdateiszenarien verglichen. Courtage/Börsenspesen, FX-Teilausführungen, Fondsrabatte, USD-Kontosteuer/-erstattung und negative Nettoverkäufe belegt. Ertrags-/Steuerpaare werden bankgetrennt neu aufgebaut; 61 native Batch-/Grenzprüfungen. Sieben Handels-/Nullsteuer-/Widerspruchsfälle bleiben offen; erhöhte Fremdwährungs-Steuerbasis mit zusätzlicher Bruttokorrektur wird abgewiesen. Prozentnotierte Nominalabrechnung ist als eigener Originalfall geprüft.",
     "evidence": [
       "reference/comdirect.pp-0.90.0.json",
       "reference/comdirect-batches.pp-0.90.0.json",
       "reference/native-comdirect-batch.comparison.json",
       "reference/native-pdf-corpus.comparison.json",
       "reference/native-comdirect-trades.comparison.json",
-      "reference/native-comdirect-fx.comparison.json"
+      "reference/native-comdirect-fx.comparison.json",
+      "reference/native-comdirect-nominal.comparison.json"
     ]
   },
   {
@@ -2745,10 +2746,11 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft.",
+    "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft. Dividende12/19/25 bleiben geschützt: Originalausgabe widerspricht dem gedruckten Banknetto (−0,01 EUR bzw. +14,06 EUR); drei gesonderte Ablehnungsprüfungen, keine zusätzliche Importabdeckung.",
     "evidence": [
       "reference/native-pdf-corpus.comparison.json",
-      "reference/traderepublic.pp-0.90.0.json"
+      "reference/traderepublic.pp-0.90.0.json",
+      "reference/native-traderepublic-dividend-conflicts.comparison.json"
     ]
   },
   {
@@ -3259,7 +3261,7 @@
   },
   {
     "id": "quotes-remaining-providers",
-    "title": "PortfolioReport und verbleibende Kursanbieter-/Transportgrenzen",
+    "title": "Verbleibende Kursanbieter- und Transportgrenzen",
     "owner": "root",
     "status": "active",
     "dependsOn": [
@@ -3268,9 +3270,9 @@
     "features": [
       "quotes.providers"
     ],
-    "scope": "Finnhub/Quandl sind nativ mit 13 Originalkursen und 47 zusätzlichen Prüfungen belegt; echter API-Schlüssel-Liveabruf offen. PortfolioReport und weitere Grenzfälle bleiben nächste Arbeit.",
+    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen.",
     "acceptance": [
-      "PortfolioReport aus PP-Registry mit aktuellem nativen Providerinventar abgleichen und Originalgoldens herstellen.",
+      "Aktiven nativen Providerumfang gegen PP-Registry abgleichen; stillgelegtes PortfolioReport nicht als funktionsfähigen Provider darstellen.",
       "Bestehende Finnhub-/Quandl-Originalwerte sowie Paging/Fehler/Schlüssel-/Cache-Grenzen erhalten.",
       "Authentifizierte Livepfade ohne echten Schlüssel ausdrücklich ungeprüft lassen."
     ],
@@ -3336,5 +3338,73 @@
       "Keine Token/privaten Kontoinhalte in Evidenz übernehmen."
     ],
     "evidence": []
+  },
+  {
+    "id": "dividend-xml-metadata",
+    "title": "Nullable Dividendenereignisse und Account-exDate erhalten",
+    "owner": "verification",
+    "status": "done",
+    "dependsOn": [
+      "xml-roundtrip"
+    ],
+    "features": [
+      "events",
+      "xml.export",
+      "transactions.edit"
+    ],
+    "scope": "Nur aufgezeichnete nullable Ereignisse und Account-exDate-Metadaten; kein Online-Feed-Nachweis.",
+    "acceptance": [
+      "Native Exporte im Original-JAR laden/speichern/neuladen und Datums-/Quell-/Notizfelder vergleichen.",
+      "Nullfelder weglassen; Legacy-Hydrierung und explizite Löschung getrennt prüfen."
+    ],
+    "evidence": [
+      "reference/native-dividend-metadata.comparison.json"
+    ]
+  },
+  {
+    "id": "tr-dividend-conflicts",
+    "title": "TR-Dividenden12/19/25 als geschützte Originalkonflikte sichern",
+    "owner": "verification",
+    "status": "done",
+    "dependsOn": [
+      "pdf-framework"
+    ],
+    "features": [
+      "pdf.TradeRepublicPDFExtractor"
+    ],
+    "scope": "Abgeschlossene Untersuchung/Ablehnungsregression; ausdrücklich keine implementierte Importvariante.",
+    "acceptance": [
+      "Original-Parser erneut ausführen und kombinierten Kontobetrag mit Beleg vergleichen.",
+      "Fehlerhafte/native widersprüchliche Vorschau darf keine Transaktionen übernehmen."
+    ],
+    "evidence": [
+      "reference/native-traderepublic-dividend-conflicts.comparison.json"
+    ]
+  },
+  {
+    "id": "dividend-online",
+    "title": "Dividendenfeed und Ex-Datum-Workflow vervollständigen",
+    "owner": "root",
+    "status": "active",
+    "dependsOn": [
+      "local-baseline",
+      "dividend-xml-metadata"
+    ],
+    "features": [
+      "dividends.providers",
+      "events",
+      "transactions.edit"
+    ],
+    "scope": "Öffentlicher/offline originalgeprüfter DivvyDiary-Workflow vorhanden; vollständige Anbieter-/authentifizierte-/grafische Bedienabnahme offen.",
+    "acceptance": [
+      "Original-Parser-, Ex-Datum-Matching-, Merge- und persistente Metadatenregressionen erhalten.",
+      "Revisions-/Projektwechsel und konkurrierende Notiz-/Kursänderungen ohne Datenverlust behandeln.",
+      "Authentifizierten Livepfad und sichtbare UI nur nach tatsächlicher Ausführung als geprüft ausweisen."
+    ],
+    "evidence": [
+      "reference/native-dividend-provider.comparison.json",
+      "reference/native-dividend.comparison.json",
+      "reference/native-dividend-metadata.comparison.json"
+    ]
   }
 ]

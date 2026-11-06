@@ -15,12 +15,13 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben.",
+      "scope": "Format70 mit relativen Referenzen/IDs, typisierten Security-Datums-/Limitattributen und unbekannten Metadaten; keine universelle Migrationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten.",
       "evidence": [
         "reference/security-attributes.pp-0.90.0.json",
         "native/Checks/SecurityAttributeChecks.swift",
         "reference/portfolio-groups.pp-0.90.0.json",
-        "reference/native-latest-groups.comparison.json"
+        "reference/native-latest-groups.comparison.json",
+        "reference/native-dividend-metadata.comparison.json"
       ]
     },
     {
@@ -29,14 +30,15 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/ClientFactory.java",
-      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben.",
+      "scope": "Nativer Referenzgraph mit Metadatenerhalt; neue Objekte, Gegenbuchungen, Kommentare/PI und typisierte Datum-/Limitattribute vom Original geladen. Mehrdeutige Textänderungen und Trivia-Verlust werden gezielt abgewiesen; keine universelle XML-Transformationszusage. Benannte PP-Gruppen inklusive validierter Gewichte typed gelesen/gespeichert; ungültige/unklare Gruppen geschützt erhalten. Version2-Legacy-Hydrierung und Referenzschutz vor Save geprüft. LatestDetails inklusive -1/0, Volumina und shared Referenzen gegen Original gelesen/geschrieben. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten.",
       "evidence": [
         "reference/xml-trivia.pp-0.90.0.json",
         "reference/security-attributes-edited.pp-0.90.0.json",
         "native/Checks/XMLTriviaChecks.swift",
         "native/Checks/SecurityAttributeChecks.swift",
         "reference/portfolio-groups.pp-0.90.0.json",
-        "reference/native-latest-groups.comparison.json"
+        "reference/native-latest-groups.comparison.json",
+        "reference/native-dividend-metadata.comparison.json"
       ]
     },
     {
@@ -206,8 +208,10 @@
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Transaction.java",
-      "scope": "Bestehende skalare Buchungsdaten; neue verknüpfte Buchungen separat.",
-      "evidence": []
+      "scope": "Bestehende skalare Buchungsdaten; neue verknüpfte Buchungen separat. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten.",
+      "evidence": [
+        "reference/native-dividend-metadata.comparison.json"
+      ]
     },
     {
       "id": "transactions.create",
@@ -308,12 +312,13 @@
       "area": "model",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/SecurityEvent.java",
-      "scope": "Native Splitvorschau mit PP-MathContext-10-Rundung gegen zwölf Originalfälle; NOTE anlegen/bearbeiten/löschen mit XML-Escaping, Referenz- und Metadatenerhalt geprüft. Split-Überlauf wird abgewiesen; keine vollständige Corporate-Action-Parität.",
+      "scope": "Native Splitvorschau mit PP-MathContext-10-Rundung gegen zwölf Originalfälle; NOTE anlegen/bearbeiten/löschen mit XML-Escaping, Referenz- und Metadatenerhalt geprüft. Split-Überlauf wird abgewiesen; keine vollständige Corporate-Action-Parität. Account-exDate einschließlich Uhrzeit sowie fehlende DividendEvent-Ex-/Zahltage original-rundlaufgeprüft. Versionierte Legacy-Hydrierung erhält bewusste Löschungen und bestehende Metadaten.",
       "evidence": [
         "native/Checks/IOChecks.swift",
         "reference/stock-split-precision.pp-0.90.0.json",
         "native/UITests/main.swift",
-        "reference/native-security-events.comparison.json"
+        "reference/native-security-events.comparison.json",
+        "reference/native-dividend-metadata.comparison.json"
       ]
     },
     {
@@ -642,14 +647,15 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:63",
-      "scope": "88/96 ausgewählte Original-Korpusfälle, 78 öffentliche Einzelbelege und 19 Original-Mehrdateiszenarien verglichen. Courtage/Börsenspesen, FX-Teilausführungen, Fondsrabatte, USD-Kontosteuer/-erstattung und negative Nettoverkäufe belegt. Ertrags-/Steuerpaare werden bankgetrennt neu aufgebaut; 59 native Batch-/Grenzprüfungen. Acht Handels-/Nullsteuer-/Widerspruchsfälle bleiben offen; erhöhte Fremdwährungs-Steuerbasis mit zusätzlicher Bruttokorrektur wird abgewiesen.",
+      "scope": "89/96 ausgewählte Original-Korpusfälle, 79 öffentliche Einzelbelege und 19 Original-Mehrdateiszenarien verglichen. Courtage/Börsenspesen, FX-Teilausführungen, Fondsrabatte, USD-Kontosteuer/-erstattung und negative Nettoverkäufe belegt. Ertrags-/Steuerpaare werden bankgetrennt neu aufgebaut; 61 native Batch-/Grenzprüfungen. Sieben Handels-/Nullsteuer-/Widerspruchsfälle bleiben offen; erhöhte Fremdwährungs-Steuerbasis mit zusätzlicher Bruttokorrektur wird abgewiesen. Prozentnotierte Nominalabrechnung ist als eigener Originalfall geprüft.",
       "evidence": [
         "reference/comdirect.pp-0.90.0.json",
         "reference/comdirect-batches.pp-0.90.0.json",
         "reference/native-comdirect-batch.comparison.json",
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-comdirect-trades.comparison.json",
-        "reference/native-comdirect-fx.comparison.json"
+        "reference/native-comdirect-fx.comparison.json",
+        "reference/native-comdirect-nominal.comparison.json"
       ]
     },
     {
@@ -1521,10 +1527,11 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:158",
-      "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft.",
+      "scope": "Native Swift-Regeln: 79 von 87 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen. Zusätzlich 16 deutsche/englische/französische/italienische/spanische Zinslayouts und eine separate Steuerkorrektur gegen Original geprüft. Sieben weitere Steuerabrechnungen/Optimierungen einschließlich österreichischer ausschüttungsgleicher Erträge geprüft. Dividende12/19/25 bleiben geschützt: Originalausgabe widerspricht dem gedruckten Banknetto (−0,01 EUR bzw. +14,06 EUR); drei gesonderte Ablehnungsprüfungen, keine zusätzliche Importabdeckung.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
-        "reference/traderepublic.pp-0.90.0.json"
+        "reference/traderepublic.pp-0.90.0.json",
+        "reference/native-traderepublic-dividend-conflicts.comparison.json"
       ]
     },
     {
@@ -1670,6 +1677,19 @@
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:174",
       "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
       "evidence": []
+    },
+    {
+      "id": "dividends.providers",
+      "title": "Online-Dividendenereignisse und Ex-Datum-Zuordnung",
+      "area": "online",
+      "status": "partial",
+      "source": "name.abuchen.portfolio/META-INF/services/name.abuchen.portfolio.online.DividendFeed",
+      "scope": "Nativer DivvyDiary-Parser, begrenzter Transport/Cache und revisionsgeprüfter Ereignisabgleich. 51 neue Offlineproviderprüfungen sowie 93 öffentliche AAPL-Ereignisse gegen unveränderten Originalparser verglichen; 94 optionale Prüfungen. Öffentlicher Endpoint ohne Key HTTP200, kein authentifizierter Login-Nachweis. Acht Ex-Datum-Zuordnungen/fünf Merge-Fälle sowie nullable XML und Account-exDate-Persistenz geprüft; Originalduplikatprobleme werden zum Metadatenschutz abgewiesen. Keine vollständige Feed-/UI-Parität.",
+      "evidence": [
+        "reference/native-dividend-provider.comparison.json",
+        "reference/native-dividend.comparison.json",
+        "reference/native-dividend-metadata.comparison.json"
+      ]
     }
   ]
 }

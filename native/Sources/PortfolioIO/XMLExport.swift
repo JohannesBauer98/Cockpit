@@ -152,7 +152,7 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
             let events = n.container("events"); events.children.removeAll { ["event", "dividendEvent"].contains($0.name) }
             for event in security.events ?? [] {
                 let e = event.sourcePath.flatMap { g.graph.paths[$0] } ?? XMLNodeModel(event.type == "DIVIDEND_PAYMENT" ? "dividendEvent" : "event")
-                e.set("date", event.date); e.set("type", event.type); e.set("details", event.details); e.set("source", event.source); e.set("paymentDate", event.paymentDate)
+                e.set("date", event.date.isEmpty ? nil : event.date); e.set("type", event.type); e.set("details", event.details); e.set("source", event.source); e.set("paymentDate", event.paymentDate?.isEmpty == true ? nil : event.paymentDate)
                 if let amount = event.amount { guard let currency = event.currency else { throw PortfolioIOError.invalid("Ereignisbetrag ohne Währung") }; let a = e.container("amount"); a.attributes["amount"] = try scaledInteger(amount, exponent: 2); a.attributes["currency"] = currency } else { e.children.removeAll { $0.name == "amount" } }
                 events.append(e)
             }
@@ -169,6 +169,8 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
         if g.transactions[tx.id] == nil { let n = owner.container("transactions").add("\(tx.ownerType)-transaction"); n.set("uuid", tx.id); g.transactions[tx.id] = n }
         let n = g.transactions[tx.id]!
         n.set("type", tx.type); n.set("date", tx.date); n.set("currencyCode", tx.currency); n.set("note", tx.note)
+        if tx.ownerType == "account" { n.set("exDate", tx.exDate) }
+        else if tx.exDate != nil { throw PortfolioIOError.invalid("Ex-Datum ist nur für Kontobuchungen definiert") }
         n.set("amount", try scaledInteger(tx.amount, exponent: 2)); n.set("shares", try scaledInteger(tx.shares, exponent: 8)); try g.setLink(n, "security", tx.securityId, g.securities)
         if oldTx[tx.id]?.units != tx.units {
             n.children.removeAll { $0.name == "units" }
@@ -264,7 +266,7 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
 }
 
 private func normalized(_ original: PortfolioDocument) -> PortfolioDocument {
-    var d = original; d.portfolioGroupsMetadataVersion = nil; d.portfolioGroups = d.portfolioGroups?.map { var group = $0; let weights = (group.weights ?? [:]).filter { $0.value != 10000 }; group.weights = weights.isEmpty ? nil : weights; return group }; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
+    var d = original; d.transactionMetadataVersion = nil; d.portfolioGroupsMetadataVersion = nil; d.portfolioGroups = d.portfolioGroups?.map { var group = $0; let weights = (group.weights ?? [:]).filter { $0.value != 10000 }; group.weights = weights.isEmpty ? nil : weights; return group }; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
     d.securityAttributeDefinitions = d.securityAttributeDefinitions?.isEmpty == true ? nil : d.securityAttributeDefinitions?.map { var value = $0; value.sourcePath = nil; return value }.sorted { $0.id < $1.id }
     for i in d.securities.indices {
         if d.securities[i].latest == nil { d.securities[i].latestDetails = nil }
@@ -272,7 +274,7 @@ private func normalized(_ original: PortfolioDocument) -> PortfolioDocument {
         d.securities[i].typedAttributes = d.securities[i].typedAttributes?.isEmpty == true ? nil : d.securities[i].typedAttributes?.mapValues { var value = $0; value.sourcePath = nil; return value }
     }
     let groups = Dictionary(grouping: d.transactions.filter { $0.crossEntryId != nil }, by: { $0.crossEntryId! }).mapValues { $0.map(\.id).sorted().joined(separator: "|") }
-    d.securities = d.securities.map { var x = $0; x.sourcePath = nil; x.retired = x.retired ?? false; if x.feedProperties?.isEmpty == true { x.feedProperties = nil }; x.events = x.events?.isEmpty == true ? nil : x.events?.map { var e = $0; e.sourcePath = nil; return e }; return x }.sorted { $0.id < $1.id }
+    d.securities = d.securities.map { var x = $0; x.sourcePath = nil; x.retired = x.retired ?? false; if x.feedProperties?.isEmpty == true { x.feedProperties = nil }; x.events = x.events?.isEmpty == true ? nil : x.events?.map { var e = $0; e.sourcePath = nil; if e.paymentDate?.isEmpty == true { e.paymentDate = nil }; return e }; return x }.sorted { $0.id < $1.id }
     d.accounts = d.accounts.map { var x = $0; x.sourcePath = nil; x.retired = x.retired ?? false; return x }.sorted { $0.id < $1.id }
     d.portfolios = d.portfolios.map { var x = $0; x.sourcePath = nil; x.retired = x.retired ?? false; return x }.sorted { $0.id < $1.id }
     d.transactions = d.transactions.map { var x = $0; x.sourcePath = nil; x.crossEntryId = x.crossEntryId.flatMap { groups[$0] }; return x }.sorted { $0.id < $1.id }

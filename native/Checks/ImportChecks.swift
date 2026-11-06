@@ -102,5 +102,5 @@ func runNativeImportChecks() throws -> Int {
     try require(!parsePDFText(sparkasse.replacingOccurrences(of: "Stadtsparkasse München", with: "Unbekanntes Institut"), context: context).errors.isEmpty, "Sparkassen layout alone does not identify an issuer")
     count += 2
     let unknown = parsePDFText("Unbekannte Bank", context: context); try require(!unknown.errors.isEmpty && unknown.transactions.isEmpty, "Unknown native PDF fails closed")
-    return count + 1 + (try runCommerzbankBoundaryChecks()) + (try runComdirectChecks()) + (try runComdirectFXChecks()) + (try runSBrokerChecks()) + (try runNativePDFCorpusChecks())
+    return count + 1 + (try runCommerzbankBoundaryChecks()) + (try runComdirectChecks()) + (try runComdirectFXChecks()) + (try runTRDividendConflictChecks()) + (try runSBrokerChecks()) + (try runNativePDFCorpusChecks())
 }

@@ -199,10 +199,13 @@ public struct Transaction: Codable, Sendable, Equatable, Identifiable {
   public var crossEntryId: String?
   public var units: [TransactionUnit]
   public var sourcePath: String?
+  /// Original PP LocalDateTime; nil means no recorded ex-date.
+  public var exDate: String?
   public init(
     id: String, ownerType: String, ownerId: String, type: String, date: String, amount: String,
     currency: String, shares: String, securityId: String? = nil, note: String? = nil,
-    crossEntryId: String? = nil, units: [TransactionUnit] = [], sourcePath: String? = nil
+    crossEntryId: String? = nil, units: [TransactionUnit] = [], sourcePath: String? = nil,
+    exDate: String? = nil
   ) {
     self.id = id
     self.ownerType = ownerType
@@ -217,6 +220,7 @@ public struct Transaction: Codable, Sendable, Equatable, Identifiable {
     self.crossEntryId = crossEntryId
     self.units = units
     self.sourcePath = sourcePath
+    self.exDate = exDate
   }
 }
 public struct ClassificationAssignment: Codable, Sendable, Equatable {
@@ -379,6 +383,7 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
   public var securityAttributeDefinitions: [SecurityAttributeDefinition]?
   public var portfolioGroups: [PortfolioGroup]?
   public var portfolioGroupsMetadataVersion: Int?
+  public var transactionMetadataVersion: Int?
   public init(
     version: Int = 70, baseCurrency: String = "EUR", securities: [Security] = [],
     accounts: [Account] = [], portfolios: [Portfolio] = [], transactions: [Transaction] = [],
@@ -386,7 +391,8 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
     dashboards: [Dashboard] = [], rawXml: String? = nil, warnings: [String] = [],
     exchangeRates: [ExchangeRate]? = nil, properties: [String: String]? = nil,
     securityAttributeDefinitions: [SecurityAttributeDefinition]? = nil,
-    portfolioGroups: [PortfolioGroup]? = nil, portfolioGroupsMetadataVersion: Int? = nil
+    portfolioGroups: [PortfolioGroup]? = nil, portfolioGroupsMetadataVersion: Int? = nil,
+    transactionMetadataVersion: Int? = nil
   ) {
     self.version = version
     self.baseCurrency = baseCurrency
@@ -405,6 +411,7 @@ public struct PortfolioDocument: Codable, Sendable, Equatable {
     self.securityAttributeDefinitions = securityAttributeDefinitions
     self.portfolioGroups = portfolioGroups
     self.portfolioGroupsMetadataVersion = portfolioGroupsMetadataVersion
+    self.transactionMetadataVersion = transactionMetadataVersion
   }
 }
 public struct Holding: Codable, Sendable, Equatable {

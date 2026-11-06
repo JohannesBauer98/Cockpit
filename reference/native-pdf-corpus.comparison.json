@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-06T00:15:23Z",
+  "checkedAt": "2026-11-06T00:34:10Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 515,
+  "matched": 516,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -2996,11 +2996,8 @@
           "status": "matched"
         },
         {
-          "errors": [
-            "Stückzahl wurde nicht eindeutig erkannt"
-          ],
           "file": "KaufMitSteuerbehandlung16.txt",
-          "status": "unsupported"
+          "status": "matched"
         },
         {
           "file": "KaufMitSteuerbehandlung17.txt",
@@ -3144,7 +3141,7 @@
           "status": "matched"
         }
       ],
-      "matched": 88,
+      "matched": 89,
       "originalProvenance": {
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
@@ -4856,7 +4853,7 @@
   ],
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
   "total": 562,
-  "unsupported": 47,
+  "unsupported": 46,
   "nativeSourcesSha256": {
     "native/Sources/PortfolioIO/BaaderPosition.swift": "78891da2e5d57fb6b908ceceeaf88b403982afb55276d2dbaf84d49d37b6461a",
     "native/Sources/PortfolioIO/BaaderSubscription.swift": "3b90fb0581bcace76e7540ad25cfa87981649d3754a481c0110bb2133ae70f95",
@@ -4871,33 +4868,35 @@
     "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8ae05fc602416ad8df9495815c32e851e1864ff8891edbebc48e0339eecaba96",
     "native/Sources/PortfolioIO/DKBPosition.swift": "0f79259672d790c10ba6e80a6218e8e5fc041a634eea2ce1ce7d64c355b38e60",
     "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
-    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "6b4ef9641a3f074a78df4e28f10dfd6781551de1979b9f011736311afc934ada",
+    "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "562cedb5b3beef6797dc29a55c9626462c07e4fc285c34ce4b0b31e9cccb4725",
     "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
     "native/Sources/PortfolioIO/IBFlexImport.swift": "d21ea1950a2a52470202bb9596e6a3d5cf14d2eb5849bb53339cae96b9947461",
     "native/Sources/PortfolioIO/ImportBatch.swift": "1b0310a68cecb8bad8597bc5ac68fd496ab75aebf3d6f8c9bc021f8633e0afad",
     "native/Sources/PortfolioIO/ImportPreview.swift": "cff2d4fcb5ff66a95554a5bb952396da42769ac2ac41b866eb7211bd307fe7d9",
     "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
-    "native/Sources/PortfolioIO/LegacyMetadata.swift": "8948e719aded75ef4eeb72a681430eec441023243b3d2d30369bc60b8e7064f6",
+    "native/Sources/PortfolioIO/LegacyMetadata.swift": "388eeb3321e4c2945bc422dd92b529dc4a10a4d145fec48f4043a672cd49331e",
     "native/Sources/PortfolioIO/PDFImport.swift": "1c4ac31c5bafe74a61e36b69744008d58eb7565100c615e55c137256ab94e674",
     "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
     "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
-    "native/Sources/PortfolioIO/PortfolioXML.swift": "86475501be0d2783e3ce18d25daff51827b91336b7cd4e7d0fb259491a41c35b",
+    "native/Sources/PortfolioIO/PortfolioXML.swift": "6e95f9e96b545c7b86fa3105b5fe502023c9e7314e1021c563007933c3d1b842",
     "native/Sources/PortfolioIO/PriceCSV.swift": "55e294eb8157c111073ed6de59750e17065312e831bb925817db0e294eb9ef65",
     "native/Sources/PortfolioIO/SBrokerPDFImport.swift": "1a36716b348f35ef67b707d9a10bf007f71179b34cee3559b3a60d44dd977017",
     "native/Sources/PortfolioIO/SecurityAttributesXML.swift": "c4090ed9e5a1da73b16d82c73dd316f5ba465305207b7fef1f0bfa1321dad48a",
     "native/Sources/PortfolioIO/TradeRepublicCash.swift": "55998fe69d3f05953b5d566fd115648d8bde6277fd636a7fbe74a3ad1991c149",
-    "native/Sources/PortfolioIO/XMLExport.swift": "a41dd119f11bb7f76925adc204e29db1e6489354a593d9e95083f8baa08eec81",
+    "native/Sources/PortfolioIO/XMLExport.swift": "b391ade35da21a1f7cb83a14d49a20949bb72eaee52143705e924083c20e8f8c",
     "native/Sources/PortfolioIO/XMLTree.swift": "247d91b5e1c01ca1b86b10ddc3c203dcec8f6dcd6c81c08a2d725fb225dbe9da",
+    "native/Sources/PortfolioCore/Models.swift": "9b6de3852a94a988755473e4df5bd55dd595b4dc66e4fcb0959ea731c135c33e",
     "native/Sources/PortfolioCore/TransactionFX.swift": "752d77e11ed4dde77dde0b3152dbc369f4e271fee4d9ac862d1334af1e2bf184",
     "native/Checks/PDFCorpusChecks.swift": "c085a73feb052d74ee07c8b6a4dfe62d34bf79dbd6a32a0c13904fa6586d68ac",
     "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
     "native/Checks/CommerzbankChecks.swift": "53d50e0b307f5e9f3a2b8a36c38d98a88163106154f6172b27e7a3cbb0bea55c",
     "native/Checks/CommerzbankBatchChecks.swift": "87c83187275065ed4fcac2eab0f08489f39add5869b4d6891e3bbc2c06bb9eca",
     "native/Checks/ComdirectChecks.swift": "c46cd3ab982001423aa3e23194f10661dbc11c79a81b2f97b1b142eabe5e0172",
-    "native/Checks/ComdirectFXChecks.swift": "b5a7f8d964674f0bfa9af40c6a9e653d614d6e04305a2b201a342791db6d6ff5",
+    "native/Checks/ComdirectFXChecks.swift": "3daf6c36923785a6e5c8e06bf7187b7928f512afd1ade34978e49cff8aebeec1",
     "native/Checks/SBrokerChecks.swift": "fec05d9cacb1bde8f4b007c8286f3f62873f2db202be078afa9ba6c3b6f14838",
-    "native/Checks/ImportChecks.swift": "8b0a57754edd8a21b2440341411fb881c6c377a6750b11fabbb4342a14c88450",
-    "native/Checks/SecurityEventIOChecks.swift": "e91677bf8adf31bed44f3dbdeaa3b9bb8aff39646b0c9ac81b66b2ef2f5c55a0",
+    "native/Checks/TRDividendConflictChecks.swift": "71707183aed24c2d2ac8e0198bd56c713db2c6f06fcfde2abc831ddd9650eb92",
+    "native/Checks/ImportChecks.swift": "999c66e2899f4bcc1545a341a35a35617defa00cbef634112de453de77845a78",
+    "native/Checks/SecurityEventIOChecks.swift": "643a2d28d0f2d0b888bc89e059f90e99a6c271182152e97cd12759283f9bb79b",
     "native/Checks/IOChecks.swift": "268fd37b0de58e9eecaf1e50a62e3ba8e99deceeedb37b6a2236b8acfc2a96d3"
   }
 }

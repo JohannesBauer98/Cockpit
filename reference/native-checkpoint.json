@@ -1,30 +1,30 @@
 {
-  "checkedAt": "2026-11-06T00:27:57.753774+00:00",
-  "runId": "20261106T002227Z-77657882",
+  "checkedAt": "2026-11-06T00:42:24.707095+00:00",
+  "runId": "20261106T003652Z-a7c44dd2",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "ff06b8681cfeccb5ed258cfd92d055ab3f127eab36fa75181ffcc14e3e6aecb8",
+  "sourceTreeSha256": "abf04e0eb69ed646db01ffb17f820add270b2006eaf229a032ef1ba2bdacdeb3",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "0cdd3f219630ee643da71b6569ae60989c8d61292009a4e92be9b04efa95a67a",
+  "releaseBinarySha256": "6132bf0bbe70066e45a21a982f689c49fda9e4d110b83429d5c3cc1d0932bbad",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 2276,
-    "core": 809,
-    "xmlAndImports": 1008,
-    "sqlite": 68,
-    "marketData": 313,
+    "total": 2467,
+    "core": 827,
+    "xmlAndImports": 1027,
+    "sqlite": 77,
+    "marketData": 458,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 151,
+  "nativeViewAssertions": 158,
   "optimizedNativeChecks": {
-    "total": 2276,
-    "core": 809,
-    "xmlAndImports": 1008,
-    "sqlite": 68,
-    "marketData": 313,
+    "total": 2467,
+    "core": 827,
+    "xmlAndImports": 1027,
+    "sqlite": 77,
+    "marketData": 458,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
@@ -33,6 +33,8 @@
   "optionalChecksEnabled": [
     "PP_AMFI_NAV",
     "PP_AMFI_ORACLE",
+    "PP_DIVIDEND_CASES_FILE",
+    "PP_DIVIDEND_ORACLE_FILE",
     "PP_ECB_COMBINED_EONIA",
     "PP_ECB_COMBINED_ESTR",
     "PP_ECB_COMBINED_ORACLE",
@@ -52,42 +54,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T002227Z-77657882/factory.log",
+      "path": ".local/releases/20261106T003652Z-a7c44dd2/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T002227Z-77657882/factory-tests.log",
-      "sha256": "83685afa2389d1b9f02badb0641d2fafcfb6b13d425e6a88ef3399de53d228a0",
+      "path": ".local/releases/20261106T003652Z-a7c44dd2/factory-tests.log",
+      "sha256": "7a01e4aa1be50397d35eb875286a7e887af71b87a4d00776281ed33a422b8418",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T002227Z-77657882/native-checks.log",
-      "sha256": "98219802ccb656aa6f71679c39947e4c50c0586b88193f8562fd52766bb3e456",
+      "path": ".local/releases/20261106T003652Z-a7c44dd2/native-checks.log",
+      "sha256": "907075fc6890dce8c91026506ae751b3433c3836a71e311f66bacb6a49e82910",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T002227Z-77657882/optimized-native-checks.log",
-      "sha256": "1c260295c4df483ef4cc2906e7feeba1c5de9eb428f758cb556e20bab87590d3",
+      "path": ".local/releases/20261106T003652Z-a7c44dd2/optimized-native-checks.log",
+      "sha256": "30b92f3f30e5aad33981fe9e58e010666bc6ac7e7b1cc1e1b36831c696e51b6c",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T002227Z-77657882/view-checks.log",
-      "sha256": "55d454b5d828c0a49ce2372ed46899a76819c2456d7079b00c507cdb5b3aad02",
+      "path": ".local/releases/20261106T003652Z-a7c44dd2/view-checks.log",
+      "sha256": "fc1798b33203333a8a6bd9fd897818f90f74cf405cfb2dba2a9a998fb212c501",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T002227Z-77657882/release-build.log",
-      "sha256": "a82f02eb6378186b75e02e7439f2b1fb39e454580d92aed5afba1a4fc1ea6ec7",
+      "path": ".local/releases/20261106T003652Z-a7c44dd2/release-build.log",
+      "sha256": "497b8285e345b423a9800d073a791f15c8ca7a7ca384df152b5c008bca70f150",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T002227Z-77657882/signature.log",
+      "path": ".local/releases/20261106T003652Z-a7c44dd2/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "a0e04396554cdb4068152efb1d0ba08eef83d4c6b670fb01ce8d125bfe7c0345",
+  "verificationInputsSha256": "a97dabba5f1fea289ae8fa81550309204de0f5f256c5a2e77bea6b91e1c33c2e",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -104,7 +106,9 @@
     "PP_ECB_COMBINED_EONIA": "253a0cc21f984f529497abdbd942b6e72c8add53cade269fc7f9c8eb2281dad9",
     "PP_ECB_COMBINED_ORACLE": "fa5effaac4e4a9f94cdae527340b085225acdfc8ff9efc250448124698164649",
     "PP_AMFI_NAV": "e4235ec3c0a0d0f37634e68afee9a19918d724d302c3b20fadc20224a3d0d30d",
-    "PP_AMFI_ORACLE": "1c6fcb6568766e157cba2d219067759d873617ba6f77da5083e752c26fd18ff9"
+    "PP_AMFI_ORACLE": "1c6fcb6568766e157cba2d219067759d873617ba6f77da5083e752c26fd18ff9",
+    "PP_DIVIDEND_CASES_FILE": "cb7995e5b89541c2838f32121df5c03c62546abf7c63864e9f76f3e5ecd7798a",
+    "PP_DIVIDEND_ORACLE_FILE": "97a5d8a568e54051489e5512281d1db9162d7d600f8897da866b308e8331d126"
   },
   "limitations": [
     "Full product parity is not established.",
@@ -116,7 +120,8 @@
     "Payments cover tested weighted/scoped transfers; unsupported short-transfer and mixed moving-average short/long cases are reported.",
     "GitHub Actions workflow is configured but has not run remotely.",
     "General rebalancing uses the ported original SVD/fixed-sum logic. Underdetermined cent allocations can differ because original PP hash order is unstable; warnings and rounded totals remain visible. Excluded ancestor assignments are rejected rather than suggesting an excluded asset.",
-    "Provider configuration variants and authenticated premium feeds remain partially verified. Finnhub, Nasdaq Data Link, Leeway and Sifting authenticated live requests await user keys; Credit Suisse public endpoint failed DNS. Portfolio Report is retired as in PP."
+    "Provider configuration variants and authenticated premium feeds remain partially verified. Finnhub, Nasdaq Data Link, Leeway and Sifting authenticated live requests await user keys; Credit Suisse public endpoint failed DNS. Portfolio Report is retired as in PP.",
+    "DivvyDiary public endpoint and 93 current dividend rows were compared with the original parser; real authenticated Keychain/UI flow remains unverified. Duplicate dividend identities are deliberately rejected."
   ],
   "evidenceScope": "Counts and build hashes describe this run. Linked reference files and historical live checks retain their own execution dates; they are not new live tests.",
   "dashboardCatalog": {
@@ -146,7 +151,9 @@
     "atomic retired status and watchlist membership",
     "direct booking with security and owner context",
     "holdings per portfolio and original transaction history",
-    "NOTE creation/edit/deletion with XML metadata preservation"
+    "NOTE creation/edit/deletion with XML metadata preservation",
+    "DivvyDiary event updates for selected or active securities with progress and cancellation",
+    "Explicit ex-date suggestion and optional account-transaction ex-date editing"
   ],
   "leewayQuotesEvidence": "reference/native-leeway-cache.comparison.json",
   "securityEventsEvidence": "reference/native-security-events.comparison.json",
@@ -158,6 +165,11 @@
   "sbrokerFXEvidence": "reference/native-sbroker-fx.comparison.json",
   "comdirectFXEvidence": "reference/native-comdirect-fx.comparison.json",
   "journalInteractionsEvidence": "native/UITests/main.swift",
+  "dividendEvidence": [
+    "reference/native-dividend.comparison.json",
+    "reference/native-dividend-provider.comparison.json",
+    "reference/native-dividend-metadata.comparison.json"
+  ],
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -192,9 +204,73 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 515,
+    "matched": 516,
     "total": 562,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "6e55c547cf802351c2dd3ce6e6c86993db60d9dd6db9743f8c93d2b9336ad012"
+    "reportSha256": "430528799c1bb49bd33f5d7b2128406f89b66cfa8dba34737619a35aa5573ecd"
+  },
+  "dividendPrivateRoundtripEvidence": {
+    "checkedAt": "2026-11-06T00:43:08.024184+00:00",
+    "passed": true,
+    "workflow": "Original XML -> native SQLite with typed account ex-dates -> native XML -> original PP JAR",
+    "comparison": {
+      "date": true,
+      "baseCurrency": true,
+      "units": true,
+      "counts": true,
+      "balances": true,
+      "performance": true,
+      "holdings": true
+    },
+    "holdingComparison": "Exact values sorted by portfolioId/securityId; unordered collection order ignored.",
+    "inputSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+    "exportSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+    "nativeSourceSha256": "abf04e0eb69ed646db01ffb17f820add270b2006eaf229a032ef1ba2bdacdeb3",
+    "baselineOracleSha256": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
+    "roundtripOracleSha256": "821e8bed9c23bdd74d25c7fc5307505a36dc1420f20070adb879ff42896ce849",
+    "provenance": {
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "inputSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+      "harnessSha256": "56a0da37c397f290bcc0f5673a9a8d45f6033dd68196f8b7ab5e946b5aca99f9",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "executedAt": "2026-11-06T00:43:07.927315+00:00",
+      "options": {
+        "date": "2026-11-05",
+        "startExclusive": "2025-11-05",
+        "trades": false,
+        "rebalance": false,
+        "rebalanceMulti": null,
+        "rebalanceExcludeStock": false,
+        "rebalanceExcludeParent": false,
+        "rebalanceRounding": false,
+        "rebalanceParent": false,
+        "rebalanceOverlap": false,
+        "rebalanceInexact": false,
+        "rebalanceWeight": null,
+        "hashPerturb": null,
+        "splitPrecision": false,
+        "planPrecision": false,
+        "quoteQuality": false,
+        "svd": false,
+        "linearRebalancing": false,
+        "events": false,
+        "interest": false,
+        "interestLong": false,
+        "payments": false,
+        "eonia": false,
+        "irrCases": false,
+        "weights": null,
+        "portfolio": null,
+        "account": null,
+        "portfolios": null,
+        "accounts": null,
+        "generatePlans": false
+      },
+      "ratesSha256": "fc45388474fe2f5ae3d1fdade5ccb2a4c9093ca8d7793918ab832ef40d435fd8"
+    },
+    "privateSourceUnchanged": true
   }
 }
