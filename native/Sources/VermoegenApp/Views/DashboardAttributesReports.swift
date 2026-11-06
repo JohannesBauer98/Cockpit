@@ -53,7 +53,7 @@ extension DashboardReportCache {
     -> DashboardReportResult
   {
     var matches: [(distance: Double, row: DashboardReportRow)] = []
-    for security in document.securities {
+    for security in document.securities where !hiddenSecurities.contains(security.id) {
       let quotes = mergedQuotes(security)
       guard let current = quotes.last(where: { $0.date <= date }) ?? quotes.first,
         let price = WorkbenchFormat.decimal(current.value), price > 0
@@ -93,7 +93,7 @@ extension DashboardReportCache {
     let future = widget.configuration["REPORTING_PERIOD"] == "FUTURE"
     let descending = widget.configuration["SORT_DIRECTION"] == "DESCENDING"
     var matches: [(date: String, definition: String, security: Security)] = []
-    for security in document.securities {
+    for security in document.securities where !hiddenSecurities.contains(security.id) {
       for definition in definitions {
         guard let attribute = security.typedAttributes?[definition.id], attribute.kind == "date",
           let due = attribute.date,

@@ -8,6 +8,7 @@ struct PortfolioGroupEditor: View {
   @ObservedObject var model: AppModel
   let onSave: (String) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var name: String
   @State private var accounts: Set<String>
   @State private var portfolios: Set<String>
@@ -49,8 +50,11 @@ struct PortfolioGroupEditor: View {
       }
       if !model.document.portfolios.isEmpty {
         Section("Depots") {
-          ForEach(model.document.portfolios) { portfolio in
-            memberRow(.portfolio(portfolio.id), name: portfolio.name, selection: $portfolios)
+          AssetVisibilityToggle()
+          ForEach(visibility.portfolios(in: model.document)) { portfolio in
+            memberRow(
+              .portfolio(portfolio.id), name: assetStatusLabel(portfolio.name, retired: portfolio.retired),
+              selection: $portfolios)
           }
         }
       }

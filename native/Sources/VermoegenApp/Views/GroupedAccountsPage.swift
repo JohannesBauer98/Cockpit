@@ -5,6 +5,7 @@ import SwiftUI
 
 struct GroupedAccountsPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   let openBookings: (LedgerDetailTarget) -> Void
   @State private var selectedId: String?
@@ -158,19 +159,22 @@ struct GroupedAccountsPage: View {
   private func memberPanel(_ group: PortfolioGroup, overview: Overview?) -> some View {
     let document = model.document
     let accounts = Set(group.accountIds)
-    let portfolios = Set(group.portfolioIds)
+    let portfolioIds = Set(group.portfolioIds)
+    let portfolios = visibility.portfolios(in: document).filter { portfolioIds.contains($0.id) }
     let balances = Dictionary(
       uniqueKeysWithValues: (overview?.balances ?? []).map { ($0.accountId, $0) })
-    let positions = Dictionary(grouping: overview?.holdings ?? [], by: \.portfolioId)
+    let positions = Dictionary(
+      grouping: visibility.visibleHoldings(overview?.holdings ?? [], in: document), by: \.portfolioId)
     let rows =
       document.accounts.filter { accounts.contains($0.id) }.map {
         Member(
           id: .account($0.id), name: $0.name, role: "Konto", weight: group.accountWeight($0.id),
           detail: WorkbenchFormat.money(balances[$0.id]?.balance, $0.currency))
       }
-      + document.portfolios.filter { portfolios.contains($0.id) }.map {
+      + portfolios.map {
         Member(
-          id: .portfolio($0.id), name: $0.name, role: "Depot", weight: group.portfolioWeight($0.id),
+          id: .portfolio($0.id), name: assetStatusLabel($0.name, retired: $0.retired),
+          role: "Depot", weight: group.portfolioWeight($0.id),
           detail: overview == nil ? "—" : "\(positions[$0.id]?.count ?? 0) offene Positionen")
       }
     return Panel {
@@ -181,18 +185,24 @@ struct GroupedAccountsPage: View {
           Text("Konto und Depot teilen eine ID. Diese Gruppe kann nur in Vermögen gespeichert werden.")
             .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)
         }
-        Table(rows) {
-          TableColumn("Name") { row in
-            Button(row.name) { openBookings(row.id) }.buttonStyle(.link).lineLimit(1)
-          }.width(min: 135, ideal: 230)
-          TableColumn("Art", value: \.role).width(min: 67, ideal: 98)
-          TableColumn("Anteil") { row in
-            Text(GroupWeightDraft.display(row.weight)).monospacedDigit()
-          }.width(min: 64, ideal: 85)
-          TableColumn("Saldo oder Bestand") { row in Text(row.detail).monospacedDigit() }
-            .width(min: 115, ideal: 165)
-        }.tableStyle(.inset(alternatesRowBackgrounds: true))
-          .frame(height: tableHeight(rows.count, rowHeight: 25, maxHeight: 250))
+        if rows.isEmpty {
+          EmptyPanel(
+            "Keine sichtbaren Mitglieder",
+            "Wähle im Filter „Inaktive anzeigen“, um inaktive Depots einzublenden.")
+        } else {
+          Table(rows) {
+            TableColumn("Name") { row in
+              Button(row.name) { openBookings(row.id) }.buttonStyle(.link).lineLimit(1)
+            }.width(min: 135, ideal: 230)
+            TableColumn("Art", value: \.role).width(min: 67, ideal: 98)
+            TableColumn("Anteil") { row in
+              Text(GroupWeightDraft.display(row.weight)).monospacedDigit()
+            }.width(min: 64, ideal: 85)
+            TableColumn("Saldo oder Bestand") { row in Text(row.detail).monospacedDigit() }
+              .width(min: 115, ideal: 165)
+          }.tableStyle(.inset(alternatesRowBackgrounds: true))
+            .frame(height: tableHeight(rows.count, rowHeight: 25, maxHeight: 250))
+        }
       }
     }
   }

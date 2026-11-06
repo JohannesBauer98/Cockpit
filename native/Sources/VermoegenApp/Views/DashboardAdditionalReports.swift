@@ -19,7 +19,9 @@ extension DashboardReportCache {
     let names = ledgerNames(document)
     var entries: [(name: String, value: Double)] = []
     for bucket in report.bySecurity {
-      guard let securityId = bucket.securityId else { continue }
+      guard let securityId = bucket.securityId, !hiddenSecurities.contains(securityId) else {
+        continue
+      }
       let name = names[securityId] ?? securityId
       for (category, raw) in [
         ("Realisiert", bucket.realizedGain), ("Unrealisiert", bucket.unrealizedGain),
@@ -60,14 +62,16 @@ extension DashboardReportCache {
       securities = document.securities.filter { $0.retired != true }
     case "OWNED":
       let status = try snapshot(scope, interval: DashboardInterval(start: today, end: today))
-      let held = Set((status.overview?.holdings ?? []).map(\.securityId))
+      let holdings = status.overview?.holdings ?? []
+      let held = Set(holdings.filter { $0.portfolioId.map(hiddenPortfolios.contains) != true }
+        .map(\.securityId))
       securities = document.securities.filter { held.contains($0.id) }
     default:
       securities = document.securities
     }
     let filter = widget.configuration["DATE_TYPE_FILTER"] ?? "ALL_DATES"
     var events: [(date: String, security: Security, event: SecurityEvent, detail: String)] = []
-    for security in securities {
+    for security in securities where !hiddenSecurities.contains(security.id) {
       for event in security.events ?? [] where event.type == "DIVIDEND_PAYMENT" {
         let ex = filter != "PAYMENT_DATE" && event.date >= start ? event.date : nil
         let pay =
@@ -149,6 +153,8 @@ extension DashboardReportCache {
       guard date > interval.start, date <= interval.end, earnings.contains(row.type),
         let net = WorkbenchFormat.decimal(row.amount)
       else { continue }
+      let id = row.securityId ?? row.ownerId
+      guard !hiddenSecurities.contains(id) else { continue }
       let debit = row.type == "INTEREST_CHARGE"
       guard let deductions = gross ? transactionDeductions(row) : 0 else {
         warnings.append(
@@ -161,7 +167,7 @@ extension DashboardReportCache {
         warnings.append("Ein Ertrag in \(row.currency) am \(date) ist nicht bewertbar.")
         continue
       }
-      balances[row.securityId ?? row.ownerId, default: 0] += debit ? -converted : converted
+      balances[id, default: 0] += debit ? -converted : converted
     }
     if !warnings.isEmpty {
       return DashboardReportResult(
