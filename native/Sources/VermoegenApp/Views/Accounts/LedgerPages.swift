@@ -318,6 +318,7 @@ private func lastPrice(_ security: Security) -> Price? {
 struct SearchField: View {
   let placeholder: String
   @Binding var value: String
+  var maxWidth: CGFloat = 290
   var body: some View {
     HStack(spacing: 5) {
       Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
@@ -332,7 +333,7 @@ struct SearchField: View {
           L10n.text("Clear search"))
       }
     }.padding(6).background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
-      .frame(minWidth: 135, idealWidth: 220, maxWidth: 290)
+      .frame(minWidth: 135, idealWidth: 220, maxWidth: maxWidth)
   }
 }
 
