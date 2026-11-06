@@ -2,13 +2,14 @@
   "bank": "dkb",
   "cases": [
     {
-      "file": "dkb-Dividende10.txt",
       "errors": [],
+      "file": "dkb-Dividende10.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2017-10-04T00:00",
           "currency": "EUR",
+          "source": "dkb-Dividende10.txt",
           "amount": "209",
           "shares": "1068410000",
           "fees": "0",
@@ -43,13 +44,14 @@
       ]
     },
     {
-      "file": "dkb-Dividende12.txt",
       "errors": [],
+      "file": "dkb-Dividende12.txt",
       "transactions": [
         {
           "type": "DIVIDENDS",
           "date": "2019-07-01T00:00",
           "currency": "EUR",
+          "source": "dkb-Dividende12.txt",
           "amount": "13358",
           "shares": "71500000000",
           "fees": "0",
@@ -100,13 +102,14 @@
       ]
     },
     {
-      "file": "dkb-Kauf01.txt",
       "errors": [],
+      "file": "dkb-Kauf01.txt",
       "transactions": [
         {
           "type": "BUY",
           "date": "2015-11-25T11:02:54",
           "currency": "EUR",
+          "source": "dkb-Kauf01.txt",
           "amount": "203066",
           "shares": "2000000000",
           "fees": "750",
@@ -129,13 +132,102 @@
       ]
     },
     {
-      "file": "dkb-Kauf10.txt",
       "errors": [],
+      "file": "dkb-Kauf07.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-09-01T08:00:04",
+          "currency": "EUR",
+          "source": "dkb-Kauf07.txt",
+          "amount": "191831",
+          "shares": "300000000",
+          "fees": "1000",
+          "taxes": "571",
+          "isin": "FR0000121014",
+          "wkn": "853292",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "571",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "dkb-Kauf08.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-01-09T17:14:41",
+          "currency": "EUR",
+          "source": "dkb-Kauf08.txt",
+          "amount": "101468",
+          "shares": "2000000000",
+          "fees": "2989",
+          "taxes": "0",
+          "isin": "CH0126639464",
+          "wkn": "A1JJES",
+          "securityCurrency": "CHF",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "98479",
+              "forexCurrency": "CHF",
+              "forexAmount": "97100",
+              "exchangeRate": "1.0141987830"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "989",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "98479",
+          "forexGrossValue": "97100",
+          "forexCurrency": "CHF",
+          "exchangeRate": "1.0141987830",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "dkb-Kauf10.txt",
       "transactions": [
         {
           "type": "BUY",
           "date": "2024-02-27T19:42:48",
           "currency": "EUR",
+          "source": "dkb-Kauf10.txt",
           "amount": "103714",
           "shares": "200000000000",
           "fees": "3649",
@@ -186,13 +278,59 @@
       ]
     },
     {
-      "file": "dkb-Verkauf14.txt",
       "errors": [],
+      "file": "dkb-Verkauf04.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-02-22T20:56:04",
+          "currency": "EUR",
+          "source": "dkb-Verkauf04.txt",
+          "amount": "9900",
+          "shares": "2000000000",
+          "fees": "1000",
+          "taxes": "0",
+          "isin": "US00165C1045",
+          "wkn": "A1W90H",
+          "securityCurrency": "EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1000",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2021-02-23T00:00",
+          "currency": "EUR",
+          "source": "dkb-Verkauf04.txt",
+          "amount": "1608",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US00165C1045",
+          "wkn": "A1W90H",
+          "securityCurrency": "EUR",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "errors": [],
+      "file": "dkb-Verkauf14.txt",
       "transactions": [
         {
           "type": "SELL",
           "date": "2025-12-29T10:14:13",
           "currency": "EUR",
+          "source": "dkb-Verkauf14.txt",
           "amount": "5459935",
           "shares": "54700000000",
           "fees": "3584",
@@ -252,6 +390,7 @@
           "type": "TAX_REFUND",
           "date": "2025-12-30T00:00",
           "currency": "EUR",
+          "source": "dkb-Verkauf14.txt",
           "amount": "155835",
           "shares": "54700000000",
           "fees": "0",
@@ -283,7 +422,7 @@
     "version": "0.90.0",
     "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
     "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "harnessSha256": "8d1790c1d36d6b698a65ef016d6437c1c8c1b4f309c03738ee83f07db4f7b203",
+    "harnessSha256": "82d3d23f0ecb3a7b179abde075164e82633061ff3640e61c8d62539426b6eecb",
     "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
     "fixtures": [
       {
@@ -299,14 +438,26 @@
         "sha256": "e04bb19191203e3a9573f5afb93bdc8e6a335d93bd074faab6ba0c53b20c66aa"
       },
       {
+        "file": "dkb-Kauf07.txt",
+        "sha256": "49118647e603eb520d5c80d8509d9d78e05b28bfb6178dca5f7ddc43013430a9"
+      },
+      {
+        "file": "dkb-Kauf08.txt",
+        "sha256": "78ddc1a7962b5214e574eed24853e271d3b13ef8ade9e32110e9d4216d18cdf9"
+      },
+      {
         "file": "dkb-Kauf10.txt",
         "sha256": "3a0945b688f78786bf1ab9a7bc34167e6b73b8f4f33926bdecfde2ef126843cb"
+      },
+      {
+        "file": "dkb-Verkauf04.txt",
+        "sha256": "8ce99f5bf0f33c9319815c1a21cd2f9336d49098d9d6aa6ba67678cc7d9d6512"
       },
       {
         "file": "dkb-Verkauf14.txt",
         "sha256": "d89eacaac0718665dec1d1ce6b9f92ea8a81d14c2e7fc56d01d63ed4817799f8"
       }
     ],
-    "executedAt": "2026-11-05T22:33:39.658193+00:00"
+    "executedAt": "2026-11-06T00:46:08.241260+00:00"
   }
 }

@@ -1,0 +1,478 @@
+{
+  "cases": [
+    {
+      "id": "twelve-mic",
+      "provider": "TWELVEDATA",
+      "query": "sample",
+      "body": "{\"data\":[{\"symbol\":\"SAP\",\"instrument_name\":\"SAP SE\",\"mic_code\":\"XETR\",\"instrument_type\":\"Common Stock\",\"currency\":\"EUR\"},{\"symbol\":\"EUR/USD\",\"instrument_name\":\"Euro / Dollar\",\"instrument_type\":\"Physical Currency\",\"currency\":\"USD\"},{\"instrument_name\":\"Missing symbol\"}],\"status\":\"ok\"}"
+    },
+    {
+      "id": "leeway-markets",
+      "provider": "LEEWAY",
+      "query": "sample",
+      "body": "[{\"Code\":\"SAP\",\"Exchange\":\"XETRA\",\"Name\":\"SAP SE\",\"Type\":\"Common Stock\",\"ISIN\":\"DE0007164600\",\"currencyCode\":\"EUR\"},{\"Code\":\"SAP\",\"Exchange\":\"US\",\"Name\":\"SAP ADR\",\"Type\":\"Common Stock\",\"ISIN\":\"DE0007164600\",\"currencyCode\":\"USD\"},{\"Code\":\"BOND\",\"Name\":\"A bond\",\"Type\":\"Bond\",\"currencyCode\":\"EUR\"}]"
+    },
+    {
+      "id": "finnhub-results",
+      "provider": "FINNHUB-CANDLE",
+      "query": "sample",
+      "body": "{\"result\":[{\"symbol\":\"AAPL\",\"description\":\"Apple Inc.\",\"type\":\"Common Stock\"},{\"symbol\":\"BRK.B\",\"description\":\"Berkshire Hathaway\",\"type\":\"Common Stock\"},{\"description\":\"No symbol\"}]}"
+    },
+    {
+      "id": "eod-latest",
+      "provider": "EODHISTORICALDATA",
+      "query": "sample",
+      "body": "[{\"Code\":\"ABC\",\"Exchange\":\"US\",\"Name\":\"ABC Inc.\",\"Type\":\"Common Stock\",\"Currency\":\"USD\",\"ISIN\":\"US0378331005\",\"previousClose\":1.000000019,\"previousCloseDate\":\"2025-06-02\"},{\"Code\":\"ETF\",\"Exchange\":\"MC\",\"Name\":\"Example ETF\",\"Type\":\"ETF\",\"Currency\":\"EUR\",\"previousClose\":\"8.264\",\"previousCloseDate\":\"2022-07-08\"},{\"Code\":\"INVALID\",\"Name\":\"Invalid price date\",\"Currency\":\"EUR\",\"previousClose\":1,\"previousCloseDate\":\"2025-02-30\"}]"
+    },
+    {
+      "id": "coins-filter",
+      "provider": "COINGECKO",
+      "query": "bit",
+      "body": "[{\"id\":\"bitcoin\",\"symbol\":\"btc\",\"name\":\"Bitcoin\"},{\"id\":\"wrapped-bitcoin\",\"symbol\":\"wbtc\",\"name\":\"Wrapped Bitcoin\"},{\"id\":\"other\",\"symbol\":\"bit\",\"name\":\"Other\"},{\"id\":\"bit-unnamed\",\"symbol\":\"bix\"},{\"id\":\"broken\",\"name\":\"No symbol\"}]"
+    },
+    {
+      "id": "coins-case",
+      "provider": "COINGECKO",
+      "query": "BIT",
+      "body": "[{\"id\":\"bitcoin\",\"symbol\":\"btc\",\"name\":\"Bitcoin\"},{\"id\":\"wrapped-bitcoin\",\"symbol\":\"wbtc\",\"name\":\"Wrapped Bitcoin\"},{\"id\":\"other\",\"symbol\":\"bit\",\"name\":\"Other\"},{\"id\":\"bit-unnamed\",\"symbol\":\"bix\"},{\"id\":\"broken\",\"name\":\"No symbol\"}]"
+    },
+    {
+      "id": "coins-name",
+      "provider": "COINGECKO",
+      "query": "Bitcoin",
+      "body": "[{\"id\":\"bitcoin\",\"symbol\":\"btc\",\"name\":\"Bitcoin\"},{\"id\":\"wrapped-bitcoin\",\"symbol\":\"wbtc\",\"name\":\"Wrapped Bitcoin\"},{\"id\":\"other\",\"symbol\":\"bit\",\"name\":\"Other\"},{\"id\":\"bit-unnamed\",\"symbol\":\"bix\"},{\"id\":\"broken\",\"name\":\"No symbol\"}]"
+    },
+    {
+      "id": "divvy-mic-ARCX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"ARCX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-BVMF",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"BVMF\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-MISX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"MISX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-MTAA",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"MTAA\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-OOTC",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"OOTC\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-ROCO",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"ROCO\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XASE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XASE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XASX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XASX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XATH",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XATH\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XBAS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XBAS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XBER",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XBER\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XBKK",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XBKK\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XBOM",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XBOM\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XBUD",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XBUD\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XBUE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XBUE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XCNQ",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XCNQ\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XCSE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XCSE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XDUB",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XDUB\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XDUS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XDUS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XETR",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XETR\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XFRA",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XFRA\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XHAM",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XHAM\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XHAN",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XHAN\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XHEL",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XHEL\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XHKG",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XHKG\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XIDX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XIDX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XIST",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XIST\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XJSE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XJSE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XKAR",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XKAR\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XKLS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XKLS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XKRK",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XKRK\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XLIS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XLIS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XLON",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XLON\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XLUX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XLUX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XMAD",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XMAD\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XMEX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XMEX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XMIL",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XMIL\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XMUN",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XMUN\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XNCM",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XNCM\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XNGS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XNGS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XNMS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XNMS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XNSE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XNSE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XNYS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XNYS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XNZE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XNZE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XOSL",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XOSL\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XPAR",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XPAR\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XPHS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XPHS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSAU",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSAU\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSES",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSES\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSHE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSHE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSHG",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSHG\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSTC",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSTC\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSTO",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSTO\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSTU",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSTU\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XSWX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XSWX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XTAE",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XTAE\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XTAI",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XTAI\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XTKS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XTKS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XVTX",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XVTX\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XWAR",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XWAR\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XWBO",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XWBO\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-XNAS",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"XNAS\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-mic-UNKNOWN",
+      "provider": "DIVVYDIARY",
+      "query": "DE0007164600",
+      "body": "{\"symbol\":\"SAP\",\"name\":\"SAP SE\",\"wkn\":\"716460\",\"isin\":\"DE0007164600\",\"exchange\":\"UNKNOWN\",\"currency\":\"EUR\"}"
+    },
+    {
+      "id": "divvy-existing-suffix",
+      "provider": "DIVVYDIARY",
+      "query": "US0846707026",
+      "body": "{\"symbol\":\"BRK.B\",\"name\":\"Berkshire\",\"wkn\":\"A0YJQ2\",\"isin\":\"US0846707026\",\"exchange\":\"XNYS\",\"currency\":\"USD\"}"
+    },
+    {
+      "id": "empty-TWELVEDATA",
+      "provider": "TWELVEDATA",
+      "query": "sample",
+      "body": "{\"data\":[]}"
+    },
+    {
+      "id": "empty-LEEWAY",
+      "provider": "LEEWAY",
+      "query": "sample",
+      "body": "[]"
+    },
+    {
+      "id": "empty-FINNHUB-CANDLE",
+      "provider": "FINNHUB-CANDLE",
+      "query": "sample",
+      "body": "{\"result\":[]}"
+    },
+    {
+      "id": "empty-EODHISTORICALDATA",
+      "provider": "EODHISTORICALDATA",
+      "query": "sample",
+      "body": "[]"
+    },
+    {
+      "id": "empty-COINGECKO",
+      "provider": "COINGECKO",
+      "query": "sample",
+      "body": "[]"
+    },
+    {
+      "id": "coins-all",
+      "provider": "COINGECKO",
+      "query": "",
+      "body": "[{\"id\":\"bitcoin\",\"symbol\":\"btc\",\"name\":\"Bitcoin\"},{\"id\":\"wrapped-bitcoin\",\"symbol\":\"wbtc\",\"name\":\"Wrapped Bitcoin\"},{\"id\":\"other\",\"symbol\":\"bit\",\"name\":\"Other\"},{\"id\":\"bit-unnamed\",\"symbol\":\"bix\"},{\"id\":\"broken\",\"name\":\"No symbol\"}]"
+    }
+  ],
+  "isins": [
+    null,
+    "",
+    "DE0007164600",
+    "DE0007164601",
+    "US0378331005",
+    "XX000000000A",
+    "XX/123456789",
+    "000000000000",
+    "de0007164600",
+    "US03783310050"
+  ]
+}

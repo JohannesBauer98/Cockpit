@@ -23,7 +23,7 @@ func appendConsorsLegacyTrade(_ text: String, context: ImportContext, result: in
     guard let grossRow, grossRow[1] == code else { throw PortfolioIOError.invalid("Legacy-Kurswertwährung ohne eindeutige Zuordnung") }
     var units: [TransactionUnit] = [], rebates = Decimal.zero, charges = Decimal.zero
     for line in lines {
-        if let row = regexFirst(line, "(?i)^(PROVISION|EIG\\. ?SPESEN|GRUNDGEBUEHR|BOERSENPLATZGEBUEHR) ([A-Z]{3}) (\(pdfNumber))$") {
+        if let row = regexFirst(line, "(?i)^(PROVISION|COURTAGE|EIG\\. ?SPESEN|GRUNDGEBUEHR|BOERSENPLATZGEBUEHR) ([A-Z]{3}) (\(pdfNumber))$") {
             guard row[2] == code else { throw PortfolioIOError.invalid("Legacy-Gebühr ohne FX-Zuordnung") }
             let amount = try pdfAmount(row[3]); charges += decimalValue(amount)
             if amount != "0" { units.append(TransactionUnit(type: "FEE", amount: amount, currency: code)) }

@@ -1,0 +1,82 @@
+{
+  "formatVersion": 1,
+  "generatedAtUTC": "2026-11-06T00:48:33.562659+00:00",
+  "scope": "Eine Short-Phase vollständig gedeckt, danach Long im selben Depot, einschließlich Teilverkäufen; keine allgemeine Short-/Transferparität.",
+  "execution": {
+    "isolatedCoreChecks": 834,
+    "engine": "Portfolio Performance 0.90.0"
+  },
+  "originalValues": {
+    "EUR": {
+      "fifo": [
+        "200",
+        "60",
+        "90"
+      ],
+      "movingAverage": [
+        "-260",
+        "-763.33"
+      ]
+    },
+    "USD_to_EUR": {
+      "fifo": [
+        "193.33",
+        "31.82",
+        "18.88"
+      ],
+      "movingAverage": [
+        "-224.18",
+        "-681.24"
+      ]
+    }
+  },
+  "semantics": "PP zählt frühere Short-Deckungskäufe im historischen Durchschnittseinstand, während beim späteren Long-Verkauf die tatsächlich gehaltene Stückzahl den Teiler bildet; Short-Trade selbst wird bei Moving Average ausgelassen. Native zeigt hierzu eine ausdrückliche Warnung und ändert die gewählte Kostenmethode nicht.",
+  "limits": [
+    "Richtungswechsel innerhalb einer Buchung, wiederholte Short-/Long-Phasen, Short-Überträge und Shorthistorie über mehrere Depots werden ausdrücklich abgewiesen.",
+    "Weitere Fremdwährungs-/Gebührenkombinationen und alle möglichen Portfolio-Szenarien sind nicht vollständig durch diese zwei Originalfixtures belegt."
+  ],
+  "goldens": [
+    {
+      "path": "reference/payment-short-long.xml",
+      "sha256": "d17898008d88e20ec8fff270309f65b028ec6e52267b388af344d63d42d56f29"
+    },
+    {
+      "path": "reference/payment-short-long.pp-0.90.0.json",
+      "sha256": "a2f8aec001c1fc2793d86256e06db5698e72165dd90db6237c2ec4753c19a1da"
+    },
+    {
+      "path": "reference/payment-short-long-fx.xml",
+      "sha256": "f33bae700ecded3f48ebe5ba78533bc4b848cbda22d6bd76c151fe76f684d870"
+    },
+    {
+      "path": "reference/payment-short-long-fx-rates.xml",
+      "sha256": "30bb70ee4a31af370e35634114f43da52f4ac6538aa719e49761d2fa16ac0b61"
+    },
+    {
+      "path": "reference/payment-short-long-fx.pp-0.90.0.json",
+      "sha256": "b163f51bd22117d93836bd4c384c83c36c7cb4729afd37c9d32db19ed8597484"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "native/Sources/PortfolioCore/Payments.swift",
+      "sha256": "7614f9c7dc2554138a176e044fc1cce739bc6005dab25ac920f0e30a07433653"
+    },
+    {
+      "path": "native/Sources/PortfolioCore/Trades.swift",
+      "sha256": "057e395b2b4448628cf1b738cec959d7d09645e339f0a2ed36ad46e5957314b9"
+    },
+    {
+      "path": "native/Checks/CoreChecks.swift",
+      "sha256": "efa8eb11142330ac4cc5808ff6fc48fb5b0701cb1d0a88131f42ad7b198f694c"
+    },
+    {
+      "path": "tools/oracle/PortfolioOracle.java",
+      "sha256": "5ab898ac6ad50f68304653fa2105605c5e8b41957c676b08a2959a8517555f9a"
+    },
+    {
+      "path": "tools/oracle/run.py",
+      "sha256": "8b7cf5ec322349e1d7304adb23aec5b2eb4a9d64b161ff3e3a9facb7473a3e9d"
+    }
+  ]
+}

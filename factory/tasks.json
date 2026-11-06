@@ -1005,9 +1005,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Native Swift-Regeln: 72 von 79 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+    "scope": "Native Swift-Regeln: 75/79 Originalfälle mit vollständigen Buchungs-/Unit-Feldern verglichen; historischer Kauf mit Courtage, PDFBox-Dividende und explizite Steuerliquidität ergänzt. Drei widersprüchliche/übersprungene Handelsbelege und Dividendenstorno bleiben gesperrt.",
     "evidence": [
-      "reference/native-pdf-corpus.comparison.json"
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/native-consors-layouts.comparison.json"
     ]
   },
   {
@@ -1235,9 +1236,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Native Swift-Regeln: 37 von 43 Kauf-/Verkauf-/Sparplan-/Dividenden-Fixtures stimmen in Buchungen und aggregierten Units mit dem Original überein; übrige Varianten abgewiesen.",
+    "scope": "Native Swift-Regeln: 40/43 Originalfälle mit vollständigen Buchungs- und Unit-Feldern verglichen; Finanztransaktionssteuer, CHF-Kauf und separater Steuerausgleich ergänzt. Kauf04 mit ungeklärten 8 EUR sowie zwei Original-Storno-Fehler bleiben gesperrt.",
     "evidence": [
-      "reference/native-pdf-corpus.comparison.json"
+      "reference/native-pdf-corpus.comparison.json",
+      "reference/native-dkb-trades.comparison.json"
     ]
   },
   {
@@ -3282,22 +3284,24 @@
   },
   {
     "id": "search-remaining-providers",
-    "title": "Verbleibende Wertpapiersuchprovider",
+    "title": "Suchaggregation und verbleibende Anbieter-Konfigurationen",
     "owner": "root",
     "status": "planned",
     "dependsOn": [
-      "local-baseline"
+      "search-additional-providers-baseline"
     ],
     "features": [
       "search.providers"
     ],
-    "scope": "Öffentliche PP/Yahoo-Suche bereits begrenzt geprüft; sechs Provider noch offen.",
+    "scope": "Alle acht registrierten Suchanbieter sind begrenzt implementiert; offene Yahoo-Lookup-Aggregation, ungeprüfte Konfigurationen und reale persönliche Zugänge bleiben getrennte Arbeit.",
     "acceptance": [
-      "Leeway, TwelveData, CoinGecko, Finnhub, EODHD und DivvyDiary einzeln inventarisieren.",
-      "Yahoo-Lookup-Aggregation getrennt von bestehender Symbolsuche prüfen.",
-      "Übernehmbarer Feed, Symbol und fehlende Währung bleiben explizit; keine Portfolioübermittlung."
+      "Yahoo-Lookup-Aggregation unabhängig von vorhandener Symbolsuche mit Originaltreffern vergleichen.",
+      "Weitere Feed-/Börsen-/Währungskonfigurationen anhand konkreter Originalfälle absichern; bewusste native Unterschiede dokumentieren.",
+      "Persönliche authentifizierte Anfragen und sichtbare Keychain-/Suchbedienung nur bei tatsächlich ausgeführtem Nachweis als geprüft erfassen."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-additional-search.comparison.json"
+    ]
   },
   {
     "id": "ui-visible-workflow",
@@ -3405,6 +3409,27 @@
       "reference/native-dividend-provider.comparison.json",
       "reference/native-dividend.comparison.json",
       "reference/native-dividend-metadata.comparison.json"
+    ]
+  },
+  {
+    "id": "search-additional-providers-baseline",
+    "title": "Sechs zusätzliche Suchanbieter mit begrenztem Originalnachweis",
+    "owner": "root",
+    "status": "done",
+    "dependsOn": [
+      "local-baseline"
+    ],
+    "features": [
+      "search.providers"
+    ],
+    "scope": "TwelveData, Finnhub, EODHD, Leeway, CoinGecko und DivvyDiary: die ausgewählten 77 Originalfälle/83 synthetischen Treffer plus175 öffentliche Treffer mit übernehmbarer Konfiguration und begrenztem Cache-/Transportverhalten geprüft; keine allgemeine Konfigurations- oder authentifizierte Liveparität.",
+    "acceptance": [
+      "304 Offlineassertions gegen77 Originalfälle einschließlich Feed-Konfiguration, ISIN/MIC-Zuordnung und Fehlerszenarien bestehen.",
+      "175 öffentliche Treffer mit Originalparser vergleichen; native HTTP-Suche TwelveData mit öffentlichem Demo und CoinGecko ohne Schlüssel ausführen.",
+      "Qualifizierte Unterschiede bei fehlender Währung, Leeway-Darstellung, Hosts und optionalen EOD-Kursen dokumentieren; keine Portfolioinhalte übertragen."
+    ],
+    "evidence": [
+      "reference/native-additional-search.comparison.json"
     ]
   }
 ]

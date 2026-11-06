@@ -35,14 +35,14 @@ Danach den geprüften Stand lokal committen. Mit `python3 tools/package-native.p
 
 Der Workflow `.github/workflows/native.yml` führt bei einem späteren GitHub-Push die Factory-Prüfungen, öffentlichen Swift-Referenzfälle, nativen Berichtsprüfungen und den App-Build automatisch aus. Er veröffentlicht nichts. Der lokale Release-Prüfstand steht in `reference/native-checkpoint.json`; eine Bildschirmprüfung und die echte PP-ID-Anmeldung sind darin ausdrücklich als noch offen vermerkt.
 
-Für lokale Entwicklerwerkzeuge gibt es `python3 tools/run-native.py PortfolioCLI`. Beispielsweise prüft `python3 tools/run-native.py PortfolioCLI quotes PP NVD.F EUR 2026-10-01` den öffentlichen PP-Beispielkursabruf, ohne Portfolio oder Anmeldung zu benötigen.
+Für lokale Entwicklerwerkzeuge gibt es `python3 tools/run-native.py PortfolioCLI`. Beispielsweise prüft `python3 tools/run-native.py PortfolioCLI quotes PP NVD.F EUR 2026-10-01` den öffentlichen PP-Beispielkursabruf, ohne Portfolio oder Anmeldung zu benötigen. `python3 tools/run-native.py PortfolioCLI search COINGECKO bitcoin` prüft eine öffentliche Suche; `search TWELVEDATA AAPL --demo` nutzt den offiziell dokumentierten Demo-Zugang. Persönliche API-Schlüssel werden in der App über den macOS-Schlüsselbund verwaltet, nicht als CLI-Argument.
 
 | Verzeichnis | Aufgabe |
 |---|---|
 | `native/Sources/PortfolioCore` | Dezimalwerte, Bewertung, Renditen, Risiken, Sparpläne und weitere Fachlogik |
 | `native/Sources/PortfolioIO` | PP-XML, CSV und Belegparser |
 | `native/Sources/PortfolioPersistence` | SQLite, atomare Speicherung, Rückgängig und Buchungskonsistenz |
-| `native/Sources/PortfolioMarketData` | Wechselkurse und Kursanbieter |
+| `native/Sources/PortfolioMarketData` | Wechselkurse, Kursanbieter, Wertpapiersuche und Dividendenereignisse |
 | `native/Sources/VermoegenApp` | Native Oberfläche, Dateidialoge und Anwendungszustand |
 | `native/Checks` | Ohne Xcode IDE ausführbare Swift-Prüfungen |
 | `factory`, `docs`, `reference` | Spezifikationen, Agentenaufträge und nachprüfbare Referenzen |

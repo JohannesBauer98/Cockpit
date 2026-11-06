@@ -35,7 +35,7 @@ if architecture not in {"arm64", "x86_64"}:
 with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     temp = Path(temporary)
     snapshot = temp / "Sources"
-    for folder in ("PortfolioCore", "PortfolioIO", "PortfolioPersistence", "VermoegenApp"):
+    for folder in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData", "PortfolioPersistence", "VermoegenApp"):
         shutil.copytree(SOURCES / folder, snapshot / folder)
     snapshot_views = snapshot / "VermoegenApp" / "Views"
     main = temp / "main.swift"
@@ -46,7 +46,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     def compile_swift(arguments: list[str]) -> None:
         subprocess.run(base + arguments, check=True, env=environment, cwd=ROOT)
 
-    for module in ("PortfolioCore", "PortfolioIO"):
+    for module in ("PortfolioCore", "PortfolioIO", "PortfolioMarketData"):
         files = [str(path) for path in sorted((snapshot / module).glob("*.swift"))]
         compile_swift([
             "-emit-library", "-static", "-emit-module", "-module-name", module,
@@ -73,6 +73,6 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     compile_swift([str(snapshot_views / name) for name in files] + [
         str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
         str(snapshot / "PortfolioPersistence" / "LedgerCommands.swift"),
-        str(main), "-lPortfolioCore", "-lPortfolioIO", "-o", str(executable),
+        str(main), "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-o", str(executable),
     ])
     subprocess.run([str(executable)], check=True, cwd=ROOT)

@@ -2,6 +2,14 @@
 // Position/date alternatives from PP 0.90.0 DkbPDFExtractor.
 import Foundation
 
+// PP identifies the security within the nominal position, not tax/VAT identifiers.
+func dkbPositionISIN(_ text: String) throws -> String {
+    let candidates = Set(regexMatches(text, "\\b([A-Z]{2}[A-Z0-9]{9}[0-9]) \\([A-Z0-9]+\\)$", options: .anchorsMatchLines).map { $0[1] })
+    guard candidates.count == 1, let isin = candidates.first else { throw PortfolioIOError.invalid("Genau eine DKB-Wertpapierposition erwartet") }
+    _ = try dkbPosition(text, isin: isin)
+    return isin
+}
+
 func dkbPosition(_ text: String, isin: String) throws -> (shares: String, name: String, nominalCurrency: String?) {
     if let row = regexFirst(text, "^(St.ck|[A-Z]{3}) (\(pdfNumber)) (.+?) \(isin) \\([A-Z0-9]+\\)$", options: .anchorsMatchLines) {
         let bond = !row[1].hasPrefix("St")

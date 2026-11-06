@@ -500,5 +500,47 @@ try require(exRoundtrip.exDate == "2025-01-01T08:09:10.123" && legacyTransaction
 let noteEvent = SecurityEvent(date: "2025-01-01", type: "NOTE", paymentDate: "2025-01-10")
 let ignoredNote = try findDividendExDate(paymentDate: "2025-01-10", events: [noteEvent])
 try require(ignoredNote == nil, "non-dividend security events are ignored in ex-date matching")
-return 827
+var shortThenLong = shortDoc
+shortThenLong.transactions += [
+  Transaction(id: "long-buy", ownerType: "portfolio", ownerId: "shortP", type: "BUY", date: "2025-02-01T00:00", amount: "605", currency: "EUR", shares: "5", securityId: "shortS", units: [TransactionUnit(type: "FEE", amount: "5", currency: "EUR")]),
+  Transaction(id: "long-sell-one", ownerType: "portfolio", ownerId: "shortP", type: "SELL", date: "2025-05-01T00:00", amount: "293", currency: "EUR", shares: "2", securityId: "shortS", units: [TransactionUnit(type: "FEE", amount: "5", currency: "EUR"), TransactionUnit(type: "TAX", amount: "2", currency: "EUR")]),
+  Transaction(id: "long-sell-two", ownerType: "portfolio", ownerId: "shortP", type: "SELL", date: "2025-06-01T00:00", amount: "443", currency: "EUR", shares: "3", securityId: "shortS", units: [TransactionUnit(type: "FEE", amount: "5", currency: "EUR"), TransactionUnit(type: "TAX", amount: "2", currency: "EUR")])
+]
+let shortLongFIFO = try calculatePayments(shortThenLong, options: OverviewOptions(date: "2025-06-30", from: "2023-12-31"), mode: .trades, gross: false)
+let shortLongAverage = try calculatePayments(shortThenLong, options: OverviewOptions(date: "2025-06-30", from: "2023-12-31", costMethod: "movingAverage"), mode: .trades, gross: false)
+try require(shortLongFIFO.entries.compactMap(\.amount) == ["200", "60", "90"] && shortLongAverage.entries.compactMap(\.amount) == ["-260", "-763.33"] && shortLongAverage.warnings.contains(where: { $0.contains("Short-Deckungskäufe") }), "PP covered short then partial long trades, both cost methods")
+let shortLongLater = try calculatePayments(shortThenLong, options: OverviewOptions(date: "2025-06-30", from: "2025-01-31", costMethod: "movingAverage"), mode: .trades, gross: false)
+try require(shortLongLater.entries.compactMap(\.amount) == ["-260", "-763.33"], "PP moving average retains closed short history before report period")
+let shortLongAll = try calculatePayments(shortThenLong, options: OverviewOptions(date: "2025-06-30", from: "2023-12-31", costMethod: "movingAverage"), mode: .all, gross: false)
+let shortLongByDay = Dictionary(grouping: shortLongAll.entries, by: \.date).mapValues { $0.compactMap { $0.amount.flatMap { Decimal(string: $0) } }.reduce(Decimal.zero, +) }
+try require(shortLongByDay["2025-02-01"] == -5 && shortLongByDay["2025-05-01"] == -267 && shortLongByDay["2025-06-01"] == Decimal(string: "-770.33"), "PP total payments retain separate fees and taxes after covered short")
+var historicalCrossingPayments = shortThenLong
+historicalCrossingPayments.transactions[1].shares = "15"
+historicalCrossingPayments.transactions.removeAll { $0.id == "long-buy" }
+var historicalCrossingRejected = false
+do { _ = try calculatePayments(historicalCrossingPayments, options: OverviewOptions(date: "2025-06-30", from: "2025-01-31", costMethod: "movingAverage"), mode: .trades, gross: false) } catch { historicalCrossingRejected = true }
+try require(historicalCrossingRejected, "historical direction change remains protected even before report period")
+var multiOwnerShort = shortThenLong
+multiOwnerShort.portfolios.append(Portfolio(id: "long-p", name: "Other"))
+for index in multiOwnerShort.transactions.indices where multiOwnerShort.transactions[index].id.hasPrefix("long-") { multiOwnerShort.transactions[index].ownerId = "long-p" }
+var multiOwnerShortRejected = false
+do { _ = try calculatePayments(multiOwnerShort, options: OverviewOptions(date: "2025-06-30", from: "2025-01-31", costMethod: "movingAverage"), mode: .trades, gross: false) } catch { multiOwnerShortRejected = true }
+try require(multiOwnerShortRejected, "mixed short history across portfolios remains protected")
+var shortLongFX = shortThenLong
+shortLongFX.securities[0].currency = "USD"
+for index in shortLongFX.transactions.indices {
+  shortLongFX.transactions[index].currency = "USD"
+  for unit in shortLongFX.transactions[index].units.indices { shortLongFX.transactions[index].units[unit].currency = "USD" }
+}
+shortLongFX.exchangeRates = [ExchangeRate(date: "2023-12-29", baseCurrency: "EUR", currency: "USD", rate: "1.2"), ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "1.25"), ExchangeRate(date: "2025-02-01", baseCurrency: "EUR", currency: "USD", rate: "1.1"), ExchangeRate(date: "2025-05-01", baseCurrency: "EUR", currency: "USD", rate: "1.2"), ExchangeRate(date: "2025-06-01", baseCurrency: "EUR", currency: "USD", rate: "1.3")]
+let shortLongFXFIFO = try calculatePayments(shortLongFX, options: OverviewOptions(date: "2025-06-30", from: "2023-12-31"), mode: .trades, gross: false)
+let shortLongFXAverage = try calculatePayments(shortLongFX, options: OverviewOptions(date: "2025-06-30", from: "2023-12-31", costMethod: "movingAverage"), mode: .trades, gross: false)
+try require(shortLongFXFIFO.entries.compactMap(\.amount) == ["193.33", "31.82", "18.88"] && shortLongFXAverage.entries.compactMap(\.amount) == ["-224.18", "-681.24"], "PP covered short then long with historical FX")
+var repeatedShortCycles = shortThenLong
+repeatedShortCycles.transactions[2].date = "2025-04-01T00:00"
+repeatedShortCycles.transactions += [Transaction(id: "short-again", ownerType: "portfolio", ownerId: "shortP", type: "SELL", date: "2025-02-01T00:00", amount: "100", currency: "EUR", shares: "1", securityId: "shortS"), Transaction(id: "cover-again", ownerType: "portfolio", ownerId: "shortP", type: "BUY", date: "2025-03-01T00:00", amount: "80", currency: "EUR", shares: "1", securityId: "shortS")]
+var repeatedShortRejected = false
+do { _ = try calculatePayments(repeatedShortCycles, options: OverviewOptions(date: "2025-06-30", from: "2023-12-31", costMethod: "movingAverage"), mode: .trades, gross: false) } catch { repeatedShortRejected = true }
+try require(repeatedShortRejected, "unverified repeated short phases are rejected")
+return 834
 }

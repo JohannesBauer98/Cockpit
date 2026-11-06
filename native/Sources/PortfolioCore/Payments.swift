@@ -140,12 +140,24 @@ public func calculatePayments(
       }
       var averageProfits: [String: Decimal] = [:]
       if options.costMethod == "movingAverage" {
-        var averages: [String: (shares: Decimal, cost: Decimal)] = [:]
-        let longTradeSecurities = Set(collection.trades.filter(\.isLong).map(\.securityId))
+        guard collection.trades.allSatisfy({ $0.grossProfitLoss != nil }) else {
+          throw PortfolioCalculationError.unsupported(
+            "Handelsrichtungswechsel innerhalb einer Buchung sind in der Zahlungsübersicht noch nicht unterstützt."
+          )
+        }
+        // PP tracks two distinct quantities after a covered short: the
+        // cost-calculation shares and the actual snapshot shares. The covered
+        // short's buy remains in the former even when the latter returns to zero.
+        var averages: [String: (shares: Decimal, actualShares: Decimal, cost: Decimal)] = [:]
+        var historicalShortSecurities: Set<String> = []
+        var historicalLongSecurities: Set<String> = []
+        let longTrades = collection.trades.filter(\.isLong)
+        let longTradeSecurities = Set(longTrades.map(\.securityId))
+        let longClosingIds = Set(longTrades.compactMap { $0.transactionIds.last })
         for row in orderedPortfolioTransactions(portfolioRows) {
           if row.type.hasPrefix("TRANSFER_") { continue }
           guard let sid = row.securityId, longTradeSecurities.contains(sid) else { continue }
-          var average = averages[sid] ?? (shares: 0, cost: 0)
+          var average = averages[sid] ?? (shares: 0, actualShares: 0, cost: 0)
           let shares = try decimal(row.shares)
           guard shares > 0, let charges = try unitSum(row, types: ["FEE", "TAX"]) else {
             throw PortfolioCalculationError.unsupported("Durchschnittseinstand ist unvollständig.")
@@ -163,40 +175,80 @@ public func calculatePayments(
             foreignGross = nil
           }
           if ["BUY", "DELIVERY_INBOUND"].contains(row.type) {
+            guard !(average.actualShares < 0 && average.actualShares + shares > 0) else {
+              throw PortfolioCalculationError.unsupported(
+                "Handelsrichtungswechsel innerhalb einer Buchung sind in der Zahlungsübersicht noch nicht unterstützt."
+              )
+            }
             average.shares += shares
+            average.actualShares += shares
+            if average.actualShares > 0 { historicalLongSecurities.insert(sid) }
             average.cost += foreignGross ?? halfDown((amount - charges) * rate, scale: 2)
           } else if ["SELL", "DELIVERY_OUTBOUND"].contains(row.type) {
-            guard average.shares >= shares, average.shares > 0 else {
+            guard !(average.actualShares > 0 && average.actualShares - shares < 0) else {
               throw PortfolioCalculationError.unsupported(
-                "Durchschnittseinstand mit Shortpositionen ist noch nicht unterstützt.")
+                "Handelsrichtungswechsel innerhalb einer Buchung sind in der Zahlungsübersicht noch nicht unterstützt."
+              )
             }
-            // PP's Trade uses a Double share ratio converted through BigDecimal,
-            // while CostCalculation updates the remaining cost with Math.round.
-            let scaledShares = asDouble(shares * 100_000_000)
-            let scaledHeldShares = asDouble(average.shares * 100_000_000)
-            let ratio = scaledShares / scaledHeldShares
-            guard
-              let decimalRatio = Decimal(
-                string: String(ratio), locale: Locale(identifier: "en_US_POSIX"))
-            else {
+            if longClosingIds.contains(row.id) {
+              let entry: Decimal
+              if average.actualShares > 0 {
+                let ratio =
+                  asDouble(shares * 100_000_000) / asDouble(average.actualShares * 100_000_000)
+                guard
+                  let decimalRatio = Decimal(
+                    string: String(ratio), locale: Locale(identifier: "en_US_POSIX"))
+                else {
+                  throw PortfolioCalculationError.unsupported(
+                    "Durchschnittseinstand ist nicht darstellbar.")
+                }
+                entry = halfDown(average.cost * decimalRatio, scale: 2)
+              } else {
+                entry = 0
+              }
+              averageProfits[row.id] =
+                (foreignGross ?? halfDown((amount + charges) * rate, scale: 2)) - entry
+            }
+            let openingShort = average.actualShares == 0 && shares > 0
+            if openingShort
+              && (historicalShortSecurities.contains(sid) || historicalLongSecurities.contains(sid))
+            {
               throw PortfolioCalculationError.unsupported(
-                "Durchschnittseinstand ist nicht darstellbar.")
+                "Mehrere Short-/Long-Phasen sind beim Durchschnittseinstand noch nicht unterstützt."
+              )
             }
-            let entry = halfDown(average.cost * decimalRatio, scale: 2)
-            averageProfits[row.id] =
-              (foreignGross ?? halfDown((amount + charges) * rate, scale: 2)) - entry
+            average.actualShares -= shares
+            if average.actualShares < 0 { historicalShortSecurities.insert(sid) }
             let remaining = average.shares - shares
-            let cents = floor(
-              asDouble(average.cost * 100) / scaledHeldShares
-                * asDouble(remaining * 100_000_000) + 0.5)
-            guard cents.isFinite, abs(cents) <= 9_007_199_254_740_991 else {
-              throw PortfolioCalculationError.unsupported(
-                "Durchschnittseinstand überschreitet die unterstützte Präzision.")
+            if remaining <= 0 || average.shares <= 0 {
+              average.shares = 0
+              average.cost = 0
+            } else {
+              let scaledHeldShares = asDouble(average.shares * 100_000_000)
+              let cents = floor(
+                asDouble(average.cost * 100) / scaledHeldShares
+                  * asDouble(remaining * 100_000_000) + 0.5)
+              guard cents.isFinite, abs(cents) <= 9_007_199_254_740_991 else {
+                throw PortfolioCalculationError.unsupported(
+                  "Durchschnittseinstand überschreitet die unterstützte Präzision.")
+              }
+              average.cost = Decimal(cents) / 100
+              average.shares = remaining
             }
-            average.cost = Decimal(cents) / 100
-            average.shares = remaining
           }
           averages[sid] = average
+        }
+        if historicalShortSecurities.contains(where: {
+          transferredSecurities.contains($0) || (securityOwners[$0]?.count ?? 0) > 1
+        }) {
+          throw PortfolioCalculationError.unsupported(
+            "Durchschnittseinstand mit Short-Überträgen oder Shortpositionen in mehreren Depots ist noch nicht unterstützt."
+          )
+        }
+        if !historicalShortSecurities.isEmpty {
+          warnings.append(
+            "PP-Durchschnittseinstand berücksichtigt auch frühere Short-Deckungskäufe; das Handelsergebnis kann vom wirtschaftlichen FIFO-Gewinn abweichen."
+          )
         }
       }
       for trade in collection.trades {

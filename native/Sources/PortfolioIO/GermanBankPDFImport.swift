@@ -6,9 +6,9 @@ import PortfolioCore
 
 func additionalPDFBank(_ text: String) -> String? {
     if regexFirst(text, "ING-DiBa|INGDDEFF|www.ing.de", options: .caseInsensitive) != nil { return "ING" }
-    if regexFirst(text, "BYLADEM|Deutsche Kreditbank|DE137178746", options: .caseInsensitive) != nil { return "DKB" }
+    if regexFirst(text, "BYLADEM|Deutsche Kreditbank|DE137178746", options: .caseInsensitive) != nil || regexFirst(text, "^10919 Berlin(?: Seite [0-9]+(?: von [0-9]+)?)?$", options: .anchorsMatchLines) != nil { return "DKB" }
     if regexFirst(text, "comdirect|25449\\s+Quickborn", options: .caseInsensitive) != nil { return "Comdirect" }
-    if regexFirst(text, "Consorsbank|Cortal Consors", options: .caseInsensitive) != nil { return "Consorsbank" }
+    if regexFirst(text, "Consorsbank|Cortal Consors|POSTFACH 17 43", options: .caseInsensitive) != nil { return "Consorsbank" }
     return nil
 }
 
@@ -19,11 +19,11 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
         guard regexFirst(text, "(?im)^(?:\\*+ )?(?:STORNO|Stornierung|Stornoabrechnung|.*Korrekturabrechnung)\\b") == nil else { throw PortfolioIOError.invalid("Storno-/Korrekturabrechnung benötigt Originalzuordnung") }
         if bank == "Comdirect", text.contains("Steuerliche Behandlung:"), regexFirst(text, "^(?:Dividenden|Ertrags|Zins)gutschrift|^(?:\\* )?Wertpapier(?:kauf|verkauf)", options: .anchorsMatchLines) == nil { try appendComdirectTax(text, context: context, result: &result); return result }
         if bank == "Comdirect", regexFirst(text, "^(?:Dividenden|Ertrags|Zins)gutschrift(?: .*)?$", options: .anchorsMatchLines) != nil { try appendComdirectDividend(text, context: context, result: &result); return result }
-        if bank == "Consorsbank", regexFirst(text, "^(?:Dividenden|Ertrags|Zins)gutschrift(?: / Neuabrechnung)?$", options: [.anchorsMatchLines, .caseInsensitive]) != nil { try appendConsorsDividend(text, context: context, result: &result); return result }
+        if bank == "Consorsbank", regexFirst(text, "^(?:(?:Dividenden|Ertrags|Zins)gutschrift|ERTRAGSTHESAURIERUNG)(?: / Neuabrechnung)?$", options: [.anchorsMatchLines, .caseInsensitive]) != nil { try appendConsorsDividend(text, context: context, result: &result); return result }
         if bank == "ING", regexFirst(text, "^Vorabpauschale per St.ck", options: .anchorsMatchLines) != nil, regexFirst(text, "^Gesamtbetrag zu Ihren Lasten", options: .anchorsMatchLines) != nil { try appendINGAdvanceTax(text, context: context, result: &result); return result }
         if ["ING", "DKB"].contains(bank), regexFirst(text.components(separatedBy: "Nominale Wertpapierbezeichnung ISIN").first ?? text, "^(?:Dividendengutschrift|Ertragsgutschrift(?: nach . 27 KStG)?|Zinsgutschrift|Gutschrift von Investmentertr.gen|Aussch.ttung (?:Investmentfonds|aus Genussschein)|Kapitalr.ckzahlung)(?: b\\. NV-Bescheinigung.*)?$", options: .anchorsMatchLines) != nil { try appendGermanBankDividend(text, bank: bank, context: context, result: &result); return result }
         if bank == "Consorsbank", regexFirst(text, "^ST (\(pdfNumber)) WKN: [A-Z0-9]{6}$", options: .anchorsMatchLines) != nil { try appendConsorsLegacyTrade(text, context: context, result: &result); return result }
-        let isin = try pdfISIN(text), type: String, date: String, name: String, shares: String, currency: String, securityCurrency: String
+        let isin = try bank == "DKB" ? dkbPositionISIN(text) : pdfISIN(text), type: String, date: String, name: String, shares: String, currency: String, securityCurrency: String
         var gross: String
         var amount: String, refund = Decimal.zero, refundDate: String?
         var negativeSale = false
@@ -78,7 +78,7 @@ func parseAdditionalBankPDF(_ raw: String, bank: String, context: ImportContext)
                 units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(rounded(decimalValue(gross) * quoted)), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quoted, scale: 10))))
             }
             for line in text.components(separatedBy: "\n") {
-                if let row = regexFirst(line, "^(Provision|Maklercourtage|Abwicklungskosten B.rse|Fremde Abwicklungsgeb.hr|Fremde Auslagen|Eigene Spesen|Transaktionsentgelt B.rse|.bertragungs-/Liefergeb.hr|Kapitalertragsteuer|Solidarit.tszuschlag|Kirchensteuer)(?: .+?)? (\(pdfNumber))- ([A-Z]{3})$") { try fee(row[2], row[3], type: regexFirst(row[1], "steuer|Solidarit|KapSt") == nil ? "FEE" : "TAX") }
+                if let row = regexFirst(line, "^(Provision|Maklercourtage|Abwicklungskosten B.rse|Fremde Abwicklungsgeb.hr|Fremde Auslagen|Eigene Spesen|Transaktionsentgelt B.rse|.bertragungs-/Liefergeb.hr|Finanztransaktionssteuer|Kapitalertragsteuer|Solidarit.tszuschlag|Kirchensteuer)(?: .+?)? (\(pdfNumber))- ([A-Z]{3})$") { try fee(row[2], row[3], type: regexFirst(row[1], "steuer|Solidarit|KapSt") == nil ? "FEE" : "TAX") }
             }
             if taxSections.count == 2 {
                 let refunds = regexMatches(taxSections[1], "^Ausmachender Betrag (\(pdfNumber))[+]? ([A-Z]{3})$", options: .anchorsMatchLines)
