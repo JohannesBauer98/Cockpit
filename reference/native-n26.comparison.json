@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "originalCases": 8,
+  "originalTransactions": 20,
+  "nativeAssertions": 37,
+  "comparison": "Actual PP 0.90.0 N26 extractor compared against native public parsePDFText; all original transactions including every fee/tax unit, date and amount. Notes were compared for every booking and are nil in both original and native; original N26BankAGPDFExtractor contains no note assignment.",
+  "scope": "Original account statement and activity fixtures: deposits, withdrawals and interest with withholding tax and solidarity surcharge.",
+  "safety": "Mixed foreign-currency entries, missing or inconsistent interest breakdowns, mismatched dated interest, ambiguous sums and counterparty-only N26 names are rejected. These checks are native safety restrictions; original behavior for malformed statements is not claimed.",
+  "sha256": {
+    "native/Sources/PortfolioIO/N26PDFImport.swift": "49db34340912e65d8583685c5e28aff1b54fc04b1c9f02e4f8f5852f438fa818",
+    "native/Checks/N26Checks.swift": "731b2269a1b18172a6183c5263fb866648cd2401a28618b2a0f907b82067d250",
+    "reference/n26.pp-0.90.0.json": "3e8fd3a7198dabeba0309e84a61a9b3e19af016c1b65e220aa9408f2cdad325c",
+    "tools/oracle/PdfOracle.java": "61cb65deedfb88a68a50ca3ea44b5cc6434b72f946920d65f1800c39b645a103",
+    "tools/oracle/run-pdf.py": "9acdce180110fa67516d07a90ef545ddf6b95b6818cb72d50c95f9e930e0f02c"
+  },
+  "passed": true
+}

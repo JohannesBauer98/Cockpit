@@ -30,14 +30,22 @@ struct BookingImportTargets: Equatable, Sendable {
   let portfolioId: String?
 
   func context(
-    in document: PortfolioDocument, currencyAccounts: [String: String] = [:]
+    in document: PortfolioDocument, currencyAccounts: [String: String] = [:],
+    allowPortfolioOnly: Bool = false
   ) throws -> ImportContext {
-    guard let accountId else { throw ViewInputError("Wähle ein Zielkonto aus.") }
-    guard let account = document.accounts.first(where: { $0.id == accountId }) else {
-      throw ViewInputError("Das gewählte Zielkonto ist nicht mehr vorhanden.")
-    }
     if let portfolioId, !document.portfolios.contains(where: { $0.id == portfolioId }) {
       throw ViewInputError("Das gewählte Zieldepot ist nicht mehr vorhanden.")
+    }
+    guard let accountId else {
+      guard allowPortfolioOnly, let portfolioId else {
+        throw ViewInputError("Wähle ein Zielkonto aus.")
+      }
+      return ImportContext(
+        accountId: "", portfolioId: portfolioId, baseCurrency: document.baseCurrency,
+        existingSecurities: document.securities)
+    }
+    guard let account = document.accounts.first(where: { $0.id == accountId }) else {
+      throw ViewInputError("Das gewählte Zielkonto ist nicht mehr vorhanden.")
     }
     let mappedAccounts = currencyAccounts.filter { currency, id in
       currency != account.currency

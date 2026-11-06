@@ -1,0 +1,129 @@
+{
+  "passed": true,
+  "scope": "Native Auswertung und Konfiguration von HEATMAP_YEARLY. Abgleich über DashboardReportCache.evaluate mit dem echten YearlyPerformanceHeatmapWidget und DataSeriesCache aus Portfolio Performance 0.90.0.",
+  "original": {
+    "provenance": {
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "jarSha256": {
+        "name.abuchen.portfolio_0.90.0.jar": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "name.abuchen.portfolio.ui_0.90.0.jar": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587"
+      },
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "harnessSha256": "bfd292ee614ac2d48eef27b1f05cf360ae197b95eeaa2b5e789ad855febb5a3b",
+      "runnerSha256": "b8eabe47ba61c35589bacd359ca9e5b624398003624a7c0027c4b96e1a8e5a7d"
+    },
+    "fixture": {
+      "path": "reference/dashboard-yearly-heatmap.pp-0.90.0.json",
+      "sha256": "c78ed98dc2b436dc437f66959bb7864a3404cd1369706ccd76c2015b874ad4d5"
+    },
+    "reproduction": "python3 tools/oracle/run-dashboard-yearly-heatmap.py",
+    "byteIdenticalRuns": 2,
+    "cases": 6,
+    "baselineCases": 4,
+    "baselineMatchingCells": 42,
+    "matchingCells": 46,
+    "documentedDifferenceCells": 1,
+    "cellsByCase": {
+      "multiple": 24,
+      "default": 1,
+      "weighted": 8,
+      "benchmark": 9,
+      "repeated-series": 4,
+      "benchmark-no-history": 1
+    }
+  },
+  "nativeChecks": {
+    "command": "python3 native/UITests/check.py",
+    "totalPassed": 847,
+    "yearlyHeatmapAssertions": 88,
+    "log": {
+      "path": "work/ui-check-yearly-heatmap-contrast.log",
+      "sha256": "7240281c8c9bb676692781add3a6025ee7bcb4701135b551aa77660a4d59172e"
+    },
+    "coverage": [
+      "Berichtsperioden mit exklusivem Jahreswechsel und vollständigen Kalenderjahren",
+      "Spaltenreihenfolge, Standardkonfiguration, wiederholte Reihen und Originalzusätze",
+      "Gewichtete Gruppe, Benchmark sowie sichtbare Lücken bei FX oder ausgeschlossener Depotreihe",
+      "XML-Rundlauf für Reihenfolge, Zusätze, Farbschema und fremde Konfiguration",
+      "Bearbeitungsschutz für unbekannte oder wiederholte importierte Reihen",
+      "Schwarze oder weiße Zellschrift nach höherem sRGB-Kontrast, einschließlich roter und grauer Grenzwerte"
+    ]
+  },
+  "appTarget": {
+    "target": "VermoegenApp",
+    "sdk": "MacOSX26.5.sdk",
+    "isolatedScratchBuild": true,
+    "log": {
+      "path": "work/ui-build-yearly-heatmap-contrast.log",
+      "sha256": "6c36a219c4d86c087b2033033120cb3882dbdd270c8e1b38d438509b3a2f31bc"
+    }
+  },
+  "sourceFiles": [
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardCatalog.swift",
+      "sha256": "20e875940312bbc0420fff35162c37c7ce94ffb364d7a09632745eeeca4ceb8b"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardReports.swift",
+      "sha256": "b775543e547b8c36928177369448a138df91ffd0947f195aad14762f69f240b5"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardWidgetOptions.swift",
+      "sha256": "488f4e8cd68b593408f83ff903cc2b45615d9d97e2a2a518295c0ba7815888df"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardsPage.swift",
+      "sha256": "21ca1cab2a1bc5cde5a21975a0e236092e1ecca8cdf5b79f511ea4af2f584847"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardYearlyHeatmap.swift",
+      "sha256": "cec0ece1bbb938796e75be9fefccf8b99f0061103a97dbe150e9aa4fc59f7310"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/DashboardYearlyHeatmapView.swift",
+      "sha256": "a63536e0ddedbf3bbfc4ce30387ba59e3744f0c4bfafb5201e33914270c13525"
+    },
+    {
+      "path": "native/UITests/DashboardYearlyHeatmapChecks.swift",
+      "sha256": "e77c674a7c67ab138049dffa55f7f222d73e49195a3c8ffd451e0cbeeda036ae"
+    },
+    {
+      "path": "native/UITests/check.py",
+      "sha256": "25c1516cee2ec2b26a317f993fe6377795313c13807a975ae513ab55b4d2311f"
+    },
+    {
+      "path": "native/UITests/main.swift",
+      "sha256": "a1936e0ea8e786f0cada612f98ef1fcf378706c6cf99eacdf2368617d66ef4d0"
+    },
+    {
+      "path": "tools/oracle/DashboardYearlyHeatmapOracle.java",
+      "sha256": "bfd292ee614ac2d48eef27b1f05cf360ae197b95eeaa2b5e789ad855febb5a3b"
+    },
+    {
+      "path": "tools/oracle/run-dashboard-yearly-heatmap.py",
+      "sha256": "b8eabe47ba61c35589bacd359ca9e5b624398003624a7c0027c4b96e1a8e5a7d"
+    },
+    {
+      "path": "reference/payments-charges.xml",
+      "sha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59"
+    },
+    {
+      "path": "reference/benchmark-late.xml",
+      "sha256": "63fb0164d0d29d9085a8d44e52919050f235988decccf0fee2c0b2dee9eeda95"
+    },
+    {
+      "path": "reference/native-dashboard-widget-matrix.json",
+      "sha256": "5b9c94c99957e9d6d159a0dca609a48574293255c5049251dea28f7137c46e8e"
+    }
+  ],
+  "limitations": [
+    "Native Tabellenansicht ohne interaktive macOS-Abnahme. ImageRenderer lässt den Scrollbereich aus; ein isolierter Rasterabzug ohne Scroll-Container zeigte die Zeilen und Spalten. Das Original-Oracle liest HeatmapModel-Zellen, keine SWT-Pixel.",
+    "Der Original-Benchmark meldet vor verfügbaren Kursen 0; der native Bericht lässt die Rendite offen und zeigt den Grund.",
+    "Fehlende Einzelwerte bleiben in der Standardabweichung und im geometrischen Mittel offen, damit Teilwerte keine vollständige Kennzahl vortäuschen.",
+    "Vorsteuer-, Klassifizierungs-, abgeleitete und frei konfigurierte Reihen sind in diesem Widget nicht ausgewertet. Ihre importierte Konfiguration bleibt geschützt.",
+    "Farben anhand des Originalquellcodes portiert; geprüft sind ausgewählte Farbwerte, keine pixelgenaue Farbübereinstimmung.",
+    "Die Matrix der 63 Widgettypen belegt deren Zuordnung zu Renderpfaden. Die Originalwertvergleiche in diesem Bericht betreffen ausschließlich die Jahres-Heatmap."
+  ]
+}

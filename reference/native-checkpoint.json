@@ -1,28 +1,28 @@
 {
-  "checkedAt": "2026-11-06T05:05:32.826862+00:00",
-  "runId": "20261106T045953Z-713aab62",
+  "checkedAt": "2026-11-06T05:45:04.303208+00:00",
+  "runId": "20261106T053920Z-bdc27e20",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "a1b3240f88203a6ef9e85ef949b286e1974e86252c9e0bfaf36f1d868fba543b",
+  "sourceTreeSha256": "aea403252265beed77fba689d73362c90433c5021107ece5e317baa9f47cadea",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim paths, NUL, bytes, NUL; hidden directories excluded",
-  "releaseBinarySha256": "b4901d632be941eb0a6f99239b963b49b54d9f584e990704c39fd32559d8bbb7",
+  "releaseBinarySha256": "eb7a02ce9171828d5ba98999a98dbd4e44a5c524a45461be6186ef8acb483a9a",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 4597,
+    "total": 4998,
     "core": 1286,
-    "xmlAndImports": 1419,
+    "xmlAndImports": 1820,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
     "privateOriginalComparisons": 71
   },
-  "nativeViewAssertions": 744,
+  "nativeViewAssertions": 847,
   "optimizedNativeChecks": {
-    "total": 4597,
+    "total": 4998,
     "core": 1286,
-    "xmlAndImports": 1419,
+    "xmlAndImports": 1820,
     "sqlite": 77,
     "marketData": 1737,
     "authentication": 7,
@@ -58,42 +58,42 @@
   ],
   "logs": {
     "factory": {
-      "path": ".local/releases/20261106T045953Z-713aab62/factory.log",
+      "path": ".local/releases/20261106T053920Z-bdc27e20/factory.log",
       "sha256": "bdd83e03bdfd12cd3e6931510d89467515a7d966032a7bee2ce5c7d8ca16149a",
       "exitCode": 0
     },
     "factory-tests": {
-      "path": ".local/releases/20261106T045953Z-713aab62/factory-tests.log",
-      "sha256": "88ff93f38f6b4b2e03f5980ce8fe28de43855f71c3b764e458dea92ebf88e256",
+      "path": ".local/releases/20261106T053920Z-bdc27e20/factory-tests.log",
+      "sha256": "178006cde659f7d6cd8747c3a521fba794279be4857af6067cc5b614164dc30f",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T045953Z-713aab62/native-checks.log",
-      "sha256": "faceeb55e4cef7066bbdd0361b50ce6a3da2ff329a47396af6a98c194770b9e2",
+      "path": ".local/releases/20261106T053920Z-bdc27e20/native-checks.log",
+      "sha256": "35185515c3d5d93f730f20292bba2b2d861496aed95bc82b3dab1918edddbe27",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T045953Z-713aab62/optimized-native-checks.log",
-      "sha256": "3b521a8c8d86cd62fe615ceae4a8d0d1fe6d8d8958be1b6a9c2501e788c9668f",
+      "path": ".local/releases/20261106T053920Z-bdc27e20/optimized-native-checks.log",
+      "sha256": "e042bc6ee59eab39d14040eedc7b6b91aca332b1a2b723f142716f8610310a27",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T045953Z-713aab62/view-checks.log",
-      "sha256": "f9d4e8315af2ab8c785ed0ab1fcdc1966c1f9a72df45e5f5145bc34e8b4b7e62",
+      "path": ".local/releases/20261106T053920Z-bdc27e20/view-checks.log",
+      "sha256": "7240281c8c9bb676692781add3a6025ee7bcb4701135b551aa77660a4d59172e",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T045953Z-713aab62/release-build.log",
-      "sha256": "e7565f9079403c17f6f33d8bfd6cbde9d0166ff12209b42173f6697e04cb9923",
+      "path": ".local/releases/20261106T053920Z-bdc27e20/release-build.log",
+      "sha256": "30bd27ef76ae7967db853a8108213ec121910fc58c2cb6d4b18fb9b46001c95e",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T045953Z-713aab62/signature.log",
+      "path": ".local/releases/20261106T053920Z-bdc27e20/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "af155d1d26e6bdf498cb2b93dd4a84b4a2c1d0c591e11678f7e5a2744e1544a0",
+  "verificationInputsSha256": "511f6bf9cea36604eccd5f8e9fa9a01125cbafbec21a1c14ee8e7d2b07d79b0c",
   "optionalInputSha256": {
     "PP_EXAMPLE_FILE": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
     "PP_ORACLE_FILE": "868e9b9cc5d2f41e7316ddba702abb43ed7e8c3faadbeba137c8464a5fc76ef3",
@@ -415,6 +415,19 @@
   "jsonUnicodeEvidence": "reference/native-json-unicode.comparison.json",
   "fintechFXEvidence": "reference/native-fintechgroupbank-fx.comparison.json",
   "cashInterestFeeEvidence": "reference/native-cash-interest-fee.comparison.json",
+  "chartProfileStylesEvidence": "reference/native-chart-profile-style.comparison.json",
+  "crossCurrencyEvidence": "reference/native-cross-currency.comparison.json",
+  "csvFXEvidence": "reference/native-csv-fx.comparison.json",
+  "appImportEvidence": "reference/native-app-import.comparison.json",
+  "rootViewOffscreenEvidence": {
+    "attempts": 1,
+    "fixture": "reference/synthetic.xml",
+    "purpose": "Synthetic RootView ImageRenderer, no NSWindow or session inspection",
+    "interactiveAcceptance": false,
+    "layoutRepresentativeness": "unavailable",
+    "inspection": "ImageRenderer produced a yellow/red unsupported-view placeholder for the NavigationSplitView content. The synthetic project status footer rendered. Sidebar, toolbar, overview content and native table are not inspectable in this image.",
+    "pngSha256": "79c39c8d5fcad0e44d42b9d37654c4874bd70d4a5ca72a6bb8713028b6736771"
+  },
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -449,24 +462,31 @@
   },
   "privateSourceUnchanged": true,
   "pdfOriginalCorpus": {
-    "matched": 588,
+    "matched": 596,
     "skipped": 1,
     "unsupported": 152,
-    "total": 741,
+    "total": 749,
     "mismatchesAmongAccepted": 0,
-    "reportSha256": "3110ff349dee18027e903e304c13bc688fa95378ec1caac98580a566748c1d9c"
+    "reportSha256": "fa721785438cee594f5395e60fc763da622785fa5f2112b7413979f80c5932d9"
   },
-  "chartProfileStylesEvidence": "reference/native-chart-profile-style.comparison.json",
-  "crossCurrencyEvidence": "reference/native-cross-currency.comparison.json",
-  "csvFXEvidence": "reference/native-csv-fx.comparison.json",
-  "appImportEvidence": "reference/native-app-import.comparison.json",
-  "rootViewOffscreenEvidence": {
-    "attempts": 1,
-    "fixture": "reference/synthetic.xml",
-    "purpose": "Synthetic RootView ImageRenderer, no NSWindow or session inspection",
-    "interactiveAcceptance": false,
-    "layoutRepresentativeness": "unavailable",
-    "inspection": "ImageRenderer produced a yellow/red unsupported-view placeholder for the NavigationSplitView content. The synthetic project status footer rendered. Sidebar, toolbar, overview content and native table are not inspectable in this image.",
-    "pngSha256": "79c39c8d5fcad0e44d42b9d37654c4874bd70d4a5ca72a6bb8713028b6736771"
+  "nativeImportHeatmapEvidence": {
+    "runId": "20261106T053920Z-bdc27e20",
+    "nativeChecks": 4998,
+    "viewChecks": 847,
+    "references": [
+      "reference/native-csv-explicit.comparison.json",
+      "reference/native-n26.comparison.json",
+      "reference/native-ibflex-categories.comparison.json",
+      "reference/native-dashboard-yearly-heatmap.comparison.json",
+      "reference/native-app-import.comparison.json"
+    ],
+    "scope": "Explicit multi-currency CSV, standalone deliveries, N26 account statements, selected original IB trade categories, native multi-series yearly heatmap; all bounded by individual evidence. No complete feature parity."
+  },
+  "yearlyHeatmapOffscreenEvidence": {
+    "method": "Synthetic SwiftUI ImageRenderer without window/session access",
+    "reportSha256": "5bd27be2884262268f77207596647ce1583bb7c7410aa74c8e5331207d66c824",
+    "productScrollView": "Offscreen content unavailable; not a GUI validation",
+    "scratchGrid": "Root inspected light-wide PNG: aligned duplicate headings, values and nil cells, long headings shortened. Scratch snapshot predates contrast correction. Current contrast helper has native checks.",
+    "interactiveGUIVerified": false
   }
 }

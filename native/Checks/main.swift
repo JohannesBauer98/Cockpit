@@ -22,7 +22,9 @@ do {
     print("Ausgewählte Prüfmodule: " + modules.sorted().joined(separator: ", "))
   }
   let core = modules.contains("core") ? try runCoreChecks() + runCrossCurrencyChecks() : 0
-  let io = modules.contains("io") ? try runIOChecks() + runImportBatchChecks() + runChartProfileChecks() : 0
+  let io = modules.contains("io")
+    ? try runIOChecks() + runImportBatchChecks() + runChartProfileChecks()
+      + runIBFlexCategoriesChecks() + runN26Checks() : 0
   let persistence =
     modules.contains("persistence")
     ? try runPersistenceChecks() + runBatchDeletionChecks() + runExDatePersistenceChecks() : 0

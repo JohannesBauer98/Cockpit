@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EPL-1.0
+// Financial row semantics ported from PP 0.90.0 CSVPortfolio/CSVAccountTransactionExtractor.
 import Foundation
 import PortfolioCore
 
@@ -56,15 +58,32 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     }
                     }
                 }
+                let isPortfolio = ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
+                let hasFXFields = ["gross", "currencyGross", "exchangeRate"].contains { !get(row, $0).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                if hasFXFields {
+                    let rawCurrency = get(row, "currency").isEmpty ? context.baseCurrency : get(row, "currency").trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard csvFXCurrencies.contains(rawCurrency) else { throw PortfolioIOError.invalid("CSV-FX benötigt einen gültigen PP-Buchungswährungscode in Großschreibung") }
+                }
+                if !isPortfolio {
+                    let retained: Set<String> = type == "DIVIDENDS" ? ["TAX", "FEE"] : type == "INTEREST" ? ["TAX"] : []
+                    let ignored = units.filter { !retained.contains($0.type) }
+                    if !ignored.isEmpty { candidate.warnings.append("Zeile \(index + 2): PP übernimmt bei \(type) die gefüllten Kostenfelder \(ignored.map(\.type).joined(separator: ", ")) nicht; sie sind nicht als Einheiten enthalten.") }
+                    units = units.filter { retained.contains($0.type) }.sorted { $0.type == "TAX" && $1.type != "TAX" }
+                }
                 let fx = try csvExplicitFXUnit(type: type, currency: code, amount: amount, units: units,
                     gross: get(row, "gross"), grossCurrency: get(row, "currencyGross"), exchangeRate: get(row, "exchangeRate"), locale: locale)
-                if let fx { units.insert(fx, at: 0) }
+                if let fx { if isPortfolio { units.insert(fx, at: 0) } else { units.append(fx) } }
                 let name = get(row, "security"), isin = get(row, "isin"), ticker = get(row, "ticker")
-                let security = name.isEmpty && isin.isEmpty && ticker.isEmpty ? nil : try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: fx?.forexCurrency ?? code)
-                if fx != nil {
-                    guard security?.currency == "USD" else { throw PortfolioIOError.invalid("CSV-FX: vorhandenes Wertpapier muss zur Bruttowährung USD passen") }
+                let retainsSecurity = isPortfolio || ["DIVIDENDS", "TAXES", "TAX_REFUND", "FEES", "FEES_REFUND"].contains(type)
+                let hasSecurity = !name.isEmpty || !isin.isEmpty || !ticker.isEmpty
+                if !retainsSecurity && hasSecurity { candidate.warnings.append("Zeile \(index + 2): PP verknüpft bei \(type) kein Wertpapier; Kennungen werden nicht übernommen.") }
+                let security = !retainsSecurity || !hasSecurity ? nil : try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: isPortfolio ? (fx?.forexCurrency ?? code) : code)
+                if let fx {
+                    guard security?.currency == fx.forexCurrency else { throw PortfolioIOError.invalid("CSV-FX: Wertpapierwährung muss zur Bruttowährung passen; bei Kontobuchungen muss das Fremdwährungswertpapier bereits vorhanden sein") }
+                } else if hasFXFields, security?.currency != code {
+                    throw PortfolioIOError.invalid("CSV: vorhandenes Wertpapier widerspricht der angegebenen Bruttowährung")
                 }
-                try appendImportTransaction(&candidate, context, type: type, date: date, amount: amount, currency: code, shares: shares, securityID: security?.id, units: units, note: get(row, "note").isEmpty ? nil : get(row, "note"))
+                try appendImportTransaction(&candidate, context, type: type, date: date, amount: amount, currency: code, shares: isPortfolio || type == "DIVIDENDS" ? shares : "0", securityID: security?.id, units: units, note: get(row, "note").isEmpty ? nil : get(row, "note"))
                 result = candidate
             } catch { result.errors.append("Zeile \(index + 2): \(error.localizedDescription)") }
         }

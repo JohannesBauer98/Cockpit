@@ -181,3 +181,7 @@ Release `20261106T034330Z-4b18d291`: 4071 native Prüfungen in Debug und Release
 ## Historischer Stand 777d83f
 
 Release `20261106T042547Z-b1ce900b`: 4200 native Prüfungen in Debug und Release (938 Core, 1370 IO, 77 SQLite, 1737 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 638 Ansichtsprüfungen und 19 Factorytests. Der Korpus umfasste 588 finanzielle Matches plus einen Skip bei 741 Belegen. Typisierte Diagrammprofile, Flatex-USD/EUR-Einzelbelege, Unicode-Filter und die Zinsgebührenkorrektur wurden integriert. Der private XML-SQLite-XML-Originalrundlauf war erneut bytegleich und in allen sieben Vergleichsbereichen identisch.
+
+## Historischer Stand 4f2de53
+
+Release `20261106T045953Z-713aab62`: 4597 native Prüfungen in Debug und Release (1286 Core, 1419 IO, 77 SQLite, 1737 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 744 Headless-Ansichts-/Anwendungsprüfungen und 19 Factorytests. PDF588 plus ein Skip bei741. Enthalten waren die originale Kreuzwährungsrundung, explizite USD/EUR-CSV-Käufe, Profilstile und der erste tatsächliche AppModel-/SQLite-Importnachweis.

@@ -1,0 +1,355 @@
+{
+  "original": "Portfolio Performance 0.90.0, WidgetFactory.java, 789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "verified": "Manuelle Zuordnung der Originalkennungen zu tatsächlich aufgerufenen nativen Render- oder Auswertungspfaden. Varianten, visuelles Verhalten und Kennzahlen sind davon getrennt.",
+  "widgets": [
+    {
+      "id": "HEADING",
+      "nativeCase": "heading",
+      "nativePath": "DashboardsPage.render"
+    },
+    {
+      "id": "DESCRIPTION",
+      "nativeCase": "description",
+      "nativePath": "DashboardsPage.render"
+    },
+    {
+      "id": "TOTAL_SUM",
+      "nativeCase": "totalSum",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "TTWROR",
+      "nativeCase": "ttwr",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "TTWROR_ANNUALIZED",
+      "nativeCase": "ttwrAnnualized",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "IRR",
+      "nativeCase": "irr",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "ABSOLUTE_CHANGE",
+      "nativeCase": "absoluteChange",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "DELTA",
+      "nativeCase": "delta",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "ABSOLUTE_DELTA",
+      "nativeCase": "absoluteDelta",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "SAVINGS",
+      "nativeCase": "savings",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "MONTHLY_PN_TRANSFERS",
+      "nativeCase": "monthlyTransfers",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "INVESTED_CAPITAL",
+      "nativeCase": "investedCapital",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "FIRE",
+      "nativeCase": "fire",
+      "nativePath": "DashboardReportCache.fireReport"
+    },
+    {
+      "id": "ABSOLUTE_INVESTED_CAPITAL",
+      "nativeCase": "absoluteInvestedCapital",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "RATIO",
+      "nativeCase": "ratio",
+      "nativePath": "DashboardReportCache.ratioReport"
+    },
+    {
+      "id": "MAXDRAWDOWN",
+      "nativeCase": "maxDrawdown",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "CURRENT_DRAWDOWN",
+      "nativeCase": "currentDrawdown",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "MAXDRAWDOWNDURATION",
+      "nativeCase": "drawdownDuration",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "DRAWDOWN_CHART",
+      "nativeCase": "drawdownChart",
+      "nativePath": "DashboardReportCache.evaluate (drawdownChart)"
+    },
+    {
+      "id": "VOLATILITY",
+      "nativeCase": "volatility",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "ANNUALIZED_VOLATILITY",
+      "nativeCase": "annualVolatility",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "SHARPE_RATIO",
+      "nativeCase": "sharpe",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "SEMIVOLATILITY",
+      "nativeCase": "semiVolatility",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "CALCULATION",
+      "nativeCase": "calculation",
+      "nativePath": "DashboardReportCache.evaluate (attribution)"
+    },
+    {
+      "id": "PERFORMANCE_TOP_CONTRIBUTORS",
+      "nativeCase": "topContributors",
+      "nativePath": "DashboardReportCache.contributionReport"
+    },
+    {
+      "id": "PERFORMANCE_TOP_CONTRIBUTORS_RETURN",
+      "nativeCase": "topContributorsReturn",
+      "nativePath": "DashboardReportCache.topReturnReport"
+    },
+    {
+      "id": "CHART",
+      "nativeCase": "returnChart",
+      "nativePath": "DashboardReportCache.renderProfile"
+    },
+    {
+      "id": "ASSET_CHART",
+      "nativeCase": "assetChart",
+      "nativePath": "DashboardReportCache.renderProfile"
+    },
+    {
+      "id": "HOLDINGS_CHART",
+      "nativeCase": "holdingsChart",
+      "nativePath": "DashboardReportCache.holdingsReport"
+    },
+    {
+      "id": "CLIENT_DATA_SERIES_CHART",
+      "nativeCase": "clientSeriesChart",
+      "nativePath": "DashboardReportCache.evaluate (configuredClientChart)"
+    },
+    {
+      "id": "TAXONOMY_CHART",
+      "nativeCase": "taxonomyChart",
+      "nativePath": "DashboardReportCache.taxonomyReport"
+    },
+    {
+      "id": "HEATMAP",
+      "nativeCase": "monthlyReturnHeatmap",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "HEATMAP_YEARLY",
+      "nativeCase": "yearlyReturnHeatmap",
+      "nativePath": "DashboardReportCache.yearlyHeatmapReport"
+    },
+    {
+      "id": "EARNINGS",
+      "nativeCase": "earnings",
+      "nativePath": "DashboardReportCache.earningsList"
+    },
+    {
+      "id": "HEATMAP_EARNINGS",
+      "nativeCase": "earningsHeatmap",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "DIVIDEND_EVENT_LIST",
+      "nativeCase": "dividendEvents",
+      "nativePath": "DashboardReportCache.dividendReport"
+    },
+    {
+      "id": "EARNINGS_PER_YEAR_CHART",
+      "nativeCase": "yearlyEarnings",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "EARNINGS_PER_QUARTER_CHART",
+      "nativeCase": "quarterlyEarnings",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "EARNINGS_PER_MONTH_CHART",
+      "nativeCase": "monthlyEarnings",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "EARNINGS_BY_TAXONOMY",
+      "nativeCase": "earningsByTaxonomy",
+      "nativePath": "DashboardReportCache.earningsTaxonomyReport"
+    },
+    {
+      "id": "TRADES_BASIC_STATISTICS",
+      "nativeCase": "tradeStatistics",
+      "nativePath": "DashboardReportCache.tradeReport"
+    },
+    {
+      "id": "TRADES_PROFIT_LOSS",
+      "nativeCase": "tradeProfitLoss",
+      "nativePath": "DashboardReportCache.tradeReport"
+    },
+    {
+      "id": "TRADES_AVERAGE_HOLDING_PERIOD",
+      "nativeCase": "tradeHoldingPeriod",
+      "nativePath": "DashboardReportCache.tradeReport"
+    },
+    {
+      "id": "TRADES_TURNOVER_RATIO",
+      "nativeCase": "tradeTurnover",
+      "nativePath": "DashboardReportCache.numberReport"
+    },
+    {
+      "id": "HEATMAP_INVESTMENTS",
+      "nativeCase": "investmentsHeatmap",
+      "nativePath": "DashboardReportCache.investmentHeatmap"
+    },
+    {
+      "id": "HEATMAP_TAXES",
+      "nativeCase": "taxesHeatmap",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "HEATMAP_FEES",
+      "nativeCase": "feesHeatmap",
+      "nativePath": "DashboardReportCache.periodicReport"
+    },
+    {
+      "id": "PORTFOLIO_TAX_RATE",
+      "nativeCase": "taxRate",
+      "nativePath": "DashboardReportCache.evaluate (attribution)"
+    },
+    {
+      "id": "PORTFOLIO_FEE_RATE",
+      "nativeCase": "feeRate",
+      "nativePath": "DashboardReportCache.evaluate (attribution)"
+    },
+    {
+      "id": "CURRENT_DATE",
+      "nativeCase": "currentDate",
+      "nativePath": "DashboardsPage.render"
+    },
+    {
+      "id": "COLLAPSIBLE_SECTION",
+      "nativeCase": "collapsibleSection",
+      "nativePath": "DashboardsPage.dashboardColumn (dashboardGroups)"
+    },
+    {
+      "id": "EXCHANGE_RATE",
+      "nativeCase": "exchangeRate",
+      "nativePath": "DashboardReportCache.exchangeRateReport"
+    },
+    {
+      "id": "ACTIVITY_CHART",
+      "nativeCase": "activityChart",
+      "nativePath": "DashboardReportCache.activityReport"
+    },
+    {
+      "id": "LIMIT_EXCEEDED",
+      "nativeCase": "limitExceeded",
+      "nativePath": "DashboardReportCache.attributeReport"
+    },
+    {
+      "id": "FOLLOW_UP",
+      "nativeCase": "followUp",
+      "nativePath": "DashboardReportCache.attributeReport"
+    },
+    {
+      "id": "EVENT_LIST",
+      "nativeCase": "eventList",
+      "nativePath": "DashboardReportCache.eventsReport"
+    },
+    {
+      "id": "LATEST_SECURITY_PRICE",
+      "nativeCase": "latestPrice",
+      "nativePath": "DashboardReportCache.securityReport"
+    },
+    {
+      "id": "DISTANCE_TO_ATH",
+      "nativeCase": "distanceFromHigh",
+      "nativePath": "DashboardReportCache.securityReport"
+    },
+    {
+      "id": "WEBSITE",
+      "nativeCase": "website",
+      "nativePath": "DashboardReportCache.evaluate (URL validation)"
+    },
+    {
+      "id": "REBALANCING_TARGET_CHART",
+      "nativeCase": "targetChart",
+      "nativePath": "DashboardReportCache.taxonomyReport"
+    },
+    {
+      "id": "REBALANCING_CHART",
+      "nativeCase": "rebalancingChart",
+      "nativePath": "DashboardReportCache.taxonomyReport"
+    },
+    {
+      "id": "VERTICAL_SPACEER",
+      "nativeCase": "spacer",
+      "nativePath": "DashboardsPage.render"
+    },
+    {
+      "id": "ALL_TIME_HIGH",
+      "nativeCase": "allTimeHigh",
+      "nativePath": "DashboardReportCache.numberReport"
+    }
+  ],
+  "remainingGaps": [
+    {
+      "widgets": [
+        "HEATMAP"
+      ],
+      "original": "PerformanceHeatmapWidget mit ExcessReturnDataSeriesConfig, ExcessReturnOperatorConfig, HeatmapOrnamentConfig, ColorSchemaConfig",
+      "native": "periodicReport berechnet einzelne Monatswerte; zusätzliche Vergleichsreihe, Rechenoperator, Ornamente und Farben fehlen."
+    },
+    {
+      "widgets": [
+        "HEATMAP_EARNINGS",
+        "HEATMAP_TAXES",
+        "HEATMAP_FEES",
+        "HEATMAP_INVESTMENTS"
+      ],
+      "original": "AverageConfig in AbstractMonthlyHeatmapWidget bzw. InvestmentHeatmapWidget",
+      "native": "Durchschnittszusatz AVERAGE fehlt."
+    },
+    {
+      "widgets": [
+        "PERFORMANCE_TOP_CONTRIBUTORS"
+      ],
+      "original": "TopContributorsWidget mit unbeschränktem Layout",
+      "native": "contributionReport schränkt auf ONLY_SECURITIES ein; Währungseffekte und Ein-/Auslieferungen fehlen im erweiterten Layout."
+    },
+    {
+      "widgets": [
+        "HEATMAP_YEARLY"
+      ],
+      "original": "YearlyPerformanceHeatmapWidget und DataSeriesCache",
+      "native": "Jahresmatrix und Originalzusätze unterstützt; zusätzliche Vorsteuer-, Klassifizierungs- und frei konfigurierte Datenreihen bleiben geschützt. Fehlende Kurse und nicht bewertbare Bereiche bleiben offen; die Mittelwertspalte bleibt bei unvollständigen Reihen ebenfalls offen."
+    }
+  ],
+  "yearlyReference": "reference/dashboard-yearly-heatmap.pp-0.90.0.json"
+}

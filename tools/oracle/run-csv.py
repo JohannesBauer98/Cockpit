@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run original PP portfolio CSV extractor with explicit column formats; not the UI/tokenizer."""
+"""Run original PP portfolio/account CSV extractors with explicit column formats; not the UI/tokenizer."""
 from pathlib import Path
 import datetime,hashlib,json,os,subprocess,sys
 root=Path(__file__).resolve().parents[2]
@@ -16,4 +16,5 @@ if r.returncode:raise SystemExit(r.stdout+r.stderr)
 r=subprocess.run([str(java),'-cp',str(classes)+os.pathsep+cp,'CSVOracle',str(fixture)],capture_output=True,text=True)
 if r.returncode:raise SystemExit(r.stderr)
 source=root/'work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv'
-print(json.dumps({'cases':json.loads(r.stdout),'provenance':{'engine':'PP0.90.0 CSVPortfolioTransactionExtractor.extract','sourceCommit':'789cbb149c2d891d9c353dbac467a15f91e5890b','executedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'coreJarSha256':sha(jar),'compilerSha256':sha(compiler),'harnessSha256':sha(harness),'runnerSha256':sha(__file__),'fixture':fixture.name,'fixtureSha256':sha(fixture),'sourceHashes':{name:sha(source/name) for name in ['CSVPortfolioTransactionExtractor.java','BaseCSVExtractor.java','CSVExtractor.java','CSVImporter.java']},'limits':'Actual original extractor/number/date/enum formats and paired results. Explicit row arrays as upstream unit tests; CSV text tokenization, GUI mapping and import actions/commit are not run.'}},ensure_ascii=False,indent=2))
+currencies=json.loads(subprocess.check_output([str(java),'-cp',str(classes)+os.pathsep+cp,'CSVOracle','--currencies'],text=True))
+print(json.dumps({'currencyCodes':currencies,'cases':json.loads(r.stdout),'provenance':{'engine':'PP0.90.0 CSVPortfolioTransactionExtractor.extract / CSVAccountTransactionExtractor.extract','sourceCommit':'789cbb149c2d891d9c353dbac467a15f91e5890b','executedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'coreJarSha256':sha(jar),'compilerSha256':sha(compiler),'harnessSha256':sha(harness),'runnerSha256':sha(__file__),'fixture':fixture.name,'fixtureSha256':sha(fixture),'sourceHashes':{name:sha(source/name) for name in ['CSVPortfolioTransactionExtractor.java','CSVAccountTransactionExtractor.java','BaseCSVExtractor.java','CSVExtractor.java','CSVImporter.java']},'limits':'Actual original extractor/number/date/enum formats and paired results. Explicit row arrays as upstream unit tests; CSV text tokenization, GUI mapping and import actions/commit are not run.'}},ensure_ascii=False,indent=2))

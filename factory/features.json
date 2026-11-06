@@ -202,13 +202,14 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
-      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme.",
+      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme.",
       "evidence": [
         "reference/native-dashboard-reorder.comparison.json",
         "reference/native-dashboard-series.comparison.json",
         "reference/native-dashboard-opening-series.comparison.json",
         "reference/native-chart-profiles.comparison.json",
-        "reference/native-chart-profile-style.comparison.json"
+        "reference/native-chart-profile-style.comparison.json",
+        "reference/native-dashboard-yearly-heatmap.comparison.json"
       ]
     },
     {
@@ -288,9 +289,9 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native Swift-CSV mit Quoting/Mehrzeilen, deutschen/englischen Zahlen, Datum, Spaltenmapping und einem Zielkonto/-depot je Datei. Expliziter USD-Kauf mit EUR-Belastung über Bruttobetrag/Bruttowährung/Wechselkurs, einschließlich EUR-Gebühren/Steuern. 16 Original-Extractor-Szenarien, davon acht unterstützte und acht bewusst geschützte Modi; 49 native Prüfungen. Originalheader-Alias, atomare Zeilenübernahme und nil-Notizen geprüft. Keine impliziten FX-Kurse, Bruttokorrekturen oder Übertragsgegenkonten; weitere FX-Typen offen.",
+      "scope": "Native Swift-CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen und einem Ziel je Datei. Explizite BUY/SELL/DELIVERY_INBOUND/OUTBOUND mit vollständigem Brutto/Währung/Kurs und gültigen PP-Währungspaaren; Delivery ohne Konto. 331 neue Originalfälle: 298 exakte Matches (20 mit sichtbarer Original-Auslassungswarnung), 33 geschützte Modi; 388 gezielte native CSV-Prüfungen. Typabhängige Kostenformeln, geordnete Units, 184 originale Währungscodes, passende vorhandene FX-Ertrags-/Steuer-/Gebührenwertpapiere und alle 298 XML-Rundläufe geprüft. Originalheader-Alias und atomare Zeilen bleiben erhalten. Implizite Kurse, Bruttoumschreibung, Gegenkonto-/Depotüberträge und allgemeine CSV-Parität bleiben offen; Tabellenexport nicht verlustfrei.",
       "evidence": [
-        "reference/native-csv-fx.comparison.json"
+        "reference/native-csv-explicit.comparison.json"
       ]
     },
     {
@@ -308,11 +309,12 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Vorschau/Textparser für elf Bankfamilien; 588 finanzielle Matches plus ein originalbelegter Skip bei 741 vollständig inventarisierten Korpusfällen. 152 Fälle sichtbar geschützt, jede bisher akzeptierte Datei regressionsgeprüft. Fehler blockieren Import; 131 weitere registrierte Adapter nicht implementiert. Kleine öffentliche Regression: 293 Banktexte einschließlich zusätzlicher Zins-/Steuerlayouts und einem steuerfreien Skip.",
+      "scope": "Native Vorschau/Textparser für zwölf Bankfamilien; 596 finanzielle Matches plus ein originalbelegter Skip bei 749 vollständig inventarisierten Korpusfällen. 152 Fälle sichtbar geschützt, jede bisher akzeptierte Datei regressionsgeprüft. Fehler blockieren Import; 130 weitere registrierte Adapter nicht implementiert. Öffentliche Belege einschließlich acht N26-Kontoauszügen; keine allgemeine Adapterparität.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-fintechgroupbank.comparison.json",
-        "reference/native-fintechgroupbank-fx.comparison.json"
+        "reference/native-fintechgroupbank-fx.comparison.json",
+        "reference/native-n26.comparison.json"
       ]
     },
     {
@@ -321,12 +323,13 @@
       "area": "io",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/ibflex/IBFlexStatementExtractor.java",
-      "scope": "Native STK/ETF/BOND/OPT-Trades, Cashflows, Stornos, CorporateAction-Ein/Auslieferungen bzwKauf/Verkauf, SalesTax und CASH-Währungstrades mit expliziten Kontozielen. Drei synthetische Original-Goldens, beide FX-Gegenbuchungen und Export geprüft. Transfer/FxTransaction/OptionEAE/SLBActivity bleiben abgewiesen; keine volle Adapterparität.",
+      "scope": "Native STK/ETF/BOND/OPT-Trades, Cashflows, Stornos, CorporateAction-Ein/Auslieferungen bzwKauf/Verkauf, SalesTax und CASH-Währungstrades mit expliziten Kontozielen. Drei synthetische Original-Goldens, beide FX-Gegenbuchungen und Export geprüft. Transfer/FxTransaction/OptionEAE/SLBActivity bleiben abgewiesen; keine volle Adapterparität. FUND/WAR/IOPT/FOP-Trades zusätzlich mit fünf Originalfällen und 17 Prüfungen belegt; vorzeichenabhängige originale Double-Centrundung für Netto/Provision/Steuer. Transfer/OptionEAE/SLBActivity/FxTransaction werden im Original nicht verarbeitet; native sichtbare Ablehnung bleibt dokumentierte Schutzabweichung.",
       "evidence": [
         "reference/ibflex.pp-0.90.0.json",
         "reference/ibflex-transfer-export.pp-0.90.0.json",
         "docs/IMPORT_GAPS.md",
-        "native/Checks/ImportChecks.swift"
+        "native/Checks/ImportChecks.swift",
+        "reference/native-ibflex-categories.comparison.json"
       ]
     },
     {
@@ -1127,10 +1130,12 @@
       "id": "pdf.N26BankAGPDFExtractor",
       "title": "N26BankAG",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:111",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "Acht öffentliche PP-0.90.0-Belege mit 20 Kontobewegungen/Zinsgutschriften, 37 native Prüfungen einschließlich Notizen, Steuer-Units und Konsistenzgrenzen. Nur belegte EUR-Layouts; keine allgemeine Saldo-/Kontoauszugsparität.",
+      "evidence": [
+        "reference/native-n26.comparison.json"
+      ]
     },
     {
       "id": "pdf.NeonSwitzerlandAGPDFExtractor",

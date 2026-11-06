@@ -1,0 +1,526 @@
+{
+  "bank": "n26",
+  "cases": [
+    {
+      "file": "Kontoauszug01.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-06-19T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-06-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "18566",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "6650",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6304",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "346",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kontoauszug02.txt",
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2024-07-02T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "10000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2024-07-02T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "10000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2024-07-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "19667",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "7045",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "6678",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "367",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kontoauszug03.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2023-12-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "42",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "14",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "14",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kontoauszug04.txt",
+      "transactions": [
+        {
+          "type": "INTEREST",
+          "date": "2025-03-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug04.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "4308",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "1543",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1463",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "80",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kontoauszug05.txt",
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2025-04-13T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "200000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2025-04-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1106",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "395",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "375",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "20",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kontoauszug06.txt",
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2025-01-11T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "300000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-01-13T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "450000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-01-20T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "350000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2025-01-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug06.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "855",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kontoauszug07.txt",
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2025-05-04T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-05-12T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-05-26T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-05-27T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "500000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-05-27T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "20000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST",
+          "date": "2025-05-01T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug07.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "660",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    },
+    {
+      "file": "Kontoauszug08.txt",
+      "transactions": [
+        {
+          "type": "REMOVAL",
+          "date": "2026-04-18T00:00",
+          "currency": "EUR",
+          "source": "Kontoauszug08.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "700",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": [],
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "61cb65deedfb88a68a50ca3ea44b5cc6434b72f946920d65f1800c39b645a103",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "8dd7d76c7c78d3c56bf9bb17b7c383e44de71a2687635a3b16339556dc544136"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "a5fc239faebcbe02489ba2c24b21f15bf12129479fd1146f63b87d8634e49c0f"
+      },
+      {
+        "file": "Kontoauszug03.txt",
+        "sha256": "4c55f14983deb3e8715ca3053a71241c448a242f20ffc9c0bbac79f5b441c170"
+      },
+      {
+        "file": "Kontoauszug04.txt",
+        "sha256": "796cb8cd47f89666e903652064f9013bbb6fb8e867adf5397cf6cf27b9fcc1a9"
+      },
+      {
+        "file": "Kontoauszug05.txt",
+        "sha256": "7a7f675959279dc84c25a14363f178bb66ee66490fcc94e2b3b3471910b0dd88"
+      },
+      {
+        "file": "Kontoauszug06.txt",
+        "sha256": "7cd09a0b4c704bfc28a3c9e4f061546176c0b436de40869bc6082e42ac353230"
+      },
+      {
+        "file": "Kontoauszug07.txt",
+        "sha256": "c0f6e858f5d61abc9f8a1f55a5f5623928994f9f33c871a21ae33c36d49e1fb5"
+      },
+      {
+        "file": "Kontoauszug08.txt",
+        "sha256": "b2b95f286905d55737b69e9d760a07006ccb39ff3d2836d33973601d5e8c50dd"
+      }
+    ],
+    "executedAt": "2026-11-06T05:17:23.444281+00:00"
+  }
+}

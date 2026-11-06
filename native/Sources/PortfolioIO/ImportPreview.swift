@@ -100,7 +100,8 @@ func importSecurity(_ result: inout ImportPreview, _ context: ImportContext, nam
     result.securities.append(security); return security
 }
 func appendImportTransaction(_ result: inout ImportPreview, _ context: ImportContext, type: String, date: String, amount: String, currency: String, shares: String = "0", securityID: String? = nil, units: [TransactionUnit] = [], note: String? = nil) throws {
-    guard !context.accountId.isEmpty else { throw PortfolioIOError.invalid("Zielkonto fehlt") }
+    let isDelivery = ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
+    guard isDelivery || !context.accountId.isEmpty else { throw PortfolioIOError.invalid("Zielkonto fehlt") }
     _ = try importNumber(amount, locale: "en", precision: 2)
     _ = try importNumber(shares, locale: "en", precision: 8)
     guard decimalValue(amount) >= 0 && decimalValue(shares) >= 0 else { throw PortfolioIOError.invalid("Betrag und Stückzahl müssen positiv sein") }
@@ -112,12 +113,12 @@ func appendImportTransaction(_ result: inout ImportPreview, _ context: ImportCon
             guard decimalValue(rate) > 0 else { throw PortfolioIOError.invalid("Wechselkurs muss positiv sein") }
         }
     }
-    if let target = context.accountCurrency, target != currency { throw PortfolioIOError.invalid("Kontowährung \(target) stimmt nicht mit \(currency) überein") }
+    if !isDelivery, let target = context.accountCurrency, target != currency { throw PortfolioIOError.invalid("Kontowährung \(target) stimmt nicht mit \(currency) überein") }
     let isPortfolio = ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
     if (isPortfolio || type == "DIVIDENDS"), let security = (context.existingSecurities + result.securities).first(where: { $0.id == securityID }), security.currency != currency {
         guard units.contains(where: { $0.type == "GROSS_VALUE" && $0.forexCurrency == security.currency && $0.forexAmount != nil && $0.exchangeRate != nil }) else { throw PortfolioIOError.invalid("Abweichende Wertpapierwährung benötigt einen belegten Bruttobetrag und Wechselkurs") }
     }
-    if isPortfolio && (context.portfolioId == nil || securityID == nil || decimalValue(shares) <= 0) { throw PortfolioIOError.invalid("Depotbuchung benötigt Depot, Wertpapier und positive Stückzahl") }
+    if isPortfolio && (context.portfolioId?.isEmpty != false || securityID == nil || decimalValue(shares) <= 0) { throw PortfolioIOError.invalid("Depotbuchung benötigt Depot, Wertpapier und positive Stückzahl") }
     var tx = Transaction(id: UUID().uuidString.lowercased(), ownerType: isPortfolio ? "portfolio" : "account", ownerId: isPortfolio ? context.portfolioId! : context.accountId, type: type, date: date, amount: amount, currency: currency, shares: shares, securityId: securityID, note: note, units: units)
     if ["BUY", "SELL"].contains(type) { tx.crossEntryId = UUID().uuidString.lowercased(); var account = tx; account.id = UUID().uuidString.lowercased(); account.ownerType = "account"; account.ownerId = context.accountId; account.shares = "0"; account.units = []; result.transactions += [tx, account] } else { result.transactions.append(tx) }
 }

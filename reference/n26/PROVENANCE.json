@@ -1,0 +1,42 @@
+{
+  "source": "Portfolio Performance 0.90.0 public test fixtures",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "upstreamRepository": "https://github.com/portfolio-performance/portfolio",
+  "upstreamDirectory": "name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/n26bankag",
+  "license": "EPL-1.0; see LICENSE-PP.txt and repository NOTICE. Existing upstream notices remain applicable.",
+  "privacy": "Public upstream fixtures; not a user portfolio or private bank statement.",
+  "fixtures": [
+    {
+      "file": "Kontoauszug01.txt",
+      "sha256": "8dd7d76c7c78d3c56bf9bb17b7c383e44de71a2687635a3b16339556dc544136"
+    },
+    {
+      "file": "Kontoauszug02.txt",
+      "sha256": "a5fc239faebcbe02489ba2c24b21f15bf12129479fd1146f63b87d8634e49c0f"
+    },
+    {
+      "file": "Kontoauszug03.txt",
+      "sha256": "4c55f14983deb3e8715ca3053a71241c448a242f20ffc9c0bbac79f5b441c170"
+    },
+    {
+      "file": "Kontoauszug04.txt",
+      "sha256": "796cb8cd47f89666e903652064f9013bbb6fb8e867adf5397cf6cf27b9fcc1a9"
+    },
+    {
+      "file": "Kontoauszug05.txt",
+      "sha256": "7a7f675959279dc84c25a14363f178bb66ee66490fcc94e2b3b3471910b0dd88"
+    },
+    {
+      "file": "Kontoauszug06.txt",
+      "sha256": "7cd09a0b4c704bfc28a3c9e4f061546176c0b436de40869bc6082e42ac353230"
+    },
+    {
+      "file": "Kontoauszug07.txt",
+      "sha256": "c0f6e858f5d61abc9f8a1f55a5f5623928994f9f33c871a21ae33c36d49e1fb5"
+    },
+    {
+      "file": "Kontoauszug08.txt",
+      "sha256": "b2b95f286905d55737b69e9d760a07006ccb39ff3d2836d33973601d5e8c50dd"
+    }
+  ]
+}

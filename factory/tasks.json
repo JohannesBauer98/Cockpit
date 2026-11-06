@@ -239,11 +239,12 @@
       "Unbekannte Profilreihen, Stile und XML-Metadaten erhalten; Originalkompatibilität getrennt vom nativen Metadatenerhalt ausweisen.",
       "Referenzierte und mehrdeutige Profile sowie neue hängende CONFIG_UUID-Verweise vor Speicherung abweisen; Legacy-Hydrierung ersetzt keine autoritativen Änderungen."
     ],
-    "scope": "Native Widget-/Filter-/Profilgrundlage und begrenzt bearbeitbare typisierte ChartProfiles vorhanden. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Weitere Originalserien, Styles, Typ-/Konfigurationsmatrix und sichtbare Bedienabnahme bleiben offen. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme.",
+    "scope": "Native Widget-/Filter-/Profilgrundlage und begrenzt bearbeitbare typisierte ChartProfiles vorhanden. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Weitere Originalserien, Styles, Typ-/Konfigurationsmatrix und sichtbare Bedienabnahme bleiben offen. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme.",
     "evidence": [
       "reference/native-checkpoint.json",
       "reference/native-chart-profiles.comparison.json",
-      "reference/native-chart-profile-style.comparison.json"
+      "reference/native-chart-profile-style.comparison.json",
+      "reference/native-dashboard-yearly-heatmap.comparison.json"
     ]
   },
   {
@@ -306,10 +307,11 @@
     "acceptance": [
       "Synthetische Flex-Belege und PP-Fixtures unabhängig vergleichen."
     ],
-    "scope": "Belegte Trades, Cash, CorporateActions und CASH-FX mit expliziten Kontozielen implementiert; Transfers und weitere Abschnitte gesperrt.",
+    "scope": "Belegte Trades, Cash, CorporateActions und CASH-FX mit expliziten Kontozielen implementiert; Transfers und weitere Abschnitte gesperrt. FUND/WAR/IOPT/FOP-Trades zusätzlich mit fünf Originalfällen und 17 Prüfungen belegt; vorzeichenabhängige originale Double-Centrundung für Netto/Provision/Steuer. Transfer/OptionEAE/SLBActivity/FxTransaction werden im Original nicht verarbeitet; native sichtbare Ablehnung bleibt dokumentierte Schutzabweichung.",
     "evidence": [
       "reference/ibflex.pp-0.90.0.json",
-      "reference/native-checkpoint.json"
+      "reference/native-checkpoint.json",
+      "reference/native-ibflex-categories.comparison.json"
     ]
   },
   {
@@ -1847,7 +1849,7 @@
     "id": "pdf.N26BankAGPDFExtractor",
     "title": "PDF-Adapter N26BankAG",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1859,8 +1861,10 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "Acht öffentliche PP-0.90.0-Belege mit 20 Kontobewegungen/Zinsgutschriften, 37 native Prüfungen einschließlich Notizen, Steuer-Units und Konsistenzgrenzen. Nur belegte EUR-Layouts; keine allgemeine Saldo-/Kontoauszugsparität.",
+    "evidence": [
+      "reference/native-n26.comparison.json"
+    ]
   },
   {
     "id": "pdf.NeonSwitzerlandAGPDFExtractor",
@@ -3169,21 +3173,21 @@
       "import.csv",
       "export.csv"
     ],
-    "scope": "Expliziter BUY USD→EUR mit vollständigem Bruttobetrag/Bruttowährung/Wechselkurs und EUR-Kosten ist mit 16 Originalfällen/49 nativen Prüfungen belegt. Fehlende/mehrdeutige FX-Felder, inkompatible Stammdaten und Original-Autokorrekturen bleiben geschützt. SELL-/Ertrags-/Lieferungs-FX sowie Gegenkonto-/Depotüberträge sind weiterhin offen; Tabellenexport bleibt nicht verlustfrei.",
+    "scope": "Explizite BUY/SELL/DELIVERY_INBOUND/OUTBOUND mit vollständigem Brutto/Währung/Kurs und gültigen PP-Währungspaaren; Delivery ohne Konto. 331 neue Originalfälle: 298 exakte Matches (20 mit sichtbarer Original-Auslassungswarnung), 33 geschützte Modi; 388 gezielte native CSV-Prüfungen. Typabhängige Kostenformeln, geordnete Units, 184 originale Währungscodes, passende vorhandene FX-Ertrags-/Steuer-/Gebührenwertpapiere und alle 298 XML-Rundläufe geprüft. Originalheader-Alias und atomare Zeilen bleiben erhalten. Implizite Kurse, Bruttoumschreibung, Gegenkonto-/Depotüberträge und allgemeine CSV-Parität bleiben offen; Tabellenexport nicht verlustfrei.",
     "acceptance": [
-      "PP-CSV-Importspalten und Modi aus Originalquelle inventarisieren.",
-      "Kosten-/FX-/Gegenkontozuordnung als expliziten Vertrag mit Vorschau definieren.",
-      "Original-Fixtures und native Invarianten vergleichen; bisherigen Tabellenexport nicht als verlustfrei ausgeben."
+      "Explizite Depot-/Kontocashflow-Modi und PP-Währungscodes gegen Originalmatrix vergleichen (begrenzte Teilmenge belegt).",
+      "Offene implizite Kursmodi und explizite Gegenkonto-/Depotüberträge separat inventarisieren und originalbelegt erweitern.",
+      "Fehlerhafte Vorschauen atomar sperren; Tabellenexport nicht als verlustfrei ausgeben."
     ],
     "evidence": [
-      "reference/native-csv-fx.comparison.json"
+      "reference/native-csv-explicit.comparison.json"
     ]
   },
   {
     "id": "ibflex-transfers",
-    "title": "IB Flex: Depottransfer-Herkunft und Grenzen",
+    "title": "IB Flex: Originalgrenzen nicht verarbeiteter Abschnitte prüfen",
     "owner": "verification",
-    "status": "planned",
+    "status": "done",
     "dependsOn": [
       "cashflow-transactions",
       "fx"
@@ -3191,13 +3195,15 @@
     "features": [
       "import.ib"
     ],
-    "scope": "Noch gesperrte Abschnitte erst nach Originalgoldens freischalten.",
+    "scope": "Begrenzter Audit abgeschlossen: Original erzeugt für Transfer, OptionEAE, SLBActivity und FxTransaction keine Buchungen. Native gemischte Vorschauen bleiben durch vier vorhandene Regressionen mit sichtbaren Fehlern gesperrt. Kein zusätzlicher Transferport aus einer im Original nicht bestehenden Funktion abgeleitet.",
     "acceptance": [
-      "Originalverhalten für Transfer/OptionEAE/SLBActivity prüfen; FxTransaction-TODO ausdrücklich berücksichtigen.",
-      "Herkunfts-/Zieldepot und Kostenbasis müssen vor Übernahme feststehen.",
-      "CASH-Währungstrades dürfen nicht zusätzlich aus FxTransaction doppelt gebucht werden."
+      "Vier Originalabschnitte anhand Quellcode und tatsächlich ausgeführtem Originalfixture einordnen.",
+      "Native Ablehnung gemischter Vorschauen nachweisen; CASH-Trades nicht aus FxTransaction doppelt buchen."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-ibflex-categories.comparison.json",
+      "reference/native-checkpoint.json"
+    ]
   },
   {
     "id": "fx-cross-currency-matrix",
@@ -3263,7 +3269,7 @@
     "id": "dashboard-widget-matrix",
     "title": "Dashboard: verbliebene Widget-/Konfigurationsvarianten",
     "owner": "ui",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "returns",
       "local-baseline"
@@ -3273,13 +3279,16 @@
       "risk",
       "benchmark"
     ],
-    "scope": "Konkretes Inventar nach aktuellem nativen Dashboardstand; kein pauschaler Vollständigkeitsclaim.",
+    "scope": "Alle 63 Original-Registrykennungen sind tatsächlichen nativen Rendererpfaden zugeordnet; offene Konfigurationen werden einzeln ausgewiesen. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme.",
     "acceptance": [
       "PP-Widgetregistry gegen nativen Katalog mit expliziten Lücken abgleichen.",
       "Jedes neue Widget benötigt Kennzahl-, Perioden-, Gruppen- und XML-Konfigurationstest.",
       "Nicht umgesetzte Typen bleiben sichtbar und verlustfrei erhalten."
     ],
-    "evidence": []
+    "evidence": [
+      "reference/native-dashboard-widget-matrix.json",
+      "reference/native-dashboard-yearly-heatmap.comparison.json"
+    ]
   },
   {
     "id": "quotes-remaining-providers",

@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "assertions": 17,
+  "originalCases": 5,
+  "native": "FUND, WAR, IOPT and synthetic FOP buy trades",
+  "comparison": "Original extractor transactions compared by date, currency, amount, shares, fees, taxes and ISIN. Paired account shares and units checked independently.",
+  "rounding": "Original parses signed Double and applies Math.round before absolute value; negative EUR 7.435 fee yields 7.43. An additional original case verifies negative 0.005 fee and 10.005 net.",
+  "originalLimit": "Original does not process Transfer, OptionEAE, SLBActivity or FxTransaction; separate synthetic original golden confirms no emitted transactions. Native still reports these unsupported.",
+  "limitations": "Ticker/feed metadata, FX, all possible option multipliers and unrelated IB features are not established by these cases; unsupported cases remain explicitly rejected.",
+  "sha256": {
+    "native/Sources/PortfolioIO/IBFlexImport.swift": "09626ff4b30ba8fa052b1459278f94425b8c6ca320236799b17d08c00b1b0a40",
+    "native/Checks/IBFlexCategoriesChecks.swift": "d5732b247f3c2091d8676aa059a8adfa9c1d09fc499c8fbed0810d237a3d105c",
+    "reference/ibflex-trade-categories.pp-0.90.0.json": "bc7f1de77629eb91a6b306d2bbc7eea99840210e9d3eea21431bae5ee030fd6a",
+    "reference/ibflex-position-transfer.xml": "12d41610fe9c28b1b2b5db9dacdeda65b3e74a45624f3ee0960df93f3fec5f13",
+    "reference/ibflex-position-transfer.pp-0.90.0.json": "7f8b218fc474d8307b5f459c1c28390947cface94bee76352071e952e4c8fc94"
+  },
+  "passed": true
+}

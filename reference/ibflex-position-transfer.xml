@@ -1,0 +1,6 @@
+<FlexQueryResponse queryName="Synthetic" type="AF"><FlexStatements count="1"><FlexStatement accountId="U123456" fromDate="20250101" toDate="20251231">
+<Transfers><Transfer accountId="U123456" currency="USD" assetCategory="STK" symbol="AAPL" description="Synthetic Apple" isin="US0378331005" date="20250115" type="ACATS" direction="IN" transferCompany="Example Broker" transferAccount="EXAMPLE" quantity="5" transferPrice="150" positionAmount="750" transactionID="transfer-1"/></Transfers>
+<FxTransactions><FxTransaction accountId="U123456" assetCategory="CASH" reportDate="20250115" functionalCurrency="EUR" fxCurrency="USD" quantity="-100" proceeds="-90" levelOfDetail="TRANSACTION"/></FxTransactions>
+<OptionEAEs><OptionEAE accountId="U123456" assetCategory="OPT" currency="USD" quantity="1"/></OptionEAEs>
+<SLBActivities><SLBActivity accountId="U123456" assetCategory="STK" currency="USD" quantity="1"/></SLBActivities>
+</FlexStatement></FlexStatements></FlexQueryResponse>
