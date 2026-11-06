@@ -5,6 +5,7 @@ import SwiftUI
 
 struct OverviewPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   let onImport: () -> Void
   let onFirstBooking: () -> Void
@@ -93,9 +94,10 @@ struct OverviewPage: View {
   }
 
   private func positions(_ holdings: [Holding]) -> some View {
-    Panel {
+    let visible = visibility.visibleHoldings(holdings, in: model.document)
+    return Panel {
       VStack(alignment: .leading, spacing: 10) {
-        PanelTitle(title: "Positionen", subtitle: "\(holdings.count) offene Bestände zum Stichtag") {
+        PanelTitle(title: "Positionen", subtitle: "\(visible.count) offene Bestände zum Stichtag") {
           Button("Alle Wertpapiere", action: onAllPositions)
         }.padding([.horizontal, .top], WorkbenchStyle.panelInset)
         HoldingsTable(
@@ -239,21 +241,35 @@ private struct OverviewAssetMix: View {
 
 struct ReportScopePicker: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
+
   var body: some View {
     let document = model.document
     let labels = BookingImportLabels(document)
+    let portfolios = visibility.portfolios(in: document)
+    let hiddenSelection: Bool = {
+      if case .portfolio(let id) = model.reportScopeSelection {
+        return !portfolios.contains { $0.id == id }
+      }
+      return false
+    }()
     if !document.accounts.isEmpty || !document.portfolios.isEmpty {
-      Picker("Berichtsbereich", selection: $model.reportScopeSelection) {
+      Picker(
+        "Berichtsbereich",
+        selection: Binding(
+          get: { hiddenSelection ? .client : model.reportScopeSelection },
+          set: { model.reportScopeSelection = $0 })
+      ) {
         Text("Gesamtes Portfolio").tag(ReportScopeSelection.client)
         if let groups = document.portfolioGroups, !groups.isEmpty {
           Section("Kontengruppen") {
             ForEach(groups) { Text($0.name).tag(ReportScopeSelection.group($0.id)) }
           }
         }
-        if !document.portfolios.isEmpty {
+        if !portfolios.isEmpty {
           Section("Depots mit Verrechnungskonto") {
-            ForEach(document.portfolios) {
-              Text("Depot · \(labels.portfolio($0.id))")
+            ForEach(portfolios) {
+              Text("Depot · \(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))")
                 .tag(ReportScopeSelection.portfolio($0.id))
             }
           }
@@ -268,6 +284,9 @@ struct ReportScopePicker: View {
       }
       .frame(maxWidth: 280)
       .help("Gemeinsamer Filter für Übersicht und Berichte")
+      .onChange(of: hiddenSelection, initial: true) { _, hidden in
+        if hidden { model.reportScopeSelection = .client }
+      }
     }
   }
 }
@@ -303,6 +322,7 @@ func valuationWarnings(_ overview: Overview?) -> [String] {
 }
 
 struct HoldingsTable: View {
+  @Environment(\.assetVisibility) private var visibility
   let holdings: [Holding]
   let document: PortfolioDocument
   let onSecurity: (String) -> Void
@@ -314,7 +334,7 @@ struct HoldingsTable: View {
     let ticker: String?
   }
 
-  private var rows: [Item] {
+  private func rows(_ holdings: [Holding]) -> [Item] {
     let securities = Dictionary(
       document.securities.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let commonCurrency = Set(holdings.map(\.currency)).count == 1
@@ -334,12 +354,19 @@ struct HoldingsTable: View {
   }
 
   var body: some View {
-    if holdings.isEmpty {
-      EmptyPanel(
-        "Keine offenen Positionen",
-        "Bestände erscheinen nach einem Import oder einer Wertpapierbuchung.")
+    let visible = visibility.visibleHoldings(holdings, in: document)
+    if visible.isEmpty {
+      if holdings.isEmpty {
+        EmptyPanel(
+          "Keine offenen Positionen",
+          "Bestände erscheinen nach einem Import oder einer Wertpapierbuchung.")
+      } else {
+        EmptyPanel(
+          "Keine sichtbaren Positionen",
+          "Mit „Inaktive anzeigen“ kannst du die ausgeblendeten Bestände einblenden.")
+      }
     } else {
-      Table(rows) {
+      Table(rows(visible)) {
         TableColumn("Wertpapier") { row in
           Button {
             onSecurity(row.holding.securityId)
@@ -371,7 +398,7 @@ struct HoldingsTable: View {
         }.width(min: 80, ideal: 92)
       }
       .tableStyle(.inset(alternatesRowBackgrounds: true))
-      .frame(height: min(310, CGFloat(min(limit, holdings.count) * 37 + 30)))
+      .frame(height: min(310, CGFloat(min(limit, visible.count) * 37 + 30)))
     }
   }
 }

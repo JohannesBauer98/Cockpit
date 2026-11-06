@@ -411,6 +411,19 @@
       ]
     },
     {
+      "id": "ui.asset-visibility",
+      "title": "Inaktive Wertpapiere und Depots einblenden",
+      "area": "ui",
+      "status": "implemented",
+      "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
+      "scope": "Beim Öffnen eines Portfolios sind inaktive Wertpapiere und Depots in Stammdaten, Bestandszeilen, Auswahlen und Suche standardmäßig ausgeblendet. Ein gemeinsamer Fensterfilter blendet sie wieder ein. Bestehende Buchungen, gewählte Referenzen und berechnete Portfoliogesamtwerte bleiben erhalten. Einzelne Auswertungen wie die Marktwertverteilung beziehen sich auf die sichtbaren Zeilen. Der PP-Vergleich gilt für aktive und vollständige Modelllisten, nicht für die Oberfläche.",
+      "evidence": [
+        "native/UITests/AssetVisibilityChecks.swift",
+        "reference/asset-visibility.pp-0.90.0.json",
+        "reference/native-asset-visibility.comparison.json"
+      ]
+    },
+    {
       "id": "pdf.ABNAMROGroupPDFExtractor",
       "title": "ABNAMROGroup",
       "area": "pdf",

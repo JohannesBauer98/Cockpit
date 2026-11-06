@@ -3633,6 +3633,27 @@
     ]
   },
   {
+    "id": "asset-visibility",
+    "title": "Inaktive Wertpapiere und Depots standardmäßig ausblenden",
+    "owner": "ui",
+    "status": "done",
+    "dependsOn": [
+      "local-baseline"
+    ],
+    "features": [
+      "ui.asset-visibility"
+    ],
+    "scope": "Nativer Sichtbarkeitsfilter für Wertpapiere und Depots. Konten behalten ihr bisheriges Verhalten. Historische Buchungen und Portfoliogesamtwerte bleiben vollständig.",
+    "acceptance": [
+      "Stammdaten, Bestandszeilen, Suche und Auswahlen starten ohne inaktive Wertpapiere und Depots.",
+      "Der gemeinsame Filter blendet beide Arten wieder ein, auch beim Seitenwechsel.",
+      "Historische Buchungen und bestehende Referenzen bleiben zugänglich."
+    ],
+    "evidence": [
+      "reference/native-asset-visibility.comparison.json"
+    ]
+  },
+  {
     "id": "position-csv-iteration-2",
     "title": "Bestandslisten-CSV als Kauf mit Kontobelastung",
     "owner": "root",

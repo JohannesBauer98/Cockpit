@@ -158,6 +158,7 @@ private struct AccountDetailPanel: View {
 }
 
 private struct PortfolioDetailPanel: View {
+  @Environment(\.assetVisibility) private var visibility
   let portfolio: Portfolio
   let report: LedgerDetailReport
   let document: PortfolioDocument
@@ -167,6 +168,8 @@ private struct PortfolioDetailPanel: View {
   var body: some View {
     let overview = report.overview
     let currency = overview.baseCurrency
+    let securities = visibility.visibleSecurityIDs(in: document)
+    let positions = report.positions.filter { securities.contains($0.id) }
     MetricCard(
       title: "Depotwert",
       value: WorkbenchFormat.money(overview.securitiesValue, currency),
@@ -177,14 +180,15 @@ private struct PortfolioDetailPanel: View {
       VStack(alignment: .leading, spacing: 8) {
         PanelTitle(
           "Offene Positionen",
-          "\(report.positions.count) Positionen zum Stichtag · Berichtswährung \(currency)"
+          "\(positions.count) Positionen zum Stichtag · Berichtswährung \(currency)"
         ).padding([.top, .horizontal], 14)
-        if report.positions.isEmpty {
+        if positions.isEmpty {
           EmptyPanel(
-            "Keine offenen Positionen", "Zum Stichtag bestehen in diesem Depot keine Bestände.")
+            "Keine sichtbaren Positionen",
+            "Prüfe den Stichtag oder blende inaktive Wertpapiere im Filter ein.")
         } else {
           PortfolioPositionsTable(
-            positions: report.positions, currency: currency, document: document,
+            positions: positions, currency: currency, document: document,
             onSecurity: onSecurity)
         }
       }

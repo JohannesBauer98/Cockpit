@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 
 struct PaymentsPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let edit: (PortfolioCore.Transaction) -> Void
   let onSecurity: (String) -> Void
   @State private var mode: PaymentMode = .earnings
@@ -61,7 +62,7 @@ struct PaymentsPage: View {
     } else if let report, let options = reportOptions, let start = options.from {
       let matrix = presentation(report, from: start, to: options.date)
       DataWarnings(title: "Hinweise zu Zahlungen", messages: report.warnings)
-      if matrix.rows.isEmpty {
+      if matrix.totals.isEmpty {
         Panel {
           EmptyPanel(
             "Keine Zahlungen im Zeitraum",
@@ -123,6 +124,7 @@ struct PaymentsPage: View {
 
   private func presentation(_ report: PaymentReport, from: String, to: String) -> PaymentMatrix {
     let document = model.document
+    let hidden = visibility.hiddenSecurityIDs(in: document)
     let retired =
       consolidateRetired
       ? Set(
@@ -135,7 +137,7 @@ struct PaymentsPage: View {
           vehicleId: $0.vehicleId, date: $0.date, amount: $0.amount, transactionId: $0.transactionId
         )
       }, from: from, to: to, grouping: view == .calendar ? .month : grouping,
-      names: ledgerNames(document), retired: retired)
+      names: ledgerNames(document), retired: retired, hidden: hidden)
   }
 
   private func load() async {
@@ -191,7 +193,9 @@ struct PaymentsPage: View {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
           title: "Zahlungsmatrix",
-          subtitle: "\(matrix.rows.count) Anlagen · Summe umfasst den gesamten Berichtszeitraum"
+          subtitle: matrix.hasHiddenRows
+            ? "\(matrix.rows.count) sichtbare Anlagen · Summe enthält auch ausgeblendete Anlagen"
+            : "\(matrix.rows.count) Anlagen · Summe umfasst den gesamten Berichtszeitraum"
         ) {
           Button {
             export(matrix, currency: currency)

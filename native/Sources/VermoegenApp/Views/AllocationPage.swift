@@ -10,6 +10,7 @@ struct EditableItem<Row>: Identifiable {
 
 struct AllocationPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   @State private var mode = "market"
   @State private var currency = ""
@@ -37,7 +38,7 @@ struct AllocationPage: View {
   }
 
   private var marketPanel: some View {
-    let holdings = model.overview?.holdings ?? []
+    let holdings = visibility.visibleHoldings(model.overview?.holdings ?? [], in: model.document)
     let currencies = Set(holdings.map(\.currency)).sorted()
     let selected =
       currencies.contains(currency)
@@ -62,7 +63,7 @@ struct AllocationPage: View {
         VStack(alignment: .leading, spacing: 10) {
           PanelTitle(
             title: "Verteilung der Wertpapiere",
-            subtitle: "Positive bewertete Bestände in ihrer Kurswährung"
+            subtitle: "Sichtbare Bestände mit positivem Marktwert in ihrer Kurswährung"
           ) {
             if currencies.count > 1 {
               Picker("Kurswährung", selection: Binding(get: { selected }, set: { currency = $0 })) {
@@ -160,6 +161,8 @@ struct AllocationPage: View {
   private var taxonomyPanel: some View {
     let taxonomies = model.document.taxonomies
     let selected = taxonomies.first(where: { $0.id == taxonomyId }) ?? taxonomies.first
+    let hiddenAssets = visibility.hiddenSecurityIDs(in: model.document)
+      .union(visibility.hiddenPortfolioIDs(in: model.document))
     return Group {
       Panel {
         VStack(alignment: .leading, spacing: 10) {
@@ -186,7 +189,9 @@ struct AllocationPage: View {
                 Label("Bearbeiten", systemImage: "pencil")
               }
             }
-            CategoryBranch(category: selected.root, names: ledgerNames(model.document), root: true)
+            CategoryBranch(
+              category: selected.root, names: ledgerNames(model.document),
+              hiddenAssets: hiddenAssets, root: true)
           } else {
             EmptyPanel(
               "Keine Klassifizierungen",
@@ -289,19 +294,29 @@ struct AllocationPage: View {
 private struct CategoryBranch: View {
   let category: Classification
   let names: [String: String]
+  let hiddenAssets: Set<String>
   @State private var expanded: Bool
 
-  init(category: Classification, names: [String: String], root: Bool = false) {
+  init(
+    category: Classification, names: [String: String], hiddenAssets: Set<String>,
+    root: Bool = false
+  ) {
     self.category = category
     self.names = names
+    self.hiddenAssets = hiddenAssets
     _expanded = State(initialValue: root)
   }
 
   var body: some View {
     DisclosureGroup(isExpanded: $expanded) {
       VStack(alignment: .leading, spacing: 6) {
-        ForEach(category.children) { CategoryBranch(category: $0, names: names) }
-        ForEach(Array(category.assignments.enumerated()), id: \.offset) { _, item in
+        ForEach(category.children) {
+          CategoryBranch(category: $0, names: names, hiddenAssets: hiddenAssets)
+        }
+        let assignments = category.assignments.enumerated().filter {
+          !hiddenAssets.contains($0.element.vehicleId)
+        }
+        ForEach(assignments, id: \.offset) { _, item in
           HStack {
             Text(names[item.vehicleId] ?? "Unbekannte Anlage").foregroundStyle(.secondary)
             Spacer()
@@ -331,6 +346,7 @@ private struct TaxonomySheet: View {
   @ObservedObject var model: AppModel
   let onSave: (String) -> Void
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.assetVisibility) private var visibility
   @State private var name: String
   @State private var root: Classification
   @State private var selection: String
@@ -354,6 +370,19 @@ private struct TaxonomySheet: View {
   private var selected: Classification { nodes(root).first { $0.0.id == selection }?.0 ?? root }
 
   var body: some View {
+    let document = model.document
+    let names = ledgerNames(document)
+    let visibleSecurities = visibility.securities(in: document)
+    let hiddenAssets = visibility.hiddenSecurityIDs(in: document)
+      .union(visibility.hiddenPortfolioIDs(in: document))
+    let options = (visibleSecurities.map {
+      (id: $0.id, name: assetStatusLabel(names[$0.id] ?? $0.name, retired: $0.retired))
+    } + document.accounts.map { (id: $0.id, name: names[$0.id] ?? $0.name) })
+      .filter { option in !selected.assignments.contains { $0.vehicleId == option.id } }
+      .sorted { $0.name < $1.name }
+    let assignments = selected.assignments.enumerated().filter {
+      !hiddenAssets.contains($0.element.vehicleId)
+    }
     SheetLayout(
       title: row == nil ? "Klassifizierung hinzufügen" : "Klassifizierung bearbeiten",
       subtitle: nil, error: error, actionTitle: "Speichern", cancel: { dismiss() }, submit: save
@@ -378,9 +407,10 @@ private struct TaxonomySheet: View {
         }
       }
       Section("Zuordnungen") {
-        ForEach(Array(selected.assignments.enumerated()), id: \.offset) { index, item in
+        AssetVisibilityToggle()
+        ForEach(assignments, id: \.offset) { index, item in
           HStack {
-            Text(ledgerNames(model.document)[item.vehicleId] ?? "Unbekannte Anlage")
+            Text(names[item.vehicleId] ?? "Unbekannte Anlage")
             Spacer()
             TextField("Anteil in %", text: percentField(assignment: index)).frame(width: 60)
             Button(role: .destructive) {
@@ -391,16 +421,15 @@ private struct TaxonomySheet: View {
             }.buttonStyle(.borderless).accessibilityLabel("Zuordnung entfernen")
           }
         }
-        let options = ledgerNames(model.document).filter { id, _ in
-          !selected.assignments.contains { $0.vehicleId == id }
-            && (model.document.securities.contains { $0.id == id }
-              || model.document.accounts.contains { $0.id == id })
-        }.sorted { $0.value < $1.value }
-        Picker("Wertpapier oder Konto", selection: $vehicle) {
+        let canAssign = options.contains { $0.id == vehicle }
+        Picker(
+          "Wertpapier oder Konto",
+          selection: Binding(get: { canAssign ? vehicle : "" }, set: { vehicle = $0 })
+        ) {
           Text("Bitte wählen").tag("")
-          ForEach(options, id: \.key) { Text($0.value).tag($0.key) }
+          ForEach(options, id: \.id) { Text($0.name).tag($0.id) }
         }
-        Button("Zuordnen", action: addAssignment).disabled(vehicle.isEmpty)
+        Button("Zuordnen", action: addAssignment).disabled(!canAssign)
       }
       if row != nil { Button("Klassifizierung löschen …", role: .destructive) { deleting = true } }
     }

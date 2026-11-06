@@ -3,6 +3,7 @@ import SwiftUI
 
 struct TradesPage: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let onSecurity: (String) -> Void
   @State private var report: TradeCollection?
   @State private var status: TradeStatusFilter = .all
@@ -19,7 +20,11 @@ struct TradesPage: View {
     let names = Dictionary(
       document.securities.map { ($0.id, $0.name) } + document.portfolios.map { ($0.id, $0.name) },
       uniquingKeysWith: { first, _ in first })
-    let all = pending ? [] : report.map(TradeReportRow.rows) ?? []
+    let securities = visibility.visibleSecurityIDs(in: document)
+    let portfolios = visibility.visiblePortfolioIDs(in: document)
+    let all = (pending ? [] : report.map(TradeReportRow.rows) ?? []).filter {
+      securities.contains($0.securityId) && portfolios.contains($0.portfolioId)
+    }
     let rows = all.filter {
       $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
     }

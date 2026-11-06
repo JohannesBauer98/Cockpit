@@ -4,6 +4,7 @@ import SwiftUI
 
 struct RebalancingPanel: View {
   @ObservedObject var model: AppModel
+  @Environment(\.assetVisibility) private var visibility
   let taxonomy: Taxonomy
   let onSecurity: (String) -> Void
   @State private var draft = RebalancingDraft()
@@ -26,7 +27,10 @@ struct RebalancingPanel: View {
 
   var body: some View {
     let assigned = assignedRebalancingVehicles(taxonomy.root)
-    let included = assigned.subtracting(excluded)
+    let hiddenAssets = visibility.hiddenSecurityIDs(in: model.document)
+      .union(visibility.hiddenPortfolioIDs(in: model.document))
+    let visible = assigned.subtracting(hiddenAssets)
+    let included = visible.subtracting(excluded)
     let names = ledgerNames(model.document)
     let activeRequest = request
     Panel {
@@ -53,8 +57,11 @@ struct RebalancingPanel: View {
           }
           Spacer()
         }
-        if !assigned.isEmpty {
-          assetSelection(assigned, included: included, names: names)
+        if !visible.isEmpty {
+          assetSelection(visible, included: included, names: names)
+        } else if !assigned.isEmpty {
+          Text("Der aktuelle Filter blendet alle zugeordneten Anlagen aus.")
+            .font(.caption).foregroundStyle(.secondary)
         } else {
           Text("Weise der Klassifizierung mindestens eine Anlage zu.")
             .font(.caption).foregroundStyle(.secondary)
@@ -82,6 +89,7 @@ struct RebalancingPanel: View {
       excluded.formIntersection(assigned)
       invalidate()
     }
+    .onChange(of: visible) { _, _ in invalidate() }
     .onChange(of: draft) { _, _ in invalidate() }
     .onChange(of: excluded) { _, _ in invalidate() }
   }
@@ -96,8 +104,8 @@ struct RebalancingPanel: View {
     return DisclosureGroup("\(included.count) von \(assigned.count) Anlagen einbezogen") {
       VStack(alignment: .leading, spacing: 7) {
         HStack {
-          Button("Alle auswählen") { excluded = [] }.disabled(included == assigned)
-          Button("Auswahl leeren") { excluded = assigned }.disabled(included.isEmpty)
+          Button("Alle auswählen") { excluded.subtract(assigned) }.disabled(included == assigned)
+          Button("Auswahl leeren") { excluded.formUnion(assigned) }.disabled(included.isEmpty)
         }
         ScrollView {
           LazyVStack(alignment: .leading, spacing: 4) {
