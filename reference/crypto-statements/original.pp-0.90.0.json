@@ -1,0 +1,962 @@
+[
+  {
+    "bank": "bison",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2021-12-28T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "28505",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-28T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "358227",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-21T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "28798",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-21T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "349735",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-14T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "29696",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-14T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "368944",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-07T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "27461",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-07T09:00",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "321379",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-04T09:27",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "29264",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-12-04T09:26",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "354180",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-11-30T09:01",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "24862",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2021-11-30T09:01",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "1250",
+            "shares": "318593",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2021-11-29T08:49",
+            "currency": "EUR",
+            "source": "InfoReport01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "25000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "InfoReport01.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2022-06-12T21:19",
+            "currency": "EUR",
+            "source": "InfoReport02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "4762",
+            "shares": "180296",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "SELL",
+            "date": "2022-06-12T21:19",
+            "currency": "EUR",
+            "source": "InfoReport02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "4762",
+            "shares": "3396843",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "InfoReport02.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2020-11-21T19:45",
+            "currency": "EUR",
+            "source": "InfoReport03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "10000",
+            "shares": "636567",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2020-01-16T11:19",
+            "currency": "EUR",
+            "source": "InfoReport03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "10000",
+            "shares": "1282436",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DELIVERY_INBOUND",
+            "date": "2020-01-16T11:19",
+            "currency": "EUR",
+            "source": "InfoReport03.txt",
+            "note": "Gutschein",
+            "exDate": null,
+            "amount": "1000",
+            "shares": "130130",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2020-11-22T09:51",
+            "currency": "EUR",
+            "source": "InfoReport03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "10000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2020-01-16T10:30",
+            "currency": "EUR",
+            "source": "InfoReport03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "10000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "InfoReport03.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2025-01-31T09:07",
+            "currency": "EUR",
+            "source": "InfoReport04.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "360",
+            "shares": "113890",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2025-01-31T09:07",
+            "currency": "EUR",
+            "source": "InfoReport04.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "840",
+            "shares": "8275",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DELIVERY_INBOUND",
+            "date": "2025-02-03T08:48",
+            "currency": "EUR",
+            "source": "InfoReport04.txt",
+            "note": "Staking Reward",
+            "exDate": null,
+            "amount": "2",
+            "shares": "541",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DELIVERY_INBOUND",
+            "date": "2025-01-27T07:50",
+            "currency": "EUR",
+            "source": "InfoReport04.txt",
+            "note": "Staking Reward",
+            "exDate": null,
+            "amount": "0",
+            "shares": "150",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2025-02-03T20:17",
+            "currency": "EUR",
+            "source": "InfoReport04.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "5300",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "InfoReport04.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2025-02-28T09:07",
+            "currency": "EUR",
+            "source": "InfoReport05.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "360",
+            "shares": "175348",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "BUY",
+            "date": "2025-02-28T09:07",
+            "currency": "EUR",
+            "source": "InfoReport05.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "840",
+            "shares": "10913",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "InfoReport05.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2026-01-01T09:06",
+            "currency": "EUR",
+            "source": "InfoReport06.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "100000",
+            "shares": "1316467",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DELIVERY_INBOUND",
+            "date": "2026-01-12T08:00",
+            "currency": "EUR",
+            "source": "InfoReport06.txt",
+            "note": "Staking-Belohnung",
+            "exDate": null,
+            "amount": "238",
+            "shares": "87820",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DELIVERY_INBOUND",
+            "date": "2026-01-05T08:00",
+            "currency": "EUR",
+            "source": "InfoReport06.txt",
+            "note": "Staking-Belohnung",
+            "exDate": null,
+            "amount": "223",
+            "shares": "86188",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "DEPOSIT",
+            "date": "2026-01-16T07:48",
+            "currency": "EUR",
+            "source": "InfoReport06.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "100000",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "InfoReport06.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "TAXES",
+            "date": "2025-01-02T00:00",
+            "currency": "EUR",
+            "source": "Vorabpauschale01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "89",
+            "shares": "2400000000",
+            "fees": "0",
+            "taxes": "0",
+            "isin": "FR0010510800",
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": "EUR",
+            "securityName": "LYX ETF EUR CASH",
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Vorabpauschale01.txt",
+        "errors": [],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "0f659dbf744e655185e49e816b49929911c2b12c7f6668cebe9c1dfc6ff28cba",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "InfoReport01.txt",
+          "sha256": "8febc06cc54cd3d85f65e392b0980f58674f2d54f0c34b13f978d209f0ad32da"
+        },
+        {
+          "file": "InfoReport02.txt",
+          "sha256": "5f5f8a69998c283742fc03f130d033e00a4805ccd316494566355075079c9244"
+        },
+        {
+          "file": "InfoReport03.txt",
+          "sha256": "1e6cfbde9439467cbbdc62dfcc8d51f9059526726ed1701bedcc5f726f309525"
+        },
+        {
+          "file": "InfoReport04.txt",
+          "sha256": "d13012feb0ef2c36190dd9f3f5cbfdbce2c0e1c81d0ede22d17ca8f4d9add9c4"
+        },
+        {
+          "file": "InfoReport05.txt",
+          "sha256": "2693a75c9121d2741e8e9c0c7a3470391eccbc178a4add91a7fac76f84e19a3b"
+        },
+        {
+          "file": "InfoReport06.txt",
+          "sha256": "b9b1ac7770ecf6dffd697544ee267bf94a308e91e824659b3772e4e06ec9fa6b"
+        },
+        {
+          "file": "Vorabpauschale01.txt",
+          "sha256": "31ca296e08a04408fccc3cc3bf2d7c80b14e67a1311681cef9b1b9bb4b9b1d99"
+        }
+      ],
+      "executedAt": "2026-11-06T12:04:28.465222+00:00"
+    }
+  },
+  {
+    "bank": "bsdex",
+    "cases": [
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2024-12-18T04:14:42",
+            "currency": "EUR",
+            "source": "Transaktionshistorie01.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "9920",
+            "shares": "100000",
+            "fees": "20",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "20",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Transaktionshistorie01.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2024-04-30T19:16:59",
+            "currency": "EUR",
+            "source": "Transaktionshistorie02.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "719",
+            "shares": "12830",
+            "fees": "1",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "1",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Transaktionshistorie02.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "SELL",
+            "date": "2024-12-17T18:07:05",
+            "currency": "EUR",
+            "source": "Transaktionshistorie03.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "3772",
+            "shares": "1500000000",
+            "fees": "8",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "XRP",
+            "securityCurrency": "EUR",
+            "securityName": "XRP",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "8",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Transaktionshistorie03.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "DEPOSIT",
+            "date": "2024-06-14T06:00:26",
+            "currency": "EUR",
+            "source": "Transaktionshistorie04.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "2550",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          },
+          {
+            "type": "REMOVAL",
+            "date": "2024-12-17T06:30:23",
+            "currency": "EUR",
+            "source": "Transaktionshistorie04.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "11366",
+            "shares": "0",
+            "fees": "0",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": null,
+            "securityCurrency": null,
+            "securityName": null,
+            "units": [],
+            "failure": null
+          }
+        ],
+        "file": "Transaktionshistorie04.txt",
+        "errors": [],
+        "skippedItems": []
+      },
+      {
+        "transactions": [
+          {
+            "type": "BUY",
+            "date": "2023-08-02T01:25:55",
+            "currency": "EUR",
+            "source": "Transaktionshistorie05.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "15118",
+            "shares": "553256",
+            "fees": "53",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "BTC",
+            "securityCurrency": "EUR",
+            "securityName": "Bitcoin",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "53",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          },
+          {
+            "type": "SELL",
+            "date": "2023-02-16T23:47:54",
+            "currency": "EUR",
+            "source": "Transaktionshistorie05.txt",
+            "note": null,
+            "exDate": null,
+            "amount": "4901",
+            "shares": "3205749",
+            "fees": "17",
+            "taxes": "0",
+            "isin": null,
+            "wkn": null,
+            "ticker": "ETH",
+            "securityCurrency": "EUR",
+            "securityName": "Ethereum",
+            "units": [
+              {
+                "type": "FEE",
+                "currency": "EUR",
+                "amount": "17",
+                "forexCurrency": null,
+                "forexAmount": null,
+                "exchangeRate": null
+              }
+            ],
+            "failure": null
+          }
+        ],
+        "file": "Transaktionshistorie05.txt",
+        "errors": [],
+        "skippedItems": []
+      }
+    ],
+    "provenance": {
+      "existingSecurity": {
+        "isin": null,
+        "currency": null
+      },
+      "engine": "Portfolio Performance",
+      "version": "0.90.0",
+      "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+      "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "harnessSha256": "0f659dbf744e655185e49e816b49929911c2b12c7f6668cebe9c1dfc6ff28cba",
+      "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+      "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+      "fixtures": [
+        {
+          "file": "Transaktionshistorie01.txt",
+          "sha256": "4244b653eafd49a7c12f1fde06156178893defd25e2e0be154555d0b65181232"
+        },
+        {
+          "file": "Transaktionshistorie02.txt",
+          "sha256": "92afd28f367ee71de3766770fbe1b66b38a9175199704c2797c0c21d8ae80c40"
+        },
+        {
+          "file": "Transaktionshistorie03.txt",
+          "sha256": "e30bc26bfdb1e90bc86f4d09661025cf89b1bbebfcb78d3f435ca05f1004745e"
+        },
+        {
+          "file": "Transaktionshistorie04.txt",
+          "sha256": "83572aac597d7c20ea36c7676bb4b6f363a8ff50372c4cdecdbf23272c30b2a4"
+        },
+        {
+          "file": "Transaktionshistorie05.txt",
+          "sha256": "ea082f83632a86ff064a85bdba457566c781e45d5355b6195f4604bc5a168602"
+        }
+      ],
+      "executedAt": "2026-11-06T12:04:29.590855+00:00"
+    }
+  }
+]

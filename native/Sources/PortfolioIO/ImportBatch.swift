@@ -77,7 +77,11 @@ public func parsePDFBatch(_ files: [PDFImportInput], context: ImportContext) -> 
     if preview.errors.isEmpty {
       for security in preview.securities {
         guard knownIds.insert(security.id).inserted else { continue }
-        shared.existingSecurities.append(security)
+        // Eine reine Steuerbeilage kennt nur die Kontowährung. Der Hauptbeleg
+        // liefert beim Abgleich die maßgeblichen Wertpapierdaten.
+        if preview.targobank?.primaryTransactionIDs.isEmpty != true {
+          shared.existingSecurities.append(security)
+        }
         securities.append(security)
       }
     }
@@ -90,7 +94,7 @@ public func parsePDFBatch(_ files: [PDFImportInput], context: ImportContext) -> 
 
 /// Select whole documents, preserving linked account/portfolio entries. Invalid selected
 /// documents block the whole commit; excluding them is an explicit user decision.
-/// This performs no cross-document financial corrections or duplicate suppression.
+/// Bank-specific reconciliation uses only the selected documents.
 public func assembleImportBatch(_ batch: ImportBatchPreview, including fileIds: Set<String>)
   -> ImportBatchSelection
 {
@@ -165,5 +169,8 @@ public func assembleImportBatch(_ batch: ImportBatchPreview, including fileIds: 
   let selection = ImportBatchSelection(
     preview: result, transactionFileIds: sources,
     transactionSourceFileIds: sources.mapValues { [$0] }, selectedFileIds: fileIds)
-  return reconcileComdirectImport(batch.files, selection: reconcileCommerzbankImport(batch.files, selection: selection))
+  let commerzbank = reconcileCommerzbankImport(batch.files, selection: selection)
+  let comdirect = reconcileComdirectImport(batch.files, selection: commerzbank)
+  let targobank = reconcileTargobankImport(batch.files, selection: comdirect)
+  return reconcileArkeaDirectBankImport(batch.files, selection: targobank)
 }

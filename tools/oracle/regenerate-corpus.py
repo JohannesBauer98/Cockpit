@@ -31,6 +31,8 @@ all_layouts = (
     'akfbank', 'swisscardaecs', 'estateguru', 'abnamrogroup',
     'barclaysbankirelandplc', 'commsec', 'advanziabank', 'bondoracapital', 'vzvermoegenszentrumag', 'vbankag',
     'dekabank', 'sydbankas', 'dzbankgruppe', 'ebase', 'raiffeisenbankgruppe', 'easybankag', 'jtdirektbank', 'sutorbankgmbh',
+    'postfinance', 'quirinbankag', 'erstebank', 'swissquote', 'targobank', 'bison', 'bsdex', 'saxobank',
+    'arkeadirectbank', 'direkt1822bank', 'alpian',
 )
 extractor_names = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
 reports = []

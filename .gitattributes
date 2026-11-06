@@ -42,3 +42,9 @@ reference/dekabank/**/*.txt -text -whitespace
 reference/raiffeisenbankgruppe/**/*.txt -text -whitespace
 reference/easybankag/**/*.txt -text -whitespace
 reference/sutorbankgmbh/**/*.txt -text -whitespace
+reference/postfinance/**/*.txt -text -whitespace
+reference/quirinbankag/**/*.txt -text -whitespace
+reference/swissquote/**/*.txt -text -whitespace
+reference/saxobank/**/*.txt -text -whitespace
+reference/arkeadirectbank/**/*.txt -text -whitespace
+reference/alpian/**/*.txt -text -whitespace

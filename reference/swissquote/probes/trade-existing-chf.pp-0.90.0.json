@@ -1,0 +1,123 @@
+{
+  "bank": "swissquote",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Kauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2017-07-12T00:00",
+          "currency": "CHF",
+          "source": "Kauf03.txt",
+          "note": "Referenz: 32484929",
+          "exDate": null,
+          "amount": "565015",
+          "shares": "6100000000",
+          "fees": "3910",
+          "taxes": "840",
+          "isin": "DK0010268606",
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": "CHF",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "840",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "3910",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Verkauf02.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2019-03-08T00:00",
+          "currency": "CHF",
+          "source": "Verkauf02.txt",
+          "note": "Referenz: 32474929",
+          "exDate": null,
+          "amount": "526780",
+          "shares": "6100000000",
+          "fees": "3185",
+          "taxes": "580",
+          "isin": "DK0010268606",
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": "CHF",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "CHF",
+              "amount": "580",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "3085",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "CHF",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": "DK0010268606",
+      "currency": "CHF"
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "b3ffd457441899b935d1f8aa1ed56462589f4a25394c31e3ea50d85d422a7751",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Kauf03.txt",
+        "sha256": "003c39cf5cc0a2d6840e1050858d14f9b12f6aaea3efd88160462b1c94d2254e"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "96a58a91e4e6ce81b58eb98d8701bcf2e8f6949234d4ddace598319bfb5a9f03"
+      }
+    ],
+    "executedAt": "2026-11-06T12:03:27.394274+00:00"
+  }
+}

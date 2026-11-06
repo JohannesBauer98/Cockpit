@@ -45,6 +45,8 @@ public struct ImportPreview: Codable, Sendable {
     public var skippedItems: [ImportSkippedItem]?
     public var commerzbank: CommerzbankImportMetadata?
     public var comdirect: BankTaxReconciliationMetadata?
+    public var targobank: TargobankImportMetadata?
+    public var arkeaTaxBases: [String: String]?
     public init(source: String) { self.source = source }
 }
 
