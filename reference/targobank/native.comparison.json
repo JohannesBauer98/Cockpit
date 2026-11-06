@@ -1,0 +1,334 @@
+{
+  "passed": true,
+  "scope": "Targobank. Effektenabrechnungen, Dividenden, Steuerbeilagen und Finanzstatus.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "04a350450eaa648b16e1b8aa66e1166002ed4753ff72b5ef29bb72446e79c0a2",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Ausbuchung01.txt",
+        "sha256": "f6dea5390d685e98bca675b8b5e511d1244b1e8b41d087a4a5bb96750713c048"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "9d8d5915187d6a4f58ea67278b4c46d094d4f95ddd198b8bcc0056f70085e1be"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "fcb89097f6b08b60885ff23c2cb1164698e41af2639521ef0a1f67971765756b"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "b502f641afbf62f94a8b8933cc8358ab5163cea308df870c71bd580087f14b41"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "b1bba964dcf22a4526dbdaa0b37ba8e62a5091b742a855a55c373d64dad11b04"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "1706a205ee7672f8e4a383dc1a00e60f395beaf2d617b65e0706d83ff8cff2aa"
+      },
+      {
+        "file": "Dividende06.txt",
+        "sha256": "aa87175643f1c83ea09a0b142346ea50457596d9b2d702dd70cf92ad75dfbda2"
+      },
+      {
+        "file": "Dividende07.txt",
+        "sha256": "642efe192e7f5a3703ca751fd60da72cd635051a51c77a2dad894938b604c0d9"
+      },
+      {
+        "file": "Dividende08.txt",
+        "sha256": "983b7ff1b1eb49948cfc161201926695df291f38ff8cfa85ae20f427be56ef67"
+      },
+      {
+        "file": "Dividende09.txt",
+        "sha256": "961f0fde735e595e0b9d7d566cae2e7e48aa5cc3aa4b9971725a8fde05921da2"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "d01bd34657858b827a5ddc5800d677c1d7f1d54e03e2846b1dfbb349cb1f156c"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "b930020a5caae2f405cf8cd8da0d5121e07f1e15e6b9540dc2ceceba4fc6093f"
+      },
+      {
+        "file": "Kontoauszug01.txt",
+        "sha256": "b4b9ad804558b223ec4fdb7f0afbdf002087b4115e68a2adbf686d6284c92f14"
+      },
+      {
+        "file": "Kontoauszug02.txt",
+        "sha256": "a2587a42aafbff14d34cb40d958ceaefb1aab655067f09adfc01794c3f7a2b89"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende01.txt",
+        "sha256": "3a026082ed1dccc13de7c9e2702487ad25cf058111b269af6e8f9b1e214ef478"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende02.txt",
+        "sha256": "47c7fe04980b3d382473a119605894fb6e2250d7a836685cade5be4446e2bbf9"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende03.txt",
+        "sha256": "2c74434d980a4abaef313a2e344fb8e117e7b912a0177a9323c7342e0f365943"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende04.txt",
+        "sha256": "ad3e7cdc5223e0a55c810b3ba24c305ac739e2e40be46997663333bc97decd2f"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende05.txt",
+        "sha256": "72429ea8d303d735ba2f9913404d9b7db1fee9af0c15bbd14d84b3339e112128"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende06.txt",
+        "sha256": "22ec5f96d90ef6de30f0ae26aa84ed65c4b8a1ccbf1173d89b6fc9f84800aed2"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende07.txt",
+        "sha256": "17d62e21fc873711cc9a7b7ee94651f0eced70985f9ed6447452385208c74992"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende08.txt",
+        "sha256": "0704a3ea5c863d5068c45f8628f9c53ac8de09fa36d36dfd4742877bb40e3891"
+      },
+      {
+        "file": "SteuerbehandlungVonDividende09.txt",
+        "sha256": "60bba028151524e0020a7c63bdf65838da52ebd9447ecf3fff511772c14f926c"
+      },
+      {
+        "file": "SteuerbehandlungVonVerkauf02.txt",
+        "sha256": "097b5b505dc909b20b610d80744b803acc81e57d320ebc4f4dc47eee78642d19"
+      },
+      {
+        "file": "SteuerbehandlungVonVerkauf03.txt",
+        "sha256": "e604100cf5dfb106365694136ac72d88a06bb757c2b8049fc17da8beb5f01669"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "b482783034aa147515fab4353c7bd14ff1f8286d93182ec4bd1fff47dbf86559"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "f5e879fdd8216feccf51faaa95f1cd587b047fa4d3455d963470df5a66bc5dc3"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "a4c9025ee65517cced08628c3412d7f5603d50c26c547e74caf0b3485ecfc985"
+      }
+    ],
+    "executedAt": "2026-11-06T11:57:26.057470+00:00"
+  },
+  "originalExtractorSha256": "0d37dc3c775a16172a0e09f97599f11b269e0005ac4e9b7372259f092aa3b3f6",
+  "singleFiles": {
+    "cases": 28,
+    "exactOriginalBookingsByType": {
+      "DIVIDENDS": 9,
+      "BUY": 2,
+      "DEPOSIT": 2,
+      "FEES": 2,
+      "TAXES": 6,
+      "SELL": 3
+    },
+    "exactOriginalUnitsByType": {
+      "GROSS_VALUE": 6,
+      "TAX": 4,
+      "FEE": 3
+    },
+    "originalSkips": 2,
+    "originalFailureItems": 7
+  },
+  "pairedFiles": {
+    "cases": 11,
+    "exactOriginalBookingsByType": {
+      "DIVIDENDS": 9,
+      "SELL": 2
+    },
+    "exactOriginalUnitsByType": {
+      "GROSS_VALUE": 6,
+      "TAX": 11,
+      "FEE": 2
+    },
+    "originalSkips": 0,
+    "originalFailureItems": 4
+  },
+  "pairedCasesMerged": 7,
+  "nativeVerification": {
+    "route": "Öffentliche Einzel- und Stapelimporte im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "assertionsPerConfiguration": 406,
+    "debugLogSha256": "57553d6a58d956361d789bc74502c40c0acd36d6b2066fb16a6bcf51afaa876c",
+    "releaseLogSha256": "57553d6a58d956361d789bc74502c40c0acd36d6b2066fb16a6bcf51afaa876c",
+    "coverage": [
+      "28 öffentliche Einzelbelege und elf Belegpaare mit dem unveränderten PP-0.90.0-Core-JAR verglichen.",
+      "Identische Beträge, Stückzahlen, Daten, Notizen, Wertpapiere, Gebühren-, Steuer- und Wechselkursdaten.",
+      "Alle Paare in beiden Dateireihenfolgen und als gemeinsamer Beleg geprüft. Beim Abwählen einer Datei bleibt die unabhängige Vorschau erhalten.",
+      "Mehrdeutige Zuordnungen und abweichende Verrechnungskonten oder Währungen werden gesperrt. Vorhandene Wertpapiere und Dateihistorie bleiben verknüpft.",
+      "Buchbare Online-Kontoumsätze und separat ausgewiesene Tagesgeldumsätze."
+    ]
+  },
+  "limitations": [
+    "Die sieben Original-Failure-Zeilen sind zwei gesperrte Ausbuchungen und fünf Steuerbeilagen ohne Zahlbetrag. Nullsteuerbeilagen bleiben als sichtbare übersprungene Zeilen verfügbar, sofern sie keiner Abrechnung zugeordnet werden.",
+    "Nicht belegte Buchungsrichtungen des Finanzstatus und Korrekturbelege benötigen eine eigene Regel.",
+    "Automatisierte Prüfung mit extrahiertem öffentlichem Belegtext."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/TargobankPDFCash.swift",
+      "sha256": "25ed317fc41e48aa7a6978fbf2164c3dff01f046e962684c26a33ce216c2c6e7"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/TargobankPDFImport.swift",
+      "sha256": "a5ceb143b29be68469ec7794ffe469208e29252779250e44631258ec4d2433e4"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/TargobankPDFTax.swift",
+      "sha256": "14491b8465a53113538d4ddbfb2b195b0775d24363554b352ed10d4986005d6f"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/TargobankReconciliation.swift",
+      "sha256": "f452bc3a963179349e73467b18bbcf097763f4618410e4724d76503f3f28a740"
+    },
+    {
+      "path": "native/Checks/TargobankChecks.swift",
+      "sha256": "ba03bbebf1b3d4cc2bb76ddd2cdf2d7cd6646fb56fd41a5c21280c885f2b94f1"
+    },
+    {
+      "path": "reference/targobank/original.pp-0.90.0.json",
+      "sha256": "b0faf0a948ec5e572a532fe3ce978e411e7679ce4031b4ca165967b1779c9acc"
+    },
+    {
+      "path": "reference/targobank/original.paired.pp-0.90.0.json",
+      "sha256": "d2d67a6497c5f6de4e8b99bcf24e124148263b1deaf9cdedfdd9283e3abab3cf"
+    },
+    {
+      "path": "reference/targobank/Ausbuchung01.txt",
+      "sha256": "f6dea5390d685e98bca675b8b5e511d1244b1e8b41d087a4a5bb96750713c048"
+    },
+    {
+      "path": "reference/targobank/Dividende01.txt",
+      "sha256": "9d8d5915187d6a4f58ea67278b4c46d094d4f95ddd198b8bcc0056f70085e1be"
+    },
+    {
+      "path": "reference/targobank/Dividende02.txt",
+      "sha256": "fcb89097f6b08b60885ff23c2cb1164698e41af2639521ef0a1f67971765756b"
+    },
+    {
+      "path": "reference/targobank/Dividende03.txt",
+      "sha256": "b502f641afbf62f94a8b8933cc8358ab5163cea308df870c71bd580087f14b41"
+    },
+    {
+      "path": "reference/targobank/Dividende04.txt",
+      "sha256": "b1bba964dcf22a4526dbdaa0b37ba8e62a5091b742a855a55c373d64dad11b04"
+    },
+    {
+      "path": "reference/targobank/Dividende05.txt",
+      "sha256": "1706a205ee7672f8e4a383dc1a00e60f395beaf2d617b65e0706d83ff8cff2aa"
+    },
+    {
+      "path": "reference/targobank/Dividende06.txt",
+      "sha256": "aa87175643f1c83ea09a0b142346ea50457596d9b2d702dd70cf92ad75dfbda2"
+    },
+    {
+      "path": "reference/targobank/Dividende07.txt",
+      "sha256": "642efe192e7f5a3703ca751fd60da72cd635051a51c77a2dad894938b604c0d9"
+    },
+    {
+      "path": "reference/targobank/Dividende08.txt",
+      "sha256": "983b7ff1b1eb49948cfc161201926695df291f38ff8cfa85ae20f427be56ef67"
+    },
+    {
+      "path": "reference/targobank/Dividende09.txt",
+      "sha256": "961f0fde735e595e0b9d7d566cae2e7e48aa5cc3aa4b9971725a8fde05921da2"
+    },
+    {
+      "path": "reference/targobank/Kauf01.txt",
+      "sha256": "d01bd34657858b827a5ddc5800d677c1d7f1d54e03e2846b1dfbb349cb1f156c"
+    },
+    {
+      "path": "reference/targobank/Kauf02.txt",
+      "sha256": "b930020a5caae2f405cf8cd8da0d5121e07f1e15e6b9540dc2ceceba4fc6093f"
+    },
+    {
+      "path": "reference/targobank/Kontoauszug01.txt",
+      "sha256": "b4b9ad804558b223ec4fdb7f0afbdf002087b4115e68a2adbf686d6284c92f14"
+    },
+    {
+      "path": "reference/targobank/Kontoauszug02.txt",
+      "sha256": "a2587a42aafbff14d34cb40d958ceaefb1aab655067f09adfc01794c3f7a2b89"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende01.txt",
+      "sha256": "3a026082ed1dccc13de7c9e2702487ad25cf058111b269af6e8f9b1e214ef478"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende02.txt",
+      "sha256": "47c7fe04980b3d382473a119605894fb6e2250d7a836685cade5be4446e2bbf9"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende03.txt",
+      "sha256": "2c74434d980a4abaef313a2e344fb8e117e7b912a0177a9323c7342e0f365943"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende04.txt",
+      "sha256": "ad3e7cdc5223e0a55c810b3ba24c305ac739e2e40be46997663333bc97decd2f"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende05.txt",
+      "sha256": "72429ea8d303d735ba2f9913404d9b7db1fee9af0c15bbd14d84b3339e112128"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende06.txt",
+      "sha256": "22ec5f96d90ef6de30f0ae26aa84ed65c4b8a1ccbf1173d89b6fc9f84800aed2"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende07.txt",
+      "sha256": "17d62e21fc873711cc9a7b7ee94651f0eced70985f9ed6447452385208c74992"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende08.txt",
+      "sha256": "0704a3ea5c863d5068c45f8628f9c53ac8de09fa36d36dfd4742877bb40e3891"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonDividende09.txt",
+      "sha256": "60bba028151524e0020a7c63bdf65838da52ebd9447ecf3fff511772c14f926c"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonVerkauf02.txt",
+      "sha256": "097b5b505dc909b20b610d80744b803acc81e57d320ebc4f4dc47eee78642d19"
+    },
+    {
+      "path": "reference/targobank/SteuerbehandlungVonVerkauf03.txt",
+      "sha256": "e604100cf5dfb106365694136ac72d88a06bb757c2b8049fc17da8beb5f01669"
+    },
+    {
+      "path": "reference/targobank/Verkauf01.txt",
+      "sha256": "b482783034aa147515fab4353c7bd14ff1f8286d93182ec4bd1fff47dbf86559"
+    },
+    {
+      "path": "reference/targobank/Verkauf02.txt",
+      "sha256": "f5e879fdd8216feccf51faaa95f1cd587b047fa4d3455d963470df5a66bc5dc3"
+    },
+    {
+      "path": "reference/targobank/Verkauf03.txt",
+      "sha256": "a4c9025ee65517cced08628c3412d7f5603d50c26c547e74caf0b3485ecfc985"
+    },
+    {
+      "path": "reference/targobank/NOTICE.md",
+      "sha256": "15c36d3e37de2706b0cfa52a882ba167de1336e78b8336be03ca82b38aa4f287"
+    },
+    {
+      "path": "reference/targobank/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

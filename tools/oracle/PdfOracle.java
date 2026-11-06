@@ -12,6 +12,14 @@ import name.abuchen.portfolio.datatransfer.traderepublic.TradeRepublicCSVExtract
 
 /** Originalparser aus dem installierten PP-JAR, keine Workbench-Regeln. */
 public class PdfOracle {
+    private static List<SecuritySearchProvider> offlineCoins(CoinGeckoQuoteFeed.Coin... coins) {
+        return List.of(new SecuritySearchProvider() {
+            @Override public List<ResultItem> getCoins() {
+                return Arrays.stream(coins).map(CoinGeckoQuoteFeed.Coin::asResultItem).toList();
+            }
+        });
+    }
+
     public static void main(String[] args) throws Exception {
         var outputs = new ArrayList<Object>();
         boolean combined = args.length > 1 && args[1].equals("--combine");
@@ -130,6 +138,15 @@ public class PdfOracle {
                 case "postfinance" -> new PostfinancePDFExtractor(client);
                 case "jtdirektbank" -> new JTDirektbankPDFExtractor(client);
                 case "quirinbankag" -> new QuirinBankAGPDFExtractor(client);
+                case "saxobank" -> new SaxoBankPDFExtractor(client);
+                case "arkeadirectbank" -> new ArkeaDirectBankPDFExtractor(client);
+                case "direkt1822bank" -> new Direkt1822BankPDFExtractor(client);
+                case "filfondbank" -> new FILFondbankPDFExtractor(client);
+                case "alpian" -> new AlpianPDFExtractor(client);
+                case "liechtensteinischelb" -> new LiechtensteinischeLBPDFExtractor(client);
+                case "ubsag" -> new UBSAGBankingAGPDFExtractor(client);
+                case "keytradebank" -> new KeytradeBankPDFExtractor(client);
+                case "dadatbankenhaus" -> new DADATBankenhausPDFExtractor(client);
                 case "swissquote" -> new SwissquotePDFExtractor(client) {
                     @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
                         return List.of(new SecuritySearchProvider() {
@@ -137,6 +154,19 @@ public class PdfOracle {
                                 return List.of(new CoinGeckoQuoteFeed.Coin("bitcoin", "BTC", "Bitcoin").asResultItem());
                             }
                         });
+                    }
+                };
+                case "bison" -> new BisonPDFExtractor(client) {
+                    @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
+                        return offlineCoins(new CoinGeckoQuoteFeed.Coin("bitcoin", "BTC", "Bitcoin"),
+                                new CoinGeckoQuoteFeed.Coin("ethereum", "ETH", "Ethereum"));
+                    }
+                };
+                case "bsdex" -> new BSDEXPDFExtractor(client) {
+                    @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
+                        return offlineCoins(new CoinGeckoQuoteFeed.Coin("bitcoin", "BTC", "Bitcoin"),
+                                new CoinGeckoQuoteFeed.Coin("ethereum", "ETH", "Ethereum"),
+                                new CoinGeckoQuoteFeed.Coin("ripple", "XRP", "XRP"));
                     }
                 };
                 case "xtb-csv" -> new XTBCSVExtractor(client);
@@ -192,7 +222,8 @@ public class PdfOracle {
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
                 if (args[0].endsWith("-csv") || Set.of("robinhood", "schwab", "hargreaveslansdownplc",
-                        "stakeshopptyltd", "selfwealth", "computershare", "sutorbankgmbh", "swissquote").contains(args[0])) {
+                        "stakeshopptyltd", "selfwealth", "computershare", "sutorbankgmbh", "swissquote",
+                        "bison", "bsdex", "postfinance").contains(args[0])) {
                     row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
                 }
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());

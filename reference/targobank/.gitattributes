@@ -1,0 +1,2 @@
+# Öffentliche PP-Originalbelege behalten ihre exakten Bytes.
+*.txt -text -whitespace

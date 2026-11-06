@@ -50,9 +50,21 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isBondoraCapitalDocument(raw) { return parseBondoraCapitalPDF(raw, context: context) }
     if isDekaBankDocument(raw) { return parseDekaBankPDF(raw, context: context) }
     if isRaiffeisenDocument(raw) { return parseRaiffeisenPDF(raw, context: context) }
+    if isDirekt1822BankDocument(raw) { return parseDirekt1822BankPDF(raw, context: context) }
     if isDZBankGroupDocument(raw) { return parseDZBankGroupPDF(raw, context: context) }
     if isEbaseDocument(raw) { return parseEbasePDF(raw, context: context) }
+    if let bank = CryptoStatementBank.identify(raw) {
+        return parseCryptoStatementPDF(raw, bank: bank, context: context)
+    }
     if isSutorBankDocument(raw) { return parseSutorBankPDF(raw, context: context) }
+    if isPostfinanceDocument(raw) { return parsePostfinancePDF(raw, context: context) }
+    if isQuirinBankDocument(raw) { return parseQuirinBankPDF(raw, context: context) }
+    if isErsteBankDocument(raw) { return parseErsteBankPDF(raw, context: context) }
+    if isSwissquoteDocument(raw) { return parseSwissquotePDF(raw, context: context) }
+    if isTargobankDocument(raw) { return parseTargobankPDF(raw, context: context) }
+    if isSaxoBankDocument(raw) { return parseSaxoBankPDF(raw, context: context) }
+    if isArkeaDirectBankDocument(raw) { return parseArkeaDirectBankPDF(raw, context: context) }
+    if isAlpianDocument(raw) { return parseAlpianPDF(raw, context: context) }
     if let bank = ContractNoteBank.identify(raw) {
         return parseContractNotePDF(raw, bank: bank, context: context)
     }

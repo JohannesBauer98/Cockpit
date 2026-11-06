@@ -1,0 +1,72 @@
+{
+  "bank": "swissquote",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "Dividende08.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-02-28T00:00",
+          "currency": "USD",
+          "source": "Dividende08.txt",
+          "note": "Referenz: 795604930",
+          "exDate": null,
+          "amount": "2388",
+          "shares": "28100000000",
+          "fees": "0",
+          "taxes": "422",
+          "isin": "US82889N6739",
+          "wkn": null,
+          "ticker": null,
+          "securityCurrency": "CHF",
+          "securityName": "Existing reference security",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "USD",
+              "amount": "2810",
+              "forexCurrency": "CHF",
+              "forexAmount": "2528",
+              "exchangeRate": "1.1116175146"
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "422",
+              "forexCurrency": "CHF",
+              "forexAmount": "380",
+              "exchangeRate": "1.1116175146"
+            }
+          ],
+          "grossValue": "2810",
+          "forexGrossValue": "2528",
+          "forexCurrency": "CHF",
+          "exchangeRate": "1.1116175146",
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": "US82889N6739",
+      "currency": "CHF"
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "b3ffd457441899b935d1f8aa1ed56462589f4a25394c31e3ea50d85d422a7751",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende08.txt",
+        "sha256": "6bc5336eea5247ea8f8987ead7648dcc71ad13b48c533a8c3b04a0ced6bebd12"
+      }
+    ],
+    "executedAt": "2026-11-06T12:03:29.721462+00:00"
+  }
+}

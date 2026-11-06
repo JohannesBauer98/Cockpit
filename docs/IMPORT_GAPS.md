@@ -17,7 +17,19 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Auch der Original-Extractor verarbeitet diese Abschnitte nicht; kein fehlender Originalport wird daraus abgeleitet. |
 
-84 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 58 Familien bleiben offen. Der Originalkorpus vergleicht 1405 finanzielle Belege und 15 reine Hinweise aus 1718 Originaltexten. 298 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+95 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 47 Familien bleiben offen. Der Originalkorpus vergleicht 1651 finanzielle Belege und 15 reine Hinweise aus 1995 Originaltexten. 329 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+
+- **Alpian.** CHF-Einzelbelege für Handel, Dividenden, Gebühren und Zahlungen, einschließlich belegter EUR-Devisenabrechnungen. Zwei verwaltete Portfolioauszüge bleiben geschützt.
+- **Arkéa Direct Bank.** Wertpapierhandel, Erträge, PEA-Liquidität und Finanztransaktionssteuern mit dateiübergreifendem Abgleich.
+- **BISON.** EUR-Kryptohandel, Gutscheine, Staking-Einlieferungen und Fiatbewegungen aus Info-Reports sowie Vorabpauschalen.
+- **BSDEX.** EUR-Kauf, Verkauf sowie Ein- und Auszahlungen aus der Transaktionshistorie mit Gebühren, Ausführungszeit und stabiler Dokumentkennung.
+- **1822direkt.** 1822direkt-Wertpapierhandel, Erträge, Vorabpauschalen und Kontoauszüge. Widersprüchliche Salden und unklare Depotüberträge bleiben geschützt.
+- **Erste Bank.** EUR-Wertpapierhandel, Erträge, Sammelabrechnung und Steuern. Sieben Originale mit widersprüchlichen Beträgen, Steuerarten oder Devisenpositionen bleiben gesperrt.
+- **PostFinance.** Wertpapierhandel, BTC-Kauf, Erträge, Gebühren, Zahlungsverkehr und CHF-Abschlüsse. Sechs unvollständige oder widersprüchliche Auszüge bleiben geschützt.
+- **Quirin.** Einzelbelege, Vorabpauschalen, Kontoauszüge und Quartalsumsätze mit Hinweisen auf separat zu importierende Geschäfte und Saldenabweichungen.
+- **Saxo Bank.** Wertpapierhandel, Ausschüttungen, Zinsen, Geldtransfers und Kontoberichte. Ein Beleg mit im Original ignorierter Provisionsgutschrift bleibt gesperrt.
+- **Swissquote / Yuh.** Swissquote und Yuh mit Handel, Krypto, Erträgen und Kontoauszügen. Sechs Originale bleiben geschützt. Wechselkurse werden im nativen Modell mit zwölf Nachkommastellen verglichen.
+- **Targobank.** Wertpapierhandel, Erträge, Finanzstatus und separat ausgewiesene Steuerbeilagen. Mehrdateiabgleich sichert Betrag, Kontozuordnung, Herkunft und Wertpapierstammdaten.
 
 - **DekaBank.** Tagesauszüge und ausgewählte Quartalsberichte mit Handel, Erträgen, Gebühren, Steuern und Wiederanlage. 19 Varianten bleiben geschützt.
 - **DZ Bank Gruppe.** Wertpapierabrechnungen, Erträge und Union-Investment-Umsatzübersichten. Drei Abweichungen betreffen die Zuordnung von Nullsteuer-Units. Abgeschnittene Belege, unklare Konten und Aktiensplits bleiben geschützt.

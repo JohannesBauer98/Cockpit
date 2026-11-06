@@ -1,0 +1,9 @@
+# Saxo Bank
+
+Die 27 Textbelege in `fixtures/` sind bytegetreue Kopien der öffentlichen Tests von Portfolio Performance 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Sie stammen aus `name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/saxobank/` und stehen unter der beiliegenden EPL-1.0. Die Sollwerte stammen aus dem installierten Original-JAR. Der mitgelieferte Oracle-Treiber erfasst auch das vom Original gesetzte Börsenkürzel.
+
+Der Vergleich umfasst 26 öffentliche Originalbuchungen in 26 Belegen. Geprüft sind 16 Wertpapierkäufe, darunter eine prozentnotierte Anleihe mit Stückzinsen, drei Dividenden, eine Zinsgutschrift, fünf Geldtransfers und ein Kontoauszugsbericht mit einer Einzahlung. Bei Fremdwährung vergleicht die Prüfung die vom Original korrigierte Brutto-Unit und die geordneten Steuer- und Gebühren-Units. Die Einzelbuchungen müssen exakt zum gedruckten Netto passen. Beim ausgedruckten Wechselkurs beträgt die Toleranz je Buchungszeile höchstens 0,02 in der Kontowährung. Bei mehreren ETF-Belegen lassen sich die durch den Instrumentenkopf getrennten Namenszeilen eindeutig zusammensetzen. Das Original lässt den Namen in diesen Fällen leer. Die Prüfung vergleicht zusätzlich den aus dem Beleg zusammengesetzten Namen.
+
+`Verkauf01.txt` wird vollständig abgelehnt. Der Beleg enthält eine Gutschrift über die Provision von 3,00 CHF. Das Original gibt trotzdem 3,00 CHF Provision als Gebühr aus. Für die separate Variante `variants/VerkaufOhneErstattung.txt` wurde die Erstattungszeile entfernt und das Netto um 3,00 CHF reduziert. Für diesen abgeleiteten, saldierten Verkauf bestätigen Original-JAR und Swift dieselben Finanzwerte.
+
+Der native Kontoauszugsbericht verlangt eine eindeutige Kontozuordnung und vollständig abgestimmte Einzahlungen. Er sperrt Berichte mit Auszahlungen, anderen nicht zugeordneten Ereignissen oder nicht abgestimmten Salden.
