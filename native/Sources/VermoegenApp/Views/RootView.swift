@@ -209,11 +209,7 @@ struct RootView: View {
           context = BookingContext(
             owner: bookingScope.target, type: bookingCreationType(bookingType))
         } else {
-          switch model.reportScopeSelection {
-          case .account(let id): context = BookingContext(owner: .account(id))
-          case .portfolio(let id): context = BookingContext(owner: .portfolio(id))
-          case .client, .group: context = BookingContext()
-          }
+          context = BookingContext()
         }
         createBooking(context)
       } label: {

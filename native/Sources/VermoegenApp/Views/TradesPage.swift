@@ -4,7 +4,6 @@ import SwiftUI
 struct TradesPage: View {
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
-  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let onSecurity: (String) -> Void
   @State private var report: TradeCollection?
   @State private var status: TradeStatusFilter = .all
@@ -26,9 +25,8 @@ struct TradesPage: View {
     let all = (pending ? [] : report.map(TradeReportRow.rows) ?? []).filter {
       securities.contains($0.securityId) && portfolios.contains($0.portfolioId)
     }
-    let visibleOutcome = hidesFinancialValues ? TradeOutcomeFilter.all : outcome
     let rows = all.filter {
-      $0.matches(status, visibleOutcome, search: WorkbenchFormat.trimmed(search), names: names)
+      $0.matches(status, outcome, search: WorkbenchFormat.trimmed(search), names: names)
     }
     PageTitle(
       title: "Trades",
@@ -59,12 +57,9 @@ struct TradesPage: View {
         ).padding([.horizontal, .top], 14)
         HStack {
           SearchField(placeholder: L10n.text("Wertpapier oder Depot suchen"), value: $search)
-          Picker(
-            L10n.text("Ergebnis"),
-            selection: Binding(get: { visibleOutcome }, set: { outcome = $0 })
-          ) {
+          Picker(L10n.text("Ergebnis"), selection: $outcome) {
             ForEach(TradeOutcomeFilter.allCases) { Text(L10n.text($0.rawValue)).tag($0) }
-          }.frame(maxWidth: 210).disabled(hidesFinancialValues)
+          }.frame(maxWidth: 210)
           Spacer(minLength: 0)
         }.padding(.horizontal, 14)
         if pending {
@@ -123,7 +118,7 @@ struct TradesPage: View {
         }
       }.width(min: 70)
       TableColumn(L10n.text("Stück")) { trade in
-        FinancialValue(WorkbenchFormat.number(trade.shares)).monospacedDigit()
+        Text(WorkbenchFormat.number(trade.shares)).monospacedDigit()
       }.width(min: 46)
       TableColumn(L10n.text("Einstieg")) { trade in
         FinancialValue(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
@@ -132,16 +127,13 @@ struct TradesPage: View {
         FinancialValue(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
       }.width(min: 81, ideal: 106)
       TableColumn(L10n.text("Ergebnis")) { trade in
-        FinancialValue(WorkbenchFormat.money(trade.profitLoss, trade.currency)).monospacedDigit()
+        Text(WorkbenchFormat.money(trade.profitLoss, trade.currency)).monospacedDigit()
       }.width(min: 69, ideal: 93)
       TableColumn(L10n.text("Rendite")) { trade in
         VStack(alignment: .leading, spacing: 2) {
-          FinancialValue(WorkbenchFormat.percent(trade.returnPercent, signed: true))
-            .foregroundStyle(
-              hidesFinancialValues
-                ? Color.secondary
-                : WorkbenchFormat.percentColor(trade.returnPercent))
-          if !hidesFinancialValues, let irr = trade.irr {
+          Text(WorkbenchFormat.percent(trade.returnPercent, signed: true))
+            .foregroundStyle(WorkbenchFormat.percentColor(trade.returnPercent))
+          if let irr = trade.irr {
             Text(
               L10n.text("IZF %@", String(describing: WorkbenchFormat.percent(irr, signed: true)))
             )

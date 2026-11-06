@@ -16,12 +16,7 @@ struct OverviewPage: View {
     let overview = model.overview
     let currency = overview?.baseCurrency ?? model.document.baseCurrency
     let firstAction = FirstBookingAction(model.document)
-    PageTitle(
-      title: L10n.text("Übersicht"),
-      subtitle: L10n.text("Vermögen, Bestände und Entwicklung im gewählten Bereich.")
-    ) {
-      ReportScopePicker(model: model)
-    }
+    PageTitle(L10n.text("Übersicht"), L10n.text("Vermögen, Bestände und Entwicklung."))
     if let firstAction {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
@@ -69,7 +64,7 @@ struct OverviewPage: View {
           detail: L10n.text("Marktwert der Positionen"), symbol: "chart.xyaxis.line")
         MetricCard(
           title: L10n.text("Konten"), value: WorkbenchFormat.money(overview?.cashValue, currency),
-          detail: L10n.text("Saldo im Berichtsbereich"), symbol: "wallet.bifold")
+          detail: L10n.text("Saldo der Konten"), symbol: "wallet.bifold")
         MetricCard(
           title: L10n.text("Kursgewinn"), value: WorkbenchFormat.money(overview?.gain, currency),
           detail: overview?.gainPercent == nil
@@ -78,7 +73,7 @@ struct OverviewPage: View {
               "%@ zum Einstand",
               String(describing: WorkbenchFormat.percent(overview?.gainPercent, signed: true))),
           symbol: "chart.line.uptrend.xyaxis",
-          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent))
+          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent), masksValue: false)
       }
       if let overview {
         ViewThatFits(in: .horizontal) {
@@ -156,11 +151,13 @@ private struct OverviewHistoryPanel: View {
       Text(showsReturn ? L10n.text("Zeitgewichtete Rendite") : L10n.text("Gesamtvermögen"))
         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader)
-      FinancialValue(
-        showsReturn
-          ? WorkbenchFormat.percent(overview?.twr, signed: true)
-          : WorkbenchFormat.money(overview?.totalValue, currency)
-      )
+      Group {
+        if showsReturn {
+          Text(WorkbenchFormat.percent(overview?.twr, signed: true))
+        } else {
+          FinancialValue(WorkbenchFormat.money(overview?.totalValue, currency))
+        }
+      }
       .font(.system(size: 43, weight: .semibold))
       .monospacedDigit().tracking(-1.15).lineLimit(1).minimumScaleFactor(0.65)
       Text(
@@ -261,12 +258,12 @@ struct ReportScopePicker: View {
     let document = model.document
     let labels = BookingImportLabels(document)
     let portfolios = visibility.portfolios(in: document)
-    let hiddenSelection: Bool = {
-      if case .portfolio(let id) = model.reportScopeSelection {
-        return !portfolios.contains { $0.id == id }
-      }
-      return false
-    }()
+    let accounts = visibility.accounts(in: document)
+    let hiddenSelection: Bool = switch model.reportScopeSelection {
+    case .portfolio(let id): !portfolios.contains { $0.id == id }
+    case .account(let id): !accounts.contains { $0.id == id }
+    case .client, .group: false
+    }
     if !document.accounts.isEmpty || !document.portfolios.isEmpty {
       Picker(
         L10n.text("Berichtsbereich"),
@@ -293,17 +290,21 @@ struct ReportScopePicker: View {
             }
           }
         }
-        if !document.accounts.isEmpty {
+        if !accounts.isEmpty {
           Section(L10n.text("Konten")) {
-            ForEach(document.accounts) {
-              Text(L10n.text("Konto · %@", String(describing: labels.account($0.id)))).tag(
-                ReportScopeSelection.account($0.id))
+            ForEach(accounts) {
+              Text(
+                L10n.text(
+                  "Konto · %@",
+                  String(describing: assetStatusLabel(labels.account($0.id), retired: $0.retired))
+                )
+              )
+              .tag(ReportScopeSelection.account($0.id))
             }
           }
         }
       }
       .frame(maxWidth: 280)
-      .help(L10n.text("Gemeinsamer Filter für Übersicht und Berichte"))
       .onChange(of: hiddenSelection, initial: true) { _, hidden in
         if hidden { model.reportScopeSelection = .client }
       }
@@ -345,7 +346,7 @@ struct HoldingsTable: View {
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @State private var sortOrder: [KeyPathComparator<Item>]?
-  @State private var privateNameOrder: SortOrder = .forward
+  @State private var privateSortOrder: [KeyPathComparator<Item>]?
   let holdings: [Holding]
   let document: PortfolioDocument
   let onSecurity: (String) -> Void
@@ -393,16 +394,12 @@ struct HoldingsTable: View {
       let sorting = Binding(
         get: {
           guard hidesFinancialValues else { return sortOrder ?? [defaultSort] }
-          return [
-            KeyPathComparator(
-              \Item.holding.name, comparator: .localizedStandard, order: privateNameOrder)
-          ]
+          return privateSortOrder ?? [nameSort]
         },
         set: { comparators in
           if hidesFinancialValues {
-            if let name = comparators.first(where: { $0.keyPath == \Item.holding.name }) {
-              privateNameOrder = name.order
-            }
+            let visibleComparators = comparators.filter { $0.keyPath != \Item.value }
+            if !visibleComparators.isEmpty { privateSortOrder = visibleComparators }
           } else {
             sortOrder = comparators
           }
@@ -420,13 +417,11 @@ struct HoldingsTable: View {
           }.buttonStyle(.plain)
         }.width(min: 170)
         TableColumn(L10n.text("Stück"), sortUsing: KeyPathComparator(\Item.shares)) { row in
-          FinancialValue(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
+          Text(WorkbenchFormat.number(row.holding.shares)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 61, ideal: 80)
         TableColumn(L10n.text("Kurs"), sortUsing: KeyPathComparator(\Item.price)) { row in
-          FinancialValue(
-            WorkbenchFormat.money(row.holding.price, row.holding.currency)
-          ).monospacedDigit()
+          Text(WorkbenchFormat.money(row.holding.price, row.holding.currency)).monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 75, ideal: 95)
         TableColumn(L10n.text("Marktwert"), sortUsing: KeyPathComparator(\Item.value)) { row in
@@ -439,12 +434,8 @@ struct HoldingsTable: View {
         TableColumn(
           L10n.text("Kursgewinn"), sortUsing: KeyPathComparator(\Item.holding.gainPercent)
         ) { row in
-          FinancialValue(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
-            .foregroundStyle(
-              hidesFinancialValues
-                ? Color.secondary
-                : WorkbenchFormat.percentColor(row.holding.gainPercent)
-            )
+          Text(WorkbenchFormat.percent(row.holding.gainPercent, signed: true))
+            .foregroundStyle(WorkbenchFormat.percentColor(row.holding.gainPercent))
             .monospacedDigit()
             .frame(maxWidth: .infinity, alignment: .trailing)
         }.width(min: 80, ideal: 92)
