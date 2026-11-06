@@ -1,0 +1,810 @@
+{
+  "bank": "fondsdepotbank",
+  "cases": [
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2025-11-12T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": null,
+          "exDate": "2025-11-03T00:00",
+          "amount": "1981",
+          "shares": "15750100000",
+          "fees": "0",
+          "taxes": "448",
+          "isin": "LU0731782404",
+          "wkn": "A1JSY0",
+          "securityCurrency": "EUR",
+          "securityName": "FF-GloDivFd A-QINCOME(G)Eur",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "425",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "23",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-09-15T00:00",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "12500000",
+          "fees": "143",
+          "taxes": "0",
+          "isin": "LU0187079347",
+          "wkn": "A0CA0W",
+          "securityCurrency": "EUR",
+          "securityName": "Robeco GlobConsTrend D EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "143",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-10-15T00:00",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "12600000",
+          "fees": "138",
+          "taxes": "0",
+          "isin": "LU0187079347",
+          "wkn": "A0CA0W",
+          "securityCurrency": "EUR",
+          "securityName": "Robeco GlobConsTrend D EUR",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "138",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-02-18T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "5000000",
+          "fees": "259",
+          "taxes": "0",
+          "isin": "LU0060230025",
+          "wkn": "986514",
+          "securityCurrency": "USD",
+          "securityName": "AB - InternaTechnologyPfAU",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "259",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4741",
+              "forexCurrency": "USD",
+              "forexAmount": "4910",
+              "exchangeRate": "0.9655892943"
+            }
+          ],
+          "grossValue": "4741",
+          "forexGrossValue": "4910",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9655892943",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-03-17T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "6200000",
+          "fees": "218",
+          "taxes": "0",
+          "isin": "LU0060230025",
+          "wkn": "986514",
+          "securityCurrency": "USD",
+          "securityName": "AB - InternaTechnologyPfAU",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "218",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4782",
+              "forexCurrency": "USD",
+              "forexAmount": "5164",
+              "exchangeRate": "0.9260331057"
+            }
+          ],
+          "grossValue": "4782",
+          "forexGrossValue": "5164",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9260331057",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-04-15T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "7200000",
+          "fees": "213",
+          "taxes": "0",
+          "isin": "LU0060230025",
+          "wkn": "986514",
+          "securityCurrency": "USD",
+          "securityName": "AB - InternaTechnologyPfAU",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "213",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4787",
+              "forexCurrency": "USD",
+              "forexAmount": "5398",
+              "exchangeRate": "0.8868487426"
+            }
+          ],
+          "grossValue": "4787",
+          "forexGrossValue": "5398",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8868487426",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-05-15T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "5900000",
+          "fees": "260",
+          "taxes": "0",
+          "isin": "LU0060230025",
+          "wkn": "986514",
+          "securityCurrency": "USD",
+          "securityName": "AB - InternaTechnologyPfAU",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "260",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4740",
+              "forexCurrency": "USD",
+              "forexAmount": "5265",
+              "exchangeRate": "0.9002763849"
+            }
+          ],
+          "grossValue": "4740",
+          "forexGrossValue": "5265",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9002763849",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-06-16T00:00",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "5000",
+          "shares": "5800000",
+          "fees": "267",
+          "taxes": "0",
+          "isin": "LU0060230025",
+          "wkn": "986514",
+          "securityCurrency": "USD",
+          "securityName": "AB - InternaTechnologyPfAU",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "267",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "4733",
+              "forexCurrency": "USD",
+              "forexAmount": "5431",
+              "exchangeRate": "0.8715584336"
+            }
+          ],
+          "grossValue": "4733",
+          "forexGrossValue": "5431",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8715584336",
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-09-05T00:00",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": "Tausch",
+          "exDate": null,
+          "amount": "472315",
+          "shares": "610400000",
+          "fees": "14222",
+          "taxes": "0",
+          "isin": "DE000A2N8127",
+          "wkn": "A2N812",
+          "securityCurrency": "EUR",
+          "securityName": "BITGlobTechnoloLeaders R-I",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "13722",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-09-02T00:00",
+          "currency": "EUR",
+          "source": "Kauf04.txt",
+          "note": "Tausch",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "2080300000",
+          "fees": "24280",
+          "taxes": "0",
+          "isin": "LU0329201957",
+          "wkn": "A0M6Z1",
+          "securityCurrency": "USD",
+          "securityName": "JPM GlobalDividendAaccUSD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "23780",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "475720",
+              "forexCurrency": "USD",
+              "forexAmount": "549990",
+              "exchangeRate": "0.8649606183"
+            }
+          ],
+          "grossValue": "475720",
+          "forexGrossValue": "549990",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8649606183",
+          "failure": null
+        }
+      ],
+      "file": "Kauf04.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-07-16T00:00",
+          "currency": "EUR",
+          "source": "Kauf05.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "2500",
+          "shares": "259000000",
+          "fees": "15",
+          "taxes": "0",
+          "isin": "IE00BFNM3J75",
+          "wkn": "A2N6TD",
+          "securityCurrency": "USD",
+          "securityName": "iSharesIV MSCIWoScr UCETFUa",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "15",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "2485",
+              "forexCurrency": "USD",
+              "forexAmount": "2876",
+              "exchangeRate": "0.8642310332"
+            }
+          ],
+          "grossValue": "2485",
+          "forexGrossValue": "2876",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8642310332",
+          "failure": null
+        }
+      ],
+      "file": "Kauf05.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-09-02T00:00",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Tausch",
+          "exDate": null,
+          "amount": "472315",
+          "shares": "1279100000",
+          "fees": "500",
+          "taxes": "13128",
+          "isin": "LU0187079347",
+          "wkn": "A0CA0W",
+          "securityCurrency": "EUR",
+          "securityName": "Robeco GlobConsTrend D EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "12444",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "684",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-09-02T00:00",
+          "currency": "EUR",
+          "source": "Verkauf02.txt",
+          "note": "Tausch",
+          "exDate": null,
+          "amount": "500000",
+          "shares": "634000000",
+          "fees": "500",
+          "taxes": "46632",
+          "isin": "LU0060230025",
+          "wkn": "986514",
+          "securityCurrency": "USD",
+          "securityName": "AB - InternaTechnologyPfAU",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "44201",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2431",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "500",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "547132",
+              "forexCurrency": "USD",
+              "forexAmount": "642378",
+              "exchangeRate": "0.8517299914"
+            }
+          ],
+          "grossValue": "547132",
+          "forexGrossValue": "642378",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8517299914",
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-04-01T00:00",
+          "currency": "EUR",
+          "source": "Verkauf03.txt",
+          "note": "Gebührenverkauf",
+          "exDate": null,
+          "amount": "4583",
+          "shares": "20100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0187079347",
+          "wkn": "A0CA0W",
+          "securityCurrency": "EUR",
+          "securityName": "Robeco GlobConsTrend D EUR",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2020-04-01T00:00",
+          "currency": "EUR",
+          "source": "Verkauf03.txt",
+          "note": "Depotführungsentgelt lfd. Jahr",
+          "exDate": null,
+          "amount": "4583",
+          "shares": "20100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0187079347",
+          "wkn": "A0CA0W",
+          "securityCurrency": "EUR",
+          "securityName": "Robeco GlobConsTrend D EUR",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf03.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-11-11T00:00",
+          "currency": "EUR",
+          "source": "Wiederanlage01.txt",
+          "note": "Wiederanlage Ertrag",
+          "exDate": null,
+          "amount": "1981",
+          "shares": "77500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0731782404",
+          "wkn": "A1JSY0",
+          "securityCurrency": "EUR",
+          "securityName": "FF-GloDivFd A-QINCOME(G)Eur",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Wiederanlage01.txt"
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "3ca26f646caf0fcd998ce9c0054b541047a576821f05832c31b5fd0e2b09eb89",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende01.txt",
+        "sha256": "939801b7735691f44db24b87eef5ee18b559b3f49f33a42594df68442862247f"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "66545f82c3558d28afcb94c6275d5eb35a980ef9a80b960f2285c5808320d051"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "9e6b0ec4f44095aaee7c0d0023a60f38c16d127496d4cd14f795f6a0a3620171"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "b9e04330c185fa93ddc6f8871608292d5aeac1bdaa86a5aac34f7d5c06dc95c0"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "3c272c8319641b1d2237484c63648846aa8944167fc3e8f465b5a11fd96ef5f8"
+      },
+      {
+        "file": "Kauf05.txt",
+        "sha256": "93972a599c5422676ce95c8cc4b96c4dbe8cfdf3cfcd43a6d58a7a1dd0636a25"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "b88c2a3f3b1e928e23d23c0d688ceed82dd7b2364b1219b133375676d4a05db7"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "016c3f61142bad1ad84c841a49377646a3328ad14aa91d19efdfca4a412a0d6a"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "b312ca796d88f4557f311699b0b3660431f314524dfacaf8d2265c7e067a2362"
+      },
+      {
+        "file": "Wiederanlage01.txt",
+        "sha256": "68cb328f6c657e858efe786b6d62b511087424569b87e37a5a3d7db56db9324c"
+      }
+    ],
+    "executedAt": "2026-11-06T12:19:23.765012+00:00"
+  }
+}

@@ -84,6 +84,22 @@ func runNativePDFCorpusChecks() throws -> Int {
             }
             if bank == "saxobank" { fixtureContext.accountCurrency = originalRows.first?["currency"] as? String ?? "EUR" }
             if bank == "alpian" { fixtureContext.accountCurrency = "CHF" }
+            if ["liechtensteinischelb", "ubsag", "zuercherkantonalbank", "creditsuisseag", "keytradebank", "hypothekarbanklenzburgag", "bankslm"].contains(bank) {
+                let originalSkips = item["skippedItems"] as? [[String: Any]]
+                fixtureContext.accountCurrency = (originalRows.first?["currency"] ?? originalSkips?.first?["currency"]) as? String ?? "EUR"
+            }
+            if ["filfondbank", "kbcgroupnv"].contains(bank) {
+                fixtureContext.accountCurrency = "EUR"
+                fixtureContext.currencyAccountIds = ["USD": "cash-usd"]
+            }
+            if bank == "fondsdepotbank" { fixtureContext.accountCurrency = "EUR" }
+            if bank == "neonswitzerlandag" { fixtureContext.accountCurrency = "CHF" }
+            if bank == "tigerbrokerspteltd" { fixtureContext.accountCurrency = "USD" }
+            if ["santanderconsumerbank", "mlpbank"].contains(bank) { fixtureContext.accountCurrency = "EUR" }
+            if bank == "dadatbankenhaus" {
+                fixtureContext.accountCurrency = "EUR"
+                fixtureContext.pdfTransferAccount = Account(id: "b", name: "Gegenkonto", currency: "EUR")
+            }
             let result = parsePDFText(input, context: fixtureContext)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
             let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)

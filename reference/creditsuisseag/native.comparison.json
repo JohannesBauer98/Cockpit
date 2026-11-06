@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Credit Suisse AG",
+  "checks": {
+    "nativeChecks": 52,
+    "originalDocuments": 6,
+    "financialMatchedDocuments": 5,
+    "originalFinancialRows": 7,
+    "protectedOriginalDocuments": 1,
+    "xmlRoundTrips": 5,
+    "protectedMutations": 9,
+    "syntheticOracleCases": 1
+  },
+  "rowsByType": {
+    "BUY": 2,
+    "DIVIDENDS": 2,
+    "FEES_REFUND": 2,
+    "SELL": 1
+  },
+  "protectedOriginal": {
+    "file": "Verkauf02.txt",
+    "currency": "USD",
+    "documentCredit": "111673.83",
+    "originalSaleAmount": "111718.52",
+    "originalFeeRefund": "44.69",
+    "originalTotalCredit": "111763.21",
+    "excess": "89.38"
+  },
+  "syntheticCosts": {
+    "source": "Kauf01.txt",
+    "mutation": "Kosten und Abgaben Ausland wird zu Kosten und Abgaben.",
+    "fixtureSha256": "f0986c14e1f3904202008bff26528405257b346f6f3baf2b54d80c341d2759c8",
+    "originalFeeUnit": {
+      "type": "FEE",
+      "currency": "USD",
+      "amount": "200",
+      "forexCurrency": null,
+      "forexAmount": null,
+      "exchangeRate": null
+    }
+  },
+  "scope": [
+    "Aktien- und Anleihekäufe einschließlich Teilausführungen und Stückzinsen sowie Aktienverkäufe.",
+    "Dividenden, Semesterzinsen, Quellensteuer und Gebührenrückvergütung.",
+    "Verkaufsabrechnung mit überhöhter Gutschrift im Original ist atomar gesperrt."
+  ],
+  "limits": [
+    "Sechs öffentliche extrahierte Belegtexte. Weitere Layouts und Währungsumrechnungen sind durch die Referenzen nicht belegt.",
+    "Ein historischer Kaufbeleg verwendet die Kosteneinheiten des Originals und meldet die darin unaufgeschlüsselten Auslandskosten."
+  ],
+  "provenance": {
+    "original": "reference/creditsuisseag/original.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/CreditSuisseAGPDFExtractor.java",
+    "sourceSha256": "55c29dd1f1ded952ae3b3d0c8d36d801d86adae162f8c5a97a6321ba41aa4793",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über PDF-Textdispatcher, Stapelauswahl und XML-Schnittstelle",
+    "filesSha256": {
+      "reference/creditsuisseag/original.pp-0.90.0.json": "9784ecc17da0972e790a261f6a568a1409b6dea33f8ce31a1636ae373caf72fe",
+      "native/Sources/PortfolioIO/CreditSuissePDFImport.swift": "0ab3cf2a68097ea9d8b6b8d0a553e9aa754bd0cd4bd0014d2a7f2787f08f49af",
+      "native/Checks/CreditSuisseChecks.swift": "70b5d6edb14f6fd1d5a9dcd26ef671e08fa037cf423d83a291dd214718c93bc8"
+    },
+    "nativeLogSha256": "1367e60bcbc99f4cb938271f5ab504605dd2d4630301a4306617fef9aa0b6b5d"
+  }
+}

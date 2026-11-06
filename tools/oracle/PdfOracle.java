@@ -147,6 +147,20 @@ public class PdfOracle {
                 case "ubsag" -> new UBSAGBankingAGPDFExtractor(client);
                 case "keytradebank" -> new KeytradeBankPDFExtractor(client);
                 case "dadatbankenhaus" -> new DADATBankenhausPDFExtractor(client);
+                case "neonswitzerlandag" -> new NeonSwitzerlandAGPDFExtractor(client);
+                case "zuercherkantonalbank" -> new ZuercherKantonalbankPDFExtractor(client);
+                case "creditsuisseag" -> new CreditSuisseAGPDFExtractor(client);
+                case "bankslm" -> new BankSLMPDFExtractor(client);
+                case "hypothekarbanklenzburgag" -> new HypothekarbankLenzburgAGPDFExtractor(client);
+                case "tigerbrokerspteltd" -> new TigerBrokersPteLtdPDFExtractor(client);
+                case "fondsdepotbank" -> new FondsdepotBankPDFExtractor(client);
+                case "mlpbank" -> new MLPBankingAGPDFExtractor(client);
+                case "kbcgroupnv" -> new KBCGroupNVPDFExtractor(client);
+                case "santanderconsumerbank" -> new SantanderConsumerBankPDFExtractor(client);
+                case "pictetciegruppesa" -> new PictetCieGruppeSAPDFExtractor(client);
+                case "stgallerkantonalbank" -> new StGallerKantonalbankPDFExtractor(client);
+                case "genobroker" -> new GenoBrokerPDFExtractor(client);
+                case "morganstanley" -> new MorganStanleyPDFExtractor(client);
                 case "swissquote" -> new SwissquotePDFExtractor(client) {
                     @Override protected List<SecuritySearchProvider> lookupCryptoProvider() {
                         return List.of(new SecuritySearchProvider() {
@@ -223,7 +237,7 @@ public class PdfOracle {
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
                 if (args[0].endsWith("-csv") || Set.of("robinhood", "schwab", "hargreaveslansdownplc",
                         "stakeshopptyltd", "selfwealth", "computershare", "sutorbankgmbh", "swissquote",
-                        "bison", "bsdex", "postfinance").contains(args[0])) {
+                        "bison", "bsdex", "postfinance", "tigerbrokerspteltd", "morganstanley").contains(args[0])) {
                     row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
                 }
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());

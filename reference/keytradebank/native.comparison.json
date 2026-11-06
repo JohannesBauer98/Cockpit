@@ -1,0 +1,99 @@
+{
+  "checkedAt": "2026-11-06T12:19:19.205832+00:00",
+  "checks": {
+    "exactOriginalBookings": 21,
+    "guardedOriginalDocuments": 0,
+    "matchedOriginalBookings": 21,
+    "matchedOriginalDocuments": 21,
+    "matchedTradeCounterparts": 15,
+    "nativeAssertions": 171,
+    "nativeXMLRoundTrips": 21,
+    "originalDocuments": 21
+  },
+  "implementation": "Nativer Swift-PDF-Import für Keytrade Bank Luxemburg und Belgien",
+  "limits": [
+    "Ein ausgewähltes EUR- oder USD-Konto passend zur Abrechnungswährung des Belegs. Handelsbuchungen benötigen zusätzlich ein Depot.",
+    "EUR-Gegenwerte auf USD-Belegen werden mit dem angegebenen Kurs abgestimmt. Sie erzeugen keine eigene Kontobuchung.",
+    "Geprüft sind Luxemburger und belgische Abrechnungen im öffentlichen PP-Korpus. Andere Währungspaare oder Belegarten sind offen.",
+    "Vergleich über den öffentlichen PDF-Text-Dispatcher im isolierten Swift-Paket mit dem macOS-26.5-SDK."
+  ],
+  "nativeDebugLogSha256": "6ce14140effa75c04e62af8b33ee6d4b2e84cd89b961115cf25e75cc4e77c08d",
+  "nativeSources": {
+    "native/Checks/KeytradeBankChecks.swift": "1624792618dd6618f4127483e9aa6dd758c5f29f6ccbdbce3b3e17ca49cd0226",
+    "native/Sources/PortfolioIO/KeytradeBankPDFDividend.swift": "e602f944f5aab94c47eb901ada6e6e5c5595a6c655506e3e6914e26ef5bde143",
+    "native/Sources/PortfolioIO/KeytradeBankPDFImport.swift": "9ca0b58d11e75772ce14c31e8dd16102a381c296409b6c8243a15b06ccbd93a0"
+  },
+  "original": {
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "reports": {
+      "original.pp-0.90.0.json": {
+        "fixtureHashes": {
+          "Aankoop01.txt": "f40789b43cd8a9b90e686b85a8ad4fcb564b7002fff1a73db569e968416e35e4",
+          "Achat01.txt": "7c2105c11e299203f387ac27fc449f9fe28fa93af5ca1e2a46d53e9e69d85431",
+          "Achat02.txt": "6e1464c89d801005caff5d1f4829b8c24322e0cb83267cce1167d7fe6a1005d7",
+          "Achat03.txt": "c6bf1fb48ee998e609efe000b979a94742561932fda0121bfaa41d9022a2ab20",
+          "Achat04.txt": "0a20c65b463be824a0d04ae34433a49fa5e69074f4f2f38d56e9d3954c413c46",
+          "Dividende01.txt": "5da27314664395d1f4a3801458ebed9cb4a2b31ec0b723d72c3213df666eed7e",
+          "Dividende02.txt": "0761f902c8ede624a26dff2dac4721e1f767b35d757c7e008edaa296b2d21c9c",
+          "Dividende03.txt": "344c04f134749b419a81ca924df517a298bd5144009727b849226f8e5f8a5251",
+          "Dividende04.txt": "b845e634b14d8886beb565e3f009fcb2c3bf8b06b8e41ccef7408e79c0e28a38",
+          "Dividende05.txt": "ec2f52ec7a34fde29092dd547e713fb2f2a5b3229d21184a42c50fa2c3b42e59",
+          "Dividende06.txt": "226c921c4b7f7c9559b571b2c23bac06606eea412e9a04dbc21d7f95f8a208f6",
+          "Kauf01.txt": "c24a2c853dbec9a40896bb241d411b9fb912bfaea04090a24d9c29ccae720667",
+          "Kauf02.txt": "e9dd463a0dc5400368ee8ddfd3b5d795ed12105573ba2a4e1b759f0b96bcdff8",
+          "Kauf03.txt": "8a425b624bf03de02b8d36acb55beb8e21a15c3d10da069a9cad2365f519ed4b",
+          "Kauf04.txt": "68d37f54695698a347e4fa8aa760977aaa121dcd9f46e18f31d329c7cca25832",
+          "Vente01.txt": "7d5bfe1ef2b0e4a57e37b875231e7f2f974024fc0de1809de9a5324da270eee0",
+          "Vente02.txt": "e9067f577d07a89a64acac97295b3b49dc44580b117b8abca45c879ed4887458",
+          "Verkauf01.txt": "1e07b6f6e5c75f72d2ee6b5c28425cbcafd0fbd47db6d39dc054951d0c52148d",
+          "Verkauf02.txt": "3ad5fbee926a7207573304551952e199927ab840066ccb5240d028a8a7c0cd5b",
+          "Verkoop01.txt": "6127052cabadc6344b85083828f14129a05d803b5aeffec3aadfa392459a4020",
+          "Verkoop02.txt": "fd45b7d30c5e0783488ada41f18b41ff3234c7be17d590780b8d8b4d5f26cfbe"
+        },
+        "matchedBookings": 21,
+        "matchedBookingsByCurrency": {
+          "EUR": 16,
+          "USD": 5
+        },
+        "matchedBookingsByType": {
+          "BUY": 9,
+          "DIVIDENDS": 6,
+          "SELL": 6
+        },
+        "matchedDocuments": [
+          "Aankoop01.txt",
+          "Achat01.txt",
+          "Achat02.txt",
+          "Achat03.txt",
+          "Achat04.txt",
+          "Dividende01.txt",
+          "Dividende02.txt",
+          "Dividende03.txt",
+          "Dividende04.txt",
+          "Dividende05.txt",
+          "Dividende06.txt",
+          "Kauf01.txt",
+          "Kauf02.txt",
+          "Kauf03.txt",
+          "Kauf04.txt",
+          "Vente01.txt",
+          "Vente02.txt",
+          "Verkauf01.txt",
+          "Verkauf02.txt",
+          "Verkoop01.txt",
+          "Verkoop02.txt"
+        ],
+        "report": "reference/keytradebank/original.pp-0.90.0.json",
+        "reportSha256": "b47ecc4bec3c704673cba9a1e607f3b0a110f9a1afe5295ad61a2393b311e4fa"
+      }
+    },
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "version": "0.90.0"
+  },
+  "passed": true,
+  "scope": [
+    "Kauf, Verkauf und Dividenden in deutschen, französischen und niederländischen Belegen. Abrechnungskonten in EUR oder USD und belegte Börsensteuern, Quellensteuern sowie Gebühren.",
+    "Erkennt zusammengezogene Textvarianten mit aneinanderhängenden Spalten. Berechnet belgische EUR-Steuern auf USD-Buchungen mit dem gedruckten Kurs und prüft Zwischenbeträge und Kontogutschrift.",
+    "Geprüft sind Buchungsart, Datum und Ausführungszeit, Beträge, Stückzahl, Wertpapier, Währung, Referenz, geordnete Betragskomponenten, Depot-/Kontogegenbuchung und XML-Rundlauf."
+  ]
+}

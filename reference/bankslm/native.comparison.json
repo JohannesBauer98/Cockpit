@@ -1,0 +1,44 @@
+{
+  "passed": true,
+  "implementation": "Nativer Swift-Import für Bank SLM AG",
+  "checks": {
+    "nativeChecks": 74,
+    "originalDocuments": 7,
+    "financialMatchedDocuments": 7,
+    "originalFinancialRows": 7,
+    "xmlRoundTrips": 7,
+    "additionalOriginalVariants": 3,
+    "variantFinancialRows": 5,
+    "protectedMutations": 10
+  },
+  "rowsByType": {
+    "BUY": 3,
+    "DIVIDENDS": 2,
+    "SELL": 2
+  },
+  "scope": [
+    "Käufe, Verkäufe und Dividenden der Bank SLM und der Spar + Leihkasse Münsingen.",
+    "Schweizer Zahlenformat, Teilausführungen, Währungsumrechnung EUR/CHF sowie Schweizer und ausländische Steuern.",
+    "Wiederverwendung von Valor und ISIN im Bestand einschließlich EUR-Dividende auf bestehendem CHF-Titel."
+  ],
+  "limits": [
+    "Sieben öffentliche extrahierte Belegtexte. Weitere PDF-Layouts sind durch diese Referenzen nicht belegt.",
+    "Die Handelsbelege verwenden wie die Originalausgabe den Valor. Eine ISIN wird für neue Titel bei der Dividendenabrechnung übernommen."
+  ],
+  "provenance": {
+    "original": "reference/bankslm/original.pp-0.90.0.json",
+    "variantOriginal": "reference/bankslm/variants.pp-0.90.0.json",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "sourcePath": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/BankSLMPDFExtractor.java",
+    "sourceSha256": "4373750fc068090faea6188f14ed2a90cc54aca9122d86ae59f7e5cf472c4802",
+    "nativeHarness": "Gezielter SwiftPM-Debug-Lauf über den PDF-Textdispatcher und die XML-Schnittstelle",
+    "filesSha256": {
+      "reference/bankslm/original.pp-0.90.0.json": "3ab45374cb86e5f872a1b7e88375420bcd0ff7101dc7ec1bd66b9ce789619d65",
+      "reference/bankslm/variants.pp-0.90.0.json": "ee654151923b3e6d23718598f9485ee5ddd1aeb2ea8a9416d8e6fa90d53ffc43",
+      "native/Sources/PortfolioIO/BankSLMPDFImport.swift": "8a13a4b26c34e0cd9af518d310ed9ee2dcfd09f401a3a824f5f4028beaf58250",
+      "native/Checks/BankSLMChecks.swift": "f0f283c042895e27c5ba25dad40e06bd459b1f25780e62c38ff47afd53ed4816"
+    },
+    "nativeLogSha256": "855e81e928b5cdab2e80f376dc30f3a59ea82cf7439ccfa23ea4b150b4e26de7"
+  }
+}

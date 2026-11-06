@@ -48,3 +48,11 @@ reference/swissquote/**/*.txt -text -whitespace
 reference/saxobank/**/*.txt -text -whitespace
 reference/arkeadirectbank/**/*.txt -text -whitespace
 reference/alpian/**/*.txt -text -whitespace
+reference/liechtensteinischelb/**/*.txt -text -whitespace
+reference/ubsag/**/*.txt -text -whitespace
+reference/zuercherkantonalbank/**/*.txt -text -whitespace
+reference/dadatbankenhaus/**/*.txt -text -whitespace
+reference/creditsuisseag/**/*.txt -text -whitespace
+reference/hypothekarbanklenzburgag/**/*.txt -text -whitespace
+reference/bankslm/**/*.txt -text -whitespace
+reference/tigerbrokerspteltd/**/*.txt -text -whitespace

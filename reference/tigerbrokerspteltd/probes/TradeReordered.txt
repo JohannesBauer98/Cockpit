@@ -1,0 +1,28 @@
+PDFBox Version: 1.8.17
+Portfolio Performance Version: 0.65.1
+-----------------------------------------
+Tiger Brokers (Singapore) PTE.LTD.
+Activity Statement : 2022.10.01 - 2023.08.24
+VaOufK cuPrFylp
+Account : 50385408
+Address : mAmpCZy UEYfNPUng SOKyxuiyMnUQt 445 kOEYR 2 hV ayvnMJ VunDVx 52347 Base Currency : USD
+Securities&FuturesAssets : 36,059.76USD
+Account Capabilities : Cash(Securities&Futures)
+Account Overview
+Cash Stock Option Future Funds in Transit Interest Accruals Dividend Accruals Total
+Beginning Of The Period 299.46 27,547.74 0.00 0.00 0.00 0.00 44.59 27,891.79
+End Of The Period 314.70 35,745.06 0.00 0.00 0.00 0.00 0.00 36,059.76
+Trades
+Stock Currency: USD
+Symbol Market Exchange Open/Close Quantity T.Price C.Price Proceeds Comm/Fee GST Realized P/L MTM P/L Code Date/Time Settle Date
+QQQ US 1 262.78870 261.58000 262.79 Commission: -0.99 -0.16 0.00 -1.21 2023-01-06Platform Fee: -1.00 03:33:08, GMT+8
+Total QQQ 1 262.79 -1.99 -0.16 0.00 -1.21
+Total 262.79 -1.99 -0.16 0.00 -1.21
+Financial Instrument Information
+
+Stock
+Symbol Issuer Description Multiplier Expiry Strike Right
+QQQ Invesco QQQ Trust 1
+VOO Vanguard S&P 500 ETF 1
+VT VANGUARD INTL EQUITY INDEX FUND INC TOTAL WORLD STK INDEX FUND ETF SHS 1
+VT Vanguard Total World Stock ETF 1

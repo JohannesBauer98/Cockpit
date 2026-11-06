@@ -60,6 +60,21 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
     if isPostfinanceDocument(raw) { return parsePostfinancePDF(raw, context: context) }
     if isQuirinBankDocument(raw) { return parseQuirinBankPDF(raw, context: context) }
     if isErsteBankDocument(raw) { return parseErsteBankPDF(raw, context: context) }
+    if isDADATDocument(raw) { return parseDADATPDF(raw, context: context) }
+    if isFILFondbankDocument(raw) { return parseFILFondbankPDF(raw, context: context) }
+    if isFondsdepotBankDocument(raw) { return parseFondsdepotBankPDF(raw, context: context) }
+    if isKeytradeBankDocument(raw) { return parseKeytradeBankPDF(raw, context: context) }
+    if isKBCGroupDocument(raw) { return parseKBCGroupPDF(raw, context: context) }
+    if isNeonDocument(raw) { return parseNeonPDF(raw, context: context) }
+    if isLiechtensteinischeLBDocument(raw) { return parseLiechtensteinischeLBPDF(raw, context: context) }
+    if isUBSBankDocument(raw) { return parseUBSBankPDF(raw, context: context) }
+    if isZuercherKantonalbankDocument(raw) { return parseZuercherKantonalbankPDF(raw, context: context) }
+    if isCreditSuisseDocument(raw) { return parseCreditSuissePDF(raw, context: context) }
+    if isHypothekarbankLenzburgDocument(raw) { return parseHypothekarbankLenzburgPDF(raw, context: context) }
+    if isBankSLMDocument(raw) { return parseBankSLMPDF(raw, context: context) }
+    if isTigerBrokersDocument(raw) { return parseTigerBrokersPDF(raw, context: context) }
+    if isSantanderConsumerBankDocument(raw) { return parseSantanderConsumerBankPDF(raw, context: context) }
+    if isMLPBankingDocument(raw) { return parseMLPBankingPDF(raw, context: context) }
     if isSwissquoteDocument(raw) { return parseSwissquotePDF(raw, context: context) }
     if isTargobankDocument(raw) { return parseTargobankPDF(raw, context: context) }
     if isSaxoBankDocument(raw) { return parseSaxoBankPDF(raw, context: context) }

@@ -17,9 +17,25 @@ Stand: PP 0.90.0, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Quellen sin
 | Flex SalesTax | Positive Erstattung/negative Steuer als separate Kontobuchungen; Original-Golden | Steuer ohne Konto oder ungültige Werte sperren die Vorschau. Keine allgemeine Mehrkonten-Zuordnung für Kontobuchungen außerhalb CASH-Trades. |
 | Flex OptionEAE/SLBActivity | Abschnitte ausdrücklich abgewiesen | Auch der Original-Extractor verarbeitet diese Abschnitte nicht; kein fehlender Originalport wird daraus abgeleitet. |
 
-95 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 47 Familien bleiben offen. Der Originalkorpus vergleicht 1651 finanzielle Belege und 15 reine Hinweise aus 1995 Originaltexten. 329 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
+110 von 142 PDF-Adapterfamilien sind im jeweils belegten Umfang nativ integriert. 32 Familien bleiben offen. Der Originalkorpus vergleicht 1858 finanzielle Belege und 16 reine Hinweise aus 2224 Originaltexten. 350 Varianten sind geschützt. Alle zuvor akzeptierten Belege blieben im Vergleich erhalten.
 
 Für mehrwährungsfähige PDF-Adapter wie ebase und Swissquote lässt sich je Buchungswährung ein vorhandenes Konto auswählen. Bei Kontoüberträgen wird das gleichwährige Gegenkonto separat gewählt.
+
+- **Bank SLM.** CHF- und EUR-Wertpapierhandel und Dividenden mit Valor, ISIN, Quellensteuer und Bestandswertpapieren.
+- **Credit Suisse.** Kauf, Verkauf und Erträge mit separat ausgewiesenen Gebührenrückvergütungen. Ein Originalverkauf mit widersprüchlichem Rabatt bleibt gesperrt.
+- **DADAT.** EUR-Auszüge, Dividenden, Käufe und Umbuchungen mit ausdrücklich gewähltem EUR-Gegenkonto. Acht Originale mit Storno, Abweichungen oder unklarer Zuordnung bleiben gesperrt.
+- **FIL Fondsbank.** Fondsabrechnungen mit Kauf, Verkauf, Erträgen und Depotentgelt. Ein widersprüchlicher Entgeltverkauf bleibt gesperrt.
+- **Fondsdepot Bank.** Fonds-Käufe und -Verkäufe, Erträge, Wiederanlage, Gebühren und separate Steuererstattungen.
+- **Hypothekarbank Lenzburg.** Wertpapierhandel, Erträge und Titelrückzahlung mit FX und Quellensteuern. Zusätzlich elf Originalfälle mit bereits vorhandenem CHF-Wertpapier.
+- **KBC.** Wertpapierhandel, Erträge und Kontoauszüge mit expliziter EUR- und USD-Kontozuordnung. Ein widersprüchlicher Fremdwährungsbeleg bleibt geschützt.
+- **Keytrade.** Deutsch-, französisch- und niederländischsprachiger Handel und Erträge, EUR und USD mit belgischen Steuern und Provision.
+- **Liechtensteinische Landesbank.** Wertpapierhandel, Ausschüttungen, Kontoauszüge und Originalhinweis für Festgeld. Storno, unbewerteter Depoteingang und unsaldierter Depotauszug bleiben gesperrt.
+- **MLP Banking.** EUR-Käufe und -Verkäufe, Erträge und Depotauszüge. Separat einzulesende Wertpapierumsätze und nicht eindeutig belegte Altentgelte werden angezeigt.
+- **neon.** CHF-Simply3a-Tagesauszüge mit Fondskäufen und -verkäufen, Einzahlungen, Verwaltungsgebühren und vollständigem Saldenabgleich.
+- **Santander Consumer Bank.** Fondsabrechnungen, Ausschüttungen und deutsche und österreichische Kontoauszüge mit Salden, Valuta und Zinssteuern.
+- **Tiger Brokers.** USD-Kontoauszüge mit Handel, Erträgen und Einzahlungen. Sieben Originale mit abweichenden Dividendeneinheiten oder ausgelassenen Zeilen bleiben gesperrt.
+- **UBS.** Schweizer und internationale Wertpapierabrechnungen mit Gebühren, Erträgen, Währungsumrechnung und Bestandswertpapieren.
+- **Zürcher Kantonalbank.** CHF- und Fremdwährungsabrechnungen, Kauf, Verkauf, Erträge und frankly-Fondszeichnung mit Valor.
 
 - **Alpian.** CHF-Einzelbelege für Handel, Dividenden, Gebühren und Zahlungen, einschließlich belegter EUR-Devisenabrechnungen. Zwei verwaltete Portfolioauszüge bleiben geschützt.
 - **Arkéa Direct Bank.** Wertpapierhandel, Erträge, PEA-Liquidität und Finanztransaktionssteuern mit dateiübergreifendem Abgleich.

@@ -1,0 +1,891 @@
+{
+  "bank": "keytradebank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-11-30T16:37:39",
+          "currency": "EUR",
+          "source": "Aankoop01.txt",
+          "note": "Limit (178,30 EUR)",
+          "exDate": null,
+          "amount": "358523",
+          "shares": "2000000000",
+          "fees": "1495",
+          "taxes": "428",
+          "isin": "IE00B3YLTY66",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "SPDR ACWI IMI",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "428",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Aankoop01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-10-19T11:53:03",
+          "currency": "EUR",
+          "source": "Achat01.txt",
+          "note": "Limit (16 EUR)",
+          "exDate": null,
+          "amount": "496399",
+          "shares": "31000000000",
+          "fees": "2495",
+          "taxes": "0",
+          "isin": "DE000A14KEB5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "HOME24 SE  INH O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-12-13T16:24:15",
+          "currency": "EUR",
+          "source": "Achat02.txt",
+          "note": "Limit (74,50 EUR)",
+          "exDate": null,
+          "amount": "150272",
+          "shares": "2000000000",
+          "fees": "750",
+          "taxes": "522",
+          "isin": "BE0003565737",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "KBC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "522",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "750",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-11-26T13:25:24",
+          "currency": "EUR",
+          "source": "Achat03.txt",
+          "note": "Limit (46,30 EUR)",
+          "exDate": null,
+          "amount": "70443",
+          "shares": "1500000000",
+          "fees": "750",
+          "taxes": "243",
+          "isin": "BE0974274061",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "KINEPOLIS GROUP",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "243",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "750",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-11-05T11:25:43",
+          "currency": "EUR",
+          "source": "Achat04.txt",
+          "note": "Market",
+          "exDate": null,
+          "amount": "93157",
+          "shares": "2100000000",
+          "fees": "750",
+          "taxes": "322",
+          "isin": "BE0003565737",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "KBC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "322",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "750",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Achat04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2020-07-01T00:00",
+          "currency": "EUR",
+          "source": "Dividende01.txt",
+          "note": "Belegnr.: CPN / 555091",
+          "exDate": null,
+          "amount": "567",
+          "shares": "2200000000",
+          "fees": "0",
+          "taxes": "203",
+          "isin": "DE0007165607",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "SARTORIUS AG O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "203",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-02-03T00:00",
+          "currency": "EUR",
+          "source": "Dividende02.txt",
+          "note": "Nr. Quit.: CPN / 583554",
+          "exDate": null,
+          "amount": "4565",
+          "shares": "31000000000",
+          "fees": "0",
+          "taxes": "1635",
+          "isin": "DE000A0JL9W6",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VERBIO VER.BIOENERGIE  ON",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1635",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2016-12-29T00:00",
+          "currency": "USD",
+          "source": "Dividende03.txt",
+          "note": "Belegnr.: CPN / 389876",
+          "exDate": null,
+          "amount": "106",
+          "shares": "2500000000",
+          "fees": "0",
+          "taxes": "19",
+          "isin": "US6516391066",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "NEWMONT MINING CORPORATION",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "19",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-01-11T00:00",
+          "currency": "EUR",
+          "source": "Dividende04.txt",
+          "note": "Numéro de réf. : 4796214/01",
+          "exDate": null,
+          "amount": "1189",
+          "shares": "3500000000",
+          "fees": "0",
+          "taxes": "1121",
+          "isin": "FR0000120271",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "TOTALENERGIES",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "612",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "509",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2021-11-17T00:00",
+          "currency": "EUR",
+          "source": "Dividende05.txt",
+          "note": "Numéro de réf. : 5612890/01 T",
+          "exDate": null,
+          "amount": "3360",
+          "shares": "1600000000",
+          "fees": "0",
+          "taxes": "1440",
+          "isin": "BE0003565737",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "KBC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "1440",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2022-12-23T00:00",
+          "currency": "USD",
+          "source": "Dividende06.txt",
+          "note": "Ref. nummer : 9445863/01",
+          "exDate": null,
+          "amount": "880",
+          "shares": "8100000000",
+          "fees": "0",
+          "taxes": "599",
+          "isin": "US92189F7915",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "VANECK VECTORS ETF TRUST JUNIOR GOLD MINERS USD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "222",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "377",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Dividende06.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2021-03-15T12:31:50",
+          "currency": "EUR",
+          "source": "Kauf01.txt",
+          "note": "Limit (11,79 EUR)",
+          "exDate": null,
+          "amount": "199439",
+          "shares": "16800000000",
+          "fees": "1495",
+          "taxes": "0",
+          "isin": "LU1781541179",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "LYXOR CORE WORLD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "1495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-10-19T11:53:03",
+          "currency": "EUR",
+          "source": "Kauf02.txt",
+          "note": "Limit (16 EUR)",
+          "exDate": null,
+          "amount": "496399",
+          "shares": "31000000000",
+          "fees": "2495",
+          "taxes": "0",
+          "isin": "DE000A14KEB5",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "HOME24 SE  INH O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2020-05-13T09:56:05",
+          "currency": "EUR",
+          "source": "Kauf03.txt",
+          "note": "Limit (277 EUR)",
+          "exDate": null,
+          "amount": "611895",
+          "shares": "2200000000",
+          "fees": "2495",
+          "taxes": "0",
+          "isin": "DE0007165607",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "SARTORIUS AG O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2016-06-16T09:45:18",
+          "currency": "USD",
+          "source": "Kauf04.txt",
+          "note": "Limit (37,45 USD)",
+          "exDate": null,
+          "amount": "95395",
+          "shares": "2500000000",
+          "fees": "2995",
+          "taxes": "0",
+          "isin": "US6516391066",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "NEWMONT MINING CORPORATION",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Kauf04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-02-10T15:23:42",
+          "currency": "EUR",
+          "source": "Vente01.txt",
+          "note": "Market",
+          "exDate": null,
+          "amount": "1049955",
+          "shares": "31000000000",
+          "fees": "2495",
+          "taxes": "0",
+          "isin": "DE000A0JL9W6",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "VERBIO VER.BIOENERGIE ON",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Vente01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-01-27T14:37:13",
+          "currency": "EUR",
+          "source": "Vente02.txt",
+          "note": "Market",
+          "exDate": null,
+          "amount": "88736",
+          "shares": "4000000000",
+          "fees": "750",
+          "taxes": "314",
+          "isin": "BE0003735496",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "ORANGE BELGIUM",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "314",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "750",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Vente02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-07-01T12:34:24",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Market",
+          "exDate": null,
+          "amount": "540905",
+          "shares": "2200000000",
+          "fees": "2495",
+          "taxes": "0",
+          "isin": "DE0007165607",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "SARTORIUS AG O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2017-09-11T11:09:35",
+          "currency": "USD",
+          "source": "Verkauf02.txt",
+          "note": "Limit (38,60 USD)",
+          "exDate": null,
+          "amount": "93883",
+          "shares": "2500000000",
+          "fees": "2995",
+          "taxes": "0",
+          "isin": "US6516391066",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "NEWMONT MINING CORPORATION",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-08-02T20:03:49",
+          "currency": "USD",
+          "source": "Verkoop01.txt",
+          "note": "Limit (128,30LUSD)",
+          "exDate": null,
+          "amount": "509146",
+          "shares": "4000000000",
+          "fees": "2995",
+          "taxes": "1799",
+          "isin": "US0231351067",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "AMAZON.COM INC",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "1799",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkoop01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-07-04T16:23:23",
+          "currency": "EUR",
+          "source": "Verkoop02.txt",
+          "note": "Limit (163,45 EUR)",
+          "exDate": null,
+          "amount": "567787",
+          "shares": "3500000000",
+          "fees": "2495",
+          "taxes": "2003",
+          "isin": "GB00B00FHZ82",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "GOLD BULLION SECURITIES LTD USD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "2003",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2495",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Verkoop02.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "735fde6288facd79676364e6eb58ee7929659271f97dda80aba7639c763d6820",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Aankoop01.txt",
+        "sha256": "f40789b43cd8a9b90e686b85a8ad4fcb564b7002fff1a73db569e968416e35e4"
+      },
+      {
+        "file": "Achat01.txt",
+        "sha256": "7c2105c11e299203f387ac27fc449f9fe28fa93af5ca1e2a46d53e9e69d85431"
+      },
+      {
+        "file": "Achat02.txt",
+        "sha256": "6e1464c89d801005caff5d1f4829b8c24322e0cb83267cce1167d7fe6a1005d7"
+      },
+      {
+        "file": "Achat03.txt",
+        "sha256": "c6bf1fb48ee998e609efe000b979a94742561932fda0121bfaa41d9022a2ab20"
+      },
+      {
+        "file": "Achat04.txt",
+        "sha256": "0a20c65b463be824a0d04ae34433a49fa5e69074f4f2f38d56e9d3954c413c46"
+      },
+      {
+        "file": "Dividende01.txt",
+        "sha256": "5da27314664395d1f4a3801458ebed9cb4a2b31ec0b723d72c3213df666eed7e"
+      },
+      {
+        "file": "Dividende02.txt",
+        "sha256": "0761f902c8ede624a26dff2dac4721e1f767b35d757c7e008edaa296b2d21c9c"
+      },
+      {
+        "file": "Dividende03.txt",
+        "sha256": "344c04f134749b419a81ca924df517a298bd5144009727b849226f8e5f8a5251"
+      },
+      {
+        "file": "Dividende04.txt",
+        "sha256": "b845e634b14d8886beb565e3f009fcb2c3bf8b06b8e41ccef7408e79c0e28a38"
+      },
+      {
+        "file": "Dividende05.txt",
+        "sha256": "ec2f52ec7a34fde29092dd547e713fb2f2a5b3229d21184a42c50fa2c3b42e59"
+      },
+      {
+        "file": "Dividende06.txt",
+        "sha256": "226c921c4b7f7c9559b571b2c23bac06606eea412e9a04dbc21d7f95f8a208f6"
+      },
+      {
+        "file": "Kauf01.txt",
+        "sha256": "c24a2c853dbec9a40896bb241d411b9fb912bfaea04090a24d9c29ccae720667"
+      },
+      {
+        "file": "Kauf02.txt",
+        "sha256": "e9dd463a0dc5400368ee8ddfd3b5d795ed12105573ba2a4e1b759f0b96bcdff8"
+      },
+      {
+        "file": "Kauf03.txt",
+        "sha256": "8a425b624bf03de02b8d36acb55beb8e21a15c3d10da069a9cad2365f519ed4b"
+      },
+      {
+        "file": "Kauf04.txt",
+        "sha256": "68d37f54695698a347e4fa8aa760977aaa121dcd9f46e18f31d329c7cca25832"
+      },
+      {
+        "file": "Vente01.txt",
+        "sha256": "7d5bfe1ef2b0e4a57e37b875231e7f2f974024fc0de1809de9a5324da270eee0"
+      },
+      {
+        "file": "Vente02.txt",
+        "sha256": "e9067f577d07a89a64acac97295b3b49dc44580b117b8abca45c879ed4887458"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "1e07b6f6e5c75f72d2ee6b5c28425cbcafd0fbd47db6d39dc054951d0c52148d"
+      },
+      {
+        "file": "Verkauf02.txt",
+        "sha256": "3ad5fbee926a7207573304551952e199927ab840066ccb5240d028a8a7c0cd5b"
+      },
+      {
+        "file": "Verkoop01.txt",
+        "sha256": "6127052cabadc6344b85083828f14129a05d803b5aeffec3aadfa392459a4020"
+      },
+      {
+        "file": "Verkoop02.txt",
+        "sha256": "fd45b7d30c5e0783488ada41f18b41ff3234c7be17d590780b8d8b4d5f26cfbe"
+      }
+    ],
+    "executedAt": "2026-11-06T12:13:58.646212+00:00"
+  }
+}

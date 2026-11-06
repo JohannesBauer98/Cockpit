@@ -371,7 +371,7 @@ private func contractEnglishDate(_ date: String) throws -> String {
   return try importDate(formatter.string(from: value))
 }
 
-private func contractSecurity(
+func contractSecurity(
   _ name: String, isin: String? = nil, code: String? = nil, ticker: String? = nil,
   currency: String, context: ImportContext, result: inout ImportPreview
 ) throws -> Security {

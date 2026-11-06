@@ -1,0 +1,17 @@
+{
+  "oracleMatched": [
+    "AccountStatement02.txt",
+    "AccountStatement03.txt",
+    "AccountStatement09_late24.txt",
+    "AccountStatement10_late24.txt"
+  ],
+  "protected": [
+    "AccountStatement01.txt",
+    "AccountStatement04.txt",
+    "AccountStatement05.txt",
+    "AccountStatement06.txt",
+    "AccountStatement07.txt",
+    "AccountStatement08.txt",
+    "AccountStatement11_late24.txt"
+  ]
+}

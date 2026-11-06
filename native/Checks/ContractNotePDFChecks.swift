@@ -31,6 +31,7 @@ func runContractNotePDFChecks() throws -> Int {
     "vzvermoegenszentrumag": "CHF",
     "vbankag": "EUR",
     "sydbankas": "DKK",
+    "neonswitzerlandag": "CHF",
   ]
   try require(
     Set(banks.map(\.bank)) == Set(currencies.keys), "Korpus der Handelsbestätigungen vollständig")
@@ -145,5 +146,14 @@ func runContractNotePDFChecks() throws -> Int {
   try require(
     !rejectedFX.errors.isEmpty && rejectedFX.transactions.isEmpty && rejectedFX.securities.isEmpty,
     "Umgedrehter V-Bank-Kurs blockiert die Abrechnung atomar")
-  return checks + 3
+  let neon = try String(
+    contentsOf: root.appendingPathComponent("neonswitzerlandag/Buy01.txt"), encoding: .utf8)
+  let badCarry = neon.replacingOccurrences(
+    of: "Carried forward  510.00", with: "Carried forward  511.00")
+  let rejectedNeon = parsePDFText(badCarry, context: context)
+  try require(
+    rejectedNeon.errors.contains(where: { $0.contains("Seitenübertrag") })
+      && rejectedNeon.transactions.isEmpty && rejectedNeon.securities.isEmpty,
+    "Fehlerhafter Neon-Seitenübertrag blockiert den gesamten Tagesauszug")
+  return checks + 4
 }
