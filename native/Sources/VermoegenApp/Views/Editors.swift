@@ -98,7 +98,9 @@ private struct EntityEditor: View {
       _priceColumn = State(initialValue: displayedColumn(row?.feedProperties?["PRICE_COLUMN"]))
       _dateFormat = State(initialValue: row?.feedProperties?["DATE_FORMAT"] ?? "")
       _jsonSettings = State(
-        initialValue: (row?.feedProperties ?? [:]).filter { jsonFeedKeys.contains($0.key) })
+        initialValue: (row?.feedProperties ?? [:]).filter {
+          HistoricalJSONQuoteDraft.keys.contains($0.key)
+        })
       _latestQuote = State(initialValue: LatestQuoteDraft(row))
       _securityAttributes = State(
         initialValue: SecurityAttributeDraft(
@@ -258,7 +260,7 @@ private struct EntityEditor: View {
             "JSON-Pfad zum Schlusskurs", text: jsonSetting("GENERIC-JSON-CLOSE"),
             prompt: Text("$.data[*].close"))
           Text(
-            "JSON-Pfade können Felder, Array-Indizes und Platzhalter enthalten. Filterausdrücke werden beim Abruf abgelehnt."
+            "JSON-Pfade unterstützen Felder, Array-Indizes, Platzhalter und einfache Filter. Nicht unterstützte Ausdrücke meldet der Abruf."
           )
           .font(.caption).foregroundStyle(.secondary)
           Section("Optionale JSON-Einstellungen") {
@@ -271,6 +273,7 @@ private struct EntityEditor: View {
             TextField(
               "Sprachregion", text: jsonSetting("GENERIC-JSON-DATE-LOCALE"), prompt: Text("de_DE"))
             TextField("Kursfaktor", text: jsonSetting("GENERIC-JSON-FACTOR"), prompt: Text("1"))
+            jsonFactorHint
           }
         }
         latestFeedFields
@@ -344,7 +347,13 @@ private struct EntityEditor: View {
     latestJSONField("CLOSE", label: "Pfad zum Schlusskurs")
     DisclosureGroup("Optionale JSON-Felder") {
       ForEach(latestJSONLabels, id: \.0) { field, label in latestJSONField(field, label: label) }
+      jsonFactorHint
     }
+  }
+
+  private var jsonFactorHint: some View {
+    Text("Neue Kursfaktoren als positive Dezimalzahl mit bis zu acht Nachkommastellen eingeben.")
+      .font(.caption).foregroundStyle(.secondary)
   }
 
   private func latestJSONField(_ field: String, label: String) -> some View {
@@ -487,31 +496,7 @@ private struct EntityEditor: View {
           row.feedProperties = properties.isEmpty ? nil : properties
         }
         if feed == "GENERIC-JSON" {
-          var properties = row.feedProperties ?? [:]
-          let changed =
-            current?.feed != feed
-            || jsonFeedKeys.contains { optional(jsonSettings[$0] ?? "") != properties[$0] }
-          if changed {
-            guard optional(jsonSettings["GENERIC-JSON-DATE"] ?? "") != nil,
-              optional(jsonSettings["GENERIC-JSON-CLOSE"] ?? "") != nil
-            else {
-              throw ViewInputError("Gib die JSON-Pfade für Datum und Schlusskurs ein.")
-            }
-            if let timezone = optional(jsonSettings["GENERIC-JSON-DATE-TIMEZONE"] ?? ""),
-              TimeZone(identifier: timezone) == nil
-            {
-              throw ViewInputError("Die JSON-Zeitzone ist ungültig.")
-            }
-            for key in jsonFeedKeys { properties[key] = optional(jsonSettings[key] ?? "") }
-            if let factor = properties["GENERIC-JSON-FACTOR"] {
-              let normalized = try WorkbenchFormat.localizedDecimal(factor, label: "Kursfaktor")
-              guard (WorkbenchFormat.decimal(normalized) ?? 0) > 0 else {
-                throw ViewInputError("Der Kursfaktor muss größer als null sein.")
-              }
-              properties["GENERIC-JSON-FACTOR"] = normalized
-            }
-          }
-          row.feedProperties = properties.isEmpty ? nil : properties
+          try HistoricalJSONQuoteDraft.apply(jsonSettings, to: &row, original: current)
         }
         try latestQuote.apply(to: &row, original: current)
         try securityAttributes.apply(to: &row, definitions: &document.securityAttributeDefinitions)
@@ -1118,11 +1103,6 @@ private let latestJSONLabels: [(String, String)] = [
   ("HIGH", "Pfad zum Tageshoch"), ("LOW", "Pfad zum Tagestief"), ("VOLUME", "Pfad zum Volumen"),
   ("DATE-FORMAT", "Datumsformat"), ("DATE-TIMEZONE", "Zeitzone"),
   ("DATE-LOCALE", "Sprachregion"), ("FACTOR", "Kursfaktor"),
-]
-
-private let jsonFeedKeys: Set<String> = [
-  "GENERIC-JSON-DATE", "GENERIC-JSON-CLOSE", "GENERIC-JSON-DATE-FORMAT",
-  "GENERIC-JSON-DATE-TIMEZONE", "GENERIC-JSON-DATE-LOCALE", "GENERIC-JSON-FACTOR",
 ]
 
 let marketCalendars: [(String, String)] = [

@@ -30,6 +30,36 @@ struct QuandlQuoteDraft {
   }
 }
 
+enum HistoricalJSONQuoteDraft {
+  private static let factorKey = "GENERIC-JSON-FACTOR"
+  static let keys = [
+    "GENERIC-JSON-DATE", "GENERIC-JSON-CLOSE", "GENERIC-JSON-DATE-FORMAT",
+    "GENERIC-JSON-DATE-TIMEZONE", "GENERIC-JSON-DATE-LOCALE", factorKey,
+  ]
+
+  static func apply(_ settings: [String: String], to security: inout Security, original: Security?)
+    throws
+  {
+    let previous = original?.feedProperties ?? [:]
+    let changes = keys.filter { (settings[$0] ?? "") != (previous[$0] ?? "") }
+    guard original?.feed != "GENERIC-JSON" || !changes.isEmpty else { return }
+    guard nonemptyJSONSetting(settings["GENERIC-JSON-DATE"]) != nil,
+      nonemptyJSONSetting(settings["GENERIC-JSON-CLOSE"]) != nil
+    else { throw ViewInputError("Gib die JSON-Pfade für Datum und Schlusskurs ein.") }
+    if let timezone = nonemptyJSONSetting(settings["GENERIC-JSON-DATE-TIMEZONE"]),
+      TimeZone(identifier: timezone) == nil
+    {
+      throw ViewInputError("Die JSON-Zeitzone ist ungültig.")
+    }
+    var properties = security.feedProperties ?? [:]
+    for key in changes {
+      let input = nonemptyJSONSetting(settings[key])
+      properties[key] = key == factorKey ? try editedJSONQuoteFactor(input) : input
+    }
+    security.feedProperties = properties.isEmpty ? nil : properties
+  }
+}
+
 struct LatestQuoteDraft {
   static let tickerKey = "TICKER-SYMBOL-LATEST"
   static let jsonFields = [
@@ -83,16 +113,10 @@ struct LatestQuoteDraft {
       {
         throw ViewInputError("Die JSON-Zeitzone für den letzten Kurs ist ungültig.")
       }
-      for field in Self.jsonFields {
-        properties[Self.jsonKey(field)] = Self.nonempty(json[field] ?? "")
-      }
-      let factorKey = Self.jsonKey("FACTOR")
-      if let factor = properties[factorKey] {
-        let normalized = try WorkbenchFormat.localizedDecimal(factor, label: "Kursfaktor")
-        guard (WorkbenchFormat.decimal(normalized) ?? 0) > 0 else {
-          throw ViewInputError("Der Kursfaktor muss größer als null sein.")
-        }
-        properties[factorKey] = normalized
+      for field in Self.jsonFields where (json[field] ?? "") != (previous.json[field] ?? "") {
+        let input = nonemptyJSONSetting(json[field])
+        properties[Self.jsonKey(field)] =
+          field == "FACTOR" ? try editedJSONQuoteFactor(input) : input
       }
     }
     if properties != (security.feedProperties ?? [:]) {
@@ -109,4 +133,17 @@ struct LatestQuoteDraft {
     let trimmed = WorkbenchFormat.trimmed(value)
     return trimmed.isEmpty ? nil : trimmed
   }
+}
+
+private func nonemptyJSONSetting(_ value: String?) -> String? {
+  value.map(WorkbenchFormat.trimmed).flatMap { $0.isEmpty ? nil : $0 }
+}
+
+private func editedJSONQuoteFactor(_ input: String?) throws -> String? {
+  guard let input else { return nil }
+  let normalized = try WorkbenchFormat.localizedDecimal(input, label: "Kursfaktor")
+  guard (WorkbenchFormat.decimal(normalized) ?? 0) > 0 else {
+    throw ViewInputError("Der Kursfaktor muss größer als null sein.")
+  }
+  return normalized
 }

@@ -639,6 +639,171 @@ try require(
 
 try checkDashboardClientSeriesAgainstOriginal()
 
+@MainActor func checkDashboardClientSeriesSelection() throws {
+  struct OriginalSelection: Decodable {
+    struct Widget: Decodable {
+      let label: String
+      let hasSelection: Bool
+      let stored: String?
+      let loaded: [String]
+    }
+    let options: [String]
+    let widgets: [Widget]
+  }
+  let originalSelection = try JSONDecoder().decode(
+    OriginalSelection.self,
+    from: Data(contentsOf: URL(fileURLWithPath: "reference/dashboard-series-selection.pp-0.90.0.json"))
+  )
+  let expectedNames = originalSelection.options
+  let options = DashboardClientSeriesSelection.options
+  let key = DashboardClientSeriesSelection.key
+  let defaults: [DashboardClientSeries] = [.totals, .investedCapital, .delta]
+  try require(
+    expectedNames.count == 19 && options.map(\.configurationName) == expectedNames
+      && Set(options.map(\.selectionLabel)).count == expectedNames.count,
+    "Die 19 Diagrammoptionen folgen der Originalreihenfolge und sind eindeutig beschriftet")
+  let interval = DashboardInterval(start: "2024-12-31", end: "2025-06-30")
+  let source = try String(contentsOfFile: "reference/dashboard-reorder.xml", encoding: .utf8)
+  let chartSource = source
+    .replacingOccurrences(of: "type=\"TOTAL_SUM\"", with: "type=\"CLIENT_DATA_SERIES_CHART\"")
+    .replacingOccurrences(
+      of: "<string>PERIOD</string><string>1Y</string>",
+      with: "<string>REPORTING_PERIOD</string><string>L1Y0</string>")
+  var document = try parsePortfolioXML(chartSource)
+  let original = document.dashboards[0]
+  let originalWidget = original.columns[0].widgets[0]
+  let ledger = try parsePortfolioXML(
+    String(contentsOfFile: "reference/payments-charges.xml", encoding: .utf8))
+  var cache = DashboardReportCache(document: ledger, costMethod: "fifo")
+  func rendered(_ widget: DashboardWidget) throws -> DashboardChartOutput {
+    let result = cache.evaluate(widget, kind: .clientSeriesChart, interval: interval)
+    if case .unavailable(let reason) = result.report { throw CheckFailure(description: reason) }
+    guard case .chart(let chart, isReturn: false) = result.report else {
+      throw CheckFailure(description: "Konfigurierte Reihe erreicht den Dashboard-Renderer nicht")
+    }
+    return chart
+  }
+  var draft = original
+  var chosen = originalWidget
+  try require(
+    originalWidget.sourcePath != nil
+      && DashboardClientSeriesSelection(chosen.configuration[key]).editorSeries == defaults,
+    "Ein importiertes Widget ohne Auswahl beginnt mit den drei Standardreihen")
+  for option in defaults {
+    DashboardClientSeriesSelection.set(option, enabled: false, in: &chosen)
+  }
+  let empty = DashboardClientSeriesSelection(chosen.configuration[key])
+  let emptyChart = try rendered(chosen)
+  try require(
+    empty.code == "" && empty.editorSeries.isEmpty
+      && emptyChart.series.map(\.id) == defaults.map(\.rawValue),
+    "Letzte Abwahl schreibt explizit leer, der neu aufgebaute Renderer verwendet den Standard")
+  var emptyWidget = original.columns[0].widgets[1]
+  for option in defaults {
+    DashboardClientSeriesSelection.set(option, enabled: false, in: &emptyWidget)
+  }
+  for option in options.reversed() {
+    DashboardClientSeriesSelection.set(option, enabled: true, in: &chosen)
+  }
+  try require(
+    chosen.configuration[key] == expectedNames.joined(separator: ","),
+    "Auswahl unabhängig von der Klickreihenfolge in originaler EnumSet-Reihenfolge gespeichert")
+  DashboardClientSeriesSelection.set(.dailyReturn, enabled: true, in: &chosen)
+  let allChart = try rendered(chosen)
+  try require(
+    allChart.series.map(\.id) == options.map(\.rawValue)
+      && allChart.series.map(\.label) == options.map(\.selectionLabel),
+    "Alle gespeicherten Optionen erreichen den tatsächlichen Renderer, ohne Tagesrendite")
+  for option in options where ![.dividends, .accumulatedDividends, .fees].contains(option) {
+    DashboardClientSeriesSelection.set(option, enabled: false, in: &chosen)
+  }
+  let selectedChart = try rendered(chosen)
+  try require(
+    selectedChart.series.map(\.id) == ["dividends", "dividends_accumulated", "fees"]
+      && selectedChart.series[0].points.first(where: { $0.id == "2025-06-01" })?.value == 12.34
+      && selectedChart.series[2].points.first(where: { $0.id == "2025-06-02" })?.value == 1.23,
+    "Teilmenge erreicht echte Dividenden- und Gebührenwerte mit getrennten Kurven")
+  try require(
+    chosen.sourcePath == originalWidget.sourcePath
+      && chosen.configuration.filter { $0.key != key } == originalWidget.configuration,
+    "Die Auswahl verändert ausschließlich CLIENT_DATA_SERIES")
+  var reset = DashboardWidget(
+    type: chosen.type, label: "Reset", configuration: [key: "", "HEIGHT": "BIGGER"])
+  DashboardClientSeriesSelection.reset(in: &reset)
+  let resetChart = try rendered(reset)
+  try require(
+    reset.configuration == ["HEIGHT": "BIGGER"]
+      && resetChart.series.map(\.id) == defaults.map(\.rawValue),
+    "Zurücksetzen entfernt ausschließlich die eigene Einstellung und stellt den Standard wieder her")
+  var mixed = original.columns[1].widgets[0]
+  mixed.configuration[key] = "FEES,TOTALS,FEES,FUTURE_SERIES,TAXES"
+  let untouched = mixed
+  DashboardClientSeriesSelection.set(.interest, enabled: true, in: &mixed)
+  DashboardClientSeriesSelection.reset(in: &mixed)
+  let mixedChart = try rendered(mixed)
+  try require(
+    mixed == untouched && mixedChart.series.map(\.id) == ["totals", "fees"]
+      && !mixedChart.warnings.isEmpty,
+    "Unbekannter Eintrag bleibt unverändert und stoppt das Laden wie im Original")
+  let unsupported = DashboardClientSeriesSelection("DELTA_PERCENTAGE,DIVIDENDS")
+  let importedOrder = DashboardClientSeriesSelection("TAXES,TOTALS,TAXES,")
+  try require(
+    !unsupported.isEditable && unsupported.chartSeries == defaults
+      && importedOrder.isEditable && importedOrder.chartSeries == [.totals, .taxes],
+    "Unbekannter erster Wert führt zum Standard, gültige EnumSet-Werte werden sortiert")
+
+  draft.columns[0].widgets[0] = chosen
+  draft.columns[0].widgets[1] = emptyWidget
+  draft.columns[1].widgets[0] = mixed
+  draft.columns[1].widgets.append(reset)
+  try updateDashboardDraft(draft, original: original, in: &document)
+  let xml = try exportPortfolioXML(document)
+  let reread = try parsePortfolioXML(xml)
+  let widgets = reread.dashboards[0].columns.flatMap(\.widgets)
+  try require(
+    widgets.map { $0.configuration[key] } == [
+      "DIVIDENDS,DIVIDENDS_ACCUMULATED,FEES", "", mixed.configuration[key], nil,
+    ]
+      && widgets[0].configuration["REPORTING_PERIOD"] == "L1Y0"
+      && widgets[3].configuration["HEIGHT"] == "BIGGER",
+    "XML-Rundlauf bewahrt kanonische Auswahl, explizite Leere, unbekannte Werte und Reset")
+  try require(
+    widgets[0].sourcePath == originalWidget.sourcePath
+      && xml.contains("<unknownData marker=\"A\">alpha</unknownData>")
+      && xml.contains("extension=\"keep-config\"") && xml.contains("reference=\"../unknownData[1]\""),
+    "Originalknoten, fremde Konfiguration und XML-Verweis bleiben erhalten")
+  let xmlChart = try rendered(widgets[0])
+  try require(
+    xmlChart.series.map(\.id) == selectedChart.series.map(\.id),
+    "Nach erneutem XML-Import wird dieselbe Teilmenge gerendert")
+  try require(widgets.count == originalSelection.widgets.count, "Vier PP-Originalfälle im XML-Export")
+  for (widget, sample) in zip(widgets, originalSelection.widgets) {
+    let chart = try rendered(widget)
+    try require(
+      widget.label == sample.label && widget.configuration[key] == sample.stored
+        && (widget.configuration[key] != nil) == sample.hasSelection
+        && chart.series.map { $0.id.uppercased() } == sample.loaded,
+      "XML-Konfiguration und ausgewählte Diagrammreihen stimmen mit PP AspectConfig überein")
+  }
+  if let path = ProcessInfo.processInfo.environment["PP_DASHBOARD_SELECTION_XML_OUTPUT"] {
+    // The preservation fixture contains future XML fields that PP 0.90.0 rejects.
+    // Reuse the exact typed editor output in a second, schema-compatible export.
+    var compatible = ledger
+    let columns = draft.columns.map { column in
+      DashboardColumn(
+        weight: column.weight,
+        widgets: column.widgets.map { widget in
+          DashboardWidget(type: widget.type, label: widget.label, configuration: widget.configuration)
+        })
+    }
+    let dashboard = Dashboard(id: draft.id, name: draft.name, columns: columns)
+    try updateDashboardDraft(dashboard, original: nil, in: &compatible)
+    try exportPortfolioXML(compatible).write(toFile: path, atomically: true, encoding: .utf8)
+  }
+}
+
+try checkDashboardClientSeriesSelection()
+
 @MainActor func checkDashboardOpeningPayments() throws {
   struct Golden: Decodable {
     struct Sample: Decodable {
@@ -875,6 +1040,37 @@ try require(
     && separateFeed.feedProperties?["GENERIC-JSON-FACTOR-LATEST"] == "0.5"
     && separateFeed.feedProperties?["TICKER-SYMBOL-LATEST"] == "ALT",
   "Separater letzter Kurs speichert eigene PP-Felder und lässt Historienkonfiguration erhalten")
+var importedJSON = Security(
+  id: "imported-json", name: "Importierte JSON-Quelle", currency: "EUR",
+  feed: "GENERIC-JSON", latestFeed: "GENERIC-JSON",
+  feedProperties: [
+    "GENERIC-JSON-DATE": "$.historicalDate", "GENERIC-JSON-CLOSE": "$.historicalClose",
+    "GENERIC-JSON-FACTOR": "1e-3", "GENERIC-JSON-DATE-LATEST": "$.latestDate",
+    "GENERIC-JSON-CLOSE-LATEST": "$.latestClose", "GENERIC-JSON-FACTOR-LATEST": "1e-3",
+    "ORIGINAL-FIELD": "behalten",
+  ])
+let beforeJSON = importedJSON
+var historicalJSON = beforeJSON.feedProperties ?? [:]
+historicalJSON["GENERIC-JSON-CLOSE"] = "$.historicalNew"
+try HistoricalJSONQuoteDraft.apply(historicalJSON, to: &importedJSON, original: beforeJSON)
+var editedLatestJSON = LatestQuoteDraft(beforeJSON)
+editedLatestJSON.json["CLOSE"] = "$.latestNew"
+try editedLatestJSON.apply(to: &importedJSON, original: beforeJSON)
+try require(
+  importedJSON.feedProperties?["GENERIC-JSON-CLOSE"] == "$.historicalNew"
+    && importedJSON.feedProperties?["GENERIC-JSON-CLOSE-LATEST"] == "$.latestNew"
+    && importedJSON.feedProperties?["GENERIC-JSON-FACTOR"] == "1e-3"
+    && importedJSON.feedProperties?["GENERIC-JSON-FACTOR-LATEST"] == "1e-3"
+    && importedJSON.feedProperties?["ORIGINAL-FIELD"] == "behalten",
+  "Pfadänderungen bewahren die originalen Exponentialfaktoren für Historie und letzten Kurs")
+historicalJSON["GENERIC-JSON-FACTOR"] = "0,125"
+editedLatestJSON.json["FACTOR"] = ""
+try HistoricalJSONQuoteDraft.apply(historicalJSON, to: &importedJSON, original: beforeJSON)
+try editedLatestJSON.apply(to: &importedJSON, original: beforeJSON)
+try require(
+  importedJSON.feedProperties?["GENERIC-JSON-FACTOR"] == "0.125"
+    && importedJSON.feedProperties?["GENERIC-JSON-FACTOR-LATEST"] == nil,
+  "Bewusst geänderte Faktoren werden validiert oder beim Leeren entfernt")
 var inheritedFeed = separateFeed
 var inheritedDraft = LatestQuoteDraft(separateFeed)
 inheritedDraft.feed = ""

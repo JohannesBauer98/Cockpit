@@ -168,3 +168,8 @@ Der vorangehende native Release `20261106T012909Z-33c1fd6d` bestand 3480 Prüfun
 ## Historischer Stand ed58925
 
 Release `20261106T015837Z-0b9ff562`: 3639 native Prüfungen in Debug und Release, 207 Ansichtsprüfungen, 18 Factorytests; PDF547/594. Dieser Stand führte originale HTML-Tabellenregeln, korrigierte Depotdetails, kontextbezogene Importe und zusätzliche Postbank-Erträge zusammen. Der danach vollständig geprüfte Zwischenstand mit3797/216/19 wurde wegen neu entdeckter Diagrammabweichungen nicht verpackt. Nettozins- und Starttagkorrekturen wurden anschließend separat originalverglichen und in einem neuen Gesamtprüflauf gesichert.
+
+
+## Historischer Stand c814c38
+
+Release `20261106T025052Z-cfb714a1`: 3817 native Prüfungen in Debug und Release (930 Core, 1199 IO, 77 SQLite, 1533 Marktdaten, sieben Anmeldung, 71 private Vergleiche), 600 Ansichtsprüfungen und 19 Factorytests. Der Korpus enthielt 549 finanzielle Matches plus einen expliziten Skip bei 594 Belegen. Variable Kurs-URLs, generische Abrufzyklen und die originalverglichenen Nettozins-/Starttagkorrekturen waren enthalten. Der folgende Erweiterungslauf wurde vor der Verpackung wegen einer Eurostat-Regression abgebrochen; erst nach getrennter Anbieterbehandlung wurde ein neuer vollständiger Checkpoint erstellt.

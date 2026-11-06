@@ -1,0 +1,1045 @@
+{
+  "cases": [
+    {
+      "id": "number-integer",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1234}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123400000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "number-decimal",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1234.56}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "number-exponent",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1e3}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "number-small",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":0.000000015}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "2",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "number-zero",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":0}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "number-negative",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":-12.5}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "number-tooLarge",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":92233720369}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Long",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "number-true",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":true}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Boolean",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "number-null",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":null}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "null",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "string-1,234.56",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1,234.56\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-1.234,56",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1.234,56\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123400000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-1e3",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1e3\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-1E3",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1E3\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-1E+3",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1E+3\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-1e+3",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1e+3\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-1e-3",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1e-3\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-5E-1",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"5E-1\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "50000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-.5",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\".5\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "50000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-0.5",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"0.5\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "50000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-+1",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"+1\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": [
+        "IOException"
+      ]
+    },
+    {
+      "id": "string--1",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"-1\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "string-0",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"0\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "string-N/A",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"N/A\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "string-null",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"null\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "string-NaN",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"NaN\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "string-.",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\".\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "string-1 234",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"1 234\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "100000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string- 12",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\" 12\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [],
+      "errors": [
+        "IOException"
+      ]
+    },
+    {
+      "id": "string-12 USD",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"12 USD\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-12.345678905",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"12.345678905\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1234567891",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "string-999999999999999999999999999999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":\"999999999999999999999999999999\"}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.String",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "687399551300673280",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "factor-0.01",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":123.45}]",
+      "factor": "0.01",
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123450000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "factor--1",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":123.45}]",
+      "factor": "-1",
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "factor-0",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":123.45}]",
+      "factor": "0",
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "factor-1e-3",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":123.45}]",
+      "factor": "1e-3",
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "12345000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "factor-100000000000000000000",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":123.45}]",
+      "factor": "100000000000000000000",
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "precision-1.23456789499999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1.23456789499999}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456789",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "precision-1.234567894999999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1.234567894999999}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456789",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "precision-1.2345678949999999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1.2345678949999999}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456789",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "precision-1.23456789499999999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1.23456789499999999}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.math.BigDecimal",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456789",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "precision-1.234567894999999999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1.234567894999999999}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.math.BigDecimal",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456789",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "precision-1.234567894999999999999999999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1.234567894999999999999999999}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.math.BigDecimal",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456789",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "precision-1.2345678950000001",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":1.2345678950000001}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Double",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "123456790",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "precision-0.00000000499999999999999",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":0.00000000499999999999999}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.math.BigDecimal",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "precision-0.00000000500000000000001",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":0.00000000500000000000001}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.math.BigDecimal",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-0.000000000000001",
+      "body": "[{\"date\":0.000000000000001,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "1970-01-01"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-0.00000000000001",
+      "body": "[{\"date\":0.00000000000001,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "1970-01-01"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-0.0000000000000000000000001",
+      "body": "[{\"date\":0.0000000000000000000000001,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.math.BigDecimal",
+      "closeType": "java.lang.Integer",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "date-precision-1.00000000000000",
+      "body": "[{\"date\":1.00000000000000,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "1970-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-1735776000.00000",
+      "body": "[{\"date\":1735776000.00000,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-1735776000.00001",
+      "body": "[{\"date\":1735776000.00001,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-1735776000.000001",
+      "body": "[{\"date\":1735776000.000001,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-1735776000.0000001",
+      "body": "[{\"date\":1735776000.0000001,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-precision-1735776000.00000000000000001",
+      "body": "[{\"date\":1735776000.00000000000000001,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.math.BigDecimal",
+      "closeType": "java.lang.Integer",
+      "prices": [],
+      "errors": []
+    },
+    {
+      "id": "date-1735776000.9",
+      "body": "[{\"date\":1735776000.9,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-1735776000000.9",
+      "body": "[{\"date\":1735776000000.9,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-20090.9",
+      "body": "[{\"date\":20090.9,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date--1.9",
+      "body": "[{\"date\":-1.9,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Double",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "1969-12-31"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-\"1735776000.9\"",
+      "body": "[{\"date\":\"1735776000.9\",\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "exception": "java.lang.NumberFormatException: For input string: \"1735776000.9\""
+    },
+    {
+      "id": "date-1735776000",
+      "body": "[{\"date\":1735776000,\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.Integer",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "date-\"1735776000\"",
+      "body": "[{\"date\":\"1735776000\",\"close\":12}]",
+      "factor": null,
+      "aux": false,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1200000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "aux-null",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":10,\"high\":null,\"low\":null,\"volume\":null}]",
+      "factor": null,
+      "aux": true,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "0",
+          "low": "0",
+          "high": "0",
+          "scaled": "1000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "aux-na",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":10,\"high\":\"N/A\",\"low\":\"N/A\",\"volume\":\"-1\"}]",
+      "factor": null,
+      "aux": true,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-1",
+          "low": "-1",
+          "high": "-1",
+          "scaled": "1000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "aux-numeric",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":10,\"high\":12.5,\"low\":9.5,\"volume\":12.9}]",
+      "factor": null,
+      "aux": true,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "12",
+          "low": "950000000",
+          "high": "1250000000",
+          "scaled": "1000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "aux-string",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":10,\"high\":\"1,234.56\",\"low\":\".5\",\"volume\":\"12.5\"}]",
+      "factor": null,
+      "aux": true,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "13",
+          "low": "50000000",
+          "high": "100000000",
+          "scaled": "1000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "aux-negative",
+      "body": "[{\"date\":\"2025-01-02\",\"close\":10,\"high\":-2,\"low\":-1,\"volume\":-2}]",
+      "factor": null,
+      "aux": true,
+      "dateType": "java.lang.String",
+      "closeType": "java.lang.Integer",
+      "prices": [
+        {
+          "volume": "-2",
+          "low": "-100000000",
+          "high": "-200000000",
+          "scaled": "1000000000",
+          "date": "2025-01-02"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "method": "GenericJSONQuoteFeed.parse full offline",
+  "provenance": {
+    "engine": "Portfolio Performance 0.90.0",
+    "commit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "sourceSha256": "d289df2105a17f933c52fe828d5e409bb2bf2db032a10a6c98974e3d7ad79483",
+    "runnerSha256": "b4af587fd9ab85263127b895665e58c8d3a754dd55555226c43917e0224d714c",
+    "executedAtUTC": "2026-11-06T03:21:19.082009+00:00"
+  }
+}

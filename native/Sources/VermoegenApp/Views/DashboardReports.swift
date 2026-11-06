@@ -268,7 +268,7 @@ struct DashboardReportCache {
       if kind == .fire { return fireReport(widget, series: series, interval: interval) }
       if kind == .clientSeriesChart {
         let chart = configuredClientChart(
-          widget.configuration["CLIENT_DATA_SERIES"], timeline: series.timeline,
+          widget.configuration[DashboardClientSeriesSelection.key], timeline: series.timeline,
           openingPayments: openingPayments(
             for: scope, interval: interval, timeline: series.timeline))
         return DashboardReportResult(

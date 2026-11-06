@@ -65,7 +65,7 @@ func runJSONArraySelectorChecks() async throws -> Int {
   }
   let body = Data(#"{"rows":[{"date":"2025-01-01","close":10},{"date":"2025-01-02","close":20}]}"#.utf8)
   let defaults = ["GENERIC-JSON-DATE": "$.rows[*].date", "GENERIC-JSON-CLOSE": "$.rows[*].close"]
-  for path in ["$.rows[:].date", "$.rows[0:2:1].date", "$.rows[0,,1].date", "$.rows[?(@.close>0)].date", "$..date"] {
+  for path in ["$.rows[:].date", "$.rows[0:2:1].date", "$.rows[0,,1].date", "$.rows[?(@.close === 10)].date", "$..date"] {
     var rejected = false
     do { _ = try parseJSONQuotes(body, properties: defaults.merging(["GENERIC-JSON-DATE": path]) { _, new in new }) }
     catch { rejected = true }

@@ -1438,7 +1438,7 @@
     "id": "pdf.FinTechGroupBankPDFExtractor",
     "title": "PDF-Adapter FinTechGroupBank",
     "owner": "verification",
-    "status": "planned",
+    "status": "active",
     "dependsOn": [
       "pdf-framework"
     ],
@@ -1450,8 +1450,11 @@
       "Buchungsart, Datum, Betrag, Währung, Stückzahl, Gebühren, Steuern und FX exakt vergleichen.",
       "Unbekannte Belegvarianten zurückweisen statt raten."
     ],
-    "scope": "Originaladapter-Inventar: vollständige Variantenabdeckung bleibt offen; einzelne nachgewiesene Regeln werden getrennt ausgewiesen.",
-    "evidence": []
+    "scope": "30 finanzielle Originalmatches bei vollständig inventarisierten 147 Flatex-/FinTech-/biw-Belegen. EUR-Einzelkäufe/-verkäufe, positive EUR-Erträge und EUR-Nominalzins; 26 Grenz-/Metadatenprüfungen. Null-FEE/TAX-Units, Notizen und Ex-Datum strikt erhalten. FX, Storno, Erstattung, negative Einnahmen, Sammel-/Konto-/Krypto-/Kapitalmaßnahmen und Original-Skips bleiben geschützt. Keine vollständige Bankparität.",
+    "evidence": [
+      "reference/native-fintechgroupbank.comparison.json",
+      "reference/native-pdf-corpus.comparison.json"
+    ]
   },
   {
     "id": "pdf.FirstradeSecuritiesIncPDFExtractor",
@@ -3280,7 +3283,7 @@
     "features": [
       "quotes.providers"
     ],
-    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Filter, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen. HTML-Tabellen sind begrenzt originalgeprüft; weitere Tabellenkonfigurationen bleiben offen. Variablen-URL-Basis ist belegt; zusätzliche Java-Datumsformate, Locales, persistenter Antwortcache und echte Anbieterseiten bleiben gesonderte Arbeit.",
+    "scope": "Finnhub/Quandl offline originalgeprüft; authentifizierte Liveabrufe offen. PortfolioReport ist im Original stillgelegt und wird nativ ausdrücklich als nicht mehr verfügbar abgewiesen. JSONPath-Bereiche/Indexlisten begrenzt originalgeprüft; Begrenzte ASCII-Filter sind originalgeprüft; weitere Filteroperatoren, rekursiver Zugriff, Schlüsselunion und Funktionen bleiben offen. HTML-Tabellen sind begrenzt originalgeprüft; weitere Tabellenkonfigurationen bleiben offen. Variablen-URL-Basis ist belegt; zusätzliche Java-Datumsformate, Locales, persistenter Antwortcache und echte Anbieterseiten bleiben gesonderte Arbeit.",
     "acceptance": [
       "Aktiven nativen Providerumfang gegen PP-Registry abgleichen; stillgelegtes PortfolioReport nicht als funktionsfähigen Provider darstellen.",
       "Bestehende Finnhub-/Quandl-Originalwerte sowie Paging/Fehler/Schlüssel-/Cache-Grenzen erhalten.",
@@ -3292,7 +3295,9 @@
       "reference/native-json-array-selectors.comparison.json",
       "reference/native-html-table.comparison.json",
       "reference/native-variable-urls.comparison.json",
-      "reference/native-generic-download.comparison.json"
+      "reference/native-generic-download.comparison.json",
+      "reference/native-json-filters.comparison.json",
+      "reference/native-json-values.comparison.json"
     ]
   },
   {

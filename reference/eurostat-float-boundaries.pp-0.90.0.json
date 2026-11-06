@@ -1,0 +1,30 @@
+{
+  "provider": "EUROSTAT",
+  "method": "EurostatHICPQuoteFeed.extractQuotes(String, QuoteFeedData)",
+  "quoteScale": "100000000",
+  "quotes": [
+    {
+      "date": "2025-01-01",
+      "value": "1"
+    },
+    {
+      "date": "2025-02-01",
+      "value": "100000001"
+    },
+    {
+      "date": "2025-03-01",
+      "value": "10012345679"
+    }
+  ],
+  "errors": [],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "9267c013de7eaa3a47fa277f4fb1c6dfd5a9c89cd45f48c97946b624375538ae",
+    "harnessSha256": "fae3cd9481a0b42e424959b1920868af07020a4e8be2c0e58f7251a59db54651",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-06T03:39:00.819749+00:00"
+  }
+}

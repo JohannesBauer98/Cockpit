@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-06T02:10:43Z",
+  "checkedAt": "2026-11-06T03:21:59Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 549,
+  "matched": 579,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -387,7 +387,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:07.833182+00:00",
+        "executedAt": "2026-11-06T03:15:38.861921+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -738,7 +738,7 @@
             "sha256": "0bb63218752c04aee1e64c108d0f3b829ced190659ce700de408b6c1bd44a951"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -919,7 +919,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:08.984746+00:00",
+        "executedAt": "2026-11-06T03:15:40.041778+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -1086,7 +1086,7 @@
             "sha256": "23894f2726e29f8b0502c9a30533ef0afe2bc7b5de81957c90d69be84ce57921"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -1494,7 +1494,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:10.258351+00:00",
+        "executedAt": "2026-11-06T03:15:41.323508+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -1873,7 +1873,7 @@
             "sha256": "cd777012ea65d7d314028aaf28d638e6b400323ea8697d0aa7cf7f85e95217cc"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -2121,7 +2121,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:11.465661+00:00",
+        "executedAt": "2026-11-06T03:15:42.519940+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -2352,7 +2352,7 @@
             "sha256": "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -2550,7 +2550,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:12.623585+00:00",
+        "executedAt": "2026-11-06T03:15:43.708544+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -2725,7 +2725,7 @@
             "sha256": "ee14218556651321559ff2354439befd89ed6c8fdae5a413d2538e0f1bc58392"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -3147,7 +3147,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:14.034661+00:00",
+        "executedAt": "2026-11-06T03:15:45.239383+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -3534,7 +3534,7 @@
             "sha256": "153ae9295b82e7f680155fbf062cd12c3f60ba77e5fad4cd78be56991d5c571b"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -3879,7 +3879,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:15.312600+00:00",
+        "executedAt": "2026-11-06T03:15:46.724569+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -4198,7 +4198,7 @@
             "sha256": "6342455d2810998ff8b19322d7b77960b0a4fb5530320e96739f58dc0c663ab1"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -4410,7 +4410,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:16.496537+00:00",
+        "executedAt": "2026-11-06T03:15:48.041825+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -4581,7 +4581,7 @@
             "sha256": "43b77a34b32ca9d55dbaea88edc3a90de5f943b92ca42258bc7ed079aec5f6c1"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -4699,7 +4699,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:17.622811+00:00",
+        "executedAt": "2026-11-06T03:15:49.276301+00:00",
         "fixtures": [
           {
             "file": "Dividende01.txt",
@@ -4794,7 +4794,7 @@
             "sha256": "f7d3ec6b1b4b713882025e561162d1949693c86a41edb3771341f6f9372f43dc"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
@@ -4952,7 +4952,7 @@
         "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
         "engine": "Portfolio Performance",
-        "executedAt": "2026-11-06T02:10:18.789225+00:00",
+        "executedAt": "2026-11-06T03:15:50.545817+00:00",
         "fixtures": [
           {
             "file": "Depotauszug01.txt",
@@ -5083,19 +5083,1566 @@
             "sha256": "017b070f07ae4ebaf1b73f78139995b32a86ace7fe03b867996e10f2ef40cd92"
           }
         ],
-        "harnessSha256": "98af61f6c007b2a1f38ecf692ab078ecb6b440a160753956fdb01b644482dd4e",
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
         "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
         "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
         "version": "0.90.0"
       },
       "skipped": 1,
       "total": 32
+    },
+    {
+      "bank": "fintechgroupbank",
+      "cases": [
+        {
+          "file": "FinTechDividende01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechDividende02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechDividende03.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FinTechDividende04.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FinTechDividende05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechDividende06.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf06.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf07.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf08.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechKauf09.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+          ],
+          "file": "FinTechKauf10.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex-Storno benötigt die ursprüngliche Buchung"
+          ],
+          "file": "FinTechKaufStorno01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechKontoauszug01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechKontoauszug02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechKontoauszug03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechKontoauszug04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechKontoauszug05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechKontoauszug06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechSammelabrechnung01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechSammelabrechnung02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechSammelabrechnung03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechSammelabrechnung04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechSammelabrechnung05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechSammelabrechnung06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FinTechSammelabrechnung07.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Geldzeile ohne bekannte Brutto-/Kosten-/Informationszuordnung"
+          ],
+          "file": "FinTechVerkauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FinTechVerkauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechVerkauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FinTechVerkauf04.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FinTechWertpapierAusgang01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FinTechWertpapierAusgang02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FinTechWertpapierAusgang03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FinTechWertpapierAusgang04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FinTechWertpapierAusgang05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FinTechWertpapierAusgang06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FinTechWertpapierEingang01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDeGiroDepotServiceGebuehr01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDeGiroSammelabrechnung01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDeGiroSammelabrechnung02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDeGiroSammelabrechnung03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDeGiroSammelabrechnung04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDeGiroSammelabrechnung05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDeGiroSammelabrechnung06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDeGiroSammelabrechnung07.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroCryptoKauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroCryptoVerkauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroDividende01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDegiroDividende02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDegiroDividende03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+          ],
+          "file": "FlatExDegiroDividende04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroDividende05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroDividende06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroDividende07.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+          ],
+          "file": "FlatExDegiroDividende08.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+          ],
+          "file": "FlatExDegiroDividende09.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroDividende10.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex-Storno benötigt die ursprüngliche Buchung"
+          ],
+          "file": "FlatExDegiroDividende11.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Geldzeile ohne bekannte Brutto-/Kosten-/Informationszuordnung"
+          ],
+          "file": "FlatExDegiroDividende12.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+          ],
+          "file": "FlatExDegiroDividende13.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDegiroDividende14.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroDividende15.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+          ],
+          "file": "FlatExDegiroDividende16.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroDividendeReinvestGebuehren01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex-Storno benötigt die ursprüngliche Buchung"
+          ],
+          "file": "FlatExDegiroDividendeStorno01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroFusion01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroKapitalerhoehung01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroKapitalherabsetzung01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine Stückausführung erwartet; Nominalabrechnung bleibt geschützt"
+          ],
+          "file": "FlatExDegiroKauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDegiroKauf02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDegiroKauf03.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FlatExDegiroKauf04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FlatExDegiroKauf05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FlatExDegiroKauf06.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine Stückausführung erwartet; Nominalabrechnung bleibt geschützt"
+          ],
+          "file": "FlatExDegiroKauf07.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FlatExDegiroKauf08.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FlatExDegiroKauf09.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKauf10.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FlatExDegiroKauf11.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FlatExDegiroKauf12.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex-Storno benötigt die ursprüngliche Buchung"
+          ],
+          "file": "FlatExDegiroKontoauszug03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex-Storno benötigt die ursprüngliche Buchung"
+          ],
+          "file": "FlatExDegiroKontoauszug04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex-Storno benötigt die ursprüngliche Buchung"
+          ],
+          "file": "FlatExDegiroKontoauszug06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug07.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug08.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug09.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug10.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroKontoauszug11.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroRechnungsabschluss01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroSammelabrechnung08.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroSammelabrechnung09.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroSammelabrechnung10.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroSammelabrechnung11.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroSammelabrechnung12.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroSammelabrechnungCrypto01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDegiroVerkauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: negativer Verkaufserlös oder Kaufgutschrift bleibt geschützt"
+          ],
+          "file": "FlatExDegiroVerkauf02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroVerkauf03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+          ],
+          "file": "FlatExDegiroVerkauf04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroVerkauf05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+          ],
+          "file": "FlatExDegiroVerkauf06.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FlatExDegiroVerkauf07.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroVerkauf08.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroVerkauf09.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExDegiroVerkauf10.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroVorabpauschale01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroWertpapiertausch01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDegiroWertpapiertausch02.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FlatExDividende01.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDividende02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDividende03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDividende04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Wechselkurs außerhalb der belegten EUR-Abrechnung"
+          ],
+          "file": "FlatExDividende05.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: derzeit nur belegte EUR-Einzelabrechnungen"
+          ],
+          "file": "FlatExDividende06.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExDividende07.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FlatExKauf01.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExKauf02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExKontoauszug01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExKontoauszug02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExKontoauszug03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExKontoauszug04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExSammelabrechnung01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExSammelabrechnung02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExSammelabrechnung03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "FlatExSammelabrechnungDevisen01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExStockDividende01.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "FlatExVerkauf01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "FlatExVerkauf02.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Fremdwährungskosten oder Steuererstattung benötigen eigene Regeln"
+          ],
+          "file": "FlatExVerkauf03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExVerkauf04.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExVorabpauschale01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "FlatExVorabpauschale02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Brutto, Kosten/Steuern und Nettobetrag stimmen nicht überein"
+          ],
+          "file": "biwAGKauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "biwAGKauf02.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "biwAGKontoauszug01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "biwAGKontoauszug02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln"
+          ],
+          "file": "biwAGKontoauszug03.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "biwAGWertpapierAusgang01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Flatex: genau eine unterstützte Einzelabrechnung erwartet"
+          ],
+          "file": "biwAGWertpapierEingang01.txt",
+          "status": "unsupported"
+        }
+      ],
+      "matched": 30,
+      "originalProvenance": {
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine": "Portfolio Performance",
+        "executedAt": "2026-11-06T03:15:52.381154+00:00",
+        "fixtures": [
+          {
+            "file": "FinTechDividende01.txt",
+            "sha256": "ea84fbae7f312563c91972d368df19f9d682eabd54fd3beb4081c89376d1bbf6"
+          },
+          {
+            "file": "FinTechDividende02.txt",
+            "sha256": "3122c2723ffcfb18183395bc422be1233533c35b71bbc3dbdb332062e937a8af"
+          },
+          {
+            "file": "FinTechDividende03.txt",
+            "sha256": "e51a5762660ba3cc7c7cd3e6914a16e846f13daa5f48587ff719982cbc55d72c"
+          },
+          {
+            "file": "FinTechDividende04.txt",
+            "sha256": "03a076e70a893c7fac80bf0d258f1b26ce4e13f5bb17e1c2f2bfac07064dc74d"
+          },
+          {
+            "file": "FinTechDividende05.txt",
+            "sha256": "44c4ae231af0b96a6618e423cb0e9397267906c9937f4566cd23e5f002742d3a"
+          },
+          {
+            "file": "FinTechDividende06.txt",
+            "sha256": "fe0e7432ef6c7735c144de5dffaa170d0bc6581f050988d1b6c6d95b4302e5f4"
+          },
+          {
+            "file": "FinTechKauf01.txt",
+            "sha256": "488a3843839fd8638b18b581306bdea8210b907eef092135d06a55f46d289f97"
+          },
+          {
+            "file": "FinTechKauf02.txt",
+            "sha256": "64a093590d02a21267cfac0c0bf1b364ac489199a3b89cfc8b9a88a05719ea75"
+          },
+          {
+            "file": "FinTechKauf03.txt",
+            "sha256": "94b71d3268c20ce499fee849119f5413d083283900b5f69a6094ece08d98c462"
+          },
+          {
+            "file": "FinTechKauf04.txt",
+            "sha256": "a9265c45aaff566bff25f1699d8e4b83092c8408e7ec69b5d4c0abc9291688d6"
+          },
+          {
+            "file": "FinTechKauf05.txt",
+            "sha256": "71dab148d6a207e66043771c9ee540e80a20e4500517fa0650b83a37f5941512"
+          },
+          {
+            "file": "FinTechKauf06.txt",
+            "sha256": "4e5d3de37bb1b8ae41404fa32eedc75e40e2e22c5b24fafd5563d86b693c77ad"
+          },
+          {
+            "file": "FinTechKauf07.txt",
+            "sha256": "0bcb669959188f3fe0c9f2a5da54c683279845191167a06b1db3eb0f8b972c92"
+          },
+          {
+            "file": "FinTechKauf08.txt",
+            "sha256": "28370c2ed4b7c8d7bed8f9f2c94f8a288e24c67df38ac78309822274f2b895e0"
+          },
+          {
+            "file": "FinTechKauf09.txt",
+            "sha256": "0fcbbe772aa4e60d0d59473e38dc8a433a78130ca2d9e9789c42e28aacd7f9f2"
+          },
+          {
+            "file": "FinTechKauf10.txt",
+            "sha256": "6fe1ebc6fccd3087e9768e9c0be1d19a7aaf2b69458ffa44395783d3341cb3a1"
+          },
+          {
+            "file": "FinTechKaufStorno01.txt",
+            "sha256": "ac7dd186800efb3791c79bf2115841632e606ed48526bb2957b2480690a76173"
+          },
+          {
+            "file": "FinTechKontoauszug01.txt",
+            "sha256": "319f6267cef67277ebdbe47ce12fa6d31eb64f7fa032c8492762aae9430d1d9c"
+          },
+          {
+            "file": "FinTechKontoauszug02.txt",
+            "sha256": "a13aae04457c68ee5f7210297e529aecd340f709a22e3285eb00046086d2525f"
+          },
+          {
+            "file": "FinTechKontoauszug03.txt",
+            "sha256": "3a0a7849891e80eadb8964a4aec99904ca80deb59391fc8ef93f8fe95095b5f2"
+          },
+          {
+            "file": "FinTechKontoauszug04.txt",
+            "sha256": "5d047a8782a291abb2c6f5e95357a3ff01feef004a5c3528c07861915248325e"
+          },
+          {
+            "file": "FinTechKontoauszug05.txt",
+            "sha256": "4985abc4a2dd958f434f120133f71c102e2a7b090115326ce544a24f42250373"
+          },
+          {
+            "file": "FinTechKontoauszug06.txt",
+            "sha256": "09c5301da77db773b4ad7d77acf7318ec8e884ed659f3916a6ea81ab15506d16"
+          },
+          {
+            "file": "FinTechSammelabrechnung01.txt",
+            "sha256": "18ffcb123ebcdb64d55f32726ba174b502da1ba640d806f817aa5fc45785d5c2"
+          },
+          {
+            "file": "FinTechSammelabrechnung02.txt",
+            "sha256": "2e50ee937e63d2a6c18db815e19ca7700a07701d189ed5b2870f28eea5e1a2b4"
+          },
+          {
+            "file": "FinTechSammelabrechnung03.txt",
+            "sha256": "cf4372e989e7f49846f568c6219039ba294927e407307c00347927c1113dba95"
+          },
+          {
+            "file": "FinTechSammelabrechnung04.txt",
+            "sha256": "bb908587bc7e56bcc951c35ab2ae71545cfa799eb9a7c4c67d6e59a5faf8cc13"
+          },
+          {
+            "file": "FinTechSammelabrechnung05.txt",
+            "sha256": "8a1e7f032c21aeea3a025abaffefa416e008948853bc957aed40cc07a310cfd6"
+          },
+          {
+            "file": "FinTechSammelabrechnung06.txt",
+            "sha256": "0677bdd90601016e2611175b719c1dd3877685a33bd20c26f454896e2d867299"
+          },
+          {
+            "file": "FinTechSammelabrechnung07.txt",
+            "sha256": "6101a8122501898733cf052d7b5f838713bb71c395ea2f05895061e65c1adf5f"
+          },
+          {
+            "file": "FinTechVerkauf01.txt",
+            "sha256": "ae9b55c537895227ba5ec92f69ac923ec4828140e12f9fc90288821ac0ea0d32"
+          },
+          {
+            "file": "FinTechVerkauf02.txt",
+            "sha256": "a5cbfdd7bb0cd819df0a99c9b74be31b4bbbe6b11f21547750cc9d1224bceae4"
+          },
+          {
+            "file": "FinTechVerkauf03.txt",
+            "sha256": "b02b6afd4b5a677a52f792df302f6a2458cf3ff033f1e6a1a0c6142c2b97758a"
+          },
+          {
+            "file": "FinTechVerkauf04.txt",
+            "sha256": "5fc823c13f392f169f170a0d83e5f7d9750c022d709968f8b9ff7365c475fc81"
+          },
+          {
+            "file": "FinTechWertpapierAusgang01.txt",
+            "sha256": "334c88b677435f6211f30c7296b5724c446e1c86c960d6badf26e043d439d50d"
+          },
+          {
+            "file": "FinTechWertpapierAusgang02.txt",
+            "sha256": "293883207f0b4b578de6625b613ab3b6a4e7df5c7b37a011a3ed39c865fd9939"
+          },
+          {
+            "file": "FinTechWertpapierAusgang03.txt",
+            "sha256": "c8f3e2ac54a2d3fb94973f74a81cebbcf91c50e6d303a9001d03774453299a6c"
+          },
+          {
+            "file": "FinTechWertpapierAusgang04.txt",
+            "sha256": "c4ef85102888af6b9f535f32b6bf0c33db45a2197b9e48033ce616f0382e8157"
+          },
+          {
+            "file": "FinTechWertpapierAusgang05.txt",
+            "sha256": "5749e8eab345c53eb0a7857762a41e45d08a6aba4ed73864665a75bd92891866"
+          },
+          {
+            "file": "FinTechWertpapierAusgang06.txt",
+            "sha256": "201ac38da61e444e59c58cbd1d4edf2f0ede66d350165dae7bb6a11b6cd6ff0c"
+          },
+          {
+            "file": "FinTechWertpapierEingang01.txt",
+            "sha256": "fd809dc055ca6099689a9277d18ade8353ef7393ec9446edad03a4a31d445472"
+          },
+          {
+            "file": "FlatExDeGiroDepotServiceGebuehr01.txt",
+            "sha256": "11858b2b25d28a596c134d6a3a24739fe436e71b5d18cefb5e7540476299f60e"
+          },
+          {
+            "file": "FlatExDeGiroSammelabrechnung01.txt",
+            "sha256": "55c50f101b3aa3b9a682c7f7b3daf616732c1966ef9810672a9781a8cb2cfdbd"
+          },
+          {
+            "file": "FlatExDeGiroSammelabrechnung02.txt",
+            "sha256": "02e19ed7ddfa31138c10354746e9cec00c78c406551ca732e8f66a447f615d49"
+          },
+          {
+            "file": "FlatExDeGiroSammelabrechnung03.txt",
+            "sha256": "a11fee722fa113772eb531a5d4c7045e7e7612aa860a70d5b0afda2389dee79d"
+          },
+          {
+            "file": "FlatExDeGiroSammelabrechnung04.txt",
+            "sha256": "0e27dbb9202cdae00c42aa8c3644637ca5e636f2eacddb20da3ea14040c7405b"
+          },
+          {
+            "file": "FlatExDeGiroSammelabrechnung05.txt",
+            "sha256": "78e759e89c5712f084a8951380fcd2037cde1f8d4daceb9d0d78f26bee3c93ec"
+          },
+          {
+            "file": "FlatExDeGiroSammelabrechnung06.txt",
+            "sha256": "45b75c53cc7b032c41da2e1c6ceffa6445d0eff90d3f32505999c994d0f4bcbd"
+          },
+          {
+            "file": "FlatExDeGiroSammelabrechnung07.txt",
+            "sha256": "2dcdd2d1d3a87c38affc25531eb04b8c0cd6a3d0c92949738b3a8231e0da7488"
+          },
+          {
+            "file": "FlatExDegiroCryptoKauf01.txt",
+            "sha256": "0a4735e18ac571b9a2c8b6a9147b6148cfb535f5b9df17ed52794eaa635ff566"
+          },
+          {
+            "file": "FlatExDegiroCryptoVerkauf01.txt",
+            "sha256": "c65780d34d5092014c2a44b24c240060a83b405748ba09704462534e2d058557"
+          },
+          {
+            "file": "FlatExDegiroDividende01.txt",
+            "sha256": "7109b0ae02964d5e0ded832dc5e8d69a7f4372be813a85e10accc6219c7119cb"
+          },
+          {
+            "file": "FlatExDegiroDividende02.txt",
+            "sha256": "b2415854432eeabfbedd7cb50c73debc2878d90942c1ae8672178e80d70d2a9c"
+          },
+          {
+            "file": "FlatExDegiroDividende03.txt",
+            "sha256": "c695b37f17648a02884fb15caf3cbe3fa56640551f9a6d1661ed0ff4047bbeb4"
+          },
+          {
+            "file": "FlatExDegiroDividende04.txt",
+            "sha256": "a6ff9e1a43763b2a71c0f79fb18aa08f11bebab147072b5ced6e1e5a165fbc4a"
+          },
+          {
+            "file": "FlatExDegiroDividende05.txt",
+            "sha256": "c4a885734ca3a9952be059ce2d8d5a6e341c45fa1aeac6cf933f14bea5a4847e"
+          },
+          {
+            "file": "FlatExDegiroDividende06.txt",
+            "sha256": "8ca7ec6fa0b08ab9fdfdac800628dc25aef91a3915d5cbafdd59970fde77feca"
+          },
+          {
+            "file": "FlatExDegiroDividende07.txt",
+            "sha256": "08c3735d12a40d91293687e346497a52c01c8d5da0af6634831c233ebee76eab"
+          },
+          {
+            "file": "FlatExDegiroDividende08.txt",
+            "sha256": "d3f355d3d31f5c5f8fbd9c52cbf1a10ae6d8b85f1573422960b93f1313ac6d3f"
+          },
+          {
+            "file": "FlatExDegiroDividende09.txt",
+            "sha256": "e49b6fa9b84c43382285bd4181a6e3eee2b920680593c38cbc5893f4601d3272"
+          },
+          {
+            "file": "FlatExDegiroDividende10.txt",
+            "sha256": "07438dfcf72c66be4b6e27376eef71d8196555fea2436b6f4eb00a273783d105"
+          },
+          {
+            "file": "FlatExDegiroDividende11.txt",
+            "sha256": "13a04077ca1b6262b66aaf6806ede8306db716fbeedc8096242076ea1eaca3ca"
+          },
+          {
+            "file": "FlatExDegiroDividende12.txt",
+            "sha256": "a36e60ea560b048c2c13c108ce288f057780eee73539d9c68812364866fea590"
+          },
+          {
+            "file": "FlatExDegiroDividende13.txt",
+            "sha256": "55911f092fbb6851cae07423be33db5a70da0368b885634e481e8724a86cfe0e"
+          },
+          {
+            "file": "FlatExDegiroDividende14.txt",
+            "sha256": "5d78de142b386e9ad30ceb6c428e3c08dddbd004a4e4b897a1d93df717d9c568"
+          },
+          {
+            "file": "FlatExDegiroDividende15.txt",
+            "sha256": "160b9ced772ac1d4b272d37dce5215b33bb910cad7ce54ebd2531addee8d8ab3"
+          },
+          {
+            "file": "FlatExDegiroDividende16.txt",
+            "sha256": "c6e0aaf33c13f73fad59f24f1da02d7df4510bef79c4df68b29b5758c99b414b"
+          },
+          {
+            "file": "FlatExDegiroDividendeReinvestGebuehren01.txt",
+            "sha256": "f86c9180916067e3e5e44b7623ec17dc9e5a09744d0e3aa4712696bb53d99027"
+          },
+          {
+            "file": "FlatExDegiroDividendeStorno01.txt",
+            "sha256": "9c384d3bf9abe24bf7c0e387331ecc81e2c245f7df293ecf663c1ad91403601f"
+          },
+          {
+            "file": "FlatExDegiroFusion01.txt",
+            "sha256": "3a2fed5d92b47cf8f90b3d03d93fecbd6647c96e7f52d534fdeb469ea15daf0f"
+          },
+          {
+            "file": "FlatExDegiroKapitalerhoehung01.txt",
+            "sha256": "e26bfb8f71db8d13b86ba6a15599d88d75c7ddb52d6f0dbb13db5a788f58562b"
+          },
+          {
+            "file": "FlatExDegiroKapitalherabsetzung01.txt",
+            "sha256": "1c1565c5230f39b3edbda69684750d7a62ed93b94d247b0c70ab70c9a2aa5b51"
+          },
+          {
+            "file": "FlatExDegiroKauf01.txt",
+            "sha256": "165d6c6d49c350b7846951b60055cb6c3f2301095ba6034b6c458098ec032db8"
+          },
+          {
+            "file": "FlatExDegiroKauf02.txt",
+            "sha256": "b82167ab587e7f8733772d00ffd283a19d44c882da747406909b7140f08a3f9e"
+          },
+          {
+            "file": "FlatExDegiroKauf03.txt",
+            "sha256": "49d1b8eba6f29c7fbf815d4096a90b04ce7fb511a7561febaaca6866cb0b3e61"
+          },
+          {
+            "file": "FlatExDegiroKauf04.txt",
+            "sha256": "e176ee6e3e6e3d630b99bc6f5cb68b50d0a7a70a604717f1f22d19a29fb88cbe"
+          },
+          {
+            "file": "FlatExDegiroKauf05.txt",
+            "sha256": "acf595198b1f376bc388c8f23226a18d70d6547bed9ff999efc0e4a30c29a4a1"
+          },
+          {
+            "file": "FlatExDegiroKauf06.txt",
+            "sha256": "37de8021f880b82604fdb6a29ebed37ec5a5f60f53bd4b67e1a832f026daab46"
+          },
+          {
+            "file": "FlatExDegiroKauf07.txt",
+            "sha256": "500ec17e177febb43c3dafac1d1eeaa59085e20ce4025a4d61240faae89650e9"
+          },
+          {
+            "file": "FlatExDegiroKauf08.txt",
+            "sha256": "762e54f31a9579e08a92bacd5f55240896e0272abbea77e8b0b232f58b22d3f3"
+          },
+          {
+            "file": "FlatExDegiroKauf09.txt",
+            "sha256": "d54300fc9f22d13efdbb8c24a05b5b7cacfacd5f8e721ee4b4a63d1bb7d359a3"
+          },
+          {
+            "file": "FlatExDegiroKauf10.txt",
+            "sha256": "e56fec9cccb12ce9a61c3edc5258fe5ea53285e98bcb0dc453ff27dac0140a54"
+          },
+          {
+            "file": "FlatExDegiroKauf11.txt",
+            "sha256": "af6ebe0c79ee2c5a8d722c2ca49dceca9cb4f7f88a7fc386331e42fb725dcb12"
+          },
+          {
+            "file": "FlatExDegiroKauf12.txt",
+            "sha256": "8df6fadb93a5ffd5fbf71ba0287a774ae66d56727fc212dd2e608bf23913bf96"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug01.txt",
+            "sha256": "9efe81ece2d7ae59ec7d228bfd5778311700e8954f947f8a491ca904f6e46c09"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug02.txt",
+            "sha256": "e521cc24a26934d9d894a6271cbda4c7cd8aaa2308989ac2b916bc1a484d3d57"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug03.txt",
+            "sha256": "595552114edc23c987bc47d6913e075c23bfb20873f11e9978db8dc812217078"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug04.txt",
+            "sha256": "2f66a1f59cea12f852da03e8b923c16a2bfecfece6fa777bc99ec37310d55f7b"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug05.txt",
+            "sha256": "69a963a074228024ca3298f30f10c8f1e272e64fa74639943e0d7659ffc55c31"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug06.txt",
+            "sha256": "7f57d36054925c5f788abd0b090e36771f2c025d228924b470ec1ef6c7556e73"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug07.txt",
+            "sha256": "1b911e0b0a3f47d213beb0b27cbd6bfd6b9bebd4574af291b89e0bd7e8268d09"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug08.txt",
+            "sha256": "0d49016f6bbb00ea959763cd168ce5e863cb08aa4d451219ecc0dada6e9d8780"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug09.txt",
+            "sha256": "259b6318bddc2f083d74217a1f19d98b8fb200278c9b3cd088cb8289b6f83507"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug10.txt",
+            "sha256": "b155c9b2db3cb0976aee167406883ed72960ba31ca86acfccaada85f3d52c065"
+          },
+          {
+            "file": "FlatExDegiroKontoauszug11.txt",
+            "sha256": "94cd9d195e64a1a72e12160aa8c953cf875dc51a8db1c22bcbe126f24f5d591c"
+          },
+          {
+            "file": "FlatExDegiroRechnungsabschluss01.txt",
+            "sha256": "556d46372e55cc9fd1d9c66c6c0f8f675c327a2da8759aa781ddc45c3048ca60"
+          },
+          {
+            "file": "FlatExDegiroSammelabrechnung08.txt",
+            "sha256": "9963cc00cb9073eb5b6578fd8161cc95bceff6e8890604211c3f8d3369c935c6"
+          },
+          {
+            "file": "FlatExDegiroSammelabrechnung09.txt",
+            "sha256": "e704035bbc5fdc2dc57d6f6048376b7d1e9a8ab16880a50ff0793e09d813b7c9"
+          },
+          {
+            "file": "FlatExDegiroSammelabrechnung10.txt",
+            "sha256": "f1ba4530d681a4ba20334cfbab7e9d631cc75af568071dcfab4a172aaeb05799"
+          },
+          {
+            "file": "FlatExDegiroSammelabrechnung11.txt",
+            "sha256": "1bc74e51f3f8ef4a12584aaffa270491e74ca1a5b75b6d860d2b419b128e2105"
+          },
+          {
+            "file": "FlatExDegiroSammelabrechnung12.txt",
+            "sha256": "48de7e08c8219130172a7bd638112ea14a6d208f8b5453a4bd852c56d8fdf4ee"
+          },
+          {
+            "file": "FlatExDegiroSammelabrechnungCrypto01.txt",
+            "sha256": "d80195659aa21046f38fe08d8562fc6d2fdef37a1b40c85a2d659c54be3bc3f0"
+          },
+          {
+            "file": "FlatExDegiroVerkauf01.txt",
+            "sha256": "c3eae58dc6813a14daa65e749302ad44bf189ecb3f5a90def4e58383e45c07bc"
+          },
+          {
+            "file": "FlatExDegiroVerkauf02.txt",
+            "sha256": "6ec0fbd7032cbcd160e3c62e88dd9cab0a1822326eea3568b26c3bd254c2f8d1"
+          },
+          {
+            "file": "FlatExDegiroVerkauf03.txt",
+            "sha256": "c6a6ee84cc3af48893f402a611d79b5afb66d1c9f28cbdc3dd48f83b551a2383"
+          },
+          {
+            "file": "FlatExDegiroVerkauf04.txt",
+            "sha256": "b5a3d47ec36a6d162137ada8ab1e614a0ae76d5ede31416a52ff39f8cdd6eaf3"
+          },
+          {
+            "file": "FlatExDegiroVerkauf05.txt",
+            "sha256": "157c6fec7a1b804353432bc830ec089004b3d7e0b7f9b2be1b78896e63d5d519"
+          },
+          {
+            "file": "FlatExDegiroVerkauf06.txt",
+            "sha256": "b02ac897de66f2ed0d52a364e06810766ffc1b157356f2fcef978e191bf3e849"
+          },
+          {
+            "file": "FlatExDegiroVerkauf07.txt",
+            "sha256": "6755e829a3c3fb908e0a445c023692b795725cd690495881ac06e1c5c0a7093f"
+          },
+          {
+            "file": "FlatExDegiroVerkauf08.txt",
+            "sha256": "d84d543419c665986f782cd0bc42299276fd0bcbb59c6681c20d2edc82be81d7"
+          },
+          {
+            "file": "FlatExDegiroVerkauf09.txt",
+            "sha256": "4f33b3bed56171b4a774a8a887a573e9939f6023ddf3aa35676ccea3c56e1e2a"
+          },
+          {
+            "file": "FlatExDegiroVerkauf10.txt",
+            "sha256": "a87e11150557d2672e725d9655b6311917a3a492e22d71362149798beedfda50"
+          },
+          {
+            "file": "FlatExDegiroVorabpauschale01.txt",
+            "sha256": "24cb78dad77a959725831372470e7dc51c94dd1d3099d7dfa2116c9db8820a2a"
+          },
+          {
+            "file": "FlatExDegiroWertpapiertausch01.txt",
+            "sha256": "adfb66189a41b20e0a0292f60a386ae7ed8b7a5cc698e5ca64795509430aed4e"
+          },
+          {
+            "file": "FlatExDegiroWertpapiertausch02.txt",
+            "sha256": "80b9d5516746f78a784de3356b9c4d4f1edcfe969fa2749f6a554e08655599b9"
+          },
+          {
+            "file": "FlatExDividende01.txt",
+            "sha256": "c00ec08bdabcf873dbfad57745577d77a50606ebadf0e37705bec245a17ca27f"
+          },
+          {
+            "file": "FlatExDividende02.txt",
+            "sha256": "8e1f90461168d264c917f75188ff2545fbadbf03235e7ea3b66044c6a26e5e0b"
+          },
+          {
+            "file": "FlatExDividende03.txt",
+            "sha256": "65982b67d0ee91cfde6bfdbe2cf7ba2548c107b6f4c050a6622681dbe572502f"
+          },
+          {
+            "file": "FlatExDividende04.txt",
+            "sha256": "3e68411bc88f33563c54099cd95c57e093ee76086aee24c3876229e41a4f843a"
+          },
+          {
+            "file": "FlatExDividende05.txt",
+            "sha256": "46141f63e0953749bf530105165bb9c52bc910bbdfb1545dd3500d9b339d55c1"
+          },
+          {
+            "file": "FlatExDividende06.txt",
+            "sha256": "690bc24297efa19fbd1025f2dc7ea4aa90a4240e1196f592a493c0a472b8e337"
+          },
+          {
+            "file": "FlatExDividende07.txt",
+            "sha256": "eb4d41075f1d6ea2078f5779771c88046dd203f998a25ddcabc9eb6f1f8473d1"
+          },
+          {
+            "file": "FlatExKauf01.txt",
+            "sha256": "0ca23168c5fd854537932c13ea3416fe77640901bdadfb7f87a65786edcc1232"
+          },
+          {
+            "file": "FlatExKauf02.txt",
+            "sha256": "b7f2976bd280167b6536e00e1cef97420d0234e69d95072ab606737fe04c1ea0"
+          },
+          {
+            "file": "FlatExKontoauszug01.txt",
+            "sha256": "56a7479347330897b9b87518e942db47333199a6af00a78f2a2cce5b4cb5a809"
+          },
+          {
+            "file": "FlatExKontoauszug02.txt",
+            "sha256": "1e4fd1e9d5514f57fc513441b02b82c16614687f6272fc740bd81a8a0b9dabea"
+          },
+          {
+            "file": "FlatExKontoauszug03.txt",
+            "sha256": "56a7479347330897b9b87518e942db47333199a6af00a78f2a2cce5b4cb5a809"
+          },
+          {
+            "file": "FlatExKontoauszug04.txt",
+            "sha256": "a170a4512a734025f540fb5360333c3fdd553db580b98a25b72fb7382939f1c5"
+          },
+          {
+            "file": "FlatExSammelabrechnung01.txt",
+            "sha256": "3666668a5ae2ed5fb8180539d8cd6b938959b6335c9227e06c722c5956797167"
+          },
+          {
+            "file": "FlatExSammelabrechnung02.txt",
+            "sha256": "65fdfae3cd8abdeffc9ce3126938d2f5d00ae052dba65bb7e396d9237ddf537d"
+          },
+          {
+            "file": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+            "sha256": "f95f307cb9fdfad54721393eeca561b256e5003e121282cde3b933407cd8fa07"
+          },
+          {
+            "file": "FlatExSammelabrechnung03.txt",
+            "sha256": "8a948377cdf90f8318fb9413c32200ba3f225af920348c906a2d7662f62f17fb"
+          },
+          {
+            "file": "FlatExSammelabrechnungDevisen01.txt",
+            "sha256": "9238cabadd6ef179903f54b765e3ba7282b63c4c9edd48d2c56176af68eafb04"
+          },
+          {
+            "file": "FlatExStockDividende01.txt",
+            "sha256": "35190924f8149a9a96e6103f4755a7f0dd686f62d0aa9b3e9a11c9f5f0b25763"
+          },
+          {
+            "file": "FlatExVerkauf01.txt",
+            "sha256": "0becc66ff01781253dedaecdac6e54204244e57f20086007ab3d2199c05774a3"
+          },
+          {
+            "file": "FlatExVerkauf02.txt",
+            "sha256": "02ca85f1ade94df4fc8263c656810679470a116aa10ac6680765a9e01c122b58"
+          },
+          {
+            "file": "FlatExVerkauf03.txt",
+            "sha256": "030a3d13e71685e9da764024778433403746ec7061830a709891356532d364f3"
+          },
+          {
+            "file": "FlatExVerkauf04.txt",
+            "sha256": "bce99246d468eed97712bd7d1330f13b59ddfa534407eb8c786540f4f79b1b14"
+          },
+          {
+            "file": "FlatExVorabpauschale01.txt",
+            "sha256": "927aba91ca45ddceef15a433ef215d0dc45fe85f054d7ee4c3bbae5c3e11c0e0"
+          },
+          {
+            "file": "FlatExVorabpauschale02.txt",
+            "sha256": "5b9c85f0ef30d765d4cc23544080c2d05b7af7d8b228931e986040ff0c93d1d0"
+          },
+          {
+            "file": "biwAGKauf01.txt",
+            "sha256": "336e8c2aab9a6b7113b5e4d5b88c5ebe997d5995619ee37bf774fe86f2378c3b"
+          },
+          {
+            "file": "biwAGKauf02.txt",
+            "sha256": "db497b885e37caff651ababdcd855826f8a571e99f2ff39eb22f2ef6b079dfca"
+          },
+          {
+            "file": "biwAGKontoauszug01.txt",
+            "sha256": "f1adbc8522c20f901a1e989ed728a219ff24d8099df48088e554161557622806"
+          },
+          {
+            "file": "biwAGKontoauszug02.txt",
+            "sha256": "8c08d22dc8499b90f1deca4587697d789ff5b66d7c1eb969b6161cc240fe6e0c"
+          },
+          {
+            "file": "biwAGKontoauszug03.txt",
+            "sha256": "ad7bf834c1f34fa115192a485f6487196602fbc770dfd63814c6b52cdb8df67c"
+          },
+          {
+            "file": "biwAGWertpapierAusgang01.txt",
+            "sha256": "a0cf7e85720dbb35596bf65185d291f430a4fb8be29f5e12a49bfbcb1c8aba5a"
+          },
+          {
+            "file": "biwAGWertpapierEingang01.txt",
+            "sha256": "80847895837a73a0f6c1c556b7e2acbb02ee9233384fbcc32c9f265a54149792"
+          }
+        ],
+        "harnessSha256": "ee168a62d4043c8e1adfdba43a13eb12026ad54ccda5e6e22625295bc69c1823",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version": "0.90.0"
+      },
+      "skipped": 0,
+      "total": 147
     }
   ],
   "skipped": 1,
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total": 594,
-  "unsupported": 44,
+  "total": 741,
+  "unsupported": 161,
   "nativeSourcesSha256": {
     "native/Checks/ComdirectChecks.swift": "c46cd3ab982001423aa3e23194f10661dbc11c79a81b2f97b1b142eabe5e0172",
     "native/Checks/ComdirectFXChecks.swift": "3daf6c36923785a6e5c8e06bf7187b7928f512afd1ade34978e49cff8aebeec1",
@@ -5104,10 +6651,11 @@
     "native/Checks/ConsorsBoundaryChecks.swift": "f8b80398d73ecbab6b348709caabe10f950c8312f88ea572ff7d75eca2258675",
     "native/Checks/DKBChecks.swift": "52501bbce39bc1bf8fcc06349dc43ec312e37f102df2ce5900f41f75e2adc7a5",
     "native/Checks/DashboardReorderChecks.swift": "126d1c2440705133986d46552d23d717a305dec756cf0f769b6d2b692dd45ed8",
+    "native/Checks/FinTechChecks.swift": "542aeee8746aeff7033274a372665bd884c89d92e5e85a633f658fc8c02ce900",
     "native/Checks/IOChecks.swift": "247ae66c22207bdac3843cb9e07f36ef9e094348d0ee59df203bb201d2fb2874",
-    "native/Checks/ImportChecks.swift": "c8429d0d27bf7223eca84c31ae8907f0da2774d7426381ed1628b2d37921d445",
+    "native/Checks/ImportChecks.swift": "059ddc55f509806019c869827d91f41a569fe18d8bcc54401c295fa42de69c56",
     "native/Checks/ImportUnitChecks.swift": "3df1a4361e8f12293dfe2b230a2a8c508fbb08c782141f84634efdde36b0d907",
-    "native/Checks/PDFCorpusChecks.swift": "a829b91223bc7325c4da5eff376f14701f007f815694e52599cd391cc2070fa9",
+    "native/Checks/PDFCorpusChecks.swift": "85d017f6b5e5c4e99c2d02b2364ef3dd77cf64abdf750fba518966f515cf3a7d",
     "native/Checks/PostbankCashChecks.swift": "11f29545b8c780c68f4fbe92d5cfc18c86eec80c43712d322f6ef0a3575e297a",
     "native/Checks/PostbankChecks.swift": "6d212fda69e47ece3d8b158229450d38f9780b286ef57a76a797f4fe62e3a8be",
     "native/Checks/PostbankIncomeChecks.swift": "f66857c04cfb2cd4ae6d8595d5fce1f5917a7f1d0de4728a5a2ba973695216ed",
@@ -5129,6 +6677,7 @@
     "native/Sources/PortfolioIO/ConsorsLegacyDividend.swift": "0a311bda6323e6163dd3a499f3eb6fdc0423c3ed77eae05d995779573d82c0d9",
     "native/Sources/PortfolioIO/ConsorsLegacyTrade.swift": "8bcd3bb6e33f0e615620fd6490aa6149229410aa6da27fc7208176dec604de8e",
     "native/Sources/PortfolioIO/DKBPosition.swift": "8d433fe2ed8b0091760a3ce19d3ec44e9717dcaf840fd2c5d1bc02f2a10c8339",
+    "native/Sources/PortfolioIO/FinTechPDFImport.swift": "9df3cd7281ce79398681942a4fd6107c70360c8210e65417fa5da843c420c0ae",
     "native/Sources/PortfolioIO/GermanBankDividendImport.swift": "58719f29697bee5df9ad050ab47269c457f80081fd513cc679cb2d49de9e211e",
     "native/Sources/PortfolioIO/GermanBankPDFImport.swift": "d9e39bfa567102595877102c49705de593fbf07f45aba1903976c1dfc19948ce",
     "native/Sources/PortfolioIO/IBFlexCash.swift": "0f54396048c02c9ad4fbd81721cb61f813a8ffd4d4062a597d4a1213cf131919",
@@ -5137,7 +6686,7 @@
     "native/Sources/PortfolioIO/ImportPreview.swift": "dee8716de6bbd279abae43a585c7d7fd42a83a46ac5da7ddebba53aa1114a3bf",
     "native/Sources/PortfolioIO/LatestQuoteXML.swift": "eca8180e389c24273cd3275c0fba4d4b7ae69be10e7ed98f96240bbb0ed01213",
     "native/Sources/PortfolioIO/LegacyMetadata.swift": "388eeb3321e4c2945bc422dd92b529dc4a10a4d145fec48f4043a672cd49331e",
-    "native/Sources/PortfolioIO/PDFImport.swift": "a394f4f35d798c46fac3e6e91e5a9b9d13215c51518c5de6aee403197996eada",
+    "native/Sources/PortfolioIO/PDFImport.swift": "cfcb668573d2cb632e92c5864bccaa9a24a4fddff32ee80dde7c0c8e5d0beefe",
     "native/Sources/PortfolioIO/PDFLayoutNormalization.swift": "f93a24d750abf289e18bb97f6bbb1daa90998c95595e901fa14fb824738ff757",
     "native/Sources/PortfolioIO/PortfolioGroupsXML.swift": "694bbf8058de2a44c9f1852b7fffb1dd4ea048b27ad7e87694e3fefc461bcc13",
     "native/Sources/PortfolioIO/PortfolioXML.swift": "6e95f9e96b545c7b86fa3105b5fe502023c9e7314e1021c563007933c3d1b842",

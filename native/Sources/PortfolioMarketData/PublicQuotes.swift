@@ -10,7 +10,7 @@ public func parseBinanceQuotes(_ data: Data, futures: Bool = false) throws -> Qu
     return QuoteResult(prices: [], source: futures ? "Binance USDs-M Futures" : "Binance Spot")
   }
   let rows: [Any] = root.first is [Any] ? root : [root]
-  var result = try parseJSONQuotes(
+  var result = try parseProviderJSONQuotes(
     JSONSerialization.data(withJSONObject: rows),
     properties: ["GENERIC-JSON-DATE": "$[*][0]", "GENERIC-JSON-CLOSE": "$[*][4]"])
   result.source = futures ? "Binance USDs-M Futures" : "Binance Spot"
@@ -32,7 +32,7 @@ public func parseBinanceQuotes(_ data: Data, futures: Bool = false) throws -> Qu
 }
 
 public func parseMFAPIQuotes(_ data: Data) throws -> QuoteResult {
-  var result = try parseJSONQuotes(
+  var result = try parseProviderJSONQuotes(
     data,
     properties: [
       "GENERIC-JSON-DATE": "$.data[*].date", "GENERIC-JSON-CLOSE": "$.data[*].nav",

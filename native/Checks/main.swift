@@ -35,7 +35,9 @@ do {
       + (try await runDividendProviderChecks()) + (try await runAdditionalSearchChecks())
       + (try await runYahooSearchChecks()) + (try await runJSONArraySelectorChecks())
       + (try await runHTMLQuoteChecks()) + (try runVariableQuoteURLChecks())
-      + (try await runGenericQuoteDownloadChecks()) : 0
+      + (try await runGenericQuoteDownloadChecks()) + (try runJSONFilterChecks())
+      + (try await runJSONFilterCancellationChecks()) + (try runJSONValueChecks())
+      + (try runProviderSeparationChecks()) : 0
   let authentication = modules.contains("authentication") ? try await runAuthenticationChecks() : 0
   print(
     "Native Prüfungen bestanden: \(core + io + persistence + privateChecks + market + authentication) (Kern \(core), XML \(io), Datenbank \(persistence), Kurse \(market), Anmeldung \(authentication), private Referenz \(privateChecks))"

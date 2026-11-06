@@ -244,7 +244,7 @@
       "area": "online",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/online/Factory.java",
-      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Filter, Rekursion und Funktionen bleiben offen. HTML-Kurstabellen: 41 Originalfälle/46 Originalkurszeilen, 89 neue Prüfungen; Original-Spalten-/Zahlen-/Datums-/Tagesauswahl und Latest-Metadaten begrenzt belegt. Unmögliche Kalenderdaten werden bewusst ausgelassen; Variablen-URLs und ungeprüfte Seiten bleiben offen. Variable HTML-/JSON-URLs: 43 reine Plannerprüfungen sowie 19 vollständige Original-Anbieterszenarien mit 221 Kurszeilen/43 Abrufen und 79 Consumerprüfungen. PAGE/DATE/TODAY und Wertpapiermakros mit begrenzter Formatmenge; erster gültiger Kurs pro Datum und sichtbare Teilfehler. Weitere Formate/Locales und echte Seiten bleiben offen.",
+      "scope": "Native öffentliche Kursadapter mit unabhängigen begrenzten Parsernachweisen: 15.604 ECB/Combined/Eurostat-Werte, 19 Latest-Providerzeilen, 20 CoinGecko-Zeitzonenfälle, acht Bitfinex/MEXC-Zeilen sowie 39 öffentliche AMFI-NAV-Stichproben exakt verglichen. Liveabrufe separat dokumentiert; MEXC begrenzt auf 500 Tage, AMFI nur letzter NAV. Interaktiver PP-ID-Login/authentifizierter Liveabruf ungeprüft; keine vollständige Anbieterparität. Acht CS-/Sifting-Originalkurse und 29 Anbieterprüfungen ergänzen CSV-NAV und Sifting-Fensterabrufe; tatsächlicher CS-/Sifting-Liveerfolg ist nicht belegt. Leeway mit drei Originalkursen und begrenztem Antwortcache für Leeway/Sifting geprüft; 31 zusätzliche Parser-/Transport-/Cache-Prüfungen. Authentifizierter Leeway-Liveabruf noch ungeprüft. Finnhub/Quandl: 13 Originalkurse in elf Transportfixture-Fällen und 47 zusätzliche native Prüfungen; authentifizierter Liveabruf ohne echte Schlüssel weiterhin ungeprüft. Original-Providerbytecode bleibt unverändert, nur WebAccess wird im isolierten Oracle-Classpath ersetzt. JSON-Arraybereiche und Indexlisten: 38 Originalfälle, darunter 21 nichtleere unterstützte Fälle/86 Rohkurszeilen, 69 neue Prüfungen. Dreiteilige Bereiche werden ausdrücklich abgewiesen; Rekursion und Funktionen bleiben offen; der begrenzte Filterumfang ist gesondert belegt. HTML-Kurstabellen: 41 Originalfälle/46 Originalkurszeilen, 89 neue Prüfungen; Original-Spalten-/Zahlen-/Datums-/Tagesauswahl und Latest-Metadaten begrenzt belegt. Unmögliche Kalenderdaten werden bewusst ausgelassen; Ungeprüfte Seiten bleiben offen; Variablen-URLs sind im gesonderten folgenden Nachweis begrenzt unterstützt. Variable HTML-/JSON-URLs: 43 reine Plannerprüfungen sowie 19 vollständige Original-Anbieterszenarien mit 221 Kurszeilen/43 Abrufen und 79 Consumerprüfungen. PAGE/DATE/TODAY und Wertpapiermakros mit begrenzter Formatmenge; erster gültiger Kurs pro Datum und sichtbare Teilfehler. Weitere Formate/Locales und echte Seiten bleiben offen. Begrenzte JSONPath-Filter: Vergleiche, Existenz, null/fehlend, AND/OR, Klammern, quotierte Felder und Objekt-Selbstfilter; 91 synchrone Prüfungen plus Cancellation und 13 vollständige Original-GenericJSONQuoteFeed.parse-Fälle. Filtereingaben konservativ ASCII, keine Unicode-/Steuerzeichen-Escapes oder Exponenten, höchstens 15 signifikante Stellen und 30 Nachkommastellen. Regex, in, strict und weitere Syntax bleiben ausdrücklich abgewiesen; keine universelle JSONPath-Parität. JSON-Zahlenwerte: 69 zusätzliche Originalprovider-Prüfungen für Zahlenstrings, Skalierung/Faktoren, numerische Zeitstempel und OHLC/Volumen. DecimalFormat-Präfixsemantik mit Warnung bei ignoriertem Suffix; unquotierte gebrochene/Exponentenzahlen auf 15 signifikante und 15 Nachkommastellen begrenzt, Über-/Unterlauf und unsichere Präzision abgewiesen. Anbieterregeln sind getrennt: Alpha/EOD/Twelve/Binance/MFAPI behalten ihren zuvor geprüften nativen Pfad. Eurostat verwendet originale Double-Skalierung, belegt mit sechs Zahlen-/String-Rundungswerten und 370 öffentlichen Monatswerten; sieben Trennungs-/Datumsgrenzprüfungen. Keine neue Originalparität der anderen Provider daraus abgeleitet.",
       "evidence": [
         "reference/native-public-indices.comparison.json",
         "reference/latest-provider-fixtures.pp-0.90.0.json",
@@ -257,7 +257,10 @@
         "reference/native-json-array-selectors.comparison.json",
         "reference/native-html-table.comparison.json",
         "reference/native-variable-urls.comparison.json",
-        "reference/native-generic-download.comparison.json"
+        "reference/native-generic-download.comparison.json",
+        "reference/native-json-filters.comparison.json",
+        "reference/native-json-values.comparison.json",
+        "reference/native-provider-separation.comparison.json"
       ]
     },
     {
@@ -298,9 +301,10 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Textparser und Vorschau für acht Bankfamilien; 443/539 ausgewählte Originalfälle belegt, Fehler blockieren Import. 134 weitere registrierte Adapter noch nicht implementiert. 114 öffentliche Bankbelege einschließlich zusätzlicher TR-Zins-/Steuerlayouts separat geprüft.",
+      "scope": "Native Vorschau/Textparser für elf Bankfamilien; 579 finanzielle Matches plus ein originalbelegter Skip bei 741 vollständig inventarisierten Korpusfällen. 161 Fälle sichtbar geschützt, jede bisher akzeptierte Datei regressionsgeprüft. Fehler blockieren Import; 131 weitere registrierte Adapter nicht implementiert. Kleine öffentliche Regression: 284 Banktexte einschließlich zusätzlicher Zins-/Steuerlayouts und einem steuerfreien Skip.",
       "evidence": [
-        "reference/native-pdf-corpus.comparison.json"
+        "reference/native-pdf-corpus.comparison.json",
+        "reference/native-fintechgroupbank.comparison.json"
       ]
     },
     {
@@ -374,10 +378,11 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Client.java",
-      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen.",
+      "scope": "Native SwiftUI-Arbeitsoberfläche mit gemeinsamen Berichtsfiltern, Wertpapier-Mehrfachauswahl, erweitertem Journal (Kennungen/Gegenbesitzer/Zahlen/Typgruppen), CSV für Ansicht/Auswahl und atomarer bestätigter Sammellöschung. Allgemeine Umschichtungssimulation mit Auswahl, Summen, Mehrdeutigkeits-/Abweichungsflags und sichtbaren Warnungen. Der aktuelle Headless-Prüfumfang steht im nativen Checkpoint; grafische Bedienprüfung am gesperrten Mac weiterhin offen. Nativer Editor für 19 Client-Diagrammreihen; gespeicherte Teilmenge, leerer Wert, unbekannter Token und Reset im echten Original geladen. Importierte JSON-Kursfaktoren bleiben bei anderen Feldänderungen erhalten.",
       "evidence": [
         "native/UITests/main.swift",
-        "reference/native-checkpoint.json"
+        "reference/native-checkpoint.json",
+        "reference/dashboard-series-selection.pp-0.90.0.json"
       ]
     },
     {
@@ -918,10 +923,13 @@
       "id": "pdf.FinTechGroupBankPDFExtractor",
       "title": "FinTechGroupBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:90",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "30 finanzielle Originalmatches bei vollständig inventarisierten 147 Flatex-/FinTech-/biw-Belegen. EUR-Einzelkäufe/-verkäufe, positive EUR-Erträge und EUR-Nominalzins; 26 Grenz-/Metadatenprüfungen. Null-FEE/TAX-Units, Notizen und Ex-Datum strikt erhalten. FX, Storno, Erstattung, negative Einnahmen, Sammel-/Konto-/Krypto-/Kapitalmaßnahmen und Original-Skips bleiben geschützt. Keine vollständige Bankparität.",
+      "evidence": [
+        "reference/native-fintechgroupbank.comparison.json",
+        "reference/native-pdf-corpus.comparison.json"
+      ]
     },
     {
       "id": "pdf.FirstradeSecuritiesIncPDFExtractor",

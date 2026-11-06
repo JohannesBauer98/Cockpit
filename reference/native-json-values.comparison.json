@@ -1,0 +1,42 @@
+{
+  "generatedAtUTC": "2026-11-06T03:39:33.422698+00:00",
+  "passed": true,
+  "isolatedChecks": 69,
+  "engine": "Portfolio Performance 0.90.0 GenericJSONQuoteFeed.parse",
+  "scope": "JSON number/string price, exact scaling, bounded factors, numeric timestamps, high/low/volume. Full original provider offline fixtures.",
+  "limitations": [
+    "Out-of-range/underflow/unsafe precision explicitly rejects rather than replicating Java integer overflow.",
+    "Negative non-sentinel high/low and negative numeric volume remain safely rejected; original permits some such values.",
+    "Formatted/date-time zones outside existing supported subset remain limited.",
+    "Strings with ignored suffix use PP numeric-prefix semantics and emit an explicit native warning.",
+    "Der gemeinsame Dezimalpräzisionsbedarf von Kurs und Faktor wird vor Multiplikation begrenzt, um stille Produkt-Rundung zu vermeiden.",
+    "Unquoted fractional/exponent JSON numbers are bounded to 15 significant and 15 fractional digits before Foundation. Original JSON-smart may classify longer numeric dates as BigDecimal, which PP does not accept as dates; native rejects such inputs before selection."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONQuoteValue.swift",
+      "sha256": "63184eea1815f475f5aaa396d4a545f00a09c0897b43a854606d00ef319ab33d"
+    },
+    {
+      "path": "native/Sources/PortfolioMarketData/JSONQuotes.swift",
+      "sha256": "2604abb09e5ab1998b23f8227f2ccef8589e742f1c26b72d40719a97efb22128"
+    },
+    {
+      "path": "native/Checks/JSONValueChecks.swift",
+      "sha256": "4d2cd9f51f03049d8ca0c2ea88f2e4dc7e010eabf733ed0e17597c95085e277e"
+    },
+    {
+      "path": "tools/oracle/JsonValueOracle.java",
+      "sha256": "d289df2105a17f933c52fe828d5e409bb2bf2db032a10a6c98974e3d7ad79483"
+    },
+    {
+      "path": "tools/oracle/run-json-values.py",
+      "sha256": "b4af587fd9ab85263127b895665e58c8d3a754dd55555226c43917e0224d714c"
+    },
+    {
+      "path": "reference/json-values.pp-0.90.0.json",
+      "sha256": "a5e8174de3a2d907a09c45439a4aa242823a235a7795d3787a2024077499641d"
+    }
+  ],
+  "originalNumericTypes": "Original full-provider cases include 15–28 digit decimals and fractional timestamps, recording actual Long/Double/BigDecimal types."
+}

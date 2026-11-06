@@ -26,7 +26,7 @@ public func parseAlphaVantageQuotes(_ data: Data) throws -> QuoteResult {
       "high": fields[2], "low": fields[3], "volume": fields[5],
     ]
   }
-  var result = try parseJSONQuotes(
+  var result = try parseProviderJSONQuotes(
     JSONSerialization.data(withJSONObject: records),
     properties: ["GENERIC-JSON-DATE": "$[*].date", "GENERIC-JSON-CLOSE": "$[*].close"])
   result.source = "Alpha Vantage"
@@ -41,7 +41,7 @@ public func parseAlphaVantageQuotes(_ data: Data) throws -> QuoteResult {
 }
 
 public func parseEODQuotes(_ data: Data) throws -> QuoteResult {
-  var result = try parseJSONQuotes(
+  var result = try parseProviderJSONQuotes(
     data, properties: ["GENERIC-JSON-DATE": "$[*].date", "GENERIC-JSON-CLOSE": "$[*].close"])
   result.source = "EOD Historical Data"
   if let price = result.prices.last,
@@ -137,7 +137,7 @@ public func parseTwelveDataQuotes(_ data: Data, currency: String? = nil) throws 
     throw MarketDataError.invalid(
       "Twelve Data liefert \(quoted), das Wertpapier erwartet \(currency).")
   }
-  var result = try parseJSONQuotes(
+  var result = try parseProviderJSONQuotes(
     data,
     properties: [
       "GENERIC-JSON-DATE": "$.values[*].datetime", "GENERIC-JSON-CLOSE": "$.values[*].close",

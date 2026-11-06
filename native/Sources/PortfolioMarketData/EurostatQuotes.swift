@@ -33,6 +33,7 @@ public func parseEurostatQuotes(_ data: Data) throws -> QuoteResult {
   var positions: Set<Int> = []
   for (month, position) in indices {
     guard month.range(of: "^[0-9]{4}-(0[1-9]|1[0-2])$", options: .regularExpression) != nil,
+      let year = Int(month.prefix(4)), (1...9999).contains(year),
       let number = position as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
       number.doubleValue == Double(number.intValue), number.intValue >= 0,
       positions.insert(number.intValue).inserted
@@ -48,16 +49,31 @@ public func parseEurostatQuotes(_ data: Data) throws -> QuoteResult {
   else {
     throw MarketDataError.invalid("Eurostat-Datums- und Zahlenreihen passen nicht zusammen.")
   }
-  var result = try parseJSONQuotes(
-    JSONSerialization.data(withJSONObject: records),
-    properties: [
-      "GENERIC-JSON-DATE": "$[*].date", "GENERIC-JSON-CLOSE": "$[*].value",
-    ])
-  guard result.warnings.isEmpty else {
-    throw MarketDataError.invalid(
-      "Eurostat enthält ungültige Indexwerte. Die bisherige Historie bleibt erhalten.")
+  var prices: [Price] = []
+  for record in records {
+    try Task.checkCancellation()
+    let text: String?
+    if let number = record["value"] as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() {
+      text = number.stringValue
+    } else if let string = record["value"] as? String,
+      string.range(of: #"^[0-9]+(?:\.[0-9]+)?$"#, options: .regularExpression) != nil
+    {
+      text = string
+    } else {
+      text = nil
+    }
+    guard let date = record["date"] as? String, let text,
+      let value = try floatingQuoteValue(text),
+      let decimal = Decimal(string: value), decimal > 0
+    else {
+      throw MarketDataError.invalid(
+        "Eurostat enthält ungültige Indexwerte. Die bisherige Historie bleibt erhalten.")
+    }
+    prices.append(Price(date: date, value: value))
   }
-  result.source = "Eurostat HICP · 2025 = 100"
+  guard !prices.isEmpty else { throw MarketDataError.invalid("Eurostat liefert keine Indexwerte.") }
+  var result = QuoteResult(
+    prices: prices.sorted { $0.date < $1.date }, source: "Eurostat HICP · 2025 = 100")
   result.historicalDataIdentity = eurostatHICPIdentity
   return result
 }
