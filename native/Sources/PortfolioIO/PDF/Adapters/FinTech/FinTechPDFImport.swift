@@ -8,12 +8,12 @@ func isFinTechDocument(_ text: String) -> Bool {
     regexFirst(text, "^(?:biw AG|FinTech Group Bank AG|flatex Bank AG|flatexDEGIRO Bank (?:AG|SE)|ﬂatexDEGIRO Bank AG)(?: - .*)?$", options: .anchorsMatchLines) != nil
 }
 
-private struct FinTechAmount {
+struct FinTechAmount {
     let amount: String
     let currency: String
 }
 
-private func finTechMoney(_ body: String, label: String, required: Bool = true) throws -> FinTechAmount? {
+func finTechMoney(_ body: String, label: String, required: Bool = true) throws -> FinTechAmount? {
     let before = regexMatches(body, "(?:^| )\(label)[: ]+([A-Z]{3}) +(-?\(pdfNumber))$", options: .anchorsMatchLines)
     let after = regexMatches(body, "(?:^| )\(label)[: ]+(-?\(pdfNumber)) +([A-Z]{3})$", options: .anchorsMatchLines)
     let values = try before.map { FinTechAmount(amount: try importNumber($0[2], locale: "de", precision: 2), currency: try importCurrency($0[1])) } + after.map { FinTechAmount(amount: try importNumber($0[1], locale: "de", precision: 2), currency: try importCurrency($0[2])) }
@@ -21,7 +21,7 @@ private func finTechMoney(_ body: String, label: String, required: Bool = true) 
     return values.first
 }
 
-private func finTechBody(_ text: String) -> String {
+func finTechBody(_ text: String) -> String {
     var lines: [String] = []
     for line in text.components(separatedBy: "\n") {
         if regexFirst(line, "^(?:\\*+ (?:Enthalten|Einbehaltene|Einbehalten)\\b|Enthalten sind folgende Steuern \\()") != nil { break }
@@ -30,7 +30,7 @@ private func finTechBody(_ text: String) -> String {
     return lines.joined(separator: "\n")
 }
 
-private func finTechNote(_ text: String) throws -> String? {
+func finTechNote(_ text: String) throws -> String? {
     let direct = regexMatches(text, "((?:Transaktion-Nr\\.|Transaktionsnummer)[: ]+)([0-9]+)")
     let next = regexMatches(text, "((?:Transaktion-Nr\\.|Transaktionsnummer)[: ]*)\\n([0-9]+)")
     let notes = Set((direct + next).map { $0[1].trimmingCharacters(in: .whitespaces) + " " + $0[2] })
@@ -38,7 +38,7 @@ private func finTechNote(_ text: String) throws -> String? {
     return notes.first
 }
 
-private func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omitsForeignFee: Bool, refund: String?) throws -> [TransactionUnit] {
+func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omitsForeignFee: Bool, refund: String?) throws -> [TransactionUnit] {
     var units: [TransactionUnit] = []
     // PP processes withholding first, then aggregate withholding/KESt, then the three fees.
     for (label, type) in [("Gez\\. (?:Quellenst\\.|Quellensteuer)", "TAX"), ("\\*+ *Einbeh\\. (?:Steuer|KESt)", "TAX"), ("\\*+ *Einbeh\\. SichSt", "TAX"), ("Provision", "FEE"), ("Eigene Spesen", "FEE"), ("\\* *Fremde Spesen", "FEE"), ("Gesamtgeb.hr", "FEE")] {
@@ -50,13 +50,16 @@ private func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omit
                 continue
             }
             if decimalValue(value.amount) < 0 {
-                if label == "\\*+ *Einbeh\\. (?:Steuer|KESt)", value.currency == currency, value.amount == refund { continue }
+                if label == "\\*+ *Einbeh\\. (?:Steuer|KESt)", value.amount == refund { continue }
                 throw PortfolioIOError.invalid("Flatex: Steuererstattung benötigt eigene Regeln")
             }
             if value.currency == currency {
                 units.append(TransactionUnit(type: type, amount: value.amount, currency: currency))
             } else if value.currency == "USD", let fx {
                 units.append(TransactionUnit(type: type, amount: try fx.euro(value.amount), currency: currency, forexAmount: value.amount, forexCurrency: "USD", exchangeRate: fx.inverse))
+            } else if currency == "USD", value.currency == "EUR", type == "TAX", value.amount == "0", fx != nil {
+                // The summary shows a zero withholding amount in the tax currency.
+                units.append(TransactionUnit(type: type, amount: "0", currency: currency))
             } else { throw PortfolioIOError.invalid("Flatex: nicht belegte Fremdwährungskosten") }
         }
     }
@@ -93,6 +96,10 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         guard regexFirst(text, "(?i)Storno|Stornierung|Reklassifiz") == nil else { throw PortfolioIOError.invalid("Flatex-Storno benötigt die ursprüngliche Buchung") }
         if regexFirst(text, "^Kontoauszug Nr", options: .anchorsMatchLines) != nil {
             try appendFinTechCashStatement(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^Sammelabrechnung \\(Wertpapierkauf/-verkauf\\)$", options: .anchorsMatchLines) != nil {
+            try appendFinTechTradeSummary(text, context: context, result: &result)
             return result
         }
         guard regexFirst(text, "^(?:Sammelabrechnung|Kontoauszug|Depotauszug|Vorabpauschale(?:$| zum )|.*Crypto|.*Krypto|Best.tigung Dividendenaussch.ttung mit Neuanlage)", options: [.anchorsMatchLines, .caseInsensitive]) == nil else { throw PortfolioIOError.invalid("Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln") }
@@ -183,6 +190,9 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             result.atomicBookingGroups = [result.transactions.map(\.id)]
         }
         if type == "DIVIDENDS" { result.transactions[result.transactions.count - 1].exDate = exDate }
-    } catch { result.errors.append(error.localizedDescription); result.transactions = []; result.securities = [] }
+    } catch {
+        result.errors.append(error.localizedDescription)
+        result.transactions = []; result.securities = []; result.atomicBookingGroups = nil
+    }
     return result
 }

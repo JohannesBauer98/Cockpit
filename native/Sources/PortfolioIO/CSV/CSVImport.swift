@@ -147,7 +147,7 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     units = units.filter { retained.contains($0.type) }.sorted { $0.type == "TAX" && $1.type != "TAX" }
                 }
                 let gross = get(row, "gross"), grossCurrency = get(row, "currencyGross"), exchangeRate = get(row, "exchangeRate")
-                let rateOnly = !isPortfolio && gross.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                let rateOnly = gross.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     && grossCurrency.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     && !exchangeRate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 var fx = rateOnly ? nil : try csvExplicitFXUnit(type: type, currency: code, amount: amount, units: units,
@@ -158,11 +158,11 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                 if !retainsSecurity && hasSecurity { candidate.warnings.append("Zeile \(index + 2): PP verknüpft bei \(type) kein Wertpapier; Kennungen werden nicht übernommen.") }
                 let security = !retainsSecurity || !hasSecurity ? nil : try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: isPortfolio ? (fx?.forexCurrency ?? code) : code)
                 if rateOnly {
-                    fx = try csvAccountRateOnlyUnit(type: type, currency: code, amount: amount, units: units,
+                    fx = try csvRateOnlyUnit(type: type, currency: code, amount: amount, units: units,
                         securityCurrency: security?.currency, exchangeRate: exchangeRate, locale: locale)
                 }
                 if let fx {
-                    if isPortfolio { units.insert(fx, at: 0) } else { units.append(fx) }
+                    if isPortfolio && !rateOnly { units.insert(fx, at: 0) } else { units.append(fx) }
                     guard security?.currency == fx.forexCurrency else { throw PortfolioIOError.invalid("CSV-FX: Wertpapierwährung muss zur Bruttowährung passen; bei Kontobuchungen muss das Fremdwährungswertpapier bereits vorhanden sein") }
                 } else if hasFXFields, security?.currency != code {
                     throw PortfolioIOError.invalid("CSV: vorhandenes Wertpapier widerspricht der angegebenen Bruttowährung")

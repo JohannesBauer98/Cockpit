@@ -414,7 +414,7 @@ private struct BookingImportPanel: View {
           }.padding(.vertical, 5)
           Text(
             L10n.text(
-              "When a gross amount and currency are specified, the rate converts to the transaction currency. For dividends, taxes and fees with an identified foreign-currency security, the exchange rate can be supplied on its own. It then converts from the transaction currency to the security currency. Deliveries and portfolio transfers can be imported without a cash account."
+              "With a gross amount and currency, the rate converts to the transaction currency. The importer can derive an exact rate from the two amounts when there are no fees or taxes. A standalone rate converts from the transaction currency to a known security currency. Deliveries and portfolio transfers can be imported without a cash account."
             )
           ).font(.caption).foregroundStyle(.secondary)
           HStack {
