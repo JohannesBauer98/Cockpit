@@ -89,6 +89,32 @@ public class PdfOracle {
                 case "avivaplc" -> new AvivaPLCPDFExtractor(client);
                 case "thurgauerkantonalbank" -> new ThurgauerKantonalbankPDFExtractor(client);
                 case "schwab" -> new SchwabPDFExtractor(client);
+                case "austriananadibank" -> new AustrianAnadiBankPDFExtractor(client);
+                case "hargreaveslansdownplc" -> new HargreavesLansdownPlcExtractor(client);
+                case "etrade" -> new ETradePDFExtractor(client);
+                case "firstradesecuritiesinc" -> new FirstradeSecuritiesIncPDFExtractor(client);
+                case "kfintech" -> new KFintechPDFExtractor(client);
+                case "basellandschaftlichekantonalbank" -> new BasellandschaftlicheKantonalbankPDFExtractor(client);
+                case "stakeshopptyltd" -> new StakeshopPtyLtdPDFExtractor(client);
+                case "selfwealth" -> new SelfWealthPDFExtractor(client);
+                case "ajbellsecuritieslimited" -> new AJBellSecuritiesLimitedPDFExtractor(client);
+                case "computershare" -> new ComputersharePDFExtractor(client);
+                case "barclaysbankirelandplc" -> new BarclaysBankIrelandPLCPDFExtractor(client);
+                case "akfbank" -> new AkfBankPDFExtractor(client);
+                case "abnamrogroup" -> new ABNAMROGroupPDFExtractor(client);
+                case "commsec" -> new CommSecPDFExtractor(client);
+                case "swisscardaecs" -> new SwisscardAECSPDFExtractor(client);
+                case "estateguru" -> new EstateGuruPDFExtractor(client);
+                case "bondoracapital" -> new BondoraCapitalPDFExtractor(client);
+                case "dekabank" -> new DekaBankPDFExtractor(client);
+                case "dzbankgruppe" -> new DZBankGruppePDFExtractor(client);
+                case "ebase" -> new EbasePDFExtractor(client);
+                case "raiffeisenbankgruppe" -> new RaiffeisenBankgruppePDFExtractor(client);
+                case "easybankag" -> new EasyBankAGPDFExtractor(client);
+                case "advanziabank" -> new AdvanziaBankPDFExtractor(client);
+                case "vbankag" -> new VBankAGPDFExtractor(client);
+                case "vzvermoegenszentrumag" -> new VZVermoegenszentrumAGPDFExtractor(client);
+                case "sydbankas" -> new SydbankASPDFExtractor(client);
                 case "xtb-csv" -> new XTBCSVExtractor(client);
                 case "traderepublic-csv" -> new TradeRepublicCSVExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
@@ -141,7 +167,10 @@ public class PdfOracle {
                 row.put("fees", Long.toString(tx.getUnitSum(Transaction.Unit.Type.FEE).getAmount())); row.put("taxes", Long.toString(tx.getUnitSum(Transaction.Unit.Type.TAX).getAmount()));
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
-                if (args[0].endsWith("-csv") || args[0].equals("robinhood") || args[0].equals("schwab")) row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
+                if (args[0].endsWith("-csv") || Set.of("robinhood", "schwab", "hargreaveslansdownplc",
+                        "stakeshopptyltd", "selfwealth", "computershare").contains(args[0])) {
+                    row.put("ticker", tx.getSecurity() == null ? null : tx.getSecurity().getTickerSymbol());
+                }
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
                 row.put("securityName", tx.getSecurity() == null ? null : tx.getSecurity().getName());
                 row.put("units", tx.getUnits().map(unit -> {

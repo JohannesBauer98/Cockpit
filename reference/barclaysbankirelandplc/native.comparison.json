@@ -1,0 +1,114 @@
+{
+  "passed": true,
+  "scope": "Barclays, EUR-Kreditkarten- und Tagesgeldauszüge.",
+  "originalProvenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "af27b59da8645961e7e74ecceca5470995c0ce072a96908a24508c202394759d",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "KreditKontoauszug01.txt",
+        "sha256": "2efe6852f8119ca1fcf1de26f671b1837fab29c36ca1e547364704858d9f8870"
+      },
+      {
+        "file": "KreditKontoauszug02.txt",
+        "sha256": "377046d422ef60cf7b3414fbad6124623ca5d53078b7edc2ab0ae317319166d8"
+      },
+      {
+        "file": "KreditKontoauszug03.txt",
+        "sha256": "6d1f2f538623f4bbc6c0b1e93450a3de4554d99e23b43b75ab44ce6ec381742a"
+      },
+      {
+        "file": "KreditKontoauszug04.txt",
+        "sha256": "972bad7ac20ead17db8adf34575ffaafb48b05b48aca2b84f208b3275cc8ffab"
+      },
+      {
+        "file": "KreditKontoauszug05.txt",
+        "sha256": "62e6207ad58699ac50b24c3bf27324d8f7f29f4b4210b09a7201490aeec9fdd4"
+      },
+      {
+        "file": "KreditKontoauszug06.txt",
+        "sha256": "eadc1d15c41ab45dc1b6193d1dfc000d62ba3882608dc079d51827998ad6f7df"
+      }
+    ],
+    "executedAt": "2026-11-06T11:34:45.007251+00:00"
+  },
+  "corpusFiles": 6,
+  "exactOriginalBookings": 63,
+  "exactOriginalTaxUnits": 8,
+  "nativeChecks": 154,
+  "nativeVerification": {
+    "route": "Öffentlicher parsePDFText-Einstieg im isolierten PortfolioIO-Snapshot des Import-Worktrees.",
+    "configuration": "Debug",
+    "coverage": [
+      "Sechs öffentliche EUR-Auszüge gegen PP 0.90.0 verglichen",
+      "Valuta, Beträge, Buchungsarten, beide Notizformate und geordnete Steuer-Units",
+      "Barclays Bank PLC und Barclays Bank Ireland PLC sowie mehrere Seiten",
+      "Kartengutschriften, Habenzinsen mit Steuern und Sollzinsen",
+      "XML-Rundlauf, CRLF und Stapelherkunft",
+      "Unklare Vorzeichen, Steuerzuordnungen und Zielwährungen bleiben gesperrt"
+    ],
+    "debugLogSha256": "3be2d70f6ca5cb20924b76f0895f855cc1a1047604234cf5314fc31c75fb896b",
+    "releaseLogSha256": "3be2d70f6ca5cb20924b76f0895f855cc1a1047604234cf5314fc31c75fb896b",
+    "releaseChecks": 154
+  },
+  "limitations": [
+    "Vier öffentliche Auszüge weisen Salden auf, die von den im Original erkannten Umsatzzeilen abweichen. Die Vorschau zeigt einen Hinweis.",
+    "EUR-Auszüge. Fremdwährungen und weitere Dokumenttypen sind nicht belegt.",
+    "Automatisierte Prüfungen mit öffentlichen Textbelegen, ohne interaktive macOS-Prüfung."
+  ],
+  "files": [
+    {
+      "path": "native/Sources/PortfolioIO/BarclaysBankIrelandPDFImport.swift",
+      "sha256": "14b436d3b957aff283d58ecaad6f8421ad4d2d638938185d505ca1b17ea8e0c3"
+    },
+    {
+      "path": "native/Checks/BarclaysBankIrelandChecks.swift",
+      "sha256": "6a09bdb281cb977b6bfd180537e2588b1b09761e4dcc3f1dce982e43587cf256"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/original.pp-0.90.0.json",
+      "sha256": "288ed36cc8a3642b8878feaae232d0dd45c9a2d3d5194fcb78be3d378f970886"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/KreditKontoauszug01.txt",
+      "sha256": "2efe6852f8119ca1fcf1de26f671b1837fab29c36ca1e547364704858d9f8870"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/KreditKontoauszug02.txt",
+      "sha256": "377046d422ef60cf7b3414fbad6124623ca5d53078b7edc2ab0ae317319166d8"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/KreditKontoauszug03.txt",
+      "sha256": "6d1f2f538623f4bbc6c0b1e93450a3de4554d99e23b43b75ab44ce6ec381742a"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/KreditKontoauszug04.txt",
+      "sha256": "972bad7ac20ead17db8adf34575ffaafb48b05b48aca2b84f208b3275cc8ffab"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/KreditKontoauszug05.txt",
+      "sha256": "62e6207ad58699ac50b24c3bf27324d8f7f29f4b4210b09a7201490aeec9fdd4"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/KreditKontoauszug06.txt",
+      "sha256": "eadc1d15c41ab45dc1b6193d1dfc000d62ba3882608dc079d51827998ad6f7df"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/NOTICE.md",
+      "sha256": "12b3cdfb2f4907f7e646875a8112662f08eb61ccd0bae5a6c5f1cd3205bd0837"
+    },
+    {
+      "path": "reference/barclaysbankirelandplc/.gitattributes",
+      "sha256": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360"
+    }
+  ]
+}

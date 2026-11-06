@@ -32,3 +32,9 @@ reference/wealthsimpleInvestmentsInc/**/*.txt -text -whitespace
 reference/avivaplc/**/*.txt -text -whitespace
 reference/thurgauerkantonalbank/**/*.txt -text -whitespace
 reference/schwab/**/*.txt -text -whitespace
+reference/austriananadibank/**/*.txt -text -whitespace
+reference/akfbank/**/*.txt -text -whitespace
+reference/kfintech/**/*.txt -text -whitespace
+reference/firstradesecuritiesinc/**/*.txt -text -whitespace
+reference/commsec/**/*.txt -text -whitespace
+reference/bondoracapital/**/*.txt -text -whitespace

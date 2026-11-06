@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T11:43:06.268277+00:00",
+  "implementation": "Nativer Swift-Adapter für CommSec-AUD-Handelsbestätigungen",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "counts": {
+    "publicOriginalDocuments": 3,
+    "financialMatchedDocuments": 3,
+    "originalFinancialRows": 3,
+    "nativeDebugChecks": 26,
+    "xmlRoundTrips": 3
+  },
+  "comparison": [
+    "Zwei AUD-Käufe und ein AUD-Verkauf stimmen in Datum, Richtung, Betrag, Stückzahl, ASX-Symbol, Name, Ordernotiz und geordneten GST-/Gebühren-Einheiten mit PP 0.90.0 überein.",
+    "Gegenbuchung, GST-Hinweis und drei XML-Rundläufe sind separat geprüft."
+  ],
+  "limits": [
+    "Geprüft sind die beiden öffentlichen AUD-Handelslayouts mit leerer Vorauszahlung. Widersprüchliche Beträge, Stückzahlen, Datumsangaben oder Fremdwährung sperren den Beleg.",
+    "PP bucht die GST separat zusätzlich zur inklusiven Brokergebühr. Der berechnete Bruttowert kann deshalb vom gedruckten Handelswert abweichen. Die Vorschau erklärt die Abweichung und das gedruckte Netto wird mit der inklusiven Gebühr abgestimmt.",
+    "Der Swift-Test ruft den öffentlichen Parser im separaten Quell-Snapshot auf. App-Start und PDF-Binärextraktion waren nicht Teil des Laufs."
+  ],
+  "provenance": {
+    "originalReport": "reference/commsec/commsec.pp-0.90.0.json",
+    "originalReportSha256": "d04daac7fa0a3141ef903eb72dfba2a64522617129b9f89ca27647620cd74344",
+    "nativeSources": {
+      "native/Sources/PortfolioIO/CommSecPDFImport.swift": "1f08fe01bd7100d4ad05e0cefc5402a5695c4c6e56306ac3abcd4193fe45c1ed",
+      "native/Checks/CommSecChecks.swift": "ce02c8a0bb3a7d6bff920886b21dbe18da1f35d1c6be2890199cba0b6f9c2e4a"
+    },
+    "nativeExecutableSha256": "8cfa9f3527ff3a099442b243c5767f1e65343bb0494b800828f71c8a58a50a2a",
+    "nativeDebugLogSha256": "b7ca8a63223f19c3b4ba0e6c47100dfa16b4d56bd16d1060e7a369ef9480b6a4"
+  }
+}

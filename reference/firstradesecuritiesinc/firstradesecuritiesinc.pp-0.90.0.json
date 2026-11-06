@@ -1,0 +1,134 @@
+{
+  "bank": "firstradesecuritiesinc",
+  "cases": [
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2022-07-01T00:00",
+          "currency": "USD",
+          "source": "Buy01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "37165",
+          "shares": "500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "78464A870",
+          "ticker": "XBI",
+          "securityCurrency": "USD",
+          "securityName": "SPDR SER TR S&P BIOTECH ETF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "Buy01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-11-24T00:00",
+          "currency": "USD",
+          "source": "Sale01.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "115602",
+          "shares": "100000000",
+          "fees": "1",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "88160R101",
+          "ticker": "TSLA",
+          "securityCurrency": "USD",
+          "securityName": "TESLA INC COMMON STOCK",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Sale01.txt"
+    },
+    {
+      "errors": [],
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-11-24T00:00",
+          "currency": "USD",
+          "source": "Sale02.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "43997",
+          "shares": "100000000",
+          "fees": "3",
+          "taxes": "0",
+          "isin": null,
+          "wkn": "8SFXJX7",
+          "ticker": "PYPL",
+          "securityCurrency": "USD",
+          "securityName": "PAYPAL HOLDINGS INC",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "1",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "Sale02.txt"
+    }
+  ],
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "477acfa53ef7aadda224fa49ab9b09f4455effd4131effdf15f0515c45bb299b",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "source": "work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/FirstradeSecuritiesIncPDFExtractor.java",
+    "sourceSha256": "3729870f8b9cf1795a69c0c63d88ea23164b2cf531d1539934f044c2a6adde2d",
+    "fixtures": [
+      {
+        "file": "Buy01.txt",
+        "sha256": "120b8b044e870442ac8c1f715cea8c7c8c801ee67cd201cedb17b6143aa440ca"
+      },
+      {
+        "file": "Sale01.txt",
+        "sha256": "5c0ecf541e98ab0d47392627e39ccef31f4f80b684399fdaad8fb97bdb210861"
+      },
+      {
+        "file": "Sale02.txt",
+        "sha256": "897ee0a5afa3c17b21cb7267127ab3c9581c9902ffcea167883b957b7a04a9e4"
+      }
+    ],
+    "executedAt": "2026-11-06T11:34:59.704853+00:00"
+  }
+}

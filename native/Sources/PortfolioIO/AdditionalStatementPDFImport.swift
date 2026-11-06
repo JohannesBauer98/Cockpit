@@ -58,7 +58,7 @@ func parseAdditionalStatementPDF(_ raw: String, bank: AdditionalStatementBank, c
     return result
 }
 
-private struct StatementPDFText {
+struct StatementPDFText {
     let text: String
 
     init(_ raw: String) {
