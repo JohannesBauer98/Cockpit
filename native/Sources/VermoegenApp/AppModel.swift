@@ -805,7 +805,9 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
       // Export validation protects existing XML references and unknown event metadata before saving.
       let candidate = updated
       let expectedRevision = revision
-      let worker = Task.detached(priority: .userInitiated) { _ = try exportPortfolioXML(candidate) }
+      let worker = Task.detached(priority: .userInitiated) {
+        try validatePortfolioXMLMutation(candidate)
+      }
       do {
         try await withTaskCancellationHandler {
           try await worker.value
@@ -975,7 +977,7 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
     do {
       // Preserve round-trip safety before writing SQLite, including unknown XML
       // aliases/comments and attribute source paths.
-      _ = try exportPortfolioXML(updated)
+      try validatePortfolioXMLMutation(updated)
     } catch {
       self.error = error.localizedDescription
       return false
@@ -985,15 +987,19 @@ enum ReportPeriod: String, CaseIterable, Identifiable {
   }
 
   @discardableResult func commitPositionCSV(
-    _ preview: PositionCSVPreview, expectedRevision: Int64, expectedIdentity: UUID
+    _ preview: PositionCSVPreview, includingDuplicates: Set<String> = [], expectedRevision: Int64,
+    expectedIdentity: UUID
   ) -> Bool {
     guard databaseReady, expectedIdentity == documentIdentity, expectedRevision == revision else {
       error = "Das Portfolio wurde seit der Vorschau geändert. Bitte erneut einlesen."
       return false
     }
     do {
-      let updated = try applyPositionCSV(preview, to: document)
-      return saveDocument(updated, description: "Bestandsliste: \(preview.transactions.count / 2) Käufe importiert")
+      let updated = try applyPositionCSV(
+        preview, to: document, includingDuplicates: includingDuplicates)
+      let purchases = (updated.transactions.count - document.transactions.count) / 2
+      let description = purchases == 1 ? "Ein Kauf importiert" : "\(purchases) Käufe importiert"
+      return saveDocument(updated, description: "Bestandsliste: \(description)")
     } catch {
       self.error = error.localizedDescription
       return false

@@ -810,7 +810,7 @@ private struct DashboardSheet: View {
   private func validateLayout(_ request: LayoutValidation) async {
     let candidate = request.document
     do {
-      try await calculateReport { _ = try exportPortfolioXML(candidate) }
+      try await calculateReport { try validatePortfolioXMLMutation(candidate) }
       guard sameProject, request.stamp == DocumentStamp(model) else {
         throw ViewInputError(
           "Das Portfolio wurde während der Layoutprüfung geändert. Speichere erneut.")

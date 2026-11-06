@@ -27,17 +27,56 @@ public struct PositionCSVPreview: Sendable {
   public private(set) var transactions: [Transaction] = []
   public private(set) var warnings: [String] = []
   public private(set) var errors: [String] = []
+  public private(set) var possibleDuplicatePurchaseIds: Set<String> = []
   fileprivate var account: Account?
   fileprivate var portfolio: Portfolio?
   fileprivate var baseCurrency: String?
   fileprivate var matchedSecurities: [Security] = []
+  fileprivate var pricesByPurchaseId: [String: Price] = [:]
+
+  /// Only the selected pairs contribute securities and historical prices.
+  public func selection(includingDuplicates: Set<String> = []) -> PositionCSVSelection {
+    let purchases = transactions.filter {
+      $0.ownerType == "portfolio"
+        && (!possibleDuplicatePurchaseIds.contains($0.id) || includingDuplicates.contains($0.id))
+    }
+    let pairs = Set(purchases.compactMap(\.crossEntryId))
+    let securityIds = Set(purchases.compactMap(\.securityId))
+    var pricesBySecurity: [String: [String: Price]] = [:]
+    for purchase in purchases {
+      if let id = purchase.securityId, let price = pricesByPurchaseId[purchase.id] {
+        pricesBySecurity[id, default: [:]][price.date] = price
+      }
+    }
+    return PositionCSVSelection(
+      securities: securities.filter { securityIds.contains($0.id) }.map { security in
+        var selected = security
+        selected.prices = (pricesBySecurity[security.id] ?? [:]).values.sorted { $0.date < $1.date }
+        return selected
+      },
+      securityUpdates: securityUpdates.compactMap { change in
+        guard let prices = pricesBySecurity[change.before.id] else { return nil }
+        var after = change.before
+        after.prices = (after.prices.filter { prices[$0.date] == nil } + prices.values)
+          .sorted { $0.date < $1.date }
+        return after == change.before ? nil : SecurityCSVUpdate(before: change.before, after: after)
+      },
+      transactions: transactions.filter { $0.crossEntryId.map(pairs.contains) == true })
+  }
+}
+
+public struct PositionCSVSelection: Sendable {
+  public let securities: [Security]
+  public let securityUpdates: [SecurityCSVUpdate]
+  public let transactions: [Transaction]
 }
 
 extension PositionCSVPreview {
   fileprivate init(
     securities: [Security], securityUpdates: [SecurityCSVUpdate], transactions: [Transaction],
     warnings: [String], errors: [String], account: Account, portfolio: Portfolio,
-    baseCurrency: String, matchedSecurities: [Security]
+    baseCurrency: String, matchedSecurities: [Security],
+    possibleDuplicatePurchaseIds: Set<String>, pricesByPurchaseId: [String: Price]
   ) {
     self.securities = securities
     self.securityUpdates = securityUpdates
@@ -48,6 +87,8 @@ extension PositionCSVPreview {
     self.portfolio = portfolio
     self.baseCurrency = baseCurrency
     self.matchedSecurities = matchedSecurities
+    self.possibleDuplicatePurchaseIds = possibleDuplicatePurchaseIds
+    self.pricesByPurchaseId = pricesByPurchaseId
   }
 
   fileprivate init(error: String) { self.errors = [error] }
@@ -115,8 +156,10 @@ public func parsePositionCSV(
     var working = document.securities
     var touched = Set<String>()
     var importedPrices: [String: [String: String]] = [:]
+    var pricesByPurchaseId: [String: Price] = [:]
     var transactions: [Transaction] = []
     var errors: [String] = []
+    var hasAssumedDate = false
     for (index, row) in rows.enumerated() {
       do {
         guard row.count == headers.count else {
@@ -190,14 +233,25 @@ public func parsePositionCSV(
           &candidate, context, type: "BUY", date: transactionDate, amount: amount,
           currency: currency, shares: shares, securityID: security.id,
           note: value("note").isEmpty ? nil : value("note"))
-        if let price { importedPrices[security.id, default: [:]][price.date] = price.value }
+        if let price, let purchase = candidate.transactions.first {
+          importedPrices[security.id, default: [:]][price.date] = price.value
+          pricesByPurchaseId[purchase.id] = price
+        }
         if isNew { working.append(security) }
         else if let target = working.firstIndex(where: { $0.id == security.id }) { working[target] = security }
         touched.insert(security.id)
         transactions += candidate.transactions
+        if day.isEmpty { hasAssumedDate = true }
       } catch {
         errors.append("Bestandszeile \(index + 1): \(error.localizedDescription)")
       }
+    }
+    var warnings: [String] = []
+    if !transactions.isEmpty {
+      warnings.append("Jeder Kauf belastet das ausgewählte Konto. Bitte Kaufwerte und Stückzahlen prüfen.")
+    }
+    if hasAssumedDate {
+      warnings.append("Zeilen ohne Buchungsdatum verwenden den Importtag. An einem späteren Tag können dieselben Zeilen als neue Käufe erscheinen.")
     }
     return PositionCSVPreview(
       securities: working.filter { original[$0.id] == nil },
@@ -206,11 +260,12 @@ public func parsePositionCSV(
         return SecurityCSVUpdate(before: before, after: security)
       },
       transactions: transactions,
-      warnings: transactions.isEmpty ? [] : [
-        "Jeder Kauf belastet das ausgewählte Konto. Bitte Kaufwerte und Stückzahlen prüfen."
-      ],
+      warnings: warnings,
       errors: errors, account: account, portfolio: portfolio, baseCurrency: document.baseCurrency,
-      matchedSecurities: document.securities.filter { touched.contains($0.id) })
+      matchedSecurities: document.securities.filter { touched.contains($0.id) },
+      possibleDuplicatePurchaseIds: positionCSVDuplicatePurchaseIds(
+        transactions, in: document, account: account, portfolio: portfolio),
+      pricesByPurchaseId: pricesByPurchaseId)
   } catch {
     return PositionCSVPreview(error: error.localizedDescription)
   }
@@ -223,10 +278,11 @@ private func positionDay(_ day: String) throws -> String {
   return String(try importDate(day).prefix(10))
 }
 
-/// Materializes a complete parser-produced preview and preflights lossless XML export.
+/// Materializes selected pairs from a parser-produced preview and preflights the native mutation.
 /// The persistence layer must additionally bind the preview to the project and revision.
 public func applyPositionCSV(
-  _ preview: PositionCSVPreview, to document: PortfolioDocument
+  _ preview: PositionCSVPreview, to document: PortfolioDocument,
+  includingDuplicates: Set<String> = []
 ) throws -> PortfolioDocument {
   guard preview.errors.isEmpty, !preview.transactions.isEmpty,
     let account = preview.account, let portfolio = preview.portfolio
@@ -235,29 +291,37 @@ public func applyPositionCSV(
     document.accounts.filter({ $0.id == account.id }) == [account],
     document.portfolios.filter({ $0.id == portfolio.id }) == [portfolio]
   else { throw PortfolioIOError.invalid("Zielkonto, Depot oder Basiswährung wurden geändert") }
+  guard includingDuplicates.isSubset(of: preview.possibleDuplicatePurchaseIds),
+    preview.possibleDuplicatePurchaseIds == positionCSVDuplicatePurchaseIds(
+      preview.transactions, in: document, account: account, portfolio: portfolio)
+  else { throw PortfolioIOError.invalid("Die möglichen Dubletten haben sich geändert. Erstelle eine neue Vorschau.") }
+  let selected = preview.selection(includingDuplicates: includingDuplicates)
+  guard !selected.transactions.isEmpty else {
+    throw PortfolioIOError.invalid("Keine Käufe zur Übernahme ausgewählt")
+  }
 
   var updated = document
   let originals = Dictionary(grouping: document.securities, by: \.id)
   for security in preview.matchedSecurities where originals[security.id] != [security] {
     throw PortfolioIOError.invalid("Wertpapier wurde seit der Vorschau geändert: \(security.name)")
   }
-  for change in preview.securityUpdates {
+  for change in selected.securityUpdates {
     guard let index = updated.securities.firstIndex(where: { $0.id == change.before.id }) else {
       throw PortfolioIOError.invalid("Wertpapier für Kursänderung fehlt")
     }
     updated.securities[index] = change.after
   }
-  guard preview.securities.allSatisfy({ originals[$0.id] == nil }) else {
+  guard selected.securities.allSatisfy({ originals[$0.id] == nil }) else {
     throw PortfolioIOError.invalid("Doppelte neue Wertpapier-ID")
   }
-  updated.securities += preview.securities
+  updated.securities += selected.securities
   let existingTransactions = Set(document.transactions.map(\.id))
   let existingPairs = Set(document.transactions.compactMap(\.crossEntryId))
-  guard preview.transactions.allSatisfy({
+  guard selected.transactions.allSatisfy({
     !existingTransactions.contains($0.id) && $0.crossEntryId.map { !existingPairs.contains($0) } == true
   }) else { throw PortfolioIOError.invalid("Kaufbuchungen der Vorschau sind bereits vorhanden") }
 
-  updated.transactions += preview.transactions
-  _ = try exportPortfolioXML(updated)
+  updated.transactions += selected.transactions
+  try validatePortfolioXMLMutation(updated)
   return updated
 }

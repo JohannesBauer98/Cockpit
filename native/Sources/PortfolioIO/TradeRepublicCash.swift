@@ -7,7 +7,6 @@ func appendTradeRepublicInterest(_ raw: String, context: ImportContext, result: 
     var localized = raw
     for (label, normalized) in [("FACTURE - INTÉRÊTS", "ABRECHNUNG - ZINSEN"), ("JUSTIFICANTE - INTERÉS", "ABRECHNUNG - ZINSEN"), ("Base fiscale", "Besteuerungsgrundlage"), ("Base imponible", "Besteuerungsgrundlage"), ("Cash Interest", "Cash Zinsen"), ("Espèces Intérêts", "Cash Zinsen"), ("Liquidità Interessi", "Cash Zinsen"), ("Efectivo Interés", "Cash Zinsen"), ("COMPTABILISATION", "BUCHUNG"), ("CONTABILIDAD", "BUCHUNG"), ("PAGAMENTO", "BUCHUNG"), ("Total ", "Gesamt ")] { localized = localized.replacingOccurrences(of: label, with: normalized) }
     let text = localized.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n")
-    guard !text.contains("Steuerkorrektur für Rechnung") else { throw PortfolioIOError.invalid("Überarbeitete Zinsabrechnung benötigt Zuordnung zur ursprünglichen Buchung") }
     let booking = try pdfMatch(text, "^(?:IBAN|VERRECHNUNGSKONTO).*\\n\\S+ (\(pdfDay)) (\(pdfNumber)) ([A-Z]{3})$", "Zinsgutschrift")
     let date = try importDate(booking[1]), code = try importCurrency(booking[3]), settlement = decimalValue(try pdfAmount(booking[2]))
     guard !booking[2].hasPrefix("-") else { throw PortfolioIOError.invalid("Negative Zinsgutschrift benötigt eigene Regel") }

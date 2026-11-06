@@ -3,6 +3,12 @@ import PortfolioCore
 
 /// Liest PP-0.90.0-XML (Formatversion 70), einschließlich XStream-Referenzen.
 public func parsePortfolioXML(_ xml: String) throws -> PortfolioDocument {
+    try parsePortfolioXML(xml, allowingSharedAccountPortfolioIDs: false)
+}
+
+// Native validation alone can parse an intermediate XML graph with distinct
+// account/depot objects sharing a UUID. Interchange keeps the strict guard.
+func parsePortfolioXML(_ xml: String, allowingSharedAccountPortfolioIDs: Bool) throws -> PortfolioDocument {
     let graph = XMLGraph(try parseTree(xml)), client = graph.root
     guard client.value("version") == "70" else { throw PortfolioIOError.invalid("Nur PP-XML-Version 70 wird unterstützt") }
     let base = client.value("baseCurrency") ?? "EUR"
@@ -10,8 +16,14 @@ public func parsePortfolioXML(_ xml: String) throws -> PortfolioDocument {
     func id(_ n: XMLNodeModel) throws -> String { try required(n.identifier, "Objekt-ID") }
     func price(_ n: XMLNodeModel) throws -> Price { Price(date: try required(n.attributes["t"], "Kursdatum"), value: try scaled(n.attributes["v"], exponent: -8)) }
     let securityNodes = try nodes("securities", "security"), accountNodes = try nodes("accounts", "account"), portfolioNodes = try nodes("portfolios", "portfolio")
-    let objectIDs = try (securityNodes + accountNodes + portfolioNodes).map(id)
-    guard Set(objectIDs).count == objectIDs.count else { throw PortfolioIOError.invalid("Doppelte Objekt-ID im Portfolio-XML") }
+    let securityIDs = try securityNodes.map(id), accountIDs = try accountNodes.map(id), portfolioIDs = try portfolioNodes.map(id)
+    let accountSet = Set(accountIDs), portfolioSet = Set(portfolioIDs), securitySet = Set(securityIDs)
+    guard accountSet.count == accountIDs.count, portfolioSet.count == portfolioIDs.count,
+          securitySet.count == securityIDs.count, securitySet.isDisjoint(with: accountSet),
+          securitySet.isDisjoint(with: portfolioSet),
+          allowingSharedAccountPortfolioIDs || accountSet.isDisjoint(with: portfolioSet) else {
+        throw PortfolioIOError.invalid("Doppelte Objekt-ID im Portfolio-XML")
+    }
     var result = PortfolioDocument(version: 70, baseCurrency: base, rawXml: xml)
     result.transactionMetadataVersion = 1
     result.securityAttributeDefinitions = try parseSecurityAttributeDefinitions(client)

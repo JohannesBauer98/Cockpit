@@ -114,16 +114,40 @@ func preflightChartProfileXML(_ document: PortfolioDocument, original: Portfolio
 
 /// Ändert den Originalgraphen und schreibt Referenzen in XStream-Lesereihenfolge.
 public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
+    try exportPortfolioXML(document, includingGroups: true, allowingSharedAccountPortfolioIDs: false)
+}
+
+/// Check a native mutation without treating a deliberately SQLite-only group as exportable.
+public func validatePortfolioXMLMutation(_ document: PortfolioDocument) throws {
+    let hasNativeOnlyGroups = document.portfolioGroups?.contains {
+        portfolioGroupHasSharedOwnerID($0, in: document)
+    } == true
+    if hasNativeOnlyGroups {
+        if document.rawXml == nil {
+            try exportPortfolioGroups(try parseTree("<client/>"), document: document,
+                original: PortfolioDocument(), checkingNativeSave: true)
+        } else {
+            try validatePortfolioGroupReferences(document)
+        }
+    }
+    _ = try exportPortfolioXML(
+        document, includingGroups: !hasNativeOnlyGroups, allowingSharedAccountPortfolioIDs: true)
+}
+
+private func exportPortfolioXML(
+    _ document: PortfolioDocument, includingGroups: Bool, allowingSharedAccountPortfolioIDs: Bool
+) throws -> String {
     guard document.version == 70 else { throw PortfolioIOError.invalid("Nur PP-XML-Version 70 kann exportiert werden") }
     let source = document.rawXml ?? "<client><version>70</version><baseCurrency>EUR</baseCurrency><securities/><accounts/><portfolios/><watchlists/><plans/><taxonomies/><dashboards/></client>"
     let original = try parsePortfolioXML(source)
     let document = hydrateLegacyMetadata(document, original: original)
-    if document.rawXml != nil, original.dashboards == document.dashboards, normalized(original) == normalized(document) { return source }
+    if document.rawXml != nil, original.dashboards == document.dashboards,
+       normalized(original, includingGroups: includingGroups) == normalized(document, includingGroups: includingGroups) { return source }
     let g = try ExportGraph(source), root = g.graph.root
     try g.reconcile("securities", "security", document.securities.map(\.id), &g.securities)
     try g.reconcile("accounts", "account", document.accounts.map(\.id), &g.accounts)
     try g.reconcile("portfolios", "portfolio", document.portfolios.map(\.id), &g.portfolios)
-    try exportPortfolioGroups(root, document: document, original: original)
+    if includingGroups { try exportPortfolioGroups(root, document: document, original: original) }
     try exportChartProfiles(root, document: document, original: original)
     root.set("baseCurrency", document.baseCurrency)
     if let properties = document.properties {
@@ -213,8 +237,9 @@ public func exportPortfolioXML(_ document: PortfolioDocument) throws -> String {
     }
     try exportSecurityAttributes(document, original: original, root: root, securities: g.securities)
     try exportAncillary(document, original: original, graph: g)
-    let xml = try g.emit(), actual = try parsePortfolioXML(xml)
-    guard normalized(actual) == normalized(document) else { throw PortfolioIOError.invalid("Diese Änderung kann noch nicht verlustfrei als PP-XML exportiert werden") }
+    let xml = try g.emit()
+    let actual = try parsePortfolioXML(xml, allowingSharedAccountPortfolioIDs: allowingSharedAccountPortfolioIDs)
+    guard normalized(actual, includingGroups: includingGroups) == normalized(document, includingGroups: includingGroups) else { throw PortfolioIOError.invalid("Diese Änderung kann noch nicht verlustfrei als PP-XML exportiert werden") }
     return xml
 }
 
@@ -295,8 +320,21 @@ private func exportAncillary(_ document: PortfolioDocument, original: PortfolioD
     for taxonomy in document.taxonomies { let n = taxonomies[taxonomy.id] ?? taxonomyParent.add("taxonomy"); n.set("id", taxonomy.id); n.set("name", taxonomy.name); _ = n.container("dimensions"); n.children.removeAll { $0.name == "root" }; n.append(try classification(taxonomy.root, parent: n, root: true, rank: 0)) }
 }
 
-private func normalized(_ original: PortfolioDocument) -> PortfolioDocument {
-    var d = original; d.transactionMetadataVersion = nil; d.portfolioGroupsMetadataVersion = nil; d.portfolioGroups = d.portfolioGroups?.map { var group = $0; let weights = (group.weights ?? [:]).filter { $0.value != 10000 }; group.weights = weights.isEmpty ? nil : weights; return group }; d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
+private func normalized(_ original: PortfolioDocument, includingGroups: Bool) -> PortfolioDocument {
+    var d = original; d.transactionMetadataVersion = nil; d.portfolioGroupsMetadataVersion = nil
+    d.portfolioGroups = includingGroups ? d.portfolioGroups?.map { original in
+        guard original.hasValidWeights else { return original }
+        var group = original
+        let accounts = Dictionary(group.accountIds.map { ($0, group.accountWeight($0)) }, uniquingKeysWith: { first, _ in first })
+            .filter { $0.value != 10_000 }
+        let portfolios = Dictionary(group.portfolioIds.map { ($0, group.portfolioWeight($0)) }, uniquingKeysWith: { first, _ in first })
+            .filter { $0.value != 10_000 }
+        group.weights = nil
+        group.accountWeights = accounts.isEmpty ? nil : accounts
+        group.portfolioWeights = portfolios.isEmpty ? nil : portfolios
+        return group
+    } : nil
+    d.rawXml = nil; d.warnings = []; d.exchangeRates = nil; if d.portfolioGroups?.isEmpty == true { d.portfolioGroups = nil }; if d.properties?.isEmpty == true { d.properties = nil }
     d.chartProfilesMetadataVersion = nil
     if d.chartProfiles?.isEmpty == true { d.chartProfiles = nil }
     d.chartProfiles = d.chartProfiles?.map { var profile = $0; profile.sourcePath = nil; return profile }

@@ -3,6 +3,34 @@
 import Foundation
 import PortfolioCore
 
+func rejectTradeRepublicCorrections(_ text: String) throws {
+    let explanation = "Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
+    if regexFirst(text, "Reklassifi(?:zierung|erzung)", options: .caseInsensitive) != nil {
+        throw trError("Reklassifizierung erkannt. " + explanation)
+    }
+    if regexFirst(text, "Storno|Stornierung|Annulation|Annullamento|Cancelación", options: .caseInsensitive) != nil {
+        throw trError("Stornobeleg erkannt. " + explanation)
+    }
+    if regexFirst(text, "^\\h*Steuerkorrektur für Rechnung\\b", options: [.anchorsMatchLines, .caseInsensitive]) != nil {
+        throw trError("Korrigierte Zinsabrechnung erkannt. " + explanation)
+    }
+    if regexFirst(text, "^\\h*Korrektur des Belegs\\b", options: [.anchorsMatchLines, .caseInsensitive]) != nil
+        || text.contains("STEUERKORREKTUREN") {
+        throw trError("Belegkorrektur erkannt. " + explanation)
+    }
+}
+
+func rejectTradeRepublicReinvestment(_ text: String) throws {
+    let normalized = trText(text)
+    guard trContains(normalized, "^REINVESTIERUNG$") else { return }
+    let totals = regexMatches(normalized, "^GESAMT " + trNumber + " ([A-Z]{3})$", options: .anchorsMatchLines)
+    if let billingCurrency = totals.last?[1], let payment = try? trSettlement(normalized),
+       billingCurrency != payment.currency {
+        throw trError("Die Reinvestierung rechnet den Barausgleich in \(billingCurrency) ab, die Kontobuchung nennt \(payment.currency). Prüfe die Abrechnung und den tatsächlichen Zahlungseingang, bevor du den Beleg erfasst.")
+    }
+    throw trError("Reinvestierungen benötigen die Zuordnung von Wertpapierbuchungen und Barausgleich. Prüfe die einzelnen Positionen anhand der Abrechnung und des Kontoauszugs.")
+}
+
 func tradeRepublicUnits(_ text: String, currency: String, gross: TransactionUnit? = nil, fees: Bool = true) throws -> [TransactionUnit] {
     let taxPatterns = [
         "(?:[0-9] )?Quellensteuer .+", "(?:[0-9] )?Quellensteuer",
@@ -18,7 +46,13 @@ func tradeRepublicUnits(_ text: String, currency: String, gross: TransactionUnit
     for (type, patterns) in [("TAX", taxPatterns), ("FEE", fees ? feePatterns : [])] {
         for pattern in patterns {
             let rows = regexMatches(text, "^" + pattern + (type == "FEE" ? " (-[0-9.,]+) ([A-Z]{3})$" : " (-?[0-9.,]+) ([A-Z]{3})$"), options: .anchorsMatchLines)
-            guard rows.count <= 1 else { throw PortfolioIOError.invalid("Trade Republic: Steuer-/Gebührenzeile ist mehrdeutig") }
+            if rows.count > 1 {
+                let amounts = rows.compactMap { try? importNumber($0[1]) }.map(decimalValue)
+                if type == "TAX", amounts.contains(where: { $0 < 0 }), amounts.contains(where: { $0 > 0 }) {
+                    throw trError("Dieselbe Steuer ist als Belastung und Erstattung ausgewiesen. Vergleiche die Nettogutschrift mit dem Kontoauszug und prüfe, ob eine gesonderte Steuerabrechnung vorliegt.")
+                }
+                throw trError("Eine Steuer- oder Gebührenposition steht mehrfach in der Abrechnung. Prüfe die Beträge und verwende bei Bedarf eine korrigierte Abrechnung.")
+            }
             for row in rows {
                 recognized.insert(row[0])
                 let amount = try pdfAmount(row[1])

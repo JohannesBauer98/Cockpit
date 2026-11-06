@@ -21,7 +21,7 @@ Die zweite Testversion ist eine native SwiftUI-App für Apple Silicon ab macOS 1
 
 1. **Trade-Republic-Belege mit widersprüchlichen Werten.** Dividende12/19/25 und AccountStatementSummary01 bleiben gesperrt. Weitere 47 Fälle scheitern in Portfolio Performance 0.90.0. Die fallweisen Ursachen stehen im Trade-Republic-Inventar.
 2. **Gruppengewichte bei gleicher ID.** Die Navigation und das Journal unterscheiden Konto und Depot nach Typ. Gruppengewichte verwenden weiterhin die gemeinsame ID und können für ein solches Paar nicht getrennt gespeichert werden.
-3. **Rückgängig per Tastatur.** Das Kürzel ⌘Z löste im Journal während der sichtbaren Probe nicht aus. Die Aktion **Bearbeiten → Letzte Änderung rückgängig** hat alle drei Änderungen zurückgenommen.
+3. **Rückgängig per Tastatur.** Bei dieser Probe erreichte die falsche physische Taste das Journal. Die spätere Kontrolle mit dem deutschen Tastaturlayout bestätigte ⌘Z und ⇧⌘Z im unveränderten Build 0.2.0. Auch die Menüaktion hat alle drei Änderungen zurückgenommen.
 4. **CSV-Anzeige.** Bei einer einzelnen Buchung verwendet die Vorschau stellenweise den Plural und zeigt Datum sowie Geld im technischen Format.
 5. **Bereits importierte TR-Buchungen.** Ein korrigierter Parser erkennt neue Belege mit den überprüften Werten. Die Bestandsbuchungen bleiben bestehen und erneute Vorschauen unterliegen der Dublettenprüfung. Eine nachträgliche Korrekturfunktion fehlt.
 

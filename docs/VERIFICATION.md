@@ -1,12 +1,12 @@
 # Unabhängige Prüfung der nativen Anwendung
 
-Die App besteht aus Swift/SwiftUI und SQLite. Die Entwicklungs-Oracle lädt das Original-JAR von **Portfolio Performance 0.90.0**, Quellcommit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Java, ECJ und Python werden nicht mit der App ausgeliefert. Der frühere Webprototyp und seine TypeScript-Tests belegen keine native Parität.
+Die App besteht aus Swift/SwiftUI und SQLite. Die Entwicklungs-Oracle lädt das Original-JAR von **Portfolio Performance 0.90.0**, Quellcommit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Java, ECJ und Python werden für die Entwicklungsprüfungen verwendet.
 
 ## Geltungsbereich und aktueller Stand
 
 Der aktuelle integrierte Prüfstand steht in `reference/native-checkpoint.json`. Er nennt die getrennten Zähler für Debug, optimierten Release, Headless-Ansicht, Factory und die begrenzte sichtbare Bedienprobe. Die beiden nativen Läufe prüfen denselben Umfang. Der komplette Ablauf verwendet `python3 tools/release-native.py --with-optional-checks` und zeichnet die Signatur sowie Quell-, Binär- und Protokollhashes auf. `ITERATION-2.md` trennt den ausgeführten Prüfumfang von offenen Bedien- und Originalvarianten.
 
-Der Lauf enthält die private XML-/EZB-Matrix, sämtliche 15.604 öffentlichen Indexwerte, 39 AMFI-NAV-Stichproben, 93 öffentliche DivvyDiary-Ereignisse, 200 öffentliche Suchtreffer und **741 finanzielle Matches plus elf reine Skip-Belege aus 960** öffentlichen Banktexten. Es gab keine Abweichung bei akzeptierten Belegen und keine Regression gegenüber den zuvor akzeptierten Dateien. `reference/native-comdirect-trades.comparison.json` dokumentiert acht weitere Handelsvarianten.
+Der Lauf für 0.2.0 enthielt die private XML-/EZB-Matrix, sämtliche 15.604 öffentlichen Indexwerte, 39 AMFI-NAV-Stichproben, 93 öffentliche DivvyDiary-Ereignisse und 200 öffentliche Suchtreffer. Der öffentliche Bankkorpus umfasst **741 finanzielle Matches plus elf reine Skip-Belege aus 960** Banktexten. Bei akzeptierten Belegen gab es keine Abweichung und keine Regression. `reference/native-comdirect-trades.comparison.json` dokumentiert acht weitere Handelsvarianten.
 
 Sechs zusätzliche S-Broker-Belege und vier Comdirect-FX-/Steuerfälle samt Fehlergrenzen sind in `native-sbroker-fx.comparison.json` und `native-comdirect-fx.comparison.json` mit Quell-/Protokollhashes dokumentiert. Die Factory-Aufgaben unterscheiden begrenzte native Basisnachweise und konkrete offene Erweiterungen; erledigte Aufgaben benötigen eine bestandene native Vergleichsevidenz.
 
@@ -19,12 +19,15 @@ Prüfzahlen sind keine Vollständigkeitsbehauptung. Die Factory führt 142 origi
 ## Reproduzierbare native Prüfung
 
 ```sh
+python3 tools/prepare-example.py
 python3 tools/release-native.py
 python3 tools/check-native.py
 PP_CHECK_MODULES=io PP_PDF_CORPUS=1 python3 tools/check-native.py
 python3 tools/factory.py check
 python3 -m unittest discover -s factory -p 'test*.py'
 ```
+
+Die IO- und SQLite-Prüfungen laden lokal `.local/fixtures/Vermoegen_Example.xml`. Sie prüfen den XML-Rundlauf und ob das importierte Dokument nach dem Speichern und Wiederöffnen vollständig erhalten ist. In GitHub verwendet derselbe Prüfpfad mit `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml` eine öffentliche Testdatei.
 
 `PortfolioChecks` benötigt keine XCTest-Laufzeit. Die Modulauswahl wird ausdrücklich ausgegeben; nicht gewählte Bereiche zählen null. Der große PDF-Lauf benötigt die gepinnte Originalquelle unter `work/pp-0.90.0` und `.local/oracle/native-pdf-corpus-values.json`. Nach Einrichtung der Original-Oracle regeneriert `python3 tools/oracle/regenerate-corpus.py` diese Werte. Der Test schützt jede zuvor akzeptierte Datei einzeln, nicht nur eine Mindestanzahl.
 
@@ -195,3 +198,10 @@ Sieben zuvor akzeptierte englische Dividenden hatten unvollständige US-Quellens
 `native-plan-preview.comparison.json` enthält 280 echte Originalterminfälle und elf zusätzliche Vorschau-/Konfliktprüfungen. Die Vorschau verwendet den Wertpapierkalender wie die Ausführung: ein NYSE-Sparplan zum 4. Juli 2025 wird korrekt am 7. Juli vorgeschlagen. Änderungen an Projekt, Revision, Planbetrag, Wertpapier, Kurs oder Kalender machen die geöffnete Vorschau ungültig.
 
 `native-gui-smoke-7e5cfd0.comparison.json` beschreibt ausschließlich den tatsächlich sichtbar geprüften früheren Build. Während der weiteren Bedienung wechselte die Oberfläche durch einen anderen Bedienpfad zur Wertpapiersuche; weitere eigene UI-Eingriffe wurden beendet. Das belegt keine grafische Abnahme der anschließend ergänzten Funktionen. Die kurze praktische Anleitung steht in `TESTVERSION.md`.
+## Vermögen 0.2.1
+
+Die Regressionen für Bestandslisten prüfen erneutes Einlesen, wiederholte Zeilen und die ausdrückliche Übernahme einer möglichen Dublette. Die gewählte Kaufseite, das zugehörige Konto und der historische Kurs werden gemeinsam gespeichert. Die SQLite-Prüfungen bestätigen die getrennten Gewichte für Konto und Depot mit gleicher ID nach Wiederöffnen und Sicherung. Bei solchen Gruppen bleibt der PP-XML-Export gesperrt.
+
+Die Trade-Republic-Vergleiche verwenden weiterhin 248 öffentliche Belege und das installierte PP-0.90.0-JAR. Alle 188 finanziellen Treffer, fünf Hinweise ohne Buchung und 55 geschützten Dateien behalten ihren Status. Für 38 geschützte Dateien wurden die Gründe konkretisiert. Der gemischte Stapel prüft, dass eine ausgewählte fehlerhafte Datei die Übernahme sperrt und ein gültiger Kauf nach Abwahl weiterhin importiert werden kann.
+
+Die Fensterprüfung verwendet ein separates synthetisches Portfolio. Die Portfoliobefehle im Menü bleiben erreichbar. Im aktiven Suchfeld bearbeiten ⌘Z und ⇧⌘Z die Texteingabe. Im Journal bearbeiten dieselben Tasten den Portfolioverlauf. Die Testschritte und den geprüften Binärhash führt `reference/native-checkpoint.json`.

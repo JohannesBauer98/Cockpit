@@ -34,18 +34,23 @@ struct PortfolioGroupEditor: View {
       TextField("Name", text: $name)
       Text("Der Anteil gilt je Konto oder Depot. Möglich sind 0,01 bis 100 Prozent.")
         .font(.caption).foregroundStyle(.secondary)
+      let sharedIDs = Set(model.document.accounts.map(\.id)).intersection(model.document.portfolios.map(\.id))
+      if !sharedIDs.isDisjoint(with: accounts.union(portfolios)) {
+        Text("Ein ausgewähltes Konto oder Depot teilt seine ID. Diese Gruppe bleibt in Vermögen und in SQLite-Sicherungen erhalten. Der PP-XML-Export ist gesperrt.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
       if !model.document.accounts.isEmpty {
         Section("Konten") {
           ForEach(model.document.accounts) { account in
             memberRow(
-              account.id, name: "\(account.name) · \(account.currency)", selection: $accounts)
+              .account(account.id), name: "\(account.name) · \(account.currency)", selection: $accounts)
           }
         }
       }
       if !model.document.portfolios.isEmpty {
         Section("Depots") {
           ForEach(model.document.portfolios) { portfolio in
-            memberRow(portfolio.id, name: portfolio.name, selection: $portfolios)
+            memberRow(.portfolio(portfolio.id), name: portfolio.name, selection: $portfolios)
           }
         }
       }
@@ -70,14 +75,20 @@ struct PortfolioGroupEditor: View {
       })
   }
 
-  private func memberRow(_ id: String, name: String, selection: Binding<Set<String>>) -> some View {
-    HStack {
+  private func memberRow(
+    _ target: LedgerDetailTarget, name: String, selection: Binding<Set<String>>
+  ) -> some View {
+    let id: String
+    switch target {
+    case .account(let value), .portfolio(let value): id = value
+    }
+    return HStack {
       Toggle(name, isOn: member(id, selection: selection))
       Spacer(minLength: 8)
       if selection.wrappedValue.contains(id) {
         TextField(
           "Anteil für \(name) in Prozent",
-          text: Binding(get: { weights[id] }, set: { weights[id] = $0 }),
+          text: Binding(get: { weights[target] }, set: { weights[target] = $0 }),
           prompt: Text("100")
         )
         .labelsHidden().multilineTextAlignment(.trailing).monospacedDigit().frame(width: 65)
@@ -109,8 +120,7 @@ struct PortfolioGroupEditor: View {
         row.name = name
         if Set(row.portfolioIds) != portfolios { row.portfolioIds = currentPortfolios }
         if Set(row.accountIds) != accounts { row.accountIds = currentAccounts }
-        row.weights = try weights.weights(
-          for: row.accountIds + row.portfolioIds, names: ledgerNames(document))
+        try weights.apply(to: &row, in: document)
         upsert(row, in: &groups)
         document.portfolioGroups = groups
       })

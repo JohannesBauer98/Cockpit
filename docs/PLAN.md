@@ -1,6 +1,6 @@
 # Nativer Umsetzungsplan
 
-Ziel ist ausschließlich die native Swift-/SwiftUI-macOS-App. SQLite ist autoritativ, PP 0.90.0 XML das Austauschformat. Die ehemalige verschlüsselte Datei ist ausgeschlossen. Der aufgegebene Webprototyp bleibt als ignorierte Entwicklungsreferenz archiviert.
+Ziel ist die native macOS-App in Swift und SwiftUI. SQLite ist autoritativ, PP 0.90.0 XML das Austauschformat. Die ehemalige verschlüsselte Datei ist ausgeschlossen.
 
 Die Referenz ist Portfolio Performance **0.90.0**, Commit `789cbb149c2d891d9c353dbac467a15f91e5890b`; native Ports orientieren sich am separaten Tag-Archiv `work/pp-0.90.0`. REA dokumentiert Artefakt- und Source-Provenienz, während das Original-JAR die unabhängigen Ergebniswerte liefert.
 

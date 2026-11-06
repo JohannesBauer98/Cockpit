@@ -3362,14 +3362,15 @@
     "features": [
       "ui.workbench"
     ],
-    "scope": "Begrenzter sichtbarer Smoke-Test von Release7e5cfd0: Start, bestehende Übersicht und isolierte leere Datei. Vollständige Bedienabnahme und interaktiver PP-ID/Keychain-Login bleiben offen; neue Funktionen des nachfolgendenTeststands sind bislang headless geprüft.",
+    "scope": "Sichtbare synthetische Bedienprobe für Neuanlage, Öffnen, PP-XML-Import, SQLite-Sicherung und Wiederherstellung. Für 0.2.1 zusätzlich Tastatur-Undo/Redo bei Journalfokus und im aktiven Suchfeld. Die vollständige Bildschirmabnahme aller Ansichten sowie der interaktive PP-ID-/Keychain-Login stehen aus.",
     "acceptance": [
       "Neu/Öffnen, Importvorschau, Gruppen/Widgets, Buchungsedit und Undo/Redo sichtbar bedienen.",
       "Dialoge, Tastaturfokus und Fehlermeldungen bei echten Fenstergrößen prüfen.",
       "Headless-Testzahl nicht als Ersatz einer Bildschirmabnahme verwenden."
     ],
     "evidence": [
-      "reference/native-gui-smoke-7e5cfd0.comparison.json"
+      "reference/native-gui-smoke-7e5cfd0.comparison.json",
+      "reference/native-checkpoint.json"
     ]
   },
   {

@@ -6,17 +6,38 @@ public struct PortfolioGroup: Codable, Sendable, Equatable, Identifiable {
   public var name: String
   public var portfolioIds: [String]
   public var accountIds: [String]
-  /// Optional PP basis-point weights (10000 = 100%); absent entries mean 100%.
+  /// Untyped PP XML and legacy SQLite weights. A legacy shared weight applies to both members.
   public var weights: [String: Int]?
+  public var accountWeights: [String: Int]?
+  public var portfolioWeights: [String: Int]?
+
   public init(
     id: String, name: String, portfolioIds: [String], accountIds: [String],
-    weights: [String: Int]? = nil
+    weights: [String: Int]? = nil, accountWeights: [String: Int]? = nil,
+    portfolioWeights: [String: Int]? = nil
   ) {
     self.id = id
     self.name = name
     self.portfolioIds = portfolioIds
     self.accountIds = accountIds
     self.weights = weights
+    self.accountWeights = accountWeights
+    self.portfolioWeights = portfolioWeights
+  }
+
+  public func accountWeight(_ id: String) -> Int { accountWeights?[id] ?? weights?[id] ?? 10_000 }
+
+  public func portfolioWeight(_ id: String) -> Int {
+    portfolioWeights?[id] ?? weights?[id] ?? 10_000
+  }
+
+  public var hasValidWeights: Bool {
+    let accounts = Set(accountIds), portfolios = Set(portfolioIds)
+    func valid(_ values: [String: Int]?, members: Set<String>) -> Bool {
+      values?.allSatisfy { members.contains($0.key) && (1...10_000).contains($0.value) } ?? true
+    }
+    return valid(weights, members: accounts.union(portfolios))
+      && valid(accountWeights, members: accounts) && valid(portfolioWeights, members: portfolios)
   }
 }
 
@@ -36,15 +57,13 @@ public func filteredPortfolioGroup(_ document: PortfolioDocument, group: Portfol
       "Die Gruppe enthält doppelte oder fehlende Konten beziehungsweise Depots.")
   }
   let portfolioById = Dictionary(uniqueKeysWithValues: document.portfolios.map { ($0.id, $0) })
-  if let weights = group.weights,
-    weights.contains(where: {
-      !(portfolios.contains($0.key) || accounts.contains($0.key)) || !(1...10000).contains($0.value)
-    })
-  {
+  guard group.hasValidWeights else {
     throw PortfolioCalculationError.unsupported(
       "Gruppengewicht ist ungültig oder gehört nicht zu einem Mitglied.")
   }
-  if group.weights?.values.contains(where: { $0 != 10000 }) == true {
+  if accounts.contains(where: { group.accountWeight($0) != 10_000 })
+    || portfolios.contains(where: { group.portfolioWeight($0) != 10_000 })
+  {
     return try weightedPortfolioGroup(document, group: group)
   }
   let selectedPortfolios = group.portfolioIds.compactMap { portfolioById[$0] }

@@ -29,7 +29,7 @@ private struct TRStatementItem {
 }
 
 func trAppendStatement(_ text: String, context: ImportContext, result: inout ImportPreview) throws {
-    guard !trContains(text, trInterestRow) else { throw trError("Zinsbuchungen benötigen die separate Zinsabrechnung") }
+    guard !trContains(text, trInterestRow) else { throw trError("Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen.") }
     let items: [TRStatementItem]
     let currency: String
     if trContains(text, "^KONTOAUSZUG$") {
@@ -175,7 +175,10 @@ private func trModernRow(_ lines: [String], locale: String, spanish: Bool, previ
     } else if label.hasPrefix("Transfer Deposit ") || label.hasPrefix("Transfer PayOut ") {
         (type, note, group) = (label.hasPrefix("Transfer Deposit ") ? "DEPOSIT" : "REMOVAL", nil, fmt)
     } else if label.hasPrefix("Referral Refund ") {
-        guard beforeAndAfter == -amount else { throw trError("Rückerstattungsrichtung widerspricht dem Original-Kontoumsatz") }
+        if let beforeAndAfter, beforeAndAfter > 0 {
+            throw trError("Der Saldo steigt bei einer als Abgang erkannten Prämienrückerstattung. Prüfe die Buchungsrichtung in der Umsatzansicht von Trade Republic.")
+        }
+        guard beforeAndAfter == -amount else { throw trError("Die Prämienrückerstattung lässt sich nicht mit der Saldoänderung abgleichen. Prüfe Betrag und Buchungsrichtung in der Umsatzansicht von Trade Republic.") }
         (type, note, group) = ("REMOVAL", nil, fmt)
     } else if let card = regexFirst(label, "^(?:Kartentransaktion|Transacción con tarjeta) (.+)$"), !label.contains("exchange rate:") {
         guard beforeAndAfter == -amount || (fmt != 0 && beforeAndAfter == amount)

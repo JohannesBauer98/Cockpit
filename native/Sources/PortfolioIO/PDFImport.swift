@@ -33,13 +33,15 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
         if bank == "Trade Republic", let expanded = try parseTradeRepublicExtended(raw, context: context) { return expanded }
         if bank == "Trade Republic" {
             guard regexFirst(text, "^TRADE REPUBLIC BANK GMBH(?:, BRANCH [A-Z]+|, SUCURSAL EN ESPAÑA)?(?: |$)", options: .anchorsMatchLines) != nil else { throw PortfolioIOError.invalid("Trade-Republic-Absenderkopf fehlt") }
+            try rejectTradeRepublicCorrections(text)
+            try rejectTradeRepublicReinvestment(text)
+        } else {
+            guard regexFirst(text, "Storno|Stornierung|Reklassifizierung", options: .caseInsensitive) == nil else { throw PortfolioIOError.invalid("Storno/Reklassifizierung benötigt die ursprüngliche Buchung") }
         }
-        guard regexFirst(text, "Storno|Stornierung|Reklassifizierung", options: .caseInsensitive) == nil else { throw PortfolioIOError.invalid("Storno/Reklassifizierung benötigt die ursprüngliche Buchung") }
         if bank == "Trade Republic", regexFirst(text, "^VORABPAUSCHALE$", options: .anchorsMatchLines) != nil { try appendTradeRepublicAdvanceTax(text, context: context, result: &result); return result }
         if bank == "Trade Republic", regexFirst(text, "^(?:ABRECHNUNG ZINSEN|ZINSZAHLUNG|INTEREST INVOICE|RESOCONTO INTERESSI MATURATI|RAPPORT D.INTÉRÊTS|INFORME DE INTERESES)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicInterest(text, context: context, result: &result); try finalizeTradeRepublicMetadata(&result, raw: raw); return result }
         if bank == "Trade Republic", regexFirst(text, "^(?:STEUERABRECHNUNG|STEUERLICHE OPTIMIERUNG|AUSSCHÜTTUNG / AUSSCHÜTTUNGSGLEICHER ERTRAG)$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxStatement(text, context: context, result: &result); try finalizeTradeRepublicMetadata(&result, raw: raw); return result }
         if bank == "Trade Republic", regexFirst(text, "^STEUERKORREKTUR$", options: .anchorsMatchLines) != nil { try appendTradeRepublicTaxCorrection(text, context: context, result: &result); try finalizeTradeRepublicMetadata(&result, raw: raw); return result }
-        if bank == "Trade Republic", text.contains("STEUERKORREKTUREN") { throw PortfolioIOError.invalid("Reine Steuerkorrektur: Original-PP markiert diesen Beleg als nicht unterstützt; keine Verkaufsbuchung erzeugt") }
         if bank == "Baader Bank", regexFirst(text, "^Zeichnung$", options: .anchorsMatchLines) != nil { try appendBaaderSubscription(text, context: context, result: &result); return result }
         if bank == "Baader Bank", regexFirst(text, "^\\s*(?:Spitzenregulierung|Ablauf der Optionsfrist|Obligatorische Barabfindung|Gesamtr.ckzahlung)(?: KOPIE)?\\s*$", options: .anchorsMatchLines) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context, redemption: true); return result }
         if bank == "Scalable Capital", regexFirst(text, "^\\s*(?:Laufzeitende|Knock Out)\\s*$", options: .anchorsMatchLines) != nil { try appendPDFDividend(text, bank: bank, result: &result, context: context, redemption: true); return result }
@@ -116,7 +118,7 @@ public func parsePDFText(_ raw: String, context: ImportContext) -> ImportPreview
         if separateFees > 0 { try appendImportTransaction(&result, context, type: "FEES", date: date, amount: decimalString(separateFees), currency: code, shares: shares, securityID: security.id, note: bank + " · Separates Entgelt") }
         if bank == "Trade Republic" { try finalizeTradeRepublicMetadata(&result, raw: raw) }
     } catch {
-        if bank == "Trade Republic" { result.transactions = []; result.securities = []; result.skippedItems = nil }
+        if bank == "Trade Republic" { result = ImportPreview(source: bank) }
         result.errors.append(error.localizedDescription)
     }
     return result

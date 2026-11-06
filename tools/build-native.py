@@ -2,24 +2,21 @@
 """Build and package the native application using Apple's installed tools."""
 from pathlib import Path
 import argparse
-import os
 import plistlib
 import shutil
 import struct
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[1]
+from native_toolchain import CACHE, ROOT, macos_sdk, swift_environment, swiftpm_command
+
 parser = argparse.ArgumentParser()
 parser.add_argument("--debug", action="store_true")
 parser.add_argument("--data-directory", type=Path, help="Use an isolated development database directory")
 args = parser.parse_args()
 configuration = "debug" if args.debug else "release"
-sdk = Path("/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk")
-if not sdk.exists():
-    sdk = Path(subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip())
-cache = ROOT / ".local" / "swift"
-environment = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(cache / "clang"), SWIFTPM_MODULECACHE_OVERRIDE=str(cache / "modules"))
-common = ["swift", "build", "--disable-sandbox", "--sdk", str(sdk), "--package-path", str(ROOT / "native"), "--scratch-path", str(cache / "build"), "--cache-path", str(cache / "cache"), "--config-path", str(cache / "config"), "--security-path", str(cache / "security"), "-c", configuration]
+sdk = macos_sdk()
+environment = swift_environment()
+common = swiftpm_command("build", sdk) + ["-c", configuration]
 subprocess.run(common + ["--product", "Vermoegen"], env=environment, check=True, cwd=ROOT)
 binary_directory = Path(subprocess.check_output(common + ["--show-bin-path"], env=environment, text=True, cwd=ROOT).strip().splitlines()[-1])
 bundle = ROOT / "dist" / "Vermoegen.app"
@@ -27,8 +24,8 @@ contents = bundle / "Contents"
 (contents / "MacOS").mkdir(parents=True, exist_ok=True)
 (contents / "Resources").mkdir(parents=True, exist_ok=True)
 shutil.copy2(binary_directory / "Vermoegen", contents / "MacOS" / "Vermoegen")
-iconset = cache / "Vermoegen.iconset"
-icon = cache / "Vermoegen.icns"
+iconset = CACHE / "Vermoegen.iconset"
+icon = CACHE / "Vermoegen.icns"
 subprocess.run(["swift", "-sdk", str(sdk), str(ROOT / "tools/icon.swift"), str(iconset)], env=environment, check=True)
 # ICNS is a container of the already-rendered PNG representations. Encoding it
 # directly also works on CLT versions whose iconutil rejects valid iconsets.
@@ -43,7 +40,7 @@ shutil.copy2(icon, contents / "Resources" / "Vermoegen.icns")
 info = {
     "CFBundleName": "Vermögen", "CFBundleDisplayName": "Vermögen",
     "CFBundleIdentifier": "de.johannes.vermoegen", "CFBundleExecutable": "Vermoegen",
-    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.2.0", "CFBundleVersion": "2",
+    "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "0.2.1", "CFBundleVersion": "3",
     "CFBundleIconFile": "Vermoegen.icns",
     "LSMinimumSystemVersion": "14.0", "LSApplicationCategoryType": "public.app-category.finance",
     "NSHighResolutionCapable": True, "NSPrincipalClass": "NSApplication",

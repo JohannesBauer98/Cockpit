@@ -22,6 +22,7 @@ Die lokale Anwendung speichert standardmäßig unter `~/Library/Application Supp
 Der praktische Einstieg für eigene Änderungen steht in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ```sh
+python3 tools/prepare-example.py
 python3 tools/check-native.py
 python3 native/UITests/check.py
 python3 tools/factory.py check
@@ -29,13 +30,13 @@ python3 tools/factory.py status
 python3 tools/factory.py next
 ```
 
-Die ausführbare Swift-Prüfsuite funktioniert auch ohne XCTest. Sie prüft Geschäftsregeln, Datenbanktransaktionen, XML-Referenzen und unabhängige Vergleichswerte des Originalprogramms. Private Referenzdateien werden ausschließlich über ausdrücklich gesetzte Umgebungsvariablen eingebunden und nicht eingecheckt.
+Die ausführbare Swift-Prüfsuite funktioniert ohne XCTest. Die IO- und Datenbankprüfungen laden die lokale Datei `.local/fixtures/Vermoegen_Example.xml`. Für GitHub und andere Checkouts mit öffentlichen Testdaten gibt es `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml`. Zusätzliche private Originalvergleiche brauchen ausdrücklich gesetzte Prüfvariablen.
 
-Mit `python3 tools/release-native.py` werden alle nativen Prüfmodule sowohl im Debug- als auch im optimierten Release-Modus ausgeführt. Danach werden Ansichtsdaten, Factory-Tests, Release-Build und Signatur geprüft und anschließend `reference/native-checkpoint.json` automatisch mit den tatsächlichen Ergebnissen und Hashes geschrieben. Der Lauf bricht ab, wenn sich währenddessen Quellcode oder Referenzen ändern. Standardmäßig laufen die mitgelieferten öffentlichen Referenzen und die lokale OAuth-Protokollprüfung. Mit `--with-optional-checks` werden zusätzlich ausdrücklich gesetzte `PP_*`-Prüfvariablen übernommen, etwa für die private XML-Matrix oder den größeren Original-PDF-Korpus. Ein einzelnes `PP_CHECK_MODULES`-Modul kann keinen Release bestätigen. Protokolle bleiben lokal unter `.local/releases/`.
+Mit `python3 tools/release-native.py` werden alle nativen Prüfmodule sowohl im Debug- als auch im optimierten Release-Modus ausgeführt. Der Lauf umfasst das Vermögen-Beispiel, die öffentlichen Referenzen, die lokale OAuth-Protokollprüfung, Ansichtsdaten, Factory-Tests, App-Build und Signatur. `reference/native-checkpoint.json` erfasst die tatsächlichen Ergebnisse und die Prüfsumme der verwendeten Beispiel-XML. Der Lauf bricht ab, wenn sich dabei Quellcode oder Prüfeingaben ändern. Mit `--with-optional-checks` werden zusätzlich ausdrücklich gesetzte `PP_*`-Prüfvariablen übernommen, etwa für die private XML-Matrix oder den größeren Original-PDF-Korpus. Protokolle liegen lokal unter `.local/releases/`.
 
 Danach den geprüften Stand lokal committen. Mit `python3 tools/package-native.py <neuer-Ausgabeordner>` lässt er sich als Mac-App, App-ZIP und Quellcode-ZIP bündeln. Das Werkzeug gleicht den Binär- und Quellhash mit dem Checkpoint ab und nimmt ausschließlich Git-Dateien in das Quellarchiv auf; private Arbeitsdaten und Datenbanken bleiben ausgeschlossen. Historische Live-Nachweise sind im Prüfbericht ausdrücklich von neu ausgeführten Prüfungen getrennt.
 
-Der Workflow `.github/workflows/native.yml` führt bei einem späteren GitHub-Push die Factory-Prüfungen, öffentlichen Swift-Referenzfälle, nativen Berichtsprüfungen und den App-Build automatisch aus. Er veröffentlicht nichts. Der lokale Release-Prüfstand steht in `reference/native-checkpoint.json`; eine Bildschirmprüfung und die echte PP-ID-Anmeldung sind darin ausdrücklich als noch offen vermerkt.
+Der Workflow `.github/workflows/native.yml` führt bei einem späteren GitHub-Push die Factory-Prüfungen, öffentlichen Swift-Referenzfälle, nativen Berichtsprüfungen und den App-Build aus. Der lokale Prüfstand in `reference/native-checkpoint.json` dokumentiert den App-Build und den Umfang der sichtbaren Bedienproben. Die echte PP-ID-Anmeldung steht weiterhin aus.
 
 Für lokale Entwicklerwerkzeuge gibt es `python3 tools/run-native.py PortfolioCLI`. Beispielsweise prüft `python3 tools/run-native.py PortfolioCLI quotes PP NVD.F EUR 2026-10-01` den öffentlichen PP-Beispielkursabruf, ohne Portfolio oder Anmeldung zu benötigen. `python3 tools/run-native.py PortfolioCLI search COINGECKO bitcoin` prüft eine öffentliche Suche; `search TWELVEDATA AAPL --demo` nutzt den offiziell dokumentierten Demo-Zugang. Persönliche API-Schlüssel werden in der App über den macOS-Schlüsselbund verwaltet, nicht als CLI-Argument.
 
@@ -49,7 +50,5 @@ Für lokale Entwicklerwerkzeuge gibt es `python3 tools/run-native.py PortfolioCL
 | `native/Checks` | Ohne Xcode IDE ausführbare Swift-Prüfungen |
 | `factory`, `docs`, `reference` | Spezifikationen, Agentenaufträge und nachprüfbare Referenzen |
 | `tools/oracle` | Unabhängiger Vergleich mit dem tatsächlichen PP-0.90.0-Programm |
-
-Die frühere Web-Entwicklung wurde auf ausdrücklichen Wunsch beendet. Ihr Prototyp liegt ausschließlich im ignorierten Arbeitsarchiv `work/web-prototype`; er ist kein Bestandteil der Mac-Anwendung.
 
 Lizenz und Herkunft: `LICENSE` und `NOTICE`.

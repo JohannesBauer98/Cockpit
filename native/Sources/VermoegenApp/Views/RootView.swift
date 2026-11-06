@@ -53,6 +53,11 @@ struct RootView: View {
     .navigationSplitViewStyle(.balanced)
     .tint(WorkbenchStyle.accent)
     .environment(\.locale, WorkbenchFormat.locale)
+    .background {
+      PortfolioUndoShortcuts(model: model)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+    }
     .onChange(of: model.documentIdentity) { _, _ in
       editor = nil
       focusedSecurity = nil

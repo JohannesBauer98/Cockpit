@@ -21,16 +21,21 @@ do {
   if requested != nil {
     print("Ausgewählte Prüfmodule: " + modules.sorted().joined(separator: ", "))
   }
+  let example = modules.contains("io") || modules.contains("persistence")
+    ? try ExamplePortfolioFixture.load() : nil
   let core = modules.contains("core")
     ? try runCoreChecks() + runCrossCurrencyChecks() + runPaymentsBoundaryChecks() : 0
   let io = modules.contains("io")
     ? try runIOChecks() + runImportBatchChecks() + runChartProfileChecks()
       + runIBFlexCategoriesChecks() + runN26Checks() + runCSVTransferChecks() + runSecurityCSVChecks()
       + runDeutscheBankChecks() + runTradeRepublicChecks() + runPositionCSVChecks()
-      + runDeliveryReversalChecks() + runInvestmentHeatmapChecks() : 0
+      + runPositionCSVDuplicateChecks() + runTypedGroupWeightChecks()
+      + runDeliveryReversalChecks() + runInvestmentHeatmapChecks()
+      + (example?.checkXMLRoundtrip() ?? 0) : 0
   let persistence =
     modules.contains("persistence")
-    ? try runPersistenceChecks() + runBatchDeletionChecks() + runExDatePersistenceChecks() : 0
+    ? try runPersistenceChecks() + runBatchDeletionChecks() + runExDatePersistenceChecks()
+      + (example?.checkPersistence() ?? 0) : 0
   let privateChecks = modules.contains("private") ? try runPrivateCoreChecks() : 0
   let market =
     modules.contains("market")

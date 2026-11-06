@@ -13,6 +13,8 @@ struct PositionCSVImportPanel: View {
   @State private var delimiter = ""
   @State private var decimal = ","
   @State private var preview: PositionCSVPreview?
+  @State private var includedDuplicates: Set<String> = []
+  @State private var showPurchases = false
   @State private var message: String?
 
   private struct Session {
@@ -99,9 +101,12 @@ struct PositionCSVImportPanel: View {
         guard isCurrent, let account = session.document.accounts.first(where: { $0.id == accountId }),
           let portfolio = session.document.portfolios.first(where: { $0.id == portfolioId })
         else { return }
-        preview = parsePositionCSV(
+        let candidate = parsePositionCSV(
           session.content, document: session.document, account: account, portfolio: portfolio,
           mapping: .init(columns: columns, delimiter: delimiter.first, decimalSeparator: decimal.first))
+        includedDuplicates = []
+        showPurchases = !candidate.possibleDuplicatePurchaseIds.isEmpty
+        preview = candidate
         message = nil
       }.disabled(accountId.isEmpty || portfolioId.isEmpty)
         .accessibilityIdentifier("positionCSV.preview")
@@ -114,35 +119,46 @@ struct PositionCSVImportPanel: View {
 
   private func review(_ preview: PositionCSVPreview, session: Session) -> some View {
     let purchases = preview.transactions.filter { $0.ownerType == "portfolio" }
+    let selection = preview.selection(includingDuplicates: includedDuplicates)
     let securities = Dictionary(
       (session.document.securities + preview.securities).map { ($0.id, $0.name) },
       uniquingKeysWith: { first, _ in first })
     return VStack(alignment: .leading, spacing: 6) {
-      Text("\(purchases.count) Käufe · \(preview.securities.count) neue Wertpapiere · \(preview.securityUpdates.count) bestehende Wertpapiere mit Kursänderungen")
+      Text("Ausgewählte Käufe: \(selection.transactions.count / 2) · Neue Wertpapiere: \(selection.securities.count) · Wertpapiere mit Kursänderungen: \(selection.securityUpdates.count)")
         .font(.subheadline)
+      if !preview.possibleDuplicatePurchaseIds.isEmpty {
+        Text("Mögliche Dubletten: \(preview.possibleDuplicatePurchaseIds.count). Sie sind zunächst abgewählt. Wähle einen Kauf nur aus, wenn er zusätzlich gebucht werden soll.")
+          .font(.caption).foregroundStyle(.secondary)
+      }
       if !purchases.isEmpty {
-        DisclosureGroup("Einzelne Käufe und Kontobelastungen") {
+        DisclosureGroup("Einzelne Käufe und Kontobelastungen", isExpanded: $showPurchases) {
           ScrollView {
             LazyVStack(alignment: .leading, spacing: 6) {
               ForEach(purchases) { row in
                 let name = row.securityId.flatMap { securities[$0] } ?? "Unbekanntes Wertpapier"
-                Text("\(row.date) · \(name) · \(row.shares) Stück · \(row.amount) \(row.currency)")
-                  .font(.caption).textSelection(.enabled)
+                let label = purchaseLabel(row, name: name)
+                if preview.possibleDuplicatePurchaseIds.contains(row.id) {
+                  Toggle("Mögliche Dublette übernehmen · \(label)", isOn: duplicateSelection(row.id))
+                    .font(.caption).accessibilityIdentifier("positionCSV.duplicate")
+                } else {
+                  Text(label).font(.caption).textSelection(.enabled)
+                }
               }
             }.frame(maxWidth: .infinity, alignment: .leading)
-          }.frame(height: min(240, CGFloat(purchases.count) * 24))
+          }.frame(height: min(240, CGFloat(purchases.count) * 34))
         }
       }
-      ForEach(preview.securities.filter { !$0.prices.isEmpty }) { security in
+      ForEach(selection.securities.filter { !$0.prices.isEmpty }) { security in
         ForEach(security.prices, id: \.date) { price in
-          Text("\(security.name) · neuer Kurs am \(price.date) · \(price.value) \(security.currency)")
+          Text("\(security.name) · neuer Kurs am \(WorkbenchFormat.dayLabel(price.date)) · \(WorkbenchFormat.quote(price.value, security.currency))")
             .font(.caption)
         }
       }
-      ForEach(preview.securityUpdates, id: \.before.id) { update in
+      ForEach(selection.securityUpdates, id: \.before.id) { update in
         ForEach(update.after.prices.filter { !update.before.prices.contains($0) }, id: \.date) { price in
-          let previous = update.before.prices.first { $0.date == price.date }?.value
-          Text("\(update.before.name) · Kurs am \(price.date) · \(previous.map { "\($0) → " } ?? "")\(price.value) \(update.after.currency)")
+          let previous = update.before.prices.first { $0.date == price.date }
+            .map { WorkbenchFormat.quote($0.value, update.before.currency) + " → " } ?? ""
+          Text("\(update.before.name) · Kurs am \(WorkbenchFormat.dayLabel(price.date)) · \(previous)\(WorkbenchFormat.quote(price.value, update.before.currency))")
             .font(.caption)
         }
       }
@@ -158,7 +174,8 @@ struct PositionCSVImportPanel: View {
       Button("Käufe mit Kontobelastung übernehmen") {
         guard isCurrent else { return }
         if model.commitPositionCSV(
-          preview, expectedRevision: session.stamp.revision, expectedIdentity: session.stamp.identity)
+          preview, includingDuplicates: includedDuplicates,
+          expectedRevision: session.stamp.revision, expectedIdentity: session.stamp.identity)
         {
           self.session = nil
           self.preview = nil
@@ -166,9 +183,25 @@ struct PositionCSVImportPanel: View {
         } else {
           message = model.error
         }
-      }.disabled(!isCurrent || !preview.errors.isEmpty || purchases.isEmpty)
+      }.disabled(!isCurrent || !preview.errors.isEmpty || selection.transactions.isEmpty)
         .accessibilityIdentifier("positionCSV.commit")
     }
+  }
+
+  private func purchaseLabel(_ row: PortfolioCore.Transaction, name: String) -> String {
+    let date = WorkbenchFormat.dayLabel(row.date)
+    let time = WorkbenchFormat.transactionTime(row.date)
+    let dateTime = time.isEmpty || time == "00:00:00" ? date : "\(date) · \(time)"
+    let details = "\(dateTime) · \(name) · \(WorkbenchFormat.number(row.shares)) Stück · \(WorkbenchFormat.money(row.amount, row.currency))"
+    return row.note.map { "\(details) · \($0)" } ?? details
+  }
+
+  private func duplicateSelection(_ id: String) -> Binding<Bool> {
+    Binding(
+      get: { includedDuplicates.contains(id) },
+      set: { included in
+        if included { includedDuplicates.insert(id) } else { includedDuplicates.remove(id) }
+      })
   }
 
   private func chooseFile() {

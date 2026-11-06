@@ -4,7 +4,7 @@ Archiviert nach Checkpoint `9085452`, vor dem Comdirect-Erweiterungscheckpoint. 
 
 # Unabhängige Prüfung der nativen Anwendung
 
-Die ausgelieferte App besteht ausschließlich aus Swift/SwiftUI und SQLite. Die Entwicklungs-Oracle lädt das installierte Original-JAR von **Portfolio Performance 0.90.0**; Java, ECJ und Python gehören nicht zur App. Der abgelegte Webprototyp und historische TypeScript-Vergleiche sind keine Nachweise für die native Implementierung.
+Die ausgelieferte App besteht aus Swift/SwiftUI und SQLite. Für die Entwicklungsprüfungen mit Java, ECJ und Python lädt die Oracle das installierte Original-JAR von **Portfolio Performance 0.90.0**.
 
 ## Aktueller Prüfstand
 

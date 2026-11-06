@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "checkedAt": "2026-11-06T08:33:17.284215+00:00",
+  "checkedAt": "2026-11-06T09:17:54.552826+00:00",
   "implementation": "Native Swift PortfolioIO, Trade Republic, abgegrenzter Importvertrag",
   "checks": {
     "originalFixtures": 248,
@@ -11,7 +11,7 @@
     "matchedOriginalSkippedItems": 5,
     "nativeXMLRoundTrips": 188,
     "skipOnlyEmptyXMLRoundTrips": 5,
-    "isolatedScenariosPassed": 281,
+    "isolatedScenariosPassed": 297,
     "priorAcceptedDocumentsPreserved": 119,
     "newFinancialMatches": 69,
     "newStatementDocuments": 24,
@@ -32,7 +32,8 @@
     "69 weitere finanzielle Matches: 24 deutsche und spanische Kontoauszüge, zehn Kryptoabrechnungen, 18 internationale Handels-/Sparplan-/Saveback-/Roundup- und IPO-Belege, sieben einzelne Einzahlungen/Überweisungsbestätigungen/Kartengebühren sowie zehn ausgewählte Barausgleiche, Tilgungen und Ausschüttungen.",
     "Fünf Ex-ante-Kosteninformationen ergeben dieselben sichtbaren Skips wie das Original: kein Wertpapier und keine Buchung; Grund, Datum, EUR-Betrag, Menge und ISIN sind verglichen.",
     "244 Originalbuchungen in 188 Dokumenten einschließlich aller vorherigen Gebühren/Steuern, expliziter Null-Units, Unit-Reihenfolge, FX, Notizen und Ex-Datum. Die Krypto-Identität umfasst den Original-Ticker ETH/BTC/XRP ohne erfundene ISIN.",
-    "281 native Szenarien enthalten die 248 Fallentscheidungen, strikte XML-Überprüfung für alle 188 finanziellen Dokumente, fünf leere XML-Rundläufe für Skip-Belege und 33 zusätzliche Schutz- und Herkunftsfälle."
+    "297 native Szenarien enthalten die 248 Fallentscheidungen, strikte XML-Überprüfung für alle 188 finanziellen Dokumente, fünf leere XML-Rundläufe und 49 zusätzliche Schutz- und Herkunftsfälle.",
+    "Für 38 abgewiesene Dokumente wurden die Hinweise konkretisiert. Storno und Korrektur benötigen die ursprüngliche Buchung. Widersprüche benennen die kollidierenden Angaben zur Gutschrift, Währung oder Buchungsrichtung. Die gemischte Vorschau bleibt gesperrt, bis die betroffenen Dateien ausdrücklich abgewählt werden."
   ],
   "comparison": {
     "strictFields": [
@@ -51,11 +52,21 @@
       "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
       "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
       "harnessSha256": "bacc0dbc1d6eadca869e84682ffb9b1245c460279ba98306c4d6cab474faffa4",
-      "executedAt": "2026-11-06T08:32:13.695892+00:00",
+      "executedAt": "2026-11-06T09:11:33.921458+00:00",
       "cryptoLookup": "Originaler Offline-Fallback ohne erreichbaren CoinGecko-Katalog",
       "reproduce": "python3 reference/traderepublic-complete/oracle/run-oracle.py"
     },
-    "native": "Separat gebaute Module PortfolioCore/PortfolioIO mit macOS 26.5 SDK; native/Checks/TradeRepublicChecks.swift. Keine PDF-Binärextraktion im Textfixture-Vergleich."
+    "native": "Separat gebaute Module PortfolioCore/PortfolioIO mit macOS 26.5 SDK; native/Checks/TradeRepublicChecks.swift. Keine PDF-Binärextraktion im Textfixture-Vergleich.",
+    "rejectionGuidance": {
+      "nativeCasesWithUpdatedMessages": 38,
+      "protectionScenariosAdded": 16,
+      "originalOracleUnchangedApartFromExecutionTime": true,
+      "originalOracleRunSha256": "1f95f7946f945cacad1ef358c7fc1a0e298497d478e2aa8e799483297fb6a524",
+      "debugChecksPassed": 297,
+      "optimizedChecksPassed": 297,
+      "debugAndOptimizedObservationsIdentical": true,
+      "pinnedExtractorSourceSha256": "b990d4c74d27767245dfbc8f6c88eb37e7c57ea140430e965518a7958ecd1a3b"
+    }
   },
   "realGaps": [
     "55 geschützte Dokumente: 47 Fehler oder Alternative-Dokument-erforderlich im Original, vier Widersprüche zwischen Beleg und Original sowie vier erforderliche Stornozuordnungen.",
@@ -80,7 +91,7 @@
       "originalErrors": [],
       "originalFailures": [],
       "nativeErrors": [
-        "Trade Republic: Rückerstattungsrichtung widerspricht dem Original-Kontoumsatz"
+        "Trade Republic: Der Saldo steigt bei einer als Abgang erkannten Prämienrückerstattung. Prüfe die Buchungsrichtung in der Umsatzansicht von Trade Republic."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -96,7 +107,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -666,7 +677,7 @@
       "originalErrors": [],
       "originalFailures": [],
       "nativeErrors": [
-        "Dieser Dokumenttyp wird noch nicht unterstützt"
+        "Trade Republic: Die Reinvestierung rechnet den Barausgleich in EUR ab, die Kontobuchung nennt GBP. Prüfe die Abrechnung und den tatsächlichen Zahlungseingang, bevor du den Beleg erfasst."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -752,7 +763,7 @@
       "originalErrors": [],
       "originalFailures": [],
       "nativeErrors": [
-        "Trade Republic: Steuer-/Gebührenzeile ist mehrdeutig"
+        "Trade Republic: Dieselbe Steuer ist als Belastung und Erstattung ausgewiesen. Vergleiche die Nettogutschrift mit dem Kontoauszug und prüfe, ob eine gesonderte Steuerabrechnung vorliegt."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -826,7 +837,7 @@
       "originalErrors": [],
       "originalFailures": [],
       "nativeErrors": [
-        "Trade Republic: Steuer-/Gebührenzeile ist mehrdeutig"
+        "Trade Republic: Dieselbe Steuer ist als Belastung und Erstattung ausgewiesen. Vergleiche die Nettogutschrift mit dem Kontoauszug und prüfe, ob eine gesonderte Steuerabrechnung vorliegt."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -912,7 +923,7 @@
       "originalErrors": [],
       "originalFailures": [],
       "nativeErrors": [
-        "Storno/Reklassifizierung benötigt die ursprüngliche Buchung"
+        "Trade Republic: Reklassifizierung erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -929,7 +940,7 @@
         "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
       ],
       "nativeErrors": [
-        "Storno/Reklassifizierung benötigt die ursprüngliche Buchung"
+        "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -945,7 +956,7 @@
         "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
       ],
       "nativeErrors": [
-        "Storno/Reklassifizierung benötigt die ursprüngliche Buchung"
+        "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -961,7 +972,7 @@
         "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
       ],
       "nativeErrors": [
-        "Storno/Reklassifizierung benötigt die ursprüngliche Buchung"
+        "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1025,7 +1036,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1541,7 +1552,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1557,7 +1568,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1573,7 +1584,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1592,7 +1603,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1608,7 +1619,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1624,7 +1635,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1642,7 +1653,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1659,7 +1670,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1705,7 +1716,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1758,7 +1769,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1794,7 +1805,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1825,7 +1836,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1866,7 +1877,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1882,7 +1893,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1926,7 +1937,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1942,7 +1953,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -1994,7 +2005,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2037,7 +2048,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2065,7 +2076,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2580,7 +2591,7 @@
         "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
       ],
       "nativeErrors": [
-        "Storno/Reklassifizierung benötigt die ursprüngliche Buchung"
+        "Trade Republic: Stornobeleg erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2720,7 +2731,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2736,7 +2747,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2752,7 +2763,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2768,7 +2779,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -2784,7 +2795,7 @@
         "Die Buchung wird mit diesem Dokument nicht verarbeitet. Ihre Bank oder Ihr Broker stellt ein anderes Dokument dafür zur Verfügung."
       ],
       "nativeErrors": [
-        "Trade Republic: Zinsbuchungen benötigen die separate Zinsabrechnung"
+        "Trade Republic: Dieser Kontoauszug enthält Zinsen. Verwende für die Zinsbuchung die separate Zinsabrechnung von Trade Republic. Dieser Kontoauszug wird nicht teilweise übernommen."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -3044,7 +3055,7 @@
         "Stornierungen und Erstattungen werden nicht unterstützt. Bitte die entsprechende Buchung manuell löschen."
       ],
       "nativeErrors": [
-        "Reine Steuerkorrektur: Original-PP markiert diesen Beleg als nicht unterstützt; keine Verkaufsbuchung erzeugt"
+        "Trade Republic: Belegkorrektur erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -3132,7 +3143,7 @@
         "Buchung wird nicht unterstützt bzw. benötigt."
       ],
       "nativeErrors": [
-        "Trade Republic: Vorabpauschale ohne eindeutige Belastung; Original markiert steuerfreie Varianten als nicht benötigte Buchung"
+        "Trade Republic: Die Vorabpauschale weist keine eindeutige Kontobelastung aus. Prüfe im Kontoauszug, ob und in welcher Höhe Steuer abgebucht wurde."
       ],
       "priorIncorrectWithholdingSuccess": false
     },
@@ -3304,7 +3315,7 @@
         "Steuerkorrekturen werden vom Import nicht unterstützt. Bitte die Korrekturbuchung manuell erfassen."
       ],
       "nativeErrors": [
-        "Überarbeitete Zinsabrechnung benötigt Zuordnung zur ursprünglichen Buchung"
+        "Trade Republic: Korrigierte Zinsabrechnung erkannt. Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
       ],
       "priorIncorrectWithholdingSuccess": false
     },

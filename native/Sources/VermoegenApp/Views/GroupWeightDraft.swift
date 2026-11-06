@@ -2,33 +2,40 @@ import Foundation
 import PortfolioCore
 
 struct GroupWeightDraft {
-  private var entries: [String: String]
+  private var entries: [LedgerDetailTarget: String] = [:]
 
   init(_ group: PortfolioGroup? = nil) {
-    entries = (group?.weights ?? [:]).mapValues(Self.editableText)
+    guard let group else { return }
+    for id in group.accountIds { entries[.account(id)] = Self.editableText(group.accountWeight(id)) }
+    for id in group.portfolioIds {
+      entries[.portfolio(id)] = Self.editableText(group.portfolioWeight(id))
+    }
   }
 
-  subscript(id: String) -> String {
-    get { entries[id, default: "100"] }
-    set { entries[id] = newValue }
+  subscript(target: LedgerDetailTarget) -> String {
+    get { entries[target, default: "100"] }
+    set { entries[target] = newValue }
   }
 
-  func weights(for memberIds: [String], names: [String: String]) throws -> [String: Int]? {
-    var weights: [String: Int] = [:]
-    for id in memberIds {
-      let name = names[id] ?? id
+  func apply(to group: inout PortfolioGroup, in document: PortfolioDocument) throws {
+    let names = LedgerOwnerNames(document)
+    func read(_ target: LedgerDetailTarget, type: String) throws -> Int? {
+      let name = names[target].map { "\(type) \($0)" } ?? type
       let input = try WorkbenchFormat.localizedDecimal(
-        self[id], label: "Anteil für \(name)", fractionDigits: 2)
+        self[target], label: "Anteil für \(name)", fractionDigits: 2)
       guard let percent = WorkbenchFormat.decimal(input),
         percent > 0, percent <= 100
       else {
         throw ViewInputError("Der Anteil für \(name) muss zwischen 0,01 und 100 Prozent liegen.")
       }
-      if percent != 100 {
-        weights[id] = NSDecimalNumber(decimal: percent * 100).intValue
-      }
+      return percent == 100 ? nil : NSDecimalNumber(decimal: percent * 100).intValue
     }
-    return weights.isEmpty ? nil : weights
+    var accounts: [String: Int] = [:], portfolios: [String: Int] = [:]
+    for id in group.accountIds { accounts[id] = try read(.account(id), type: "Konto") }
+    for id in group.portfolioIds { portfolios[id] = try read(.portfolio(id), type: "Depot") }
+    group.weights = nil
+    group.accountWeights = accounts.isEmpty ? nil : accounts
+    group.portfolioWeights = portfolios.isEmpty ? nil : portfolios
   }
 
   static func display(_ weight: Int?) -> String {

@@ -24,12 +24,11 @@ import SwiftUI
         ).disabled(!model.databaseReady)
         Button("Datenbank sichern …", action: model.chooseBackup).disabled(!model.databaseReady)
       }
-      CommandGroup(replacing: .undoRedo) {
-        Button("Letzte Änderung rückgängig", action: model.undo).keyboardShortcut("z").disabled(
+      CommandGroup(after: .undoRedo) {
+        Button("Letzte Änderung rückgängig", action: model.undo).disabled(
           !model.databaseReady || model.history.isEmpty)
-        Button("Änderung wiederholen", action: model.redo).keyboardShortcut(
-          "z", modifiers: [.command, .shift]
-        ).disabled(!model.databaseReady || !model.redoAvailable)
+        Button("Änderung wiederholen", action: model.redo).disabled(
+          !model.databaseReady || !model.redoAvailable)
       }
       CommandGroup(after: .toolbar) {
         Button("Neu berechnen", action: model.refresh).keyboardShortcut("r").disabled(

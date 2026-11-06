@@ -191,7 +191,7 @@ private struct SecurityNoteSheet: View {
   private func commit(_ request: Validation) async {
     let candidate = request.document
     do {
-      try await calculateReport { _ = try exportPortfolioXML(candidate) }
+      try await calculateReport { try validatePortfolioXMLMutation(candidate) }
       guard request.stamp == DocumentStamp(model) else {
         throw ViewInputError("Das Portfolio wurde inzwischen geändert. Prüfe die Notiz erneut.")
       }

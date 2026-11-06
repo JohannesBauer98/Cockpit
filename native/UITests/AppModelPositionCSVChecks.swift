@@ -79,6 +79,41 @@ import PortfolioPersistence
   model.redo()
   try expect(try store.snapshot().document == saved, "One redo restores the whole position import")
 
+  let repeated = preview()
+  try expect(repeated.possibleDuplicatePurchaseIds.count == 2
+    && !model.commitPositionCSV(repeated, expectedRevision: model.documentRevision, expectedIdentity: identity),
+    "Reading the same list flags both purchases and cannot silently repeat them")
+  try expect(try store.snapshot().document == saved && store.history().count == 1,
+    "An excluded repeat leaves SQLite and history unchanged")
+
+  let mixedReplay = preview(csv.replacingOccurrences(of: "125,25", with: "125,26")
+    + "\n2025-07-03;Synthetische Beispielaktie;EUR;52,50;1;Neuer Kauf;2025-07-03;52,50")
+  try expect(mixedReplay.errors.isEmpty && mixedReplay.possibleDuplicatePurchaseIds.count == 2
+    && model.commitPositionCSV(mixedReplay, expectedRevision: model.documentRevision, expectedIdentity: identity),
+    "A mixed repeat still imports its new purchase")
+  let replayed = try store.snapshot().document
+  let newLegs = replayed.transactions.filter { $0.note == "Neuer Kauf" }
+  try expect(newLegs.count == 2 && Set(newLegs.map(\.ownerType)) == ["account", "portfolio"]
+    && replayed.transactions.count == saved.transactions.count + 2
+    && replayed.securities[0].prices.contains { $0.date == "2025-07-01" && $0.value == "125.25" }
+    && replayed.securities[0].prices.contains { $0.date == "2025-07-03" && $0.value == "52.5" },
+    "Only the new pair and its quote reach SQLite; the omitted duplicate quote stays untouched")
+  model.undo()
+  try expect(try store.snapshot().document == saved, "Undo restores the exact pre-review state")
+
+  let explicit = preview()
+  guard let selected = explicit.transactions.first(where: {
+    $0.ownerType == "portfolio" && explicit.possibleDuplicatePurchaseIds.contains($0.id)
+  }) else { throw CheckFailure(description: "Explicit duplicate review has no purchase to select") }
+  try expect(model.commitPositionCSV(explicit, includingDuplicates: [selected.id],
+    expectedRevision: model.documentRevision, expectedIdentity: identity),
+    "Explicitly selecting one possible duplicate allows that buy")
+  let explicitSaved = try store.snapshot().document
+  try expect(explicitSaved.transactions.count == saved.transactions.count + 2
+    && explicitSaved.transactions.filter { $0.crossEntryId == selected.crossEntryId }.count == 2,
+    "Explicit selection keeps both legs and leaves the other purchase excluded")
+  model.undo()
+
   let stale = preview()
   let staleRevision = model.documentRevision
   let otherConnection = try PortfolioStore.openExisting(store.url)
@@ -86,7 +121,8 @@ import PortfolioPersistence
   external.accounts[0].name = "Extern geändert"
   try otherConnection.save(external, name: "Extern geändert", expectedRevision: staleRevision)
   try expect(stale.errors.isEmpty
-    && !model.commitPositionCSV(stale, expectedRevision: staleRevision, expectedIdentity: identity)
+    && !model.commitPositionCSV(stale, includingDuplicates: stale.possibleDuplicatePurchaseIds,
+      expectedRevision: staleRevision, expectedIdentity: identity)
     && (try store.snapshot().document) == external && (try store.history().count) == 2,
     "SQLite revision guard rejects the review after a concurrent write")
 
