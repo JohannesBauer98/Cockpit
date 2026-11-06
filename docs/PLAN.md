@@ -35,6 +35,10 @@ Unicode-Filter erweitern die bisherige JSONPath-Teilmenge um exakten UTF-16-Verg
 
 Der aktuelle vollständige Debug-/Release-Checkpoint steht in `reference/native-checkpoint.json`. Erfolgreiche Modul- und Gesamtläufe ersetzen die weiterhin offene sichtbare App-Prüfung nicht.
 
-Die explizite CSV-FX-Teilmenge umfasst BUY/SELL/Ein-/Auslieferungen, allgemeine registrierte PP-Währungspaare und begrenzte Account-Ertrags-/Kostenregeln: 331 neue Originalfälle (298 Matches/33 geschützte Modi), 388 gezielte native Prüfungen. Die übergeordnete Aufgabe `csv-fx-transfer` bleibt aktiv für implizite Modi und Übertragsgegenziele; stille Bruttokorrekturen bleiben geschützt. Referenz: `native-csv-explicit.comparison.json`.
+Die explizite CSV-FX-Teilmenge umfasst BUY/SELL/Ein-/Auslieferungen, allgemeine registrierte PP-Währungspaare und begrenzte Account-Ertrags-/Kostenregeln: 331 neue Originalfälle (298 Matches/33 geschützte Modi), 388 gezielte native Prüfungen. Die übergeordnete Aufgabe `csv-fx-transfer` bleibt aktiv für implizite Modi und beliebige Zielzuordnung pro Zeile; stille Bruttokorrekturen bleiben geschützt. Referenz: `native-csv-explicit.comparison.json`.
 
 N26-Kontobewegungen, zusätzliche echte IB-Flex-Anlageklassen und die Mehrreihen-Jahres-Heatmap sind im dokumentierten Umfang integriert. Die Factory-Registry mit 63 Widgetkennungen ist einzelnen Renderpfaden zugeordnet; offene Varianten bleiben separat erfasst.
+
+Explizite Konto-/Depotüberträge sind jetzt mit 27 tatsächlichen Original-Extractor-/InsertAction-Fällen, 129 Importprüfungen und 18 AppModel-/SQLite-Prüfungen integriert. Zwei konkrete Ziele je Datei sind möglich; weitere Ziel-/FX-Modi bleiben geschützt. Deutsche Bank ergänzt 36 finanzielle Matches und fünf reine Skip-Belege aus 50 Varianten. Die Monats-Heatmap besitzt neun Original-Widgetfälle und 302 gezielte Ansichtsprüfungen. Zusätzliche Zahlungsgrenzen sichern übertragene FIFO-Lose und abgeschlossene Long-Phasen vor späteren Shorts.
+
+Nächste parallel bearbeitete Pakete: DAB, Onvista und Wertpapier-CSV. Diese liegen zunächst isoliert im Arbeitsbereich; erst Originalvergleich, Integration und vollständiger Release-Lauf machen sie zum ausgelieferten Stand.

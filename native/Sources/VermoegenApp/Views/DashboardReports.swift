@@ -26,6 +26,7 @@ enum DashboardReport: Sendable {
   case chart(DashboardChartOutput, isReturn: Bool)
   case heatmap([DashboardPeriodPoint], style: DashboardNumber.Style)
   case yearlyHeatmap(DashboardYearlyHeatmap)
+  case monthlyHeatmap(DashboardMonthlyHeatmap)
   case allocation(TaxonomyAllocation, kind: DashboardWidgetKind)
   case pie([DashboardSlice], currency: String)
   case earnings(
@@ -126,7 +127,7 @@ struct DashboardReportCache {
   private let visibleAccounts: Set<String>
   private let visiblePortfolios: Set<String>
   private let referenceAccounts: [String: String]
-  private let sourceDocument: PortfolioDocument
+  let sourceDocument: PortfolioDocument
 
   init(
     document: PortfolioDocument, costMethod: String, original: PortfolioDocument? = nil,
@@ -236,6 +237,9 @@ struct DashboardReportCache {
       }
       if kind.requiresSecurity { return securityReport(widget, kind: kind, interval: interval) }
       if kind == .yearlyReturnHeatmap { return try yearlyHeatmapReport(widget, interval: interval) }
+      if kind == .monthlyReturnHeatmap {
+        return try monthlyHeatmapReport(widget, interval: interval)
+      }
       guard let scope = configuredScope(widget) else {
         return DashboardReportResult(
           report: .unavailable("Die ausgewählte Datenreihe wird noch nicht ausgewertet."))
@@ -426,9 +430,6 @@ struct DashboardReportCache {
   ) -> DashboardReport? {
     let rows = series.timeline
     switch kind {
-    case .monthlyReturnHeatmap:
-      let points = returnPeriods(rows, monthly: true)
-      return .heatmap(points, style: .percentage)
     case .monthlyTransfers:
       var last = rows.first?.invested
       let changes = rows.dropFirst().compactMap { point -> (String, Double)? in
@@ -557,7 +558,7 @@ struct DashboardReportCache {
     do {
       // A matrix only needs scalar values; keep long daily timelines out of the shared cache.
       let value = try snapshot(scope, interval: period, retainTimeline: false)
-      if value.twr == nil, !yearlyScopeHasHistory(scope, before: period.end) { return 0 }
+      if value.twr == nil, !hasScopeHistory(scope, through: period.end) { return 0 }
       warnings.formUnion(value.warnings.map { "\(label) · \($0)" })
       if let twr = value.twr, twr.isFinite { return twr }
       if value.warnings.isEmpty {
@@ -571,7 +572,7 @@ struct DashboardReportCache {
     }
   }
 
-  private func yearlyScopeHasHistory(_ scope: DashboardScope, before end: String) -> Bool {
+  func hasScopeHistory(_ scope: DashboardScope, through end: String) -> Bool {
     if case .benchmark = scope { return true }
     return document.transactions.contains { row in
       guard String(row.date.prefix(10)) <= end else { return false }
@@ -772,7 +773,7 @@ struct DashboardReportCache {
     }
   }
 
-  private func resolvedSeries(_ id: String?) -> DashboardScope? {
+  func resolvedSeries(_ id: String?) -> DashboardScope? {
     if let id, let parsed = DashboardDataSeriesKind.parse(id), parsed.kind == .clientFilter {
       return defaultFilter(parsed.value)
     }
@@ -928,7 +929,7 @@ struct DashboardReportCache {
       warnings: warnings)
   }
 
-  private func scopeName(_ scope: DashboardScope) -> String {
+  func scopeName(_ scope: DashboardScope) -> String {
     switch scope {
     case .client: "Portfolio"
     case .portfolio(let id, let include):
@@ -1063,24 +1064,6 @@ private func drawdownChart(_ timeline: [TimelinePoint]) -> DashboardChartOutput 
         id: "drawdown", label: "Drawdown", points: points, color: 0xa4483e, width: 1.6,
         bar: false)
     ], warnings: [])
-}
-
-func returnPeriods(_ timeline: [TimelinePoint], monthly: Bool) -> [DashboardPeriodPoint] {
-  var previous = timeline.first?.returnPercent
-  var buckets: [String: (date: String, value: Double)] = [:]
-  for point in timeline.dropFirst() {
-    let label = String(point.date.prefix(monthly ? 7 : 4))
-    defer { previous = point.returnPercent }
-    guard let before = previous, let current = point.returnPercent, before > -100 else { continue }
-    let factor = (100 + current) / (100 + before)
-    let currentPeriod = buckets[label]?.value ?? 1
-    buckets[label] = (date: point.date, value: currentPeriod * factor)
-  }
-  return buckets.keys.sorted().compactMap { key in
-    buckets[key].map {
-      DashboardPeriodPoint(label: key, date: $0.date, value: ($0.value - 1) * 100)
-    }
-  }
 }
 
 private func sumPeriods(_ points: [(String, Double)], period: DashboardBucket)

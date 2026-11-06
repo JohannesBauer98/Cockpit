@@ -80,7 +80,7 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/security/CostCalculation.java",
-      "scope": "Native FIFO-/Durchschnittsbewertung, transaktionsspezifisches FX und PP-All-History-Short-Einstand gegen Original geprüft (offen, teilweise gedeckt, Richtungswechsel, Wiedereröffnung). Wirtschaftliche Trade-Kosten sind davon getrennt; vollständige Geschäftsvorfallabdeckung offen. Materialisierte PP-Einzeldepotansichten: acht synthetische Originalfälle × FIFO/gleitender Durchschnitt, vor/nach Transferausgang und EUR/USD→EUR; interne Lotkosten sind davon getrennt. Gewinn in Berichtswährung geprüft; Original-Infinity bei Nullbasis wird nativ als fehlender Prozentsatz angezeigt. Weitere Filter-/Transferkonstellationen bleiben offen.",
+      "scope": "Native FIFO-/Durchschnittsbewertung, transaktionsspezifisches FX und PP-All-History-Short-Einstand gegen Original geprüft (offen, teilweise gedeckt, Richtungswechsel, Wiedereröffnung). Wirtschaftliche Trade-Kosten sind davon getrennt; vollständige Geschäftsvorfallabdeckung offen. Materialisierte PP-Einzeldepotansichten: acht synthetische Originalfälle × FIFO/gleitender Durchschnitt, vor/nach Transferausgang und EUR/USD→EUR; interne Lotkosten sind davon getrennt. Gewinn in Berichtswährung geprüft; Original-Infinity bei Nullbasis wird nativ als fehlender Prozentsatz angezeigt. Weitere Filter-/Transferkonstellationen bleiben offen. 35 Originalvergleiche belegen FIFO-Reihenfolge übertragener älterer Lose und MovingAverage-Berichte abgeschlossener Long-Phasen vor späterem Short. Full-/Quell-/Zieldepot, TRADES/ALL, Brutto/Netto sowie drei gleichdatierte 10:00/00:00/09:00-Loskonstellationen. Komplexe Shortüberträge und allgemeine Reihenfolgeparität bei nichttransitivem Originalkomparator bleiben offen.",
       "evidence": [
         "reference/fx-security.pp-0.90.0.json",
         "reference/short-open.pp-0.90.0.json",
@@ -88,7 +88,8 @@
         "reference/crossing-attribution.pp-0.90.0.json",
         "reference/short-reopened.pp-0.90.0.json",
         "native/Checks/CoreChecks.swift",
-        "reference/native-transfer-in-before-out.comparison.json"
+        "reference/native-transfer-in-before-out.comparison.json",
+        "reference/native-payments-boundaries.comparison.json"
       ]
     },
     {
@@ -119,14 +120,15 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/ClientPerformanceSnapshot.java",
-      "scope": "Native FIFO-/Durchschnitts-Erfolgszuordnung, pro Wertpapier und Short-Überträge; synthetische Originalwerte und privater Jahresvergleich geprüft. FIFO- und Moving-Average-Richtungswechsel in den aufgezeichneten Beispielen unabhängig verglichen.",
+      "scope": "Native FIFO-/Durchschnitts-Erfolgszuordnung, pro Wertpapier und Short-Überträge; synthetische Originalwerte und privater Jahresvergleich geprüft. FIFO- und Moving-Average-Richtungswechsel in den aufgezeichneten Beispielen unabhängig verglichen. 35 Originalvergleiche belegen FIFO-Reihenfolge übertragener älterer Lose und MovingAverage-Berichte abgeschlossener Long-Phasen vor späterem Short. Full-/Quell-/Zieldepot, TRADES/ALL, Brutto/Netto sowie drei gleichdatierte 10:00/00:00/09:00-Loskonstellationen. Komplexe Shortüberträge und allgemeine Reihenfolgeparität bei nichttransitivem Originalkomparator bleiben offen.",
       "evidence": [
         "reference/synthetic-extended.pp-0.90.0.json",
         "native/Checks/CoreChecks.swift",
         "reference/security-contributions.pp-0.90.0.json",
         "reference/short-transfer.pp-0.90.0.json",
         "reference/short-open.pp-0.90.0.json",
-        "reference/short-partial.pp-0.90.0.json"
+        "reference/short-partial.pp-0.90.0.json",
+        "reference/native-payments-boundaries.comparison.json"
       ]
     },
     {
@@ -135,13 +137,14 @@
       "area": "core",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/snapshot/trades/TradeCollector.java",
-      "scope": "Native Long-/Short-Trades mit Einstieg, Ausstieg, Ergebnis, Haltedauer und IRR; synthetische Originalfälle geprüft, vollständige Transfer-/Derivateabdeckung offen. Richtungswechsel über Null werden nativ anteilig aufgeteilt; PP weist diese zwei Referenzfälle mit TradeCollectorException ab (bewusste Erweiterung, keine Parität). Short-Übertragung erhält nativ die Positionen; das konkrete Originalfixture wird ebenfalls von PP abgewiesen (Erweiterung, keine Parität).",
+      "scope": "Native Long-/Short-Trades mit Einstieg, Ausstieg, Ergebnis, Haltedauer und IRR; synthetische Originalfälle geprüft, vollständige Transfer-/Derivateabdeckung offen. Richtungswechsel über Null werden nativ anteilig aufgeteilt; PP weist diese zwei Referenzfälle mit TradeCollectorException ab (bewusste Erweiterung, keine Parität). Short-Übertragung erhält nativ die Positionen; das konkrete Originalfixture wird ebenfalls von PP abgewiesen (Erweiterung, keine Parität). 35 Originalvergleiche belegen FIFO-Reihenfolge übertragener älterer Lose und MovingAverage-Berichte abgeschlossener Long-Phasen vor späterem Short. Full-/Quell-/Zieldepot, TRADES/ALL, Brutto/Netto sowie drei gleichdatierte 10:00/00:00/09:00-Loskonstellationen. Komplexe Shortüberträge und allgemeine Reihenfolgeparität bei nichttransitivem Originalkomparator bleiben offen.",
       "evidence": [
         "reference/short-trade.pp-0.90.0.json",
         "native/Checks/CoreChecks.swift",
         "reference/crossing-trade.pp-0.90.0.json",
         "reference/crossing-long-trade.pp-0.90.0.json",
-        "reference/short-transfer-trades.pp-0.90.0.json"
+        "reference/short-transfer-trades.pp-0.90.0.json",
+        "reference/native-payments-boundaries.comparison.json"
       ]
     },
     {
@@ -202,14 +205,15 @@
       "area": "ui",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/model/Dashboard.java",
-      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme.",
+      "scope": "Konfigurationen erhalten und bearbeiten; 13 native XML-Reorder-/Grenzprüfungen sichern neue/importierte Spalten und Widgets, Cross-Spalten-Moves, Quellpfadidentität, unbekannte Metadaten/Links. Separates schema-gültiges Exportdokument im Original geladen (3 Spalten/5 Widgets). Vollständige PP-Widget-Parität und sichtbare Bedienung offen. Client-/Zahlungsreihen: 13 begrenzte Originalfälle mit je19 Datenreihen und insgesamt50939 Tageswerten. Negative Zinsen und inklusive Starttagzahlungen korrigiert; separate Diagrammanreicherung lässt Rendite-/Risikokontexte unverändert. Typisierte ChartProfiles für PerformanceChartView-PICKER und StatementOfAssetsHistoryView-PICKER: Anlegen, Umbenennen, Reihenfolge, Sichtbarkeit und geschütztes Löschen; 37 native XML-/Legacy-/Referenzprüfungen. Profiländerungen durchlaufen vor SQLite dieselbe ExportGraph.emit-Kommentar-/Aliasprüfung wie der XML-Export. Nativer Export mit vier Profilen einschließlich Benchmark und verborgener Originalreihe durch Original-ClientFactory/DataSeriesSerializer gelesen. Bearbeitbar sind erkannte Performance-Gesamt-/Benchmarkreihen und die 19 Client-Assetreihen; unbekannte Reihen/Stile bleiben erhalten und geschützt. Referenzierte Profile werden konservativ nicht gelöscht, auch bei gleichzeitiger Referenzentfernung. Unbekannte XML-Kinder sind nur nativ erhaltgeprüft, da PP sie ablehnt; keine allgemeine Serien-/Rechenparität. Gespeicherte Profilstile: sechs Linienarten, Breite, Fläche, Sichtbarkeit und Vorzeichenfarben für Periodenrendite anhand 21 Original-Serializerfällen; 89 zusätzliche Headless-Prüfungen. Synthetischer Offscreen-Render belegt überlagerte Linienreihenfolge und nebeneinanderstehende Balken einschließlich Ränder. Native Achsen/Tooltips und begrenzte Extrembreiten sind bewusst getrennt von SWT-Pixelgleichheit; keine interaktive Bedienabnahme. Jahres-Heatmap: geordnete Mehrfachreihen inklusive Duplikaten, volle Kalenderjahre, Gesamtrendite/geometrisches Mittel/Population-SD und Farbschemata. Sechs Originalfälle, 46 gleiche Zellen und eine dokumentierte Original-0/native-offen-Grenze; 88 Headless-Prüfungen. Unbekannte Reihen geschützt, fehlende FX-/Teilwerte offen, keine sichtbare GUI-Abnahme. Monats-Heatmap: vollständige Kalendermonate, aktivierungsabhängige Vergleichsreihe, ALPHA/RELATIVE und Jahres-/Streuungs-/Mittelzusätze. Neun tatsächliche Original-Widgetfälle mit 250 Zellen (117 Zahlen, 133 leere Periodenzellen) und 302 Headless-Prüfungen. Fehlendes FX und nichtendliche Werte bleiben offen. Vorsteuer, Klassifizierung, komplexe freie Reihen und interaktive Bedienung weiterhin ungeprüft.",
       "evidence": [
         "reference/native-dashboard-reorder.comparison.json",
         "reference/native-dashboard-series.comparison.json",
         "reference/native-dashboard-opening-series.comparison.json",
         "reference/native-chart-profiles.comparison.json",
         "reference/native-chart-profile-style.comparison.json",
-        "reference/native-dashboard-yearly-heatmap.comparison.json"
+        "reference/native-dashboard-yearly-heatmap.comparison.json",
+        "reference/native-dashboard-monthly-heatmap.comparison.json"
       ]
     },
     {
@@ -289,9 +293,10 @@
       "area": "io",
       "status": "implemented",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv/CSVExtractor.java",
-      "scope": "Native Swift-CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen und einem Ziel je Datei. Explizite BUY/SELL/DELIVERY_INBOUND/OUTBOUND mit vollständigem Brutto/Währung/Kurs und gültigen PP-Währungspaaren; Delivery ohne Konto. 331 neue Originalfälle: 298 exakte Matches (20 mit sichtbarer Original-Auslassungswarnung), 33 geschützte Modi; 388 gezielte native CSV-Prüfungen. Typabhängige Kostenformeln, geordnete Units, 184 originale Währungscodes, passende vorhandene FX-Ertrags-/Steuer-/Gebührenwertpapiere und alle 298 XML-Rundläufe geprüft. Originalheader-Alias und atomare Zeilen bleiben erhalten. Implizite Kurse, Bruttoumschreibung, Gegenkonto-/Depotüberträge und allgemeine CSV-Parität bleiben offen; Tabellenexport nicht verlustfrei.",
+      "scope": "Native CSV mit Quoting/Mehrzeilen, Spaltenmapping, deutschen/englischen Zahlen, einem ausgewählten Hauptziel und optionalem Gegenziel je Datei. Explizite BUY/SELL/Ein-/Auslieferungs- und begrenzte Konto-FX-Modi: 331 Originalfälle, 298 Matches/33 geschützte Modi, 388 gezielte Prüfungen. Konto-/Depotüberträge: 27 zusätzliche Original-Extractor-plus-InsertAction-Fälle, 129 Transfer-/Zielprüfungen; zwei ausdrücklich ausgewählte Ziele, typgerechte Richtung, Geld/Units/Stammdaten und XML. Gefüllte Zielnamen aller Zeilen werden gegen tatsächlich ausgewählte IDs geprüft. Implizite Kurse, beliebige unterschiedliche Ziele je Zeile, Original-Bruttoumschreibung und allgemeine CSV-Parität bleiben offen; Tabellenexport bleibt nicht verlustfrei.",
       "evidence": [
-        "reference/native-csv-explicit.comparison.json"
+        "reference/native-csv-explicit.comparison.json",
+        "reference/native-csv-transfers.comparison.json"
       ]
     },
     {
@@ -309,12 +314,13 @@
       "area": "pdf",
       "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java",
-      "scope": "Native Vorschau/Textparser für zwölf Bankfamilien; 596 finanzielle Matches plus ein originalbelegter Skip bei 749 vollständig inventarisierten Korpusfällen. 152 Fälle sichtbar geschützt, jede bisher akzeptierte Datei regressionsgeprüft. Fehler blockieren Import; 130 weitere registrierte Adapter nicht implementiert. Öffentliche Belege einschließlich acht N26-Kontoauszügen; keine allgemeine Adapterparität.",
+      "scope": "Native Vorschau/Textparser für 13 Bankfamilien; 632 finanzielle Matches plus sechs reine Skip-Belege bei 799 vollständig inventarisierten Korpusfällen. 161 Fälle sichtbar geschützt, jede bisher akzeptierte Datei regressionsgeprüft. Dokumente mit Finanzzeilen und zusätzlichen Skips werden nur nach getrenntem Vergleich beider Listen als finanzieller Match gezählt. Fehler blockieren Import; 129 weitere registrierte Adapter nicht implementiert. Keine allgemeine Bankparität.",
       "evidence": [
         "reference/native-pdf-corpus.comparison.json",
         "reference/native-fintechgroupbank.comparison.json",
         "reference/native-fintechgroupbank-fx.comparison.json",
-        "reference/native-n26.comparison.json"
+        "reference/native-n26.comparison.json",
+        "reference/native-deutschebank.comparison.json"
       ]
     },
     {
@@ -806,10 +812,12 @@
       "id": "pdf.DeutscheBankPDFExtractor",
       "title": "DeutscheBank",
       "area": "pdf",
-      "status": "planned",
+      "status": "partial",
       "source": "name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/pdf/PDFImportAssistant.java:76",
-      "scope": "Bankbelege erkennen, Buchungen normalisieren und gegen Original-Fixtures prüfen.",
-      "evidence": []
+      "scope": "50 originale Deutsche-Bank-Belege vollständig inventarisiert: 36 finanzielle Matches, fünf reine Skip-Belege und neun geschützte Widersprüche. 170 finanzielle Zeilen und 14 Skips sowie 41 XML-Rundläufe mit 73 gezielten Prüfungen. Belegte EUR/USD/CAD-Trades, Erträge, Vorabpauschalen und Girobewegungen; keine allgemeine Adapter- oder Saldenparität.",
+      "evidence": [
+        "reference/native-deutschebank.comparison.json"
+      ]
     },
     {
       "id": "pdf.DirectaSimPDFExtractor",

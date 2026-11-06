@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "checkedAt": "2026-11-06T06:22:33.015592+00:00",
+  "checks": 18,
+  "fullHeadlessChecks": 1167,
+  "scope": "Actual AppModel.commitImport with temporary SQLite: incoming EUR/USD account transfer and account-free portfolio transfer using typed UI target helpers. Public synthetic data only.",
+  "verified": [
+    "source/receiving account currencies and directions",
+    "equal names with explicit IDs, removed/identical target rejection",
+    "mixed erroneous preview cannot change SQLite or history",
+    "paired transactions and existing security retained without orphan cash or securities",
+    "duplicate detection, XML export/reimport, undo/redo and independent SQLite reopen"
+  ],
+  "limits": [
+    "No actual window, keychain or live login verification.",
+    "Financial CSV semantics independently proven in csv-transfer-fixtures.pp-0.90.0.json; application tests prove native persistence invariants, not original GUI parity."
+  ],
+  "logSha256": "c9a5b37e3bdd6db516b8f63d40feb5317491b1dc29ff3cd4b35d30f653599b2d",
+  "files": [
+    {
+      "path": "native/UITests/AppModelTransferChecks.swift",
+      "sha256": "f94be9a490588cd80d3217cc320e6ccaab3953733ff18cea54e2b4096e67beb1"
+    },
+    {
+      "path": "native/UITests/main.swift",
+      "sha256": "6342dc61c8d33124890dcf5030d71ed3ee089c742d45ae319e6dc8b559f97a03"
+    },
+    {
+      "path": "native/UITests/check.py",
+      "sha256": "1abd47cd662c338b29ecbf383d4c58c74d55c1e2638fada35cdd4654bbba3338"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/AppModel.swift",
+      "sha256": "62dbd67b7277d9cbc155c3c586267cbc395395c7095474c11a13c4dff3f2bb22"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/BookingImportLaunch.swift",
+      "sha256": "ab94df82956d8c07b56352030dc9b5fc320619ce092fa83bed618b7826cfb62f"
+    },
+    {
+      "path": "native/Sources/VermoegenApp/Views/TransferPage.swift",
+      "sha256": "2e8b6cecf65d9adfc55fd3948458fcfa31bd00dda449193fb9218a66248ec339"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/CSVImport.swift",
+      "sha256": "2b5bb9b0aed1527f0068c5f0ce5d70b3c444ff6fea6a1c70335257b967ac31b6"
+    },
+    {
+      "path": "native/Sources/PortfolioIO/CSVTransfers.swift",
+      "sha256": "fd8a074e29878c89613680b43f01aaf2c3dde4c6e9ed9d9000d400a9fa58e391"
+    }
+  ]
+}

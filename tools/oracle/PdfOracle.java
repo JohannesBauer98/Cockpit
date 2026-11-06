@@ -33,6 +33,7 @@ public class PdfOracle {
                 case "fintechgroupbank" -> new FinTechGroupBankPDFExtractor(client);
                 case "ibflex" -> new IBFlexStatementExtractor(client);
                 case "n26" -> new N26BankAGPDFExtractor(client);
+                case "deutschebank" -> new DeutscheBankPDFExtractor(client);
                 default -> throw new IllegalArgumentException("Unbekannte Bank");
             };
             var errors = new ArrayList<Exception>();
@@ -76,6 +77,7 @@ public class PdfOracle {
                 row.put("isin", tx.getSecurity() == null ? null : tx.getSecurity().getIsin());
                 row.put("wkn", tx.getSecurity() == null ? null : tx.getSecurity().getWkn());
                 row.put("securityCurrency", tx.getSecurity() == null ? null : tx.getSecurity().getCurrencyCode());
+                row.put("securityName", tx.getSecurity() == null ? null : tx.getSecurity().getName());
                 row.put("units", tx.getUnits().map(unit -> {
                     var values = new LinkedHashMap<String,Object>();
                     values.put("type", unit.getType().name()); values.put("currency", unit.getAmount().getCurrencyCode()); values.put("amount", Long.toString(unit.getAmount().getAmount()));

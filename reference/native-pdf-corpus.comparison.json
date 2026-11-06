@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-06T05:30:43Z",
+  "checkedAt": "2026-11-06T06:16:15Z",
   "implementation": "Native Swift PortfolioIO",
-  "matched": 596,
+  "matched": 632,
   "mismatches": [],
   "passed": true,
   "regressions": [],
@@ -6742,10 +6742,469 @@
       },
       "skipped": 0,
       "total": 8
+    },
+    {
+      "bank": "deutschebank",
+      "cases": [
+        {
+          "file": "Dividende01.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: Original-Steuerzuordnung oder Bruttokorrektur widerspricht gedrucktem Ertrag"
+          ],
+          "file": "Dividende02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Kein unterstützter PDF-Anbieter erkannt"
+          ],
+          "file": "Dividende03.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Dividende04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende06.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende07.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende08.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende09.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende10.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende11.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Dividende12.txt",
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug02.txt",
+          "skippedItems": 1,
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug05.txt",
+          "reason": "Original-PP überspringt die Auszugszeile mangels Wertpapier-/Steuerdetails; separaten Beleg importieren.",
+          "status": "skipped"
+        },
+        {
+          "file": "GiroKontoauszug06.txt",
+          "skippedItems": 2,
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug07.txt",
+          "reason": "Original-PP überspringt die Auszugszeile mangels Wertpapier-/Steuerdetails; separaten Beleg importieren.",
+          "status": "skipped"
+        },
+        {
+          "file": "GiroKontoauszug08.txt",
+          "reason": "Original-PP überspringt die Auszugszeile mangels Wertpapier-/Steuerdetails; separaten Beleg importieren.",
+          "status": "skipped"
+        },
+        {
+          "file": "GiroKontoauszug09.txt",
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug10.txt",
+          "skippedItems": 3,
+          "status": "matched"
+        },
+        {
+          "file": "GiroKontoauszug11.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf06.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf07.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: Original-Fondsaufschlag berücksichtigt die Stückmenge nicht; geschützte Zuordnung"
+          ],
+          "file": "Kauf08.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: Original-Fondsaufschlag berücksichtigt die Stückmenge nicht; geschützte Zuordnung"
+          ],
+          "file": "Kauf09.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: Gesamtbetrag und Kontobuchung widersprechen sich; Original lässt Kontoumrechnung aus"
+          ],
+          "file": "Kauf10.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Kauf11.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf12.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf13.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf14.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Kauf15.txt",
+          "status": "matched"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: wiederholter Auszahlungs-/Belastungsbetrag widerspricht Netto"
+          ],
+          "file": "Kupon01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: Sparplan-Stückkurs, Sparrate und Original-Aufschlagsberechnung sind noch nicht widerspruchsfrei zugeordnet"
+          ],
+          "file": "Sparplan01.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: Sparplan-Stückkurs, Sparrate und Original-Aufschlagsberechnung sind noch nicht widerspruchsfrei zugeordnet"
+          ],
+          "file": "Sparplan02.txt",
+          "status": "unsupported"
+        },
+        {
+          "errors": [
+            "Deutsche Bank: widersprüchliche Wertpapiernamen auf den Belegseiten"
+          ],
+          "file": "Verkauf01.txt",
+          "status": "unsupported"
+        },
+        {
+          "file": "Verkauf02.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf03.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf04.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf05.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Verkauf06.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Vorabpauschale01.txt",
+          "status": "matched"
+        },
+        {
+          "file": "Vorabpauschale02.txt",
+          "reason": "Original-PP überspringt diese steuerfreie Vorabpauschale; keine Nullbuchung erzeugt.",
+          "status": "skipped"
+        },
+        {
+          "file": "Vorabpauschale03.txt",
+          "reason": "Original-PP überspringt diese steuerfreie Vorabpauschale; keine Nullbuchung erzeugt.",
+          "status": "skipped"
+        }
+      ],
+      "matched": 36,
+      "originalProvenance": {
+        "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+        "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+        "engine": "Portfolio Performance",
+        "executedAt": "2026-11-06T05:53:12.891404+00:00",
+        "existingSecurity": {
+          "currency": null,
+          "isin": null
+        },
+        "fixtures": [
+          {
+            "file": "Dividende01.txt",
+            "sha256": "2aae03c11d8c44621e43ade01f15091c4dc1452bc99a58f14500cdc1ea6467fd"
+          },
+          {
+            "file": "Dividende02.txt",
+            "sha256": "6c9cbb50f8abfd2fb3fa69e794628d60db30da9bc43e5df5a8936ffe002ca25a"
+          },
+          {
+            "file": "Dividende03.txt",
+            "sha256": "1e2eb95a2a03e26bea1cfe2fbdeb1409d8b6c80dd26b418dfc7b91ed5fa44ee6"
+          },
+          {
+            "file": "Dividende04.txt",
+            "sha256": "4a6d62d99c8e5ce6d8c6309ed0cee57b93a18a04909e062edfb654cf6b7d48bb"
+          },
+          {
+            "file": "Dividende05.txt",
+            "sha256": "a4641d4300cded6453f6c5ad735164973535338561e5e48cdf928e0ea22dd9d6"
+          },
+          {
+            "file": "Dividende06.txt",
+            "sha256": "84d377c6704e889ad008bb61b2f5e8fcbfef0b4d7ead1fab9952226c1a2cfbb6"
+          },
+          {
+            "file": "Dividende07.txt",
+            "sha256": "0155de76d43cb91ec95ca5da5e08cb6f17e65b687e53c39621f90d90aa22f45b"
+          },
+          {
+            "file": "Dividende08.txt",
+            "sha256": "7264ed0b9f66e472b83a022fa09c6c806f73f0898a11e51b186900600ddd3c1a"
+          },
+          {
+            "file": "Dividende09.txt",
+            "sha256": "a121408dfe9e206803a9c453f2dd65c194aa57d9e71a6698296cfe5840da8573"
+          },
+          {
+            "file": "Dividende10.txt",
+            "sha256": "9bd75eedb2fbce7c9248e65e74695be5f8de88275b521b20f3425fe134b71848"
+          },
+          {
+            "file": "Dividende11.txt",
+            "sha256": "70f8a76bdb85248ec3653d9bb23360319aff8b4d72b3c1e9423e66c11b7f945b"
+          },
+          {
+            "file": "Dividende12.txt",
+            "sha256": "8ea6f1e7f2eb7972556b1807a08ba80b86224869f84a0081f6e9166d95f695fd"
+          },
+          {
+            "file": "GiroKontoauszug01.txt",
+            "sha256": "37deb9fa2b12cf12223b8f185970d9ef61a75ff32ef5abc2c652861da3085fbc"
+          },
+          {
+            "file": "GiroKontoauszug02.txt",
+            "sha256": "409ae2b7232bf9d568c8ffc91eb79a875f505039c3dc83959d89d0f5817e7c58"
+          },
+          {
+            "file": "GiroKontoauszug03.txt",
+            "sha256": "c0a9913c56b4522247935b6b0892ac5710e6083d620b538e94a0b24f5baf4bda"
+          },
+          {
+            "file": "GiroKontoauszug04.txt",
+            "sha256": "f28045e1d46059e4206a529cec71032dca1e229b8007c523ece6c0e45b52864a"
+          },
+          {
+            "file": "GiroKontoauszug05.txt",
+            "sha256": "098753c6902d8d7ccc82e700c1d9889b5404144ceec904b19e8752ffe6a30fbc"
+          },
+          {
+            "file": "GiroKontoauszug06.txt",
+            "sha256": "895165df25c884c68ee9d486ff8da87f706045b984d446fdf0fa5bf91145f632"
+          },
+          {
+            "file": "GiroKontoauszug07.txt",
+            "sha256": "a92628a233daaa2224d4722e5ef2c7b05ec74b7a0cbec1f73666ef4e5b34c1d1"
+          },
+          {
+            "file": "GiroKontoauszug08.txt",
+            "sha256": "44e2aed5234c70d44db0c16786592f864eb0c8097fd6c862dbf2428dc0f38916"
+          },
+          {
+            "file": "GiroKontoauszug09.txt",
+            "sha256": "016d313f11a95c8a74fcc392ac5f737b606acdce1ae99653873f0a6c28420961"
+          },
+          {
+            "file": "GiroKontoauszug10.txt",
+            "sha256": "ce50b0ec30c0d274a13e262bace169016efb5067049d751ba09b12a980b81026"
+          },
+          {
+            "file": "GiroKontoauszug11.txt",
+            "sha256": "20568ddfca051536f0c4bca12b9c2ef1afd4ea7903deedb21d8c0a4f830f6677"
+          },
+          {
+            "file": "Kauf01.txt",
+            "sha256": "8ed7dcce4c3b98d37db5414b3b84b158690f26e1e65d70d621b1d4620f5a7d86"
+          },
+          {
+            "file": "Kauf02.txt",
+            "sha256": "90956a72a2d5351aea0ea6f8bdf962ccb392f4d781a121ec21a83359b2ddc545"
+          },
+          {
+            "file": "Kauf03.txt",
+            "sha256": "2571479e728370261fb569f53ee58679c1a6df4564652266a926f1df5edd7919"
+          },
+          {
+            "file": "Kauf04.txt",
+            "sha256": "d4d4d80add8864ba2a10b1949488b298ed26a28e037db1b21c41c54c37c765e7"
+          },
+          {
+            "file": "Kauf05.txt",
+            "sha256": "3c285378c76bee6b704f56f553bd7a94d87ebc2d46f1f0beecf32c0971c15e7c"
+          },
+          {
+            "file": "Kauf06.txt",
+            "sha256": "17cafd74ed6d5b9f2abdf99c986a7c5e0030056deb24116601f1047ec849801c"
+          },
+          {
+            "file": "Kauf07.txt",
+            "sha256": "5b300cf9c2e60b726a557592ba2e79c07817d47e29d90015ad01182c091d88d5"
+          },
+          {
+            "file": "Kauf08.txt",
+            "sha256": "e9c828027ebb0f0c331145190af9068fc4b83ef30b59d1562e0519a77e874320"
+          },
+          {
+            "file": "Kauf09.txt",
+            "sha256": "ec6ddd94709b9d8a2f086a4ca6a33f26247239ceec696957611521838e1bef1c"
+          },
+          {
+            "file": "Kauf10.txt",
+            "sha256": "d637400e6c5a6d96eec671d9e16e73a9b827a71e273b126b90aa7339d5feb247"
+          },
+          {
+            "file": "Kauf11.txt",
+            "sha256": "e525f99b3eb029f7cd2c74b7d7a8164e0da9daf2ec73aa46be029df6beec1b8b"
+          },
+          {
+            "file": "Kauf12.txt",
+            "sha256": "145d7e12e50d48109148c915e7bf0b88313456a93f76783a35e3e3a44b23eb68"
+          },
+          {
+            "file": "Kauf13.txt",
+            "sha256": "687a6a203a78ccd6f0c0949ea80f0345bac50d19db77884cc0d080749ff20e30"
+          },
+          {
+            "file": "Kauf14.txt",
+            "sha256": "4590de92368b7fd98407fd9de2156a0ecf18285e31ede6b88b4b9580f86b213d"
+          },
+          {
+            "file": "Kauf15.txt",
+            "sha256": "15819a1200dea7ee8fe73589a6c08ce185913dd67f363912fd8bc142d199d9d1"
+          },
+          {
+            "file": "Kupon01.txt",
+            "sha256": "5da04726e3d06a48183d700059061d9ce1287e317be0b1262b114d113dcd4750"
+          },
+          {
+            "file": "Sparplan01.txt",
+            "sha256": "588a941590f90dd7de55fdd8fc3e70c247bdeb81f58663ee6b8b2c051cd5d5c5"
+          },
+          {
+            "file": "Sparplan02.txt",
+            "sha256": "e73a1fbec5a5891f6310bd087e5e021443dd07de0ec0dd4565f02a4bd750790e"
+          },
+          {
+            "file": "Verkauf01.txt",
+            "sha256": "c644ac0498b79e6ff50f2c7254714eda7f842ab6e51a36eadd90b30274136815"
+          },
+          {
+            "file": "Verkauf02.txt",
+            "sha256": "7a024593fd52f79fe4afc0683c04dfb36adfb49a9f5b959fbb2351bc40693a70"
+          },
+          {
+            "file": "Verkauf03.txt",
+            "sha256": "d0b1992308a9becc5c12848c4ad727e8fc2493f7f6bdd144645f59d567d92bd9"
+          },
+          {
+            "file": "Verkauf04.txt",
+            "sha256": "a1dd49c1f19d8d3f21495f06c65b271e59e70953ea389c4059ea34b50cd8f370"
+          },
+          {
+            "file": "Verkauf05.txt",
+            "sha256": "f2de4fe8f1fbfdb1f1d5b8390d8b29f45655ddf979ce63d04f2deb45da497921"
+          },
+          {
+            "file": "Verkauf06.txt",
+            "sha256": "9cc95a6a9c8d31840f54beced8d3970331ce6ab260ce8fd65935d68e26ee7cde"
+          },
+          {
+            "file": "Vorabpauschale01.txt",
+            "sha256": "e416b75445b7cc8eebc6ccf020ed63a1cb2e2ced02486137723f688ad656e39e"
+          },
+          {
+            "file": "Vorabpauschale02.txt",
+            "sha256": "c5d5ce31002f87f08d468f5e99fae9f3f02865bc909807a4906ce9c1c7e278ff"
+          },
+          {
+            "file": "Vorabpauschale03.txt",
+            "sha256": "c69d5461c67a5bf91c4ef8a93123a17cb3b938c80febb17080b42a7b976955af"
+          }
+        ],
+        "harnessSha256": "91338faf203f35cc98e2ff0d451a46770729610de24e2a43b142de4a28d187ef",
+        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+        "version": "0.90.0"
+      },
+      "skipped": 5,
+      "total": 50
     }
   ],
-  "skipped": 1,
+  "skipped": 6,
   "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-  "total": 749,
-  "unsupported": 152
+  "total": 799,
+  "unsupported": 161
 }

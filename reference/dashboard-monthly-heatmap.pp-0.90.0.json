@@ -1,0 +1,634 @@
+{
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "jarSha256": {
+      "name.abuchen.portfolio_0.90.0.jar": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+      "name.abuchen.portfolio.ui_0.90.0.jar": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587"
+    },
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "harnessSha256": "9f5df315f748f20488beac604aeb268df6d269bda67ecaa733259fb9e30b084b",
+    "runnerSha256": "8ced8ffa65dfa91c532c35a48682b539618b510eaca048ea1e5f8d2e81df99c5"
+  },
+  "representation": "Originale HeatmapModel-Zellen als Renditequotienten, ohne SWT-Ansicht. Registry aus synthetischen öffentlichen Fixtures. Im Gruppenfall liefert der Original-PortfolioClientFilter den gewichteten Berechnungsmandanten; die Benchmarkauswahl stammt weiterhin aus der Registry des Ursprungsmandanten.",
+  "cases": [
+    {
+      "id": "whole-months",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-02-15",
+      "endDate": "2024-07-15",
+      "periodCode": "F2024-02-15_2024-07-15",
+      "scope": "client",
+      "primary": null,
+      "baseline": null,
+      "method": null,
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            0.10000000000000009,
+            0.0,
+            0.0,
+            0.0,
+            0.28586206896551736,
+            -0.03362831858407078,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.36688275862068975,
+            0.10967367034328712
+          ]
+        },
+        {
+          "label": "x̄ geom",
+          "values": [
+            null,
+            0.10000000000000009,
+            0.0,
+            0.0,
+            0.0,
+            0.28586206896551736,
+            -0.03362831858407078,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.36688275862068975,
+            0.10967367034328712
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late-account-alpha",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-02-29",
+      "endDate": "2025-01-06",
+      "periodCode": "F2024-02-29_2025-01-06",
+      "scope": "client",
+      "primary": "Account22222222-2222-4222-8222-222222222222",
+      "baseline": "Account33333333-3333-4333-8333-333333333333",
+      "method": null,
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.050000000000000044,
+            0.1499999999999999,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.21000000000000008,
+            0.05248906591678236
+          ]
+        },
+        {
+          "label": "2025",
+          "values": [
+            0.09999999999999987,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.09999999999999987,
+            0.0
+          ]
+        },
+        {
+          "label": "x̄ geom",
+          "values": [
+            0.09999999999999987,
+            null,
+            null,
+            null,
+            null,
+            0.050000000000000044,
+            0.1499999999999999,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.15368973298716648,
+            0.02590889747422609
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late-account-relative",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-02-29",
+      "endDate": "2025-01-06",
+      "periodCode": "F2024-02-29_2025-01-06",
+      "scope": "client",
+      "primary": "Account22222222-2222-4222-8222-222222222222",
+      "baseline": "Account33333333-3333-4333-8333-333333333333",
+      "method": "RELATIVE",
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.04761904761904767,
+            0.16666666666666652,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.22222222222222232,
+            0.05792308287730065
+          ]
+        },
+        {
+          "label": "2025",
+          "values": [
+            0.09090909090909083,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.09090909090909083,
+            0.0
+          ]
+        },
+        {
+          "label": "x̄ geom",
+          "values": [
+            0.09090909090909083,
+            null,
+            null,
+            null,
+            null,
+            0.04761904761904767,
+            0.16666666666666652,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.15470053837925146,
+            0.02855387942358223
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late-versus-benchmark",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-03-31",
+      "endDate": "2024-08-06",
+      "periodCode": "F2024-03-31_2024-08-06",
+      "scope": "client",
+      "primary": "Account22222222-2222-4222-8222-222222222222",
+      "baseline": "[b]Security11111111-1111-4111-8111-111111111111",
+      "method": "ALPHA",
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.01666666666666683,
+            0.10000000000000009,
+            0.0,
+            null,
+            null,
+            null,
+            null,
+            0.12583333333333369,
+            0.043744488188954524
+          ]
+        },
+        {
+          "label": "x̄ geom",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.01666666666666683,
+            0.10000000000000009,
+            0.0,
+            null,
+            null,
+            null,
+            null,
+            0.12583333333333369,
+            0.043744488188954524
+          ]
+        }
+      ]
+    },
+    {
+      "id": "benchmark-primary",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-02-01",
+      "endDate": "2024-08-06",
+      "periodCode": "F2024-02-01_2024-08-06",
+      "scope": "client",
+      "primary": "[b]Security11111111-1111-4111-8111-111111111111",
+      "baseline": null,
+      "method": null,
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            0.0,
+            0.0,
+            0.18181818181818166,
+            0.17692307692307696,
+            -0.046732026143790906,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.3259090909090907,
+            0.09702943513170649
+          ]
+        },
+        {
+          "label": "x̄ geom",
+          "values": [
+            null,
+            null,
+            0.0,
+            0.0,
+            0.18181818181818166,
+            0.17692307692307696,
+            -0.046732026143790906,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.3259090909090907,
+            0.09702943513170649
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weighted-group",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-02-29",
+      "endDate": "2024-08-06",
+      "periodCode": "F2024-02-29_2024-08-06",
+      "scope": "weighted",
+      "primary": "Client-totals",
+      "baseline": "[b]Security11111111-1111-4111-8111-111111111111",
+      "method": "RELATIVE",
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            0.0,
+            0.0,
+            -0.16666666666666663,
+            0.07423851316468788,
+            0.0020032780914223114,
+            0.0,
+            null,
+            null,
+            null,
+            null,
+            -0.10300790696410578,
+            0.07295017864835002
+          ]
+        },
+        {
+          "label": "x̄ geom",
+          "values": [
+            null,
+            null,
+            0.0,
+            0.0,
+            -0.16666666666666663,
+            0.07423851316468788,
+            0.0020032780914223114,
+            0.0,
+            null,
+            null,
+            null,
+            null,
+            -0.10300790696410578,
+            0.07295017864835002
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-account",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-02-29",
+      "endDate": "2024-03-01",
+      "periodCode": "F2024-02-29_2024-03-01",
+      "scope": "client",
+      "primary": "Account44444444-4444-4444-8444-444444444444",
+      "baseline": null,
+      "method": null,
+      "layout": null,
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "rows": [
+        {
+          "label": "2024",
+          "values": [
+            null,
+            null,
+            0.0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-activation",
+      "input": "dashboard-monthly-heatmap.xml",
+      "inputSha256": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+      "fromDate": "2024-02-29",
+      "endDate": "2024-03-01",
+      "periodCode": "F2024-02-29_2024-03-01",
+      "scope": "client",
+      "primary": "Account44444444-4444-4444-8444-444444444444",
+      "baseline": "Account33333333-3333-4333-8333-333333333333",
+      "method": "RELATIVE",
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "x̄ geom",
+          "values": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "depot-reference-account",
+      "input": "payments-charges.xml",
+      "inputSha256": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59",
+      "fromDate": "2024-12-31",
+      "endDate": "2025-06-15",
+      "periodCode": "F2024-12-31_2025-06-15",
+      "scope": "client",
+      "primary": "[+]Portfolio33333333-3333-4333-8333-333333333333",
+      "baseline": null,
+      "method": null,
+      "layout": "STANDARD_DEVIATION,SUM,GEOMETRIC_MEAN",
+      "headers": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+        "Σ",
+        "s"
+      ],
+      "rows": [
+        {
+          "label": "2025",
+          "values": [
+            -0.0016638935108153063,
+            0.0,
+            0.0,
+            0.0,
+            0.02178649237472774,
+            0.09855745721271392,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.12062346510230837,
+            0.03615591133192809
+          ]
+        },
+        {
+          "label": "x̄ geom",
+          "values": [
+            -0.0016638935108153063,
+            0.0,
+            0.0,
+            0.0,
+            0.02178649237472774,
+            0.09855745721271392,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            0.12062346510230837,
+            0.03615591133192809
+          ]
+        }
+      ]
+    }
+  ]
+}

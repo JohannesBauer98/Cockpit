@@ -172,6 +172,8 @@ private let csvColumns: [(String, String)] = [
   ("security", "Wertpapier"), ("isin", "ISIN"), ("ticker", "Ticker"), ("shares", "Stück"),
   ("fee", "Gebühren"), ("tax", "Steuern"), ("owner", "Konto/Depot"), ("note", "Notiz"),
   ("gross", "Bruttobetrag"), ("currencyGross", "Bruttowährung"), ("exchangeRate", "Wechselkurs"),
+  ("account", "Konto"), ("account2nd", "Gegenkonto"),
+  ("portfolio", "Depot"), ("portfolio2nd", "Gegendepot"),
 ]
 
 private struct BookingPreview: Identifiable {
@@ -189,6 +191,9 @@ private struct BookingImportPanel: View {
   @State private var account: String
   @State private var portfolio: String
   @State private var currencyAccounts: [String: String] = [:]
+  @State private var csvTransferMode: BookingCSVTransferMode = .none
+  @State private var secondaryAccount = ""
+  @State private var secondaryPortfolio = ""
   @State private var columns: [String: String] = [:]
   @State private var delimiter = ""
   @State private var decimal = ""
@@ -269,7 +274,7 @@ private struct BookingImportPanel: View {
       Text(kind.detail).font(.caption).foregroundStyle(.secondary)
       HStack(spacing: 13) {
         Picker("Zielkonto", selection: $account) {
-          Text(kind == .csv ? "Ohne Konto · nur Ein-/Auslieferungen" : "Bitte wählen").tag("")
+          Text(kind == .csv ? "Ohne Konto · nur Depotbewegungen" : "Bitte wählen").tag("")
           ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
         }
         Picker("Zieldepot", selection: $portfolio) {
@@ -282,12 +287,13 @@ private struct BookingImportPanel: View {
         account.isEmpty
       {
         Text(kind == .csv
-          ? "Ohne Konto können ausschließlich Ein- und Auslieferungen übernommen werden. Käufe, Verkäufe und Kontobuchungen benötigen ein Zielkonto."
+          ? "Ohne Konto können Ein-/Auslieferungen und Depotüberträge übernommen werden. Käufe, Verkäufe und Kontobuchungen benötigen ein Zielkonto."
           : "Für dieses Depot ist kein Verrechnungskonto verfügbar. Wähle ein Zielkonto.")
           .font(.caption).foregroundStyle(.secondary)
       }
       if kind == .flex { flexAccountMapping(labels).disabled(loading) }
       if kind == .csv {
+        csvTransferOptions(labels).disabled(loading || pdfRequest != nil)
         DisclosureGroup("CSV-Spalten und Trennzeichen") {
           Text("Leere Felder verwenden die angezeigten Standardüberschriften.").font(.caption)
             .foregroundStyle(.secondary)
@@ -298,7 +304,7 @@ private struct BookingImportPanel: View {
             }
           }.padding(.vertical, 5)
           Text(
-            "Fremdwährungsbuchungen: Bruttobetrag, Bruttowährung und Wechselkurs gemeinsam zuordnen. Bruttobetrag × Wechselkurs ergibt den Bruttowert in Buchungswährung. Betrag enthält bei Kauf/Einlieferung die Kosten und ist bei Verkauf/Auslieferung um die Kosten vermindert. Ohne Zielkonto sind ausschließlich Ein- und Auslieferungen möglich."
+            "Fremdwährungsbuchungen: Bruttobetrag, Bruttowährung und Wechselkurs gemeinsam zuordnen. Bruttobetrag × Wechselkurs ergibt den Bruttowert in Buchungswährung. Betrag enthält bei Kauf/Einlieferung die Kosten und ist bei Verkauf/Auslieferung um die Kosten vermindert. Ohne Zielkonto sind Ein-/Auslieferungen und Depotüberträge möglich."
           ).font(.caption).foregroundStyle(.secondary)
           HStack {
             Picker("Spaltentrenner", selection: $delimiter) {
@@ -330,6 +336,33 @@ private struct BookingImportPanel: View {
         .buttonStyle(.borderedProminent)
         .disabled(urls.isEmpty || (account.isEmpty && !(kind == .csv && !portfolio.isEmpty))
           || loading || pdfRequest != nil)
+      }
+    }
+  }
+
+  private func csvTransferOptions(_ labels: BookingImportLabels) -> some View {
+    DisclosureGroup("Überträge aus CSV") {
+      Picker("Übertragsart", selection: $csvTransferMode) {
+        ForEach(BookingCSVTransferMode.allCases) { Text($0.rawValue).tag($0) }
+      }
+      switch csvTransferMode {
+      case .none:
+        Text("Für Umbuchungen und Depotüberträge wähle hier die Art und das zweite Ziel aus.")
+          .font(.caption).foregroundStyle(.secondary)
+      case .account:
+        Picker("Gegenkonto", selection: $secondaryAccount) {
+          Text("Bitte wählen").tag("")
+          ForEach(model.document.accounts) { Text(labels.account($0.id)).tag($0.id) }
+        }
+        Text("TRANSFER_OUT bucht vom oben gewählten Konto zum Gegenkonto; TRANSFER_IN in die Gegenrichtung. Bei Fremdwährung gehören Betrag und Währung zum abgebenden Konto, Bruttobetrag und Bruttowährung zum empfangenden Konto.")
+          .font(.caption).foregroundStyle(.secondary)
+      case .portfolio:
+        Picker("Empfangendes Depot", selection: $secondaryPortfolio) {
+          Text(BookingImportLabels.noPortfolio).tag("")
+          ForEach(model.document.portfolios) { Text(labels.portfolio($0.id)).tag($0.id) }
+        }
+        Text("Das oben gewählte Depot gibt die Stücke ab. Das zweite Depot empfängt sie. Wie beim PP-CSV-Import gilt diese Richtung für TRANSFER_IN und TRANSFER_OUT. Ein Konto wird nicht benötigt. Prüfe beide Seiten in der Vorschau.")
+          .font(.caption).foregroundStyle(.secondary)
       }
     }
   }
@@ -387,10 +420,15 @@ private struct BookingImportPanel: View {
     let targets = BookingImportTargets(
       accountId: optional(account), portfolioId: optional(portfolio))
     let context: ImportContext
+    let csvTransfers: CSVTransferTargets?
     do {
       context = try targets.context(
         in: model.document, currencyAccounts: kind == .flex ? currencyAccounts : [:],
         allowPortfolioOnly: kind == .csv)
+      csvTransfers = kind == .csv
+        ? try targets.csvTransfers(in: model.document, mode: csvTransferMode,
+          secondaryAccountId: optional(secondaryAccount),
+          secondaryPortfolioId: optional(secondaryPortfolio)) : nil
     } catch {
       self.error = error.localizedDescription
       return
@@ -405,7 +443,9 @@ private struct BookingImportPanel: View {
       kind == .csv
       ? CSVMapping(
         columns: columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
-        delimiter: delimiter.first, decimalSeparator: decimal.first)
+        delimiter: delimiter.first, decimalSeparator: decimal.first, transferTargets: csvTransfers,
+        accountTarget: model.document.accounts.first { $0.id == account },
+        portfolioTarget: model.document.portfolios.first { $0.id == portfolio })
       : nil
     loading = true
     error = nil

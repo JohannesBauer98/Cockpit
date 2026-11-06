@@ -42,8 +42,12 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     shutil.copy2(Path(__file__).with_name("main.swift"), main)
     app_checks = temp / "AppModelChecks.swift"
     shutil.copy2(Path(__file__).with_name("AppModelChecks.swift"), app_checks)
+    transfer_checks = temp / "AppModelTransferChecks.swift"
+    shutil.copy2(Path(__file__).with_name(transfer_checks.name), transfer_checks)
     heatmap_checks = temp / "DashboardYearlyHeatmapChecks.swift"
     shutil.copy2(Path(__file__).with_name(heatmap_checks.name), heatmap_checks)
+    monthly_checks = temp / "DashboardMonthlyHeatmapChecks.swift"
+    shutil.copy2(Path(__file__).with_name(monthly_checks.name), monthly_checks)
     environment = dict(os.environ, CLANG_MODULE_CACHE_PATH=str(temp / "clang"))
     base = ["swiftc", "-swift-version", "6", "-sdk", str(sdk), "-target", f"{architecture}-apple-macos14.0", "-I", str(temp), "-L", str(temp), "-I", str(snapshot / "CSQLite")]
 
@@ -70,6 +74,7 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
         "TransactionMoneyDraft.swift", "PaymentsPresentation.swift",
         "DashboardCatalog.swift", "DashboardReports.swift", "DashboardClientSeriesSelection.swift",
         "DashboardProfileStyle.swift", "DashboardYearlyHeatmap.swift",
+        "DashboardMonthlyHeatmap.swift", "DashboardMonthlyHeatmapReport.swift",
         "ChartProfileDraft.swift",
         "DashboardLayoutOperations.swift",
         "DashboardAdditionalReports.swift", "DashboardAttributesReports.swift",
@@ -80,6 +85,6 @@ with TemporaryDirectory(prefix="vermoegen-ui-check-") as temporary:
     compile_swift([str(snapshot_views / name) for name in files] + [
         str(snapshot / "VermoegenApp" / "ReportScopeSelection.swift"),
         str(snapshot / "VermoegenApp" / "AppModel.swift"),
-        str(app_checks), str(heatmap_checks), str(main), "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-lPortfolioPersistence", "-o", str(executable),
+        str(app_checks), str(transfer_checks), str(heatmap_checks), str(monthly_checks), str(main), "-lPortfolioCore", "-lPortfolioIO", "-lPortfolioMarketData", "-lPortfolioPersistence", "-o", str(executable),
     ])
     subprocess.run([str(executable)], check=True, cwd=ROOT)

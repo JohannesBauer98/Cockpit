@@ -1,0 +1,544 @@
+{
+  "clientFilterDefinitions": [],
+  "date": "2025-12-31",
+  "baseCurrency": "EUR",
+  "units": {
+    "money": "minor units (10^2)",
+    "shares": "10^8",
+    "quote": "10^8"
+  },
+  "counts": {
+    "portfolios": 1,
+    "securities": 1,
+    "accounts": 1
+  },
+  "balances": [
+    {
+      "currency": "EUR",
+      "accountId": "577fd466-55eb-4aa5-afdb-ef95c90ab8df",
+      "balance": "0"
+    }
+  ],
+  "securityAttributeDefinitions": [
+    {
+      "name": "Logo",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String",
+      "id": "logo"
+    },
+    {
+      "name": "Gesamtkostenquote (TER)",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "ter"
+    },
+    {
+      "name": "Fondsgr\u00f6\u00dfe",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Long",
+      "id": "aum"
+    },
+    {
+      "name": "Anbieter",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.String",
+      "id": "vendor"
+    },
+    {
+      "name": "Kaufgeb\u00fchr (prozentual)",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "acquisitionFee"
+    },
+    {
+      "name": "Verwaltungsgeb\u00fchr (prozentual)",
+      "target": "name.abuchen.portfolio.model.Security",
+      "type": "java.lang.Double",
+      "id": "managementFee"
+    }
+  ],
+  "securityAttributes": [],
+  "plans": [],
+  "dashboards": [],
+  "holdings": [],
+  "performance": {
+    "startExclusive": "2023-12-31",
+    "endInclusive": "2025-12-31",
+    "rateUnit": "ratio; multiply by 100 for percentage",
+    "irr": "2.3973433720189097",
+    "twr": "2.75",
+    "startValue": "0",
+    "endValue": "0",
+    "warnings": []
+  },
+  "risk": {
+    "annualizedVolatility": "1.3000535720697382",
+    "periodVolatility": "1.252762968495372",
+    "downsideDeviation": "0.08189567720851657",
+    "maxDrawdown": "0.0",
+    "maxDrawdownStart": "2024-04-01",
+    "maxDrawdownEnd": "2024-04-01",
+    "longestDrawdownDays": 305,
+    "longestRecoveryDays": 305
+  },
+  "attribution": {
+    "INITIAL_VALUE": "0",
+    "CAPITAL_GAINS": "0",
+    "REALIZED_CAPITAL_GAINS": "65000",
+    "EARNINGS": "0",
+    "FEES": "0",
+    "TAXES": "0",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "-65000",
+    "FINAL_VALUE": "0"
+  },
+  "attributionMovingAverage": {
+    "INITIAL_VALUE": "0",
+    "CAPITAL_GAINS": "0",
+    "REALIZED_CAPITAL_GAINS": "65000",
+    "EARNINGS": "0",
+    "FEES": "0",
+    "TAXES": "0",
+    "CURRENCY_GAINS": "0",
+    "TRANSFERS": "-65000",
+    "FINAL_VALUE": "0"
+  },
+  "attributionPositions": [
+    {
+      "category": "REALIZED_CAPITAL_GAINS",
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "label": "Test",
+      "value": "65000"
+    },
+    {
+      "category": "TRANSFERS",
+      "label": "Einlagen / Einlieferungen",
+      "value": "40000"
+    },
+    {
+      "category": "TRANSFERS",
+      "label": "Entnahmen / Auslieferungen",
+      "value": "105000"
+    }
+  ],
+  "securityPerformance": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "shares": "0",
+      "startValue": "0",
+      "endValue": "0",
+      "dividends": "0",
+      "irr": "2.3973433720189097",
+      "twr": "2.75",
+      "fifoCost": "0",
+      "movingAverageCost": "0",
+      "fees": "0",
+      "taxes": "0"
+    }
+  ],
+  "benchmarks": [
+    {
+      "securityId": "11111111-1111-4111-8111-111111111111",
+      "start": "2024-03-31",
+      "end": "2025-01-01",
+      "return": "-0.19999999999999996",
+      "irr": "-0.10557280900018695",
+      "periodVolatility": "0.0",
+      "annualizedVolatility": "0.0",
+      "downsideDeviation": "0.0",
+      "maxDrawdown": "0.19999999999999996"
+    }
+  ],
+  "payments": [
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "DIVIDENDS"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "DIVIDENDS"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "DIVIDENDS"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "DIVIDENDS"
+    },
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "INTEREST"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "INTEREST"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "INTEREST"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "INTEREST"
+    },
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "EARNINGS"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "EARNINGS"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "EARNINGS"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "EARNINGS"
+    },
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "TAXES"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "TAXES"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "TAXES"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "TAXES"
+    },
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "FEES"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "FEES"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [],
+      "mode": "FEES"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [],
+      "mode": "FEES"
+    },
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2024-04",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "-80000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "-25000"
+        }
+      ],
+      "mode": "SAVING"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2024-04",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "-80000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "-25000"
+        }
+      ],
+      "mode": "SAVING"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2024-04",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "-80000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "-25000"
+        }
+      ],
+      "mode": "SAVING"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2024-04",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "-80000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "-25000"
+        }
+      ],
+      "mode": "SAVING"
+    },
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "25000"
+        }
+      ],
+      "mode": "TRADES"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "51429"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "13571"
+        }
+      ],
+      "mode": "TRADES"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "25000"
+        }
+      ],
+      "mode": "TRADES"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "51429"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "13571"
+        }
+      ],
+      "mode": "TRADES"
+    },
+    {
+      "gross": false,
+      "costMethod": "FIFO",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "25000"
+        }
+      ],
+      "mode": "ALL"
+    },
+    {
+      "gross": false,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "51429"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "13571"
+        }
+      ],
+      "mode": "ALL"
+    },
+    {
+      "gross": true,
+      "costMethod": "FIFO",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "40000"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "25000"
+        }
+      ],
+      "mode": "ALL"
+    },
+    {
+      "gross": true,
+      "costMethod": "MOVING_AVERAGE",
+      "rows": [
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-01",
+          "amount": "51429"
+        },
+        {
+          "vehicleId": "11111111-1111-4111-8111-111111111111",
+          "month": "2025-03",
+          "amount": "13571"
+        }
+      ],
+      "mode": "ALL"
+    }
+  ],
+  "paymentsDate": "2026-11-06",
+  "provenance": {
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "inputSha256": "c70d991af9a171ae55ef1162b8e58a06a20630e30e611a9719e9940dce02fc7c",
+    "harnessSha256": "efd35b01d09dcdd8af7579fbe8e26a97665e3c5dcdc924b1429db19a95250a06",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "executedAt": "2026-11-06T05:50:35.027662+00:00",
+    "options": {
+      "date": "2025-12-31",
+      "startExclusive": "2023-12-31",
+      "trades": false,
+      "fifoLots": false,
+      "depotGains": false,
+      "lotCurrencies": null,
+      "rebalance": false,
+      "rebalanceMulti": null,
+      "rebalanceExcludeStock": false,
+      "rebalanceExcludeParent": false,
+      "rebalanceRounding": false,
+      "rebalanceParent": false,
+      "rebalanceOverlap": false,
+      "rebalanceInexact": false,
+      "rebalanceWeight": null,
+      "hashPerturb": null,
+      "splitPrecision": false,
+      "planPrecision": false,
+      "quoteQuality": false,
+      "svd": false,
+      "linearRebalancing": false,
+      "events": false,
+      "interest": false,
+      "interestLong": false,
+      "payments": true,
+      "eonia": false,
+      "irrCases": false,
+      "weights": null,
+      "portfolio": "33333333-3333-4333-8333-333333333333",
+      "account": null,
+      "portfolios": null,
+      "accounts": null,
+      "generatePlans": false
+    }
+  }
+}

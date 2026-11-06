@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "originalCases": 27,
+  "targetedAssertions": 129,
+  "existingCSVFXAssertions": 388,
+  "comparison": "Original extractor plus InsertAction: owner/type/date/amount/shares/note/security/units; all accepted transfer pairs also XML roundtrip. Exact account and portfolio targets, row atomicity and wrong names checked. New and existing securities are also tested with foreign gross currency, absent gross fields and invalid amount/rate. Typed account/portfolio names on non-transfer rows checked against selected target IDs; wrong/ambiguous names and hidden secondary names reject atomically.",
+  "deliberateRestrictions": "Rows where PP silently replaces the CSV amount with converted gross, invalid target currencies, missing explicit target, identical/empty IDs and unverified FX are rejected. Unused fields emit warnings. Portfolio security currency may differ from booking currency as in PP.",
+  "limitations": "Two explicit targets per file. Other transfer forms are not claimed; account zero FX gross is rejected.",
+  "sha256": {
+    "native/Sources/PortfolioIO/CSVImport.swift": "2b5bb9b0aed1527f0068c5f0ce5d70b3c444ff6fea6a1c70335257b967ac31b6",
+    "native/Sources/PortfolioIO/CSVTransfers.swift": "fd8a074e29878c89613680b43f01aaf2c3dde4c6e9ed9d9000d400a9fa58e391",
+    "native/Checks/CSVTransferChecks.swift": "97a2d05de6a8496480a4c7b40cd9ccc7ae0c02465aefbc72758f5d910cc8a129",
+    "reference/csv-transfer-fixtures.json": "c7256f8d32404a69dd0322301917f5f8fa7fec19eb19d8014f7650dda539c33f",
+    "reference/csv-transfer-fixtures.pp-0.90.0.json": "56d8d58fd677cd6838bc5ccd662e5675d3bf8545d3031d7e69f192d729d37072",
+    "tools/oracle/CSVTransferOracle.java": "357867621629ea23714d087891bb43a29b3a1b368fc94e075f5d751610483c90",
+    "tools/oracle/run-csv-transfers.py": "118ec960c1926d85467cdeed5627b18ed8ca6c46f787ef6de15b1a41283d4f57"
+  }
+}

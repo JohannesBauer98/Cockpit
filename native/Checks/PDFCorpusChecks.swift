@@ -33,13 +33,14 @@ func runNativePDFCorpusChecks() throws -> Int {
             let file = item["file"] as! String, input = String(decoding: try Data(contentsOf: root.appendingPathComponent("work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf/\(bank)/\(file)")), as: UTF8.self)
             let result = parsePDFText(input, context: context)
             if !result.errors.isEmpty { cases.append(["file": file, "status": "unsupported", "errors": result.errors]); continue }
-            let expected = (item["transactions"] as! [[String: Any]]).map { normalized($0, strict: bank == "fintechgroupbank") }
+            let strict = ["fintechgroupbank", "deutschebank"].contains(bank)
+            let expected = (item["transactions"] as! [[String: Any]]).map { normalized($0, strict: strict) }
             let actual = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }.map { tx -> [String: String] in
                 let sec = result.securities.first { $0.id == tx.securityId }, gross = tx.units.first { $0.type == "GROSS_VALUE" }
                 var row: [String: Any] = ["type": tx.type, "date": tx.date, "currency": tx.currency, "amount": str(decimal(tx.amount) * 100), "shares": str(decimal(tx.shares) * 100000000), "isin": sec?.isin ?? "", "wkn": sec?.wkn ?? "", "securityCurrency": sec?.currency ?? "", "fees": str(tx.units.filter { $0.type == "FEE" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100), "taxes": str(tx.units.filter { $0.type == "TAX" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100)]
                 row["units"] = originalScaleImportUnits(tx); row["note"] = tx.note; row["exDate"] = tx.exDate
                 if let gross { row["grossValue"] = str(decimal(gross.amount) * 100); row["forexGrossValue"] = gross.forexAmount.map { str(decimal($0) * 100) }; row["forexCurrency"] = gross.forexCurrency; row["exchangeRate"] = gross.exchangeRate }
-                return normalized(row, strict: bank == "fintechgroupbank")
+                return normalized(row, strict: strict)
             }
             let originalErrors = item["errors"] as! [String], failed = (item["transactions"] as! [[String: Any]]).contains { $0["failure"] as? String != nil }
             if actual != expected || !originalErrors.isEmpty || failed { mismatches.append(bank + "/" + file); cases.append(["file": file, "status": "mismatch", "actual": actual, "expected": expected]); continue }
@@ -54,12 +55,17 @@ func runNativePDFCorpusChecks() throws -> Int {
                         && str(decimal(native.amount) * 100) == original["amount"] as? String
                         && str(decimal(native.shares) * 100000000) == original["shares"] as? String
                 }
-                guard sameSkips, actual.isEmpty, !nativeSkips.isEmpty, !result.warnings.isEmpty else {
+                guard sameSkips, !nativeSkips.isEmpty, !result.warnings.isEmpty else {
                     mismatches.append(bank + "/" + file); cases.append(["file": file, "status": "mismatch", "reason": "Explicit original skipped items differ"]); continue
                 }
-                skipped += 1; cases.append(["file": file, "status": "skipped", "reason": nativeSkips[0].reason]); continue
+                if actual.isEmpty {
+                    skipped += 1; cases.append(["file": file, "status": "skipped", "reason": nativeSkips[0].reason]); continue
+                }
             }
-            matched += 1; checked += 1; cases.append(["file": file, "status": "matched"])
+            matched += 1; checked += 1
+            var matchedCase: [String: Any] = ["file": file, "status": "matched"]
+            if !nativeSkips.isEmpty { matchedCase["skippedItems"] = nativeSkips.count }
+            cases.append(matchedCase)
         }
         results.append(["bank": bank, "matched": matched, "skipped": cases.filter { $0["status"] as? String == "skipped" }.count, "total": cases.count, "cases": cases, "originalProvenance": report["provenance"]!])
     }
