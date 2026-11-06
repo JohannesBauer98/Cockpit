@@ -1,6 +1,6 @@
 # Import coverage and boundaries
 
-Portfolio Performance 0.90.0 is the reference implementation. Each parser covers the layouts and fields exercised by the [factory inventory](../factory/features.json) and its linked comparisons. A preview can report explicit skips, unsupported variants, or inconsistencies. Resolve errors or deselect the failed file before applying a batch.
+Portfolio Performance 0.90.0 is the reference implementation. The [recorded comparisons](../reference/README.md) document the layouts and fields exercised by each check. A preview can report explicit skips, unsupported variants, or inconsistencies. Resolve errors or deselect the failed file before applying a batch.
 
 ## XML, CSV, and IB Flex
 

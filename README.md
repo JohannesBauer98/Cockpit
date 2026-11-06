@@ -17,7 +17,7 @@ open dist/Vermoegen.app
 python3 tools/prepare-example.py
 python3 tools/check-native.py
 python3 native/UITests/check.py
-python3 tools/factory.py check
+python3 -m unittest discover -s tools -p 'test_native_release.py'
 ```
 
 For public checks, set `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml` instead of preparing a local example. The [development guide](docs/DEVELOPMENT.md) covers isolated databases, targeted checks, and release builds.
@@ -29,8 +29,7 @@ For public checks, set `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml` instead o
 | [native](native/README.md) | Swift package, application, CLI, and executable checks |
 | [tools](tools/README.md) | Build, packaging, evidence checks, and PP reference runners |
 | [docs](docs/README.md) | Architecture, development, verification, and installation |
-| [factory](factory/README.md) | Feature status and evidence requirements |
 | [reference](reference/README.md) | Public fixtures and independent PP comparisons |
 | [.github](.github/README.md) | GitHub Actions checks and tagged releases |
 
-Feature coverage and outstanding PP 0.90.0 comparisons are tracked in the [feature register](factory/features.json). See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and upstream attribution.
+See the [verification guide](docs/VERIFICATION.md) for check scope and PP 0.90.0 comparisons. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and upstream attribution.

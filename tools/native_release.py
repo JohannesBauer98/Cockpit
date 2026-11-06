@@ -24,7 +24,7 @@ def native_source_hash(root: Path) -> str:
 def verification_inputs(root: Path) -> dict[str, str]:
     """Track tests and fixtures too, so changing evidence during a run invalidates it."""
     paths = [root / 'LICENSE', root / 'NOTICE', root / 'README.md']
-    for directory in ('native', 'reference', 'factory', 'tools', 'docs'):
+    for directory in ('native', 'reference', 'tools', 'docs'):
         paths.extend((root / directory).rglob('*'))
     result = {}
     for path in sorted(paths):
@@ -56,13 +56,6 @@ def parse_view_checks(log: str) -> int:
     matches = re.findall(r'(\d+) native view and CSV checks passed\.', log)
     if len(matches) != 1 or int(matches[0]) <= 0:
         raise ValueError('Expected one summary from the view check suite.')
-    return int(matches[0])
-
-
-def parse_factory_tests(log: str) -> int:
-    matches = re.findall(r'Ran (\d+) tests? in ', log)
-    if len(matches) != 1 or int(matches[0]) <= 0 or not re.search(r'^OK$', log, re.MULTILINE):
-        raise ValueError('Expected a successful Factory test summary.')
     return int(matches[0])
 
 
