@@ -2,7 +2,6 @@ import PortfolioCore
 import SwiftUI
 
 struct SecurityPositionsPanel: View {
-  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @ObservedObject var model: AppModel
   @Environment(\.assetVisibility) private var visibility
   let security: Security
@@ -90,7 +89,7 @@ struct SecurityPositionsPanel: View {
   private var positionColumns: some TableColumnContent<Position, Never> {
     TableColumn(L10n.text("Depot")) { Text($0.name).lineLimit(1) }.width(min: 125)
     TableColumn(L10n.text("Stück")) {
-      FinancialValue(WorkbenchFormat.number($0.holding.shares)).monospacedDigit()
+      Text(WorkbenchFormat.number($0.holding.shares)).monospacedDigit()
     }.width(min: 58, ideal: 86)
     TableColumn(L10n.text("Kurswert")) {
       FinancialValue(WorkbenchFormat.money($0.holding.value, $0.holding.currency)).monospacedDigit()
@@ -99,9 +98,8 @@ struct SecurityPositionsPanel: View {
       FinancialValue(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
     TableColumn(L10n.text("Kursgewinn")) {
-      FinancialValue(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
-        .foregroundStyle(
-          hidesFinancialValues ? .secondary : WorkbenchFormat.percentColor($0.holding.gainPercent))
+      Text(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
+        .foregroundStyle(WorkbenchFormat.percentColor($0.holding.gainPercent))
     }.width(min: 88, ideal: 120)
   }
 
