@@ -5,7 +5,7 @@ Vermögen is a native Swift and SwiftUI application for macOS. Each portfolio li
 ## Workflow
 
 1. Run `git status --short` and preserve existing work in the checkout. Divide independent work by module when using multiple agents. Agree on shared interfaces before changing them.
-2. Read the scoped `AGENTS.md`, the [development guide](docs/DEVELOPMENT.md), and the relevant entries in [features](factory/features.json) and [tasks](factory/tasks.json).
+2. Read the scoped `AGENTS.md`, the [development guide](docs/DEVELOPMENT.md), and relevant [comparison evidence](reference/README.md).
 3. Before changing financial rules or import behavior, consult the pinned PP source under `work/pp-0.90.0` (commit `789cbb149c2d891d9c353dbac467a15f91e5890b`). Use the installed PP 0.90.0 JAR to obtain independent reference values.
 4. Run the relevant checks, build the app, and exercise the affected workflow in the running app. Report the changed areas, checks and results, and outstanding findings. Record only the scope actually verified.
 
@@ -13,7 +13,7 @@ Vermögen is a native Swift and SwiftUI application for macOS. Each portfolio li
 python3 tools/prepare-example.py
 python3 tools/check-native.py
 python3 native/UITests/check.py
-python3 tools/factory.py check
+python3 -m unittest discover -s tools -p 'test_native_release.py'
 python3 tools/build-native.py
 ```
 
@@ -21,7 +21,6 @@ python3 tools/build-native.py
 
 - [native](native/AGENTS.md) owns the Swift package, app, CLI and checks.
 - [tools](tools/AGENTS.md) owns build, packaging, and reference runners.
-- [factory](factory/AGENTS.md) owns feature status, tasks, and evidence validation.
 - [docs](docs/AGENTS.md) owns maintained contributor and user guides.
 - [reference](reference/AGENTS.md) owns public fixtures and comparison evidence.
 - [.github](.github/AGENTS.md) owns hosted checks and tagged releases.
