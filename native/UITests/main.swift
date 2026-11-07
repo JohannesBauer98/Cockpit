@@ -85,6 +85,7 @@ try require(
   "Relative chart values retain signs and proportions at any scale")
 
 try checkAssetVisibility()
+try checkTaxonomyPresentation()
 
 try require(DashboardWidgetKind.allCases.count == 63, "The widget catalog is complete")
 

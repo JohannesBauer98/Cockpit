@@ -234,48 +234,23 @@ struct AllocationPage: View {
     let hiddenAssets = visibility.hiddenSecurityIDs(in: model.document)
       .union(visibility.hiddenPortfolioIDs(in: model.document))
     return Group {
-      Panel {
-        VStack(alignment: .leading, spacing: 10) {
-          PanelTitle(
-            title: L10n.text("Classifications"),
-            subtitle: L10n.text("Categories, target weights and assignments")
-          ) {
-            Button {
-              editor = EditableItem(row: nil)
-            } label: {
-              Label(L10n.text("Add"), systemImage: "plus")
-            }.buttonStyle(.borderedProminent)
-          }
-          if let selected {
-            HStack {
-              Picker(
-                L10n.text("Classification"),
-                selection: Binding(get: { selected.id }, set: { taxonomyId = $0 })
-              ) {
-                ForEach(taxonomies) { Text($0.name).tag($0.id) }
-              }.frame(maxWidth: 330)
-              Button {
-                editor = EditableItem(row: selected)
-              } label: {
-                Label(L10n.text("Edit"), systemImage: "pencil")
-              }
-            }
-            CategoryBranch(
-              category: selected.root, names: ledgerNames(model.document),
-              hiddenAssets: hiddenAssets, root: true)
-          } else {
-            EmptyPanel(
-              L10n.text("No Classifications"),
-              L10n.text(
-                "Create a classification or import existing categories from Portfolio Performance."
-              )
-            )
-          }
-        }.padding(14)
-      }.sheet(item: $editor) { item in
-        TaxonomySheet(row: item.row, model: model) { taxonomyId = $0 }
-      }
       if let selected {
+        if completed == AnalysisKey(model, selection: selected.id), let allocation {
+          TaxonomySummary(allocation: allocation)
+          ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: WorkbenchStyle.pageSpacing) {
+              TaxonomyDistributionPanel(allocation: allocation).frame(minWidth: 480)
+              classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
+                .frame(minWidth: 430)
+            }
+            VStack(spacing: WorkbenchStyle.pageSpacing) {
+              TaxonomyDistributionPanel(allocation: allocation)
+              classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
+            }
+          }
+        } else {
+          classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
+        }
         allocationPanel(taxonomyId: selected.id)
         if model.reportScopeSelection == .client {
           RebalancingPanel(model: model, taxonomy: selected, onSecurity: onSecurity).id(selected.id)
@@ -286,6 +261,8 @@ struct AllocationPage: View {
           )
           .font(.caption).foregroundStyle(.secondary)
         }
+      } else {
+        classificationPanel(taxonomies, selected: nil, hiddenAssets: hiddenAssets)
       }
     }.task(id: AnalysisKey(model, selection: selected?.id ?? "")) {
       guard let selected else {
@@ -299,11 +276,13 @@ struct AllocationPage: View {
       allocationError = nil
       do {
         let id = selected.id
-        allocation = try await calculateReport {
+        let result = try await calculateReport {
           let context = try request.prepare()
           return try calculateTaxonomyAllocation(
             context.document, taxonomyId: id, options: context.options)
         }
+        guard !Task.isCancelled else { return }
+        allocation = result
       } catch {
         if !Task.isCancelled {
           allocation = nil
@@ -311,6 +290,52 @@ struct AllocationPage: View {
         }
       }
       if !Task.isCancelled { completed = key }
+    }.sheet(item: $editor) { item in
+      TaxonomySheet(row: item.row, model: model) { taxonomyId = $0 }
+    }
+  }
+
+  private func classificationPanel(
+    _ taxonomies: [Taxonomy], selected: Taxonomy?, hiddenAssets: Set<String>
+  ) -> some View {
+    Panel {
+      VStack(alignment: .leading, spacing: 10) {
+        PanelTitle(
+          title: L10n.text("Classifications"),
+          subtitle: L10n.text("Categories, target weights and assignments")
+        ) {
+          Button {
+            editor = EditableItem(row: nil)
+          } label: {
+            Label(L10n.text("Add"), systemImage: "plus")
+          }.buttonStyle(.borderedProminent).tint(WorkbenchStyle.teal)
+        }
+        if let selected {
+          HStack {
+            Picker(
+              L10n.text("Classification"),
+              selection: Binding(get: { selected.id }, set: { taxonomyId = $0 })
+            ) {
+              ForEach(taxonomies) { Text($0.name).tag($0.id) }
+            }.frame(maxWidth: 330)
+            Button {
+              editor = EditableItem(row: selected)
+            } label: {
+              Label(L10n.text("Edit"), systemImage: "pencil")
+            }
+          }
+          CategoryBranch(
+            category: selected.root, names: ledgerNames(model.document),
+            hiddenAssets: hiddenAssets, root: true)
+        } else {
+          EmptyPanel(
+            L10n.text("No Classifications"),
+            L10n.text(
+              "Create a classification or import existing categories from Portfolio Performance."
+            )
+          )
+        }
+      }.padding(WorkbenchStyle.panelInset)
     }
   }
 
@@ -319,56 +344,61 @@ struct AllocationPage: View {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
           L10n.text("Actual and Target Allocation"),
-          L10n.text("The deviation is the actual value minus the target value.")
+          L10n.text("Weights and deviations at a glance.")
         )
         .padding([.top, .horizontal], 14)
         if completed != AnalysisKey(model, selection: taxonomyId) {
           ProgressView().frame(maxWidth: .infinity, minHeight: 110)
         } else if let allocation {
-          Table(allocation.items) {
-            TableColumn(L10n.text("Category")) { row in
-              Text(row.name).lineLimit(1).padding(.leading, CGFloat(min(row.depth, 7) * 9))
-            }.width(min: 130)
-            TableColumn(L10n.text("Actual Value")) { row in
-              FinancialValue(
-                WorkbenchFormat.money(row.actualValue, allocation.currency)
-              ).monospacedDigit()
-            }.width(min: 74)
-            TableColumn(L10n.text("Actual Weight")) { row in
-              FinancialValue(WorkbenchFormat.percent(row.actualPercent)).monospacedDigit()
-            }.width(min: 65)
-            TableColumn(L10n.text("Target Value")) { row in
-              FinancialValue(
-                WorkbenchFormat.money(row.targetValue, allocation.currency)
-              ).monospacedDigit()
-            }.width(min: 75)
-            TableColumn(L10n.text("Target Weight")) { row in
-              FinancialValue(WorkbenchFormat.percent(row.targetPercent)).monospacedDigit()
-            }.width(min: 65)
-            TableColumn(L10n.text("Deviation")) { row in
-              FinancialValue(
-                WorkbenchFormat.money(row.difference, allocation.currency)
-              ).monospacedDigit()
-            }.width(min: 87)
-            TableColumn(L10n.text("Adjustment to Target")) { row in
-              if hidesFinancialValues {
-                FinancialValue("")
-              } else if let difference = WorkbenchFormat.decimal(row.difference), difference != 0 {
-                let amount = WorkbenchFormat.money(
-                  NSDecimalNumber(decimal: abs(difference)).stringValue, allocation.currency)
-                Text(
-                  difference < 0
-                    ? L10n.text("Add: %@", amount)
-                    : L10n.text("Reduce: %@", amount)
-                )
-                .monospacedDigit()
-              } else {
-                Text(row.difference == nil ? "—" : L10n.text("No Adjustment")).foregroundStyle(
-                  .secondary)
-              }
-            }.width(min: 124)
-          }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-            height: tableHeight(allocation.items.count))
+          TaxonomyComparison(allocation: allocation)
+            .padding(.horizontal, WorkbenchStyle.panelInset)
+          DisclosureGroup(L10n.text("Detailed Values")) {
+            Table(allocation.items) {
+              TableColumn(L10n.text("Category")) { row in
+                Text(row.name).lineLimit(1).padding(.leading, CGFloat(min(row.depth, 7) * 9))
+              }.width(min: 130)
+              TableColumn(L10n.text("Actual Value")) { row in
+                FinancialValue(
+                  WorkbenchFormat.money(row.actualValue, allocation.currency)
+                ).monospacedDigit()
+              }.width(min: 74)
+              TableColumn(L10n.text("Actual Weight")) { row in
+                FinancialValue(WorkbenchFormat.percent(row.actualPercent)).monospacedDigit()
+              }.width(min: 65)
+              TableColumn(L10n.text("Target Value")) { row in
+                FinancialValue(
+                  WorkbenchFormat.money(row.targetValue, allocation.currency)
+                ).monospacedDigit()
+              }.width(min: 75)
+              TableColumn(L10n.text("Target Weight")) { row in
+                FinancialValue(WorkbenchFormat.percent(row.targetPercent)).monospacedDigit()
+              }.width(min: 65)
+              TableColumn(L10n.text("Deviation")) { row in
+                FinancialValue(
+                  WorkbenchFormat.money(row.difference, allocation.currency)
+                ).monospacedDigit()
+              }.width(min: 87)
+              TableColumn(L10n.text("Adjustment to Target")) { row in
+                if hidesFinancialValues {
+                  FinancialValue("")
+                } else if let difference = WorkbenchFormat.decimal(row.difference), difference != 0
+                {
+                  let amount = WorkbenchFormat.money(
+                    NSDecimalNumber(decimal: abs(difference)).stringValue, allocation.currency)
+                  Text(
+                    difference < 0
+                      ? L10n.text("Add: %@", amount)
+                      : L10n.text("Reduce: %@", amount)
+                  )
+                  .monospacedDigit()
+                } else {
+                  Text(row.difference == nil ? "—" : L10n.text("No Adjustment")).foregroundStyle(
+                    .secondary)
+                }
+              }.width(min: 124)
+            }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
+              height: tableHeight(allocation.items.count))
+          }.padding(.horizontal, WorkbenchStyle.panelInset)
           DataWarnings(
             title: L10n.text("Classification Notes"), messages: allocation.warnings
           )
