@@ -22,7 +22,7 @@ def main():
         raise ValueError('Refusing a partial or inconsistent refresh')
     baseline = f'.pp-{upstream.VERSION}.json'
     expected = {str(p.relative_to(upstream.ROOT)) for p in (upstream.ROOT / 'reference/cases').rglob('*' + baseline)}
-    if {x['source'] for x in report['results']} != expected:
+    if len(report['results']) != len(expected) or {x['source'] for x in report['results']} != expected:
         raise ValueError('Artifact does not cover every tracked baseline report')
     changes = []
     for item in report['results']:
@@ -33,6 +33,8 @@ def main():
             raise ValueError('Reference path escapes its case')
         if new.name != old.name.replace(baseline, f'.pp-{pin["version"]}.json'):
             raise ValueError('Unexpected reference rename')
+        if hashlib.sha256(old.read_bytes()).hexdigest() != item['sourceSha256']:
+            raise ValueError('Baseline reference changed since the oracle run')
         data = data_path.read_bytes()
         if hashlib.sha256(data).hexdigest() != item['sha256']:
             raise ValueError('Reference artifact hash differs')

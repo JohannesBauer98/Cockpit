@@ -27,14 +27,18 @@ def download(url, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--version', required=True)
+    parser.add_argument('--tag', help='Exact upstream release tag (defaults to the version)')
     parser.add_argument('--commit', required=True)
     parser.add_argument('--output', type=Path, default=upstream.ROOT / 'work/upstream/toolchain')
     args = parser.parse_args()
     if not re.fullmatch(r'\d+\.\d+\.\d+', args.version) or not re.fullmatch(r'[a-f0-9]{40}', args.commit):
         parser.error('Expected stable version and full source SHA')
+    tag = args.tag or args.version
+    if not re.fullmatch(r'v?\d+\.\d+\.\d+', tag) or tag.removeprefix('v') != args.version:
+        parser.error('The release tag must match the requested version')
     args.output.mkdir(parents=True, exist_ok=True)
     archive = args.output / 'pp.tar.gz'
-    download(f'https://github.com/portfolio-performance/portfolio/releases/download/{args.version}/PortfolioPerformance-{args.version}-linux.gtk.x86_64.tar.gz', archive)
+    download(f'https://github.com/portfolio-performance/portfolio/releases/download/{tag}/PortfolioPerformance-{args.version}-linux.gtk.x86_64.tar.gz', archive)
     plugins = args.output / 'plugins'
     plugins.mkdir(exist_ok=True)
     hashes = {}

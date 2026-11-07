@@ -191,7 +191,7 @@ def main():
         stem = source.name.split(".pp-")[0]
         if args.only and stem not in args.only:
             continue
-        entry = {"source": str(source.relative_to(ROOT))}
+        entry = {"source": str(source.relative_to(ROOT)), "sourceSha256": hashlib.sha256(source.read_bytes()).hexdigest()}
         try:
             before = json.loads(source.read_text())
             after, count = refresher.report(before, stem)

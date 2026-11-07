@@ -5,6 +5,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import hashlib
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools/oracle'))
@@ -19,6 +21,8 @@ class SoftwareFactoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'pin.json'
             for mutate in [lambda p:p.update(sourceCommit='main'),
+                           lambda p:p.update(repository='attacker/portfolio'),
+                           lambda p:p['jars']['name.abuchen.portfolio'].update(file='name.abuchen.portfolio_0.1.0.jar'),
                            lambda p:p['jars']['name.abuchen.portfolio'].update(file='../../secret.jar'),
                            lambda p:p['compiler'].update(sha256='unverified'),
                            lambda p:p.update(autoGo='true')]:
@@ -42,3 +46,19 @@ class SoftwareFactoryTests(unittest.TestCase):
         instance=object.__new__(refresh.Refresh)
         with self.assertRaisesRegex(ValueError,'No public regeneration recipe'):
             instance.report({'provenance':{'engine':'PP'},'value':'100'},'unknown')
+
+    def test_refresh_cannot_replace_a_baseline_changed_after_generation(self):
+        spec=importlib.util.spec_from_file_location('apply_refresh',ROOT/'tools/oracle/apply-refresh.py')
+        apply=importlib.util.module_from_spec(spec); spec.loader.exec_module(apply)
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary).resolve()/'repo'; case=root/'reference/cases/test/example';case.mkdir(parents=True)
+            name=f'example.pp-{upstream.VERSION}.json'; old=case/name;old.write_text('{"amount":"100"}')
+            source=str(old.relative_to(root));digest=hashlib.sha256(old.read_bytes()).hexdigest()
+            artifact=Path(temporary)/'artifact'; target=artifact/source;target.parent.mkdir(parents=True);target.write_text('{"amount":"101"}')
+            (artifact/'upstream.json').write_text(json.dumps(upstream.PIN))
+            (artifact/'diff.json').write_text(json.dumps({'complete':True,'pin':upstream.PIN,'results':[
+                {'source':source,'destination':source,'sourceSha256':digest,'sha256':hashlib.sha256(target.read_bytes()).hexdigest()}]}))
+            old.write_text('{"amount":"102"}')
+            with patch.object(upstream,'ROOT',root), patch('sys.argv',['apply',str(artifact),'--dry-run']):
+                with self.assertRaisesRegex(ValueError,'changed since'):
+                    apply.main()

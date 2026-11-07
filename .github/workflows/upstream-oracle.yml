@@ -49,7 +49,7 @@ jobs:
           pin=json.loads(pathlib.Path('tools/oracle/upstream.json').read_text())
           target=json.loads(pathlib.Path('work/upstream/target.json').read_text()) if os.environ['DRY_RUN']!='true' else {'tag':pin['version'],'newCommit':pin['sourceCommit']}
           version=target['tag'].removeprefix('v')
-          subprocess.run([sys.executable,'tools/oracle/download-upstream.py','--version',version,'--commit',target['newCommit']],check=True)
+          subprocess.run([sys.executable,'tools/oracle/download-upstream.py','--version',version,'--tag',target['tag'],'--commit',target['newCommit']],check=True)
           env=dict(os.environ,PP_PLUGINS=str(pathlib.Path('work/upstream/toolchain/plugins').resolve()),PP_UPSTREAM_PIN=str(pathlib.Path('work/upstream/toolchain/upstream.json').resolve()),PP_ECJ=str(pathlib.Path('work/upstream/toolchain/ecj-'+pin['compiler']['version']+'.jar').resolve()))
           result=subprocess.run([sys.executable,'tools/oracle/refresh.py','--output','dist/upstream-oracle',*(['--dry-run'] if os.environ['DRY_RUN']=='true' else [])],env=env)
           pathlib.Path('dist/upstream-oracle/context.json').write_text(json.dumps({'issue':int(os.environ.get('ISSUE_NUMBER','0')),'target':target,'baseline':pin}))

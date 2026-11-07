@@ -2,7 +2,10 @@
 import importlib.util
 from pathlib import Path
 import struct
+import subprocess
+import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 
 spec = importlib.util.spec_from_file_location('capture', Path(__file__).with_name('capture-screenshots.py'))
@@ -45,3 +48,10 @@ class ScreenshotTests(unittest.TestCase):
         for broken in [data[:-12],data[:50]+b'x'+data[51:],b'not a PNG']:
             with self.assertRaises(ValueError):
                 capture.png_info(broken)
+
+    def test_before_crash_is_not_reported_as_a_new_scene(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch('sys.argv', ['capture', '--output', temporary, '--phase', 'before', '--allow-missing-scenes']), \
+                 patch.object(capture.subprocess, 'run', return_value=subprocess.CompletedProcess(['app'],7,'','crashed')):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    capture.main()

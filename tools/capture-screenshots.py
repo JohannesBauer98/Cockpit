@@ -116,6 +116,8 @@ def main():
     project = args.project_root.resolve()
     result = subprocess.run([str(executable), "--list-screenshot-scenes"], env=environment,
                             capture_output=True, text=True, timeout=15, cwd=project) if (project / "native/Sources/CockpitApp/ScreenshotScenes.swift").is_file() else None
+    if result is not None:
+        result.check_returncode()
     # Older merge bases have no screenshot entry point. Do not launch their normal app.
     available = json.loads(result.stdout) if result and result.returncode == 0 else []
     manifest = {"schema": 1, "phase": args.phase, "selection": selection, "images": [], "unavailable": []}

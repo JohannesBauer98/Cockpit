@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def read_pin(path):
     pin = json.loads(Path(path).read_text())
+    if pin['repository'] != 'portfolio-performance/portfolio':
+        raise ValueError('Unexpected upstream repository')
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", pin["version"]) or not re.fullmatch(r"[a-f0-9]{40}", pin["sourceCommit"]):
         raise ValueError("Invalid PP release pin")
     for record in [*pin["jars"].values(), pin["compiler"]]:
@@ -24,6 +26,9 @@ def read_pin(path):
             raise ValueError("Invalid pinned JAR filename")
     if type(pin["autoGo"]) is not bool:
         raise ValueError("autoGo must be boolean")
+    for key in ['name.abuchen.portfolio', 'name.abuchen.portfolio.ui']:
+        if pin['jars'][key]['file'] != f'{key}_{pin["version"]}.jar':
+            raise ValueError('Pinned core/UI JAR version differs from the release')
     return pin
 
 
