@@ -173,3 +173,9 @@ func runApoBankChecks() throws -> Int {
                 "apoBank übernimmt die Originalumrechnung bei einer belegten Cent-Rundung")
     return checks + 1
 }
+
+struct ApoBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.apobank"
+  static func run() async throws -> Int { try runApoBankChecks() }
+}

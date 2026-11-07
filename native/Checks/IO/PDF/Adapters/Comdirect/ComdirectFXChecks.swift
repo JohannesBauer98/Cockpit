@@ -34,3 +34,9 @@ func runComdirectFXChecks() throws -> Int {
     try require(!parsePDFText(nominal.replacingOccurrences(of: "100%", with: "100"), context: eur).errors.isEmpty, "Nominal quantity requires explicit percentage quote")
     return 10
 }
+
+struct ComdirectFXCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.comdirectfx"
+  static func run() async throws -> Int { try runComdirectFXChecks() }
+}

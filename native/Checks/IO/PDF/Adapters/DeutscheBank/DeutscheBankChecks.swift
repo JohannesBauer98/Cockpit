@@ -73,3 +73,9 @@ func runDeutscheBankChecks() throws -> Int {
     try reject(refund.replacingOccurrences(of: "Kundenreferenz + 34,30", with: "Kundenreferenz - 34,30"), "debit cannot become tax refund")
     return count
 }
+
+struct DeutscheBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.deutschebank"
+  static func run() async throws -> Int { try runDeutscheBankChecks() }
+}

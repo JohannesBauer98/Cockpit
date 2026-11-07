@@ -32,3 +32,9 @@ func runConsorsBoundaryChecks() throws -> Int {
     }
     return 8
 }
+
+struct ConsorsBoundaryCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.consorsboundary"
+  static func run() async throws -> Int { try runConsorsBoundaryChecks() }
+}

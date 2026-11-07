@@ -172,3 +172,9 @@ func runThurgauerKantonalbankChecks() throws -> Int {
         "Thurgauer Kantonalbank fehlerfreie Käufe und gemeinsamer Valor bleiben im Stapel auswählbar")
     return count + 1
 }
+
+struct ThurgauerKantonalbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.thurgauerkantonalbank"
+  static func run() async throws -> Int { try runThurgauerKantonalbankChecks() }
+}

@@ -26,6 +26,7 @@ def check_upstream_dashboard_catalog() -> None:
 
 
 def main() -> None:
+    subprocess.run([sys.executable, str(ROOT / "tools/generate-view-registry.py"), "--check"], check=True)
     check_upstream_dashboard_catalog()
     command = swiftpm_command("build", macos_sdk()) + ["-c", "debug"]
     environment = swift_environment()

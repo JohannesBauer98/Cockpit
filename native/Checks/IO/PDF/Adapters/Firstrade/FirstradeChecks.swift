@@ -147,3 +147,9 @@ func runFirstradeChecks() throws -> Int {
     "Firstrade: USD-Handel braucht USD-Konto")
   return checks + 2
 }
+
+struct FirstradeCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.firstrade"
+  static func run() async throws -> Int { try runFirstradeChecks() }
+}

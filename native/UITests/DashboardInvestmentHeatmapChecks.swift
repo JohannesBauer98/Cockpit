@@ -62,3 +62,8 @@ func runInvestmentHeatmapViewChecks() throws -> Int {
     "An explanation identifies a portfolio outside the reporting scope")
   return 11
 }
+
+struct InvestmentHeatmapViewChecksScenario: ViewCheckSuite {
+  static let name = "session.investmentheatmapviewchecks"
+  static func run() throws { count += try runInvestmentHeatmapViewChecks() }
+}

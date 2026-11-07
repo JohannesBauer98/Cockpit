@@ -189,3 +189,9 @@ func runTradeRepublicChecks() throws -> Int {
                 "TR cryptocurrency identity survives cache reuse and advisory has its own provenance"); count += 1
     return count
 }
+
+struct TradeRepublicCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.traderepublic"
+  static func run() async throws -> Int { try runTradeRepublicChecks() }
+}

@@ -75,3 +75,8 @@ import PortfolioPersistence
     && encoded(triviaModel.document) == encoded(trivia) && triviaStore.history().isEmpty, "Failed XML preflight preserves exact document and history")
   return count
 }
+
+struct AppModelSecurityCSVChecksScenario: ViewCheckSuite {
+  static let name = "session.appmodelsecuritycsvchecks"
+  static func run() throws { count += try runAppModelSecurityCSVChecks() }
+}

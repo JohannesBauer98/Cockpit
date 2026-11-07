@@ -173,3 +173,9 @@ func runZuercherKantonalbankChecks() throws -> Int {
   }
   return checks
 }
+
+struct ZuercherKantonalbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.zuercherkantonalbank"
+  static func run() async throws -> Int { try runZuercherKantonalbankChecks() }
+}

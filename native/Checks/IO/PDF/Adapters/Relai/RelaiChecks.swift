@@ -145,3 +145,9 @@ func runRelaiChecks() throws -> Int {
     "Relai: vorhandenes eindeutiges Bitcoin-Wertpapier wiederverwenden")
   return checks + 2
 }
+
+struct RelaiCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.relai"
+  static func run() async throws -> Int { try runRelaiChecks() }
+}

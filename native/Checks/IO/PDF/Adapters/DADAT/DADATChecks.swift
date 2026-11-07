@@ -221,3 +221,9 @@ func runDADATChecks() throws -> Int {
     print("DADAT: \(count) Prüfungen")
     return count
 }
+
+struct DADATCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.dadat"
+  static func run() async throws -> Int { try runDADATChecks() }
+}

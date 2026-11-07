@@ -115,3 +115,9 @@ func runAkfBankChecks() throws -> Int {
         "akf bank fehlerfreier Auszug bleibt im Stapel einzeln auswählbar")
     return count + 1
 }
+
+struct AkfBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.akfbank"
+  static func run() async throws -> Int { try runAkfBankChecks() }
+}

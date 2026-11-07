@@ -201,3 +201,9 @@ func runDirectaSimChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct DirectaSimCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.directasim"
+  static func run() async throws -> Int { try runDirectaSimChecks() }
+}

@@ -182,3 +182,9 @@ func runUmweltBankChecks() throws -> Int {
     "Ohne Zieldepot den gesamten Kontoauszug sperren")
   return checks + 1
 }
+
+struct UmweltBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.umweltbank"
+  static func run() async throws -> Int { try runUmweltBankChecks() }
+}

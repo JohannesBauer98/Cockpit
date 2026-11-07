@@ -149,3 +149,9 @@ func runUnicreditChecks() throws -> Int {
   guard failures.isEmpty else { throw UnicreditCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct UnicreditCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.unicredit"
+  static func run() async throws -> Int { try runUnicreditChecks() }
+}

@@ -178,3 +178,9 @@ func runLGTBankChecks() throws -> Int {
                 "LGT bezieht die Auftragsnummer aus der Abrechnung vor der Anlage")
     return checks + 2
 }
+
+struct LGTBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.lgtbank"
+  static func run() async throws -> Int { try runLGTBankChecks() }
+}

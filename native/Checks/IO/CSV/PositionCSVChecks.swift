@@ -103,3 +103,9 @@ func runPositionCSVChecks() throws -> Int {
   print("CSV-Bestandsliste: \(count) Prüfungen")
   return count + (try runPositionCSVFXChecks())
 }
+
+struct PositionCSVCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.csv.positioncsv"
+  static func run() async throws -> Int { try runPositionCSVChecks() }
+}

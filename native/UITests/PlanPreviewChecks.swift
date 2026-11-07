@@ -53,3 +53,8 @@ import PortfolioCore
   }
   return count
 }
+
+struct PlanPreviewChecksScenario: ViewCheckSuite {
+  static let name = "session.planpreviewchecks"
+  static func run() throws { count += try runPlanPreviewChecks() }
+}

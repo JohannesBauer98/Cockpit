@@ -85,3 +85,9 @@ func runInvestmentHeatmapChecks() throws -> Int {
   print("Investitionsheatmap: \(count) Prüfungen")
   return count
 }
+
+struct InvestmentHeatmapCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.investmentheatmap"
+  static func run() async throws -> Int { try runInvestmentHeatmapChecks() }
+}

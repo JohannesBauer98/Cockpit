@@ -74,3 +74,9 @@ func runBatchDeletionChecks() throws -> Int {
   count += 1
   return count
 }
+
+struct BatchDeletionCheckSuite: CheckSuite {
+  static let module: CheckModule = .persistence
+  static let name = "persistence.batchdeletion"
+  static func run() async throws -> Int { try runBatchDeletionChecks() }
+}

@@ -39,3 +39,9 @@ func runXMLTriviaChecks() throws -> Int {
     }
     return 12
 }
+
+struct XMLTriviaCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.xmltrivia"
+  static func run() async throws -> Int { try runXMLTriviaChecks() }
+}

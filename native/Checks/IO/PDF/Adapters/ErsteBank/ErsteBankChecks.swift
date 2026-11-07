@@ -179,3 +179,9 @@ func runErsteBankChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct ErsteBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.erstebank"
+  static func run() async throws -> Int { try runErsteBankChecks() }
+}

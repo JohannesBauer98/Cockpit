@@ -187,3 +187,9 @@ func runQuestradeChecks() throws -> Int {
     print("Questrade: \(count) Prüfungen")
     return count
 }
+
+struct QuestradeCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.questrade"
+  static func run() async throws -> Int { try runQuestradeChecks() }
+}

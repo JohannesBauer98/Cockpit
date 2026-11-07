@@ -31,3 +31,9 @@ func runDKBChecks() throws -> Int {
     try rejects(input("Verkauf04").replacingOccurrences(of: "16,08 EUR", with: "16,09 EUR"), "DKB tax refund must equal its components")
     return 8
 }
+
+struct DKBCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.dkb"
+  static func run() async throws -> Int { try runDKBChecks() }
+}

@@ -179,3 +179,9 @@ func runTradegateChecks() throws -> Int {
         "Tradegate fehlerfreier Kauf bleibt im Stapel einzeln auswählbar")
     return count + 1
 }
+
+struct TradegateCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.tradegate"
+  static func run() async throws -> Int { try runTradegateChecks() }
+}

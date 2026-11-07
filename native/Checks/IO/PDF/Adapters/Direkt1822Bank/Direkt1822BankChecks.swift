@@ -188,3 +188,9 @@ func runDirekt1822BankChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct Direkt1822BankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.direkt1822bank"
+  static func run() async throws -> Int { try runDirekt1822BankChecks() }
+}

@@ -79,3 +79,9 @@ func runMarketDataFreshnessChecks() throws -> Int {
     "Foreign cash balances require FX even without security holdings")
   return count
 }
+
+struct MarketDataFreshnessCheckSuite: CheckSuite {
+  static let module: CheckModule = .core
+  static let name = "core.freshness"
+  static func run() async throws -> Int { try runMarketDataFreshnessChecks() }
+}

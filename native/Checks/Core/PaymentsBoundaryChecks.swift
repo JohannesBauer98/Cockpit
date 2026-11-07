@@ -55,3 +55,9 @@ func runPaymentsBoundaryChecks() throws -> Int {
     }
     return count
 }
+
+struct PaymentsBoundaryCheckSuite: CheckSuite {
+  static let module: CheckModule = .core
+  static let name = "core.paymentsboundary"
+  static func run() async throws -> Int { try runPaymentsBoundaryChecks() }
+}

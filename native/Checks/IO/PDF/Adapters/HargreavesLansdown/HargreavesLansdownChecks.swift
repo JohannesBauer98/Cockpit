@@ -138,3 +138,9 @@ func runHargreavesLansdownChecks() throws -> Int {
             "Stapelimport erhält Dateiherkunft und markiert einen fehlerhaften Beleg")
   return assertions
 }
+
+struct HargreavesLansdownCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.hargreaveslansdown"
+  static func run() async throws -> Int { try runHargreavesLansdownChecks() }
+}

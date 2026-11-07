@@ -64,3 +64,9 @@ func runSecurityAttributeChecks() throws -> Int {
     try compareOriginal(reload, "security-attributes-edited.pp-0.90.0.json")
     return 26
 }
+
+struct SecurityAttributeCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.securityattribute"
+  static func run() async throws -> Int { try runSecurityAttributeChecks() }
+}

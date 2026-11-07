@@ -113,3 +113,9 @@ func runBank99Checks() throws -> Int {
     print("bank99: \(count) Prüfungen")
     return count
 }
+
+struct Bank99CheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.bank99"
+  static func run() async throws -> Int { try runBank99Checks() }
+}

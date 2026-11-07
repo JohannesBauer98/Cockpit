@@ -244,3 +244,9 @@ func runDividendProviderChecks() async throws -> Int {
   }
   return count
 }
+
+struct DividendProviderCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.dividendprovider"
+  static func run() async throws -> Int { try await runDividendProviderChecks() }
+}

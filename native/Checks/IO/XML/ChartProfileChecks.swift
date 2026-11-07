@@ -278,3 +278,9 @@ func runChartProfileChecks() throws -> Int {
     "save preflight accepts profile reorder while export remaps surviving XML aliases")
   return 37
 }
+
+struct ChartProfileCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.chartprofile"
+  static func run() async throws -> Int { try runChartProfileChecks() }
+}

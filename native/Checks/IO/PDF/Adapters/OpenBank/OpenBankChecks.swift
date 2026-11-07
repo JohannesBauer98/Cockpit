@@ -148,3 +148,9 @@ func runOpenBankChecks() throws -> Int {
     assertions += 1
     return assertions
 }
+
+struct OpenBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.openbank"
+  static func run() async throws -> Int { try runOpenBankChecks() }
+}

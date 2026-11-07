@@ -135,3 +135,9 @@ func runMLPBankingChecks() throws -> Int {
   guard failures.isEmpty else { throw MLPCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct MLPBankingCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.mlpbanking"
+  static func run() async throws -> Int { try runMLPBankingChecks() }
+}

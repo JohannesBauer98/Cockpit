@@ -189,3 +189,9 @@ func runWeberbankChecks() throws -> Int {
                 "Weberbank bucht eine Ausgleichsbelastung nicht als Erstattung")
     return checks + 2
 }
+
+struct WeberbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.weberbank"
+  static func run() async throws -> Int { try runWeberbankChecks() }
+}

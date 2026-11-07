@@ -89,3 +89,9 @@ func runCetesDirectoChecks() throws -> Int {
         "Cetesdirecto wiederverwendetes Fonds-Wertpapier")
     return count + 1
 }
+
+struct CetesDirectoCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.cetesdirecto"
+  static func run() async throws -> Int { try runCetesDirectoChecks() }
+}

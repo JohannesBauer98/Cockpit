@@ -67,3 +67,9 @@ func runTypedGroupWeightChecks() throws -> Int {
   }
   return 8
 }
+
+struct TypedGroupWeightCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.typedgroupweight"
+  static func run() async throws -> Int { try runTypedGroupWeightChecks() }
+}

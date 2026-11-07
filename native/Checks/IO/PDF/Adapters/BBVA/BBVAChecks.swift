@@ -103,3 +103,9 @@ func runBBVAChecks() throws -> Int {
     try require(!wrong.errors.isEmpty && wrong.transactions.isEmpty, "BBVA Zielwährung")
     return count + 1
 }
+
+struct BBVACheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.bbva"
+  static func run() async throws -> Int { try runBBVAChecks() }
+}

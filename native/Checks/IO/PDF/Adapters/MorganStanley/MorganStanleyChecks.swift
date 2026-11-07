@@ -202,3 +202,9 @@ func runMorganStanleyChecks() throws -> Int {
     print("MorganStanley: \(count) Prüfungen")
     return count
 }
+
+struct MorganStanleyCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.morganstanley"
+  static func run() async throws -> Int { try runMorganStanleyChecks() }
+}
