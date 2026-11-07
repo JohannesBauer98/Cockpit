@@ -24,7 +24,8 @@ do {
   let example = modules.contains("io") || modules.contains("persistence")
     ? try ExamplePortfolioFixture.load() : nil
   let core = modules.contains("core")
-    ? try runCoreChecks() + runCrossCurrencyChecks() + runPaymentsBoundaryChecks() : 0
+    ? try runCoreChecks() + runCrossCurrencyChecks() + runPaymentsBoundaryChecks()
+      + runMarketDataFreshnessChecks() : 0
   let io = modules.contains("io")
     ? try runImportCheckSuite() + (example?.checkXMLRoundtrip() ?? 0) : 0
   let persistence =
