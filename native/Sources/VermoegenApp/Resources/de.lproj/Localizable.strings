@@ -1655,3 +1655,8 @@
 "Widget Category" = "Widget-Kategorie";
 "Widget Library" = "Widget-Bibliothek";
 "Widgets" = "Widgets";
+
+"Additional accounts from PDFs" = "Zusätzliche Konten aus PDFs";
+"For transfers and separate tax refunds, select the other account in the same currency. Review each destination in the preview." = "Wähle für Überträge und separate Steuererstattungen das weitere Konto in derselben Währung. Prüfe jedes Ziel in der Vorschau.";
+
+"For foreign-currency securities, map the gross amount, gross currency and exchange rate. The value remains in the selected cash account's currency. Quotes use the security currency." = "Ordne für Fremdwährungswertpapiere Bruttobetrag, Bruttowährung und Wechselkurs zu. Der Wert bleibt in der Währung des ausgewählten Verrechnungskontos. Kurse verwenden die Wertpapierwährung.";

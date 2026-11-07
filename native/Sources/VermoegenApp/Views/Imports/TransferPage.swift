@@ -382,14 +382,14 @@ private struct BookingImportPanel: View {
           .font(.caption).foregroundStyle(.secondary)
       }
       if kind == .pdf, let primary = model.document.accounts.first(where: { $0.id == options.account }) {
-        let candidates = model.document.accounts.filter { $0.id != primary.id && $0.currency == primary.currency }
+        let candidates = model.document.accounts.filter { $0.id != primary.id && $0.currency == primary.currency && $0.retired != true }
         if !candidates.isEmpty {
-          DisclosureGroup(L10n.text("Transfers from PDFs")) {
+          DisclosureGroup(L10n.text("Additional accounts from PDFs")) {
             Picker(L10n.text("Counter Account"), selection: $options.pdfTransferAccount) {
               Text(L10n.text("No counterpart account selected")).tag("")
               ForEach(candidates) { Text(labels.account($0.id)).tag($0.id) }
             }
-            Text(L10n.text("For transfers, select the other account in the same currency."))
+            Text(L10n.text("For transfers and separate tax refunds, select the other account in the same currency. Review each destination in the preview."))
               .font(.caption).foregroundStyle(.secondary)
           }.disabled(loading || pdfRequest != nil)
         }

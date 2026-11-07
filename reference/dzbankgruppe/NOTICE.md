@@ -9,3 +9,5 @@ Three separately identified probes were derived from the public original texts.
 - `synthetic-union-ein-konto.txt` adds an end marker to the two available pages of `Umsatzuebersicht17.txt` and uses the same fictional IBAN for all withdrawals.
 
 The derived cases are counted separately in the JAR reference.
+
+The two sale statements with a separate tax refund can use explicitly selected secondary cash destinations under **Additional accounts from PDFs**. The refund's printed account is mapped to the selected EUR counterpart. Both sale sides keep the primary account, and all three bookings form one preview selection group.

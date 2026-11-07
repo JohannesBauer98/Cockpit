@@ -68,8 +68,8 @@ private func appendCryptoStatementEntries(
   }
 }
 
-private func resolveStatementCoin(
-  _ ticker: String, context: ImportContext, result: inout ImportPreview
+func resolveStatementCoin(
+  _ ticker: String, sourceName: String? = nil, context: ImportContext, result: inout ImportPreview
 ) throws -> Security {
   let coins = [
     "BTC": ("Bitcoin", "bitcoin"), "ETH": ("Ethereum", "ethereum"), "XRP": ("XRP", "ripple"),
@@ -79,7 +79,7 @@ private func resolveStatementCoin(
   }
   let securities = context.existingSecurities + result.securities
   let matching = securities.filter {
-    $0.ticker?.uppercased() == ticker || ($0.ticker == nil && $0.name == name)
+    $0.ticker?.uppercased() == ticker || ($0.ticker == nil && ($0.name == name || $0.name == sourceName))
   }
   let eligible = matching.filter { $0.currency == "EUR" && $0.isin == nil && $0.wkn == nil }
   let active = eligible.filter { $0.retired != true }
@@ -89,7 +89,7 @@ private func resolveStatementCoin(
   }
   if let security = candidates.first { return security }
   let security = Security(
-    id: UUID().uuidString.lowercased(), name: name, currency: "EUR", ticker: ticker,
+    id: UUID().uuidString.lowercased(), name: sourceName ?? name, currency: "EUR", ticker: ticker,
     feed: "COINGECKO", feedProperties: ["COINGECKOCOINID": coinID])
   result.securities.append(security)
   return security

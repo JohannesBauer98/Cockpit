@@ -19,5 +19,5 @@ func runSBrokerChecks() throws -> Int {
     try require(!parsePDFText(dividend.replacingOccurrences(of: "EUR 52,36", with: "EUR 52,37"), context: context).errors.isEmpty, "S Broker legacy dividend must reconcile all taxes to bank net")
     let noCreditedTax = dividend.components(separatedBy: .newlines).filter { !$0.contains("davon anrechenbare US-Quellensteuer") }.joined(separator: "\n")
     try require(!parsePDFText(noCreditedTax, context: context).errors.isEmpty, "Unmapped raw withholding tax cannot silently replace original credited-tax semantics")
-    return 6
+    return 6 + (try runSBrokerAdditionalChecks())
 }

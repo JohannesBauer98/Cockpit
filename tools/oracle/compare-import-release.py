@@ -17,7 +17,7 @@ JAVA = Path('name.abuchen.portfolio/src/name/abuchen/portfolio')
 REGISTRY = JAVA / 'datatransfer/pdf/PDFImportAssistant.java'
 EXTRACTOR_NAMES = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
 DEFAULT_PLUGINS = '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'
-CSV_MATRICES = ('csv-explicit-matrix', 'csv-rate-only', 'csv-additional-fx')
+CSV_MATRICES = ('csv-explicit-matrix', 'csv-rate-only', 'csv-additional-fx', 'csv-holdings-fx')
 FLEX_REPORTS = ('ibflex', 'ibflex-position-transfer', 'ibflex-trade-categories',
                 'ibflex-multiple-accounts', 'ibflex-protected/original')
 

@@ -101,5 +101,5 @@ func runPositionCSVChecks() throws -> Int {
     && aliases.securities.first?.prices == [Price(date: "2025-01-03", value: "100")],
     "Originale Spaltentitel Datum Wert und Schlusskurs werden erkannt"); count += 1
   print("CSV-Bestandsliste: \(count) Prüfungen")
-  return count
+  return count + (try runPositionCSVFXChecks())
 }

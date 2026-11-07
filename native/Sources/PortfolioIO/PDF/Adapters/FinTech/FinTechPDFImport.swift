@@ -119,6 +119,10 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             }
             return result
         }
+        if text.components(separatedBy: "\n").contains("Sammelabrechnung (Kauf/-verkauf Kryptowerte)") {
+            try appendFinTechCrypto(text, context: context, result: &result)
+            return result
+        }
         if regexFirst(text, "^Sammelabrechnung \\(Wertpapierkauf/-verkauf\\)$", options: .anchorsMatchLines) != nil {
             try appendFinTechTradeSummary(text, context: context, result: &result)
             return result
@@ -131,14 +135,31 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             }
             return result
         }
+        if regexFirst(text, "^Ertragsmitteilung - thesaurierender (?:transparenter|intransparenter) Fonds$", options: .anchorsMatchLines) != nil {
+            try appendFinTechAccumulationTax(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^Wertpapierabrechnung Vorabpauschale gem\\. § 18 InvStG$", options: .anchorsMatchLines) != nil {
+            try appendFinTechAdvanceTax(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^Spitzenregulierung in ", options: .anchorsMatchLines) != nil {
+            try appendFinTechFractionalSale(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^(?:Dividendengutschrift(?: f.r .*Wertpapiere)?|Ertragsmitteilung - aussch.ttender/teilthesaurierender Fonds)$", options: .anchorsMatchLines) != nil,
+           let net = try finTechMoney(finTechBody(text), label: "Endbetrag"), ["USD", "CHF"].contains(net.currency) {
+            try appendFinTechForeignCashIncome(text, context: context, result: &result)
+            return result
+        }
         guard regexFirst(text, "^(?:Sammelabrechnung|Kontoauszug|Depotauszug|Vorabpauschale(?:$| zum )|.*Crypto|.*Krypto|Best.tigung Dividendenaussch.ttung mit Neuanlage)", options: [.anchorsMatchLines, .caseInsensitive]) == nil else { throw PortfolioIOError.invalid("Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln") }
         let trades = regexMatches(text, "^Wertpapierabrechnung (Kauf|Verkauf)(?: Fonds/Zertifikate)?$", options: .anchorsMatchLines)
-        let incomes = regexMatches(text, "^(Dividendengutschrift(?: f.r .*Wertpapiere)?|Ertragsmitteilung - aussch.ttender/teilthesaurierender Fonds|Zinsgutschrift)$", options: .anchorsMatchLines)
+        let incomes = regexMatches(text, "^(Dividendengutschrift(?: f.r .*Wertpapiere)?|Ertragsmitteilung - aussch.ttender/teilthesaurierender Fonds|Zinsgutschrift(?: für Wertpapiere)?)$", options: .anchorsMatchLines)
         guard trades.count + incomes.count == 1 else { throw PortfolioIOError.invalid("Flatex: genau eine unterstützte Einzelabrechnung erwartet") }
         let body = finTechBody(text)
         let positions = regexMatches(body, "^Nr\\. *[0-9]+(?:/[0-9]+)? +(.+?) +\\(([A-Z]{2}[A-Z0-9]{9}[0-9])/([A-Z0-9]{6})\\) *$", options: .anchorsMatchLines)
         guard positions.count == 1 else { throw PortfolioIOError.invalid("Flatex: genau eine Wertpapierposition mit ISIN/WKN erwartet") }
-        let position = positions[0], net = try finTechMoney(body, label: "Endbetrag")!
+        let position = positions[0], net = try finTechMoney(text, label: "Endbetrag")!
         guard net.currency == "EUR" else { throw PortfolioIOError.invalid("Flatex: derzeit nur belegte EUR-Einzelabrechnungen") }
         for line in body.components(separatedBy: "\n") {
             let money = "(?:[A-Z]{3} +-?\(pdfNumber)|-?\(pdfNumber) +[A-Z]{3})"
@@ -193,8 +214,8 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         } else {
             type = "DIVIDENDS"; name = position[1]
             let rows = regexMatches(body, "^St\\.[: ]+(\(pdfNumber))(?: |$)", options: .anchorsMatchLines)
-            let nominal = regexMatches(body, "^St\\./Nominale[: ]+(\(pdfNumber)) +EUR$", options: .anchorsMatchLines)
-            guard rows.count + nominal.count == 1, nominal.isEmpty || incomes[0][1] == "Zinsgutschrift" else { throw PortfolioIOError.invalid("Flatex: genau eine Ertragsposition erwartet; Fremdwährungsnominale bleibt geschützt") }
+            let nominal = regexMatches(body, "^St\\./Nominale[: ]+(\(pdfNumber)) +(EUR|USD)$", options: .anchorsMatchLines)
+            guard rows.count + nominal.count == 1, nominal.isEmpty || incomes[0][1].hasPrefix("Zinsgutschrift") else { throw PortfolioIOError.invalid("Flatex: exactly one income position and a verified bond denomination are required.") }
             shares = try rows.first.map { try importNumber($0[1], locale: "de") } ?? decimalString(decimalValue(try importNumber(nominal[0][1], locale: "de")) / 100)
             let dates = regexMatches(body, "^Valuta[: ]+(\(pdfDay))", options: .anchorsMatchLines)
             guard dates.count == 1 else { throw PortfolioIOError.invalid("Flatex: Ertragsvaluta nicht eindeutig") }
@@ -204,7 +225,14 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             exDate = try exDates.first.map { try importDate($0[1]) }
             gross = try finTechMoney(body, label: "(?:Bruttodividende|Bruttoaussch.ttung|Zinsbetrag)")!
             securityCurrency = gross.currency
-            guard securityCurrency == "EUR" || (securityCurrency == "USD" && !incomes[0][1].hasPrefix("Zinsgutschrift") && fx != nil) else { throw PortfolioIOError.invalid("Flatex: unbelegter Fremdwährungsertrag") }
+            guard securityCurrency == "EUR" || (securityCurrency == "USD" && fx != nil) else { throw PortfolioIOError.invalid("Flatex: unbelegter Fremdwährungsertrag") }
+            if nominal.first?[2] == "USD" {
+                let yields = regexMatches(body, "(?:^| )Ertrag[: ]+(\(pdfNumber)) %$", options: .anchorsMatchLines)
+                guard securityCurrency == "USD", yields.count == 1,
+                      rounded(decimalValue(shares) * decimalValue(try importNumber(yields[0][1], locale: "de", precision: 10))) == decimalValue(gross.amount) else {
+                    throw PortfolioIOError.invalid("Flatex: the foreign bond nominal and coupon rate contradict its interest amount.")
+                }
+            }
             guard decimalValue(net.amount) > 0 else { throw PortfolioIOError.invalid("Flatex: negative/steuerfreie Erträge oder Thesaurierung benötigen eigene Regeln") }
         }
         guard decimalValue(shares) > 0, decimalValue(gross.amount) >= 0 else { throw PortfolioIOError.invalid("Flatex: Stückzahl oder Bruttowährung ungültig") }

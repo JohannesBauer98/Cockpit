@@ -118,7 +118,7 @@ func runNativePDFCorpusChecks() throws -> Int {
             if bank == "neonswitzerlandag" { fixtureContext.accountCurrency = "CHF" }
             if bank == "tigerbrokerspteltd" { fixtureContext.accountCurrency = "USD" }
             if ["santanderconsumerbank", "mlpbank"].contains(bank) { fixtureContext.accountCurrency = "EUR" }
-            if bank == "dadatbankenhaus" {
+            if ["dadatbankenhaus", "sbroker", "dzbankgruppe"].contains(bank) {
                 fixtureContext.accountCurrency = "EUR"
                 fixtureContext.pdfTransferAccount = Account(id: "b", name: "Gegenkonto", currency: "EUR")
             }
