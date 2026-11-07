@@ -359,7 +359,7 @@ package struct AllocationPage: View {
       VStack(alignment: .leading, spacing: 9) {
         PanelTitle(
           L10n.text("Actual and Target Allocation"),
-          L10n.text("Weights and deviations at a glance.")
+          L10n.text("All values and weights in one view.")
         )
         .padding([.top, .horizontal], 14)
         if completed != AnalysisKey(model, selection: taxonomyId) {
@@ -367,75 +367,6 @@ package struct AllocationPage: View {
         } else if let allocation {
           TaxonomyComparison(allocation: allocation)
             .padding(.horizontal, WorkbenchStyle.panelInset)
-          DisclosureGroup(L10n.text("Detailed Values")) {
-            SortableTable(allocation.items) { sort in
-              TableColumn(L10n.text("Category"), sortUsing: sort.text("category", { $0.name })) {
-                row in
-                Text(row.name).lineLimit(1).padding(.leading, CGFloat(min(row.depth, 7) * 9))
-              }.width(min: 130)
-              TableColumn(
-                L10n.text("Actual Value"), sortUsing: sort.decimal("actual", { $0.actualValue })
-              ) { row in
-                FinancialValue(
-                  WorkbenchFormat.money(row.actualValue, allocation.currency)
-                ).monospacedDigit()
-              }.width(min: 74)
-              TableColumn(
-                L10n.text("Actual Weight"),
-                sortUsing: sort.number("weight", financial: true, { $0.actualPercent })
-              ) { row in
-                FinancialValue(WorkbenchFormat.percent(row.actualPercent)).monospacedDigit()
-              }.width(min: 65)
-              TableColumn(
-                L10n.text("Target Value"), sortUsing: sort.decimal("target", { $0.targetValue })
-              ) { row in
-                FinancialValue(
-                  WorkbenchFormat.money(row.targetValue, allocation.currency)
-                ).monospacedDigit()
-              }.width(min: 75)
-              TableColumn(
-                L10n.text("Target Weight"),
-                sortUsing: sort.number("targetWeight", financial: true, { $0.targetPercent })
-              ) { row in
-                FinancialValue(WorkbenchFormat.percent(row.targetPercent)).monospacedDigit()
-              }.width(min: 65)
-              TableColumn(
-                L10n.text("Deviation"), sortUsing: sort.decimal("deviation", { $0.difference })
-              ) { row in
-                FinancialValue(
-                  WorkbenchFormat.money(row.difference, allocation.currency)
-                ).monospacedDigit()
-              }.width(min: 87)
-              TableColumn(
-                L10n.text("Adjustment to Target"),
-                sortUsing: sort.decimal(
-                  "adjustment",
-                  {
-                    WorkbenchFormat.decimal($0.difference).map {
-                      NSDecimalNumber(decimal: -$0).stringValue
-                    }
-                  })
-              ) { row in
-                if hidesFinancialValues {
-                  FinancialValue("")
-                } else if let difference = WorkbenchFormat.decimal(row.difference), difference != 0
-                {
-                  let amount = WorkbenchFormat.money(
-                    NSDecimalNumber(decimal: abs(difference)).stringValue, allocation.currency)
-                  Text(
-                    difference < 0
-                      ? L10n.text("Add: %@", amount)
-                      : L10n.text("Reduce: %@", amount)
-                  )
-                  .monospacedDigit()
-                } else {
-                  Text(row.difference == nil ? "—" : L10n.text("No Adjustment")).foregroundStyle(
-                    .secondary)
-                }
-              }.width(min: 124)
-            }.tableStyle(.inset(alternatesRowBackgrounds: true)).frame(
-              height: tableHeight(allocation.items.count))
-          }.padding(.horizontal, WorkbenchStyle.panelInset)
           DataWarnings(
             title: L10n.text("Classification Notes"), messages: allocation.warnings
           )
@@ -450,7 +381,11 @@ package struct AllocationPage: View {
     }
   }
 
-  package init(model: FeatureModel, onSecurity: @escaping (String) -> Void) {
+  package init(
+    model: FeatureModel, onSecurity: @escaping (String) -> Void,
+    showsClassifications: Bool = false
+  ) {
+    _mode = State(initialValue: showsClassifications ? "taxonomy" : "market")
     self.model = model
     self.onSecurity = onSecurity
   }

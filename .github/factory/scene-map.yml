@@ -25,7 +25,9 @@
     "allocation",
     "classification-editor",
     "classification-editor-assignments",
-    "classification-editor-privacy"
+    "classification-editor-privacy",
+    "allocation-comparison",
+    "allocation-comparison-privacy"
   ],
   "native/Sources/CockpitApp/Features/Analysis/Views/*": [
     "trades"
@@ -63,6 +65,8 @@
     "classification-editor",
     "classification-editor-assignments",
     "classification-editor-privacy",
+    "allocation-comparison",
+    "allocation-comparison-privacy",
     "quote-warnings"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
@@ -83,7 +87,9 @@
     "security-detail",
     "classification-editor",
     "classification-editor-assignments",
-    "classification-editor-privacy"
+    "classification-editor-privacy",
+    "allocation-comparison",
+    "allocation-comparison-privacy"
   ],
   "native/Sources/CockpitApp/AppShell/Services/QuoteRefresh.swift": [
     "quote-warnings"
