@@ -58,7 +58,7 @@ func appendFinTechForeignCashIncome(_ text: String, context: ImportContext, resu
             throw PortfolioIOError.invalid("Flatex: the per-share foreign fee contradicts the total fee.")
         }
     }
-    let money = "(?:[A-Z]{3} -?\(pdfNumber)|-?\(pdfNumber) [A-Z]{3})"
+    let money = "(?:[A-Z]{3} -?[0-9.]+,[0-9]+|-?\(pdfNumber) [A-Z]{3})"
     let labels = "pro Stück|Bruttodividende|Bruttoaussch.ttung|Endbetrag|\\*+ *Einbeh\\. Steuer|Gez\\. (?:Quellenst\\.|Quellensteuer)|Fremdgeb\\./Stück|Gesamtgebühr|grundlage|Bemessungsgrundlage|Teilfreistellung|Kapitalertragsteuer|Solidaritätszuschlag|Kirchensteuer|steuerpflichtiger Ertrag|davon ausländische Erträge mit anrechenb\\. QSt|ausländische Erträge mit anrechenb\\. fikt\\. QSt|anrechenbare ausländische Quellensteuer\\*\\*|Anrechenbare Quellensteuer\\*\\* [0-9.,]+ % ="
     for line in text.components(separatedBy: "\n") where regexFirst(line, "\(money)$") != nil {
         guard regexFirst(line, "(?:^| )(?:\(labels))[: ]+\(money)$") != nil else {
