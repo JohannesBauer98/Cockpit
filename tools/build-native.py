@@ -51,10 +51,11 @@ info = {
         "CFBundleTypeName": "Cockpit database", "CFBundleTypeRole": "Editor",
         "CFBundleTypeExtensions": ["sqlite"], "LSHandlerRank": "Alternate",
     }],
-    "NSHumanReadableCopyright": "Cockpit includes components derived from Portfolio Performance under EPL-1.0.",
+    "NSHumanReadableCopyright": "Cockpit. Includes components derived from Portfolio Performance.",
 }
-for notice in ["LICENSE", "NOTICE"]:
-    shutil.copy2(ROOT / notice, contents / "Resources" / notice)
+# Remove obsolete root notices from previously built bundles as well.
+for legacy_notice in ("LICENSE", "NOTICE"):
+    (contents / "Resources" / legacy_notice).unlink(missing_ok=True)
 third_party = ROOT / "native" / "ThirdParty"
 if third_party.is_dir():
     shutil.copytree(third_party, contents / "Resources" / "ThirdParty", dirs_exist_ok=True)

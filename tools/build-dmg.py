@@ -44,8 +44,8 @@ def main() -> None:
             "macOS may block the first launch after download.\n\n"
             "Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. "
             "The source XML stays intact.\n\n"
-            "The matching source archive is Cockpit-Quellcode.zip (EPL-1.0). "
-            "See Contents/Resources inside the app for license and attribution files.\n",
+            "The matching source archive is Cockpit-Quellcode.zip. "
+            "See Contents/Resources/ThirdParty inside the app for component notices.\n",
             encoding="utf-8",
         )
 
