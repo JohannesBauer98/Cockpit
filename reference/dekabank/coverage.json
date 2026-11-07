@@ -48,12 +48,14 @@
     "Quartalsbericht15.txt",
     "Quartalsbericht16.txt",
     "Quartalsbericht18.txt",
-    "Quartalsbericht19.txt",
-    "Quartalsbericht20.txt",
-    "Quartalsbericht21.txt",
     "Quartalsbericht23.txt",
     "Quartalsbericht24.txt",
     "Quartalsbericht26.txt",
     "Tagesauszug26.txt"
+  ],
+  "sourceCorrected": [
+    "Quartalsbericht19.txt",
+    "Quartalsbericht20.txt",
+    "Quartalsbericht21.txt"
   ]
 }

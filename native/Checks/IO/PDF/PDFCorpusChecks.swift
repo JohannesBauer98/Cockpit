@@ -10,7 +10,7 @@ func runNativePDFCorpusChecks() throws -> Int {
     var checked = 0, skipped = 0, corrected = 0, total = 0, mismatches: [String] = [], results: [[String: Any]] = []
     func decimal(_ s: String) -> Decimal { Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))! }
     func str(_ n: Decimal) -> String { NSDecimalNumber(decimal: n).stringValue }
-    func normalized(_ row: [String: Any], strict: Bool = false, roundRate: Bool = false) -> [String: String] {
+    func normalized(_ row: [String: Any], strict: Bool = false, roundRate: Bool = false, compareName: Bool = false) -> [String: String] {
         func rateString(_ raw: String) -> String {
             var value = decimal(raw)
             if roundRate {
@@ -21,6 +21,7 @@ func runNativePDFCorpusChecks() throws -> Int {
             return str(value)
         }
         var value: [String: String] = [:]
+        if compareName { value["securityName"] = row["securityName"] as? String ?? "" }
         for key in ["type", "currency", "amount", "shares", "fees", "taxes", "isin", "securityCurrency", "grossValue", "forexGrossValue", "forexCurrency", "exchangeRate"] { value[key] = row[key] as? String ?? "" }
         if value["isin"] == "" { value["wkn"] = row["wkn"] as? String ?? "" }
         if let rate = value["exchangeRate"], !rate.isEmpty { value["exchangeRate"] = rateString(rate) }
@@ -54,6 +55,7 @@ func runNativePDFCorpusChecks() throws -> Int {
             "fintechgroupbank": "reference/fintechgroupbank-redemptions/corrected.incoming.json",
             "saxobank": "reference/saxobank/corrected.commission-refund.json",
             "tigerbrokerspteltd": "reference/tigerbrokerspteltd/corrected.wrapped-purchase.json",
+            "dekabank": "reference/dekabank/corrected.contracts.json",
         ]
         let correctedReference: [String: Any]?
         if let path = correctionPaths[bank] {
@@ -152,10 +154,10 @@ func runNativePDFCorpusChecks() throws -> Int {
                 cases.append(["file": file, "status": "unsupported", "errors": result.errors, "originalOutcome": originalOutcome])
                 continue
             }
-            let strict = ["fintechgroupbank", "deutschebank", "traderepublic"].contains(bank)
+            let strict = ["fintechgroupbank", "deutschebank", "traderepublic", "dekabank"].contains(bank)
             // Native Swissquote FX units store exchange rates to twelve decimal places.
             let roundRate = bank == "swissquote"
-            let expected = originalRows.map { normalized($0, strict: strict, roundRate: roundRate) }
+            let expected = originalRows.map { normalized($0, strict: strict, roundRate: roundRate, compareName: bank == "dekabank") }
             let actual = result.transactions.filter {
                 $0.ownerType == "portfolio" || $0.crossEntryId == nil
                     || $0.type == "TRANSFER_IN" || $0.type == "TRANSFER_OUT"
@@ -163,13 +165,14 @@ func runNativePDFCorpusChecks() throws -> Int {
                 let sec = result.securities.first { $0.id == tx.securityId }, gross = tx.units.first { $0.type == "GROSS_VALUE" }
                 var row: [String: Any] = ["type": tx.type, "date": tx.date, "currency": tx.currency, "amount": str(decimal(tx.amount) * 100), "shares": str(decimal(tx.shares) * 100000000), "isin": sec?.isin ?? "", "wkn": sec?.wkn ?? "", "securityCurrency": sec?.currency ?? "", "fees": str(tx.units.filter { $0.type == "FEE" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100), "taxes": str(tx.units.filter { $0.type == "TAX" }.reduce(Decimal.zero) { $0 + decimal($1.amount) } * 100)]
                 row["units"] = originalScaleImportUnits(tx); row["note"] = tx.note; row["exDate"] = tx.exDate
+                row["securityName"] = sec?.name
                 if let gross { row["grossValue"] = str(decimal(gross.amount) * 100); row["forexGrossValue"] = gross.forexAmount.map { str(decimal($0) * 100) }; row["forexCurrency"] = gross.forexCurrency; row["exchangeRate"] = gross.exchangeRate }
-                return normalized(row, strict: strict, roundRate: roundRate)
+                return normalized(row, strict: strict, roundRate: roundRate, compareName: bank == "dekabank")
             }
             let nativeSkips = result.skippedItems ?? []
             if let correction = (correctedReference?["cases"] as? [[String: Any]])?.first(where: { $0["file"] as? String == file }) {
                 let correctedRows = correction["transactions"] as! [[String: Any]]
-                let expectedCorrection = correctedRows.map { normalized($0, strict: strict, roundRate: roundRate) }
+                let expectedCorrection = correctedRows.map { normalized($0, strict: strict, roundRate: roundRate, compareName: bank == "dekabank") }
                 try require(originalErrors.isEmpty && !failed && expected != expectedCorrection
                     && (correction["errors"] as! [String]).isEmpty && nativeSkips.isEmpty,
                     "Documented deviation and independent corrected reference for \(bank)")
