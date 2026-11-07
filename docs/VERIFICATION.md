@@ -13,7 +13,7 @@ The baseline is Portfolio Performance 0.90.0 at commit `789cbb149c2d891d9c353dba
 | Visible smoke test | App build with a fresh SQLite file under `.local` | The windows and controls actually exercised |
 | Original comparison | `tools/oracle/` and `reference/` | The exact inputs, fields, and behaviors recorded per case |
 
-For local portfolio checks, run `python3 tools/prepare-example.py` to stage `.local/fixtures/Vermoegen_Example.xml`. For CI or a checkout with public test data, use `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml`. The IO and persistence checks validate round-trip and reopen behavior. Use `PP_CHECK_MODULES` for a subset. The output includes the count for each module and shows zero for unselected modules.
+For local portfolio checks, run `python3 tools/prepare-example.py` to stage `.local/fixtures/Cockpit_Example.xml`. For CI or a checkout with public test data, use `COCKPIT_EXAMPLE_XML=reference/synthetic.xml`. The IO and persistence checks validate round-trip and reopen behavior. Use `PP_CHECK_MODULES` for a subset. The output includes the count for each module and shows zero for unselected modules.
 
 Use exact decimal or scaled-integer comparisons for money, shares, and quotes. Use the tolerances documented in each check for IRR, TWR, and other derived values. For a new finance rule, generate the expected result independently with the original PP behavior before comparing native output.
 

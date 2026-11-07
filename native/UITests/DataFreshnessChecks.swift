@@ -1,4 +1,4 @@
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioPersistence

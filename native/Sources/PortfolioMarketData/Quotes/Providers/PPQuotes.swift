@@ -70,7 +70,7 @@ public func downloadPPQuotes(for security: Security, from: String, accessToken: 
   var request = URLRequest(url: url.url!)
   request.timeoutInterval = 35
   request.setValue(
-    "Vermoegen/0.1 (PortfolioPerformance-compatible)", forHTTPHeaderField: "User-Agent")
+    "Cockpit/0.1 (PortfolioPerformance-compatible)", forHTTPHeaderField: "User-Agent")
   if authenticated, let accessToken {
     request.setValue("Bearer " + accessToken, forHTTPHeaderField: "Authorization")
   }

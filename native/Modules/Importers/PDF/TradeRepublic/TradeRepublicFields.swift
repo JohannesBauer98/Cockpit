@@ -5,7 +5,7 @@ import Foundation
 import PortfolioCore
 
 func rejectTradeRepublicCorrections(_ text: String) throws {
-    let explanation = "Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Vermögen nimmt keine automatische Korrektur vor."
+    let explanation = "Der Beleg kann nur zusammen mit der ursprünglichen Buchung geprüft werden. Vergleiche ihn mit der Originalabrechnung und dem Kontoauszug. Cockpit nimmt keine automatische Korrektur vor."
     if regexFirst(text, "Reklassifi(?:zierung|erzung)", options: .caseInsensitive) != nil {
         throw trError("Reklassifizierung erkannt. " + explanation)
     }

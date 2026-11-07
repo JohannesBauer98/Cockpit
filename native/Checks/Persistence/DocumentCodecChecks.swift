@@ -6,7 +6,7 @@ import PortfolioPersistence
 /// Exercises the persisted on-disk contract, including pre-compression databases.
 func runDocumentCodecChecks() throws -> Int {
   let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
-    "vermoegen-codec-\(UUID().uuidString)")
+    "cockpit-codec-\(UUID().uuidString)")
   defer { try? FileManager.default.removeItem(at: directory) }
   let url = directory.appendingPathComponent("compressed.sqlite")
   let store = try PortfolioStore(url: url)

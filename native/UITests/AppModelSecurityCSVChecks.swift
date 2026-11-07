@@ -1,5 +1,5 @@
 import ReferenceCases
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -15,7 +15,7 @@ import PortfolioPersistence
     let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
     return try encoder.encode(document)
   }
-  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vermoegen-security-csv-" + UUID().uuidString)
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-security-csv-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("attributes.sqlite"))
   let seed = try parsePortfolioXML(String(contentsOf: ReferenceCase(id: "xml/security-attributes").file("input/security-attributes"), encoding: .utf8))

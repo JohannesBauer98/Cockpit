@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def validate(root=ROOT):
-    app = root / 'native/Sources/VermoegenApp'
+    app = root / 'native/Sources/CockpitApp'
     features = app / 'Features'
     names = []
     for feature in sorted(features.iterdir()):
@@ -23,7 +23,7 @@ def validate(root=ROOT):
             raise ValueError(f'{feature.name} lacks an ownership guide')
         for source in feature.rglob('*.swift'):
             imports = re.findall(r'^import (\w+)', source.read_text(), re.M)
-            if any(name.startswith('Feature') or name == 'VermoegenApp' for name in imports):
+            if any(name.startswith('Feature') or name == 'CockpitApp' for name in imports):
                 raise ValueError(f'Feature imports a peer or shell: {source.relative_to(root)}')
             if 'State' in source.relative_to(feature).parts and any(name in ['SwiftUI', 'AppKit'] for name in imports):
                 raise ValueError(f'Feature state imports UI: {source.relative_to(root)}')
@@ -31,7 +31,7 @@ def validate(root=ROOT):
         raise ValueError('Feature names must be nonempty and case-insensitively unique')
     for directory in [app / 'DesignSystem', root / 'native/Modules/App']:
         for source in directory.rglob('*.swift'):
-            if re.search(r'^import (?:Feature\w+|VermoegenApp)\b', source.read_text(), re.M):
+            if re.search(r'^import (?:Feature\w+|CockpitApp)\b', source.read_text(), re.M):
                 raise ValueError(f'Shared layer imports a feature or shell: {source.relative_to(root)}')
     if len((app / 'AppShell/AppModel.swift').read_text().splitlines()) >= 200:
         raise ValueError('AppModel must remain a small composition root below 200 lines')

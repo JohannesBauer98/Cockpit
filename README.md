@@ -1,6 +1,6 @@
-# Vermögen for macOS
+# Cockpit for macOS
 
-Vermögen is a native SwiftUI portfolio application. It stores each portfolio in a local SQLite database and imports and exports unencrypted Portfolio Performance XML. It runs on macOS 14 or later.
+Cockpit is a native SwiftUI portfolio application. It stores each portfolio in a local SQLite database and imports and exports unencrypted Portfolio Performance XML. It runs on macOS 14 or later.
 
 Download the Apple Silicon test build from [GitHub Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest). The disk image uses ad hoc signing. See the [quickstart](docs/QUICKSTART.md) for installation and portfolio setup.
 
@@ -10,7 +10,7 @@ Run these commands from the repository root with Python 3 and the Apple Command 
 
 ```sh
 python3 tools/build-native.py
-open dist/Vermoegen.app
+open dist/Cockpit.app
 ```
 
 ```sh
@@ -20,7 +20,7 @@ python3 native/UITests/check.py
 python3 -m unittest discover -s tools -p 'test_native_release.py'
 ```
 
-For public checks, set `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml` instead of preparing a local example. The [development guide](docs/DEVELOPMENT.md) covers isolated databases, targeted checks, and release builds.
+For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of preparing a local example. The [development guide](docs/DEVELOPMENT.md) covers isolated databases, targeted checks, and release builds.
 
 ## Repository map
 

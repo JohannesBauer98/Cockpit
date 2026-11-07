@@ -220,7 +220,7 @@ public func downloadQuotes(
       URLQueryItem(name: "period2", value: String(Int(Date().timeIntervalSince1970))),
       URLQueryItem(name: "interval", value: "1d"),
     ]
-    headers["User-Agent"] = "Mozilla/5.0 Vermoegen/0.1"
+    headers["User-Agent"] = "Mozilla/5.0 Cockpit/0.1"
   case "KRAKEN":
     components = URLComponents(string: "https://api.kraken.com/0/public/OHLC")!
     components.queryItems = [

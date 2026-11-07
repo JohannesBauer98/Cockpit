@@ -7,7 +7,7 @@ import PortfolioPersistence
 func runPersistenceChecks() throws -> Int {
   let codecChecks = try runDocumentCodecChecks()
   let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
-    "vermoegen-check-\(UUID().uuidString)")
+    "cockpit-check-\(UUID().uuidString)")
   defer { try? FileManager.default.removeItem(at: directory) }
   let newURL = directory.appendingPathComponent("new.sqlite")
   let newStore = try PortfolioStore.createNew(newURL)

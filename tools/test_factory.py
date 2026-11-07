@@ -108,7 +108,7 @@ class FactoryTests(unittest.TestCase):
         validator=load('check-app-boundaries')
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)
-            app=root/'native/Sources/VermoegenApp'
+            app=root/'native/Sources/CockpitApp'
             feature=app/'Features/Example'
             for name in ['State','Views']:(feature/name).mkdir(parents=True)
             (feature/'AGENTS.md').write_text('Feature guide')

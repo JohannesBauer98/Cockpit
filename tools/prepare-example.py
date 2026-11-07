@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the Vermögen example XML into the local workspace."""
+"""Copy the Cockpit example XML into the local workspace."""
 import argparse
 import filecmp
 import os
@@ -19,6 +19,11 @@ def main() -> None:
     )
     override = parser.parse_args().source
     source = override.expanduser() if override else Path.home() / "Downloads" / LOCAL_EXAMPLE.name
+    # Accept the original download name while staging it under the current app name.
+    if override is None and not source.exists():
+        legacy = Path.home() / "Downloads" / "Vermoegen_Example.xml"
+        if legacy.is_file():
+            source = legacy
     if override is None and not source.exists() and LOCAL_EXAMPLE.is_file():
         print(f"Example XML already available: {LOCAL_EXAMPLE.relative_to(ROOT)}")
         return

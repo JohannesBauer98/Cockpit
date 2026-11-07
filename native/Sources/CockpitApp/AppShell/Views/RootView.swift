@@ -175,7 +175,7 @@ struct RootView: View {
         .background(WorkbenchStyle.teal.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 1) {
-        Text("Vermögen").font(.system(size: 16, weight: .semibold))
+        Text("Cockpit").font(.system(size: 16, weight: .semibold))
         Text(L10n.text("Portfolio Management")).font(.caption).foregroundStyle(.secondary)
       }
       Spacer()
@@ -214,10 +214,10 @@ struct RootView: View {
         Button {
           searching = true
         } label: {
-          Label(L10n.text("Search Vermögen"), systemImage: "magnifyingglass")
+          Label(L10n.text("Search Cockpit"), systemImage: "magnifyingglass")
         }
         .keyboardShortcut("k", modifiers: [.command])
-        .help(L10n.text("Search Vermögen (⌘K)"))
+        .help(L10n.text("Search Cockpit (⌘K)"))
         Button {
           hidesFinancialValues.toggle()
         } label: {
@@ -434,7 +434,7 @@ struct RootView: View {
     AppSection.allCases.map { section in
       let keywords: [String]
       switch section {
-      case .overview: keywords = ["Vermögen", L10n.text("Holdings", key: "report.balances")]
+      case .overview: keywords = ["Cockpit", L10n.text("Holdings", key: "report.balances")]
       case .securities: keywords = [L10n.text("Quotes"), L10n.text("Security Details")]
       case .accounts:
         keywords = [

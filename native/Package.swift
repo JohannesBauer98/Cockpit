@@ -15,7 +15,7 @@ func recursiveDocumentation(_ directory: String) -> [String] {
   return paths.filter { ["AGENTS.md", "README.md"].contains(URL(fileURLWithPath: $0).lastPathComponent) }.sorted()
 }
 
-let featureRoot = "Sources/VermoegenApp/Features"
+let featureRoot = "Sources/CockpitApp/Features"
 let sourceRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 let featureNames = (try! FileManager.default.contentsOfDirectory(atPath: sourceRoot.appendingPathComponent(featureRoot).path))
   .filter { name in
@@ -34,11 +34,11 @@ let featureTargets: [Target] = featureNames.map { name in
 let featureDependencies: [Target.Dependency] = featureNames.map { .byName(name: "Feature\($0)") }
 
 let package = Package(
-  name: "Vermoegen",
+  name: "Cockpit",
   defaultLocalization: "en",
   platforms: [.macOS(.v14)],
   products: [
-    .executable(name: "Vermoegen", targets: ["VermoegenLauncher"]),
+    .executable(name: "Cockpit", targets: ["CockpitLauncher"]),
     .executable(name: "PortfolioChecks", targets: ["PortfolioChecks"]),
     .executable(name: "PortfolioViewChecks", targets: ["PortfolioViewChecks"]),
     .executable(name: "PortfolioCLI", targets: ["PortfolioCLI"]),
@@ -48,7 +48,7 @@ let package = Package(
   ],
   targets: featureTargets + [
     .target(name: "AppInterface", dependencies: ["PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "AppContracts"], path: "Modules/App/AppInterface", exclude: recursiveDocumentation("Modules/App/AppInterface")),
-    .target(name: "DesignSystem", dependencies: sharedAppDependencies, path: "Sources/VermoegenApp/DesignSystem", exclude: recursiveDocumentation("Sources/VermoegenApp/DesignSystem")),
+    .target(name: "DesignSystem", dependencies: sharedAppDependencies, path: "Sources/CockpitApp/DesignSystem", exclude: recursiveDocumentation("Sources/CockpitApp/DesignSystem")),
     .target(name: "AppContracts", dependencies: ["PortfolioCore"], path: "Modules/App/AppContracts", exclude: documentation(), resources: [.process("Resources")]),
     .target(name: "ImportKit", dependencies: ["PortfolioCore"], path: "Modules/Importers/ImportKit", exclude: documentation()),
     .target(name: "PDFAdapters", dependencies: ["PortfolioCore", "ImportKit"], path: "Modules/Importers/PDF", exclude: recursiveDocumentation("Modules/Importers/PDF")),
@@ -63,11 +63,11 @@ let package = Package(
       exclude: documentation()),
     .target(name: "PortfolioMarketData", dependencies: ["PortfolioCore"], exclude: documentation()),
     .target(
-      name: "VermoegenApp",
+      name: "CockpitApp",
       dependencies: sharedAppDependencies + ["DesignSystem"] + featureDependencies,
-      exclude: recursiveDocumentation("Sources/VermoegenApp") + ["Features", "DesignSystem"]),
+      exclude: recursiveDocumentation("Sources/CockpitApp") + ["Features", "DesignSystem"]),
     .executableTarget(
-      name: "VermoegenLauncher", dependencies: ["VermoegenApp"], exclude: documentation()),
+      name: "CockpitLauncher", dependencies: ["CockpitApp"], exclude: documentation()),
     .executableTarget(
       name: "PortfolioChecks",
       dependencies: [
@@ -75,7 +75,7 @@ let package = Package(
       ], path: "Checks", exclude: recursiveDocumentation("Checks")),
     .executableTarget(
       name: "PortfolioViewChecks",
-      dependencies: ["VermoegenApp", "ReferenceCases", "DesignSystem"] + sharedAppDependencies + featureDependencies,
+      dependencies: ["CockpitApp", "ReferenceCases", "DesignSystem"] + sharedAppDependencies + featureDependencies,
       path: "UITests", exclude: recursiveDocumentation("UITests") + ["check.py"]),
     .executableTarget(
       name: "PortfolioCLI",

@@ -22,6 +22,7 @@
     CheckHistoricalSecurityPositionsScenario.self,
     CheckSecurityDiscoveryProvidersScenario.self,
     CheckSecurityPlanLaunchScenario.self,
+    AppIdentityChecksScenario.self,
     AppModelChecksScenario.self,
     AppModelDeliveryReversalChecksScenario.self,
     AppModelPortfolioLifecycleChecksScenario.self,
