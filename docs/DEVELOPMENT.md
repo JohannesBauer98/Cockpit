@@ -5,13 +5,12 @@ Run these commands from the repository root. Use macOS with Swift 6.1 or newer, 
 ## Build and open an isolated session
 
 ```sh
-python3 tools/prepare-example.py
 python3 tools/build-native.py --debug
 test_data="$(mktemp -d "$PWD/.local/smoke.XXXXXX")"
 open -n --env COCKPIT_DATA_DIR="$test_data" "$PWD/dist/Cockpit.app"
 ```
 
-The fixture tool copies the unencrypted `Cockpit_Example.xml` from Downloads into `.local/fixtures/`. Use `--source` to supply it explicitly. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
+Import `reference/synthetic.xml` or another fixture under `reference/`. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
 
 ## Application icon and repeated checks
 
@@ -30,7 +29,7 @@ Each launch retains its startup language settings and the shared toolchain envir
 1. Check `git status --short` and read the closest `AGENTS.md`. The Swift package manifest defines target dependencies. The [architecture guide](ARCHITECTURE.md) explains the data boundaries.
 2. For changed financial or format behavior, inspect the pinned PP release source and establish the expected result with the installed JAR.
 3. Extend the owning target. Add or update a focused regression when the available checks would miss the changed behavior. Update scope and evidence paths if the verification changes.
-4. Run the matching module checks, then the integration checks and an app build. Exercise affected workflows visibly with the local example in a separate database. Record the paths and outcomes checked.
+4. Run the matching module checks, then the integration checks and an app build. Exercise affected workflows visibly with the public example in a separate database. Record the paths and outcomes checked.
 
 ```sh
 python3 tools/check-native.py
@@ -110,13 +109,13 @@ installations use `~/Library/Application Support/Cockpit/`. Keychain entries are
 read from the previous services when no Cockpit entry exists; saving credentials
 replaces the previous entry, and signing out removes both services.
 
-The example preparation tool also accepts the original `Vermoegen_Example.xml`
-download and stages it as `.local/fixtures/Cockpit_Example.xml`. Historical
-reference evidence and upstream financial labels retain their recorded names.
+Existing check commands can continue selecting another PP XML file with
+`VERMOEGEN_EXAMPLE_XML`. A nonempty `COCKPIT_EXAMPLE_XML` takes precedence.
+Historical reference evidence and upstream financial labels retain their recorded names.
 
 ## Software factory and screenshot scenes
 
-See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. Changed views must add/update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Keep private example-portfolio smoke tests separate from public screenshot artifacts.
+See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. Changed views must add/update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Use an isolated database for smoke tests and the public fixture for screenshot artifacts.
 
 ## README screenshots
 
@@ -133,8 +132,7 @@ open -n --env COCKPIT_DATA_DIR="$PWD/.local/screenshots" "$PWD/dist/Cockpit.app"
 ```
 
 Create a fresh `.local/screenshots/Demo.sqlite` in the file picker, then import
-`.local/screenshots/Cockpit-Demo.xml`. Keep this database separate from the local
-example used by the checks. Use English, Light appearance, a 1360 × 900-point window, and a valuation date
+`.local/screenshots/Cockpit-Demo.xml`. Keep this database separate from the databases used by the checks. Use English, Light appearance, a 1360 × 900-point window, and a valuation date
 of 6 November 2026. Overview uses **Return → 1Y**, the security chart uses **1Y**,
 and Payments uses **All Time → Matrix**. Dashboard widgets retain their default
 periods. For Allocation, choose **Classifications** and calculate rebalancing. The six README views are Overview, Dashboards, Allocation, Payments,

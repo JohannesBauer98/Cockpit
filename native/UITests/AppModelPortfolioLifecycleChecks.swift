@@ -13,13 +13,14 @@ import PortfolioPersistence
 
   let files = FileManager.default
   let root = URL(fileURLWithPath: files.currentDirectoryPath, isDirectory: true)
-  let fixturePath = ProcessInfo.processInfo.environment["COCKPIT_EXAMPLE_XML"]
-    .flatMap { $0.isEmpty ? nil : $0 } ?? ".local/fixtures/Cockpit_Example.xml"
+  let fixturePath = ["COCKPIT_EXAMPLE_XML", "VERMOEGEN_EXAMPLE_XML"]
+    .compactMap { ProcessInfo.processInfo.environment[$0] }
+    .first { !$0.isEmpty } ?? "reference/synthetic.xml"
   let fixture = fixturePath.hasPrefix("/")
     ? URL(fileURLWithPath: fixturePath) : root.appendingPathComponent(fixturePath)
   guard files.isReadableFile(atPath: fixture.path) else {
     throw CheckFailure(
-      description: "Example XML is missing. Run python3 tools/prepare-example.py or set COCKPIT_EXAMPLE_XML.")
+      description: "Example XML is missing at \(fixturePath).")
   }
   let example = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
   guard let account = example.accounts.first(where: { $0.retired != true }) else {

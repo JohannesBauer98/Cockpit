@@ -10,11 +10,11 @@ struct ExamplePortfolioFixture {
 
   static func load() throws -> Self {
     let root = CheckPaths.repository
-    let localPath = ".local/fixtures/Cockpit_Example.xml"
-    let pathOverride = ProcessInfo.processInfo.environment["COCKPIT_EXAMPLE_XML"].flatMap {
-      $0.isEmpty ? nil : $0
-    }
-    let path = pathOverride ?? localPath
+    let defaultPath = "reference/synthetic.xml"
+    let pathOverride = ["COCKPIT_EXAMPLE_XML", "VERMOEGEN_EXAMPLE_XML"]
+      .compactMap { ProcessInfo.processInfo.environment[$0] }
+      .first { !$0.isEmpty }
+    let path = pathOverride ?? defaultPath
     let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : root.appendingPathComponent(path)
     var isDirectory: ObjCBool = false
     guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
@@ -22,16 +22,16 @@ struct ExamplePortfolioFixture {
     else {
       throw CheckFailure(
         description: pathOverride == nil
-          ? "The Cockpit example is missing at \(localPath). Run python3 tools/prepare-example.py."
-          : "COCKPIT_EXAMPLE_XML does not point to an existing XML file.")
+          ? "The example XML is missing at \(defaultPath)."
+          : "The selected example XML does not point to an existing file.")
     }
 
     let data = try Data(contentsOf: url)
     guard let source = String(data: data, encoding: .utf8) else {
-      throw CheckFailure(description: "The Cockpit example must use UTF-8 encoding.")
+      throw CheckFailure(description: "The example portfolio must use UTF-8 encoding.")
     }
     let document = try parsePortfolioXML(source)
-    print("Cockpit example: \(url.lastPathComponent)")
+    print("Example portfolio: \(url.lastPathComponent)")
     return Self(name: url.deletingPathExtension().lastPathComponent, xml: data, document: document)
   }
 
@@ -39,10 +39,10 @@ struct ExamplePortfolioFixture {
     try require(
       !document.accounts.isEmpty && !document.portfolios.isEmpty
         && !document.securities.isEmpty && !document.transactions.isEmpty,
-      "The Cockpit example imports accounts, portfolios, securities, and transactions")
+      "The example portfolio imports accounts, portfolios, securities, and transactions")
     try require(
       try Data(exportPortfolioXML(document).utf8) == xml,
-      "The unedited Cockpit example round-trips byte for byte")
+      "The unedited example portfolio round-trips byte for byte")
     return 2
   }
 
@@ -58,7 +58,7 @@ struct ExamplePortfolioFixture {
     let reopened = try PortfolioStore.openExisting(url)
     try require(
       try reopened.read() == document,
-      "The Cockpit example survives saving and reopening without data loss")
+      "The example portfolio survives saving and reopening without data loss")
     return 1
   }
 }
