@@ -29,6 +29,7 @@ struct PositionCSVImportPanel: View {
     ("date", "Datum"), ("time", "Uhrzeit"), ("isin", "ISIN"), ("wkn", "WKN"),
     ("ticker", "Ticker-Symbol"), ("name", "Wertpapiername"), ("value", "Wert"),
     ("currency", "Währung"), ("shares", "Stück"), ("note", "Notiz"),
+    ("gross", "Bruttobetrag"), ("currencyGross", "Währung Bruttobetrag"), ("exchangeRate", "Wechselkurs"),
     ("quoteDate", "Kursdatum"), ("quote", "Kurs"), ("account", "Konto"), ("portfolio", "Depot"),
   ]
 
@@ -46,6 +47,8 @@ struct PositionCSVImportPanel: View {
           "Each row creates a purchase in the portfolio and a corresponding debit in the cash account. The CSV value is the total purchase amount for the row. If a quote is supplied, it is saved as a historical quote."
         )
       )
+        .font(.caption).foregroundStyle(.secondary)
+      Text(L10n.text("For foreign-currency securities, map the gross amount, gross currency and exchange rate. The value remains in the selected cash account's currency. Quotes use the security currency."))
         .font(.caption).foregroundStyle(.secondary)
       HStack {
         Button(L10n.text("Choose holdings list …"), action: chooseFile)
@@ -168,7 +171,7 @@ struct PositionCSVImportPanel: View {
                 }
               }
             }.frame(maxWidth: .infinity, alignment: .leading)
-          }.frame(height: min(240, CGFloat(purchases.count) * 34))
+          }.frame(height: min(240, CGFloat(purchases.count) * 52))
         }
       }
       ForEach(selection.securities.filter { !$0.prices.isEmpty }) { security in
@@ -223,9 +226,16 @@ struct PositionCSVImportPanel: View {
     let date = WorkbenchFormat.dayLabel(row.date)
     let time = WorkbenchFormat.transactionTime(row.date)
     let dateTime = time.isEmpty || time == "00:00:00" ? date : "\(date) · \(time)"
-    let details = L10n.text(
+    var details = L10n.text(
       "%@ · %@ · %@ shares · %@", dateTime, name, WorkbenchFormat.number(row.shares),
       WorkbenchFormat.money(row.amount, row.currency))
+    if let unit = row.units.first(where: { $0.type == "GROSS_VALUE" }),
+      let foreign = unit.forexAmount, let currency = unit.forexCurrency,
+      let rate = PDFImportBookingDetail.exchangeRateLabel(unit)
+    {
+      details += " · " + L10n.text("Gross Amount in Foreign Currency") + " "
+        + WorkbenchFormat.money(foreign, currency) + " · " + rate
+    }
     return row.note.map { "\(details) · \($0)" } ?? details
   }
 

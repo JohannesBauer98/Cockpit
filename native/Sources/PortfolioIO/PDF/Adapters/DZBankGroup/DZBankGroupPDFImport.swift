@@ -67,7 +67,7 @@ func parseDZBankGroupPDF(_ raw: String, context: ImportContext) -> ImportPreview
         var units = costs
         var note: String?
         var exDate: String?
-        var refund: (date: String, amount: Decimal, note: String)?
+        var refund: (date: String, amount: Decimal, note: String, accountId: String, mapping: String?)?
         if trade {
             let buy = title.fields[1].hasSuffix("Kauf")
             type = buy ? "BUY" : "SELL"
@@ -87,7 +87,7 @@ func parseDZBankGroupPDF(_ raw: String, context: ImportContext) -> ImportPreview
             guard notes.count <= 1 else { throw dzError("Die Limitangabe ist mehrdeutig.") }
             note = notes.first
             if let index = refundHeading.first {
-                refund = try dzTradeRefund(primary, Array(lines.dropFirst(index + 1)))
+                refund = try dzTradeRefund(primary, Array(lines.dropFirst(index + 1)), context: context)
             }
         } else {
             let posting = try dzField(primary,
@@ -157,24 +157,37 @@ func parseDZBankGroupPDF(_ raw: String, context: ImportContext) -> ImportPreview
             currency: "EUR", shares: shares, securityID: security.id, units: units, note: note)
         result.transactions[0].exDate = exDate
         if let refund {
-            try appendImportTransaction(&result, context, type: "TAX_REFUND", date: refund.date,
+            var target = context
+            target.accountId = refund.accountId
+            try appendImportTransaction(&result, target, type: "TAX_REFUND", date: refund.date,
                 amount: decimalString(refund.amount), currency: "EUR", shares: shares,
                 securityID: security.id, note: refund.note)
+            result.atomicBookingGroups = [result.transactions.map(\.id)]
+            if let mapping = refund.mapping { result.warnings.append(mapping) }
         }
     } catch {
         result.transactions.removeAll()
         result.securities.removeAll()
+        result.atomicBookingGroups = nil
         result.errors.append(error.localizedDescription)
     }
     return result
 }
 
-private func dzTradeRefund(_ sale: [String], _ refund: [String]) throws -> (date: String, amount: Decimal, note: String) {
+private func dzTradeRefund(_ sale: [String], _ refund: [String], context: ImportContext) throws
+    -> (date: String, amount: Decimal, note: String, accountId: String, mapping: String?) {
     let posting = "^Den Gegenwert buchen wir mit Valuta (\(dzDay)) zu Gunsten des Kontos ([A-Za-z0-9]+)(?: .*)?$"
     let saleAccount = try dzField(sale, posting, "Verkaufskonto").fields[2]
     let refundPosting = try dzField(refund, posting, "Erstattungskonto").fields
-    guard saleAccount == refundPosting[2] else {
-        throw dzError("Verkauf und Steuererstattung nennen unterschiedliche Konten.")
+    var accountId = context.accountId
+    var mapping: String?
+    if saleAccount != refundPosting[2] {
+        guard let target = context.pdfTransferAccount, !target.id.isEmpty, target.id != context.accountId,
+              target.currency == "EUR", target.retired != true else {
+            throw dzError("Sale and tax refund name different accounts. Select the refund's counterpart account in EUR.")
+        }
+        accountId = target.id
+        mapping = "DZ Bank: the sale account \(saleAccount) uses the primary destination. The tax refund account \(refundPosting[2]) uses the selected counterpart. Verify both destinations before importing."
     }
     let total = try dzDecimal(dzField(refund, "^Ausmachender Betrag (\(dzMoney))\\+? EUR$", "Steuererstattung").fields[1])
     let units = try dzCosts(refund, refunded: true)
@@ -182,7 +195,7 @@ private func dzTradeRefund(_ sale: [String], _ refund: [String]) throws -> (date
         units.reduce(Decimal.zero, { $0 + decimalValue($1.amount) }) == total
     else { throw dzError("Die Steuererstattung stimmt nicht mit den ausgewiesenen Steuerbeträgen überein.") }
     let note = try dzField(refund, "^Verrechnete Aktienverluste \(dzMoney)- EUR$", "Aktienverluste").fields[0]
-    return (try importDate(refundPosting[1]), total, note)
+    return (try importDate(refundPosting[1]), total, note, accountId, mapping)
 }
 
 private func dzCosts(_ lines: [String], refunded: Bool = false) throws -> [TransactionUnit] {

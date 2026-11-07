@@ -1,0 +1,3 @@
+These unchanged statements come from the public Portfolio Performance 0.90.0 FinTechGroupBank PDF extractor tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Copyright remains with Andreas Buchen and the Portfolio Performance contributors. See the [EPL-1.0 license](../importers/LICENSE-PP.txt).
+
+The [original results](original.pp-0.90.0.json) cover three cash settlements of fractional positions. The native importer checks the document and position ISIN, fractional quantity, gross less tax against the EUR credit, and any printed tax breakdown. It preserves the original zero tax unit and transaction note. An existing foreign security requires separate conversion evidence.
