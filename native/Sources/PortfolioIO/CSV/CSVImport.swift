@@ -1,3 +1,4 @@
+import ImportKit
 // SPDX-License-Identifier: EPL-1.0
 // Financial row semantics ported from PP 0.90.0 CSVPortfolio/CSVAccountTransactionExtractor.
 import Foundation

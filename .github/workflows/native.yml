@@ -79,7 +79,7 @@ jobs:
         run: |
           git archive --format=zip --prefix=Vermoegen-Quellcode/ \
             --output=dist/Vermoegen-Quellcode.zip HEAD \
-            native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_icon.py tools/icon.swift
+            native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_icon.py tools/generate-pdf-registry.py tools/icon.swift
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:

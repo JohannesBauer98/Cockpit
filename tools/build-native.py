@@ -25,6 +25,7 @@ configuration = "debug" if args.debug else "release"
 icon = verified_app_icon(ROOT)
 sdk = macos_sdk()
 environment = swift_environment()
+subprocess.run(["python3", str(ROOT / "tools/generate-pdf-registry.py"), "--check"], check=True)
 common = swiftpm_command("build", sdk) + ["-c", configuration]
 subprocess.run(common + ["--product", "Vermoegen"], env=environment, check=True, cwd=ROOT)
 binary_directory = Path(subprocess.check_output(common + ["--show-bin-path"], env=environment, text=True, cwd=ROOT).strip().splitlines()[-1])
