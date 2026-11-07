@@ -68,3 +68,17 @@ python3 tools/build-dmg.py dist/Vermoegen-macOS-arm64.dmg --version 0.3.0
 ```
 
 The disk image uses the build host’s architecture. The local signature is ad hoc. GitHub Actions builds the disk image on macOS and publishes the matching app and source archive when a `vMAJOR.MINOR.PATCH` tag is pushed. Tag a checked commit containing the release workflow. Repository access is required for downloads from a private release.
+
+## Factory checks and ownership
+
+`factory/ownership.json` maps every tracked path to a module, its guide, checks and risk level. The first matching rule wins. High-risk changes select the complete integrated gate. Pull requests otherwise run the affected module matrix; main and release tags always run the full gate.
+
+```sh
+python3 tools/affected-checks.py --validate
+python3 tools/affected-checks.py --base origin/main --matrix
+PP_CHECK_SUITES=io.pdf.comdirect python3 tools/check-native.py
+PP_VIEW_SUITES=imports.pdfimportreview python3 native/UITests/check.py
+python3 -m unittest discover -s tools -p 'test_factory.py'
+```
+
+Native suites implement `CheckSuite` in their owning check file. Add a unique dotted name and run `python3 tools/generate-check-registry.py`. View scenarios implement `ViewCheckSuite`; regenerate them with `python3 tools/generate-view-registry.py`. The runners reject stale registries and unknown or empty suite selections. Module registry filenames are unique because the Apple Swift build system emits localization sidecars by basename.

@@ -14,6 +14,7 @@ enum MarketDataSuites {
     JSONFilterCancellationCheckSuite.self,
     JSONUnicodeCheckSuite.self,
     JSONValueCheckSuite.self,
+    MarketDataCheckSuite.self,
     ProviderSeparationCheckSuite.self,
     QuoteCacheLeewayCheckSuite.self,
     SecuritySearchCheckSuite.self,
