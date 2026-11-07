@@ -1669,6 +1669,8 @@
 "%@ / %@ current" = "%@ / %@ aktuell";
 "Data dates" = "Daten je Position";
 "Needs attention" = "Prüfung erforderlich";
+"Current" = "Aktuell";
+"Missing" = "Fehlt";
 "The trading calendar is not supported." = "Der Handelskalender wird nicht unterstützt.";
 "Expected through %@" = "Erwartet bis %@";
 "Last checked" = "Zuletzt geprüft";
