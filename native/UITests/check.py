@@ -27,14 +27,19 @@ def check_upstream_dashboard_catalog() -> None:
 
 def main() -> None:
     check_upstream_dashboard_catalog()
-    command = swiftpm_command("run", macos_sdk()) + ["-c", "debug", "PortfolioViewChecks"]
+    command = swiftpm_command("build", macos_sdk()) + ["-c", "debug"]
     environment = swift_environment()
+    subprocess.run(command + ["--product", "PortfolioViewChecks"], check=True, env=environment, cwd=ROOT)
+    binary_directory = Path(subprocess.check_output(
+        command + ["--show-bin-path"], env=environment, text=True, cwd=ROOT
+    ).strip().splitlines()[-1])
+    executable = binary_directory / "PortfolioViewChecks"
     for arguments in (
         ["--check-fresh-language"],
         ["-interfaceLanguage", "de"],
         ["-interfaceLanguage", "en", "--check-english"],
     ):
-        subprocess.run(command + arguments, check=True, env=environment, cwd=ROOT)
+        subprocess.run([str(executable)] + arguments, check=True, env=environment, cwd=ROOT)
 
 
 if __name__ == "__main__":
