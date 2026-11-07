@@ -31,12 +31,12 @@ def main() -> None:
         environment.update(inherited)
     # Protocol verification uses a local loopback server and simulated identity responses.
     environment['PP_LOCAL_OAUTH_CHECK'] = '1'
-    example_override = environment.get('COCKPIT_EXAMPLE_XML')
+    example_override = environment.get('COCKPIT_EXAMPLE_XML') or environment.get('VERMOEGEN_EXAMPLE_XML')
     example_path = example_xml_path(example_override)
     if not example_path.is_file():
         if example_override:
-            raise SystemExit('The example XML selected by COCKPIT_EXAMPLE_XML is missing.')
-        raise SystemExit('Example XML is missing. Run python3 tools/prepare-example.py first.')
+            raise SystemExit('The selected example XML is missing (COCKPIT_EXAMPLE_XML or VERMOEGEN_EXAMPLE_XML).')
+        raise SystemExit('Example XML is missing: reference/synthetic.xml.')
     example_hash = sha256(example_path)
     started = datetime.datetime.now(datetime.timezone.utc)
     run_id = started.strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8]

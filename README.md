@@ -14,13 +14,12 @@ open dist/Cockpit.app
 ```
 
 ```sh
-python3 tools/prepare-example.py
 python3 tools/check-native.py
 python3 native/UITests/check.py
 python3 -m unittest discover -s tools -p 'test_native_release.py'
 ```
 
-For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of preparing a local example. The [development guide](docs/DEVELOPMENT.md) covers isolated databases, targeted checks, and release builds.
+The checks use the public example portfolio `reference/synthetic.xml`. Set `COCKPIT_EXAMPLE_XML` to check a different PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. The [development guide](docs/DEVELOPMENT.md) covers isolated databases, targeted checks, and release builds.
 
 ## Repository map
 
