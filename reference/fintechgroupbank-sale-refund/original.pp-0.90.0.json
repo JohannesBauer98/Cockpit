@@ -3,8 +3,58 @@
   "cases": [
     {
       "skippedItems": [],
-      "errors": [],
-      "file": "FlatExDegiroVerkauf04.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2023-05-25T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroVerkauf02.txt",
+          "note": "Transaktion-Nr.: 3333333333",
+          "exDate": null,
+          "amount": "348",
+          "shares": "38588400",
+          "fees": "0",
+          "taxes": "3",
+          "isin": "IE00BQ3D6V05",
+          "wkn": "A12GPB",
+          "securityCurrency": "EUR",
+          "securityName": "COMGEST GROWTH ASIA",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2023-05-25T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroVerkauf02.txt",
+          "note": "Transaktion-Nr.: 3333333333",
+          "exDate": null,
+          "amount": "590",
+          "shares": "38588400",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BQ3D6V05",
+          "wkn": "A12GPB",
+          "securityCurrency": "EUR",
+          "securityName": "COMGEST GROWTH ASIA",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FlatExDegiroVerkauf02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
       "transactions": [
         {
           "type": "SELL",
@@ -60,12 +110,12 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "FlatExDegiroVerkauf04.txt",
+      "errors": []
     },
     {
       "skippedItems": [],
-      "errors": [],
-      "file": "FlatExDegiroVerkauf06.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -128,12 +178,12 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "FlatExDegiroVerkauf06.txt",
+      "errors": []
     },
     {
       "skippedItems": [],
-      "errors": [],
-      "file": "FlatExVerkauf03.txt",
       "transactions": [
         {
           "type": "SELL",
@@ -196,7 +246,9 @@
           "units": [],
           "failure": null
         }
-      ]
+      ],
+      "file": "FlatExVerkauf03.txt",
+      "errors": []
     }
   ],
   "provenance": {
@@ -213,6 +265,10 @@
     "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
     "fixtures": [
       {
+        "file": "FlatExDegiroVerkauf02.txt",
+        "sha256": "6ec0fbd7032cbcd160e3c62e88dd9cab0a1822326eea3568b26c3bd254c2f8d1"
+      },
+      {
         "file": "FlatExDegiroVerkauf04.txt",
         "sha256": "b5a3d47ec36a6d162137ada8ab1e614a0ae76d5ede31416a52ff39f8cdd6eaf3"
       },
@@ -225,6 +281,6 @@
         "sha256": "030a3d13e71685e9da764024778433403746ec7061830a709891356532d364f3"
       }
     ],
-    "executedAt": "2026-11-06T16:47:04.470432+00:00"
+    "executedAt": "2026-11-07T15:12:04.657900+00:00"
   }
 }
