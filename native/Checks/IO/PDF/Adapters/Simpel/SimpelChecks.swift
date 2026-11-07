@@ -142,3 +142,9 @@ func runSimpelChecks() throws -> Int {
     print("Simpel: \(count) Prüfungen")
     return count
 }
+
+struct SimpelCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.simpel"
+  static func run() async throws -> Int { try runSimpelChecks() }
+}

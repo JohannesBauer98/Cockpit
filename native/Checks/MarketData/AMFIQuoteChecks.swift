@@ -75,3 +75,9 @@ func runAMFIQuoteChecks() throws -> Int {
   }
   return count
 }
+
+struct AMFIQuoteCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.amfiquote"
+  static func run() async throws -> Int { try runAMFIQuoteChecks() }
+}

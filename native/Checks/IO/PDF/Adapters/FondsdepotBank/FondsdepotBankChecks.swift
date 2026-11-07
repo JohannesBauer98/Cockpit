@@ -132,3 +132,9 @@ func runFondsdepotBankChecks() throws -> Int {
   guard failures.isEmpty else { throw FDBCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct FondsdepotBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.fondsdepotbank"
+  static func run() async throws -> Int { try runFondsdepotBankChecks() }
+}

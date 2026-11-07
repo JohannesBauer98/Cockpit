@@ -104,3 +104,9 @@ func runRevolutChecks() throws -> Int {
     try require(!wrong.errors.isEmpty && wrong.transactions.isEmpty, "Revolut Zielwährung")
     return count + 1
 }
+
+struct RevolutCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.revolut"
+  static func run() async throws -> Int { try runRevolutChecks() }
+}

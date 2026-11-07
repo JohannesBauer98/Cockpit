@@ -152,3 +152,9 @@ func runTradeRepublicCSVChecks() throws -> Int {
             "Trade-Republic-CSV: Kontowährung geprüft")
   return checks
 }
+
+struct TradeRepublicCSVCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.csv.traderepubliccsv"
+  static func run() async throws -> Int { try runTradeRepublicCSVChecks() }
+}

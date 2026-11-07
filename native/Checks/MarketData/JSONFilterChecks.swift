@@ -192,3 +192,15 @@ func runJSONFilterCancellationChecks() async throws -> Int {
   try require(cancelled, "cancelled filter selection stops before yielding prices")
   return 1
 }
+
+struct JSONFilterCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.jsonfilter"
+  static func run() async throws -> Int { try runJSONFilterChecks() }
+}
+
+struct JSONFilterCancellationCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.jsonfiltercancellation"
+  static func run() async throws -> Int { try await runJSONFilterCancellationChecks() }
+}

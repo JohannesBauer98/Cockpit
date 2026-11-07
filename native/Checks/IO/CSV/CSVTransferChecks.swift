@@ -143,3 +143,9 @@ private func runCSVNamedTargetChecks() throws -> Int {
     try require(!denied.errors.isEmpty && denied.transactions.isEmpty, "Named CSV rejects ambiguous exact names")
     return 4 + rejectedRows.count
 }
+
+struct CSVTransferCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.csv.csvtransfer"
+  static func run() async throws -> Int { try runCSVTransferChecks() }
+}

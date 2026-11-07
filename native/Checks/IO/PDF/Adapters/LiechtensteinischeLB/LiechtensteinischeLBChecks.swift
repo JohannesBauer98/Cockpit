@@ -208,3 +208,9 @@ func runLiechtensteinischeLBChecks() throws -> Int {
   }
   return checks
 }
+
+struct LiechtensteinischeLBCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.liechtensteinischelb"
+  static func run() async throws -> Int { try runLiechtensteinischeLBChecks() }
+}

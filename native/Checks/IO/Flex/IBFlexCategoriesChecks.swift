@@ -39,3 +39,9 @@ func runIBFlexCategoriesChecks() throws -> Int {
     }
     return count
 }
+
+struct IBFlexCategoriesCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.flex.ibflexcategories"
+  static func run() async throws -> Int { try runIBFlexCategoriesChecks() }
+}

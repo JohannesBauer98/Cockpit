@@ -139,3 +139,9 @@ func runAvivaChecks() throws -> Int {
     "Aviva: vorhandene ISIN wiederverwenden")
   return checks + 1
 }
+
+struct AvivaCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.aviva"
+  static func run() async throws -> Int { try runAvivaChecks() }
+}

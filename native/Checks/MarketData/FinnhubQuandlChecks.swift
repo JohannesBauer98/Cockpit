@@ -219,3 +219,9 @@ func runFinnhubQuandlChecks() async throws -> Int {
   }
   return count
 }
+
+struct FinnhubQuandlCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.finnhubquandl"
+  static func run() async throws -> Int { try await runFinnhubQuandlChecks() }
+}

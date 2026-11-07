@@ -75,3 +75,9 @@ func runPositionCSVDuplicateChecks() throws -> Int {
     "Rows with an assumed date warn about re-import on another day")
   return 13
 }
+
+struct PositionCSVDuplicateCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.csv.positioncsvduplicate"
+  static func run() async throws -> Int { try runPositionCSVDuplicateChecks() }
+}

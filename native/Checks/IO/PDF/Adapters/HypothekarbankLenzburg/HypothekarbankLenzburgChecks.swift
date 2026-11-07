@@ -193,3 +193,9 @@ func runHypothekarbankLenzburgChecks() throws -> Int {
   }
   return checks
 }
+
+struct HypothekarbankLenzburgCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.hypothekarbanklenzburg"
+  static func run() async throws -> Int { try runHypothekarbankLenzburgChecks() }
+}

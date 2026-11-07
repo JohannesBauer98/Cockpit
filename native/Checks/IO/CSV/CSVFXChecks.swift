@@ -84,3 +84,9 @@ func runCSVFXChecks() throws -> Int {
     }
     return count + (try runCSVExplicitMatrixChecks())
 }
+
+struct CSVFXCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.csv.csvfx"
+  static func run() async throws -> Int { try runCSVFXChecks() }
+}

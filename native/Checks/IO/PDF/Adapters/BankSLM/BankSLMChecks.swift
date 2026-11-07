@@ -192,3 +192,9 @@ func runBankSLMChecks() throws -> Int {
                 "Bank SLM verarbeitet typografische Tausendertrennzeichen")
     return checks + 2
 }
+
+struct BankSLMCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.bankslm"
+  static func run() async throws -> Int { try runBankSLMChecks() }
+}

@@ -142,3 +142,9 @@ func runImportBatchChecks() throws -> Int {
     "Batch serialization retains identities and transaction values")
   return checks
 }
+
+struct ImportBatchCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.importbatch"
+  static func run() async throws -> Int { try runImportBatchChecks() }
+}

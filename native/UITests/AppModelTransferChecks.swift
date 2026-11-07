@@ -93,3 +93,8 @@ import PortfolioPersistence
     "Redo durably restores both portfolio entries")
   return count
 }
+
+struct AppModelTransferChecksScenario: ViewCheckSuite {
+  static let name = "session.appmodeltransferchecks"
+  static func run() throws { count += try runAppModelTransferChecks() }
+}

@@ -224,3 +224,9 @@ func runTigerBrokersChecks() throws -> Int {
     print("TigerBrokers: \(count) Prüfungen")
     return count
 }
+
+struct TigerBrokersCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.tigerbrokers"
+  static func run() async throws -> Int { try runTigerBrokersChecks() }
+}

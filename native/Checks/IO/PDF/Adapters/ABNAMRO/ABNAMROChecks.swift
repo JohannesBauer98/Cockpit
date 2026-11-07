@@ -126,3 +126,9 @@ func runABNAMROChecks() throws -> Int {
         "ABN AMRO: Gültiger Auszug nach ausdrücklicher Abwahl importierbar")
     return count + 1
 }
+
+struct ABNAMROCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.abnamro"
+  static func run() async throws -> Int { try runABNAMROChecks() }
+}

@@ -220,3 +220,9 @@ func runDekaBankChecks() throws -> Int {
     print("DekaBank: \(count) Prüfungen")
     return count
 }
+
+struct DekaBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.dekabank"
+  static func run() async throws -> Int { try runDekaBankChecks() }
+}

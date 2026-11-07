@@ -170,3 +170,9 @@ func runSaxoBankChecks() throws -> Int {
   }
   return checks
 }
+
+struct SaxoBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.saxobank"
+  static func run() async throws -> Int { try runSaxoBankChecks() }
+}

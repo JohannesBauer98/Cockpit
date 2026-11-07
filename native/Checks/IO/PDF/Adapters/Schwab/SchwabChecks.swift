@@ -143,3 +143,9 @@ func runSchwabChecks() throws -> Int {
     print("Schwab: \(count) Prüfungen")
     return count
 }
+
+struct SchwabCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.schwab"
+  static func run() async throws -> Int { try runSchwabChecks() }
+}

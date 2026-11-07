@@ -160,3 +160,9 @@ func runKFintechChecks() throws -> Int {
     print("KFintech: \(count) Prüfungen")
     return count
 }
+
+struct KFintechCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.kfintech"
+  static func run() async throws -> Int { try runKFintechChecks() }
+}

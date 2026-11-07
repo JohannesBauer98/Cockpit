@@ -239,3 +239,9 @@ func runTargobankChecks() throws -> Int {
   guard failures.isEmpty else { throw TargobankCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct TargobankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.targobank"
+  static func run() async throws -> Int { try runTargobankChecks() }
+}

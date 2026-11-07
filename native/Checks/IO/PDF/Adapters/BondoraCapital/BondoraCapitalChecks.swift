@@ -140,3 +140,9 @@ func runBondoraCapitalChecks() throws -> Int {
         "Bondora fehlerfreier Auszug bleibt im Stapel einzeln auswählbar")
     return count + 1
 }
+
+struct BondoraCapitalCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.bondoracapital"
+  static func run() async throws -> Int { try runBondoraCapitalChecks() }
+}

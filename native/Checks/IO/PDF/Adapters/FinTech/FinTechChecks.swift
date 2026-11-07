@@ -311,3 +311,9 @@ private func checkFinTechCashStatements() throws -> Int {
     }
     return count
 }
+
+struct FinTechCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.fintech"
+  static func run() async throws -> Int { try runFinTechChecks() }
+}

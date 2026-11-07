@@ -172,3 +172,9 @@ func runQuoteCacheLeewayChecks() async throws -> Int {
   }
   return count
 }
+
+struct QuoteCacheLeewayCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.quotecacheleeway"
+  static func run() async throws -> Int { try await runQuoteCacheLeewayChecks() }
+}

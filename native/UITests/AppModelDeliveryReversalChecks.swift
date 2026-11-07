@@ -58,3 +58,8 @@ import PortfolioPersistence
   try expect(try store.snapshot().document == committed, "One redo restores the reversal")
   return count
 }
+
+struct AppModelDeliveryReversalChecksScenario: ViewCheckSuite {
+  static let name = "session.appmodeldeliveryreversalchecks"
+  static func run() throws { count += try runAppModelDeliveryReversalChecks() }
+}

@@ -185,3 +185,9 @@ func runKeytradeBankChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct KeytradeBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.keytradebank"
+  static func run() async throws -> Int { try runKeytradeBankChecks() }
+}

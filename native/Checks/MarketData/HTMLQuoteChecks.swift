@@ -89,3 +89,9 @@ func runHTMLQuoteChecks() async throws -> Int {
     "Time-only tables use supplied local date, not an implicit test-run date")
   return count
 }
+
+struct HTMLQuoteCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.htmlquote"
+  static func run() async throws -> Int { try await runHTMLQuoteChecks() }
+}

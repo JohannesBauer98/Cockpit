@@ -214,3 +214,9 @@ func runWirBankChecks() throws -> Int {
   }
   return checks
 }
+
+struct WirBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.wirbank"
+  static func run() async throws -> Int { try runWirBankChecks() }
+}

@@ -124,3 +124,9 @@ func runOrangeBankChecks() throws -> Int {
         "Orange Bank: Dateiauswahl erhält die beiden Übertragspaare")
     return count + 1
 }
+
+struct OrangeBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.orangebank"
+  static func run() async throws -> Int { try runOrangeBankChecks() }
+}

@@ -55,3 +55,8 @@ import PortfolioPersistence
     "Undo restores the state with both group weights and the original transactions")
   return count
 }
+
+struct AppModelTypedGroupChecksScenario: ViewCheckSuite {
+  static let name = "session.appmodeltypedgroupchecks"
+  static func run() throws { count += try runAppModelTypedGroupChecks() }
+}

@@ -190,3 +190,9 @@ func runHelloBankChecks() throws -> Int {
     print("Hello Bank: \(count) Prüfungen")
     return count
 }
+
+struct HelloBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.hellobank"
+  static func run() async throws -> Int { try runHelloBankChecks() }
+}

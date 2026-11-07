@@ -149,3 +149,9 @@ func runFidelityInternationalChecks() throws -> Int {
     "Fidelity: vorhandene CUSIP wiederverwenden")
   return checks + 1
 }
+
+struct FidelityInternationalCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.fidelityinternational"
+  static func run() async throws -> Int { try runFidelityInternationalChecks() }
+}

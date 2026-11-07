@@ -186,3 +186,9 @@ func runRenaultBankDirektChecks() throws -> Int {
     "Fremdes Zielkonto vollständig sperren")
   return checks + 1
 }
+
+struct RenaultBankDirektCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.renaultbankdirekt"
+  static func run() async throws -> Int { try runRenaultBankDirektChecks() }
+}

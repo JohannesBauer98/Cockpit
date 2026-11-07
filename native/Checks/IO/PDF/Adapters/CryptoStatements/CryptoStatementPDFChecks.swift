@@ -112,3 +112,9 @@ func runCryptoStatementPDFChecks() throws -> Int {
     "BISON mit widersprüchlicher Krypto-Kennung atomar geschützt")
   return checks + 2
 }
+
+struct CryptoStatementPDFCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.cryptostatementpdf"
+  static func run() async throws -> Int { try runCryptoStatementPDFChecks() }
+}
