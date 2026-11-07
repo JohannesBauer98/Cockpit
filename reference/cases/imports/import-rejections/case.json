@@ -20,11 +20,7 @@
     "dkb-Verkauf10.txt",
     "dkb-VerkaufStorno01.txt",
     "postbank-DividendeStorno01.txt",
-    "postbank-Kauf05.txt",
-    "traderepublic-Dividende12.txt",
-    "traderepublic-Dividende19.txt",
-    "traderepublic-Dividende25.txt",
-    "traderepublic-Verkauf11.txt"
+    "postbank-Kauf05.txt"
   ],
   "oracle": "comdirect.pp-0.90.0.json",
   "comparison": null,
@@ -51,11 +47,7 @@
     "input/dkb-VerkaufStorno01": "dkb-VerkaufStorno01.txt",
     "oracle/original": "original.pp-0.90.0.json",
     "input/postbank-DividendeStorno01": "postbank-DividendeStorno01.txt",
-    "input/postbank-Kauf05": "postbank-Kauf05.txt",
-    "input/traderepublic-Dividende12": "traderepublic-Dividende12.txt",
-    "input/traderepublic-Dividende19": "traderepublic-Dividende19.txt",
-    "input/traderepublic-Dividende25": "traderepublic-Dividende25.txt",
-    "input/traderepublic-Verkauf11": "traderepublic-Verkauf11.txt"
+    "input/postbank-Kauf05": "postbank-Kauf05.txt"
   },
   "legacyPaths": {
     "import-rejections/comdirect-Dividende22.txt": "input/comdirect-Dividende22",
@@ -78,11 +70,7 @@
     "import-rejections/dkb-VerkaufStorno01.txt": "input/dkb-VerkaufStorno01",
     "import-rejections/original.pp-0.90.0.json": "oracle/original",
     "import-rejections/postbank-DividendeStorno01.txt": "input/postbank-DividendeStorno01",
-    "import-rejections/postbank-Kauf05.txt": "input/postbank-Kauf05",
-    "import-rejections/traderepublic-Dividende12.txt": "input/traderepublic-Dividende12",
-    "import-rejections/traderepublic-Dividende19.txt": "input/traderepublic-Dividende19",
-    "import-rejections/traderepublic-Dividende25.txt": "input/traderepublic-Dividende25",
-    "import-rejections/traderepublic-Verkauf11.txt": "input/traderepublic-Verkauf11"
+    "import-rejections/postbank-Kauf05.txt": "input/postbank-Kauf05"
   },
   "sha256": {
     "comdirect-Dividende22.txt": "f2cc69b3fcf0007bc86bdd5cb79d8e5de1f8b1e0fa154d673aea1cfb703e44bf",
@@ -105,10 +93,6 @@
     "dkb-VerkaufStorno01.txt": "ee14218556651321559ff2354439befd89ed6c8fdae5a413d2538e0f1bc58392",
     "original.pp-0.90.0.json": "aded9f520a489a7d6228fa77d468fc93e6c35ff92f1314fe3374a01d0d30df74",
     "postbank-DividendeStorno01.txt": "21b0845b566a387ba4f4f8f817f23983a05592910c3d2cb0ee793d9cfdd70553",
-    "postbank-Kauf05.txt": "b3c51f7eb0486676bd759ff6d4b1be66e9241e5cca56d45432aba0585af48fb1",
-    "traderepublic-Dividende12.txt": "0ccf28f0a99785d922c9bb2b0bbf9119bd9405b8ec122bf8e8e752ba7121ef9e",
-    "traderepublic-Dividende19.txt": "64297c68d47c462ce9f2bd1edc152774c931a6b9041f7351383765b2e3e80865",
-    "traderepublic-Dividende25.txt": "d6c3aa50be50bbf29328bfaec927f504ff852e8504152e6ae0b4c4e4e125592d",
-    "traderepublic-Verkauf11.txt": "9cdfe57ffdce8fdf6021e1514abd5162574e8ceef6caa83086368c96a1c93f99"
+    "postbank-Kauf05.txt": "b3c51f7eb0486676bd759ff6d4b1be66e9241e5cca56d45432aba0585af48fb1"
   }
 }

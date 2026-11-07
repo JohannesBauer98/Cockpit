@@ -33,6 +33,42 @@ class ReferenceTests(unittest.TestCase):
                          ReferenceCase('pdf/traderepublic-complete').directory/'fixtures')
         with self.assertRaises(KeyError):reference_url('importers')
 
+    def test_shared_trade_republic_inputs_preserve_legacy_labels(self):
+        complete=ReferenceCase('pdf/traderepublic-complete')
+        for legacy,name in (
+            ('importers/traderepublic-Kauf23.txt','Kauf23'),
+            ('importers/traderepublic-Zinsabrechnung03.txt','Zinsabrechnung03'),
+            ('import-rejections/traderepublic-Dividende19.txt','Dividende19'),
+        ):
+            self.assertEqual(reference_url(legacy),complete.file('input/fixtures/'+name))
+        self.assertEqual(len(list((complete.directory/'fixtures').glob('*.txt'))),248)
+
+    def test_migration_revisions_pin_original_and_current_bytes(self):
+        import io
+        import tarfile
+        from unittest.mock import patch
+        migration=load('migrate-reference')
+        original=b'original runner'
+        revised=b'relocated runner'
+        archive=io.BytesIO()
+        with tarfile.open(fileobj=archive,mode='w') as tar:
+            member=tarfile.TarInfo('reference/runner.py')
+            member.size=len(original)
+            tar.addfile(member,io.BytesIO(original))
+        with tempfile.TemporaryDirectory() as temporary:
+            migration.ROOT=Path(temporary)
+            (migration.ROOT/'runner.py').write_bytes(revised)
+            plan={'source_commit':'snapshot','moves':{'reference/runner.py':'runner.py'}}
+            with patch.object(migration.subprocess,'check_output',return_value=archive.getvalue()):
+                with self.assertRaises(SystemExit):migration.verify(plan)
+                revision={'sourceSha256':hashlib.sha256(original).hexdigest(),
+                          'targetSha256':hashlib.sha256(revised).hexdigest()}
+                plan['revisions']={'reference/runner.py':revision}
+                migration.verify(plan)
+                for field in ('sourceSha256','targetSha256'):
+                    plan['revisions']={'reference/runner.py':dict(revision,**{field:'0'*64})}
+                    with self.assertRaises(SystemExit):migration.verify(plan)
+
     def test_invalid_case_cannot_escape_reference_root(self):
         with self.assertRaises(ValueError):ReferenceCase('../../outside')
 

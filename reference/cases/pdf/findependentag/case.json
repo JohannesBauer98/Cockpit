@@ -59,7 +59,6 @@
     "input/fixtures/Verkauf02": "fixtures/Verkauf02.txt",
     "input/fixtures/Verkauf03": "fixtures/Verkauf03.txt",
     "input/fixtures/Verwaltungsgebuehren01": "fixtures/Verwaltungsgebuehren01.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "input/variants/Kaufpaket01": "variants/Kaufpaket01.txt",
     "comparison/native-findependentag": "native-findependentag.comparison.json"
   },
@@ -90,7 +89,6 @@
     "findependentag/fixtures/Verkauf02.txt": "input/fixtures/Verkauf02",
     "findependentag/fixtures/Verkauf03.txt": "input/fixtures/Verkauf03",
     "findependentag/fixtures/Verwaltungsgebuehren01.txt": "input/fixtures/Verwaltungsgebuehren01",
-    "findependentag/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "findependentag/variants/Kaufpaket01.txt": "input/variants/Kaufpaket01",
     "native-findependentag.comparison.json": "comparison/native-findependentag"
   },
@@ -121,7 +119,6 @@
     "fixtures/Verkauf02.txt": "035278be034794ee2ad13f2a5dcc4ef391bda7208d0b8fde902fc265cb8eaa5d",
     "fixtures/Verkauf03.txt": "db11b13c822ab55613cc8d811325d4867513b35dd52a2f79593012a54bc3e104",
     "fixtures/Verwaltungsgebuehren01.txt": "9ac9f734b5503acd4c62a5a4f3cd5e0eed6361fe64f9850b5db2fd4a6600283d",
-    "oracle/PdfOracle.java": "140eb806ccb504a6cfb7e13e7087a6426b2a1533400111abee30756b141c8a87",
     "variants/Kaufpaket01.txt": "263dc3d5451a40d1a4881789f1a60e63d46ed3b0394120abe7e8c16b2b0c186e",
     "native-findependentag.comparison.json": "23334666500c827ab3437f5477371f240515a645979f2adfea0850d1220dccca"
   }

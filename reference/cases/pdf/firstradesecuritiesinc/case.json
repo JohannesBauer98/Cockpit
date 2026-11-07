@@ -18,7 +18,6 @@
     "input/fixtures/Buy01": "fixtures/Buy01.txt",
     "input/fixtures/Sale01": "fixtures/Sale01.txt",
     "input/fixtures/Sale02": "fixtures/Sale02.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "comparison/native-firstradesecuritiesinc": "native-firstradesecuritiesinc.comparison.json"
   },
   "legacyPaths": {
@@ -28,7 +27,6 @@
     "firstradesecuritiesinc/fixtures/Buy01.txt": "input/fixtures/Buy01",
     "firstradesecuritiesinc/fixtures/Sale01.txt": "input/fixtures/Sale01",
     "firstradesecuritiesinc/fixtures/Sale02.txt": "input/fixtures/Sale02",
-    "firstradesecuritiesinc/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "native-firstradesecuritiesinc.comparison.json": "comparison/native-firstradesecuritiesinc"
   },
   "sha256": {
@@ -38,7 +36,6 @@
     "fixtures/Buy01.txt": "120b8b044e870442ac8c1f715cea8c7c8c801ee67cd201cedb17b6143aa440ca",
     "fixtures/Sale01.txt": "5c0ecf541e98ab0d47392627e39ccef31f4f80b684399fdaad8fb97bdb210861",
     "fixtures/Sale02.txt": "897ee0a5afa3c17b21cb7267127ab3c9581c9902ffcea167883b957b7a04a9e4",
-    "oracle/PdfOracle.java": "477acfa53ef7aadda224fa49ab9b09f4455effd4131effdf15f0515c45bb299b",
     "native-firstradesecuritiesinc.comparison.json": "36d21233f27d6a3bbecf11f8e3c0859300a915b5c76e70e87243d1f6cb0c9ae9"
   }
 }

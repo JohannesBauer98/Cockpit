@@ -28,7 +28,6 @@
     "input/fixtures/Kauf03": "fixtures/Kauf03.txt",
     "input/fixtures/Verkauf01": "fixtures/Verkauf01.txt",
     "input/fixtures/Verkauf02": "fixtures/Verkauf02.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/stgallerkantonalbank": "stgallerkantonalbank.pp-0.90.0.json"
   },
   "legacyPaths": {
@@ -43,7 +42,6 @@
     "stgallerkantonalbank/fixtures/Kauf03.txt": "input/fixtures/Kauf03",
     "stgallerkantonalbank/fixtures/Verkauf01.txt": "input/fixtures/Verkauf01",
     "stgallerkantonalbank/fixtures/Verkauf02.txt": "input/fixtures/Verkauf02",
-    "stgallerkantonalbank/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "stgallerkantonalbank/stgallerkantonalbank.pp-0.90.0.json": "oracle/stgallerkantonalbank"
   },
   "sha256": {
@@ -58,7 +56,6 @@
     "fixtures/Kauf03.txt": "fdf40ac0a742645cec606c094bec58a7541f5ee4b12655f739d7189fb86fa4a4",
     "fixtures/Verkauf01.txt": "c04faee5cd4b4c77eda0a435d7e81afadd455abb1075df97a22bda184932a93d",
     "fixtures/Verkauf02.txt": "e54429de9c615318aba3d3129252d89109c546a02615e60deeaa39859afe004a",
-    "oracle/PdfOracle.java": "99ec748dbc3444fc6d902a71a24d9ed8378057616110aae9676476b9c3de2dce",
     "stgallerkantonalbank.pp-0.90.0.json": "d8156718b2ed40e1997d721df5dc0825aa49b64c431b660dfd20650a5fc3a8aa"
   }
 }

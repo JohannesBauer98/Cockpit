@@ -32,7 +32,6 @@
     "input/fixtures/Verkauf03": "fixtures/Verkauf03.txt",
     "input/fixtures/Verkauf04": "fixtures/Verkauf04.txt",
     "oracle/libertyvorsorgeag": "libertyvorsorgeag.pp-0.90.0.json",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "comparison/native-libertyvorsorgeag": "native-libertyvorsorgeag.comparison.json"
   },
   "legacyPaths": {
@@ -49,7 +48,6 @@
     "libertyvorsorgeag/fixtures/Verkauf03.txt": "input/fixtures/Verkauf03",
     "libertyvorsorgeag/fixtures/Verkauf04.txt": "input/fixtures/Verkauf04",
     "libertyvorsorgeag/libertyvorsorgeag.pp-0.90.0.json": "oracle/libertyvorsorgeag",
-    "libertyvorsorgeag/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "native-libertyvorsorgeag.comparison.json": "comparison/native-libertyvorsorgeag"
   },
   "sha256": {
@@ -66,7 +64,6 @@
     "fixtures/Verkauf03.txt": "ccba9b0b0bf58970cd0bc468abc0ff5fd55aefb8eb113828f8cad1aa529b7982",
     "fixtures/Verkauf04.txt": "93738fc56ee2564976362c3444af226ebb0bb31a39d7909024d7019b648230b9",
     "libertyvorsorgeag.pp-0.90.0.json": "4a641a25d60de9b9687f51a1a6ba7a295b32aa7fd8cd513c935b8b0535b85ad3",
-    "oracle/PdfOracle.java": "58ab4907a04827a4ea3b6e480db53b32a8ccdc742cad962dde90d810ff4a52b6",
     "native-libertyvorsorgeag.comparison.json": "1b00502c56c6e6a5825ce5478aa1e8b0f1e59993ca84c7b80235372fb89c57c7"
   }
 }
