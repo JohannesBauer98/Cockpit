@@ -6,31 +6,43 @@ Vermögen is a SwiftUI macOS application with one active local SQLite database p
 
 ```mermaid
 flowchart LR
-    Launcher[VermoegenLauncher] --> UI[SwiftUI features]
-    UI --> State[AppModel]
-    State --> Core[PortfolioCore]
-    State --> IO[PortfolioIO]
-    State --> Store[PortfolioPersistence]
-    State --> Market[PortfolioMarketData]
-    IO --> Core
+    Launcher[VermoegenLauncher] --> Shell[VermoegenApp / AppShell]
+    Shell --> Features[Feature targets: State + Views]
+    Shell --> Services[Document / Reports / Market / Account / Dialogs]
+    Features --> Design[DesignSystem]
+    Features --> Contracts[AppContracts / AppInterface]
+    Design --> Contracts
+    Services --> Contracts
+    Contracts --> Core[PortfolioCore]
+    Services --> IO[PortfolioIO]
+    IO --> PDF[PDFAdapters]
+    PDF --> Kit[ImportKit]
+    Kit --> Core
+    Services --> Store[PortfolioPersistence]
+    Services --> Market[PortfolioMarketData]
     Store --> Core
     Market --> Core
     Store --> SQLite[(Local SQLite)]
-    Market --> HTTP[URLSession]
-    Market --> Keys[macOS Keychain]
 ```
 
 | Swift target | Owns |
 | --- | --- |
-| `PortfolioCore` | Codable and Sendable portfolio models, valuation, cost basis, performance, payments, plans, and other domain rules |
-| `PortfolioIO` | XML reference graphs, CSV mappings, document parsing, and non-persisted import previews |
-| `PortfolioPersistence` | SQLite schema, migrations, atomic writes, undo and redo, and standalone backups |
-| `PortfolioMarketData` | Quote, search, dividend, and exchange-rate providers, bounded transport, OAuth, and credential storage |
-| `VermoegenApp` | App state and session lifecycle, navigation, SwiftUI features, and file dialogs |
-| `VermoegenLauncher` | Thin executable entry point into the application module |
-| `PortfolioCLI` | Developer entry points for native workflows and provider probes |
-| `PortfolioChecks` | Executable native checks for the domain and adapter targets |
-| `PortfolioViewChecks` | Headless checks that import the same app module as the launcher |
+| `PortfolioCore` | Portfolio models, exact ledger commands and financial rules |
+| `ImportKit` | Import contexts, previews, batches and exact shared parsing helpers |
+| `PDFAdapters` | Provider folders and generated prioritized dispatch; depends only on ImportKit and Core |
+| `PortfolioIO` | XML graphs, CSV/Flex translation, PDF composition and XML-safe import application |
+| `PortfolioPersistence` | SQLite, migrations, atomic writes, undo/redo and backups; reexports the Core ledger command API |
+| `PortfolioMarketData` | Providers, transport, authentication and credential storage |
+| `AppContracts` | DocumentReading/Editing, stamps, report selections, language/resources and shared session values |
+| `AppInterface` | Observable compatibility API; callbacks are bound by AppShell, with no feature dependencies |
+| `DesignSystem` | Shared presentation, reporting adapters, privacy components and split editors |
+| `Feature*` (11 existing targets) | Feature-local State and Views; shared layers only, no peer imports |
+| `VermoegenApp` | SwiftUI scene, navigation and AppShell service composition |
+| `VermoegenLauncher` | Thin executable app entry point |
+| `ReferenceCases` | Manifest-backed reference resolver used only by check executables |
+| `PortfolioCLI` | Developer workflows and provider probes |
+| `PortfolioChecks` | Native domain and adapter check registries |
+| `PortfolioViewChecks` | Headless checks of compiled feature state and app services |
 
 Keep domain rules in Core. Adapters translate at their own boundaries. The app composes those adapters, resolves current entity IDs, and owns the UI lifecycle. Keep calculations outside SwiftUI views and inject dependencies for checks that exercise application state.
 
@@ -53,7 +65,7 @@ Preserve the distinction between a missing chart configuration and an explicitly
 
 `ReportScopeSelection` stores a scope ID. `preparePortfolioReport` resolves that ID against the current authoritative document. A weighted group applies its weights to the constituent data before calculating combined returns. Keep account and securities portfolio weights distinct in SQLite. PP XML stores group targets as bare IDs, so overlapping account and portfolio IDs can make a group unrepresentable.
 
-Dashboards use a materialized report document. Scope-specific widget data stays within that context and benchmarks can still use external quotes. Never persist or export a materialized or weighted report document. Resolve a transaction ID against the current `AppModel.document` when opening an editor.
+Dashboards use a materialized report document. Scope-specific widget data stays within that context and benchmarks can still use external quotes. Never persist or export a materialized or weighted report document. Resolve a transaction ID against the current `DocumentReading.document` when opening an editor.
 
 Treat unknown FX rates or valuation gaps as missing values. A cumulative chart must stop presenting a complete series after an unvalued movement. Opening-day details for payment charts are calculated separately from the performance anchor. Chart display rules stay separate from stored values.
 
@@ -76,3 +88,13 @@ See [Import coverage and boundaries](IMPORT_GAPS.md) for format contracts and [V
 `ImportKit` depends only on `PortfolioCore` and owns contexts, previews, batch models, reconciliation metadata, exact decimal import helpers and layout normalization. `PDFAdapters` depends only on `ImportKit` and `PortfolioCore`; one aggregate target contains the provider folders and shared legacy layout families. `PortfolioIO` composes its generated registry, selection-time reconciliation and XML-safe document application. Its public imports remain available to app and CLI consumers through re-exports.
 
 The registry generator orders local adapter declarations by explicit priority. Adding a provider does not edit dispatch source or the package manifest. Both check runners and app builds reject a stale registry. Native routing goldens cover every public text sample and record full allowed overlaps independently of financial PP expected values.
+
+## Application services and features
+
+AppModel is a small composition root. DocumentSession owns the authoritative document, revision, history, catalog and atomic commits. ReportSettings owns report parameters; OverviewCalculator owns calculation tasks and results. MarketDataCoordinator and PPAccountSession own their respective task lifetimes. FileDialogs owns panels and alerts; a captured DatabaseBackupRequest keeps storage out of the presentation boundary. Document replacement invalidates its stamp before cancelling document-scoped tasks. The scene retains window/process lifecycle responsibility.
+
+BookingsStore, PlanningStore and ImportStore implement their existing operations against DocumentEditing. Other feature State folders contain independently testable drafts, filters and presentation snapshots. AppInterface keeps existing views source-compatible through an observable FeatureModel; it contains forwarding callbacks, not session implementations. New features should not expand this compatibility interface. Services hold a weak interface reference, composition retains services, and observation forwarding uses weak subscriptions.
+
+The package discovers PascalCase feature directories automatically. Every target receives shared app libraries and DesignSystem; no feature depends on another. The boundary check rejects peer imports, UI framework imports in State, missing guides and an oversized AppModel. UI-private helpers that became shared are named uniquely and retain the same bodies.
+
+DashboardReports was reviewed: it assembles localized widget output, warnings and chart presentation around Core reporting engines. It remains in shared presentation rather than making Core depend on application localization. The existing financial algorithms and PP comparisons are unchanged. Shared dashboard and editor dependencies are extracted by declaration; screens remain owned by their feature.

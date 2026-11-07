@@ -21,6 +21,8 @@ def create(template,name,module,suite):
     target=targets[template]
     if target.exists():raise ValueError(f'Work package already exists: {target}')
     if template=='case' and len(Path(name).parts)!=2:raise ValueError('Case names use domain/case-id.')
+    if template=='feature' and not re.fullmatch(r'[A-Z][A-Za-z0-9]*',name):
+        raise ValueError('Feature names use a single PascalCase Swift identifier.')
     shutil.copytree(source,target)
     kind=''.join(part[:1].upper()+part[1:] for part in re.split(r'[-_]',name.split('/')[-1]))
     values={'{{NAME}}':name,'{{TYPE}}':kind,'{{MODULE}}':module,'{{SUITE}}':suite}
@@ -30,6 +32,13 @@ def create(template,name,module,suite):
             for a,b in values.items():text=text.replace(a,b)
             path.write_text(text)
         if '{{TYPE}}' in path.name:path.rename(path.with_name(path.name.replace('{{TYPE}}',values['{{TYPE}}'])))
+    if template=='feature':
+        checks=ROOT/'native/UITests'/kind
+        if checks.exists():
+            shutil.rmtree(target)
+            raise ValueError('The feature smoke work package already exists.')
+        checks.mkdir(parents=True)
+        shutil.move(target/'Smoke.swift.template', checks/(kind+'Smoke.swift'))
     case_target=target if template=='case' else None
     if template=='pdf-adapter':
         checks=ROOT/'native/Checks/IO/PDF/Adapters'/name
@@ -54,8 +63,10 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('template',choices=['case','pdf-adapter','feature'])
     parser.add_argument('name')
-    parser.add_argument('--module',required=True)
-    parser.add_argument('--suite',required=True)
+    parser.add_argument('--module')
+    parser.add_argument('--suite')
     args=parser.parse_args()
-    try:print(create(args.template,args.name,args.module,args.suite).relative_to(ROOT))
+    if args.template!='feature' and (not args.module or not args.suite):
+        parser.error('--module and --suite are required for cases and PDF adapters.')
+    try:print(create(args.template,args.name,args.module or 'app.'+args.name.lower(),args.suite or 'view.'+args.name.lower()).relative_to(ROOT))
     except ValueError as error:parser.error(str(error))

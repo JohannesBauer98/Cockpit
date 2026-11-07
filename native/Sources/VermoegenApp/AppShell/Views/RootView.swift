@@ -1,0 +1,482 @@
+import AppContracts
+import AppInterface
+import DesignSystem
+import FeatureAccounts
+import FeatureAllocation
+import FeatureAnalysis
+import FeatureBookings
+import FeatureCurrencies
+import FeatureDashboards
+import FeatureImports
+import FeaturePayments
+import FeaturePlanning
+import FeatureSecurities
+import FeatureSettings
+import PortfolioCore
+import SwiftUI
+
+struct RootView: View {
+  @ObservedObject var model: FeatureModel
+  @Binding var hidesFinancialValues: Bool
+  @State private var editor: NativeEditorPresentation?
+  @State private var focusedSecurity: String?
+  @State private var ledgerDetail: LedgerDetailTarget?
+  @State private var contextualImport: BookingImportLaunch?
+  @State private var bookingScope = BookingJournalScope.all
+  @State private var bookingType = ""
+  @State private var searching = false
+  @State private var searchDestination: WorkbenchSearchDestination?
+  @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
+
+  private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
+
+  var body: some View {
+    Group {
+      if model.databaseReady {
+        workbench
+      } else {
+        PortfolioSelectionPage(model: model)
+      }
+    }
+    .tint(WorkbenchStyle.accent)
+    .environment(\.locale, AppLanguage.current.locale)
+    .background {
+      PortfolioUndoShortcuts(model: model)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+    }
+    .onChange(of: model.documentIdentity) { _, _ in
+      editor = nil
+      focusedSecurity = nil
+      ledgerDetail = nil
+      contextualImport = nil
+      bookingScope = .all
+      bookingType = ""
+      searchDestination = nil
+      searching = false
+    }
+    .onChange(of: model.databaseReady) { _, ready in
+      if !ready {
+        editor = nil
+        ledgerDetail = nil
+        contextualImport = nil
+        searchDestination = nil
+        searching = false
+      }
+    }
+    .onChange(of: ledgerDetail?.resolve(in: model.document) != nil) { _, exists in
+      if !exists { ledgerDetail = nil }
+    }
+    .onChange(of: model.selection) { _, section in
+      if section != .transfer { contextualImport = nil }
+    }
+    .onChange(of: assetVisibility) { _, current in
+      if let focusedSecurity,
+        let security = model.document.securities.first(where: { $0.id == focusedSecurity }),
+        !current.includes(retired: security.retired)
+      {
+        self.focusedSecurity = nil
+      }
+      if let owner = ledgerDetail?.resolve(in: model.document) {
+        let retired =
+          switch owner {
+          case .account(let account): account.retired
+          case .portfolio(let portfolio): portfolio.retired
+          }
+        if !current.includes(retired: retired) { ledgerDetail = nil }
+      }
+    }
+    .sheet(item: $editor) { value in
+      NativeEditorSheet(presentation: value, model: model)
+    }
+    .sheet(isPresented: $searching, onDismiss: finishSearch) {
+      WorkbenchSearchSheet(
+        document: model.document, stamp: DocumentStamp(model), sections: searchSections
+      ) { destination in
+        searchDestination = destination
+        searching = false
+      }
+      .id(hidesFinancialValues)
+    }
+    .alert(
+      L10n.text("Action Failed"),
+      isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })
+    ) {
+      Button("OK", role: .cancel) { model.error = nil }
+    } message: {
+      Text(hidesFinancialValues ? FinancialVisibility.hiddenLabel : model.error ?? "")
+    }
+    .environment(\.assetVisibility, assetVisibility)
+    .environment(\.hidesFinancialValues, hidesFinancialValues)
+  }
+
+  private var workbench: some View {
+    NavigationSplitView {
+      List(
+        selection: Binding<AppSection?>(
+          get: { model.selection },
+          set: { value in
+            if let value { model.selection = value }
+          })
+      ) {
+        sidebarSection(
+          "Portfolio",
+          sections: [.overview, .securities, .accounts, .groups, .watchlists])
+        sidebarSection(
+          L10n.text("Analysis"),
+          sections: [.performance, .allocation, .trades, .payments, .dashboards])
+        sidebarSection(
+          L10n.text("Transactions & Import"), sections: [.transactions, .plans, .transfer])
+        sidebarSection(L10n.text("Administration"), sections: [.currencies, .settings])
+      }
+      .listStyle(.sidebar)
+      .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
+      .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
+    } detail: {
+      Group {
+        if model.selection == .watchlists || model.selection == .dashboards {
+          sectionPage
+        } else {
+          ScrollView {
+            if model.selection == .trades {
+              sectionPage.containerRelativeFrame(.vertical)
+            } else {
+              sectionPage
+            }
+          }
+        }
+      }
+      .id(model.selection == .accounts ? ledgerDetail : nil)
+      .background(WorkbenchStyle.background)
+      .toolbar { toolbar }
+      .navigationTitle(model.projectName)
+      .navigationSubtitle(model.selection.title)
+    }
+    .navigationSplitViewStyle(.balanced)
+    .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
+  }
+
+  private var sectionPage: some View {
+    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { sectionContent }
+      .id(model.documentIdentity)
+      .frame(maxWidth: 1380, alignment: .leading)
+      .padding(.horizontal, 26)
+      .padding(.top, 24)
+      .padding(.bottom, 30)
+      .frame(maxWidth: .infinity, alignment: .center)
+  }
+
+  private var sidebarBrand: some View {
+    HStack(spacing: 10) {
+      Image(systemName: "chart.line.uptrend.xyaxis")
+        .font(.system(size: 17, weight: .semibold))
+        .foregroundStyle(WorkbenchStyle.teal)
+        .frame(width: 36, height: 36)
+        .background(WorkbenchStyle.teal.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 1) {
+        Text("Vermögen").font(.system(size: 16, weight: .semibold))
+        Text(L10n.text("Portfolio Management")).font(.caption).foregroundStyle(.secondary)
+      }
+      Spacer()
+    }.padding(.horizontal, 14).padding(.vertical, 10)
+  }
+
+  private func sidebarSection(_ name: String, sections: [AppSection]) -> some View {
+    let selectionAccent: Color? =
+      switch model.selection {
+      case .allocation: AllocationStyle.accent
+      case .trades: WorkbenchStyle.accent
+      default: nil
+      }
+    return Section(name) {
+      ForEach(sections) { section in
+        let label = Label(section.title, systemImage: section.icon)
+        Group {
+          if section == .trades && model.selection == .trades {
+            label.foregroundStyle(.white)
+          } else {
+            label
+          }
+        }
+        .tag(section)
+        .listItemTint(selectionAccent)
+        .listRowBackground(section == model.selection ? selectionAccent ?? .clear : .clear)
+      }
+    }
+  }
+
+  @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    if model.databaseReady {
+      ToolbarItemGroup(placement: .automatic) {
+        DataFreshnessControl(model: model)
+          .id(model.documentIdentity)
+        Button {
+          searching = true
+        } label: {
+          Label(L10n.text("Search Vermögen"), systemImage: "magnifyingglass")
+        }
+        .keyboardShortcut("k", modifiers: [.command])
+        .help(L10n.text("Search Vermögen (⌘K)"))
+        Button {
+          hidesFinancialValues.toggle()
+        } label: {
+          Label(
+            financialVisibilityAction, systemImage: hidesFinancialValues ? "eye.slash" : "eye"
+          )
+          .labelStyle(.iconOnly)
+        }
+        .help(financialVisibilityAction)
+        .accessibilityIdentifier("financial-visibility-toggle")
+        .accessibilityValue(
+          hidesFinancialValues ? FinancialVisibility.hiddenLabel : L10n.text("Values visible"))
+        sectionToolbar
+      }
+    }
+  }
+
+  private var financialVisibilityAction: String {
+    hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values")
+  }
+
+  @ViewBuilder private var sectionToolbar: some View {
+    if [
+      .overview, .securities, .accounts, .groups, .performance, .allocation, .trades, .payments,
+      .dashboards,
+    ]
+    .contains(model.selection) {
+      DatePicker(
+        L10n.text("Valuation Date"), selection: $model.valuationDate, displayedComponents: .date
+      )
+      .labelsHidden()
+      .help(L10n.text("Valuation Date"))
+    }
+    if [.overview, .transactions].contains(model.selection) {
+      Button {
+        let context: BookingContext
+        if model.selection == .transactions {
+          context = BookingContext(
+            owner: bookingScope.target, type: bookingCreationType(bookingType))
+        } else {
+          context = BookingContext()
+        }
+        createBooking(context)
+      } label: {
+        Label(L10n.text("Record Transaction"), systemImage: "plus")
+      }
+      .help(L10n.text("Record Transaction"))
+      .disabled(model.document.accounts.isEmpty && model.document.portfolios.isEmpty)
+    }
+    if model.selection == .securities {
+      Button {
+        presentEditor(.security(nil))
+      } label: {
+        Label(L10n.text("Add Security"), systemImage: "plus")
+      }
+    }
+  }
+
+  private var statusBar: some View {
+    VStack(spacing: 0) {
+      Divider()
+      HStack(spacing: 7) {
+        Circle().fill(model.databaseReady ? WorkbenchStyle.teal : Color.secondary)
+          .frame(width: 6, height: 6).accessibilityHidden(true)
+        Text(model.databaseReady ? model.projectName : L10n.text("No database open"))
+          .fontWeight(.medium).lineLimit(1)
+        Spacer(minLength: 8)
+        if model.busy { ProgressView().controlSize(.mini) }
+        if model.databaseReady {
+          Text(
+            hidesFinancialValues
+              ? FinancialVisibility.hiddenLabel
+              : (model.status.isEmpty ? L10n.text("Saved locally") : model.status)
+          ).lineLimit(1)
+        }
+      }.font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 13).padding(.vertical, 5)
+    }.background(.bar)
+  }
+
+  @ViewBuilder private var sectionContent: some View {
+    switch model.selection {
+    case .overview:
+      OverviewPage(
+        model: model, onSecurity: openSecurity, onImport: openGeneralImport,
+        onFirstBooking: openFirstBooking, onAddPortfolio: { presentEditor(.portfolio(nil)) },
+        onAllPositions: {
+          focusedSecurity = nil
+          model.selection = .securities
+        },
+        onAllocation: { model.selection = .allocation })
+    case .securities:
+      SecuritiesPage(model: model, focusedId: $focusedSecurity, edit: presentEditor)
+    case .accounts:
+      if let owner = ledgerDetail?.resolve(in: model.document) {
+        LedgerDetailPage(
+          model: model, owner: owner, back: { ledgerDetail = nil },
+          onSecurity: openSecurity, openAccount: openLedgerDetail, openBookings: openBookings,
+          importBookings: openContextImport, edit: presentEditor)
+      } else {
+        AccountsPage(
+          model: model, edit: presentEditor, openDetail: openLedgerDetail,
+          openBookings: openBookings)
+      }
+    case .groups:
+      GroupedAccountsPage(model: model, onSecurity: openSecurity, openBookings: openBookings)
+    case .transactions:
+      BookingPage(
+        model: model, scope: $bookingScope, type: $bookingType,
+        create: createBooking, edit: editBooking, openDetail: openLedgerDetail,
+        duplicate: openBookingCopy, onFirstBooking: openFirstBooking, onImport: openGeneralImport)
+    case .performance:
+      PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
+    case .allocation:
+      AllocationPage(model: model, onSecurity: openSecurity)
+    case .plans:
+      PlansPage(model: model)
+    case .dashboards:
+      DashboardsPage(model: model, onSecurity: openSecurity)
+    case .watchlists:
+      WatchlistsPage(model: model, onSecurity: openSecurity)
+    case .trades:
+      TradesPage(model: model, onSecurity: openSecurity)
+    case .payments:
+      PaymentsPage(model: model, edit: editBooking, onSecurity: openSecurity)
+    case .currencies:
+      CurrenciesPage(model: model)
+    case .transfer:
+      if let launch = contextualImport {
+        ContextualBookingImportPage(
+          model: model, launch: launch, back: { closeContextImport(launch) },
+          openGeneralImport: openGeneralImport)
+      } else {
+        TransferPage(model: model)
+      }
+    case .settings:
+      SettingsPage(model: model, showsInactiveAssets: $showsInactiveAssets)
+    }
+  }
+
+  private func openSecurity(_ id: String) {
+    focusedSecurity = id
+    model.selection = .securities
+  }
+
+  private func openBookings(_ target: LedgerDetailTarget) {
+    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    bookingScope = .owner(target)
+    bookingType = ""
+    model.selection = .transactions
+  }
+
+  private func openLedgerDetail(_ target: LedgerDetailTarget) {
+    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    ledgerDetail = target
+    model.selection = .accounts
+  }
+
+  private func openContextImport(_ target: LedgerDetailTarget, format: LedgerImportFormat) {
+    guard model.databaseReady, target.resolve(in: model.document) != nil else { return }
+    contextualImport = BookingImportLaunch(
+      project: model.documentIdentity, target: target, format: format)
+    model.selection = .transfer
+  }
+
+  private func closeContextImport(_ launch: BookingImportLaunch) {
+    guard contextualImport?.id == launch.id else { return }
+    contextualImport = nil
+    guard model.databaseReady, model.documentIdentity == launch.project else { return }
+    ledgerDetail = launch.target.resolve(in: model.document) == nil ? nil : launch.target
+    model.selection = .accounts
+  }
+
+  private func openGeneralImport() {
+    contextualImport = nil
+    model.selection = .transfer
+  }
+
+  private func openFirstBooking() {
+    switch FirstBookingAction(model.document) {
+    case .addAccount: presentEditor(.account(nil))
+    case .recordDeposit: createBooking(BookingContext(type: "DEPOSIT"))
+    case nil: break
+    }
+  }
+
+  private func presentEditor(_ value: NativeEditor) {
+    guard model.databaseReady else { return }
+    guard value.hasCurrentTarget(in: model.document) else {
+      model.error = L10n.text("The entry has changed. Select it again.")
+      return
+    }
+    editor = NativeEditorPresentation(value, model: model)
+  }
+
+  private func createBooking(_ context: BookingContext) {
+    presentEditor(.transaction(nil, context: context))
+  }
+
+  private func editBooking(_ row: PortfolioCore.Transaction) {
+    presentEditor(.transaction(editableTransaction(row, in: model.document)))
+  }
+
+  private func openBookingCopy(_ id: String, stamp: DocumentStamp) {
+    guard model.databaseReady, stamp == DocumentStamp(model),
+      let draft = BookingCopyDraft(sourceId: id, document: model.document, stamp: stamp)
+    else {
+      model.error = L10n.text("The transaction has changed. Select it again.")
+      return
+    }
+    presentEditor(.bookingCopy(draft))
+  }
+
+  private var searchSections: [WorkbenchSearchSection] {
+    AppSection.allCases.map { section in
+      let keywords: [String]
+      switch section {
+      case .overview: keywords = ["Vermögen", L10n.text("Holdings", key: "report.balances")]
+      case .securities: keywords = [L10n.text("Quotes"), L10n.text("Security Details")]
+      case .accounts:
+        keywords = [
+          L10n.text("Account Balance"), L10n.text("Portfolio Holdings"),
+          L10n.text("Balance History"),
+        ]
+      case .transactions:
+        keywords = ["Journal", L10n.text("Transactions", key: "report.transactions")]
+      case .transfer: keywords = [L10n.text("Backup"), "Backup", "XML", "CSV", "PDF", "Flex"]
+      case .currencies: keywords = [L10n.text("Exchange Rates"), L10n.text("Converter")]
+      default: keywords = []
+      }
+      return WorkbenchSearchSection(
+        id: section.rawValue, title: section.title, icon: section.icon, keywords: keywords)
+    }
+  }
+
+  private func finishSearch() {
+    let destination = searchDestination
+    searchDestination = nil
+    guard model.databaseReady, let destination else { return }
+    switch destination {
+    case .section(let key):
+      guard let section = AppSection(rawValue: key) else { return }
+      if section == .securities { focusedSecurity = nil }
+      if section == .accounts { ledgerDetail = nil }
+      if section == .transfer { contextualImport = nil }
+      if section == .transactions {
+        bookingScope = .all
+        bookingType = ""
+      }
+      model.selection = section
+    case .security(let id):
+      openSecurity(id)
+    case .account(let id):
+      openLedgerDetail(.account(id))
+    case .portfolio(let id):
+      openLedgerDetail(.portfolio(id))
+    case .transaction(let id):
+      guard let row = model.document.transactions.first(where: { $0.id == id }) else { return }
+      if let target = LedgerDetailTarget(row) { openBookings(target) }
+      editBooking(row)
+    }
+  }
+}

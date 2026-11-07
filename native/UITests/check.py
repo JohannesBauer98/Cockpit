@@ -15,7 +15,7 @@ def check_upstream_dashboard_catalog() -> None:
     if not source.is_file():
         return
     upstream = set(re.findall(r"^    ([A-Z][A-Z_0-9]+)\(", source.read_text(), re.MULTILINE))
-    catalog = ROOT / "native/Sources/VermoegenApp/Views/Dashboards/DashboardCatalog.swift"
+    catalog = ROOT / "native/Sources/VermoegenApp/DesignSystem/Components/Dashboards/DashboardCatalog.swift"
     section = catalog.read_text().split("enum DashboardDataSeriesKind", 1)[0]
     native = set(re.findall(r'^\s*case \w+ = "([A-Z][A-Z_0-9]+)"', section, re.MULTILINE))
     if upstream != native:
@@ -29,6 +29,7 @@ def main() -> None:
     subprocess.run([sys.executable, str(ROOT / "tools/generate-view-registry.py"), "--check"], check=True)
     subprocess.run([sys.executable, str(ROOT / "tools/generate-reference-catalog.py"), "--check"], check=True)
     subprocess.run([sys.executable, str(ROOT / "tools/generate-pdf-registry.py"), "--check"], check=True)
+    subprocess.run([sys.executable, str(ROOT / "tools/check-app-boundaries.py")], check=True)
     check_upstream_dashboard_catalog()
     command = swiftpm_command("build", macos_sdk()) + ["-c", "debug"]
     environment = swift_environment()

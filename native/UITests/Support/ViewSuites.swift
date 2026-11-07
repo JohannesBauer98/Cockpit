@@ -34,5 +34,6 @@
     InvestmentHeatmapViewChecksScenario.self,
     PDFImportDetailChecksScenario.self,
     PlanPreviewChecksScenario.self,
+    FeatureBoundarySuite.self,
   ]
 }
