@@ -1,0 +1,24 @@
+{
+  "id": "scopes/weighted-large",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "weighted-large.xml"
+  ],
+  "oracle": "weighted-large.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-large": "weighted-large.pp-0.90.0.json",
+    "input/weighted-large": "weighted-large.xml"
+  },
+  "legacyPaths": {
+    "weighted-large.pp-0.90.0.json": "oracle/weighted-large",
+    "weighted-large.xml": "input/weighted-large"
+  },
+  "sha256": {
+    "weighted-large.pp-0.90.0.json": "250a6ea607f38918fe52fc31c3c4349d80e5c396864f1d17e2ae1e69177980eb",
+    "weighted-large.xml": "37518881b1e4f93901552f96edb62cffb28d4f2198b974a322849634e8567b30"
+  }
+}

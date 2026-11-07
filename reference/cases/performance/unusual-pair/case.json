@@ -1,0 +1,24 @@
+{
+  "id": "performance/unusual-pair",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "unusual-pair.xml"
+  ],
+  "oracle": "unusual-pair.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/unusual-pair": "unusual-pair.pp-0.90.0.json",
+    "input/unusual-pair": "unusual-pair.xml"
+  },
+  "legacyPaths": {
+    "unusual-pair.pp-0.90.0.json": "oracle/unusual-pair",
+    "unusual-pair.xml": "input/unusual-pair"
+  },
+  "sha256": {
+    "unusual-pair.pp-0.90.0.json": "49d8c1aca8a1a1d6b1c5f53cbec2bbf004a17a4e1af8d31035e6d79d54e73ec8",
+    "unusual-pair.xml": "ca264392c2d0c8577627633ce5dda5d50fa8f563777eb822cb6fd92417c44f30"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "pdf/audibank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt",
+    "Kontoauszug03.txt",
+    "Synthetisch-Echtzeit.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "input/Kontoauszug03": "Kontoauszug03.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Synthetisch-Echtzeit": "Synthetisch-Echtzeit.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "audibank/.gitattributes": "metadata/.gitattributes",
+    "audibank/Kontoauszug01.txt": "input/Kontoauszug01",
+    "audibank/Kontoauszug02.txt": "input/Kontoauszug02",
+    "audibank/Kontoauszug03.txt": "input/Kontoauszug03",
+    "audibank/NOTICE.md": "metadata/NOTICE.md",
+    "audibank/Synthetisch-Echtzeit.txt": "input/Synthetisch-Echtzeit",
+    "audibank/native.comparison.json": "comparison/native",
+    "audibank/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360",
+    "Kontoauszug01.txt": "c6fab806fb20f696334d9e289fcfa094baebdb96cee8828ca4524b09cff4bc54",
+    "Kontoauszug02.txt": "f92e0277fb9fdae0eb8bfde68dcb0497d7108d3bd47f1c3eb770193fa3e2861f",
+    "Kontoauszug03.txt": "a88404324e2f6f9d8f84fb35a064f743b133eb4d65b21c24d3894727ca273646",
+    "NOTICE.md": "f5ed4cacc17b495ae21e07d3148ccfc0d4f11c4f4abc24186be78e6f3aba871e",
+    "Synthetisch-Echtzeit.txt": "e12366130e3c5145faa414d7a43af3f9d7ec2d6874aee6441e659d7535a07d09",
+    "native.comparison.json": "675dcbcb44d2df7dd66cae9be3f580812edc580e114b1a497cc3c524f1ce8a2f",
+    "original.pp-0.90.0.json": "f24acb679dfb083f1d059c3604f4c261babab34cef9463d4daa6ca6e133424f1"
+  }
+}

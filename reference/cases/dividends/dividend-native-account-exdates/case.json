@@ -1,0 +1,19 @@
+{
+  "id": "dividends/dividend-native-account-exdates",
+  "module": "io",
+  "suite": "io.xml.securityeventio",
+  "inputs": [],
+  "oracle": "dividend-native-account-exdates.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dividend-native-account-exdates": "dividend-native-account-exdates.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "dividend-native-account-exdates.pp-0.90.0.json": "oracle/dividend-native-account-exdates"
+  },
+  "sha256": {
+    "dividend-native-account-exdates.pp-0.90.0.json": "f9e42a92d51da46c92b372e972f10f9513f1d64c2cd271bbc6af6f5dbaf7bed9"
+  }
+}

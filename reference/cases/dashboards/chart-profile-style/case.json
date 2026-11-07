@@ -1,0 +1,22 @@
+{
+  "id": "dashboards/chart-profile-style",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "chart-profile-style.pp-0.90.0.json",
+  "comparison": "native-chart-profile-style.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/chart-profile-style": "chart-profile-style.pp-0.90.0.json",
+    "comparison/native-chart-profile-style": "native-chart-profile-style.comparison.json"
+  },
+  "legacyPaths": {
+    "chart-profile-style.pp-0.90.0.json": "oracle/chart-profile-style",
+    "native-chart-profile-style.comparison.json": "comparison/native-chart-profile-style"
+  },
+  "sha256": {
+    "chart-profile-style.pp-0.90.0.json": "03652f109e9904f064f38215d3630f73375132230f3d74448ec2b11cf3d32fd9",
+    "native-chart-profile-style.comparison.json": "cae499268a99bf7043baec0a75c9d5c39ebf3cf401c2763f6ab2c36bfbdf52c6"
+  }
+}

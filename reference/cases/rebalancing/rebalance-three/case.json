@@ -1,0 +1,24 @@
+{
+  "id": "rebalancing/rebalance-three",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "rebalance-three.xml"
+  ],
+  "oracle": "rebalance-three.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-three": "rebalance-three.pp-0.90.0.json",
+    "input/rebalance-three": "rebalance-three.xml"
+  },
+  "legacyPaths": {
+    "rebalance-three.pp-0.90.0.json": "oracle/rebalance-three",
+    "rebalance-three.xml": "input/rebalance-three"
+  },
+  "sha256": {
+    "rebalance-three.pp-0.90.0.json": "8e4029f9afbaba19497bb24451b8e24dbc7036efafae43a577d94bd6e8fb1ebb",
+    "rebalance-three.xml": "9565da265c5d9093967e0ae41e8e1f8b24a5cda79f97ed91e4ab6804369c1c2d"
+  }
+}

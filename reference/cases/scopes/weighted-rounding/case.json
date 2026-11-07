@@ -1,0 +1,24 @@
+{
+  "id": "scopes/weighted-rounding",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "weighted-rounding.xml"
+  ],
+  "oracle": "weighted-rounding.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-rounding": "weighted-rounding.pp-0.90.0.json",
+    "input/weighted-rounding": "weighted-rounding.xml"
+  },
+  "legacyPaths": {
+    "weighted-rounding.pp-0.90.0.json": "oracle/weighted-rounding",
+    "weighted-rounding.xml": "input/weighted-rounding"
+  },
+  "sha256": {
+    "weighted-rounding.pp-0.90.0.json": "3660ccedd7ec381089034a6895cf47c0e51d0b88410abca3efded649f7d86f7c",
+    "weighted-rounding.xml": "33439441fa94fcefc1ef4fb5eca3993beb6242a7b44066fb1485924261260b32"
+  }
+}

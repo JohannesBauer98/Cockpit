@@ -1,0 +1,50 @@
+{
+  "id": "pdf/sbroker-additional",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende08.txt",
+    "Dividende09.txt",
+    "Dividende10.txt",
+    "Dividende17.txt",
+    "Verkauf01.txt",
+    "Verkauf03.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Dividende08": "Dividende08.txt",
+    "input/Dividende09": "Dividende09.txt",
+    "input/Dividende10": "Dividende10.txt",
+    "input/Dividende17": "Dividende17.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "input/Verkauf03": "Verkauf03.txt",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "sbroker-additional/.gitattributes": "metadata/.gitattributes",
+    "sbroker-additional/Dividende08.txt": "input/Dividende08",
+    "sbroker-additional/Dividende09.txt": "input/Dividende09",
+    "sbroker-additional/Dividende10.txt": "input/Dividende10",
+    "sbroker-additional/Dividende17.txt": "input/Dividende17",
+    "sbroker-additional/NOTICE.md": "metadata/NOTICE.md",
+    "sbroker-additional/Verkauf01.txt": "input/Verkauf01",
+    "sbroker-additional/Verkauf03.txt": "input/Verkauf03",
+    "sbroker-additional/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "Dividende08.txt": "5fc8eca505d2bf2c7a758253961bc4e29175af233e285774736ef007b404ad59",
+    "Dividende09.txt": "5f751a7be1e9a08c8949bb1c5e44500cdfa3360b2e89f3ffeae1ae357a58f3ba",
+    "Dividende10.txt": "c4a3fd4dac30ea6309d368f3e85c5cd834b53c77eea4073a0a5e90af4d5a4b1d",
+    "Dividende17.txt": "fcf72826f553564e096e78f019d4cca37c156d874f5206461e5e7b48e63c5cf5",
+    "NOTICE.md": "d15ed4450d50d46ff1c8caaa7ed1abe9666c20a45eb63cb1036247c554d36ffc",
+    "Verkauf01.txt": "393853cd4cc70426fa0fa3515e5a5203cec41c89fb6bbc6f14739c4d8f82743f",
+    "Verkauf03.txt": "07cf77a6fec06dfffb2971eb732335f06736c9ac3a57ad3ef5176c5b7a75ab55",
+    "original.pp-0.90.0.json": "65bb4a347691429fc8937446f5e5fa13010955ee5dca020c074ffe26043cd306"
+  }
+}

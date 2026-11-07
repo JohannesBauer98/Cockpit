@@ -1,0 +1,21 @@
+{
+  "id": "dashboards/chart-profiles-unknown",
+  "module": "io",
+  "suite": "io.xml.chartprofile",
+  "inputs": [
+    "chart-profiles-unknown.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/chart-profiles-unknown": "chart-profiles-unknown.xml"
+  },
+  "legacyPaths": {
+    "chart-profiles-unknown.xml": "input/chart-profiles-unknown"
+  },
+  "sha256": {
+    "chart-profiles-unknown.xml": "6f3a71ea4615a12bbc747d7c51808ed5c0154a66db6356752b368805b0e98adb"
+  }
+}

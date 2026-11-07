@@ -1,0 +1,21 @@
+{
+  "id": "payments/payment-rates",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-rates.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/payment-rates": "payment-rates.xml"
+  },
+  "legacyPaths": {
+    "payment-rates.xml": "input/payment-rates"
+  },
+  "sha256": {
+    "payment-rates.xml": "a9e9e310f8ced2c1ba80fa986452c0fe65efff27f68ae29aa4109893edb25c80"
+  }
+}

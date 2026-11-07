@@ -1,0 +1,22 @@
+{
+  "id": "fx/eurostat-string-boundaries",
+  "module": "market",
+  "suite": "market.providerseparation",
+  "inputs": [],
+  "oracle": "eurostat-string-boundaries.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/eurostat-string-boundaries.json": "eurostat-string-boundaries.json",
+    "oracle/eurostat-string-boundaries": "eurostat-string-boundaries.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "eurostat-string-boundaries.json": "metadata/eurostat-string-boundaries.json",
+    "eurostat-string-boundaries.pp-0.90.0.json": "oracle/eurostat-string-boundaries"
+  },
+  "sha256": {
+    "eurostat-string-boundaries.json": "65a3d95c57f1bdd2d9d5dbf386114c7f538af24461506c140e2e2fb516bc5612",
+    "eurostat-string-boundaries.pp-0.90.0.json": "cb7788acffcfad3ec4ecc24bbf6a06f2d18158d277c7d3f0b099f2aab10b90ba"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "evidence/iteration-2-domain",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-iteration-2-domain.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-iteration-2-domain": "native-iteration-2-domain.comparison.json"
+  },
+  "legacyPaths": {
+    "native-iteration-2-domain.comparison.json": "comparison/native-iteration-2-domain"
+  },
+  "sha256": {
+    "native-iteration-2-domain.comparison.json": "18eac0ef2f8cef6b268e8877ab9f36a1ce87f91ef3d9757c22cebea0eac0ce24"
+  }
+}

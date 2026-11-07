@@ -1,0 +1,19 @@
+{
+  "id": "evidence/consors-layouts",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-consors-layouts.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-consors-layouts": "native-consors-layouts.comparison.json"
+  },
+  "legacyPaths": {
+    "native-consors-layouts.comparison.json": "comparison/native-consors-layouts"
+  },
+  "sha256": {
+    "native-consors-layouts.comparison.json": "7367cbb251e46731a59dc105c976c255970b1205e147d9d92a6fa41ff4fe1299"
+  }
+}

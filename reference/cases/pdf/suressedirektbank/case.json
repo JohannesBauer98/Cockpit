@@ -1,0 +1,41 @@
+{
+  "id": "pdf/suressedirektbank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt",
+    "synthetic-tax-conflict.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "oracle/synthetic-tax-conflict": "synthetic-tax-conflict.pp-0.90.0.json",
+    "input/synthetic-tax-conflict": "synthetic-tax-conflict.txt"
+  },
+  "legacyPaths": {
+    "suressedirektbank/Kontoauszug01.txt": "input/Kontoauszug01",
+    "suressedirektbank/Kontoauszug02.txt": "input/Kontoauszug02",
+    "suressedirektbank/NOTICE.md": "metadata/NOTICE.md",
+    "suressedirektbank/native.comparison.json": "comparison/native",
+    "suressedirektbank/original.pp-0.90.0.json": "oracle/original",
+    "suressedirektbank/synthetic-tax-conflict.pp-0.90.0.json": "oracle/synthetic-tax-conflict",
+    "suressedirektbank/synthetic-tax-conflict.txt": "input/synthetic-tax-conflict"
+  },
+  "sha256": {
+    "Kontoauszug01.txt": "dff72b0243c805348212fc1238c2f0a801b19e7bacea2078389e7c6ff81df81a",
+    "Kontoauszug02.txt": "f1d8e42926b474635d0bedc79c6c4e11ba8ba61d68b31c499c65299c8bc2288f",
+    "NOTICE.md": "9ab70df1fb4130ea1927503bb9d12d0d1d691b1977f9df179e0db9a2f57bc2d4",
+    "native.comparison.json": "ae0f83c67b7ab624e87372da25dd1480b3fac2c92c1fb8e411fb71c001adb106",
+    "original.pp-0.90.0.json": "be28ed10f573e9f7285ed92d24ffe7d298eb2b530e7714d2d390b7c0cb93741c",
+    "synthetic-tax-conflict.pp-0.90.0.json": "4f82ec9ef2a9f9e96f6e0c2787c1d3a1222b421e711de78ae0a7fdf09bea923e",
+    "synthetic-tax-conflict.txt": "1fab3e8e6c969bcd4d069c38fa39b7cfdaeca4df840b33536b582eb018969cb4"
+  }
+}

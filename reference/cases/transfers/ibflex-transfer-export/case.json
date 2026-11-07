@@ -1,0 +1,24 @@
+{
+  "id": "transfers/ibflex-transfer-export",
+  "module": "io",
+  "suite": "io.nativeimport",
+  "inputs": [
+    "ibflex-transfer-export.xml"
+  ],
+  "oracle": "ibflex-transfer-export.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ibflex-transfer-export": "ibflex-transfer-export.pp-0.90.0.json",
+    "input/ibflex-transfer-export": "ibflex-transfer-export.xml"
+  },
+  "legacyPaths": {
+    "ibflex-transfer-export.pp-0.90.0.json": "oracle/ibflex-transfer-export",
+    "ibflex-transfer-export.xml": "input/ibflex-transfer-export"
+  },
+  "sha256": {
+    "ibflex-transfer-export.pp-0.90.0.json": "e9ff39b10ad7a97356e8723cdae953a68db9e961f0387a6d5fb968d70d7ab519",
+    "ibflex-transfer-export.xml": "dde8a06b58a0c11cdd0b88d4fa62ff947303166ffe90715ea8e5c34bbfd52605"
+  }
+}

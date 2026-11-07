@@ -1,0 +1,24 @@
+{
+  "id": "scopes/weighted-transfers",
+  "module": "io",
+  "suite": "private.privatecore",
+  "inputs": [
+    "weighted-transfers.xml"
+  ],
+  "oracle": "weighted-transfers.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-transfers": "weighted-transfers.pp-0.90.0.json",
+    "input/weighted-transfers": "weighted-transfers.xml"
+  },
+  "legacyPaths": {
+    "weighted-transfers.pp-0.90.0.json": "oracle/weighted-transfers",
+    "weighted-transfers.xml": "input/weighted-transfers"
+  },
+  "sha256": {
+    "weighted-transfers.pp-0.90.0.json": "70ee1b65f59aa584554de7d0a4a98bd84dc11093df4dad02e1edfe1af4f4d588",
+    "weighted-transfers.xml": "69b4ea65c6b403642d5209f63c0fafb138c9a109f5b207e7eb094b285bce83f7"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/linear-rebalancing",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "linear-rebalancing.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/linear-rebalancing": "linear-rebalancing.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "linear-rebalancing.pp-0.90.0.json": "oracle/linear-rebalancing"
+  },
+  "sha256": {
+    "linear-rebalancing.pp-0.90.0.json": "16b2388bb620490bb932fcef6f96d0bfd3f75ecd697aa347d3182d027a55d240"
+  }
+}

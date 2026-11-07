@@ -1,0 +1,19 @@
+{
+  "id": "performance/account-only-performance",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "account-only-performance.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/account-only-performance": "account-only-performance.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "account-only-performance.pp-0.90.0.json": "oracle/account-only-performance"
+  },
+  "sha256": {
+    "account-only-performance.pp-0.90.0.json": "a89aa8076a3c7a29a2cc5690f12bb172d16ee9f254a86aa368b169d34e94c755"
+  }
+}

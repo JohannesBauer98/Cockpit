@@ -1,0 +1,52 @@
+{
+  "id": "pdf/fidelityinternational",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fixtures/SecurityBuy01.txt",
+    "fixtures/SecuritySale01.txt",
+    "fixtures/SecuritySale02.txt",
+    "fixtures/TradeConfirmation01.txt",
+    "fixtures/TradeConfirmation02.txt"
+  ],
+  "oracle": "fidelityinternational.pp-0.90.0.json",
+  "comparison": "native-fidelityinternational.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/LICENSE": "LICENSE",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/fidelityinternational": "fidelityinternational.pp-0.90.0.json",
+    "input/fixtures/SecurityBuy01": "fixtures/SecurityBuy01.txt",
+    "input/fixtures/SecuritySale01": "fixtures/SecuritySale01.txt",
+    "input/fixtures/SecuritySale02": "fixtures/SecuritySale02.txt",
+    "input/fixtures/TradeConfirmation01": "fixtures/TradeConfirmation01.txt",
+    "input/fixtures/TradeConfirmation02": "fixtures/TradeConfirmation02.txt",
+    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
+    "comparison/native-fidelityinternational": "native-fidelityinternational.comparison.json"
+  },
+  "legacyPaths": {
+    "fidelityinternational/LICENSE": "metadata/LICENSE",
+    "fidelityinternational/NOTICE.md": "metadata/NOTICE.md",
+    "fidelityinternational/fidelityinternational.pp-0.90.0.json": "oracle/fidelityinternational",
+    "fidelityinternational/fixtures/SecurityBuy01.txt": "input/fixtures/SecurityBuy01",
+    "fidelityinternational/fixtures/SecuritySale01.txt": "input/fixtures/SecuritySale01",
+    "fidelityinternational/fixtures/SecuritySale02.txt": "input/fixtures/SecuritySale02",
+    "fidelityinternational/fixtures/TradeConfirmation01.txt": "input/fixtures/TradeConfirmation01",
+    "fidelityinternational/fixtures/TradeConfirmation02.txt": "input/fixtures/TradeConfirmation02",
+    "fidelityinternational/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
+    "native-fidelityinternational.comparison.json": "comparison/native-fidelityinternational"
+  },
+  "sha256": {
+    "LICENSE": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "NOTICE.md": "c600760ab91ac07a6394e1edf574124eb74e63d703da3cb043ce5bdeca99d187",
+    "fidelityinternational.pp-0.90.0.json": "ba5779c85e6ca192f5e345b1fcf5276cb04bef7129dccd0af21c5dd7a7398e48",
+    "fixtures/SecurityBuy01.txt": "c831a8df98c5d483775541f166074b9491875e35085a7c2de9ca4af3c67b784b",
+    "fixtures/SecuritySale01.txt": "0a5154d18f8f4bcd397c5f46e6c129f953b34e08b71201e6d1e28c14c1a11d8d",
+    "fixtures/SecuritySale02.txt": "0886fc1e91852aeaae221f4822dbd46b1ec498ecd3d9a005b9b4a03a71777c3c",
+    "fixtures/TradeConfirmation01.txt": "2ea33d69b1f69a778b306613686be0a70a492cc43df9abd5514d8ff6f14753a4",
+    "fixtures/TradeConfirmation02.txt": "38bd2ff4149216498e3fba2fe0978b9cfe1988a99fa1013cbb48e3a2547bb7c7",
+    "oracle/PdfOracle.java": "43fddfa48f9df2e72b426e3d8e0de30a39bcc24f93b11c4da7107fb3696cff81",
+    "native-fidelityinternational.comparison.json": "13df6bd73581ed5ee2e3dcfdcfb300df6725989f0f491285cfd8be3e8c74cb71"
+  }
+}

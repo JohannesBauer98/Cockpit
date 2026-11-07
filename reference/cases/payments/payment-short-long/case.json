@@ -1,0 +1,27 @@
+{
+  "id": "payments/payment-short-long",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-short-long.xml"
+  ],
+  "oracle": "payment-short-long.pp-0.90.0.json",
+  "comparison": "native-payment-short-long.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-payment-short-long": "native-payment-short-long.comparison.json",
+    "oracle/payment-short-long": "payment-short-long.pp-0.90.0.json",
+    "input/payment-short-long": "payment-short-long.xml"
+  },
+  "legacyPaths": {
+    "native-payment-short-long.comparison.json": "comparison/native-payment-short-long",
+    "payment-short-long.pp-0.90.0.json": "oracle/payment-short-long",
+    "payment-short-long.xml": "input/payment-short-long"
+  },
+  "sha256": {
+    "native-payment-short-long.comparison.json": "1d22cd6bfbb7bc09fdf43599d8cfc43dd5e37fd36c901924a327f7a41954d45b",
+    "payment-short-long.pp-0.90.0.json": "a2f8aec001c1fc2793d86256e06db5698e72165dd90db6237c2ec4753c19a1da",
+    "payment-short-long.xml": "d17898008d88e20ec8fff270309f65b028ec6e52267b388af344d63d42d56f29"
+  }
+}

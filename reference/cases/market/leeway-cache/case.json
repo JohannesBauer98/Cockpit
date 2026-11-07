@@ -1,0 +1,19 @@
+{
+  "id": "market/leeway-cache",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-leeway-cache.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-leeway-cache": "native-leeway-cache.comparison.json"
+  },
+  "legacyPaths": {
+    "native-leeway-cache.comparison.json": "comparison/native-leeway-cache"
+  },
+  "sha256": {
+    "native-leeway-cache.comparison.json": "4224cc45c83830904916a54e190ac613528add696a70829d63bfe1fc20e3cf63"
+  }
+}

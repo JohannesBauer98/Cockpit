@@ -1,0 +1,41 @@
+{
+  "id": "pdf/apobank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Kauf01.txt",
+    "Verkauf01.txt"
+  ],
+  "oracle": "existing-security.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "oracle/existing-security": "existing-security.pp-0.90.0.json",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "apobank/Dividende01.txt": "input/Dividende01",
+    "apobank/Kauf01.txt": "input/Kauf01",
+    "apobank/NOTICE.md": "metadata/NOTICE.md",
+    "apobank/Verkauf01.txt": "input/Verkauf01",
+    "apobank/existing-security.pp-0.90.0.json": "oracle/existing-security",
+    "apobank/native.comparison.json": "comparison/native",
+    "apobank/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Dividende01.txt": "a4db6c39e6aa016d2cacd61cc8683fea8865eac58659c8a943c3de3f0e37ddfe",
+    "Kauf01.txt": "c1f29f0f82382e74454b5856b6d34bd76711996f0e943f2b347729bfd4365ee3",
+    "NOTICE.md": "965786f9064ceaf22e8fe7621e7067bfbdb8288642c68d16f8878ef97d06a116",
+    "Verkauf01.txt": "1bc7a5ea25e816473a883c9fbad92f304dee8953ed0f79a94cebbbd86a113d81",
+    "existing-security.pp-0.90.0.json": "7a176c972a54ee905c9149f7a5a172ab763325c7108a76002bb6666ffa62ccb3",
+    "native.comparison.json": "eeea8b9772b00e10b391948a9a2b5fd6d93f15c068e13edf6ba906eafc22f93f",
+    "original.pp-0.90.0.json": "3cd4bb2acdd8066a0e722c30ae527147fa38f21549b6184ed46c7ba733702d9b"
+  }
+}

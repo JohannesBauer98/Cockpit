@@ -1,0 +1,22 @@
+{
+  "id": "market/security-search-fixtures",
+  "module": "market",
+  "suite": "market.securitysearch",
+  "inputs": [],
+  "oracle": "security-search-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/security-search-fixtures.json": "security-search-fixtures.json",
+    "oracle/security-search-fixtures": "security-search-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "security-search-fixtures.json": "metadata/security-search-fixtures.json",
+    "security-search-fixtures.pp-0.90.0.json": "oracle/security-search-fixtures"
+  },
+  "sha256": {
+    "security-search-fixtures.json": "d82a62bb07c14c206d2a7442da942b6db4bf3f2f21734b8ebf8f8113eb58b633",
+    "security-search-fixtures.pp-0.90.0.json": "225b742b68d395182eb7163808f5b4ea0a5bfdbf889d8ec745475c9ef8ab2fbd"
+  }
+}

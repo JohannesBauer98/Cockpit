@@ -1,0 +1,19 @@
+{
+  "id": "planning/plan-preview-calendar",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "plan-preview-calendar.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/plan-preview-calendar": "plan-preview-calendar.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "plan-preview-calendar.pp-0.90.0.json": "oracle/plan-preview-calendar"
+  },
+  "sha256": {
+    "plan-preview-calendar.pp-0.90.0.json": "fa43e50dad76eff54102d4f413073e477326dfbdf00e72a130e4d0d7c73afcef"
+  }
+}

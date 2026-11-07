@@ -1,0 +1,33 @@
+{
+  "id": "pdf/freiburgerkantonalbank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kauf01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Kauf01": "Kauf01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "freiburgerkantonalbank/.gitattributes": "metadata/.gitattributes",
+    "freiburgerkantonalbank/Kauf01.txt": "input/Kauf01",
+    "freiburgerkantonalbank/NOTICE.md": "metadata/NOTICE.md",
+    "freiburgerkantonalbank/native.comparison.json": "comparison/native",
+    "freiburgerkantonalbank/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360",
+    "Kauf01.txt": "cecf6d2ec2c3f57ce6c6b6f41c588c5d2c3dcaddffe9fc4900053d1f59425832",
+    "NOTICE.md": "bf360f47c86a19751e70e03c271592c10b275e6e850f341c7a05097a279ed853",
+    "native.comparison.json": "d6a7a1c7f9a578f0098929dd0962eccfaf6471054e7677d73cde797d05fb9826",
+    "original.pp-0.90.0.json": "7b71a8768681622ffdd63b6f347a42cff80b87e9ab4e1d520eb95c94cb42c222"
+  }
+}

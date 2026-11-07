@@ -1,0 +1,21 @@
+{
+  "id": "transfers/transfer-in-before-out-next-day-fx",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "transfer-in-before-out-next-day-fx.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/transfer-in-before-out-next-day-fx": "transfer-in-before-out-next-day-fx.xml"
+  },
+  "legacyPaths": {
+    "transfer-in-before-out-next-day-fx.xml": "input/transfer-in-before-out-next-day-fx"
+  },
+  "sha256": {
+    "transfer-in-before-out-next-day-fx.xml": "a4c13ae5caac26c07b595ff1b4c971a321f9d5e47d02ef10eedad96162d96c8f"
+  }
+}

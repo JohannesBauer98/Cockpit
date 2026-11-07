@@ -1,0 +1,19 @@
+{
+  "id": "transfers/transfer-depot-view-eur-before-destination",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "transfer-depot-view-eur-before-destination.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-depot-view-eur-before-destination": "transfer-depot-view-eur-before-destination.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "transfer-depot-view-eur-before-destination.pp-0.90.0.json": "oracle/transfer-depot-view-eur-before-destination"
+  },
+  "sha256": {
+    "transfer-depot-view-eur-before-destination.pp-0.90.0.json": "76b9f01a0c138c1615d6654d4cf494be6a7de0ad81ff3105ce5c17326b962518"
+  }
+}

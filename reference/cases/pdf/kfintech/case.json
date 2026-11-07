@@ -1,0 +1,38 @@
+{
+  "id": "pdf/kfintech",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "consolidated_account_statement01.txt",
+    "consolidated_account_statement02.txt",
+    "consolidated_account_statement03.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/consolidated_account_statement01": "consolidated_account_statement01.txt",
+    "input/consolidated_account_statement02": "consolidated_account_statement02.txt",
+    "input/consolidated_account_statement03": "consolidated_account_statement03.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "kfintech/NOTICE.md": "metadata/NOTICE.md",
+    "kfintech/consolidated_account_statement01.txt": "input/consolidated_account_statement01",
+    "kfintech/consolidated_account_statement02.txt": "input/consolidated_account_statement02",
+    "kfintech/consolidated_account_statement03.txt": "input/consolidated_account_statement03",
+    "kfintech/native.comparison.json": "comparison/native",
+    "kfintech/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "NOTICE.md": "e474d125784a79924db68b74cae5b6de63fccfe6e346737c332c32b833eaaa1e",
+    "consolidated_account_statement01.txt": "aa4679b2dbd531e6ffa767505957733fa8564851da9d23b50b9005849813f759",
+    "consolidated_account_statement02.txt": "cff3a36d61fbd71355306348d5de95639ef49ebacb3d96df0464caecf7d9793b",
+    "consolidated_account_statement03.txt": "85824439417f4a9e6e66356495d2b3aa7a5b954831d82bf823ba8f026d0523e9",
+    "native.comparison.json": "83bb8790b6d4dfe622d691b4dfe295c2a91b8afc4cc2d171a1dcc27c6804e509",
+    "original.pp-0.90.0.json": "053df88c9e1fef280157f7dc149b9efb1f6b00de8027d55812de84c2d79225d8"
+  }
+}

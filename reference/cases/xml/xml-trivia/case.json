@@ -1,0 +1,24 @@
+{
+  "id": "xml/xml-trivia",
+  "module": "io",
+  "suite": "io.xml.xmltrivia",
+  "inputs": [
+    "xml-trivia.xml"
+  ],
+  "oracle": "xml-trivia.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/xml-trivia": "xml-trivia.pp-0.90.0.json",
+    "input/xml-trivia": "xml-trivia.xml"
+  },
+  "legacyPaths": {
+    "xml-trivia.pp-0.90.0.json": "oracle/xml-trivia",
+    "xml-trivia.xml": "input/xml-trivia"
+  },
+  "sha256": {
+    "xml-trivia.pp-0.90.0.json": "75ca371f039198371f8c7259e871215180158d10a09e46c7c32429b300d33d61",
+    "xml-trivia.xml": "6406943998a75921d69692904361cf942e9525fefddef32b7e770d0a9bfd0300"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "market/leeway-quote-fixtures",
+  "module": "market",
+  "suite": "market.quotecacheleeway",
+  "inputs": [],
+  "oracle": "leeway-quote-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/leeway-quote-fixtures.json": "leeway-quote-fixtures.json",
+    "oracle/leeway-quote-fixtures": "leeway-quote-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "leeway-quote-fixtures.json": "metadata/leeway-quote-fixtures.json",
+    "leeway-quote-fixtures.pp-0.90.0.json": "oracle/leeway-quote-fixtures"
+  },
+  "sha256": {
+    "leeway-quote-fixtures.json": "70bf3fe34ed8f7d1682d2e965f63c7e5ab5198cd6c3820ea81b903a5a40a111b",
+    "leeway-quote-fixtures.pp-0.90.0.json": "4cda2ca4df013e6e0f2cb9e3e51e7cb2e67261171dc6ab65637ab72f7a5f0092"
+  }
+}

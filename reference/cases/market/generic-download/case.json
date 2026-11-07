@@ -1,0 +1,19 @@
+{
+  "id": "market/generic-download",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-generic-download.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-generic-download": "native-generic-download.comparison.json"
+  },
+  "legacyPaths": {
+    "native-generic-download.comparison.json": "comparison/native-generic-download"
+  },
+  "sha256": {
+    "native-generic-download.comparison.json": "9e273945c57218a362fba600bb00e4d339e07688fe5d42d1307a8eb791b6372d"
+  }
+}

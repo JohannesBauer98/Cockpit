@@ -1,0 +1,24 @@
+{
+  "id": "payments/payment-fx-gross",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-fx-gross.xml"
+  ],
+  "oracle": "payment-fx-gross.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-fx-gross": "payment-fx-gross.pp-0.90.0.json",
+    "input/payment-fx-gross": "payment-fx-gross.xml"
+  },
+  "legacyPaths": {
+    "payment-fx-gross.pp-0.90.0.json": "oracle/payment-fx-gross",
+    "payment-fx-gross.xml": "input/payment-fx-gross"
+  },
+  "sha256": {
+    "payment-fx-gross.pp-0.90.0.json": "1b7231e52efa23575c317c180378e8120f8ca69c5f6ed02f30ce23ede2d6ecc7",
+    "payment-fx-gross.xml": "f4485c8659b4846b28558f37761cff803f40f662d19c9264927833a8ae1e9f54"
+  }
+}

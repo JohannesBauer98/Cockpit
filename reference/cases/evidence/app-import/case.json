@@ -1,0 +1,19 @@
+{
+  "id": "evidence/app-import",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-app-import.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-app-import": "native-app-import.comparison.json"
+  },
+  "legacyPaths": {
+    "native-app-import.comparison.json": "comparison/native-app-import"
+  },
+  "sha256": {
+    "native-app-import.comparison.json": "c71d41960f94f87289c61deb0c8f59e4ed8c2b1caac41b2611b22cde6d728250"
+  }
+}

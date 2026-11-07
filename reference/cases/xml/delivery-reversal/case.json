@@ -1,0 +1,19 @@
+{
+  "id": "xml/delivery-reversal",
+  "module": "io",
+  "suite": "io.xml.deliveryreversal",
+  "inputs": [],
+  "oracle": "delivery-reversal.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/delivery-reversal": "delivery-reversal.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "delivery-reversal.pp-0.90.0.json": "oracle/delivery-reversal"
+  },
+  "sha256": {
+    "delivery-reversal.pp-0.90.0.json": "bb638bae55118a0766531f77612afbf0adead66e22be3bdb96a49c0ecfd069bf"
+  }
+}

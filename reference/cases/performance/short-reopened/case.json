@@ -1,0 +1,24 @@
+{
+  "id": "performance/short-reopened",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "short-reopened.xml"
+  ],
+  "oracle": "short-reopened.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-reopened": "short-reopened.pp-0.90.0.json",
+    "input/short-reopened": "short-reopened.xml"
+  },
+  "legacyPaths": {
+    "short-reopened.pp-0.90.0.json": "oracle/short-reopened",
+    "short-reopened.xml": "input/short-reopened"
+  },
+  "sha256": {
+    "short-reopened.pp-0.90.0.json": "4d3a7ca033115b107f812d60d504b1992aff71e5f5ca860d241dff616fdc19f6",
+    "short-reopened.xml": "5e5f6c600ecf800b11264fb8ac13bd43aad7a5f39d59ee328609a8fd930fc30d"
+  }
+}

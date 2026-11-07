@@ -1,0 +1,19 @@
+{
+  "id": "market/json-filter-engine",
+  "module": "market",
+  "suite": "market.jsonfiltercancellation",
+  "inputs": [],
+  "oracle": "json-filter-engine.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/json-filter-engine": "json-filter-engine.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "json-filter-engine.pp-0.90.0.json": "oracle/json-filter-engine"
+  },
+  "sha256": {
+    "json-filter-engine.pp-0.90.0.json": "308c2ee9ba678a96c88f94cded16e6d8bb450d88235e01ef231dd30572b7a270"
+  }
+}

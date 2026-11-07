@@ -1,0 +1,21 @@
+{
+  "id": "dashboards/dashboard-series-selection-native",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "dashboard-series-selection-native.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/dashboard-series-selection-native": "dashboard-series-selection-native.xml"
+  },
+  "legacyPaths": {
+    "dashboard-series-selection-native.xml": "input/dashboard-series-selection-native"
+  },
+  "sha256": {
+    "dashboard-series-selection-native.xml": "22c334613a78b056151759745fd339f91dd4ca7d62754b3dfb8f927a2ef633d4"
+  }
+}

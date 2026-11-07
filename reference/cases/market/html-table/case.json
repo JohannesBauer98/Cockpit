@@ -1,0 +1,19 @@
+{
+  "id": "market/html-table",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-html-table.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-html-table": "native-html-table.comparison.json"
+  },
+  "legacyPaths": {
+    "native-html-table.comparison.json": "comparison/native-html-table"
+  },
+  "sha256": {
+    "native-html-table.comparison.json": "a6931457461b824d1e84d731c2d7eb1b977d709d9c59c8b43ab13fa62b351dba"
+  }
+}

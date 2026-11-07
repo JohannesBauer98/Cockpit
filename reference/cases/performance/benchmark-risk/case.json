@@ -1,0 +1,19 @@
+{
+  "id": "performance/benchmark-risk",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "benchmark-risk.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/benchmark-risk": "benchmark-risk.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "benchmark-risk.pp-0.90.0.json": "oracle/benchmark-risk"
+  },
+  "sha256": {
+    "benchmark-risk.pp-0.90.0.json": "ed722cf2d5ffb754942ad57f22bbfe773c400d08482db95c0b9fc36930e31ba3"
+  }
+}

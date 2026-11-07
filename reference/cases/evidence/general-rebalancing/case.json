@@ -1,0 +1,19 @@
+{
+  "id": "evidence/general-rebalancing",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-general-rebalancing.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-general-rebalancing": "native-general-rebalancing.comparison.json"
+  },
+  "legacyPaths": {
+    "native-general-rebalancing.comparison.json": "comparison/native-general-rebalancing"
+  },
+  "sha256": {
+    "native-general-rebalancing.comparison.json": "984a58ed80ad852055c735d5a3779e0aaf1842d745ec146c7cf49da4306b0a2b"
+  }
+}

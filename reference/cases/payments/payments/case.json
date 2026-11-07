@@ -1,0 +1,19 @@
+{
+  "id": "payments/payments",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "payments.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payments": "payments.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "payments.pp-0.90.0.json": "oracle/payments"
+  },
+  "sha256": {
+    "payments.pp-0.90.0.json": "882278ee9c4f52830d9b304aa1a3d57d3774d53f7063cdc52aab39bd63a84ea0"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "pdf/orangebank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "orangebank/.gitattributes": "metadata/.gitattributes",
+    "orangebank/Kontoauszug01.txt": "input/Kontoauszug01",
+    "orangebank/NOTICE.md": "metadata/NOTICE.md",
+    "orangebank/native.comparison.json": "comparison/native",
+    "orangebank/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "Kontoauszug01.txt": "a9d8854d5b0265044479108dcedcab6b93e1e04c2f5eaba1e22277b26d5df4aa",
+    "NOTICE.md": "ffd0646337adb0653dc4a8c01d5a098fc259be6de0ef714b2c26d1a356acd83d",
+    "native.comparison.json": "4fa35834396d68d7128a9ff2a6030481b5c19aa3872f30da1892fa030b2b79e9",
+    "original.pp-0.90.0.json": "9c121178418d63a5aab00be727a6317d97fcfa353b0cdd648591e3aa152af327"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "evidence/pdf-corpus",
+  "module": "io",
+  "suite": "io.pdf.nativepdfcorpus",
+  "inputs": [],
+  "oracle": "pdf-corpus.pp-0.90.0.json",
+  "comparison": "native-pdf-corpus.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-pdf-corpus": "native-pdf-corpus.comparison.json",
+    "oracle/pdf-corpus": "pdf-corpus.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "native-pdf-corpus.comparison.json": "comparison/native-pdf-corpus",
+    "pdf-corpus.pp-0.90.0.json": "oracle/pdf-corpus"
+  },
+  "sha256": {
+    "native-pdf-corpus.comparison.json": "28584d95f09a5e1dae1ff3ce512be844be05ed66abdf5c56ea83266fe6e48632",
+    "pdf-corpus.pp-0.90.0.json": "7332da390a9a7d5a17073ed511afa5995d8da7a958e2cd68a13a388fe7f1c7d0"
+  }
+}

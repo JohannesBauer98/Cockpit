@@ -1,0 +1,37 @@
+{
+  "id": "pdf/thurgauerkantonalbank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kauf01.txt",
+    "synthetic-fx-rounding.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kauf01": "Kauf01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/synthetic-fx-rounding": "synthetic-fx-rounding.txt",
+    "oracle/synthetic": "synthetic.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "thurgauerkantonalbank/Kauf01.txt": "input/Kauf01",
+    "thurgauerkantonalbank/NOTICE.md": "metadata/NOTICE.md",
+    "thurgauerkantonalbank/native.comparison.json": "comparison/native",
+    "thurgauerkantonalbank/original.pp-0.90.0.json": "oracle/original",
+    "thurgauerkantonalbank/synthetic-fx-rounding.txt": "input/synthetic-fx-rounding",
+    "thurgauerkantonalbank/synthetic.pp-0.90.0.json": "oracle/synthetic"
+  },
+  "sha256": {
+    "Kauf01.txt": "d8570b8e50b440ad523bacf73b4387d0d8a616dc3b0ef061aa7a222c2c99bf2c",
+    "NOTICE.md": "193ef64c2377e08d622ac0ae7359923dcf582c1166dac90d3967ce8efa11a6d6",
+    "native.comparison.json": "af90ad70e2c578450a0248868f6fcef2a9a985b2acc57aeea784505398b05c3b",
+    "original.pp-0.90.0.json": "59fdabfea2ebcf550d4ca3404a4754a479d63273d9fee4fce90b57099d09a5eb",
+    "synthetic-fx-rounding.txt": "fe9e62c5db12c2c4bb2097f330483b097a6250a6266fe7d9125321a081cdaed2",
+    "synthetic.pp-0.90.0.json": "45a2dba31ec7d51704038a3aca9b04ef04f9cd538aae6fb7eede4bf4e4311a72"
+  }
+}

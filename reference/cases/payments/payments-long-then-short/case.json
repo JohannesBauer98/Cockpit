@@ -1,0 +1,24 @@
+{
+  "id": "payments/payments-long-then-short",
+  "module": "core",
+  "suite": "core.paymentsboundary",
+  "inputs": [
+    "payments-long-then-short.xml"
+  ],
+  "oracle": "payments-long-then-short.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payments-long-then-short": "payments-long-then-short.pp-0.90.0.json",
+    "input/payments-long-then-short": "payments-long-then-short.xml"
+  },
+  "legacyPaths": {
+    "payments-long-then-short.pp-0.90.0.json": "oracle/payments-long-then-short",
+    "payments-long-then-short.xml": "input/payments-long-then-short"
+  },
+  "sha256": {
+    "payments-long-then-short.pp-0.90.0.json": "9ba76c9a40fa8b928dc4a2f0efab1e774ad0559df002bb410f15a5872e778545",
+    "payments-long-then-short.xml": "386aaa1c93b107bcc70902490dad65925677148abf953862b6d726ca25bd0a5a"
+  }
+}

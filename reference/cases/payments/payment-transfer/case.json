@@ -1,0 +1,24 @@
+{
+  "id": "payments/payment-transfer",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-transfer.xml"
+  ],
+  "oracle": "payment-transfer.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-transfer": "payment-transfer.pp-0.90.0.json",
+    "input/payment-transfer": "payment-transfer.xml"
+  },
+  "legacyPaths": {
+    "payment-transfer.pp-0.90.0.json": "oracle/payment-transfer",
+    "payment-transfer.xml": "input/payment-transfer"
+  },
+  "sha256": {
+    "payment-transfer.pp-0.90.0.json": "ceac09b75a23104138cbeabcc346ade7629fbd98af2d03d702ca168cb28e85b9",
+    "payment-transfer.xml": "d5048f0b85782f5b216683ed871a8e783b4130138e468709e2a43512ff604859"
+  }
+}

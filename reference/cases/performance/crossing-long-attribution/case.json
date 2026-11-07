@@ -1,0 +1,19 @@
+{
+  "id": "performance/crossing-long-attribution",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "crossing-long-attribution.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/crossing-long-attribution": "crossing-long-attribution.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "crossing-long-attribution.pp-0.90.0.json": "oracle/crossing-long-attribution"
+  },
+  "sha256": {
+    "crossing-long-attribution.pp-0.90.0.json": "bc01ea28e3f0dc083c291892d17ee14e298bb8080f0addde70803dce0ce449bc"
+  }
+}

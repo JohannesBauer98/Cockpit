@@ -1,0 +1,19 @@
+{
+  "id": "csv/synthetic-csv-fx-scenarios",
+  "module": "io",
+  "suite": "io.csv.csvfx",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/synthetic-csv-fx-scenarios.json": "synthetic-csv-fx-scenarios.json"
+  },
+  "legacyPaths": {
+    "importers/synthetic-csv-fx-scenarios.json": "metadata/synthetic-csv-fx-scenarios.json"
+  },
+  "sha256": {
+    "synthetic-csv-fx-scenarios.json": "16449f618f4cbface77db49fcb7058230d77171b3283c0558b480ef091de205d"
+  }
+}

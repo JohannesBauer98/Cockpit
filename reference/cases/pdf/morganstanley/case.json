@@ -1,0 +1,58 @@
+{
+  "id": "pdf/morganstanley",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountSummary01.txt",
+    "DividendReinvestment01.txt",
+    "DividendReinvestment02.txt",
+    "QuarterlyStatement01.txt",
+    "QuarterlyStatement02.txt",
+    "Release01.txt",
+    "Release02.txt",
+    "Release03.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/AccountSummary01": "AccountSummary01.txt",
+    "input/DividendReinvestment01": "DividendReinvestment01.txt",
+    "input/DividendReinvestment02": "DividendReinvestment02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/QuarterlyStatement01": "QuarterlyStatement01.txt",
+    "input/QuarterlyStatement02": "QuarterlyStatement02.txt",
+    "input/Release01": "Release01.txt",
+    "input/Release02": "Release02.txt",
+    "input/Release03": "Release03.txt",
+    "metadata/coverage.json": "coverage.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "morganstanley/AccountSummary01.txt": "input/AccountSummary01",
+    "morganstanley/DividendReinvestment01.txt": "input/DividendReinvestment01",
+    "morganstanley/DividendReinvestment02.txt": "input/DividendReinvestment02",
+    "morganstanley/NOTICE.md": "metadata/NOTICE.md",
+    "morganstanley/QuarterlyStatement01.txt": "input/QuarterlyStatement01",
+    "morganstanley/QuarterlyStatement02.txt": "input/QuarterlyStatement02",
+    "morganstanley/Release01.txt": "input/Release01",
+    "morganstanley/Release02.txt": "input/Release02",
+    "morganstanley/Release03.txt": "input/Release03",
+    "morganstanley/coverage.json": "metadata/coverage.json",
+    "morganstanley/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "AccountSummary01.txt": "ee4b5c01f721476650fe5012517c334de8d00cb901b2dff9e1097366d15ca492",
+    "DividendReinvestment01.txt": "ac0fcd73e97911e51f903898c2545ddb0f461b19e0baf16011f615bcb6d9aa36",
+    "DividendReinvestment02.txt": "28072ca4d21d8950d5a4b78b3770f4f43cc148a61e4fe96474683f34fa98e949",
+    "NOTICE.md": "37bae29fd655b968ed5889d5d2d050d9f50ca158106a0b536d96464ec62f67b5",
+    "QuarterlyStatement01.txt": "e856564e4b8af6cb2cd423618fa68bad69a16ac84ebffaae30ad91d988e730bd",
+    "QuarterlyStatement02.txt": "a52a8fe693bd44de1659773cc76f32e92dd2e726fb2fa58581b45df227b3ba04",
+    "Release01.txt": "320a94ef068488f2e23c797b94f8abf64c13879df4e2fcf27bf39ece4ef9b335",
+    "Release02.txt": "01426db0594611308be86d76cea7004248fd4fdace10e968f2d8a070b40e81e8",
+    "Release03.txt": "d863abecd47e0fd8135cd2ccdf19aa66b14ba3ce8393be2d23d4fcab97e5a0d9",
+    "coverage.json": "5e6fd090b038f23f6bd97367ff51e8e6ed1a37da5b6109a53adf919df3123e20",
+    "original.pp-0.90.0.json": "70659347468f13f1cb1b8b73c4ffc31b7137ffaf22c3ee1ceacd5ceb68230205"
+  }
+}

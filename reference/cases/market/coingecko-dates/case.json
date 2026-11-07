@@ -1,0 +1,22 @@
+{
+  "id": "market/coingecko-dates",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "coingecko-dates.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/coingecko-dates.json": "coingecko-dates.json",
+    "oracle/coingecko-dates": "coingecko-dates.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "coingecko-dates.json": "metadata/coingecko-dates.json",
+    "coingecko-dates.pp-0.90.0.json": "oracle/coingecko-dates"
+  },
+  "sha256": {
+    "coingecko-dates.json": "9a74390152ec109760484437432dee5514f8630d2e9c19c7ba340de05ca99747",
+    "coingecko-dates.pp-0.90.0.json": "7efb75e8e6d49b032b3b78042d822099928422ecd07c707ae5a586f6dec38432"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "performance/crossing-attribution",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "crossing-attribution.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/crossing-attribution": "crossing-attribution.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "crossing-attribution.pp-0.90.0.json": "oracle/crossing-attribution"
+  },
+  "sha256": {
+    "crossing-attribution.pp-0.90.0.json": "9989136ac9e9fb3ee129ed564893f0d12e64ce7e181f541443da0952cdfecd34"
+  }
+}

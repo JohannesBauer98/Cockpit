@@ -1,0 +1,27 @@
+{
+  "id": "transfers/transfer-in-before-out",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "transfer-in-before-out.xml"
+  ],
+  "oracle": "transfer-in-before-out.pp-0.90.0.json",
+  "comparison": "native-transfer-in-before-out.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-transfer-in-before-out": "native-transfer-in-before-out.comparison.json",
+    "oracle/transfer-in-before-out": "transfer-in-before-out.pp-0.90.0.json",
+    "input/transfer-in-before-out": "transfer-in-before-out.xml"
+  },
+  "legacyPaths": {
+    "native-transfer-in-before-out.comparison.json": "comparison/native-transfer-in-before-out",
+    "transfer-in-before-out.pp-0.90.0.json": "oracle/transfer-in-before-out",
+    "transfer-in-before-out.xml": "input/transfer-in-before-out"
+  },
+  "sha256": {
+    "native-transfer-in-before-out.comparison.json": "ad8c6edbbf1ea7f8828948de79d401a16be9d37abb435fd7120240522f5f73c7",
+    "transfer-in-before-out.pp-0.90.0.json": "7d3a371e586cedbb9311d79296699e4cb4279502762ff2a426d62ac3d7177842",
+    "transfer-in-before-out.xml": "1b89a681915857e0caf5dd095b2d5b20d2ee514d5c45e5e34be7547acefbfcff"
+  }
+}

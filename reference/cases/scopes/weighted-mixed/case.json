@@ -1,0 +1,19 @@
+{
+  "id": "scopes/weighted-mixed",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "weighted-mixed.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-mixed": "weighted-mixed.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "weighted-mixed.pp-0.90.0.json": "oracle/weighted-mixed"
+  },
+  "sha256": {
+    "weighted-mixed.pp-0.90.0.json": "2ef43f669223daaef3c3f043d960b1b32ce5d2e30011a4892c59240012dc5142"
+  }
+}

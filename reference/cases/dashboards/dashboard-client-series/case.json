@@ -1,0 +1,19 @@
+{
+  "id": "dashboards/dashboard-client-series",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "dashboard-client-series.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dashboard-client-series": "dashboard-client-series.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "dashboard-client-series.pp-0.90.0.json": "oracle/dashboard-client-series"
+  },
+  "sha256": {
+    "dashboard-client-series.pp-0.90.0.json": "356b3cb867d05ce716622a5fc0e231bbd14d4ae42a99343ec5ee8aa83165b906"
+  }
+}

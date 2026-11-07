@@ -1,0 +1,24 @@
+{
+  "id": "rebalancing/rebalance-multiple",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "rebalance-multiple.xml"
+  ],
+  "oracle": "rebalance-multiple.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-multiple": "rebalance-multiple.pp-0.90.0.json",
+    "input/rebalance-multiple": "rebalance-multiple.xml"
+  },
+  "legacyPaths": {
+    "rebalance-multiple.pp-0.90.0.json": "oracle/rebalance-multiple",
+    "rebalance-multiple.xml": "input/rebalance-multiple"
+  },
+  "sha256": {
+    "rebalance-multiple.pp-0.90.0.json": "c3b1297497e234a6291ce032358413619962e1c612ffa4022a098f07cc0e0821",
+    "rebalance-multiple.xml": "74e2f0ab15ee687f36f27eaf1e5117898d41c026297142089890ae1c1a453f94"
+  }
+}

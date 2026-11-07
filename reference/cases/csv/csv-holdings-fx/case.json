@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-holdings-fx",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "csv-holdings-fx.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/csv-holdings-fx": "csv-holdings-fx.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "csv-holdings-fx.pp-0.90.0.json": "oracle/csv-holdings-fx"
+  },
+  "sha256": {
+    "csv-holdings-fx.pp-0.90.0.json": "1a443c0ffa6dfd8d9343674bfde528091a51a4c27e00a7cd38a7276164994e8e"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "market/additional-public-feeds",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-additional-public-feeds.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-additional-public-feeds": "native-additional-public-feeds.comparison.json"
+  },
+  "legacyPaths": {
+    "native-additional-public-feeds.comparison.json": "comparison/native-additional-public-feeds"
+  },
+  "sha256": {
+    "native-additional-public-feeds.comparison.json": "4d7ea5aec45fac62794c8dbd712934bf78f3373dc04912911106ac0ca9054c53"
+  }
+}

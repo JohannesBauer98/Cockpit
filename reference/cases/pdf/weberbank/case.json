@@ -1,0 +1,61 @@
+{
+  "id": "pdf/weberbank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Dividende03.txt",
+    "Dividende04.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Verkauf01.txt",
+    "Verkauf02.txt"
+  ],
+  "oracle": "existing-security.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Dividende02": "Dividende02.txt",
+    "input/Dividende03": "Dividende03.txt",
+    "input/Dividende04": "Dividende04.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "input/Verkauf02": "Verkauf02.txt",
+    "oracle/existing-security": "existing-security.pp-0.90.0.json",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "weberbank/Dividende01.txt": "input/Dividende01",
+    "weberbank/Dividende02.txt": "input/Dividende02",
+    "weberbank/Dividende03.txt": "input/Dividende03",
+    "weberbank/Dividende04.txt": "input/Dividende04",
+    "weberbank/Kauf01.txt": "input/Kauf01",
+    "weberbank/Kauf02.txt": "input/Kauf02",
+    "weberbank/NOTICE.md": "metadata/NOTICE.md",
+    "weberbank/Verkauf01.txt": "input/Verkauf01",
+    "weberbank/Verkauf02.txt": "input/Verkauf02",
+    "weberbank/existing-security.pp-0.90.0.json": "oracle/existing-security",
+    "weberbank/native.comparison.json": "comparison/native",
+    "weberbank/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Dividende01.txt": "5b44bfb87d3f23410fa34596d2788c930be83fc2556fe8dbccbe13bdd0e80735",
+    "Dividende02.txt": "be3902930bdcafb29be4da53db9aee73984a289e2af57259b026867d6c1ee416",
+    "Dividende03.txt": "a4ffacfe16b3cb0e624b97537b1e30e3f86ae0f0562c0f71c71387c391f81774",
+    "Dividende04.txt": "217fff0b40dabf9c2955f6909c8a5005293e76dff49aea805ee84dde1faa6c6e",
+    "Kauf01.txt": "9657f3d9991d42b543996559cfba68ca89c14e7a2e892e2c12c04f04bb1aace4",
+    "Kauf02.txt": "858fe6d170897d141dad258c3175f2fb66e89a7d8a7fc8fc276f3ebc3102e4a5",
+    "NOTICE.md": "f3531ca878b56ec6b9bb88f1f22b5b9c046750fbd2f4192f570cc6ace29ca0af",
+    "Verkauf01.txt": "0cf073bc640dc79a062f835b4b4ea43e0167ff57b9c1434228197b473ff8c81a",
+    "Verkauf02.txt": "affd3c4fd607156c0ebabf6fa7388880df71745a1efda3ebc8204cc9ffcac35a",
+    "existing-security.pp-0.90.0.json": "3cdba26e01517a73237ef9549c9b6b97be9c18ba1b7595de262c803e55498bdf",
+    "native.comparison.json": "6a89b61a8ec6f60e50d86535df92f1d03132d09714301591becec85ed769f671",
+    "original.pp-0.90.0.json": "5e6461cc6dd159ed8caf2efd44f533316309b5da4419b6ab2a867e91145a94f3"
+  }
+}

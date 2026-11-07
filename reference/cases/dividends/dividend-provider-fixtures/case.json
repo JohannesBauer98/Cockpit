@@ -1,0 +1,22 @@
+{
+  "id": "dividends/dividend-provider-fixtures",
+  "module": "market",
+  "suite": "market.dividendprovider",
+  "inputs": [],
+  "oracle": "dividend-provider-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/dividend-provider-fixtures.json": "dividend-provider-fixtures.json",
+    "oracle/dividend-provider-fixtures": "dividend-provider-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "dividend-provider-fixtures.json": "metadata/dividend-provider-fixtures.json",
+    "dividend-provider-fixtures.pp-0.90.0.json": "oracle/dividend-provider-fixtures"
+  },
+  "sha256": {
+    "dividend-provider-fixtures.json": "4a1bb80e41c8c384057d6b5b03d9a51e6bda401d558589809cd6a3b942ab09f9",
+    "dividend-provider-fixtures.pp-0.90.0.json": "e945f8f08051c04bcf8ab40b615ec40a115d226af74ba935a0a02c2cc77ab995"
+  }
+}

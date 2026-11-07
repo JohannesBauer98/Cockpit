@@ -1,0 +1,24 @@
+{
+  "id": "performance/short-transfer",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "short-transfer.xml"
+  ],
+  "oracle": "short-transfer.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-transfer": "short-transfer.pp-0.90.0.json",
+    "input/short-transfer": "short-transfer.xml"
+  },
+  "legacyPaths": {
+    "short-transfer.pp-0.90.0.json": "oracle/short-transfer",
+    "short-transfer.xml": "input/short-transfer"
+  },
+  "sha256": {
+    "short-transfer.pp-0.90.0.json": "7b7def24bd4b6a3f3d491c9883304392f1afed2a7065a68c18415680af256405",
+    "short-transfer.xml": "0149503a50325c88f5121b6d26e5a2ab24525afa9cc8184f5c7934ec56eb11b4"
+  }
+}

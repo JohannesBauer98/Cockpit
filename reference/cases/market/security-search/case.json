@@ -1,0 +1,19 @@
+{
+  "id": "market/security-search",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-security-search.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-security-search": "native-security-search.comparison.json"
+  },
+  "legacyPaths": {
+    "native-security-search.comparison.json": "comparison/native-security-search"
+  },
+  "sha256": {
+    "native-security-search.comparison.json": "d2c3ba774ffb8a6a0fbdccf02a63f9af91f376fa2987af0c97ff8e9bc8d21286"
+  }
+}

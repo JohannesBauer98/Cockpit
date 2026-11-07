@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-security-fixtures",
+  "module": "io",
+  "suite": "io.csv.securitycsv",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/csv-security-fixtures.json": "csv-security-fixtures.json"
+  },
+  "legacyPaths": {
+    "csv-security-fixtures.json": "metadata/csv-security-fixtures.json"
+  },
+  "sha256": {
+    "csv-security-fixtures.json": "cd1413139c0d69fbafc2fcad4ee36fbb6de391b3b533d27d481b379839bfef2d"
+  }
+}

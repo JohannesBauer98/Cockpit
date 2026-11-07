@@ -1,0 +1,45 @@
+{
+  "id": "pdf/debituminvestments",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountStatement01.txt",
+    "AccountStatement02.txt",
+    "probes/WithoutInterestOrTax.txt",
+    "probes/WithoutWithholding.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/AccountStatement01": "AccountStatement01.txt",
+    "input/AccountStatement02": "AccountStatement02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/probes/WithoutInterestOrTax": "probes/WithoutInterestOrTax.txt",
+    "input/probes/WithoutWithholding": "probes/WithoutWithholding.txt",
+    "oracle/probes/original": "probes/original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "debituminvestments/AccountStatement01.txt": "input/AccountStatement01",
+    "debituminvestments/AccountStatement02.txt": "input/AccountStatement02",
+    "debituminvestments/NOTICE.md": "metadata/NOTICE.md",
+    "debituminvestments/native.comparison.json": "comparison/native",
+    "debituminvestments/original.pp-0.90.0.json": "oracle/original",
+    "debituminvestments/probes/WithoutInterestOrTax.txt": "input/probes/WithoutInterestOrTax",
+    "debituminvestments/probes/WithoutWithholding.txt": "input/probes/WithoutWithholding",
+    "debituminvestments/probes/original.pp-0.90.0.json": "oracle/probes/original"
+  },
+  "sha256": {
+    "AccountStatement01.txt": "d787f3c9c0df3585a3ec3e31a73d22fae7a98670889cfdba2f46c98730565ca7",
+    "AccountStatement02.txt": "17f7fdf91f14f806cec5e4794376de5acb9c495fcf7218e55f303ec685828e6f",
+    "NOTICE.md": "2fd0b2ec1d46f04de16e46ea8ee8474ad2ccda7998056411f89a98cb049d54bf",
+    "native.comparison.json": "520ce7ce0596c238efc611883352563ce487e671f23c53b00ec609efcc0a3f96",
+    "original.pp-0.90.0.json": "60f9dd30f5084888407c0c6d08b2335e2c6ba33e03f04a36c8bd1ae54d900139",
+    "probes/WithoutInterestOrTax.txt": "de550ae32333d967c786e5f83c78f68aa42053de83f9cf913683bde8e5d0edcd",
+    "probes/WithoutWithholding.txt": "a6ccaa0cd702da508d71cac9dcaf9058e426655506adb4253b65c4250374a35f",
+    "probes/original.pp-0.90.0.json": "2769c23cf823818f1311b640253f1e7b8addfb12afa60e186c5f2dcc40f21e2c"
+  }
+}

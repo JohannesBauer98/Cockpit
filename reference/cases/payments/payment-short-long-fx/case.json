@@ -1,0 +1,24 @@
+{
+  "id": "payments/payment-short-long-fx",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-short-long-fx.xml"
+  ],
+  "oracle": "payment-short-long-fx.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-short-long-fx": "payment-short-long-fx.pp-0.90.0.json",
+    "input/payment-short-long-fx": "payment-short-long-fx.xml"
+  },
+  "legacyPaths": {
+    "payment-short-long-fx.pp-0.90.0.json": "oracle/payment-short-long-fx",
+    "payment-short-long-fx.xml": "input/payment-short-long-fx"
+  },
+  "sha256": {
+    "payment-short-long-fx.pp-0.90.0.json": "b163f51bd22117d93836bd4c384c83c36c7cb4729afd37c9d32db19ed8597484",
+    "payment-short-long-fx.xml": "f33bae700ecded3f48ebe5ba78533bc4b848cbda22d6bd76c151fe76f684d870"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "planning/plan-preview",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-plan-preview.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-plan-preview": "native-plan-preview.comparison.json"
+  },
+  "legacyPaths": {
+    "native-plan-preview.comparison.json": "comparison/native-plan-preview"
+  },
+  "sha256": {
+    "native-plan-preview.comparison.json": "036bde47f3180fbd0440957105288c423201a92b76b2b4dc5316f63466088341"
+  }
+}

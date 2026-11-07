@@ -1,0 +1,41 @@
+{
+  "id": "pdf/bank99",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt",
+    "probes/Jahreswechsel.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/probes/Jahreswechsel": "probes/Jahreswechsel.txt",
+    "oracle/probes/original": "probes/original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "bank99/Kontoauszug01.txt": "input/Kontoauszug01",
+    "bank99/Kontoauszug02.txt": "input/Kontoauszug02",
+    "bank99/NOTICE.md": "metadata/NOTICE.md",
+    "bank99/native.comparison.json": "comparison/native",
+    "bank99/original.pp-0.90.0.json": "oracle/original",
+    "bank99/probes/Jahreswechsel.txt": "input/probes/Jahreswechsel",
+    "bank99/probes/original.pp-0.90.0.json": "oracle/probes/original"
+  },
+  "sha256": {
+    "Kontoauszug01.txt": "43c1fd17034408569e43bd183954ee6a63f209ed96d33861ea6481637701ec16",
+    "Kontoauszug02.txt": "3d6f681dea6599d03d2500abde00399b3bf21252a356331a4ff903a34adb6e5a",
+    "NOTICE.md": "ad4ee77f66bd2511d25dfd2fdefc897044a517dbdc5ccc6ad33950b395d63112",
+    "native.comparison.json": "b2067aba13b2b4c90e033be0e4f45fd1e4bc9bbb095672d0cfdc62a03213e396",
+    "original.pp-0.90.0.json": "0d9aaadb275462c81f7ca9c7c5ef0e9cd26e7067602123b2ca53f1f6ccab39eb",
+    "probes/Jahreswechsel.txt": "bababb1c46fa18a36cc3127235ae1db38f5cda63071329072b218fb8fad31bde",
+    "probes/original.pp-0.90.0.json": "ee5c1da954fd364c06de28db63f13b6164a2ed2b9141dfdd9b2fc3aa49c7df7b"
+  }
+}

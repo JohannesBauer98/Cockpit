@@ -1,0 +1,19 @@
+{
+  "id": "csv/synthetic-csv-explicit-matrix",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/synthetic-csv-explicit-matrix.json": "synthetic-csv-explicit-matrix.json"
+  },
+  "legacyPaths": {
+    "importers/synthetic-csv-explicit-matrix.json": "metadata/synthetic-csv-explicit-matrix.json"
+  },
+  "sha256": {
+    "synthetic-csv-explicit-matrix.json": "1b11fb9f8ba57efb1c81811d184d8a053d8be066a7cb6cb9b22a6607e1c37e95"
+  }
+}

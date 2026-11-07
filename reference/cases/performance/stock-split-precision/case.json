@@ -1,0 +1,19 @@
+{
+  "id": "performance/stock-split-precision",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "stock-split-precision.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/stock-split-precision": "stock-split-precision.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "stock-split-precision.pp-0.90.0.json": "oracle/stock-split-precision"
+  },
+  "sha256": {
+    "stock-split-precision.pp-0.90.0.json": "52c269062f1c3fa1ce40e632f704906ef41664eef7792b192a552b579d7093e9"
+  }
+}

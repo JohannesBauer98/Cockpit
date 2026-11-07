@@ -1,0 +1,24 @@
+{
+  "id": "dashboards/dashboard-reorder",
+  "module": "io",
+  "suite": "io.xml.dashboardreorder",
+  "inputs": [
+    "dashboard-reorder.xml"
+  ],
+  "oracle": null,
+  "comparison": "native-dashboard-reorder.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/dashboard-reorder": "dashboard-reorder.xml",
+    "comparison/native-dashboard-reorder": "native-dashboard-reorder.comparison.json"
+  },
+  "legacyPaths": {
+    "dashboard-reorder.xml": "input/dashboard-reorder",
+    "native-dashboard-reorder.comparison.json": "comparison/native-dashboard-reorder"
+  },
+  "sha256": {
+    "dashboard-reorder.xml": "8e012048f3fc8c2001cfcd86328fd923607c3594d1d290a0bb2838ce8f31eff4",
+    "native-dashboard-reorder.comparison.json": "2bcb10a73ae04248232c9b30a76ad6f4009f6d68ba6a17e422af9bb7d5dfadab"
+  }
+}

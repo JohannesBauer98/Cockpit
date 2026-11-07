@@ -1,0 +1,19 @@
+{
+  "id": "csv/synthetic-csv-additional-fx",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/synthetic-csv-additional-fx.json": "synthetic-csv-additional-fx.json"
+  },
+  "legacyPaths": {
+    "importers/synthetic-csv-additional-fx.json": "metadata/synthetic-csv-additional-fx.json"
+  },
+  "sha256": {
+    "synthetic-csv-additional-fx.json": "1b6be2a0e3bd61fa0c3a1c501aae477dae41a67bd10ee593a355c31dedb33997"
+  }
+}

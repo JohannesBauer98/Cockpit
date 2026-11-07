@@ -1,0 +1,19 @@
+{
+  "id": "evidence/latest-roundtrip",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-latest-roundtrip.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-latest-roundtrip": "native-latest-roundtrip.comparison.json"
+  },
+  "legacyPaths": {
+    "native-latest-roundtrip.comparison.json": "comparison/native-latest-roundtrip"
+  },
+  "sha256": {
+    "native-latest-roundtrip.comparison.json": "87ab61fafdb4a9fe11ed9c316fda317847c82716e52b7b2b321b6f9f61612624"
+  }
+}

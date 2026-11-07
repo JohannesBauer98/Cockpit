@@ -1,0 +1,19 @@
+{
+  "id": "market/provider-separation",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-provider-separation.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-provider-separation": "native-provider-separation.comparison.json"
+  },
+  "legacyPaths": {
+    "native-provider-separation.comparison.json": "comparison/native-provider-separation"
+  },
+  "sha256": {
+    "native-provider-separation.comparison.json": "6e7bfd91015b53bc102d933d3c532b9b9e4ad5ed06924d25c4618702e558595d"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "transfers/transfer-in-before-out-group-half-fx",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "transfer-in-before-out-group-half-fx.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-in-before-out-group-half-fx": "transfer-in-before-out-group-half-fx.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "transfer-in-before-out-group-half-fx.pp-0.90.0.json": "oracle/transfer-in-before-out-group-half-fx"
+  },
+  "sha256": {
+    "transfer-in-before-out-group-half-fx.pp-0.90.0.json": "d0abb869d4296c8913d7cfe82af8e419be93d6da501a87c83482f30a41756fa6"
+  }
+}

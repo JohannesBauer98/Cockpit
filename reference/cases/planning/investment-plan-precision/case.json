@@ -1,0 +1,19 @@
+{
+  "id": "planning/investment-plan-precision",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "investment-plan-precision.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/investment-plan-precision": "investment-plan-precision.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "investment-plan-precision.pp-0.90.0.json": "oracle/investment-plan-precision"
+  },
+  "sha256": {
+    "investment-plan-precision.pp-0.90.0.json": "2fdf91b038438ca3ab0fa3974688c08e9b5c718ad9898d74c1c8ba7aaf0d76e9"
+  }
+}

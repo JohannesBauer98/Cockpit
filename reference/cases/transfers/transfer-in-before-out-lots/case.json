@@ -1,0 +1,19 @@
+{
+  "id": "transfers/transfer-in-before-out-lots",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "transfer-in-before-out-lots.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-in-before-out-lots": "transfer-in-before-out-lots.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "transfer-in-before-out-lots.pp-0.90.0.json": "oracle/transfer-in-before-out-lots"
+  },
+  "sha256": {
+    "transfer-in-before-out-lots.pp-0.90.0.json": "756d56f039031ecb6a2b1f358ca5c3ddb084f919d3023f7278c392236176b9ea"
+  }
+}

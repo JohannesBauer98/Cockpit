@@ -1,0 +1,40 @@
+{
+  "id": "flex/ibflex-trade-categories",
+  "module": "io",
+  "suite": "io.flex.ibflexcategories",
+  "inputs": [
+    "certificate.xml",
+    "fund.xml",
+    "future-option.xml",
+    "negative-half-cent.xml",
+    "warrant.xml"
+  ],
+  "oracle": "ibflex-trade-categories.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ibflex-trade-categories": "ibflex-trade-categories.pp-0.90.0.json",
+    "input/certificate": "certificate.xml",
+    "input/fund": "fund.xml",
+    "input/future-option": "future-option.xml",
+    "input/negative-half-cent": "negative-half-cent.xml",
+    "input/warrant": "warrant.xml"
+  },
+  "legacyPaths": {
+    "ibflex-trade-categories.pp-0.90.0.json": "oracle/ibflex-trade-categories",
+    "ibflex-trade-categories/certificate.xml": "input/certificate",
+    "ibflex-trade-categories/fund.xml": "input/fund",
+    "ibflex-trade-categories/future-option.xml": "input/future-option",
+    "ibflex-trade-categories/negative-half-cent.xml": "input/negative-half-cent",
+    "ibflex-trade-categories/warrant.xml": "input/warrant"
+  },
+  "sha256": {
+    "ibflex-trade-categories.pp-0.90.0.json": "bc7f1de77629eb91a6b306d2bbc7eea99840210e9d3eea21431bae5ee030fd6a",
+    "certificate.xml": "46016ff0c5974d8facb90e1a7a5151c014f8b42739d1beabcd1e87058dd19da4",
+    "fund.xml": "900be44a4bda2f9485325201a9a28d23af43dfa5334ee7fe8e770ea968d28601",
+    "future-option.xml": "1ea04c50a1714f4fd97c3cd05745464c84f1a4d2a9c45a7ad988dafb415b2aa4",
+    "negative-half-cent.xml": "14de4517a18a8c423ec605f51bea18bee6f9d2bf0f3394eaa90ae8c5ece9d2a4",
+    "warrant.xml": "d090a244f00f7faf5da8f7943a6755ba6fbacc5f4444ae7c4b77745b0b19705c"
+  }
+}

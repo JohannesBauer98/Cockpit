@@ -1,0 +1,43 @@
+{
+  "id": "pdf/revolutltd",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountStatement01.txt",
+    "AccountStatement02.txt",
+    "AccountStatement03.txt",
+    "Buy01.txt",
+    "Sell01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/AccountStatement01": "AccountStatement01.txt",
+    "input/AccountStatement02": "AccountStatement02.txt",
+    "input/AccountStatement03": "AccountStatement03.txt",
+    "input/Buy01": "Buy01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Sell01": "Sell01.txt",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "revolutltd/AccountStatement01.txt": "input/AccountStatement01",
+    "revolutltd/AccountStatement02.txt": "input/AccountStatement02",
+    "revolutltd/AccountStatement03.txt": "input/AccountStatement03",
+    "revolutltd/Buy01.txt": "input/Buy01",
+    "revolutltd/NOTICE.md": "metadata/NOTICE.md",
+    "revolutltd/Sell01.txt": "input/Sell01",
+    "revolutltd/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "AccountStatement01.txt": "0c15fda6d7e935bf636c91be2e0d42089cd86f4922dcb10678b86d89e02a7d92",
+    "AccountStatement02.txt": "0e55b124114146c6dc19647a97eb01998c95cc16490f7a0b8f0001f52a23ce47",
+    "AccountStatement03.txt": "3362262cd9a686579eea055d542be4838d67381f6ad633001a0ba7e39dbd1132",
+    "Buy01.txt": "e94eff4e655b31d278b8b75f8773e2e3bc61e0e9a58f2a20d72ed2bcca504329",
+    "NOTICE.md": "7d08b8fc148ea8522bb96d1bbddc30b14885f2725e3cbcf0d6b187ba053db787",
+    "Sell01.txt": "06a344f37b312a062cdcd3f59d2b31d1ebe732d44f0309dc31b4d8bed7cfaedb",
+    "original.pp-0.90.0.json": "4ec7ad1c6b28f80dbfc93e9ead3c0c179abc52cfec40bf9af44df90ff5d9dda4"
+  }
+}

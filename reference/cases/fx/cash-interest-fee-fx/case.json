@@ -1,0 +1,21 @@
+{
+  "id": "fx/cash-interest-fee-fx",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "cash-interest-fee-fx.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/cash-interest-fee-fx": "cash-interest-fee-fx.xml"
+  },
+  "legacyPaths": {
+    "cash-interest-fee-fx.xml": "input/cash-interest-fee-fx"
+  },
+  "sha256": {
+    "cash-interest-fee-fx.xml": "c2fec60f0f630f4b8691797caf24d6b8051225128dd39437cb21b4c335ef042e"
+  }
+}
