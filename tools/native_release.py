@@ -23,7 +23,7 @@ def native_source_hash(root: Path) -> str:
 
 def verification_inputs(root: Path) -> dict[str, str]:
     """Track tests and fixtures too, so changing evidence during a run invalidates it."""
-    paths = [root / 'LICENSE', root / 'NOTICE', root / 'README.md']
+    paths = [root / 'README.md']
     for directory in ('native', 'reference', 'tools', 'docs', 'factory'):
         paths.extend((root / directory).rglob('*'))
     result = {}

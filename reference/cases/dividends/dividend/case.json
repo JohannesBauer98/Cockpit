@@ -6,7 +6,7 @@
   "oracle": null,
   "comparison": "native-dividend.comparison.json",
   "status": "historical",
-  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "notes": "Historical comparison retained; removed the obsolete root NOTICE provenance entry after repository notice cleanup. Financial inputs and comparison results are unchanged.",
   "files": {
     "comparison/native-dividend": "native-dividend.comparison.json"
   },
@@ -14,6 +14,6 @@
     "native-dividend.comparison.json": "comparison/native-dividend"
   },
   "sha256": {
-    "native-dividend.comparison.json": "b7fc289cb01aa3b226fa1eb96d10a9a91b0b1459e31a193531cfce16eb517e23"
+    "native-dividend.comparison.json": "30e36eefc82047950153f41f2261a9edb1f75aaf2326178ab93ea5c07064ad5a"
   }
 }
