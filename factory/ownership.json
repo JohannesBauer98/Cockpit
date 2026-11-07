@@ -3,6 +3,18 @@
   "matching": "first matching module wins; paths use shell globs",
   "modules": [
     {
+      "id": "importkit",
+      "paths": [
+        "native/Modules/Importers/ImportKit/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "io,persistence"
+      },
+      "guide": "native/Modules/Importers/ImportKit/AGENTS.md",
+      "risk": "high",
+      "view_checks": true
+    },
+    {
       "id": "core",
       "paths": [
         "native/Sources/PortfolioCore/**",
@@ -32,6 +44,7 @@
     {
       "id": "io.pdf",
       "paths": [
+        "native/Modules/Importers/PDF/**",
         "native/Sources/PortfolioIO/PDF/**",
         "native/Checks/IO/PDF/**",
         "reference/cases/pdf/**"
@@ -39,7 +52,7 @@
       "checks": {
         "PP_CHECK_MODULES": "io"
       },
-      "guide": "native/Sources/PortfolioIO/PDF/AGENTS.md",
+      "guide": "native/Modules/Importers/PDF/AGENTS.md",
       "risk": "normal",
       "view_checks": false
     },

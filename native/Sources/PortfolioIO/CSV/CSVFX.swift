@@ -1,3 +1,4 @@
+import ImportKit
 // SPDX-License-Identifier: EPL-1.0
 // Bounded PP0.90.0 CSVPortfolioTransactionExtractor / BaseCSVExtractor explicit-gross mode.
 import Foundation

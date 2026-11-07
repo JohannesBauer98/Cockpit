@@ -1,3 +1,4 @@
+import ImportKit
 // SPDX-License-Identifier: EPL-1.0
 // Standalone Swift implementation based on IBFlexStatementExtractor.buildCashTransaction in PP 0.90.0.
 import Foundation

@@ -1,0 +1,9 @@
+import PortfolioIO
+
+struct {{TYPE}}CheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "{{SUITE}}"
+  static func run() async throws -> Int {
+    throw CheckFailure(description: "Implement the independent {{NAME}} reference checks.")
+  }
+}
