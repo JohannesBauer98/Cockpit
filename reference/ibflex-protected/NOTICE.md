@@ -1,0 +1,3 @@
+`testIBFlexStatementFile30.xml` and `testIBFlexStatementFile31.xml` come unchanged from the public Portfolio Performance 0.90.0 IB Flex extractor tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. See the [EPL-1.0 license](../importers/LICENSE-PP.txt).
+
+`foreign-commission.xml` is derived from the synthetic EUR trade under `reference/importers`. It changes the commission currency to USD and excludes unrelated rows. The [original results](original.pp-0.90.0.json) record the fee currency error and the failed reversal on both dividend statements. A separate withholding tax remains attached to the replacement dividend in the second statement.

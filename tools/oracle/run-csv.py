@@ -1,20 +1,67 @@
 #!/usr/bin/env python3
-"""Run original PP portfolio/account CSV extractors with explicit column formats; not the UI/tokenizer."""
+"""Run original PP portfolio/account CSV extractors with explicit column formats."""
+import argparse
+import datetime
+import hashlib
+import json
+import os
 from pathlib import Path
-import datetime,hashlib,json,os,subprocess,sys
-root=Path(__file__).resolve().parents[2]
-if len(sys.argv)!=2:raise SystemExit('Usage: run-csv.py <scenario-rows.json>')
-fixture=Path(sys.argv[1]).resolve();plugins=Path('/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins');jar=plugins/'name.abuchen.portfolio_0.90.0.jar';java=plugins/'name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home/bin/java';compiler=root/'.local/oracle/ecj-3.39.0.jar';harness=root/'tools/oracle/CSVOracle.java';sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
-expected='01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
-if sha(compiler)!=expected:raise SystemExit('ECJ hash differs')
-expectedJar=json.loads((root/'reference/fintechgroupbank.pp-0.90.0.json').read_text())['provenance']['coreJarSha256']
-if sha(jar)!=expectedJar:raise SystemExit('Pinned PP0.90.0 JAR hash differs')
-classes=root/'.local/oracle/csv-classes';classes.mkdir(parents=True,exist_ok=True)
-cp=os.pathsep.join(map(str,[jar]+sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
-r=subprocess.run([str(java),'-jar',str(compiler),'-21','-cp',cp,'-d',str(classes),str(harness)],capture_output=True,text=True)
-if r.returncode:raise SystemExit(r.stdout+r.stderr)
-r=subprocess.run([str(java),'-cp',str(classes)+os.pathsep+cp,'CSVOracle',str(fixture)],capture_output=True,text=True)
-if r.returncode:raise SystemExit(r.stderr)
-source=root/'work/pp-0.90.0/name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv'
-currencies=json.loads(subprocess.check_output([str(java),'-cp',str(classes)+os.pathsep+cp,'CSVOracle','--currencies'],text=True))
-print(json.dumps({'currencyCodes':currencies,'cases':json.loads(r.stdout),'provenance':{'engine':'PP0.90.0 CSVPortfolioTransactionExtractor.extract / CSVAccountTransactionExtractor.extract','sourceCommit':'789cbb149c2d891d9c353dbac467a15f91e5890b','executedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'coreJarSha256':sha(jar),'compilerSha256':sha(compiler),'harnessSha256':sha(harness),'runnerSha256':sha(__file__),'fixture':fixture.name,'fixtureSha256':sha(fixture),'sourceHashes':{name:sha(source/name) for name in ['CSVPortfolioTransactionExtractor.java','CSVAccountTransactionExtractor.java','BaseCSVExtractor.java','CSVExtractor.java','CSVImporter.java']},'limits':'Actual original extractor/number/date/enum formats and paired results. Explicit row arrays as upstream unit tests; CSV text tokenization, GUI mapping and import actions/commit are not run.'}},ensure_ascii=False,indent=2))
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_PLUGINS = '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'
+EXPECTED_COMPILER = '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
+CSV_SOURCE = 'name.abuchen.portfolio/src/name/abuchen/portfolio/datatransfer/csv'
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('fixture', type=Path)
+    parser.add_argument('--source', type=Path, default=ROOT / 'work/pp-0.90.0')
+    parser.add_argument('--candidate', nargs=3, metavar=('VERSION', 'SOURCE_COMMIT', 'JAR_SHA256'))
+    args = parser.parse_args()
+    baseline = json.loads((ROOT / 'reference/fintechgroupbank.pp-0.90.0.json').read_text())['provenance']
+    version, commit, expected_jar = args.candidate or (
+        baseline['version'], baseline['sourceCommit'], baseline['coreJarSha256'])
+    if not (re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version)
+            and re.fullmatch(r'[a-f0-9]{40}', commit) and re.fullmatch(r'[a-f0-9]{64}', expected_jar)):
+        parser.error('Provide the release version, full Git commit, and core JAR SHA-256.')
+    plugins = Path(os.environ.get('PP_PLUGINS', DEFAULT_PLUGINS))
+    jar = plugins / f'name.abuchen.portfolio_{version}.jar'
+    compiler = Path(os.environ.get('PP_ECJ', str(ROOT / '.local/oracle/ecj-3.39.0.jar')))
+    harness = ROOT / 'tools/oracle/CSVOracle.java'
+    for path, expected in ((jar, expected_jar), (compiler, EXPECTED_COMPILER)):
+        if not path.is_file() or sha256(path) != expected:
+            parser.error(f'Missing JAR or unexpected hash for {path}.')
+    java_home = Path(os.environ.get('JAVA_HOME', str(
+        plugins / 'name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home')))
+    java = str(java_home / 'bin/java')
+    classpath = os.pathsep.join(map(str, [jar, *sorted(
+        p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))]))
+    with TemporaryDirectory(prefix='pp-csv-') as classes:
+        subprocess.run([java, '-jar', str(compiler), '-21', '-cp', classpath, '-d', classes, str(harness)], check=True)
+        command = [java, '-cp', classes + os.pathsep + classpath, 'CSVOracle']
+        cases = json.loads(subprocess.check_output([*command, str(args.fixture.resolve())], text=True))
+        currencies = json.loads(subprocess.check_output([*command, '--currencies'], text=True))
+    source = args.source / CSV_SOURCE
+    source_files = ['CSVPortfolioTransactionExtractor.java', 'CSVAccountTransactionExtractor.java',
+                    'BaseCSVExtractor.java', 'CSVExtractor.java', 'CSVImporter.java']
+    print(json.dumps({'currencyCodes': currencies, 'cases': cases, 'provenance': {
+        'engine': 'CSVPortfolioTransactionExtractor.extract / CSVAccountTransactionExtractor.extract',
+        'version': version, 'sourceCommit': commit, 'coreJarSha256': expected_jar,
+        'executedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'compilerSha256': EXPECTED_COMPILER, 'harnessSha256': sha256(harness),
+        'runnerSha256': sha256(Path(__file__)), 'fixture': args.fixture.name, 'fixtureSha256': sha256(args.fixture),
+        'sourceHashes': {name: sha256(source / name) for name in source_files if (source / name).is_file()},
+        'limits': 'Explicit row arrays and original extractor only. Excludes CSV text tokenization, GUI mapping and import commit.',
+    }}, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()

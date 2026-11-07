@@ -97,7 +97,7 @@ func runFinTechChecks() throws -> Int {
     count += 4
     let batch = parsePDFBatch([PDFImportInput(id: "buy", filename: "buy.pdf", text: buy), PDFImportInput(id: "bad", filename: "bad.pdf", text: try changed(buy, "760,09", "760,10"))], context: context)
     try require(!assembleImportBatch(batch, including: ["buy", "bad"]).preview.errors.isEmpty && assembleImportBatch(batch, including: ["buy"]).preview.transactions.count == 2, "FinTech batch failure blocks selected document; explicit exclusion rebuilds valid pair"); count += 1
-    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund()) + (try checkFinTechSummaries())
+    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund()) + (try checkFinTechSummaries()) + (try checkFinTechSaleRefunds())
 }
 
 private func checkFinTechSummaries() throws -> Int {
@@ -151,6 +151,52 @@ private func checkFinTechSummaries() throws -> Int {
         try require(mutated != sample && !preview.errors.isEmpty && preview.transactions.isEmpty && preview.securities.isEmpty && preview.atomicBookingGroups == nil,
                     "An inconsistent or unknown position blocks the entire Flatex summary")
         count += 1
+    }
+    return count
+}
+
+private func checkFinTechSaleRefunds() throws -> Int {
+    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-sale-refund")
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
+    let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
+    var count = 0
+    for example in oracle["cases"] as! [[String: Any]] {
+        let file = example["file"] as! String
+        let raw = String(decoding: try Data(contentsOf: folder.appendingPathComponent(file)), as: UTF8.self)
+        let batch = parsePDFBatch([PDFImportInput(id: "sale", filename: file, text: raw)], context: context)
+        let preview = assembleImportBatch(batch, including: ["sale"]).preview
+        let original = example["transactions"] as! [[String: Any]]
+        let rows = preview.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }
+        try require(preview.errors.isEmpty && rows.count == original.count && preview.transactions.count == original.count + 1,
+                    "Flatex single sale with refund \(file): \(preview.errors)")
+        count += 1
+        for (booking, expected) in zip(rows, original) {
+            let security = preview.securities.first { $0.id == booking.securityId }
+            let nativeUnits = originalScaleImportUnits(booking).map { [$0["type"], $0["currency"], $0["amount"]].map { $0 as? String } }
+            let originalUnits = (expected["units"] as! [[String: Any]]).map { [$0["type"], $0["currency"], $0["amount"]].map { $0 as? String } }
+            try require(booking.type == expected["type"] as? String && booking.date == (expected["date"] as! String) + ":00"
+                        && booking.note == expected["note"] as? String && booking.currency == expected["currency"] as? String
+                        && Decimal(string: booking.amount).map { $0 * 100 } == Decimal(string: expected["amount"] as! String)
+                        && Decimal(string: booking.shares).map { $0 * 100_000_000 } == Decimal(string: expected["shares"] as! String)
+                        && security?.isin == expected["isin"] as? String && nativeUnits == originalUnits && booking.units.allSatisfy { $0.forexCurrency == nil },
+                        "Flatex single sale matches original financial fields \(file)")
+            count += 1
+        }
+        guard let refund = rows.first(where: { $0.type == "TAX_REFUND" }) else {
+            throw CheckFailure(description: "Missing separate refund booking in \(file)")
+        }
+        try require(preview.linkedBookingIds(including: [refund.id]) == Set(preview.transactions.map(\.id)),
+                    "Single sale, refund, cash counterpart and any separate fee are selected together")
+        count += 1
+        if file == "FlatExDegiroVerkauf04.txt" {
+            for (before, after) in [("-1,66 EUR", "-1,65 EUR"), ("8,382000", "8,482000"), ("-0,09 EUR", "-0,08 EUR")] {
+                let malformed = raw.replacingOccurrences(of: before, with: after)
+                let rejected = parsePDFText(malformed, context: context)
+                try require(malformed != raw && !rejected.errors.isEmpty && rejected.transactions.isEmpty && rejected.securities.isEmpty,
+                            "An inconsistent price, settlement or tax breakdown blocks the entire sale")
+                count += 1
+            }
+        }
     }
     return count
 }
