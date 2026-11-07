@@ -112,11 +112,23 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     do {
         guard regexFirst(text, "(?i)Storno|Stornierung|Reklassifiz") == nil else { throw PortfolioIOError.invalid("Flatex-Storno benötigt die ursprüngliche Buchung") }
         if regexFirst(text, "^Kontoauszug Nr", options: .anchorsMatchLines) != nil {
-            try appendFinTechCashStatement(text, context: context, result: &result)
+            if regexFirst(text, "^Kontoauszug Nr\\.: [0-9]+/[0-9]{4}$", options: .anchorsMatchLines) != nil {
+                try appendFinTechWrappedCashStatement(text, context: context, result: &result)
+            } else {
+                try appendFinTechCashStatement(text, context: context, result: &result)
+            }
             return result
         }
         if regexFirst(text, "^Sammelabrechnung \\(Wertpapierkauf/-verkauf\\)$", options: .anchorsMatchLines) != nil {
             try appendFinTechTradeSummary(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^Gutschrifts- */ *Belastungsanzeige$", options: .anchorsMatchLines) != nil {
+            if regexFirst(text, "^Depoteingang ", options: .anchorsMatchLines) != nil {
+                try appendFinTechIncomingLots(text, context: context, result: &result)
+            } else {
+                try appendFinTechRedemptions(text, context: context, result: &result)
+            }
             return result
         }
         guard regexFirst(text, "^(?:Sammelabrechnung|Kontoauszug|Depotauszug|Vorabpauschale(?:$| zum )|.*Crypto|.*Krypto|Best.tigung Dividendenaussch.ttung mit Neuanlage)", options: [.anchorsMatchLines, .caseInsensitive]) == nil else { throw PortfolioIOError.invalid("Flatex: Sammel-/Konto-/Steuer-/Krypto- oder Neuanlagebeleg benötigt eigene Regeln") }

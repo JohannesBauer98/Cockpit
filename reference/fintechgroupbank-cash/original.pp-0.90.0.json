@@ -2,6 +2,20 @@
   "bank": "fintechgroupbank",
   "cases": [
     {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2016-03-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -23,7 +37,9 @@
         }
       ],
       "file": "FinTechKontoauszug01.txt",
-      "errors": [],
+      "errors": []
+    },
+    {
       "skippedItems": [
         {
           "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
@@ -37,9 +53,7 @@
           "securityCurrency": null,
           "type": "INTEREST"
         }
-      ]
-    },
-    {
+      ],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -61,45 +75,9 @@
         }
       ],
       "file": "FinTechKontoauszug02.txt",
-      "errors": [],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2016-03-31T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "errors": []
     },
     {
-      "transactions": [
-        {
-          "type": "TAX_REFUND",
-          "date": "2016-12-31T00:00",
-          "currency": "EUR",
-          "source": "FinTechKontoauszug03.txt",
-          "note": "Steuertopfoptimierung 2016",
-          "exDate": null,
-          "amount": "494",
-          "shares": "0",
-          "fees": "0",
-          "taxes": "0",
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "securityName": null,
-          "units": [],
-          "failure": null
-        }
-      ],
-      "file": "FinTechKontoauszug03.txt",
-      "errors": [],
       "skippedItems": [
         {
           "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
@@ -125,9 +103,45 @@
           "securityCurrency": null,
           "type": "INTEREST"
         }
-      ]
+      ],
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2016-12-31T00:00",
+          "currency": "EUR",
+          "source": "FinTechKontoauszug03.txt",
+          "note": "Steuertopfoptimierung 2016",
+          "exDate": null,
+          "amount": "494",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FinTechKontoauszug03.txt",
+      "errors": []
     },
     {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2010-09-30T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -167,23 +181,10 @@
         }
       ],
       "file": "FinTechKontoauszug04.txt",
-      "errors": [],
-      "skippedItems": [
-        {
-          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
-          "date": "2010-09-30T00:00",
-          "amount": "0",
-          "currency": "EUR",
-          "shares": "0",
-          "source": null,
-          "isin": null,
-          "wkn": null,
-          "securityCurrency": null,
-          "type": "INTEREST"
-        }
-      ]
+      "errors": []
     },
     {
+      "skippedItems": [],
       "transactions": [
         {
           "type": "DEPOSIT",
@@ -259,10 +260,10 @@
         }
       ],
       "file": "FinTechKontoauszug05.txt",
-      "errors": [],
-      "skippedItems": []
+      "errors": []
     },
     {
+      "skippedItems": [],
       "transactions": [
         {
           "type": "REMOVAL",
@@ -500,8 +501,378 @@
         }
       ],
       "file": "FinTechKontoauszug06.txt",
-      "errors": [],
-      "skippedItems": []
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2025-09-30T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-10-03T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug09.txt",
+          "note": "LI787233965724704495",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-05T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug09.txt",
+          "note": "fs939468989892221962",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-12-03T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug09.txt",
+          "note": "dM239204144852486335",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FlatExDegiroKontoauszug09.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2025-10-07T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "Iz840881600557395584",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-11-06T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "at281887082404416719",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-12-09T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "vZ423074479485097902",
+          "exDate": null,
+          "amount": "100000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-10-01T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "Mn132692519750748439",
+          "exDate": null,
+          "amount": "300000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-10-08T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "If031173443553589854",
+          "exDate": null,
+          "amount": "50000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2025-10-09T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "eS100457973588945924",
+          "exDate": null,
+          "amount": "55000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2025-11-27T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "kH263779613641675977",
+          "exDate": null,
+          "amount": "400000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST_CHARGE",
+          "date": "2025-09-30T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "Zinsabschluss 01.07.2025 - 30.09.2025",
+          "exDate": null,
+          "amount": "339",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "INTEREST_CHARGE",
+          "date": "2025-12-31T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug10.txt",
+          "note": "Zinsabschluss 01.10.2025 - 31.12.2025",
+          "exDate": null,
+          "amount": "23",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FlatExDegiroKontoauszug10.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [
+        {
+          "reason": "Buchung wird nicht unterstützt bzw. benötigt.",
+          "date": "2026-03-31T00:00",
+          "amount": "0",
+          "currency": "EUR",
+          "shares": "0",
+          "source": null,
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "type": "INTEREST"
+        }
+      ],
+      "transactions": [
+        {
+          "type": "DEPOSIT",
+          "date": "2026-04-17T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug11.txt",
+          "note": "Er752174888515904584",
+          "exDate": null,
+          "amount": "25000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-04-17T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug11.txt",
+          "note": "Go232073202152738067",
+          "exDate": null,
+          "amount": "15000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-05-19T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug11.txt",
+          "note": "eJ978910244859480755",
+          "exDate": null,
+          "amount": "25000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-06-17T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug11.txt",
+          "note": "Oc723230964070762008",
+          "exDate": null,
+          "amount": "25000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "DEPOSIT",
+          "date": "2026-05-19T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug11.txt",
+          "note": "Wd391247229262193081",
+          "exDate": null,
+          "amount": "180000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "REMOVAL",
+          "date": "2026-06-10T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKontoauszug11.txt",
+          "note": "XC023307750674965771",
+          "exDate": null,
+          "amount": "800000",
+          "shares": "0",
+          "fees": "0",
+          "taxes": "0",
+          "isin": null,
+          "wkn": null,
+          "securityCurrency": null,
+          "securityName": null,
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FlatExDegiroKontoauszug11.txt",
+      "errors": []
     }
   ],
   "provenance": {
@@ -540,8 +911,20 @@
       {
         "file": "FinTechKontoauszug06.txt",
         "sha256": "09c5301da77db773b4ad7d77acf7318ec8e884ed659f3916a6ea81ab15506d16"
+      },
+      {
+        "file": "FlatExDegiroKontoauszug09.txt",
+        "sha256": "259b6318bddc2f083d74217a1f19d98b8fb200278c9b3cd088cb8289b6f83507"
+      },
+      {
+        "file": "FlatExDegiroKontoauszug10.txt",
+        "sha256": "b155c9b2db3cb0976aee167406883ed72960ba31ca86acfccaada85f3d52c065"
+      },
+      {
+        "file": "FlatExDegiroKontoauszug11.txt",
+        "sha256": "94cd9d195e64a1a72e12160aa8c953cf875dc51a8db1c22bcbe126f24f5d591c"
       }
     ],
-    "executedAt": "2026-11-06T15:24:09.331499+00:00"
+    "executedAt": "2026-11-07T12:40:33.685124+00:00"
   }
 }
