@@ -1,21 +1,9 @@
 import Charts
 import Foundation
 import PortfolioCore
-import PortfolioIO
 import SwiftUI
 
-private let supportedWidgets = DashboardWidgetKind.allCases
-private let reportingPeriods: [(String, String)] = [
-  ("E", L10n.text("Last Trading Day")), ("A", L10n.text("Previous Week")),
-  ("B", L10n.text("Previous Month")),
-  ("C", L10n.text("Previous Quarter")),
-  ("Z", L10n.text("Previous Year")), ("X", L10n.text("Year to date")),
-  ("L0Y1", L10n.text("1 month")), ("L0Y3", L10n.text("3 months")),
-  ("L1Y0", L10n.text("1 year")), ("L3Y0", L10n.text("3 Years")), ("G", L10n.text("Past")),
-  ("H", L10n.text("Future")),
-]
-
-private func widgetTitle(_ widget: DashboardWidget) -> String {
+func widgetTitle(_ widget: DashboardWidget) -> String {
   widget.label ?? DashboardWidgetKind(rawValue: widget.type)?.label
     ?? L10n.text("Imported Element")
 }
@@ -71,6 +59,21 @@ struct DashboardsPage: View {
   private var pending: Bool { completed != key }
 
   var body: some View {
+    if let editor {
+      DashboardEditor(row: editor.row, model: model, onClose: { self.editor = nil }) { id in
+        selection = id
+        expanded = [:]
+      }
+      .id(editor.id)
+    } else {
+      ScrollView {
+        VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { dashboardPage }
+      }
+      .task(id: key) { await load() }
+    }
+  }
+
+  @ViewBuilder private var dashboardPage: some View {
     PageTitle(
       title: "Dashboards",
       subtitle: L10n.text("Custom views for metrics and charts.")
@@ -126,16 +129,6 @@ struct DashboardsPage: View {
           symbol: "rectangle.3.group")
       }
     }
-    Color.clear.frame(height: 0)
-      .sheet(item: $editor) { item in
-        DashboardSheet(
-          row: item.row, model: model,
-          onSave: {
-            selection = $0
-            expanded = [:]
-          })
-      }
-      .task(id: key) { await load() }
   }
 
   private func dashboardLayout(_ dashboard: Dashboard) -> some View {
@@ -228,19 +221,10 @@ struct DashboardsPage: View {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
           PanelTitle(widgetTitle(widget))
-          unsupported(widget)
+          unsupportedDashboardWidget(widget)
         }.padding(13)
       }
     }
-  }
-
-  private func unsupported(_ widget: DashboardWidget) -> some View {
-    Text(
-      L10n.text(
-        "This Portfolio Performance element is not yet available here. Its XML configuration is preserved."
-      )
-    )
-    .font(.caption).foregroundStyle(.secondary).help(widget.type)
   }
 
   @MainActor private func load() async {
@@ -249,45 +233,61 @@ struct DashboardsPage: View {
       return
     }
     let key = key
-    let date = model.valuationDate
-    let document = model.document
-    let hiddenSecurities = visibility.hiddenSecurityIDs(in: document)
-    let hiddenPortfolios = visibility.hiddenPortfolioIDs(in: document)
-    let scope = model.reportScopeSelection
-    let costMethod = model.costMethod
     failure = nil
     do {
-      results = try await calculateReport {
-        let reportScope = try scope.resolve(in: document)
-        let filtered = try materializePortfolioReport(document, scope: reportScope)
-        var cache = DashboardReportCache(
-          document: filtered, costMethod: costMethod, original: document, reportScope: reportScope,
-          hiddenSecurities: hiddenSecurities, hiddenPortfolios: hiddenPortfolios)
-        var values: [DashboardPosition: DashboardReportResult] = [:]
-        for (column, group) in dashboard.columns.enumerated() {
-          for (position, widget) in group.widgets.enumerated() {
-            try Task.checkCancellation()
-            guard let kind = DashboardWidgetKind(rawValue: widget.type),
-              ![.heading, .description, .spacer, .currentDate, .collapsibleSection].contains(kind)
-            else { continue }
-            let position = DashboardPosition(column: column, widget: position)
-            guard let selected = interval(for: widget, dashboard: dashboard, date: date) else {
-              values[position] = DashboardReportResult(
-                report: .unavailable(
-                  L10n.text("The imported period could not be evaluated.")))
-              continue
-            }
-            values[position] = cache.evaluate(widget, kind: kind, interval: selected)
-          }
-        }
-        return values
-      }
+      results = try await dashboardReports(for: dashboard, model: model, visibility: visibility)
     } catch {
       guard !Task.isCancelled else { return }
       results = [:]
       failure = error.localizedDescription
     }
     if !Task.isCancelled { completed = key }
+  }
+}
+
+func unsupportedDashboardWidget(_ widget: DashboardWidget) -> some View {
+  Text(
+    L10n.text(
+      "This Portfolio Performance element is not yet available here. Its XML configuration is preserved."
+    )
+  )
+  .font(.caption).foregroundStyle(.secondary).help(widget.type)
+}
+
+@MainActor
+func dashboardReports(
+  for dashboard: Dashboard, model: AppModel, visibility: AssetVisibility
+) async throws -> [DashboardPosition: DashboardReportResult] {
+  let date = model.valuationDate
+  let document = model.document
+  let hiddenSecurities = visibility.hiddenSecurityIDs(in: document)
+  let hiddenPortfolios = visibility.hiddenPortfolioIDs(in: document)
+  let scope = model.reportScopeSelection
+  let costMethod = model.costMethod
+  return try await calculateReport {
+    let reportScope = try scope.resolve(in: document)
+    let filtered = try materializePortfolioReport(document, scope: reportScope)
+    var cache = DashboardReportCache(
+      document: filtered, costMethod: costMethod, original: document, reportScope: reportScope,
+      hiddenSecurities: hiddenSecurities, hiddenPortfolios: hiddenPortfolios)
+    var values: [DashboardPosition: DashboardReportResult] = [:]
+    for (column, group) in dashboard.columns.enumerated() {
+      for (position, widget) in group.widgets.enumerated() {
+        try Task.checkCancellation()
+        guard let kind = DashboardWidgetKind(rawValue: widget.type),
+          ![.heading, .description, .spacer, .currentDate, .collapsibleSection].contains(kind)
+        else { continue }
+        let position = DashboardPosition(column: column, widget: position)
+        guard let selected = interval(for: widget, dashboard: dashboard, date: date) else {
+          values[position] = DashboardReportResult(
+            report: .unavailable(
+              L10n.text("The imported period could not be evaluated.")))
+          continue
+        }
+        values[position] = cache.evaluate(widget, kind: kind, interval: selected)
+      }
+    }
+    return values
   }
 }
 
@@ -320,11 +320,12 @@ private func interval(for widget: DashboardWidget, dashboard: Dashboard?, date: 
   return kind.needsCompleteMonths ? interval.completeMonths() : interval
 }
 
-private struct DashboardReportView: View {
+struct DashboardReportView: View {
   let report: DashboardReport
   let kind: DashboardWidgetKind
   let configuration: [String: String]
   let currency: String
+  var compact = false
   let onSecurity: (String) -> Void
 
   var body: some View {
@@ -349,7 +350,7 @@ private struct DashboardReportView: View {
       if rows.isEmpty {
         Text(L10n.text("No entries in the period.")).font(.caption).foregroundStyle(.secondary)
       }
-      ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+      ForEach(Array(rows.prefix(compact ? 3 : rows.count).enumerated()), id: \.offset) { _, row in
         HStack(alignment: .firstTextBaseline, spacing: 7) {
           if let id = row.securityId {
             Button(row.title) { onSecurity(id) }.buttonStyle(.link).lineLimit(2)
@@ -365,10 +366,11 @@ private struct DashboardReportView: View {
         }
       }
     case .chart(let value, let isReturn):
+      let height = dashboardChartHeight(configuration["HEIGHT"])
       DashboardSeriesChart(
         output: value, isReturn: isReturn, currency: currency,
         showYAxis: configuration["SHOW_Y_AXIS"]?.lowercased() != "false",
-        height: dashboardChartHeight(configuration["HEIGHT"]),
+        height: compact ? 55 + height / 3 : height,
         showsMonetaryTrend: kind == .assetChart)
     case .heatmap(let points, let style):
       if points.isEmpty {
@@ -621,376 +623,5 @@ private struct DashboardAllocationChart: View {
   private func plotted(_ amount: String?) -> Double? {
     guard let value = amount.flatMap(Double.init), value.isFinite else { return nil }
     return value
-  }
-}
-
-private struct DashboardSheet: View {
-  let row: Dashboard?
-  @ObservedObject var model: AppModel
-  let onSave: (String) -> Void
-  @Environment(\.dismiss) private var dismiss
-  @Environment(\.assetVisibility) private var visibility
-  @State private var identity: UUID
-  @State private var name: String
-  @State private var columns: [DashboardColumn]
-  @State private var selected = 0
-  @State private var add = ""
-  @State private var error: String?
-  @State private var deleting = false
-  @State private var movedLayout = false
-  @State private var validation: LayoutValidation?
-
-  private struct LayoutValidation: Identifiable {
-    let id = UUID()
-    let dashboardId: String
-    let document: PortfolioDocument
-    let stamp: DocumentStamp
-  }
-
-  init(row: Dashboard?, model: AppModel, onSave: @escaping (String) -> Void) {
-    self.row = row
-    self.model = model
-    self.onSave = onSave
-    _identity = State(initialValue: model.documentIdentity)
-    _name = State(initialValue: row?.name ?? "")
-    _columns = State(
-      initialValue: row?.columns ?? [
-        DashboardColumn(widgets: [
-          DashboardWidget(type: "ASSET_CHART", configuration: ["REPORTING_PERIOD": "L1Y0"])
-        ])
-      ])
-  }
-
-  var body: some View {
-    let request = validation
-    SheetLayout(
-      title: row == nil ? L10n.text("Add Dashboard") : L10n.text("Edit Dashboard"),
-      subtitle: nil,
-      error: error, actionTitle: L10n.text("Save"), cancel: { dismiss() }, submit: save,
-      submitting: request != nil
-    ) {
-      TextField("Name", text: $name)
-      HStack {
-        if !columns.isEmpty {
-          Picker(L10n.text("Column"), selection: $selected) {
-            ForEach(columns.indices, id: \.self) {
-              Text(L10n.text("Column %@", String($0 + 1))).tag($0)
-            }
-          }
-        }
-        columnMoveButton(offset: -1)
-        columnMoveButton(offset: 1)
-        Button {
-          columns.append(DashboardColumn())
-          selected = columns.count - 1
-        } label: {
-          Image(systemName: "plus")
-        }
-        .accessibilityLabel(L10n.text("Add Column")).disabled(columns.count >= 8)
-        Button(role: .destructive) {
-          columns.remove(at: selected)
-          selected = min(selected, max(0, columns.count - 1))
-        } label: {
-          Image(systemName: "trash")
-        }
-        .accessibilityLabel(L10n.text("Remove Column")).disabled(
-          !columns.indices.contains(selected))
-      }
-      if columns.indices.contains(selected) {
-        columnEditor(selected)
-      }
-      if row != nil {
-        Button(L10n.text("Delete Dashboard …"), role: .destructive) { deleting = true }
-      }
-    }
-    .confirmationDialog(L10n.text("Delete dashboard?"), isPresented: $deleting) {
-      Button(L10n.text("Delete"), role: .destructive, action: remove)
-    }
-    .task(id: request?.id) { if let request { await validateLayout(request) } }
-    .onChange(of: model.documentIdentity) { _, _ in if !sameProject { dismiss() } }
-    .onChange(of: model.databaseReady) { _, _ in if !sameProject { dismiss() } }
-  }
-
-  private var sameProject: Bool { model.databaseReady && identity == model.documentIdentity }
-
-  private func columnMoveButton(offset: Int) -> some View {
-    let destination = selected + offset
-    let label =
-      offset < 0
-      ? L10n.text("Move Column Left") : L10n.text("Move Column Right")
-    return Button {
-      if moveDashboardColumn(from: selected, to: destination, in: &columns) {
-        selected = destination
-        movedLayout = true
-      }
-    } label: {
-      Image(systemName: offset < 0 ? "arrow.left" : "arrow.right")
-    }.disabled(!columns.indices.contains(destination)).help(label).accessibilityLabel(label)
-  }
-
-  @ViewBuilder private func columnEditor(_ index: Int) -> some View {
-    Stepper(
-      L10n.text("Column weight: %@", String(columns[index].weight)), value: $columns[index].weight,
-      in: 1...1000)
-    ForEach(columns[index].widgets.indices, id: \.self) { position in
-      let widget = columns[index].widgets[position]
-      Section(widgetTitle(widget)) {
-        TextField(
-          L10n.text("Label"),
-          text: Binding(
-            get: { columns[index].widgets[position].label ?? "" },
-            set: { columns[index].widgets[position].label = optional($0) }))
-        if DashboardWidgetKind(rawValue: widget.type)?.needsPeriod == true {
-          let period = widget.configuration["REPORTING_PERIOD"] ?? "L1Y0"
-          Picker(
-            L10n.text("Period"),
-            selection: Binding(
-              get: { period },
-              set: { columns[index].widgets[position].configuration["REPORTING_PERIOD"] = $0 })
-          ) {
-            if !reportingPeriods.contains(where: { $0.0 == period }) {
-              Text(L10n.text("Imported Period")).tag(period)
-            }
-            ForEach(reportingPeriods, id: \.0) { Text($0.1).tag($0.0) }
-          }
-        }
-        if DashboardWidgetKind(rawValue: widget.type)?.requiresSecurity == true {
-          let securities = visibility.securities(in: model.document)
-          let current = widget.configuration["DATA_SERIES"] ?? ""
-          Picker(L10n.text("Security"), selection: widgetSetting(index, position, "DATA_SERIES"))
-          {
-            Text(L10n.text("Please select")).tag("")
-            if !current.isEmpty && !securities.contains(where: { "Security" + $0.id == current }) {
-              Text(L10n.text("Saved Selection")).tag(current)
-            }
-            ForEach(securities) {
-              Text(assetStatusLabel($0.name, retired: $0.retired)).tag("Security" + $0.id)
-            }
-          }
-        }
-        if DashboardWidgetKind(rawValue: widget.type)?.acceptsTaxonomy == true {
-          Picker(
-            L10n.text("Classification"), selection: widgetSetting(index, position, "TAXONOMY")
-          ) {
-            Text(L10n.text("First Classification")).tag("")
-            ForEach(model.document.taxonomies) { Text($0.name).tag($0.id) }
-          }
-        }
-        if DashboardWidgetKind(rawValue: widget.type) == .exchangeRate {
-          TextField(
-            L10n.text("Currency Pair (EUR/USD)"),
-            text: widgetSetting(index, position, "EXCHANGE_RATE_SERIES"))
-        }
-        if DashboardWidgetKind(rawValue: widget.type) == .website {
-          TextField(L10n.text("Web Address"), text: widgetSetting(index, position, "URL"))
-        }
-        if DashboardWidgetKind(rawValue: widget.type) == .fire {
-          TextField(
-            L10n.text("Target Assets"),
-            value: scaledSetting(index, position, "FIRE_NUMBER", multiplier: 100),
-            format: .number.locale(WorkbenchFormat.locale))
-          TextField(
-            L10n.text("Monthly Savings"),
-            value: scaledSetting(index, position, "FIRE_MONTHLY_SAVINGS", multiplier: 100),
-            format: .number.locale(WorkbenchFormat.locale))
-          TextField(
-            L10n.text("Assumed Return in %"),
-            value: scaledSetting(index, position, "FIRE_RETURNS", multiplier: 0.01),
-            format: .number.locale(WorkbenchFormat.locale))
-        }
-        if let kind = DashboardWidgetKind(rawValue: widget.type),
-          kind == .limitExceeded || kind == .followUp
-        {
-          let type = kind == .limitExceeded ? "limit" : "date"
-          let options = (model.document.securityAttributeDefinitions ?? []).filter {
-            $0.kind == type
-          }
-          Picker(L10n.text("Attribute"), selection: widgetSetting(index, position, "ATTRIBUTE_UUID"))
-          {
-            Text(L10n.text("All Matching Attributes")).tag("")
-            ForEach(options) { Text($0.name).tag($0.id) }
-          }
-          if kind == .followUp {
-            Picker(
-              L10n.text("Due Date"), selection: widgetSetting(index, position, "REPORTING_PERIOD")
-            ) {
-              Text(L10n.text("Today and Earlier")).tag("")
-              Text(L10n.text("Today and Earlier")).tag("PAST")
-              Text(L10n.text("Today and Later")).tag("FUTURE")
-            }
-            Picker(
-              L10n.text("Order"), selection: widgetSetting(index, position, "SORT_DIRECTION")
-            ) {
-              Text(L10n.text("Earliest First")).tag("")
-              Text(L10n.text("Earliest First")).tag("ASCENDING")
-              Text(L10n.text("Latest First")).tag("DESCENDING")
-            }
-          }
-        }
-        if let kind = DashboardWidgetKind(rawValue: widget.type) {
-          if kind == .returnChart || kind == .assetChart {
-            ChartProfilePicker(
-              profiles: DashboardChartCatalog(model.document.chartProfiles)
-                .profiles(isReturn: kind == .returnChart),
-              selection: widgetSetting(index, position, "CONFIG_UUID"))
-          }
-          DashboardWidgetOptions(
-            kind: kind, widget: $columns[index].widgets[position], document: model.document)
-        }
-        HStack {
-          if columns.count > 1 || columns[index].widgets.count > 1 {
-            widgetMoveMenu(column: index, widget: position)
-          }
-          Spacer(minLength: 0)
-          Button(L10n.text("Remove Element"), role: .destructive) {
-            guard columns.indices.contains(index), columns[index].widgets.indices.contains(position)
-            else { return }
-            columns[index].widgets.remove(at: position)
-          }
-        }
-      }
-    }
-    Picker(L10n.text("Add Element"), selection: $add) {
-      Text(L10n.text("Please select")).tag("")
-      ForEach(supportedWidgets) { Text($0.label).tag($0.rawValue) }
-    }
-    .onChange(of: add) { _, value in
-      guard !value.isEmpty else { return }
-      add = ""
-      guard selected == index, columns.indices.contains(index) else { return }
-      var widget = DashboardWidget(
-        type: value,
-        configuration: DashboardWidgetKind(rawValue: value)?.needsPeriod == true
-          ? ["REPORTING_PERIOD": "L1Y0"] : [:])
-      if value == DashboardWidgetKind.topContributors.rawValue {
-        widget.configuration["LAYOUT"] = "ONLY_SECURITIES"
-      }
-      columns[index].widgets.append(widget)
-    }
-  }
-
-  private func widgetMoveMenu(column: Int, widget: Int) -> some View {
-    let source = DashboardPosition(column: column, widget: widget)
-    return Menu {
-      Button(L10n.text("Move Up")) {
-        moveWidget(source, to: DashboardPosition(column: column, widget: widget - 1))
-      }
-      .disabled(widget == 0)
-      Button(L10n.text("Move Down")) {
-        moveWidget(source, to: DashboardPosition(column: column, widget: widget + 1))
-      }
-      .disabled(widget == columns[column].widgets.count - 1)
-      if columns.count > 1 {
-        Divider()
-        ForEach(columns.indices.filter { $0 != column }, id: \.self) { destination in
-          Button(L10n.text("To End of Column %@", String(destination + 1))) {
-            guard columns.indices.contains(destination) else { return }
-            moveWidget(
-              source,
-              to: DashboardPosition(column: destination, widget: columns[destination].widgets.count)
-            )
-          }
-        }
-      }
-    } label: {
-      Label(L10n.text("Move Element"), systemImage: "arrow.up.arrow.down")
-    }
-  }
-
-  private func moveWidget(_ source: DashboardPosition, to destination: DashboardPosition) {
-    if moveDashboardWidget(from: source, to: destination, in: &columns) {
-      selected = destination.column
-      movedLayout = true
-    }
-  }
-
-  private func scaledSetting(_ index: Int, _ position: Int, _ key: String, multiplier: Decimal)
-    -> Binding<Decimal?>
-  {
-    Binding(
-      get: {
-        WorkbenchFormat.decimal(columns[index].widgets[position].configuration[key]).map {
-          $0 / multiplier
-        }
-      },
-      set: { value in
-        columns[index].widgets[position].configuration[key] = value.map {
-          var result = $0 * multiplier
-          if multiplier == 100 {
-            var rounded = Decimal()
-            NSDecimalRound(&rounded, &result, 0, .plain)
-            result = rounded
-          }
-          return NSDecimalNumber(decimal: result).stringValue
-        }
-      })
-  }
-
-  private func widgetSetting(_ index: Int, _ position: Int, _ key: String) -> Binding<String> {
-    Binding(
-      get: { columns[index].widgets[position].configuration[key] ?? "" },
-      set: {
-        columns[index].widgets[position].configuration[key] = optional($0)
-      })
-  }
-
-  private func save() {
-    guard sameProject, validation == nil else { return }
-    do {
-      let draft = Dashboard(
-        id: row?.id ?? UUID().uuidString, name: try WorkbenchFormat.validatedName(name),
-        configuration: row?.configuration ?? [:], columns: columns, sourcePath: row?.sourcePath)
-      var candidate = model.document
-      try updateDashboardDraft(draft, original: row, in: &candidate)
-      error = nil
-      if movedLayout {
-        validation = LayoutValidation(
-          dashboardId: draft.id, document: candidate, stamp: DocumentStamp(model))
-      } else {
-        finishSave(candidate, id: draft.id)
-      }
-    } catch { self.error = error.localizedDescription }
-  }
-
-  private func validateLayout(_ request: LayoutValidation) async {
-    let candidate = request.document
-    do {
-      try await calculateReport { try validatePortfolioXMLMutation(candidate) }
-      guard sameProject, request.stamp == DocumentStamp(model) else {
-        throw ViewInputError(
-          L10n.text("The portfolio changed while the layout was being checked. Save again."))
-      }
-      finishSave(candidate, id: request.dashboardId)
-    } catch {
-      guard !Task.isCancelled else { return }
-      self.error = error.localizedDescription
-    }
-    if validation?.id == request.id { validation = nil }
-  }
-
-  private func finishSave(_ document: PortfolioDocument, id: String) {
-    if model.saveDocument(
-      document, description: movedLayout ? "Dashboard-Layout gespeichert" : "Dashboard gespeichert")
-    {
-      onSave(id)
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
-    }
-  }
-
-  private func remove() {
-    guard sameProject, let row else { return }
-    guard model.document.dashboards.first(where: { $0.id == row.id }) == row else {
-      error = L10n.text("The dashboard has changed. Open it again.")
-      return
-    }
-    if model.updateDocument("Dashboard gelöscht", { $0.dashboards.removeAll { $0.id == row.id } }) {
-      dismiss()
-    } else {
-      error = model.error
-      model.error = nil
-    }
   }
 }
