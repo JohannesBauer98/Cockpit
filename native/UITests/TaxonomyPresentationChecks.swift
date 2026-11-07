@@ -35,6 +35,26 @@ import PortfolioCore
     distribution.segments.first?.colorIndex == 0
       && distribution.segments.last?.colorIndex == nil,
     "Chart category colors stay tied to tree order and Other uses a neutral color")
+  let overlapping = Classification(
+    id: "root", name: "Root",
+    children: [
+      Classification(
+        id: "child", name: "Child",
+        assignments: [
+          ClassificationAssignment(vehicleId: "asset", weight: "6000")
+        ])
+    ], assignments: [ClassificationAssignment(vehicleId: "asset", weight: "6000")])
+  try require(
+    TaxonomyDistribution.hasOverlappingAssignments(overlapping),
+    "Overlapping assignments are detected across parents and nested categories")
+  try require(
+    !TaxonomyDistribution(balanced, hasOverlappingAssignments: true).canChart,
+    "Unassigned capital cannot hide an overlapping assignment behind a seemingly valid total")
+  var split = overlapping
+  split.assignments[0].weight = "4000"
+  try require(
+    !TaxonomyDistribution.hasOverlappingAssignments(split),
+    "Splitting an asset across categories remains supported when its weights total 100 percent")
   let partial = TaxonomyDistribution(try report(["60", "20"]))
   try require(
     partial.segments.last?.value == 20 && partial.segments.reduce(0, { $0 + $1.value }) == 100,
