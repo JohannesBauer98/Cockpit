@@ -8,8 +8,8 @@ Run these commands from the repository root.
 | `python3 tools/check-native.py` | Run the Swift check suite |
 | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Test release verification tooling |
 | `python3 tools/native_icon.py` | Regenerate the tracked app icon after changing its renderer or generator |
-| `python3 tools/build-native.py` | Build and sign `dist/Vermoegen.app` |
-| `python3 tools/build-dmg.py dist/Vermoegen-macOS-arm64.dmg` | Build and verify a new disk image on an Apple Silicon Mac |
+| `python3 tools/build-native.py` | Build and sign `dist/Cockpit.app` |
+| `python3 tools/build-dmg.py dist/Cockpit-macOS-arm64.dmg` | Build and verify a new disk image on an Apple Silicon Mac |
 | `python3 tools/release-native.py` | Verify both Swift configurations, build the app, and record a release checkpoint |
 | `python3 tools/package-native.py <new-directory>` | Package a committed checkpoint and its matching app and source |
 | `python3 tools/run-native.py PortfolioCLI <command>` | Run a developer command with the project Swift toolchain |

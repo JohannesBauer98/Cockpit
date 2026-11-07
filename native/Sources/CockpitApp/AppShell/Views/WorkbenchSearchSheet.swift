@@ -35,7 +35,7 @@ struct WorkbenchSearchSheet: View {
         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
           .accessibilityHidden(true)
         TextField(
-          L10n.text("Search Vermögen"), text: $query,
+          L10n.text("Search Cockpit"), text: $query,
           prompt: Text(L10n.text("View, name, ISIN or transaction"))
         )
         .textFieldStyle(.plain).font(.title3).focused($searchFocused)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a fresh, locally signed Vermögen disk image for macOS."""
+"""Build a fresh, locally signed Cockpit disk image for macOS."""
 from pathlib import Path
 import argparse
 import os
@@ -19,9 +19,9 @@ def main() -> None:
         parser.error("Choose a new output path ending in .dmg.")
     destination.parent.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(prefix=".vermoegen-dmg-", dir=destination.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix=".cockpit-dmg-", dir=destination.parent) as temporary:
         staging = Path(temporary) / "image"
-        app = staging / "Vermoegen.app"
+        app = staging / "Cockpit.app"
         build_command = [sys.executable, str(Path(__file__).with_name("build-native.py")), "--output", str(app)]
         if args.version is not None:
             build_command.extend(["--version", args.version])
@@ -37,21 +37,21 @@ def main() -> None:
 
         (staging / "Applications").symlink_to("/Applications", target_is_directory=True)
         (staging / "Start Here.txt").write_text(
-            f"Vermögen {version} – Test Build\n"
+            f"Cockpit {version} – Test Build\n"
             f"macOS {minimum_system} or later · {processors}\n\n"
-            "Drag Vermögen onto Applications, then open it from that folder.\n"
+            "Drag Cockpit onto Applications, then open it from that folder.\n"
             "This test build uses an ad hoc signature. "
             "macOS may block the first launch after download.\n\n"
             "Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. "
             "The source XML stays intact.\n\n"
-            "The matching source archive is Vermoegen-Quellcode.zip (EPL-1.0). "
+            "The matching source archive is Cockpit-Quellcode.zip (EPL-1.0). "
             "See Contents/Resources inside the app for license and attribution files.\n",
             encoding="utf-8",
         )
 
-        image = Path(temporary) / "Vermoegen.dmg"
+        image = Path(temporary) / "Cockpit.dmg"
         subprocess.run([
-            "hdiutil", "create", "-volname", f"Vermögen {version} – Test Build", "-srcfolder", str(staging),
+            "hdiutil", "create", "-volname", f"Cockpit {version} – Test Build", "-srcfolder", str(staging),
             "-fs", "HFS+", "-format", "UDZO", str(image),
         ], check=True)
         subprocess.run(["hdiutil", "verify", str(image)], check=True)

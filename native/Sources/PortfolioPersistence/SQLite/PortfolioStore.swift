@@ -75,16 +75,16 @@ public final class PortfolioStore {
     if openingExisting {
       var file = stat()
       guard url.isFileURL, lstat(url.path, &file) == 0 else {
-        throw StoreError.sqlite("Die Vermögen-Datei ist nicht erreichbar.")
+        throw StoreError.sqlite("Die Cockpit-Datei ist nicht erreichbar.")
       }
       guard (file.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG) else {
         throw StoreError.sqlite("Der gewählte Pfad verweist auf keine reguläre Datei.")
       }
       guard access(url.path, R_OK | W_OK) == 0 else {
-        throw StoreError.sqlite("Die Vermögen-Datei muss lesbar und beschreibbar sein.")
+        throw StoreError.sqlite("Die Cockpit-Datei muss lesbar und beschreibbar sein.")
       }
       guard access(directory.path, W_OK | X_OK) == 0 else {
-        throw StoreError.sqlite("Der Ordner der Vermögen-Datei muss beschreibbar sein.")
+        throw StoreError.sqlite("Der Ordner der Cockpit-Datei muss beschreibbar sein.")
       }
     } else {
       try FileManager.default.createDirectory(
@@ -100,7 +100,7 @@ public final class PortfolioStore {
     }
     do {
       guard sqlite3_db_readonly(db, "main") == 0 else {
-        throw StoreError.sqlite("SQLite kann die Vermögen-Datei nur lesen.")
+        throw StoreError.sqlite("SQLite kann die Cockpit-Datei nur lesen.")
       }
       sqlite3_busy_timeout(db, 5000)
       let version = try PortfolioSchema.readVersion(db)

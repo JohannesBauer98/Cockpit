@@ -15,7 +15,7 @@ def check_upstream_dashboard_catalog() -> None:
     if not source.is_file():
         return
     upstream = set(re.findall(r"^    ([A-Z][A-Z_0-9]+)\(", source.read_text(), re.MULTILINE))
-    catalog = ROOT / "native/Sources/VermoegenApp/DesignSystem/Components/Dashboards/DashboardCatalog.swift"
+    catalog = ROOT / "native/Sources/CockpitApp/DesignSystem/Components/Dashboards/DashboardCatalog.swift"
     section = catalog.read_text().split("enum DashboardDataSeriesKind", 1)[0]
     native = set(re.findall(r'^\s*case \w+ = "([A-Z][A-Z_0-9]+)"', section, re.MULTILINE))
     if upstream != native:

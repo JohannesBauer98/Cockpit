@@ -1,5 +1,5 @@
 import ReferenceCases
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -13,7 +13,7 @@ import PortfolioPersistence
   }
 
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
-    "vermoegen-position-csv-" + UUID().uuidString)
+    "cockpit-position-csv-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("positions.sqlite"))
   let xml = try String(contentsOf: ReferenceCase(id: "xml/xml-trivia").file("input/xml-trivia"), encoding: .utf8)

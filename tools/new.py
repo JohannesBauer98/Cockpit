@@ -15,7 +15,7 @@ def create(template,name,module,suite):
         raise ValueError('Use a safe logical name without spaces or traversal components.')
     targets={'case':ROOT/'reference/cases'/name,
              'pdf-adapter':ROOT/'native/Modules/Importers/PDF'/name,
-             'feature':ROOT/'native/Sources/VermoegenApp/Features'/name}
+             'feature':ROOT/'native/Sources/CockpitApp/Features'/name}
     source=ROOT/'factory/templates'/template
     if template not in targets or not source.is_dir():raise ValueError(f'Unknown template: {template}')
     target=targets[template]

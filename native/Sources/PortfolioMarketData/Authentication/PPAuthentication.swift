@@ -79,7 +79,7 @@ public typealias PPOAuthTransport = @Sendable (URLRequest) async throws -> (Data
 
 @MainActor final class KeychainSecret: PPTokenStorage {
   let query: [String: Any]
-  init(service: String = "de.johannes.vermoegen.pp-oauth", account: String = "refresh-token") {
+  init(service: String = "de.johannes.cockpit.pp-oauth", account: String = "refresh-token") {
     query = [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: service, kSecAttrAccount as String: account,
@@ -99,7 +99,7 @@ public typealias PPOAuthTransport = @Sendable (URLRequest) async throws -> (Data
       let token = String(data: data, encoding: .utf8)
     else {
       throw MarketDataError.invalid(
-        "Der Vermögen-Schlüsselbundeintrag ist nicht zugänglich (\(status)).")
+        "Der Cockpit-Schlüsselbundeintrag ist nicht zugänglich (\(status)).")
     }
     return token
   }
@@ -172,7 +172,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
       listener.newConnectionHandler = { [weak self] connection in
         Task { @MainActor in self?.receive(connection) }
       }
-      listener.start(queue: DispatchQueue(label: "de.johannes.vermoegen.oauth"))
+      listener.start(queue: DispatchQueue(label: "de.johannes.cockpit.oauth"))
     }
   }
   func code() async throws -> String {
@@ -190,7 +190,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
       return
     }
     connections.append(connection)
-    connection.start(queue: DispatchQueue(label: "de.johannes.vermoegen.oauth.connection"))
+    connection.start(queue: DispatchQueue(label: "de.johannes.cockpit.oauth.connection"))
     read(connection, data: Data())
     Task { [weak self] in
       try? await Task.sleep(for: .seconds(10))
@@ -226,8 +226,8 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
           ? try? PPOAuth.callbackCode(target: String(line[1]), state: self.state) : nil
         let body =
           code == nil
-          ? "Ungültiger Rückruf. Bitte die Anmeldung in Vermögen fortsetzen."
-          : "Anmeldung empfangen. Du kannst dieses Fenster schließen und zu Vermögen zurückkehren."
+          ? "Ungültiger Rückruf. Bitte die Anmeldung in Cockpit fortsetzen."
+          : "Anmeldung empfangen. Du kannst dieses Fenster schließen und zu Cockpit zurückkehren."
         let response =
           "HTTP/1.1 \(code == nil ? "400 Bad Request" : "200 OK")\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: \(body.utf8.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n\(body)"
         connection.send(
@@ -271,7 +271,7 @@ private final class OAuthRedirectGuard: NSObject, URLSessionTaskDelegate, Sendab
   private let transport: PPOAuthTransport?
 
   public init(tokenStorage: (any PPTokenStorage)? = nil, transport: PPOAuthTransport? = nil) {
-    self.storage = tokenStorage ?? KeychainSecret()
+    self.storage = tokenStorage ?? appKeychainSecret(service: "pp-oauth", account: "refresh-token")
     self.transport = transport
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieStorage = nil

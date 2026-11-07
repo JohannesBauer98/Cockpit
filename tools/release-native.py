@@ -30,11 +30,11 @@ def main() -> None:
         environment.update(inherited)
     # Protocol verification uses a local loopback server and simulated identity responses.
     environment['PP_LOCAL_OAUTH_CHECK'] = '1'
-    example_override = environment.get('VERMOEGEN_EXAMPLE_XML')
+    example_override = environment.get('COCKPIT_EXAMPLE_XML')
     example_path = example_xml_path(example_override)
     if not example_path.is_file():
         if example_override:
-            raise SystemExit('The example XML selected by VERMOEGEN_EXAMPLE_XML is missing.')
+            raise SystemExit('The example XML selected by COCKPIT_EXAMPLE_XML is missing.')
         raise SystemExit('Example XML is missing. Run python3 tools/prepare-example.py first.')
     example_hash = sha256(example_path)
     started = datetime.datetime.now(datetime.timezone.utc)
@@ -72,8 +72,8 @@ def main() -> None:
         raise RuntimeError('Debug and optimized runs covered different checks.')
     views = parse_view_checks(run('view-checks', [py, 'native/UITests/check.py']))
     run('release-build', [py, 'tools/build-native.py'])
-    run('signature', ['codesign', '--verify', '--strict', 'dist/Vermoegen.app'])
-    bundle_contents = ROOT / 'dist/Vermoegen.app/Contents'
+    run('signature', ['codesign', '--verify', '--strict', 'dist/Cockpit.app'])
+    bundle_contents = ROOT / 'dist/Cockpit.app/Contents'
     plist_path = bundle_contents / 'Info.plist'
     bundle_info = plistlib.loads(plist_path.read_bytes())
     if before != verification_inputs(ROOT) or source_hash != native_source_hash(ROOT):
@@ -93,7 +93,7 @@ def main() -> None:
         'sourceTreeHashAlgorithm': 'SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded',
         'appVersion': bundle_info['CFBundleShortVersionString'],
         'appBuildNumber': bundle_info['CFBundleVersion'],
-        'releaseBinarySha256': sha256(bundle_contents / 'MacOS/Vermoegen'),
+        'releaseBinarySha256': sha256(bundle_contents / 'MacOS/Cockpit'),
         'releaseInfoPlistSha256': sha256(plist_path),
         'releaseBuild': 'passed', 'adHocSignatureVerification': 'passed',
         'nativeChecks': checks, 'nativeViewAssertions': views,

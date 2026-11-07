@@ -6,37 +6,37 @@
       "id": "app.shared",
       "paths": [
         "native/Modules/App/**",
-        "native/Sources/VermoegenApp/DesignSystem/**"
+        "native/Sources/CockpitApp/DesignSystem/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "native/Sources/VermoegenApp/DesignSystem/AGENTS.md",
+      "guide": "native/Sources/CockpitApp/DesignSystem/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "app.shell",
       "paths": [
-        "native/Sources/VermoegenApp/AppShell/**",
-        "native/Sources/VermoegenApp/Session/**"
+        "native/Sources/CockpitApp/AppShell/**",
+        "native/Sources/CockpitApp/Session/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "native/Sources/VermoegenApp/AppShell/AGENTS.md",
+      "guide": "native/Sources/CockpitApp/AppShell/AGENTS.md",
       "risk": "high",
       "view_checks": true
     },
     {
       "id": "app.feature",
       "paths": [
-        "native/Sources/VermoegenApp/Features/**"
+        "native/Sources/CockpitApp/Features/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence"
       },
-      "guide": "native/Sources/VermoegenApp/Features/AGENTS.md",
+      "guide": "native/Sources/CockpitApp/Features/AGENTS.md",
       "risk": "normal",
       "view_checks": true
     },
@@ -161,14 +161,14 @@
     {
       "id": "app",
       "paths": [
-        "native/Sources/VermoegenApp/**",
-        "native/Sources/VermoegenLauncher/**",
+        "native/Sources/CockpitApp/**",
+        "native/Sources/CockpitLauncher/**",
         "native/UITests/**"
       ],
       "checks": {
         "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
       },
-      "guide": "native/Sources/VermoegenApp/AGENTS.md",
+      "guide": "native/Sources/CockpitApp/AGENTS.md",
       "risk": "normal",
       "view_checks": true
     },

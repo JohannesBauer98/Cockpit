@@ -67,7 +67,7 @@
 "A historical quote is also saved for this date." = "Für diesen Tag ist zusätzlich ein historischer Kurs gespeichert.";
 "A price limit must be greater than zero." = "Ein Kurslimit muss größer als null sein.";
 "A security changed since the preview was created or appears more than once." = "Ein Wertpapier wurde seit der Vorschau geändert oder ist mehrfach enthalten.";
-"A selected account or portfolio shares its ID. This group is saved in Vermögen and in SQLite backups. PP XML export is unavailable." = "Ein ausgewähltes Konto oder Depot teilt seine ID. Diese Gruppe bleibt in Vermögen und in SQLite-Sicherungen erhalten. Der PP-XML-Export ist gesperrt.";
+"A selected account or portfolio shares its ID. This group is saved in Cockpit and in SQLite backups. PP XML export is unavailable." = "Ein ausgewähltes Konto oder Depot teilt seine ID. Diese Gruppe bleibt in Cockpit und in SQLite-Sicherungen erhalten. Der PP-XML-Export ist gesperrt.";
 "A value, a share count and a security identifier or name are required. Empty fields use the displayed default column headers." = "Wert und Stück sowie eine Wertpapierkennung oder ein Name sind erforderlich. Leere Zuordnungen verwenden die angezeigten Standardüberschriften.";
 "AMFI India requires INR as the security currency." = "Für AMFI India muss die Wertpapierwährung INR sein.";
 "AMFI provides the latest published fund price in INR for the ISIN. Repeated updates build a quote history." = "AMFI liefert den zuletzt veröffentlichten Fondspreis zur ISIN in INR. Durch wiederholte Abrufe entsteht eine Kurshistorie.";
@@ -155,7 +155,7 @@
 "Amount per share" = "Betrag pro Anteil";
 "Amount" = "Betrag";
 "Amounts reflect group weights. Editing opens the original transaction." = "Beträge gemäß Gruppenanteilen. Beim Bearbeiten öffnet sich die Originalbuchung.";
-"An account and a portfolio share an ID. This group can only be saved in Vermögen." = "Konto und Depot teilen eine ID. Diese Gruppe kann nur in Vermögen gespeichert werden.";
+"An account and a portfolio share an ID. This group can only be saved in Cockpit." = "Konto und Depot teilen eine ID. Diese Gruppe kann nur in Cockpit gespeichert werden.";
 "An attribute with this name already exists." = "Ein Attribut mit diesem Namen ist bereits vorhanden.";
 "An imported annual summary option is unknown." = "Ein importierter Jahreszusatz ist unbekannt.";
 "An imported monthly summary option is unknown." = "Ein importierter Monatszusatz ist unbekannt.";
@@ -276,11 +276,11 @@
 "Choose XML file …" = "XML-Datei auswählen …";
 "Choose a Portfolio File" = "Vermögen auswählen";
 "Choose a Portfolio Performance XML file" = "Portfolio-Performance-XML auswählen";
-"Choose a Vermögen database backup. You can restore the current state with Undo." = "Eine Vermögen-Datenbanksicherung auswählen. Der aktuelle Stand bleibt über Rückgängig erreichbar.";
+"Choose a Cockpit database backup. You can restore the current state with Undo." = "Eine Cockpit-Datenbanksicherung auswählen. Der aktuelle Stand bleibt über Rückgängig erreichbar.";
 "Choose a broader grouping or a shorter reporting period." = "Wähle eine gröbere Gruppierung oder einen kürzeren Berichtszeitraum.";
 "Choose a currency when adding this security" = "Währung bei der Übernahme wählen";
 "Choose a destination account." = "Wähle ein Zielkonto aus.";
-"Choose a location for a new Vermögen database" = "Speicherort für ein neues Vermögen auswählen";
+"Choose a location for a new Cockpit database" = "Speicherort für eine neue Cockpit-Datenbank auswählen";
 "Choose another payment type, period or reporting scope." = "Wähle eine andere Zahlungsart, einen Zeitraum oder einen anderen Berichtsbereich.";
 "Choose at most %@ PDF files per import." = "Wähle höchstens %@ PDF-Dateien pro Import.";
 "Choose backup" = "Sicherung auswählen";
@@ -923,7 +923,7 @@
 "Open Portfolio File …" = "Vermögen öffnen …";
 "Open Positions" = "Offene Positionen";
 "Open Website in Browser" = "Webseite im Browser öffnen";
-"Open a Vermögen database" = "Eine Vermögen-Datenbank öffnen";
+"Open a Cockpit database" = "Eine Cockpit-Datenbank öffnen";
 "Open account" = "Konto öffnen";
 "Open an existing cash or portfolio and start the import again." = "Öffne ein vorhandenes Konto oder Depot und starte den Import erneut.";
 "Open an existing file or create a new portfolio." = "Öffne eine vorhandene Datei oder lege ein neues Vermögen an.";
@@ -1144,8 +1144,8 @@
 "Search Securities or Portfolios" = "Wertpapier oder Depot suchen";
 "Search Securities" = "Wertpapiere suchen";
 "Search Term" = "Suchbegriff";
-"Search Vermögen (⌘K)" = "Im Vermögen suchen (⌘K)";
-"Search Vermögen" = "Im Vermögen suchen";
+"Search Cockpit (⌘K)" = "In Cockpit suchen (⌘K)";
+"Search Cockpit" = "In Cockpit suchen";
 "Search by name or coin ID. A CoinGecko demo key is optional." = "Suche nach Name oder Coin-ID. Ein CoinGecko-Demo-Schlüssel ist optional.";
 "Search catalogs from different data providers." = "Suche in den Katalogen verschiedener Datenanbieter.";
 "Search for a name, ticker or transaction note." = "Suche nach einem Namen, einem Kürzel oder einem Buchungstext.";
@@ -1241,7 +1241,7 @@
 "Signed in with PP ID" = "Mit PP-ID angemeldet";
 "Signed in with Portfolio Performance ID" = "Mit Portfolio Performance ID angemeldet";
 "Signed out of the PP quote service" = "Vom PP-Kursdienst abgemeldet";
-"Signing in opens your browser. Vermögen stores the credentials in its own macOS Keychain entry." = "Die Anmeldung öffnet deinen Browser. Vermögen speichert die Zugangsdaten im eigenen macOS-Schlüsselbundeintrag.";
+"Signing in opens your browser. Cockpit stores the credentials in its own macOS Keychain entry." = "Die Anmeldung öffnet deinen Browser. Cockpit speichert die Zugangsdaten im eigenen macOS-Schlüsselbundeintrag.";
 "Signing in through the browser" = "Browser-Anmeldung läuft";
 "Simulate Rebalancing" = "Umschichtung simulieren";
 "Skip" = "Überspringen";
@@ -1450,7 +1450,7 @@
 "This profile uses the default series." = "Dieses Profil verwendet die Standardreihen.";
 "This restores the portfolio to its previous state." = "Das Portfolio wird auf den vorherigen Stand zurückgesetzt.";
 "This security has been removed." = "Dieses Wertpapier wurde inzwischen entfernt.";
-"This setting is used for PP XML exchange. Vermögen displays shades of green." = "Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne.";
+"This setting is used for PP XML exchange. Cockpit displays shades of green." = "Diese Einstellung wird beim PP-XML-Austausch verwendet. Cockpit zeigt Grüntöne.";
 "This view does not yet calculate %@ imported data series." = "%@ importierte Datenreihen werden in dieser Ansicht noch nicht berechnet.";
 "This watchlist has been removed." = "Diese Watchlist wurde inzwischen entfernt.";
 "Three Months Ago" = "Vor drei Monaten";

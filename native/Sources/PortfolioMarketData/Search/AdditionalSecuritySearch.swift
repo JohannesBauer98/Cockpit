@@ -298,7 +298,7 @@ public func searchAdditionalSecurities(
   var request = URLRequest(url: url.url!)
   request.timeoutInterval = 30
   request.setValue("application/json", forHTTPHeaderField: "Accept")
-  request.setValue("Vermoegen/1.0", forHTTPHeaderField: "User-Agent")
+  request.setValue("Cockpit/1.0", forHTTPHeaderField: "User-Agent")
   if let header { request.setValue(header.1, forHTTPHeaderField: header.0) }
   let send = transport ?? additionalSearchResponse
   let response: SearchTransportResponse
