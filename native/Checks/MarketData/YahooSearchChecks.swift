@@ -54,8 +54,8 @@ func runYahooSearchChecks() async throws -> Int {
   let root = CheckPaths.repository
   var count = 0
   func check(_ value: Bool, _ label: String) throws { try require(value, label); count += 1 }
-  var files = [(ReferenceCase.resolve("reference/yahoo-search-aggregation.json"),
-    ReferenceCase.resolve("reference/yahoo-search-aggregation.pp-0.90.0.json"))]
+  var files = [(ReferenceCase(id: "market/yahoo-search-aggregation").file("metadata/yahoo-search-aggregation.json"),
+    ReferenceCase(id: "market/yahoo-search-aggregation").file("oracle/yahoo-search-aggregation"))]
   let env = ProcessInfo.processInfo.environment
   if let cases = env["PP_YAHOO_SEARCH_CASES"], let oracle = env["PP_YAHOO_SEARCH_ORACLE"] {
     files.append((URL(fileURLWithPath: cases), URL(fileURLWithPath: oracle)))

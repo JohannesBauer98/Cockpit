@@ -24,14 +24,16 @@ def native_source_hash(root: Path) -> str:
 def verification_inputs(root: Path) -> dict[str, str]:
     """Track tests and fixtures too, so changing evidence during a run invalidates it."""
     paths = [root / 'LICENSE', root / 'NOTICE', root / 'README.md']
-    for directory in ('native', 'reference', 'tools', 'docs'):
+    for directory in ('native', 'reference', 'tools', 'docs', 'factory'):
         paths.extend((root / directory).rglob('*'))
     result = {}
     for path in sorted(paths):
         relative = path.relative_to(root)
         if not path.is_file() or any(part.startswith('.') or part == '__pycache__' for part in relative.parts):
             continue
-        if relative.as_posix() == 'reference/native-checkpoint.json' or path.suffix == '.pyc':
+        if (relative.as_posix() == 'reference/native-checkpoint.json'
+            or relative.as_posix().startswith('reference/cases/evidence/checkpoint/')
+            or path.suffix == '.pyc'):
             continue
         if path.is_symlink():
             raise ValueError('Verification input cannot be a symbolic link: ' + str(relative))
@@ -40,7 +42,7 @@ def verification_inputs(root: Path) -> dict[str, str]:
 
 
 def parse_native_checks(log: str) -> dict[str, int]:
-    if 'Selected check modules:' in log:
+    if 'Selected check modules:' in log or 'Selected check suites:' in log:
         raise ValueError('A release requires a full check run.')
     matches = re.findall(
         r'Native checks passed: (\d+) \(Core (\d+), IO (\d+), Persistence (\d+), Market data (\d+), Authentication (\d+), Private reference (\d+)\)', log)
@@ -53,6 +55,8 @@ def parse_native_checks(log: str) -> dict[str, int]:
 
 
 def parse_view_checks(log: str) -> int:
+    if 'Selected view check suites:' in log:
+        raise ValueError('A release requires the full view check suite.')
     matches = re.findall(r'(\d+) native view and CSV checks passed\.', log)
     if len(matches) != 1 or int(matches[0]) <= 0:
         raise ValueError('Expected one summary from the view check suite.')

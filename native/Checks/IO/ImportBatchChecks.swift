@@ -110,7 +110,7 @@ func runImportBatchChecks() throws -> Int {
     "Read failures and empty texts remain per-file failures")
   let root = CheckPaths.repository
   let text = try String(
-    contentsOf: ReferenceCase.resolve("reference/importers/traderepublic-Kauf23.txt"),
+    contentsOf: ReferenceCase(id: "pdf/traderepublic").file("input/traderepublic-Kauf23"),
     encoding: .utf8)
   let parsed = parsePDFBatch(
     [

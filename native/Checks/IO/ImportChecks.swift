@@ -27,7 +27,7 @@ func runNativeImportChecks() throws -> Int {
     try require(!mixedAccounts.errors.isEmpty && mixedAccounts.transactions.isEmpty, "Corporate action from a second IB account cannot be assigned silently")
     let flexDeposit = #"<CashTransaction type="Deposits" amount="100" currency="EUR" reportDate="20250101"/>"#
     let accountA = #"<FlexStatement accountId="A"><AccountInformation accountId="A"/>"# + flexDeposit + "</FlexStatement>"
-    let multiAccountFlex = try String(contentsOf: ReferenceCase.resolve("reference/importers/synthetic-flex-multiple-accounts.xml"), encoding: .utf8)
+    let multiAccountFlex = try String(contentsOf: ReferenceCase(id: "flex/synthetic-flex-multiple-accounts").file("input/synthetic-flex-multiple-accounts"), encoding: .utf8)
     let mixedStatements = parseIBFlexXML(multiAccountFlex, context: context)
     try require(!mixedStatements.errors.isEmpty && mixedStatements.transactions.isEmpty, "IB statements with different header accounts cannot be flattened into one destination")
     let sources = try inspectIBFlexSourceAccounts(multiAccountFlex)
@@ -35,7 +35,7 @@ func runNativeImportChecks() throws -> Int {
     let destinations = ["TEST-A": IBFlexStatementDestination(accounts: ["EUR": Account(id: "a", name: "First", currency: "EUR")]),
                         "TEST-B": IBFlexStatementDestination(accounts: ["EUR": Account(id: "b", name: "Second", currency: "EUR")])]
     let multiple = parseIBFlexXML(multiAccountFlex, context: context, statementDestinations: destinations)
-    let multiOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/ibflex-multiple-accounts.pp-0.90.0.json"))) as! [String: Any]
+    let multiOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "flex/ibflex-multiple-accounts").file("oracle/ibflex-multiple-accounts"))) as! [String: Any]
     let originalDeposits = (multiOracle["cases"] as! [[String: Any]])[0]["transactions"] as! [[String: Any]]
     try require(multiple.errors.isEmpty && multiple.transactions.map(\.ownerId) == ["a", "b"]
         && multiple.transactions.map(\.type) == originalDeposits.compactMap { $0["type"] as? String }
@@ -59,7 +59,7 @@ func runNativeImportChecks() throws -> Int {
     try require(!negativeAction.errors.isEmpty && negativeAction.transactions.isEmpty, "Negative corporate proceeds need explicit semantics")
     let invalidSalesTax = parseIBFlexXML("<FlexStatement><SalesTax salesTax=\"bad\" currency=\"EUR\" date=\"20250101\"/></FlexStatement>", context: context)
     try require(!invalidSalesTax.errors.isEmpty && invalidSalesTax.transactions.isEmpty, "Invalid sales tax cannot silently disappear")
-    let fxText = try String(contentsOf: ReferenceCase.resolve("reference/importers/synthetic-flex-fx.xml"), encoding: .utf8)
+    let fxText = try String(contentsOf: ReferenceCase(id: "flex/synthetic-flex-fx").file("input/synthetic-flex-fx"), encoding: .utf8)
     let missingFXAccount = parseIBFlexXML(fxText, context: context)
     try require(!missingFXAccount.errors.isEmpty && missingFXAccount.transactions.isEmpty, "FX import requires explicit second-currency account")
     let wrongFXAccount = parseIBFlexXML(fxText, context: ImportContext(accountId: "a", accountCurrency: "EUR", currencyAccountIds: ["USD": "a"]))
@@ -75,7 +75,7 @@ func runNativeImportChecks() throws -> Int {
     try require(fxReload.transactions.count == 7 && fxReload.transactions.filter { $0.crossEntryId != nil }.count == 4 && fxReload.transactions.filter { $0.type == "TRANSFER_OUT" }.allSatisfy { $0.units.count == 1 }, "Imported FX cross-entry units survive XML exchange")
     fxDocument.exchangeRates = [ExchangeRate(date: "2025-01-01", baseCurrency: "EUR", currency: "USD", rate: "1.1")]
     let fxBalances = try calculateOverview(fxDocument, options: OverviewOptions(date: "2025-01-03")).balances
-    let exportedOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/ibflex-transfer-export.pp-0.90.0.json"))) as! [String: Any]
+    let exportedOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "transfers/ibflex-transfer-export").file("oracle/ibflex-transfer-export"))) as! [String: Any]
     try require((exportedOracle["balances"] as! [[String: String]]).allSatisfy { expected in fxBalances.contains { $0.accountId == expected["accountId"] && Decimal(string: $0.balance)! * 100 == Decimal(string: expected["balance"]!)! } }, "Native imported FX balances match reloaded original PP XML")
     try fxXML.write(to: root.appendingPathComponent(".local/oracle/native-flex-fx.xml"), atomically: true, encoding: .utf8)
     let prices = parsePriceCSV("Datum;Kurs\n02.01.2025;1.234,56789123\n01.01.2025;0\n02.01.2025;1.234,56789123")
@@ -114,13 +114,13 @@ func runNativeImportChecks() throws -> Int {
             count += 1
         }
     }
-    let interestSource = try String(contentsOf: ReferenceCase.resolve("reference/importers/traderepublic-Zinsabrechnung03.txt"), encoding: .utf8)
+    let interestSource = try String(contentsOf: ReferenceCase(id: "pdf/traderepublic").file("input/traderepublic-Zinsabrechnung03"), encoding: .utf8)
     let wrongInterest = parsePDFText(interestSource.replacingOccurrences(of: "112,40", with: "112,41"), context: context)
     try require(!wrongInterest.errors.isEmpty, "Interest net amount cannot bypass basis/tax reconciliation")
-    let multipleInterest = try String(contentsOf: ReferenceCase.resolve("reference/importers/traderepublic-Zinsabrechnung08.txt"), encoding: .utf8)
+    let multipleInterest = try String(contentsOf: ReferenceCase(id: "pdf/traderepublic").file("input/traderepublic-Zinsabrechnung08"), encoding: .utf8)
     let wrongSettlement = parsePDFText(multipleInterest.replacingOccurrences(of: "99,46", with: "99,47"), context: context)
     try require(!wrongSettlement.errors.isEmpty, "Separate interest sections must sum to bank settlement")
-    let subscription = try String(contentsOf: ReferenceCase.resolve("reference/importers/baaderbank-Kauf10.txt"), encoding: .utf8)
+    let subscription = try String(contentsOf: ReferenceCase(id: "pdf/baaderbank").file("input/baaderbank-Kauf10"), encoding: .utf8)
     try require(!parsePDFText(subscription.replacingOccurrences(of: "EUR 22,00 p.STK", with: "EUR 23,00 p.STK"), context: context).errors.isEmpty, "Subscription cash and per-share subscription price must reconcile")
     count += 3
     for file in ["traderepublic-Dividende19.txt", "traderepublic-Verkauf11.txt"] {
@@ -128,7 +128,7 @@ func runNativeImportChecks() throws -> Int {
         try require(!parsePDFText(input, context: context).errors.isEmpty, "Contradictory or original-rejected correction remains blocked: \(file)")
     }
     count += 2
-    let sparkasse = try String(contentsOf: ReferenceCase.resolve("reference/importers/sbroker-Kauf08.txt"), encoding: .utf8)
+    let sparkasse = try String(contentsOf: ReferenceCase(id: "pdf/sbroker").file("input/sbroker-Kauf08"), encoding: .utf8)
     try require(!parsePDFText(sparkasse.replacingOccurrences(of: "298,12", with: "298,13"), context: context).errors.isEmpty, "Sparkassen settlement mismatch prevents import")
     try require(!parsePDFText(sparkasse.replacingOccurrences(of: "Stadtsparkasse München", with: "Unbekanntes Institut"), context: context).errors.isEmpty, "Sparkassen layout alone does not identify an issuer")
     count += 2

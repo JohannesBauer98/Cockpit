@@ -5,7 +5,7 @@ import PortfolioIO
 
 func runDashboardReorderChecks() throws -> Int {
     let root = CheckPaths.repository
-    let source = try String(contentsOf: ReferenceCase.resolve("reference/dashboard-reorder.xml"), encoding: .utf8)
+    let source = try String(contentsOf: ReferenceCase(id: "dashboards/dashboard-reorder").file("input/dashboard-reorder"), encoding: .utf8)
     let original = try parsePortfolioXML(source)
     try require(try exportPortfolioXML(original) == source, "Untouched dashboard XML is byte identical")
     var document = original

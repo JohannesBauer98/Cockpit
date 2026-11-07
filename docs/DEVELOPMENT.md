@@ -82,3 +82,5 @@ python3 -m unittest discover -s tools -p 'test_factory.py'
 ```
 
 Native suites implement `CheckSuite` in their owning check file. Add a unique dotted name and run `python3 tools/generate-check-registry.py`. View scenarios implement `ViewCheckSuite`; regenerate them with `python3 tools/generate-view-registry.py`. The runners reject stale registries and unknown or empty suite selections. Module registry filenames are unique because the Apple Swift build system emits localization sidecars by basename.
+
+Reference work packages live under `reference/cases/`. Run `python3 tools/generate-reference-catalog.py --check` to validate manifest ownership, checksums and registered suites. `tools/new.py case <domain>/<id> --module <module> --suite <suite>` creates a pending case from the template. Existing PP source labels resolve through generated aliases; new checks should use logical case IDs and artifact keys.

@@ -37,9 +37,9 @@ func runPortfolioGroupIOChecks() throws -> Int {
     try edited.replacingOccurrences(of: "<future>retain</future>", with: "").write(to: local, atomically: true, encoding: .utf8)
     rejected = false; do { try validatePortfolioGroupRemoval("group-one", from: linkedDoc) } catch { rejected = true }
     try require(rejected, "Group editor uses same reference protection")
-    let reference = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/portfolio-groups.pp-0.90.0.json"))) as! [String: Any]
+    let reference = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "scopes/portfolio-groups").file("oracle/portfolio-groups"))) as! [String: Any]
     let expected = reference["clientFilterDefinitions"] as! [[String: String]]
-    let golden = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/portfolio-groups.xml"), encoding: .utf8))
+    let golden = try parsePortfolioXML(String(contentsOf: ReferenceCase(id: "scopes/portfolio-groups").file("input/portfolio-groups"), encoding: .utf8))
     let group = golden.portfolioGroups![0]
     try require(expected.first(where: { $0["id"] == group.id }) == ["id": group.id, "name": group.name, "data": (group.portfolioIds + group.accountIds).joined(separator: ",")], "Native typed group exactly matches original JAR loaded configuration")
     let nameless = try parsePortfolioXML(xml.replacingOccurrences(of: "<name>Gruppe Eins</name>", with: "<name> </name>"))

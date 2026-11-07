@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 
 
-def generate(check=False):
+def generate(check=False, refresh=False):
     directory=ROOT/'reference/cases'
     suites=set()
     for path in (ROOT/'native/Checks').rglob('*.swift'):
@@ -21,6 +21,9 @@ def generate(check=False):
         if spec['suite'] not in suites:raise SystemExit(f'Unknown check suite: {case}: {spec["suite"]}')
         ids.append(case);owned.add(manifest)
         listed=set(spec['files'].values())
+        if refresh:
+            spec['sha256']={file:hashlib.sha256((manifest.parent/file).read_bytes()).hexdigest() for file in sorted(listed)}
+            manifest.write_text(json.dumps(spec,indent=2,ensure_ascii=False)+'\n')
         referenced=set(spec['inputs'])|{p for p in [spec['oracle'],spec['comparison']] if p}
         if not referenced.issubset(listed):raise SystemExit(f'Unlisted case artifact: {case}')
         for file in listed:
@@ -44,4 +47,7 @@ def generate(check=False):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check',action='store_true')
-    generate(parser.parse_args().check)
+    parser.add_argument('--refresh-hashes',action='store_true',help='Explicitly accept regenerated artifact bytes into case manifests')
+    args=parser.parse_args()
+    if args.check and args.refresh_hashes:parser.error('--check cannot refresh hashes')
+    generate(args.check,args.refresh_hashes)

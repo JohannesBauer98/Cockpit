@@ -11,7 +11,7 @@ import PortfolioPersistence
 @MainActor func checkDashboardLayoutEditing() throws {
   let originalDocument = try parsePortfolioXML(
     String(
-      contentsOf: ReferenceCase.resolve("reference/dashboard-reorder.xml"), encoding: .utf8))
+      contentsOf: ReferenceCase(id: "dashboards/dashboard-reorder").file("input/dashboard-reorder"), encoding: .utf8))
   guard let original = originalDocument.dashboards.first else {
     throw CheckFailure(description: "Dashboard for layout verification is missing")
   }

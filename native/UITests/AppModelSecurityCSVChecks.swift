@@ -18,7 +18,7 @@ import PortfolioPersistence
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vermoegen-security-csv-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("attributes.sqlite"))
-  let seed = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/security-attributes.xml"), encoding: .utf8))
+  let seed = try parsePortfolioXML(String(contentsOf: ReferenceCase(id: "xml/security-attributes").file("input/security-attributes"), encoding: .utf8))
   try store.save(seed, name: "Wertpapier-CSV-Prüfung", description: "Öffentlich synthetisch", recordHistory: false)
   let model = AppModel(store: store)
   let initial = try encoded(model.document)
@@ -66,7 +66,7 @@ import PortfolioPersistence
     && !model.commitSecurityCSV(unchanged, expectedRevision: model.documentRevision, expectedIdentity: identity), "Repeated equivalent CSV creates no additional history")
 
   let triviaStore = try PortfolioStore.createNew(folder.appendingPathComponent("trivia.sqlite"))
-  let trivia = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/xml-trivia.xml"), encoding: .utf8))
+  let trivia = try parsePortfolioXML(String(contentsOf: ReferenceCase(id: "xml/xml-trivia").file("input/xml-trivia"), encoding: .utf8))
   try triviaStore.save(trivia, name: "Kommentarprüfung", description: "Öffentlich synthetisch", recordHistory: false)
   let triviaModel = AppModel(store: triviaStore)
   let unsafe = parseSecurityCSV("Wertpapiername;Notiz\nSynthetische Beispielaktie;Neue Notiz", document: triviaModel.document)

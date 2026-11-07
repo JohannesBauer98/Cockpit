@@ -9,7 +9,7 @@ func runComdirectChecks() throws -> Int {
     func input(_ filename: String, id: String? = nil) throws -> PDFImportInput {
         PDFImportInput(id: id ?? filename, filename: filename, text: try String(contentsOf: ReferenceCase.resolve("reference/importers/" + filename), encoding: .utf8))
     }
-    let report = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/comdirect-batches.pp-0.90.0.json"))) as! [String: Any]
+    let report = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/comdirect").file("oracle/comdirect-batches"))) as! [String: Any]
     var count = 0
     for scenario in report["scenarios"] as! [[String: Any]] {
         let names = scenario["inputs"] as! [String]

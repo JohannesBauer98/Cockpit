@@ -16,7 +16,7 @@ import PortfolioPersistence
     "vermoegen-position-csv-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("positions.sqlite"))
-  let xml = try String(contentsOf: ReferenceCase.resolve("reference/xml-trivia.xml"), encoding: .utf8)
+  let xml = try String(contentsOf: ReferenceCase(id: "xml/xml-trivia").file("input/xml-trivia"), encoding: .utf8)
   let seed = try parsePortfolioXML(xml)
   try store.save(seed, name: "Bestandslistenprüfung", recordHistory: false)
   let model = AppModel(store: store)

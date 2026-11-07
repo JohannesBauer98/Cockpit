@@ -20,7 +20,7 @@ import PortfolioPersistence
   }
   let original = try JSONDecoder().decode(
     Golden.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/dashboard-opening-series.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "dashboards/dashboard-opening-series").file("oracle/dashboard-opening-series")))
   try require(original.cases.count == 6, "Six PP cases cover payment values at the start of the reporting interval")
   let names = DashboardClientSeries.allCases.filter { $0 != .dailyReturn }.map { $0.rawValue }
   let widget = DashboardWidget(
@@ -53,7 +53,7 @@ import PortfolioPersistence
       String(contentsOf: ReferenceCase.resolve("reference/" + filename), encoding: .utf8))
     if isFX {
       document.exchangeRates = try parseECBRates(
-        Data(contentsOf: ReferenceCase.resolve("reference/payment-rates.xml")))
+        Data(contentsOf: ReferenceCase(id: "payments/payment-rates").file("input/payment-rates")))
     }
     guard let end = sample.dates.last else {
       throw CheckFailure(description: "The original reporting period is missing")

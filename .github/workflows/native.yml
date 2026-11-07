@@ -52,6 +52,7 @@ jobs:
         run: |
           python3 -m unittest discover -s tools -p 'test_native_release.py'
           python3 -m unittest discover -s tools -p 'test_factory.py'
+          python3 -m unittest discover -s tools -p 'test_reference_cases.py'
       - name: Check native business rules and public reference cases
         env:
           PP_CHECK_MODULES: ${{ matrix.module }}

@@ -44,7 +44,7 @@ func runApoBankChecks() throws -> Int {
         let provenance: Provenance
     }
 
-    let folder = ReferenceCase.resolve("reference/apobank", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/apobank").directory
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     func fixture(_ name: String) throws -> String {

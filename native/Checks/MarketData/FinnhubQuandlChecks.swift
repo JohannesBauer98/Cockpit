@@ -24,12 +24,12 @@ func runFinnhubQuandlChecks() async throws -> Int {
   let root = CheckPaths.repository
   let fixtures =
     try JSONSerialization.jsonObject(
-      with: Data(contentsOf: ReferenceCase.resolve("reference/finnhub-quandl-fixtures.json")))
+      with: Data(contentsOf: ReferenceCase(id: "market/finnhub-quandl-fixtures").file("metadata/finnhub-quandl-fixtures.json")))
     as! [String: Any]
   let original =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: ReferenceCase.resolve("reference/finnhub-quandl-fixtures.pp-0.90.0.json"))
+        contentsOf: ReferenceCase(id: "market/finnhub-quandl-fixtures").file("oracle/finnhub-quandl-fixtures"))
     ) as! [String: Any]
   let specs = fixtures["cases"] as! [[String: Any]]
   for (spec, expected) in zip(specs, original["cases"] as! [[String: Any]]) {

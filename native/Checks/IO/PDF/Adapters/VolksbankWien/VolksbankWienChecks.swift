@@ -34,7 +34,7 @@ func runVolksbankWienChecks() throws -> Int {
         }
         let cases: [Sample]
     }
-    let folder = ReferenceCase.resolve("reference/volksbankwien", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/volksbankwien").directory
     let samples = try ["original.pp-0.90.0.json", "synthetic.pp-0.90.0.json"].flatMap {
         try JSONDecoder().decode(Oracle.self, from: Data(contentsOf: folder.appendingPathComponent($0))).cases
     }

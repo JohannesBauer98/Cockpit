@@ -19,7 +19,7 @@ func runSecurityEventIOChecks() throws -> Int {
             }
         }
     }
-    let source = try String(contentsOf: ReferenceCase.resolve("reference/security-events.xml"), encoding: .utf8)
+    let source = try String(contentsOf: ReferenceCase(id: "xml/security-events").file("input/security-events"), encoding: .utf8)
     var document = try parsePortfolioXML(source)
     try compare(document, reference: "security-events.pp-0.90.0.json")
     document.securities[0].events![0].date = "2025-01-02"
@@ -40,9 +40,9 @@ func runSecurityEventIOChecks() throws -> Int {
     var rejected = false
     do { _ = try exportPortfolioXML(referenced) } catch { rejected = true }
     try require(rejected, "Deleting referenced NOTE must reject export")
-    let nullSource = try String(contentsOf: ReferenceCase.resolve("reference/security-events-null.xml"), encoding: .utf8)
+    let nullSource = try String(contentsOf: ReferenceCase(id: "xml/security-events-null").file("input/security-events-null"), encoding: .utf8)
     var nullDocument = try parsePortfolioXML(nullSource)
-    let nullOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/dividend-core.pp-0.90.0.json"))) as! [String: Any]
+    let nullOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "dividends/dividend-core").file("oracle/dividend-core"))) as! [String: Any]
     let originalEvents = (nullOracle["xmlRoundTrip"] as! [String: Any])["before"] as! [[String: Any]]
     for (event, row) in zip(nullDocument.securities[0].events!, originalEvents) {
         try require(event.date == (row["date"] as? String ?? "") && event.type == row["type"] as? String && event.source == row["source"] as? String && event.details == row["details"] as? String, "Nullable event fields match original PP")
@@ -58,7 +58,7 @@ func runSecurityEventIOChecks() throws -> Int {
     nullUnknown.securities[0].events![2].paymentDate = nil
     let nullUnknownXML = try exportPortfolioXML(nullUnknown)
     try require(nullUnknownXML.contains("<future-dividend-tag>behalten</future-dividend-tag>"), "Null dividend date changes preserve unknown event metadata")
-    let exSource = try String(contentsOf: ReferenceCase.resolve("reference/account-exdates.xml"), encoding: .utf8)
+    let exSource = try String(contentsOf: ReferenceCase(id: "dividends/account-exdates").file("input/account-exdates"), encoding: .utf8)
     var exDocument = try parsePortfolioXML(exSource)
     let dividendIndex = exDocument.transactions.firstIndex { $0.type == "DIVIDENDS" }!, feeIndex = exDocument.transactions.firstIndex { $0.type == "FEES" }!
     try require(exDocument.transactionMetadataVersion == 1 && exDocument.transactions[dividendIndex].exDate == "2025-05-28T12:34:56" && exDocument.transactions[feeIndex].exDate == "2025-05-27T01:02:03", "Account exDate imports full time independently of transaction type")
@@ -77,14 +77,14 @@ func runSecurityEventIOChecks() throws -> Int {
     let cleared = try hydrateLegacyMetadata(exDocument)
     let clearedRoundtrip = try parsePortfolioXML(exportPortfolioXML(cleared))
     try require(cleared.transactions[dividendIndex].exDate == nil && clearedRoundtrip.transactions[dividendIndex].exDate == nil, "Intentional exDate removal cannot be resurrected from rawXml")
-    let originalNativeEvents = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/dividend-native-events.pp-0.90.0.json"))) as! [String: Any]
+    let originalNativeEvents = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "dividends/dividend-native-events").file("oracle/dividend-native-events"))) as! [String: Any]
     let expectedNativeEvents = (originalNativeEvents["xmlRoundTrip"] as! [String: Any])["after"] as! [[String: Any]]
     try require(expectedNativeEvents.count == nullRoundtrip.securities[0].events!.count, "Original reloaded all native nullable events")
     for (event, row) in zip(nullRoundtrip.securities[0].events!, expectedNativeEvents) {
         try require(event.date == (row["date"] as? String ?? "") && event.paymentDate == row["paymentDate"] as? String && event.type == row["type"] as? String && event.details == row["details"] as? String && event.source == row["source"] as? String, "Original reloaded native nullable event dates and metadata")
         if let amount = row["amount"] as? String { try require(Decimal(string: event.amount!)! * 100 == Decimal(string: amount)! && event.currency == row["currency"] as? String, "Original reloaded native nullable dividend amount") }
     }
-    let originalAccounts = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/dividend-native-account-exdates.pp-0.90.0.json"))) as! [String: Any]
+    let originalAccounts = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "dividends/dividend-native-account-exdates").file("oracle/dividend-native-account-exdates"))) as! [String: Any]
     for row in (originalAccounts["xmlRoundTrip"] as! [String: Any])["accountTransactionsAfter"] as! [[String: Any]] {
         let tx = exRoundtrip.transactions.first { $0.id == row["id"] as? String }!
         let originalDate = (row["exDate"] as? String).map { $0.count == 16 ? $0 + ":00" : $0 }

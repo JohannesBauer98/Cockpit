@@ -42,7 +42,7 @@ func runTradegateChecks() throws -> Int {
         }
         let cases: [Sample]
     }
-    let folder = ReferenceCase.resolve("reference/tradegateag", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/tradegateag").directory
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")

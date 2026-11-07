@@ -36,7 +36,7 @@ func runQuirinBankChecks() throws -> Int {
         let cases: [Sample]
     }
 
-    let folder = ReferenceCase.resolve("reference/quirinbankag", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/quirinbankag").directory
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     func fixture(_ name: String) throws -> String {

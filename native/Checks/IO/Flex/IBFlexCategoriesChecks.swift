@@ -14,7 +14,7 @@ func runIBFlexCategoriesChecks() throws -> Int {
         }
         var cases: [Case]
     }
-    let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/ibflex-trade-categories.pp-0.90.0.json")))
+    let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase(id: "flex/ibflex-trade-categories").file("oracle/ibflex-trade-categories")))
     var count = 0
     let context = ImportContext(accountId: "a", portfolioId: "p", baseCurrency: "EUR")
     func scaled(_ value: String, factor: Decimal) -> String {

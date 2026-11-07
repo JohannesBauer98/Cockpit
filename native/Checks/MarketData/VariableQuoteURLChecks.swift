@@ -27,7 +27,7 @@ func runVariableQuoteURLChecks() throws -> Int {
   }
   let gold = try JSONDecoder().decode(
     Golden.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/variable-urls.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/variable-urls").file("oracle/variable-urls")))
   let security = Security(
     id: "s", name: "Test", currency: "EUR", isin: "LU0635178014", wkn: "ETF127", ticker: "E127")
   var checks = 0

@@ -2,6 +2,7 @@ import Foundation
 
 try await runLocalizationLaunchCheck()
 let requested = ProcessInfo.processInfo.environment["PP_VIEW_SUITES"]
+if let requested { print("Selected view check suites: " + requested) }
 let selected = requested.map { Set($0.split(separator: ",").map(String.init)) }
 let known = Set(ViewSuites.all.map { $0.name })
 if let selected, selected.isEmpty || !selected.isSubset(of: known) {

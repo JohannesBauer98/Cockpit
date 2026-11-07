@@ -5,8 +5,8 @@ import PortfolioIO
 
 func runPositionCSVFXChecks() throws -> Int {
     let root = CheckPaths.repository
-    let scenarios = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/importers/synthetic-csv-holdings-fx.json"))) as! [[String: Any]]
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/csv-holdings-fx.pp-0.90.0.json"))) as! [String: Any]
+    let scenarios = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/synthetic-csv-holdings-fx").file("metadata/synthetic-csv-holdings-fx.json"))) as! [[String: Any]]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/csv-holdings-fx").file("oracle/csv-holdings-fx"))) as! [String: Any]
     let originals = Dictionary(uniqueKeysWithValues: (oracle["cases"] as! [[String: Any]]).map { ($0["id"] as! String, $0) })
     let columns = [("date", "Datum"), ("time", "Uhrzeit"), ("isin", "ISIN"), ("name", "Wertpapiername"),
                    ("value", "Wert"), ("currency", "Währung"), ("shares", "Stück"), ("note", "Notiz"),

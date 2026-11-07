@@ -4,8 +4,8 @@ import PortfolioCore
 import PortfolioIO
 func runSecurityCSVChecks() throws -> Int {
  func check(_ c: Bool, _ message: String) throws { try require(c, message) }
-  let input = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/csv-security-fixtures.json"))) as! [[String:Any]]
-  let output = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/csv-security.pp-0.90.0.json"))) as! [String:Any]
+  let input = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/csv-security-fixtures").file("metadata/csv-security-fixtures.json"))) as! [[String:Any]]
+  let output = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/csv-security").file("oracle/csv-security"))) as! [String:Any]
   let reference = Dictionary(uniqueKeysWithValues:(output["cases"] as! [[String:Any]]).map { ($0["id"] as! String,$0) })
   let cols=[("isin","ISIN"),("wkn","WKN"),("ticker","Ticker-Symbol"),("name","Wertpapiername"),("currency","Währung"),("note","Notiz"),("date","Kursdatum"),("quote","Kurs")]
   var count=0
@@ -37,7 +37,7 @@ func runSecurityCSVChecks() throws -> Int {
     try check(s.name == e["name"] as? String && s.isin == e["isin"] as? String && s.wkn == e["wkn"] as? String && s.ticker == e["ticker"] as? String && s.currency == e["currency"] as? String && s.feed == e["feed"] as? String && s.note == e["note"] as? String && values == eprices,"values \(id)");count+=1
    }
   }
-  var originalDoc = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/security-attributes.xml"),encoding:.utf8))
+  var originalDoc = try parsePortfolioXML(String(contentsOf: ReferenceCase(id: "xml/security-attributes").file("input/security-attributes"),encoding:.utf8))
   let before = originalDoc.securities[0]
   let parsed = parseSecurityCSV("Wertpapiername;Währung;Notiz;Kursdatum;Kurs\nSynthetische Beispielaktie;EUR;Notiz neu;2025-07-01;101.25", document: originalDoc, mapping: SecurityCSVMapping(decimalSeparator:"."))
   try check(parsed.errors.isEmpty && parsed.updates.count == 1 && parsed.updates[0].before == before, "existing security review snapshot"); count += 1

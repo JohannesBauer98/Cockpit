@@ -32,8 +32,8 @@ func runXMLTriviaChecks() throws -> Int {
     var dup = try parsePortfolioXML(duplicate); dup.accounts[0].name = "Duplikate"
     let duplicateOutput = try exportPortfolioXML(dup)
     try require(duplicateOutput.components(separatedBy: "<!--duplicate-->").count == 3, "Duplicate comments retain multiplicity")
-    let originalPP = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/xml-trivia.pp-0.90.0.json"))) as! [String: Any]
-    let basePP = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/synthetic.pp-0.90.0.json"))) as! [String: Any]
+    let originalPP = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "xml/xml-trivia").file("oracle/xml-trivia"))) as! [String: Any]
+    let basePP = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/synthetic").file("oracle/synthetic"))) as! [String: Any]
     for field in ["balances", "holdings", "performance"] {
         let a = try JSONSerialization.data(withJSONObject: originalPP[field]!, options: .sortedKeys), b = try JSONSerialization.data(withJSONObject: basePP[field]!, options: .sortedKeys)
         try require(a == b, "Original PP trivia roundtrip preserves \(field)")

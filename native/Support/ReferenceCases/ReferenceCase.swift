@@ -1,13 +1,13 @@
 import Foundation
 
 /// A logical reference case. Physical filenames and historical aliases belong to its manifest.
-public struct ReferenceCase {
-  private struct Specification: Decodable {
+public struct ReferenceCase: Sendable {
+  private struct Specification: Decodable, Sendable {
     let id: String
     let files: [String: String]
   }
-  private struct Catalog: Decodable {
-    struct Asset: Decodable { let `case`: String; let key: String }
+  private struct Catalog: Decodable, Sendable {
+    struct Asset: Decodable, Sendable { let `case`: String; let key: String }
     let legacy: [String: Asset]
   }
   private static let repository = URL(fileURLWithPath: #filePath)
@@ -42,10 +42,21 @@ public struct ReferenceCase {
     let path = logicalPath.hasPrefix("reference/") ? String(logicalPath.dropFirst(10)) : logicalPath
     if path == "synthetic.xml" { return repository.appendingPathComponent("reference/synthetic.xml") }
     if !FileManager.default.fileExists(atPath: cases.path) { return repository.appendingPathComponent("reference/" + path) }
-    guard let asset = catalog.legacy[path] else {
-      preconditionFailure("Unknown reference asset: \(path)")
+    if let asset = catalog.legacy[path] {
+      return ReferenceCase(id: asset.case).file(asset.key)
     }
-    return ReferenceCase(id: asset.case).file(asset.key)
+    // A corpus directory can be resolved only when every child retains one shared location.
+    let prefix = path.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/"
+    let folders = Set(catalog.legacy.compactMap { label, asset -> URL? in
+      guard label.hasPrefix(prefix) else { return nil }
+      var url = ReferenceCase(id: asset.case).file(asset.key)
+      for _ in label.dropFirst(prefix.count).split(separator: "/") { url.deleteLastPathComponent() }
+      return url
+    })
+    guard folders.count == 1, let folder = folders.first else {
+      preconditionFailure("Unknown or dispersed reference directory: \(path)")
+    }
+    return folder
   }
 
   private static func decode<T: Decodable>(_ url: URL) -> T {

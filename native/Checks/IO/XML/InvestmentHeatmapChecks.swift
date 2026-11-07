@@ -25,7 +25,7 @@ func runInvestmentHeatmapChecks() throws -> Int {
     let cases: [Scenario]
   }
   let source = try JSONDecoder().decode(Original.self, from: Data(
-    contentsOf: ReferenceCase.resolve("reference/dashboard-investment-heatmap.pp-0.90.0.json")))
+    contentsOf: ReferenceCase(id: "dashboards/dashboard-investment-heatmap").file("oracle/dashboard-investment-heatmap")))
   var count = 0
   for sample in source.cases {
     let xml = try String(contentsOf: ReferenceCase.resolve("reference/" + sample.input), encoding: .utf8)
@@ -65,7 +65,7 @@ func runInvestmentHeatmapChecks() throws -> Int {
     }
   }
 
-  let xml = try String(contentsOf: ReferenceCase.resolve("reference/payment-fx.xml"), encoding: .utf8)
+  let xml = try String(contentsOf: ReferenceCase(id: "payments/payment-fx").file("input/payment-fx"), encoding: .utf8)
   let noFX = try parsePortfolioXML(xml)
   do {
     _ = try calculateInvestmentHeatmap(

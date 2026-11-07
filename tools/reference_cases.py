@@ -21,6 +21,12 @@ class ReferenceCase:
             raise ValueError(f'Artifact escapes case: {self.id}/{key}')
         return path
 
+    def refresh_hashes(self):
+        import hashlib
+        self.spec['sha256']={file:hashlib.sha256((self.directory/file).read_bytes()).hexdigest()
+                             for file in sorted(self.spec['files'].values())}
+        (self.directory/'case.json').write_text(json.dumps(self.spec,indent=2,ensure_ascii=False)+'\n')
+
     @property
     def oracle(self):return self.directory/self.spec['oracle']
 
@@ -35,8 +41,19 @@ def reference_url(logical_path):
     if logical_path=='synthetic.xml':return ROOT/'reference/synthetic.xml'
     if Path(logical_path).is_absolute():return Path(logical_path)
     if not (ROOT/'reference/cases/catalog.json').is_file():return ROOT/'reference'/logical_path
-    entry=catalog()['legacy'][logical_path]
-    return ReferenceCase(entry['case']).file(entry['key'])
+    entries=catalog()['legacy']
+    if logical_path in entries:
+        entry=entries[logical_path]
+        return ReferenceCase(entry['case']).file(entry['key'])
+    prefix=logical_path.rstrip('/')+'/'
+    folders=set()
+    for label,entry in entries.items():
+        if label.startswith(prefix):
+            path=ReferenceCase(entry['case']).file(entry['key'])
+            for _ in Path(label[len(prefix):]).parts:path=path.parent
+            folders.add(path)
+    if len(folders)!=1:raise KeyError(logical_path)
+    return folders.pop()
 
 
 def reference_glob(prefix, pattern):

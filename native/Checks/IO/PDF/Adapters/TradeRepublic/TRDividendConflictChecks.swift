@@ -4,7 +4,7 @@ import PortfolioIO
 
 func runTRDividendConflictChecks() throws -> Int {
     let root = CheckPaths.repository
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/traderepublic-dividend-conflicts.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/traderepublic").file("oracle/traderepublic-dividend-conflicts"))) as! [String: Any]
     let expectedBankCash: [String: Decimal] = ["traderepublic-Dividende12.txt": 44, "traderepublic-Dividende19.txt": 11692, "traderepublic-Dividende25.txt": 11692]
     let differences: [String: Decimal] = ["traderepublic-Dividende12.txt": -1, "traderepublic-Dividende19.txt": 1406, "traderepublic-Dividende25.txt": 1406]
     for row in oracle["cases"] as! [[String: Any]] {

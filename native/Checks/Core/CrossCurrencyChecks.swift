@@ -14,7 +14,7 @@ func runCrossCurrencyChecks() throws -> Int {
   }
   let golden = try JSONDecoder().decode(
     Golden.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/cross-currency.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "fx/cross-currency").file("oracle/cross-currency")))
   let document = PortfolioDocument(exchangeRates: [
     ExchangeRate(date: "2025-01-02", baseCurrency: "EUR", currency: "USD", rate: "1.2"),
     ExchangeRate(date: "2025-01-06", baseCurrency: "EUR", currency: "USD", rate: "1.3"),

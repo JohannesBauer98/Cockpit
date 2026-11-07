@@ -4,7 +4,7 @@ import PortfolioCore
 import PortfolioIO
 
 func runChartProfileChecks() throws -> Int {
-  let xml = try String(contentsOf: ReferenceCase.resolve("reference/chart-profiles-unknown.xml"), encoding: .utf8)
+  let xml = try String(contentsOf: ReferenceCase(id: "dashboards/chart-profiles-unknown").file("input/chart-profiles-unknown"), encoding: .utf8)
   let original = try parsePortfolioXML(xml)
   try require(
     original.chartProfiles?.map(\.name) == ["Original", "Vergleich", "Vermögen"]
@@ -87,7 +87,7 @@ func runChartProfileChecks() throws -> Int {
     rejected = true
   }
   try require(rejected, "legacy short wire does not invent style defaults")
-  let originalFixture = try String(contentsOf: ReferenceCase.resolve("reference/chart-profiles.xml"), encoding: .utf8)
+  let originalFixture = try String(contentsOf: ReferenceCase(id: "dashboards/chart-profiles").file("input/chart-profiles"), encoding: .utf8)
   let originalParsed = try parsePortfolioXML(originalFixture)
   let originalOutput = try exportPortfolioXML(originalParsed)
   try require(originalOutput == originalFixture, "untouched profile XML remains byte-identical")
@@ -104,9 +104,9 @@ func runChartProfileChecks() throws -> Int {
   struct OriginalResult: Decodable { var profiles: [OriginalProfile] }
   let pp = try JSONDecoder().decode(
     OriginalResult.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/chart-profiles-native.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "dashboards/chart-profiles-native").file("oracle/chart-profiles-native")))
   let nativeFixture = try parsePortfolioXML(
-    String(contentsOf: ReferenceCase.resolve("reference/chart-profiles-native.xml"), encoding: .utf8))
+    String(contentsOf: ReferenceCase(id: "dashboards/chart-profiles-native").file("input/chart-profiles-native"), encoding: .utf8))
   try require(
     pp.profiles.map(\.id) == nativeFixture.chartProfiles!.map(\.id)
       && pp.profiles.map(\.name) == nativeFixture.chartProfiles!.map(\.name)

@@ -5,7 +5,7 @@ import PortfolioIO
 
 func runDeutscheBankChecks() throws -> Int {
     let root = CheckPaths.repository
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/deutschebank.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/deutschebank").file("oracle/deutschebank"))) as! [String: Any]
     let cases = oracle["cases"] as! [[String: Any]]
     let protected: Set<String> = ["Dividende02.txt", "Dividende03.txt", "Kauf08.txt", "Kauf09.txt", "Kauf10.txt", "Kupon01.txt", "Sparplan01.txt", "Sparplan02.txt", "Verkauf01.txt"]
     func input(_ name: String) throws -> String { String(decoding: try Data(contentsOf: ReferenceCase.resolve("reference/deutschebank/" + name)), as: UTF8.self) }

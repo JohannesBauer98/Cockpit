@@ -30,7 +30,7 @@ func checkDashboardYearlyHeatmap() throws {
   let golden = try JSONDecoder().decode(
     YearlyHeatmapGolden.self,
     from: Data(
-      contentsOf: ReferenceCase.resolve("dashboard-yearly-heatmap.pp-0.90.0.json")))
+      contentsOf: ReferenceCase(id: "dashboards/dashboard-yearly-heatmap").file("oracle/dashboard-yearly-heatmap")))
   let kind = DashboardWidgetKind.yearlyReturnHeatmap
   for sample in golden.cases {
     let document = try parsePortfolioXML(
@@ -84,7 +84,7 @@ func checkDashboardYearlyHeatmap() throws {
   }
 
   var document = try parsePortfolioXML(
-    String(contentsOf: ReferenceCase.resolve("payments-charges.xml"), encoding: .utf8)
+    String(contentsOf: ReferenceCase(id: "payments/payments-charges").file("input/payments-charges"), encoding: .utf8)
   )
   let account = document.accounts[0]
   let portfolio = document.portfolios[0]

@@ -16,7 +16,7 @@ import PortfolioPersistence
   let invalid = directory.appendingPathComponent("Fehler.pdf")
   let repeated = directory.appendingPathComponent("Kopie.pdf")
   let text = try String(
-    contentsOf: ReferenceCase.resolve("reference/importers/baaderbank-Kauf01.txt"), encoding: .utf8)
+    contentsOf: ReferenceCase(id: "pdf/baaderbank").file("input/baaderbank-Kauf01"), encoding: .utf8)
   try writeTextPDF(text, to: first)
   try "beschädigtes PDF".write(to: invalid, atomically: true, encoding: .utf8)
   try FileManager.default.copyItem(at: first, to: repeated)
@@ -73,7 +73,7 @@ import PortfolioPersistence
     throw CheckFailure(description: "PDF file limit was ignored")
   }
   let cash = directory.appendingPathComponent("Flatex.pdf")
-  try writeTextPDF(try String(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank-cash/synthetic-cash.txt"), encoding: .utf8), to: cash)
+  try writeTextPDF(try String(contentsOf: ReferenceCase(id: "pdf/fintechgroupbank-cash").file("input/synthetic-cash"), encoding: .utf8), to: cash)
   let cashBatch = try PDFImportLoader.load([cash], context: context)
   let cashPreview = cashBatch.files[0].preview
   try require(cashPreview.errors.isEmpty && cashPreview.transactions.map(\.type) == ["DEPOSIT"]

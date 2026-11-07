@@ -19,9 +19,9 @@ private struct HTMLQuoteGoldens: Decodable {
 func runHTMLQuoteChecks() async throws -> Int {
   let root = CheckPaths.repository
   let fixtures = try JSONDecoder().decode(HTMLQuoteCases.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/html-table-fixtures.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/html-table-fixtures").file("metadata/html-table-fixtures.json")))
   let oracle = try JSONDecoder().decode(HTMLQuoteGoldens.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/html-table-fixtures.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/html-table-fixtures").file("oracle/html-table-fixtures")))
   let formatter = DateFormatter()
   formatter.locale = Locale(identifier: "en_US_POSIX")
   formatter.calendar = Calendar(identifier: .gregorian)

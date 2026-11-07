@@ -26,7 +26,7 @@ func runSuresseDirektBankChecks() throws -> Int {
         }
         let cases: [Sample]
     }
-    let folder = ReferenceCase.resolve("reference/suressedirektbank", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/suressedirektbank").directory
     let context = ImportContext(accountId: "suresse", accountCurrency: "EUR")
     func text(_ name: String) throws -> String {
         String(decoding: try Data(contentsOf: folder.appendingPathComponent(name)), as: UTF8.self)

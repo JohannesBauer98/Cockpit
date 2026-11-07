@@ -43,7 +43,7 @@ func runECBQuoteChecks() throws -> Int {
     rejected = true
   }
   try require(rejected, "EZB-SDMX-DTD wird vor XML-Verarbeitung abgewiesen")
-  let index = try String(contentsOf: ReferenceCase.resolve("reference/ecb-sdmx-index.xml"), encoding: .utf8)
+  let index = try String(contentsOf: ReferenceCase(id: "fx/ecb-sdmx-index").file("input/ecb-sdmx-index"), encoding: .utf8)
   rejected = false
   do {
     _ = try parseECBDataPortalQuotes(
