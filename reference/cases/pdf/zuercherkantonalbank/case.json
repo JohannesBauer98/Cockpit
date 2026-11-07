@@ -36,7 +36,6 @@
     "input/fixtures/Kauf06": "fixtures/Kauf06.txt",
     "input/fixtures/Verkauf01": "fixtures/Verkauf01.txt",
     "input/fixtures/Verkauf02": "fixtures/Verkauf02.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/zuercherkantonalbank": "zuercherkantonalbank.pp-0.90.0.json"
   },
   "legacyPaths": {
@@ -55,7 +54,6 @@
     "zuercherkantonalbank/fixtures/Kauf06.txt": "input/fixtures/Kauf06",
     "zuercherkantonalbank/fixtures/Verkauf01.txt": "input/fixtures/Verkauf01",
     "zuercherkantonalbank/fixtures/Verkauf02.txt": "input/fixtures/Verkauf02",
-    "zuercherkantonalbank/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "zuercherkantonalbank/zuercherkantonalbank.pp-0.90.0.json": "oracle/zuercherkantonalbank"
   },
   "sha256": {
@@ -74,7 +72,6 @@
     "fixtures/Kauf06.txt": "1c22d70d28e935ebfaeeca8067d047f76653cf746559e6d340a1abb39d1c8107",
     "fixtures/Verkauf01.txt": "1eee9a8f24878fb2e2dbefbb61ad007f58f89b526c3394044304f8bb5f295fa4",
     "fixtures/Verkauf02.txt": "e85f6b703cab41d5e0fb0f7b3269c18430864096044e5377144f3ff76f694f03",
-    "oracle/PdfOracle.java": "67dda859702611987699eb112c962911e692c7e3faf31868000dca5b15f98d35",
     "zuercherkantonalbank.pp-0.90.0.json": "25c162066d6ae81a01bb17de334bfa823359d4eae6c717ff46be7aa77ab15ca2"
   }
 }

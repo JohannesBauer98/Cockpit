@@ -16,7 +16,6 @@
     "oracle/alpaccapital": "alpaccapital.pp-0.90.0.json",
     "input/fixtures/Buy01": "fixtures/Buy01.txt",
     "input/fixtures/Buy02": "fixtures/Buy02.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "comparison/native-alpaccapital": "native-alpaccapital.comparison.json"
   },
   "legacyPaths": {
@@ -25,7 +24,6 @@
     "alpaccapital/alpaccapital.pp-0.90.0.json": "oracle/alpaccapital",
     "alpaccapital/fixtures/Buy01.txt": "input/fixtures/Buy01",
     "alpaccapital/fixtures/Buy02.txt": "input/fixtures/Buy02",
-    "alpaccapital/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "native-alpaccapital.comparison.json": "comparison/native-alpaccapital"
   },
   "sha256": {
@@ -34,7 +32,6 @@
     "alpaccapital.pp-0.90.0.json": "c62d07a9501ae3281291a0e8e649eac8d3e3f07d4195ac398428812230a35b66",
     "fixtures/Buy01.txt": "ea27240b55ec83d807562208627266247e5ad5566e860e36df7ca350be4c7f20",
     "fixtures/Buy02.txt": "a3f7809ac7375eebb17bb2a9dd8401f2fb1f77d665760fb31e656766a1f8d252",
-    "oracle/PdfOracle.java": "88aaf89d902a4bcee0219583808a35686ccc3950ac7bfe4a72b42b7f9bf601dc",
     "native-alpaccapital.comparison.json": "717e4a5463ef4d1cc9cd2bc641236c0cc0e93b550c2a0b0f39e9605406f3e088"
   }
 }

@@ -39,7 +39,6 @@
     "input/fixtures/Kontoauszug11": "fixtures/Kontoauszug11.txt",
     "input/fixtures/Kontoauszug12": "fixtures/Kontoauszug12.txt",
     "input/fixtures/Kontoauszug13": "fixtures/Kontoauszug13.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/renaultbankdirekt": "renaultbankdirekt.pp-0.90.0.json",
     "input/variants/KontoauszugBonusUndSteuer": "variants/KontoauszugBonusUndSteuer.txt"
   },
@@ -60,7 +59,6 @@
     "renaultbankdirekt/fixtures/Kontoauszug11.txt": "input/fixtures/Kontoauszug11",
     "renaultbankdirekt/fixtures/Kontoauszug12.txt": "input/fixtures/Kontoauszug12",
     "renaultbankdirekt/fixtures/Kontoauszug13.txt": "input/fixtures/Kontoauszug13",
-    "renaultbankdirekt/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "renaultbankdirekt/renaultbankdirekt.pp-0.90.0.json": "oracle/renaultbankdirekt",
     "renaultbankdirekt/variants/KontoauszugBonusUndSteuer.txt": "input/variants/KontoauszugBonusUndSteuer"
   },
@@ -81,7 +79,6 @@
     "fixtures/Kontoauszug11.txt": "8ef7bb4427980f2e0cff990f22d0de41f0baa92501d7212a2a82c5df52e3dddb",
     "fixtures/Kontoauszug12.txt": "0059b7abe05a780a0b23d69909df38abe46fa69d428811de21b6daca0fe29dde",
     "fixtures/Kontoauszug13.txt": "03a93fc8add1cdc1b1671df2190466f75f8f66cae05c1d009fe204318e1c4688",
-    "oracle/PdfOracle.java": "bc0e0c222ebc475d1f42b01bb1bf29364b33de4e355feb4b81b6e0148451a2b5",
     "renaultbankdirekt.pp-0.90.0.json": "75a7356245294388f2cb2858eb3924c503447db30692988b0b30e06781aeceef",
     "variants/KontoauszugBonusUndSteuer.txt": "33b385b1ad8ce7b1cc5e779937478ade826c8e03c7b02010a727f81113203bec"
   }

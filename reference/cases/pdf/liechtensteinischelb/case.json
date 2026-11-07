@@ -55,7 +55,6 @@
     "input/fixtures/Verkauf04": "fixtures/Verkauf04.txt",
     "input/fixtures/VerkaufStorno01": "fixtures/VerkaufStorno01.txt",
     "oracle/liechtensteinischelb": "liechtensteinischelb.pp-0.90.0.json",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "input/variants/DepotauszugGutschrift": "variants/DepotauszugGutschrift.txt",
     "comparison/native-liechtensteinischelb": "native-liechtensteinischelb.comparison.json"
   },
@@ -84,7 +83,6 @@
     "liechtensteinischelb/fixtures/Verkauf04.txt": "input/fixtures/Verkauf04",
     "liechtensteinischelb/fixtures/VerkaufStorno01.txt": "input/fixtures/VerkaufStorno01",
     "liechtensteinischelb/liechtensteinischelb.pp-0.90.0.json": "oracle/liechtensteinischelb",
-    "liechtensteinischelb/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "liechtensteinischelb/variants/DepotauszugGutschrift.txt": "input/variants/DepotauszugGutschrift",
     "native-liechtensteinischelb.comparison.json": "comparison/native-liechtensteinischelb"
   },
@@ -113,7 +111,6 @@
     "fixtures/Verkauf04.txt": "8e449cc454cd4f98c4d4acb2f74981f0e77e48cf629d8e83146347822faf5ffc",
     "fixtures/VerkaufStorno01.txt": "0bf8be935b912b17ad049612eb273786682246de1a65064c1e37053afa500d00",
     "liechtensteinischelb.pp-0.90.0.json": "e71c3fb6de2a83d05e3c0f1ce96890fa4f43fecd9d830ffbbf0cd6ac7bd72fe3",
-    "oracle/PdfOracle.java": "0127bb758ce0a5b0459bc875ee643d142c1754694863a7a84522e5cf99e06423",
     "variants/DepotauszugGutschrift.txt": "3677ad00a06925c494cdad1b29d316176e6b3eda18b0e36b24250a8037ca4837",
     "native-liechtensteinischelb.comparison.json": "a9c4d3683c095a907c2973f5db646fd08eeab34b314af25fe9e0afdc39620828"
   }

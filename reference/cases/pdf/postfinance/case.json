@@ -77,7 +77,6 @@
     "input/fixtures/Zinsabschluss02": "fixtures/Zinsabschluss02.txt",
     "input/fixtures/Zinsabschluss03": "fixtures/Zinsabschluss03.txt",
     "input/fixtures/Zinsabschluss04": "fixtures/Zinsabschluss04.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/postfinance": "postfinance.pp-0.90.0.json"
   },
   "legacyPaths": {
@@ -117,7 +116,6 @@
     "postfinance/fixtures/Zinsabschluss02.txt": "input/fixtures/Zinsabschluss02",
     "postfinance/fixtures/Zinsabschluss03.txt": "input/fixtures/Zinsabschluss03",
     "postfinance/fixtures/Zinsabschluss04.txt": "input/fixtures/Zinsabschluss04",
-    "postfinance/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "postfinance/postfinance.pp-0.90.0.json": "oracle/postfinance"
   },
   "sha256": {
@@ -157,7 +155,6 @@
     "fixtures/Zinsabschluss02.txt": "7219e0f5db8eec530438bedefb40447ce09f29885c14752fd410b9299d77f49c",
     "fixtures/Zinsabschluss03.txt": "4d35d688e889543b79ab853830f8919c39f7e409c001bceb0aedec3099cd23cc",
     "fixtures/Zinsabschluss04.txt": "ec355c5d4bc59dfd39d389e361a40713540777f4dab211e72033fc41af2b1671",
-    "oracle/PdfOracle.java": "9aac9de3093819ca2b179832db021eabd557f1ac39ea422c190a124f8eb6e30d",
     "postfinance.pp-0.90.0.json": "01bd85830400fdcb19db889dd6674b44d3a4d59723f9b4a8edcaa8768e495969"
   }
 }

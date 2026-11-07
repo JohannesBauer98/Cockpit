@@ -20,7 +20,6 @@
     "input/fixtures/Kauf02": "fixtures/Kauf02.txt",
     "input/fixtures/Verkauf01": "fixtures/Verkauf01.txt",
     "input/fixtures/Verkauf02": "fixtures/Verkauf02.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "comparison/native-avivaplc": "native-avivaplc.comparison.json"
   },
   "legacyPaths": {
@@ -31,7 +30,6 @@
     "avivaplc/fixtures/Kauf02.txt": "input/fixtures/Kauf02",
     "avivaplc/fixtures/Verkauf01.txt": "input/fixtures/Verkauf01",
     "avivaplc/fixtures/Verkauf02.txt": "input/fixtures/Verkauf02",
-    "avivaplc/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "native-avivaplc.comparison.json": "comparison/native-avivaplc"
   },
   "sha256": {
@@ -42,7 +40,6 @@
     "fixtures/Kauf02.txt": "ceabc92262a70ee3ad79b91c7b507ec89db47dfafc4ceb779eb3322436fedbf1",
     "fixtures/Verkauf01.txt": "34be73facbb7b590eea88c2219a3d0dd69a4acd3cddaa34b8f5cb1c2819fe28e",
     "fixtures/Verkauf02.txt": "54b3da5179539873bb5c0e6c74c0fc623a853a7aabaa7762e0bc5bbf9ae93ed3",
-    "oracle/PdfOracle.java": "c2d0a6573a20e8c5a5eb5128ea405f44eb3e0faceaeb7dbf908f142826b55b71",
     "native-avivaplc.comparison.json": "639a0fa8305df0d305e4ddeeaf5fc0bbfc230cac46d8f8f8c93019b8bc24d927"
   }
 }

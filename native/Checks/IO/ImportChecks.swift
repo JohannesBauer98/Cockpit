@@ -114,10 +114,10 @@ func runNativeImportChecks() throws -> Int {
             count += 1
         }
     }
-    let interestSource = try String(contentsOf: ReferenceCase(id: "pdf/traderepublic").file("input/traderepublic-Zinsabrechnung03"), encoding: .utf8)
+    let interestSource = try String(contentsOf: ReferenceCase(id: "pdf/traderepublic-complete").file("input/fixtures/Zinsabrechnung03"), encoding: .utf8)
     let wrongInterest = parsePDFText(interestSource.replacingOccurrences(of: "112,40", with: "112,41"), context: context)
     try require(!wrongInterest.errors.isEmpty, "Interest net amount cannot bypass basis/tax reconciliation")
-    let multipleInterest = try String(contentsOf: ReferenceCase(id: "pdf/traderepublic").file("input/traderepublic-Zinsabrechnung08"), encoding: .utf8)
+    let multipleInterest = try String(contentsOf: ReferenceCase(id: "pdf/traderepublic-complete").file("input/fixtures/Zinsabrechnung08"), encoding: .utf8)
     let wrongSettlement = parsePDFText(multipleInterest.replacingOccurrences(of: "99,46", with: "99,47"), context: context)
     try require(!wrongSettlement.errors.isEmpty, "Separate interest sections must sum to bank settlement")
     let subscription = try String(contentsOf: ReferenceCase(id: "pdf/baaderbank").file("input/baaderbank-Kauf10"), encoding: .utf8)

@@ -960,22 +960,6 @@
       "case": "imports/import-rejections",
       "key": "input/postbank-Kauf05"
     },
-    "import-rejections/traderepublic-Dividende12.txt": {
-      "case": "imports/import-rejections",
-      "key": "input/traderepublic-Dividende12"
-    },
-    "import-rejections/traderepublic-Dividende19.txt": {
-      "case": "imports/import-rejections",
-      "key": "input/traderepublic-Dividende19"
-    },
-    "import-rejections/traderepublic-Dividende25.txt": {
-      "case": "imports/import-rejections",
-      "key": "input/traderepublic-Dividende25"
-    },
-    "import-rejections/traderepublic-Verkauf11.txt": {
-      "case": "imports/import-rejections",
-      "key": "input/traderepublic-Verkauf11"
-    },
     "native-additional-public-feeds.comparison.json": {
       "case": "market/additional-public-feeds",
       "key": "comparison/native-additional-public-feeds"
@@ -1564,10 +1548,6 @@
       "case": "pdf/alpaccapital",
       "key": "input/fixtures/Buy02"
     },
-    "alpaccapital/oracle/PdfOracle.java": {
-      "case": "pdf/alpaccapital",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "native-alpaccapital.comparison.json": {
       "case": "pdf/alpaccapital",
       "key": "comparison/native-alpaccapital"
@@ -1839,10 +1819,6 @@
     "avivaplc/fixtures/Verkauf02.txt": {
       "case": "pdf/avivaplc",
       "key": "input/fixtures/Verkauf02"
-    },
-    "avivaplc/oracle/PdfOracle.java": {
-      "case": "pdf/avivaplc",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "native-avivaplc.comparison.json": {
       "case": "pdf/avivaplc",
@@ -2931,10 +2907,6 @@
     "commsec/fixtures/Verkauf01.txt": {
       "case": "pdf/commsec",
       "key": "input/fixtures/Verkauf01"
-    },
-    "commsec/oracle/PdfOracle.java": {
-      "case": "pdf/commsec",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "native-commsec.comparison.json": {
       "case": "pdf/commsec",
@@ -4111,14 +4083,6 @@
     "degiro/native.comparison.json": {
       "case": "pdf/degiro",
       "key": "comparison/native"
-    },
-    "degiro/oracle/DegiroPDFOracle.java": {
-      "case": "pdf/degiro",
-      "key": "metadata/oracle/DegiroPDFOracle.java"
-    },
-    "degiro/oracle/run-degiro-pdf.py": {
-      "case": "pdf/degiro",
-      "key": "metadata/oracle/run-degiro-pdf.py"
     },
     "degiro/original.pp-0.90.0.json": {
       "case": "pdf/degiro",
@@ -5856,10 +5820,6 @@
       "case": "pdf/fidelityinternational",
       "key": "input/fixtures/TradeConfirmation02"
     },
-    "fidelityinternational/oracle/PdfOracle.java": {
-      "case": "pdf/fidelityinternational",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "native-fidelityinternational.comparison.json": {
       "case": "pdf/fidelityinternational",
       "key": "comparison/native-fidelityinternational"
@@ -6071,10 +6031,6 @@
     "findependentag/fixtures/Verwaltungsgebuehren01.txt": {
       "case": "pdf/findependentag",
       "key": "input/fixtures/Verwaltungsgebuehren01"
-    },
-    "findependentag/oracle/PdfOracle.java": {
-      "case": "pdf/findependentag",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "findependentag/variants/Kaufpaket01.txt": {
       "case": "pdf/findependentag",
@@ -6712,10 +6668,6 @@
       "case": "pdf/firstradesecuritiesinc",
       "key": "input/fixtures/Sale02"
     },
-    "firstradesecuritiesinc/oracle/PdfOracle.java": {
-      "case": "pdf/firstradesecuritiesinc",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "native-firstradesecuritiesinc.comparison.json": {
       "case": "pdf/firstradesecuritiesinc",
       "key": "comparison/native-firstradesecuritiesinc"
@@ -7172,10 +7124,6 @@
       "case": "pdf/hypothekarbanklenzburgag",
       "key": "oracle/hypothekarbanklenzburgag"
     },
-    "hypothekarbanklenzburgag/oracle/PdfOracle.java": {
-      "case": "pdf/hypothekarbanklenzburgag",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "native-hypothekarbanklenzburgag.comparison.json": {
       "case": "pdf/hypothekarbanklenzburgag",
       "key": "comparison/native-hypothekarbanklenzburgag"
@@ -7544,10 +7492,6 @@
       "case": "pdf/libertyvorsorgeag",
       "key": "oracle/libertyvorsorgeag"
     },
-    "libertyvorsorgeag/oracle/PdfOracle.java": {
-      "case": "pdf/libertyvorsorgeag",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "native-libertyvorsorgeag.comparison.json": {
       "case": "pdf/libertyvorsorgeag",
       "key": "comparison/native-libertyvorsorgeag"
@@ -7647,10 +7591,6 @@
     "liechtensteinischelb/liechtensteinischelb.pp-0.90.0.json": {
       "case": "pdf/liechtensteinischelb",
       "key": "oracle/liechtensteinischelb"
-    },
-    "liechtensteinischelb/oracle/PdfOracle.java": {
-      "case": "pdf/liechtensteinischelb",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "liechtensteinischelb/variants/DepotauszugGutschrift.txt": {
       "case": "pdf/liechtensteinischelb",
@@ -8468,10 +8408,6 @@
       "case": "pdf/onvista",
       "key": "oracle/onvista"
     },
-    "onvista/oracle/PdfOracle.java": {
-      "case": "pdf/onvista",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "openbanksa/.gitattributes": {
       "case": "pdf/openbanksa",
       "key": "metadata/.gitattributes"
@@ -8948,10 +8884,6 @@
       "case": "pdf/postfinance",
       "key": "input/fixtures/Zinsabschluss04"
     },
-    "postfinance/oracle/PdfOracle.java": {
-      "case": "pdf/postfinance",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "postfinance/postfinance.pp-0.90.0.json": {
       "case": "pdf/postfinance",
       "key": "oracle/postfinance"
@@ -9360,10 +9292,6 @@
       "case": "pdf/raiffeisenbankgruppe",
       "key": "input/fixtures/Verkauf04"
     },
-    "raiffeisenbankgruppe/oracle/PdfOracle.java": {
-      "case": "pdf/raiffeisenbankgruppe",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "raiffeisenbankgruppe/raiffeisenbankgruppe.pp-0.90.0.json": {
       "case": "pdf/raiffeisenbankgruppe",
       "key": "oracle/raiffeisenbankgruppe"
@@ -9436,10 +9364,6 @@
       "case": "pdf/relai",
       "key": "input/fixtures/BuyEURZeroFee.synthetic"
     },
-    "relai/oracle/RelaiOracle.java": {
-      "case": "pdf/relai",
-      "key": "metadata/oracle/RelaiOracle.java"
-    },
     "relai/relai.pp-0.90.0.json": {
       "case": "pdf/relai",
       "key": "oracle/relai"
@@ -9507,10 +9431,6 @@
     "renaultbankdirekt/fixtures/Kontoauszug13.txt": {
       "case": "pdf/renaultbankdirekt",
       "key": "input/fixtures/Kontoauszug13"
-    },
-    "renaultbankdirekt/oracle/PdfOracle.java": {
-      "case": "pdf/renaultbankdirekt",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "renaultbankdirekt/renaultbankdirekt.pp-0.90.0.json": {
       "case": "pdf/renaultbankdirekt",
@@ -9759,10 +9679,6 @@
     "saxobank/fixtures/Verkauf01.txt": {
       "case": "pdf/saxobank",
       "key": "input/fixtures/Verkauf01"
-    },
-    "saxobank/oracle/PdfOracle.java": {
-      "case": "pdf/saxobank",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "saxobank/saxobank.pp-0.90.0.json": {
       "case": "pdf/saxobank",
@@ -10144,10 +10060,6 @@
       "case": "pdf/stgallerkantonalbank",
       "key": "input/fixtures/Verkauf02"
     },
-    "stgallerkantonalbank/oracle/PdfOracle.java": {
-      "case": "pdf/stgallerkantonalbank",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "stgallerkantonalbank/stgallerkantonalbank.pp-0.90.0.json": {
       "case": "pdf/stgallerkantonalbank",
       "key": "oracle/stgallerkantonalbank"
@@ -10191,10 +10103,6 @@
     "sunrise/fixtures/Kauf06.txt": {
       "case": "pdf/sunrise",
       "key": "input/fixtures/Kauf06"
-    },
-    "sunrise/oracle/PdfOracle.java": {
-      "case": "pdf/sunrise",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "sunrise/sunrise.pp-0.90.0.json": {
       "case": "pdf/sunrise",
@@ -10943,150 +10851,6 @@
     "tradegateag/original.pp-0.90.0.json": {
       "case": "pdf/tradegateag",
       "key": "oracle/original"
-    },
-    "importers/traderepublic-Dividende01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Dividende01"
-    },
-    "importers/traderepublic-Dividende02.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Dividende02"
-    },
-    "importers/traderepublic-Dividende21.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Dividende21"
-    },
-    "importers/traderepublic-Dividende26.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Dividende26"
-    },
-    "importers/traderepublic-InformeDeIntereses01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-InformeDeIntereses01"
-    },
-    "importers/traderepublic-InterestInvoice01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-InterestInvoice01"
-    },
-    "importers/traderepublic-InterestInvoice02.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-InterestInvoice02"
-    },
-    "importers/traderepublic-Kauf01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Kauf01"
-    },
-    "importers/traderepublic-Kauf20.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Kauf20"
-    },
-    "importers/traderepublic-Kauf23.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Kauf23"
-    },
-    "importers/traderepublic-RapportDInterets01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-RapportDInterets01"
-    },
-    "importers/traderepublic-RapportDInterets02.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-RapportDInterets02"
-    },
-    "importers/traderepublic-RescontoInteressiMaturati01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-RescontoInteressiMaturati01"
-    },
-    "importers/traderepublic-Sparplan13.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Sparplan13"
-    },
-    "importers/traderepublic-Steuerabrechnung01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steuerabrechnung01"
-    },
-    "importers/traderepublic-Steuerabrechnung02.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steuerabrechnung02"
-    },
-    "importers/traderepublic-Steuerabrechnung03.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steuerabrechnung03"
-    },
-    "importers/traderepublic-Steuerabrechnung04.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steuerabrechnung04"
-    },
-    "importers/traderepublic-Steuerkorrektur01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steuerkorrektur01"
-    },
-    "importers/traderepublic-Steueroptimierung01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steueroptimierung01"
-    },
-    "importers/traderepublic-Steueroptimierung02.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steueroptimierung02"
-    },
-    "importers/traderepublic-Steueroptimierung03.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Steueroptimierung03"
-    },
-    "importers/traderepublic-Verkauf01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Verkauf01"
-    },
-    "importers/traderepublic-Verkauf02.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Verkauf02"
-    },
-    "importers/traderepublic-Verkauf06.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Verkauf06"
-    },
-    "importers/traderepublic-Verkauf16.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Verkauf16"
-    },
-    "importers/traderepublic-Zinsabrechnung01.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung01"
-    },
-    "importers/traderepublic-Zinsabrechnung02.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung02"
-    },
-    "importers/traderepublic-Zinsabrechnung03.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung03"
-    },
-    "importers/traderepublic-Zinsabrechnung04.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung04"
-    },
-    "importers/traderepublic-Zinsabrechnung05.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung05"
-    },
-    "importers/traderepublic-Zinsabrechnung06.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung06"
-    },
-    "importers/traderepublic-Zinsabrechnung07.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung07"
-    },
-    "importers/traderepublic-Zinsabrechnung08.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung08"
-    },
-    "importers/traderepublic-Zinsabrechnung09.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung09"
-    },
-    "importers/traderepublic-Zinsabrechnung10.txt": {
-      "case": "pdf/traderepublic",
-      "key": "input/traderepublic-Zinsabrechnung10"
     },
     "native-traderepublic-corrections.comparison.json": {
       "case": "pdf/traderepublic",
@@ -12120,17 +11884,169 @@
       "case": "pdf/traderepublic-complete",
       "key": "metadata/inventory.json"
     },
-    "traderepublic-complete/oracle/PdfOracle.java": {
-      "case": "pdf/traderepublic-complete",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
-    "traderepublic-complete/oracle/run-oracle.py": {
-      "case": "pdf/traderepublic-complete",
-      "key": "metadata/oracle/run-oracle.py"
-    },
     "traderepublic-complete/original.pp-0.90.0.json": {
       "case": "pdf/traderepublic-complete",
       "key": "oracle/original"
+    },
+    "importers/traderepublic-Dividende01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Dividende01"
+    },
+    "importers/traderepublic-Dividende02.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Dividende02"
+    },
+    "importers/traderepublic-Dividende21.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Dividende21"
+    },
+    "importers/traderepublic-Dividende26.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Dividende26"
+    },
+    "importers/traderepublic-InformeDeIntereses01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/InformeDeIntereses01"
+    },
+    "importers/traderepublic-InterestInvoice01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/InterestInvoice01"
+    },
+    "importers/traderepublic-InterestInvoice02.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/InterestInvoice02"
+    },
+    "importers/traderepublic-Kauf01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Kauf01"
+    },
+    "importers/traderepublic-Kauf20.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Kauf20"
+    },
+    "importers/traderepublic-Kauf23.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Kauf23"
+    },
+    "importers/traderepublic-RapportDInterets01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/RapportDInterets01"
+    },
+    "importers/traderepublic-RapportDInterets02.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/RapportDInterets02"
+    },
+    "importers/traderepublic-RescontoInteressiMaturati01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/RescontoInteressiMaturati01"
+    },
+    "importers/traderepublic-Sparplan13.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Sparplan13"
+    },
+    "importers/traderepublic-Steuerabrechnung01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steuerabrechnung01"
+    },
+    "importers/traderepublic-Steuerabrechnung02.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steuerabrechnung02"
+    },
+    "importers/traderepublic-Steuerabrechnung03.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steuerabrechnung03"
+    },
+    "importers/traderepublic-Steuerabrechnung04.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steuerabrechnung04"
+    },
+    "importers/traderepublic-Steuerkorrektur01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steuerkorrektur01"
+    },
+    "importers/traderepublic-Steueroptimierung01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steueroptimierung01"
+    },
+    "importers/traderepublic-Steueroptimierung02.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steueroptimierung02"
+    },
+    "importers/traderepublic-Steueroptimierung03.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Steueroptimierung03"
+    },
+    "importers/traderepublic-Verkauf01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Verkauf01"
+    },
+    "importers/traderepublic-Verkauf02.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Verkauf02"
+    },
+    "importers/traderepublic-Verkauf06.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Verkauf06"
+    },
+    "importers/traderepublic-Verkauf16.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Verkauf16"
+    },
+    "importers/traderepublic-Zinsabrechnung01.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung01"
+    },
+    "importers/traderepublic-Zinsabrechnung02.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung02"
+    },
+    "importers/traderepublic-Zinsabrechnung03.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung03"
+    },
+    "importers/traderepublic-Zinsabrechnung04.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung04"
+    },
+    "importers/traderepublic-Zinsabrechnung05.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung05"
+    },
+    "importers/traderepublic-Zinsabrechnung06.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung06"
+    },
+    "importers/traderepublic-Zinsabrechnung07.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung07"
+    },
+    "importers/traderepublic-Zinsabrechnung08.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung08"
+    },
+    "importers/traderepublic-Zinsabrechnung09.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung09"
+    },
+    "importers/traderepublic-Zinsabrechnung10.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Zinsabrechnung10"
+    },
+    "import-rejections/traderepublic-Dividende12.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Dividende12"
+    },
+    "import-rejections/traderepublic-Dividende19.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Dividende19"
+    },
+    "import-rejections/traderepublic-Dividende25.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Dividende25"
+    },
+    "import-rejections/traderepublic-Verkauf11.txt": {
+      "case": "pdf/traderepublic-complete",
+      "key": "input/fixtures/Verkauf11"
     },
     "trading212/Aktivitaetsauszug01.txt": {
       "case": "pdf/trading212",
@@ -12239,10 +12155,6 @@
     "umweltbankag/fixtures/Kontoauszug01.txt": {
       "case": "pdf/umweltbankag",
       "key": "input/fixtures/Kontoauszug01"
-    },
-    "umweltbankag/oracle/PdfOracle.java": {
-      "case": "pdf/umweltbankag",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "umweltbankag/umweltbankag.pp-0.90.0.json": {
       "case": "pdf/umweltbankag",
@@ -12776,10 +12688,6 @@
       "case": "pdf/wirbank",
       "key": "input/fixtures/Zins06_Francais_2019"
     },
-    "wirbank/oracle/PdfOracle.java": {
-      "case": "pdf/wirbank",
-      "key": "metadata/oracle/PdfOracle.java"
-    },
     "wirbank/wirbank.pp-0.90.0.json": {
       "case": "pdf/wirbank",
       "key": "oracle/wirbank"
@@ -12843,10 +12751,6 @@
     "zuercherkantonalbank/fixtures/Verkauf02.txt": {
       "case": "pdf/zuercherkantonalbank",
       "key": "input/fixtures/Verkauf02"
-    },
-    "zuercherkantonalbank/oracle/PdfOracle.java": {
-      "case": "pdf/zuercherkantonalbank",
-      "key": "metadata/oracle/PdfOracle.java"
     },
     "zuercherkantonalbank/zuercherkantonalbank.pp-0.90.0.json": {
       "case": "pdf/zuercherkantonalbank",

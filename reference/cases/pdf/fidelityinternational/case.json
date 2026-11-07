@@ -22,7 +22,6 @@
     "input/fixtures/SecuritySale02": "fixtures/SecuritySale02.txt",
     "input/fixtures/TradeConfirmation01": "fixtures/TradeConfirmation01.txt",
     "input/fixtures/TradeConfirmation02": "fixtures/TradeConfirmation02.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "comparison/native-fidelityinternational": "native-fidelityinternational.comparison.json"
   },
   "legacyPaths": {
@@ -34,7 +33,6 @@
     "fidelityinternational/fixtures/SecuritySale02.txt": "input/fixtures/SecuritySale02",
     "fidelityinternational/fixtures/TradeConfirmation01.txt": "input/fixtures/TradeConfirmation01",
     "fidelityinternational/fixtures/TradeConfirmation02.txt": "input/fixtures/TradeConfirmation02",
-    "fidelityinternational/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "native-fidelityinternational.comparison.json": "comparison/native-fidelityinternational"
   },
   "sha256": {
@@ -46,7 +44,6 @@
     "fixtures/SecuritySale02.txt": "0886fc1e91852aeaae221f4822dbd46b1ec498ecd3d9a005b9b4a03a71777c3c",
     "fixtures/TradeConfirmation01.txt": "2ea33d69b1f69a778b306613686be0a70a492cc43df9abd5514d8ff6f14753a4",
     "fixtures/TradeConfirmation02.txt": "38bd2ff4149216498e3fba2fe0978b9cfe1988a99fa1013cbb48e3a2547bb7c7",
-    "oracle/PdfOracle.java": "43fddfa48f9df2e72b426e3d8e0de30a39bcc24f93b11c4da7107fb3696cff81",
     "native-fidelityinternational.comparison.json": "13df6bd73581ed5ee2e3dcfdcfb300df6725989f0f491285cfd8be3e8c74cb71"
   }
 }

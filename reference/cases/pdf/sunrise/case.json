@@ -27,7 +27,6 @@
     "input/fixtures/Kauf04": "fixtures/Kauf04.txt",
     "input/fixtures/Kauf05": "fixtures/Kauf05.txt",
     "input/fixtures/Kauf06": "fixtures/Kauf06.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/sunrise": "sunrise.pp-0.90.0.json",
     "input/variants/AusschuettungMitAuszahlung": "variants/AusschuettungMitAuszahlung.txt"
   },
@@ -42,7 +41,6 @@
     "sunrise/fixtures/Kauf04.txt": "input/fixtures/Kauf04",
     "sunrise/fixtures/Kauf05.txt": "input/fixtures/Kauf05",
     "sunrise/fixtures/Kauf06.txt": "input/fixtures/Kauf06",
-    "sunrise/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "sunrise/sunrise.pp-0.90.0.json": "oracle/sunrise",
     "sunrise/variants/AusschuettungMitAuszahlung.txt": "input/variants/AusschuettungMitAuszahlung"
   },
@@ -57,7 +55,6 @@
     "fixtures/Kauf04.txt": "fd495f2a2f7feaac2b32890a91d5b96c830476b80c1aa67ea4b08b0c8157207d",
     "fixtures/Kauf05.txt": "580611f5e84cdb796494f2ffb91372e505e3778d7aa672a5f6e4f0593fe62e71",
     "fixtures/Kauf06.txt": "5556b9355d3a92fcb5ea0aecd5435de175e8dd7654191df165177d46255820d2",
-    "oracle/PdfOracle.java": "9008b96590c1682d26fd66c41b576895168214da396038cb2b92c9d85b36f2dd",
     "sunrise.pp-0.90.0.json": "d6f58bc2edcea11770784bebd4784384480fcc3c7360d28c8ee00293a6f1a2ed",
     "variants/AusschuettungMitAuszahlung.txt": "b3d7989e885d30867ab17979c527c2d2684c920ea735caaf02433fa48e5f683e"
   }
