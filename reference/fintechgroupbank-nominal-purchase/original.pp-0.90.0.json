@@ -1,0 +1,316 @@
+{
+  "bank": "fintechgroupbank",
+  "cases": [
+    {
+      "errors": [],
+      "file": "FlatExDegiroKauf01.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-03-27T17:34",
+          "currency": "EUR",
+          "source": "FlatExDegiroKauf01.txt",
+          "note": "Transaktion-Nr.: 1225591278 | Zinsbetrag 6,25 EUR",
+          "exDate": null,
+          "amount": "170415",
+          "shares": "1000000000",
+          "fees": "790",
+          "taxes": "0",
+          "isin": "XS2198879145",
+          "wkn": "A3E444",
+          "securityCurrency": "EUR",
+          "securityName": "FRAPORT AG 20/27",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FlatExDegiroKauf02.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-09-04T09:53",
+          "currency": "EUR",
+          "source": "FlatExDegiroKauf02.txt",
+          "note": "Transaktion-Nr.: 3409315621 | Zinsbetrag 1,25 EUR",
+          "exDate": null,
+          "amount": "113815",
+          "shares": "2000000000",
+          "fees": "1061",
+          "taxes": "0",
+          "isin": "US912810SQ22",
+          "wkn": "A281P1",
+          "securityCurrency": "USD",
+          "securityName": "USA 20/40",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "112754",
+              "forexCurrency": "USD",
+              "forexAmount": "121515",
+              "exchangeRate": "0.9279045966"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "471",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "112754",
+          "forexGrossValue": "121515",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9279045966",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FlatExDegiroKauf03.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-12-18T15:19",
+          "currency": "EUR",
+          "source": "FlatExDegiroKauf03.txt",
+          "note": "Transaktion-Nr.: 3527408249 | Zinsbetrag 3,31 EUR",
+          "exDate": null,
+          "amount": "117343",
+          "shares": "2000000000",
+          "fees": "1060",
+          "taxes": "0",
+          "isin": "US912810TB44",
+          "wkn": "A3KYSD",
+          "securityCurrency": "USD",
+          "securityName": "USA 21/51",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "116283",
+              "forexCurrency": "USD",
+              "forexAmount": "126841",
+              "exchangeRate": "0.9167583425"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "470",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "116283",
+          "forexGrossValue": "126841",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9167583425",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2023-12-18T15:19",
+          "currency": "EUR",
+          "source": "FlatExDegiroKauf03.txt",
+          "note": "Transaktion-Nr.: 3527408249",
+          "exDate": null,
+          "amount": "87",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US912810TB44",
+          "wkn": "A3KYSD",
+          "securityCurrency": "USD",
+          "securityName": "USA 21/51",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "87",
+              "forexCurrency": "USD",
+              "forexAmount": "95",
+              "exchangeRate": "0.9167583425"
+            }
+          ],
+          "grossValue": "87",
+          "forexGrossValue": "95",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9167583425",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FlatExDegiroKauf07.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2025-12-23T10:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroKauf07.txt",
+          "note": "Transaktion-Nr.: 1234567890 | Zinsbetrag 33,14 EUR",
+          "exDate": null,
+          "amount": "190231",
+          "shares": "2000000000",
+          "fees": "107",
+          "taxes": "0",
+          "isin": "AT0000A0VRQ6",
+          "wkn": "A1G6UV",
+          "securityCurrency": "EUR",
+          "securityName": "AUSTRIA 12/44 MTN",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "107",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e10ec49af0ed5da6f63d256fb8072bfdcadd3b3c4657381dac91fe0ad041dfcf",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "FlatExDegiroKauf01.txt",
+        "sha256": "165d6c6d49c350b7846951b60055cb6c3f2301095ba6034b6c458098ec032db8"
+      },
+      {
+        "file": "FlatExDegiroKauf02.txt",
+        "sha256": "b82167ab587e7f8733772d00ffd283a19d44c882da747406909b7140f08a3f9e"
+      },
+      {
+        "file": "FlatExDegiroKauf03.txt",
+        "sha256": "49d1b8eba6f29c7fbf815d4096a90b04ce7fb511a7561febaaca6866cb0b3e61"
+      },
+      {
+        "file": "FlatExDegiroKauf07.txt",
+        "sha256": "500ec17e177febb43c3dafac1d1eeaa59085e20ce4025a4d61240faae89650e9"
+      }
+    ],
+    "executedAt": "2026-11-07T14:40:04.581447+00:00"
+  }
+}

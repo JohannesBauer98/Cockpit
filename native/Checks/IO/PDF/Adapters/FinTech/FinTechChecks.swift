@@ -97,7 +97,7 @@ func runFinTechChecks() throws -> Int {
     count += 4
     let batch = parsePDFBatch([PDFImportInput(id: "buy", filename: "buy.pdf", text: buy), PDFImportInput(id: "bad", filename: "bad.pdf", text: try changed(buy, "760,09", "760,10"))], context: context)
     try require(!assembleImportBatch(batch, including: ["buy", "bad"]).preview.errors.isEmpty && assembleImportBatch(batch, including: ["buy"]).preview.transactions.count == 2, "FinTech batch failure blocks selected document; explicit exclusion rebuilds valid pair"); count += 1
-    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund()) + (try checkFinTechSummaries()) + (try checkFinTechSaleRefunds()) + (try runFinTechRedemptionChecks()) + (try runFinTechCryptoChecks()) + (try runFinTechFundTaxChecks()) + (try runFinTechFractionalSaleChecks()) + (try runFinTechForeignCashIncomeChecks()) + (try runFinTechNegativeDistributionChecks())
+    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund()) + (try checkFinTechSummaries()) + (try checkFinTechSaleRefunds()) + (try runFinTechRedemptionChecks()) + (try runFinTechCryptoChecks()) + (try runFinTechFundTaxChecks()) + (try runFinTechFractionalSaleChecks()) + (try runFinTechForeignCashIncomeChecks()) + (try runFinTechNegativeDistributionChecks()) + (try runFinTechNominalPurchaseChecks()) + (try runFinTechCorporateIncomeChecks())
 }
 
 private func checkFinTechSummaries() throws -> Int {
