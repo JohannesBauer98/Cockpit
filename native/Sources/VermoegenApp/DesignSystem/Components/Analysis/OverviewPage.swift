@@ -112,6 +112,7 @@ package struct HoldingsTable: View {
   @State private var privateSortOrder: [KeyPathComparator<Item>]?
   package let holdings: [Holding]
   package let document: PortfolioDocument
+  package let fillsAvailableHeight: Bool
   package let onSecurity: (String) -> Void
 
   private struct Item: Identifiable {
@@ -139,15 +140,18 @@ package struct HoldingsTable: View {
   package var body: some View {
     let visible = visibility.visibleHoldings(holdings, in: document)
     if visible.isEmpty {
-      if holdings.isEmpty {
-        EmptyPanel(
-          L10n.text("No Open Holdings"),
-          L10n.text("Holdings appear after an import or a securities transaction."))
-      } else {
-        EmptyPanel(
-          L10n.text("No visible positions"),
-          L10n.text("Show inactive holdings under Settings → General."))
+      Group {
+        if holdings.isEmpty {
+          EmptyPanel(
+            L10n.text("No Open Holdings"),
+            L10n.text("Holdings appear after an import or a securities transaction."))
+        } else {
+          EmptyPanel(
+            L10n.text("No visible positions"),
+            L10n.text("Show inactive holdings under Settings → General."))
+        }
       }
+      .frame(maxHeight: fillsAvailableHeight ? .infinity : nil, alignment: .top)
     } else {
       let nameSort = KeyPathComparator(\Item.holding.name, comparator: .localizedStandard)
       let defaultSort =
@@ -204,14 +208,22 @@ package struct HoldingsTable: View {
         }.width(min: 80, ideal: 92)
       }
       .tableStyle(.inset(alternatesRowBackgrounds: true))
-      .frame(height: tableHeight(visible.count, rowHeight: 37, maxHeight: 310))
+      .frame(
+        height: fillsAvailableHeight
+          ? nil : tableHeight(visible.count, rowHeight: 37, maxHeight: 310)
+      )
+      .frame(
+        minHeight: fillsAvailableHeight ? 120 : nil,
+        maxHeight: fillsAvailableHeight ? .infinity : nil)
     }
   }
 
   package init(
-    holdings: [Holding], document: PortfolioDocument, onSecurity: @escaping (String) -> Void
+    holdings: [Holding], document: PortfolioDocument, fillsAvailableHeight: Bool = false,
+    onSecurity: @escaping (String) -> Void
   ) {
     self.holdings = holdings
+    self.fillsAvailableHeight = fillsAvailableHeight
     self.document = document
     self.onSecurity = onSecurity
   }
