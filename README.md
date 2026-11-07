@@ -96,7 +96,7 @@ For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of 
 | [docs](docs/README.md) | Architecture, development, verification, and installation |
 | [reference](reference/README.md) | Public fixtures and independent PP comparisons |
 | [factory](docs/FACTORY.md) | Module ownership, scaffolding, and generated check catalogs |
-| [.github](.github/README.md) | GitHub Actions checks and tagged releases |
+| [.github](.github/WORKFLOWS.md) | GitHub Actions checks and tagged releases |
 
 ## Privacy · Acknowledgements
 
