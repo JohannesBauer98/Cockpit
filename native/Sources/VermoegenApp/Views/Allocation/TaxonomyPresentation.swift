@@ -158,21 +158,23 @@ struct TaxonomyDistributionPanel: View {
 
 struct TaxonomyComparison: View {
   let allocation: TaxonomyAllocation
+  @State private var availableWidth: CGFloat = 0
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   var body: some View {
     ScrollView(.horizontal) {
       Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 0) {
         GridRow {
-          Text(L10n.text("Category")).frame(minWidth: 165, alignment: .leading)
+          Text(L10n.text("Category"))
+            .frame(minWidth: 165, maxWidth: .infinity, alignment: .leading)
           Text(L10n.text("Market Value")).gridColumnAlignment(.trailing)
-          Text(L10n.text("Actual / Target")).frame(minWidth: 240, alignment: .leading)
+          Text(L10n.text("Actual / Target")).frame(minWidth: 270, alignment: .leading)
           Text(L10n.text("Deviation")).gridColumnAlignment(.trailing)
           Text(L10n.text("Adjustment to Target")).gridColumnAlignment(.trailing)
         }
         .font(.caption.weight(.medium)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader).padding(.vertical, 10)
-        ForEach(allocation.items) { row in
+        ForEach(Array(allocation.items.enumerated()), id: \.element.id) { index, row in
           Divider().gridCellUnsizedAxes(.horizontal)
           GridRow {
             category(row)
@@ -185,9 +187,21 @@ struct TaxonomyComparison: View {
             adjustment(row).monospacedDigit().lineLimit(1)
           }
           .font(.subheadline).fontWeight(row.depth == 0 ? .semibold : .regular)
-          .padding(.vertical, 9)
+          .padding(.vertical, 8)
+          .background(
+            index.isMultiple(of: 2) ? Color.clear : WorkbenchStyle.background.opacity(0.65),
+            in: RoundedRectangle(cornerRadius: 5)
+          )
+          .accessibilityElement(children: .combine)
         }
-      }.frame(maxWidth: .infinity, alignment: .leading)
+      }.frame(minWidth: availableWidth, alignment: .leading)
+    }
+    .background {
+      GeometryReader { geometry in
+        Color.clear
+          .onAppear { availableWidth = geometry.size.width }
+          .onChange(of: geometry.size.width) { _, width in availableWidth = width }
+      }
     }
     HStack(spacing: 16) {
       Label(L10n.text("Actual Weight"), systemImage: "minus")
@@ -213,8 +227,10 @@ struct TaxonomyComparison: View {
     HStack(spacing: 12) {
       HStack(spacing: 4) {
         FinancialValue(WorkbenchFormat.percent(row.actualPercent))
+          .frame(width: 70, alignment: .trailing)
         Text("/").foregroundStyle(.tertiary)
         FinancialValue(WorkbenchFormat.percent(row.targetPercent)).foregroundStyle(.secondary)
+          .frame(width: 70, alignment: .trailing)
       }.monospacedDigit().lineLimit(1)
       if !hidesFinancialValues {
         TaxonomyWeightBar(actual: row.actualPercent, target: row.targetPercent)
