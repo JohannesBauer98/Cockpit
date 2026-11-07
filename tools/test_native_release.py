@@ -1,7 +1,9 @@
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 
+import native_icon
 import native_release as release
 
 
@@ -63,3 +65,40 @@ class ReleaseEvidenceTests(unittest.TestCase):
             (root / 'reference/fixture').symlink_to(root / 'outside')
             with self.assertRaises(ValueError):
                 release.verification_inputs(root)
+
+
+class IconArtifactTests(unittest.TestCase):
+    def test_tracked_icon_matches_its_renderer_and_generator(self):
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(native_icon.verified_app_icon(root), root / native_icon.ICON_PATH)
+
+    def test_stale_or_missing_icon_requires_explicit_regeneration(self):
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in [*native_icon.INPUTS.values(), native_icon.METADATA_PATH]:
+                destination = root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source / relative, destination)
+            for relative in native_icon.INPUTS.values():
+                with self.subTest(path=relative):
+                    path = root / relative
+                    original = path.read_bytes()
+                    path.write_bytes(original + b"changed")
+                    with self.assertRaisesRegex(SystemExit, "python3 tools/native_icon.py"):
+                        native_icon.verified_app_icon(root)
+                    path.write_bytes(original)
+            metadata = root / native_icon.METADATA_PATH
+            original_metadata = metadata.read_bytes()
+            for invalid in ("{}", "not json"):
+                with self.subTest(metadata=invalid):
+                    metadata.write_text(invalid)
+                    with self.assertRaises(SystemExit):
+                        native_icon.verified_app_icon(root)
+            metadata.write_bytes(original_metadata)
+            (root / native_icon.ICON_PATH).unlink()
+            with self.assertRaises(SystemExit):
+                native_icon.verified_app_icon(root)
+            metadata.unlink()
+            with self.assertRaises(SystemExit):
+                native_icon.verified_app_icon(root)
