@@ -20,7 +20,8 @@ import SwiftUI
 
   static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
-    + [Scene(id: "security-detail", section: .securities)]
+    + [Scene(id: "security-detail", section: .securities),
+       Scene(id: "quote-warnings", section: .overview)]
     + ["allocation-comparison", "allocation-comparison-privacy"].map {
       Scene(id: $0, section: .allocation)
     }
@@ -108,12 +109,32 @@ import SwiftUI
       model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
+      if scene.id == "quote-warnings" {
+        // Metadata-only examples make same-name listings and an alternate latest
+        // ticker visible without a network request or changes to financial inputs.
+        let listings = [
+          Security(id: "screenshot-nasdaq-a", name: "NASDAQ 100", currency: "EUR",
+            isin: "IE0000000001", ticker: "DEMO.DE", feed: "YAHOO",
+            feedProperties: ["TICKER-SYMBOL-LATEST": "DEMO.F"]),
+          Security(id: "screenshot-nasdaq-b", name: "NASDAQ 100", currency: "EUR",
+            isin: "IE0000000002", ticker: "DEMO.DE", feed: "YAHOO"),
+          Security(id: "screenshot-bitcoin", name: "Bitcoin EUR", currency: "EUR",
+            ticker: "XBTEUR", feed: "KRAKEN"),
+        ]
+        model.quoteWarnings = listings.flatMap { listing in
+          [L10n.text("%@, historical quotes: %@", quoteWarningIdentity(listing),
+            L10n.text("Please review the quote source.")),
+           L10n.text("%@, latest quote: %@", quoteWarningIdentity(listing, latest: true),
+            L10n.text("Please review the quote source."))]
+        }
+      }
       let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
-        screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"))
+        screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
+        screenshotQuoteWarnings: scene.id == "quote-warnings")
         .overlay {
           if scene.id.hasPrefix("classification-editor") {
             Color.black.opacity(0.18)

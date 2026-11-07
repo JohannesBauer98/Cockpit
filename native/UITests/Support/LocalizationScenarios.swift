@@ -22,6 +22,11 @@ if CommandLine.arguments.contains("--check-fresh-language") {
 }
 
 if CommandLine.arguments.contains("--check-english") {
+  let quoteListing = Security(id: "listing", name: "NASDAQ 100", currency: "EUR",
+    isin: "IE0000000001", ticker: "DEMO.DE")
+  try require(quoteWarningIdentity(quoteListing)
+    == "NASDAQ 100 (ISIN: IE0000000001 · Ticker: DEMO.DE · Currency: EUR)",
+    "Quote identifiers use the English currency label")
   count += try await runDataFreshnessChecks()
   try require(DataFreshnessStatus.current.title == "Data up to date", "Freshness uses English source copy")
   try require(AppLanguage.current == .english, "The saved language preference selects English")
