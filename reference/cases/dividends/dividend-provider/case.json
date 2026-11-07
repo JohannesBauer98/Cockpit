@@ -6,7 +6,7 @@
   "oracle": null,
   "comparison": "native-dividend-provider.comparison.json",
   "status": "historical",
-  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "notes": "Relocated historical evidence; local log storage paths updated without changing results, recorded hashes, or verification scope. See artifact provenance and notices.",
   "files": {
     "comparison/native-dividend-provider": "native-dividend-provider.comparison.json"
   },
@@ -14,6 +14,6 @@
     "native-dividend-provider.comparison.json": "comparison/native-dividend-provider"
   },
   "sha256": {
-    "native-dividend-provider.comparison.json": "60d69ff827d927364a88a62c14f69efbd955bc536ba02e050d56525892bccb34"
+    "native-dividend-provider.comparison.json": "70ff990ff63b7875526fc21870ca1cb86e011a7ae3cfbd00286bee128634c353"
   }
 }
