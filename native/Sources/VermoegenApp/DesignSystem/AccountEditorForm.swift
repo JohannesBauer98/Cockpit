@@ -108,7 +108,8 @@ struct AccountEditorForm: View {
               }
             }
           } label: {
-            Image(systemName: "chevron.down").foregroundStyle(.secondary)
+            Label(L10n.text("Choose Currency"), systemImage: "chevron.down")
+              .labelStyle(.iconOnly).foregroundStyle(.secondary)
           }
           .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
           .accessibilityLabel(L10n.text("Choose Currency"))
@@ -131,14 +132,18 @@ struct AccountEditorForm: View {
       }
 
       Divider()
-      Toggle(isOn: Binding(get: { !retired }, set: { retired = !$0 })) {
+      HStack {
         VStack(alignment: .leading, spacing: 4) {
           fieldLabel(L10n.text("Account active"))
           Text(L10n.text("Available for new bookings."))
             .font(.subheadline).foregroundStyle(.secondary)
         }
+        Spacer()
+        Toggle(L10n.text("Account active"), isOn: Binding(get: { !retired }, set: { retired = !$0 }))
+          .labelsHidden().toggleStyle(.switch)
+          .accessibilityLabel(L10n.text("Account active"))
+          .accessibilityHint(L10n.text("Available for new bookings."))
       }
-      .toggleStyle(.switch)
     }
     .font(.body)
   }
