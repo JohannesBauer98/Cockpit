@@ -170,8 +170,6 @@
     "input/fixtures/Transaktionsuebersicht25": "fixtures/Transaktionsuebersicht25.txt",
     "input/fixtures/Transaktionsuebersicht26_synthetic": "fixtures/Transaktionsuebersicht26_synthetic.txt",
     "comparison/native": "native.comparison.json",
-    "metadata/oracle/DegiroPDFOracle.java": "oracle/DegiroPDFOracle.java",
-    "metadata/oracle/run-degiro-pdf.py": "oracle/run-degiro-pdf.py",
     "oracle/original": "original.pp-0.90.0.json"
   },
   "legacyPaths": {
@@ -257,8 +255,6 @@
     "degiro/fixtures/Transaktionsuebersicht25.txt": "input/fixtures/Transaktionsuebersicht25",
     "degiro/fixtures/Transaktionsuebersicht26_synthetic.txt": "input/fixtures/Transaktionsuebersicht26_synthetic",
     "degiro/native.comparison.json": "comparison/native",
-    "degiro/oracle/DegiroPDFOracle.java": "metadata/oracle/DegiroPDFOracle.java",
-    "degiro/oracle/run-degiro-pdf.py": "metadata/oracle/run-degiro-pdf.py",
     "degiro/original.pp-0.90.0.json": "oracle/original"
   },
   "sha256": {
@@ -344,8 +340,6 @@
     "fixtures/Transaktionsuebersicht25.txt": "2ba5e57d68d7e144aae401adde8bbdc668fba6d5fc2eb3b03b4fb11681a4ecb1",
     "fixtures/Transaktionsuebersicht26_synthetic.txt": "4a4b146fecab8afb9ee94f11403be82864a4dec47a61afccbcb248ae75cdb7a9",
     "native.comparison.json": "dcd7b398efc8efd94fa84f957c15920667a482870066aa659787689a2efa57da",
-    "oracle/DegiroPDFOracle.java": "9e3921cfcc39e6ea84c11fa364b600702518f277f4df3382c795558a6a17f640",
-    "oracle/run-degiro-pdf.py": "cf1af3c64ac6303bd9e54f4c704421ab9616f9df8474d997ed573ebb95e5f633",
     "original.pp-0.90.0.json": "3922e130706a9b2ab44f5e6058f7b78006faf6efeacb7a974f1784fa165ecf18"
   }
 }

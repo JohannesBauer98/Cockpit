@@ -110,7 +110,6 @@
     "input/fixtures/Verkauf02": "fixtures/Verkauf02.txt",
     "input/fixtures/Verkauf03": "fixtures/Verkauf03.txt",
     "input/fixtures/Verkauf04": "fixtures/Verkauf04.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/raiffeisenbankgruppe": "raiffeisenbankgruppe.pp-0.90.0.json"
   },
   "legacyPaths": {
@@ -166,7 +165,6 @@
     "raiffeisenbankgruppe/fixtures/Verkauf02.txt": "input/fixtures/Verkauf02",
     "raiffeisenbankgruppe/fixtures/Verkauf03.txt": "input/fixtures/Verkauf03",
     "raiffeisenbankgruppe/fixtures/Verkauf04.txt": "input/fixtures/Verkauf04",
-    "raiffeisenbankgruppe/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "raiffeisenbankgruppe/raiffeisenbankgruppe.pp-0.90.0.json": "oracle/raiffeisenbankgruppe"
   },
   "sha256": {
@@ -222,7 +220,6 @@
     "fixtures/Verkauf02.txt": "2374cc87e359e6b56d4d6823c13f55b1a406081f36e2eb96a5618474094c1be1",
     "fixtures/Verkauf03.txt": "19e33eec38757bfe97b2836652a292e35684baf2e794587eb0a5364459593115",
     "fixtures/Verkauf04.txt": "c771bd93041672f5637f676ed84a00c2ce354f8060afb4f1bac0b4ce91c8c6d1",
-    "oracle/PdfOracle.java": "c66f05f35a2b9b3b6be61876a518f0a05db692bfa32de3ce5db588a7dd7518c4",
     "raiffeisenbankgruppe.pp-0.90.0.json": "e5c2fd930383ed7fd5579f4cade5b65aa6c84054a44e2c16d97091e0386fc820"
   }
 }

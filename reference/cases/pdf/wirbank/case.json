@@ -112,7 +112,6 @@
     "input/fixtures/Zins04_Francais": "fixtures/Zins04_Francais.txt",
     "input/fixtures/Zins05_English": "fixtures/Zins05_English.txt",
     "input/fixtures/Zins06_Francais_2019": "fixtures/Zins06_Francais_2019.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/wirbank": "wirbank.pp-0.90.0.json"
   },
   "legacyPaths": {
@@ -169,7 +168,6 @@
     "wirbank/fixtures/Zins04_Francais.txt": "input/fixtures/Zins04_Francais",
     "wirbank/fixtures/Zins05_English.txt": "input/fixtures/Zins05_English",
     "wirbank/fixtures/Zins06_Francais_2019.txt": "input/fixtures/Zins06_Francais_2019",
-    "wirbank/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "wirbank/wirbank.pp-0.90.0.json": "oracle/wirbank"
   },
   "sha256": {
@@ -226,7 +224,6 @@
     "fixtures/Zins04_Francais.txt": "53e8eb653e2b6ac312acb3f40943c80279bdc47f96387598ee566f8d7da2ffa3",
     "fixtures/Zins05_English.txt": "a80cc6a13d7f8aacc74c2dd1b544a4a5f1b5a164fa2e98687fc871a43f7d5941",
     "fixtures/Zins06_Francais_2019.txt": "27ad9984945f676e1d32a1aceeb669b8352d881ac049d81d25826cb2f8aef473",
-    "oracle/PdfOracle.java": "8b1814e09e246020e6502c378d057d3511526fb12ed7ff8113f7a65ca1a282d8",
     "wirbank.pp-0.90.0.json": "adae28ca25963492bab0470a48760e12e0fe9976b21c99d9847f8e9f765f2f85"
   }
 }

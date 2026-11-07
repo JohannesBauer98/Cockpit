@@ -75,10 +75,21 @@ def verify(plan):
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         originals={member.name:hashlib.sha256(tar.extractfile(member).read()).hexdigest()
                    for member in tar.getmembers() if member.isfile()}
-    changed=[source for source,target in plan['moves'].items()
-             if not (ROOT/target).is_file() or originals[source]!=digest(ROOT/target)]
+    revisions=plan.get('revisions',{})
+    if set(revisions)-set(plan['moves']):
+        raise SystemExit('Revised artifacts must belong to the original migration.')
+    changed=[]
+    for source,target in plan['moves'].items():
+        revision=revisions.get(source)
+        expected=originals[source]
+        if revision:
+            if revision['sourceSha256']!=expected:
+                raise SystemExit(f'Revised artifact has a different original snapshot: {source}')
+            expected=revision['targetSha256']
+        if not (ROOT/target).is_file() or digest(ROOT/target)!=expected:
+            changed.append(source)
     if changed:raise SystemExit('Moved artifacts differ from the original snapshot:\n'+'\n'.join(changed))
-    print(f"All {len(plan['moves'])} moved artifacts match the original Git snapshot byte for byte.")
+    print(f"Verified {len(plan['moves'])} artifact destinations: {len(plan['moves'])-len(revisions)} original byte matches and {len(revisions)} explicitly pinned revisions.")
 
 
 if __name__=='__main__':

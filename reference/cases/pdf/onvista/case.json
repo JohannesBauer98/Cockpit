@@ -187,8 +187,7 @@
     "oracle/onvista-batch": "onvista-batch.pp-0.90.0.json",
     "oracle/onvista-duplicate": "onvista-duplicate.pp-0.90.0.json",
     "oracle/onvista-existing-usd": "onvista-existing-usd.pp-0.90.0.json",
-    "oracle/onvista": "onvista.pp-0.90.0.json",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java"
+    "oracle/onvista": "onvista.pp-0.90.0.json"
   },
   "legacyPaths": {
     "native-onvista.comparison.json": "comparison/native-onvista",
@@ -283,8 +282,7 @@
     "onvista/onvista-batch.pp-0.90.0.json": "oracle/onvista-batch",
     "onvista/onvista-duplicate.pp-0.90.0.json": "oracle/onvista-duplicate",
     "onvista/onvista-existing-usd.pp-0.90.0.json": "oracle/onvista-existing-usd",
-    "onvista/onvista.pp-0.90.0.json": "oracle/onvista",
-    "onvista/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java"
+    "onvista/onvista.pp-0.90.0.json": "oracle/onvista"
   },
   "sha256": {
     "native-onvista.comparison.json": "70f1366766695f7f621e418df15449034309d7d09d55bdadb1d93f5378e3cc9c",
@@ -379,7 +377,6 @@
     "onvista-batch.pp-0.90.0.json": "12be37e44135f2352de31ac768c055e8479f9be67e94e0b1223c474f518f5c6b",
     "onvista-duplicate.pp-0.90.0.json": "ef81fff8730bdc99c67d3e380420b24cfeaf209f2a7730ee005d9cc657f8b6ce",
     "onvista-existing-usd.pp-0.90.0.json": "e0b0e09c716f723d5ffc988a9e10eb02340e0762fd37c7ff7cb9741d379f7981",
-    "onvista.pp-0.90.0.json": "033b3c36e370e4b8b289ee59775392e7ee434c165e4fc90dd9b3f162d09ba330",
-    "oracle/PdfOracle.java": "27e97ee97d84f0552bbe00d69a297d0558e4c5c53e65707bb8c2dbe6a1beec18"
+    "onvista.pp-0.90.0.json": "033b3c36e370e4b8b289ee59775392e7ee434c165e4fc90dd9b3f162d09ba330"
   }
 }

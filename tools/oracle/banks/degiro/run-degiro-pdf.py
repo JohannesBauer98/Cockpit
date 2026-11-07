@@ -19,7 +19,7 @@ COMPILER = Path(os.environ.get("PP_ECJ", str(ROOT / ".local/oracle/ecj-3.39.0.ja
 HARNESS = HERE.with_name("DegiroPDFOracle.java")
 CORE_SHA256 = "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8"
 COMPILER_SHA256 = "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948"
-folder = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[1] / "fixtures"
+folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "reference/cases/pdf/degiro/fixtures"
 fixtures = sorted(folder.glob("*.txt"))
 if not fixtures:
     raise SystemExit("Keine DEGIRO-Textbelege gefunden.")
