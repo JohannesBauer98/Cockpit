@@ -56,7 +56,7 @@ func appendFinTechCashStatement(_ text: String, context: ImportContext, result: 
         balance += value
         if regexFirst(label, "^(?:Ausführung ORDER (?:Kauf|Verkauf) [A-Z0-9]+|Gebühren Ordernummer [0-9]+ Transnr|Erträgnisausschüttung [A-Z0-9]+|Ablauf der Optionsfrist +[A-Z0-9]+|Opt\\.-Recht - vorz\\. KO +[A-Z0-9]+ \\(mit)$") != nil {
             securitiesRows += 1
-        } else if regexFirst(label, "^(?:Überweisung|EINZAHLUNG .+|/REC/[^ ]+|Prämie .+)$") != nil, value != 0 {
+        } else if regexFirst(label, "^(?:Überweisung|CASH / [0-9]+/[0-9]+|EINZAHLUNG .+|/REC/[^ ]+|Prämie .+)$") != nil, value != 0 {
             cash.append((value < 0 ? "REMOVAL" : "DEPOSIT", valueDate, amount,
                          label.hasPrefix("Prämie ") ? "Prämie" : label))
         } else if regexFirst(label, "^Zinsabschluss \(pdfDay) - \(pdfDay)$") != nil {

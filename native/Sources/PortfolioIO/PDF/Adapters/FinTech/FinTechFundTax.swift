@@ -77,11 +77,11 @@ func appendFinTechAdvanceTax(_ text: String, context: ImportContext, result: ino
         return component
     }
     guard positions.count == 1, quantities.count == 1, dates.count == 1, let tax, tax.currency == "EUR",
-          decimalValue(tax.amount) > 0, decimalValue(tax.amount) <= 10_000_000_000,
+          decimalValue(tax.amount) >= 0, decimalValue(tax.amount) <= 10_000_000_000,
           components.allSatisfy({ $0.currency == "EUR" && decimalValue($0.amount) >= 0 }),
           components.reduce(Decimal.zero, { $0 + decimalValue($1.amount) }) == decimalValue(tax.amount),
           let note = try finTechNote(text) else {
-        throw PortfolioIOError.invalid("Flatex: the advance tax needs a dated EUR debit and a consistent tax breakdown.")
+        throw PortfolioIOError.invalid("Flatex: the advance tax needs a dated EUR amount and a consistent tax breakdown.")
     }
     let shares = try importNumber(quantities[0][1], locale: "de")
     guard decimalValue(shares) > 0, decimalValue(shares) <= 10_000_000_000 else {
@@ -94,8 +94,17 @@ func appendFinTechAdvanceTax(_ text: String, context: ImportContext, result: ino
             throw PortfolioIOError.invalid("Flatex: unrecognized monetary field on the advance tax statement.")
         }
     }
+    let date = try importDate(dates[0][1])
+    _ = try importDate(quantities[0][2])
+    if decimalValue(tax.amount) == 0 {
+        let reason = "The Flatex advance tax statement reports zero withheld tax. No booking or new security is needed."
+        result.skippedItems = [ImportSkippedItem(reason: reason, date: date, amount: "0", currency: "EUR",
+                                                shares: shares, isin: positions[0][2])]
+        result.warnings.append(reason)
+        return
+    }
     let security = try importSecurity(&result, context, name: positions[0][1], isin: positions[0][2],
                                       wkn: positions[0][3], currency: "EUR")
-    try appendImportTransaction(&result, context, type: "TAXES", date: try importDate(dates[0][1]),
+    try appendImportTransaction(&result, context, type: "TAXES", date: date,
                                 amount: tax.amount, currency: "EUR", shares: shares, securityID: security.id, note: note)
 }

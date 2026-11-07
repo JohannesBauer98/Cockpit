@@ -79,5 +79,37 @@ func runFinTechFundTaxChecks() throws -> Int {
                     "Fund tax imports reject an additional unrecognized monetary field atomically")
         count += 1
     }
+    for example in try json("zero.pp-0.90.0.json")["cases"] as! [[String: Any]] {
+        let file = example["file"] as! String
+        let source = try input(file)
+        let recorded = (example["skippedItems"] as! [[String: Any]])[0]
+        let preview = parsePDFText(source, context: context)
+        let skip = preview.skippedItems?.first
+        try require(preview.errors.isEmpty && preview.transactions.isEmpty && preview.securities.isEmpty
+                    && preview.skippedItems?.count == 1 && !preview.warnings.isEmpty
+                    && skip?.date == (recorded["date"] as! String) + ":00"
+                    && skip?.isin == recorded["isin"] as? String && skip?.currency == recorded["currency"] as? String
+                    && skip?.amount == "0" && Decimal(string: skip!.shares).map { $0 * 100_000_000 } == Decimal(string: recorded["shares"] as! String),
+                    "Zero Flatex advance tax retains the exact original skip without creating a security: \(file)")
+        count += 1
+        for (before, after) in [("Kapitalertragsteuer                  0,00 EUR", "Kapitalertragsteuer                  0,01 EUR"),
+                                ("Kirchensteuer", "Missing component"),
+                                ("Buchungsdatum", "Unknown date")] {
+            let changed = source.replacingOccurrences(of: before, with: after)
+            let rejected = parsePDFText(changed, context: context)
+            try require(changed != source && !rejected.errors.isEmpty && rejected.transactions.isEmpty
+                        && rejected.securities.isEmpty && (rejected.skippedItems ?? []).isEmpty,
+                        "Zero tax does not bypass missing or contradictory tax evidence")
+            count += 1
+        }
+        let batch = parsePDFBatch([PDFImportInput(id: "zero", filename: file, text: source),
+                                   PDFImportInput(id: "paid", filename: "advance.txt", text: advance)], context: context)
+        let selected = assembleImportBatch(batch, including: ["zero", "paid"]).preview
+        try require(selected.errors.isEmpty && selected.transactions.count == 1 && selected.securities.count == 1
+                    && selected.skippedItems?.count == 1 && selected.skippedItems?[0].sourceFileId == "zero"
+                    && selected.transactions[0].type == "TAXES" && selected.transactions[0].amount == "4.69",
+                    "An explicitly skipped zero-tax document does not block or add orphan securities to a paid-tax batch")
+        count += 1
+    }
     return count
 }
