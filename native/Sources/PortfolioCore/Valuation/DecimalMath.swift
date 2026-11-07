@@ -84,8 +84,8 @@ struct RateBook: Sendable {
     }
     for key in Array(pairs.keys) { pairs[key]?.sort { $0.0 < $1.0 } }
   }
-  private func lookup(_ base: String, _ quote: String, _ date: String) -> Decimal? {
-    if base == quote { return 1 }
+  private func datedLookup(_ base: String, _ quote: String, _ date: String) -> (String, Decimal)? {
+    if base == quote { return (date, 1) }
     guard let rows = pairs[base + "|" + quote] else { return nil }
     var lo = 0
     var hi = rows.count
@@ -93,7 +93,22 @@ struct RateBook: Sendable {
       let mid = (lo + hi) / 2
       if rows[mid].0 <= date { lo = mid + 1 } else { hi = mid }
     }
-    return lo > 0 ? rows[lo - 1].1 : nil
+    return lo > 0 ? rows[lo - 1] : nil
+  }
+  private func lookup(_ base: String, _ quote: String, _ date: String) -> Decimal? {
+    datedLookup(base, quote, date)?.1
+  }
+  /// Date of the oldest leg of the same conversion path used by `rate`.
+  func rateDate(_ from: String, _ to: String, _ date: String) -> String? {
+    if from == to { return date }
+    if let direct = datedLookup(from, to, date) { return direct.0 }
+    if let inverse = datedLookup(to, from, date) { return inverse.0 }
+    for base in bases.sorted() {
+      if let a = datedLookup(base, from, date), let b = datedLookup(base, to, date) {
+        return min(a.0, b.0)
+      }
+    }
+    return nil
   }
   func rate(_ from: String, _ to: String, _ date: String) -> Decimal? {
     if from == to { return 1 }

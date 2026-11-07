@@ -191,6 +191,8 @@ struct RootView: View {
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
     if model.databaseReady {
       ToolbarItemGroup(placement: .automatic) {
+        DataFreshnessControl(model: model)
+          .id(model.documentIdentity)
         Button {
           searching = true
         } label: {
