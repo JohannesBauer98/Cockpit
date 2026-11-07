@@ -1721,3 +1721,17 @@
 "Select accounts and portfolios to analyze together." = "Konten und Depots für die gemeinsame Auswertung auswählen.";
 "Try another search or member type." = "Ändere die Suche oder die Art des Eintrags.";
 "Weight" = "Anteil";
+
+/* Account editor */
+"Edit account" = "Konto bearbeiten";
+"Manage your account details." = "Verwalte die Angaben zu deinem Konto.";
+"A new account for your portfolio." = "Ein neues Konto für dein Portfolio.";
+"Delete Account …" = "Konto löschen …";
+"Save Changes" = "Änderungen speichern";
+"Account name" = "Kontoname";
+"e.g. Savings account" = "z. B. Tagesgeld";
+"Other currencies" = "Weitere Währungen";
+"(optional)" = "(optional)";
+"For example, bank or purpose" = "Zum Beispiel Bank oder Verwendungszweck";
+"Account active" = "Konto aktiv";
+"Available for new bookings." = "Für neue Buchungen verfügbar.";
