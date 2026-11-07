@@ -248,10 +248,11 @@ private func checkFinTechPurchaseRefund() throws -> Int {
 private func checkFinTechCashStatements() throws -> Int {
     let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-cash")
     let original = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
+    let biw = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("biw.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", accountCurrency: "EUR")
-    let reconciled: Set<String> = ["FinTechKontoauszug02.txt", "FinTechKontoauszug04.txt", "FinTechKontoauszug05.txt", "FinTechKontoauszug06.txt", "FlatExDegiroKontoauszug09.txt", "FlatExDegiroKontoauszug10.txt", "FlatExDegiroKontoauszug11.txt"]
+    let reconciled: Set<String> = ["FinTechKontoauszug02.txt", "FinTechKontoauszug04.txt", "FinTechKontoauszug05.txt", "FinTechKontoauszug06.txt", "FlatExDegiroKontoauszug09.txt", "FlatExDegiroKontoauszug10.txt", "FlatExDegiroKontoauszug11.txt", "biwAGKontoauszug02.txt"]
     var count = 0
-    for item in original["cases"] as! [[String: Any]] {
+    for item in (original["cases"] as! [[String: Any]]) + (biw["cases"] as! [[String: Any]]) {
         let name = item["file"] as! String
         let raw = String(decoding: try Data(contentsOf: folder.appendingPathComponent(name)), as: UTF8.self)
         let preview = parsePDFText(raw, context: context)
@@ -298,5 +299,15 @@ private func checkFinTechCashStatements() throws -> Int {
     }
     let wrongCurrency = parsePDFText(raw, context: ImportContext(accountId: "cash", accountCurrency: "USD"))
     try require(!wrongCurrency.errors.isEmpty && wrongCurrency.transactions.isEmpty, "Flatex cash rejects a non-EUR destination")
-    return count + 1
+    count += 1
+    let legacy = try String(contentsOf: folder.appendingPathComponent("biwAGKontoauszug02.txt"), encoding: .utf8)
+    for (before, after) in [("CASH / 0/377366", "Unknown / 0/377366"), ("1.300,00+", "1.300,00-"),
+                            ("153,00+", "153,01+"), ("1.147,00-", "1.147,01-"), ("Seite     2 von     2", "Seite     1 von     2")] {
+        let changed = legacy.replacingOccurrences(of: before, with: after)
+        let rejected = parsePDFText(changed, context: context)
+        try require(changed != legacy && !rejected.errors.isEmpty && rejected.transactions.isEmpty && rejected.securities.isEmpty,
+                    "The biw cash deposit requires a recognized type, complete pages and reconciled deposit and trade settlement")
+        count += 1
+    }
+    return count
 }
