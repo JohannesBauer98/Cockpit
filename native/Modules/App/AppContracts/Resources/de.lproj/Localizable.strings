@@ -1745,3 +1745,11 @@
 "%@: quote data contains an invalid date or value. Please review the quote source." = "%@: Die Kursdaten enthalten ein ungültiges Datum oder einen ungültigen Wert. Bitte prüfe die Kursquelle.";
 "%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes." = "%@: Der letzte Kurs stammt vom %@ und ist mehr als drei Tage alt. Bitte prüfe die Kursquelle oder ergänze fehlende Kurse.";
 "%@: no quote data is available. Please configure a quote source or add quotes." = "%@: Es sind keine Kursdaten vorhanden. Bitte richte eine Kursquelle ein oder ergänze Kurse.";
+"Classification Name" = "Name der Klassifizierung";
+"Manage categories, target weights and assignments." = "Kategorien, Zielgewichte und Zuordnungen verwalten.";
+"Categories" = "Kategorien";
+"Edit Category" = "Kategorie bearbeiten";
+"The selected category is the top level." = "Die ausgewählte Kategorie ist die oberste Ebene.";
+"No assignments yet" = "Noch keine Zuordnungen";
+"Choose a security or account for this category." = "Wähle ein Wertpapier oder Konto für diese Kategorie.";
+"New Subgroup" = "Neue Untergruppe";
