@@ -102,9 +102,11 @@ package struct SecuritiesPage: View {
             .padding([.horizontal, .top], 14)
             HoldingsTable(
               holdings: model.overview?.holdings ?? [], document: model.document,
+              fillsAvailableHeight: true,
               onSecurity: { focusedId = $0 })
           }
         }
+        .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
       } else {
         Panel {
           VStack(alignment: .leading, spacing: 9) {
@@ -127,12 +129,15 @@ package struct SecuritiesPage: View {
                 visibility == .active && !model.document.securities.isEmpty
                   ? L10n.text(
                     "Adjust the search or show inactive securities under Settings → General.")
-                  : L10n.text("Add a security or change the selection."))
+                  : L10n.text("Add a security or change the selection.")
+              )
+              .frame(maxHeight: .infinity, alignment: .top)
             } else {
               securityTable(rows)
             }
           }
         }
+        .clipShape(RoundedRectangle(cornerRadius: WorkbenchStyle.panelCorner))
         .onChange(of: model.document.watchlists.map(\.id)) { _, ids in
           if !ids.contains(watchlist) { watchlist = "" }
         }
@@ -230,7 +235,7 @@ package struct SecuritiesPage: View {
     .onChange(of: rows.map(\.id)) { _, visible in selectedIds.formIntersection(visible) }
     .accessibilityHint(L10n.text("Use Shift or Command to select multiple securities."))
     .tableStyle(.inset(alternatesRowBackgrounds: true))
-    .frame(height: tableHeight(rows.count, rowHeight: 38))
+    .frame(minHeight: 120, maxHeight: .infinity)
   }
 
   @ViewBuilder private func selectionBar(_ rows: [Security]) -> some View {
