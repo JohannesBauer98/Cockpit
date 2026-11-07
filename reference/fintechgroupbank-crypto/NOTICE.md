@@ -1,0 +1,3 @@
+These unchanged statements come from the public Portfolio Performance 0.90.0 FinTechGroupBank PDF extractor tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Copyright remains with Andreas Buchen and the Portfolio Performance contributors. See the [EPL-1.0 license](../importers/LICENSE-PP.txt).
+
+The [original financial results](original.pp-0.90.0.json) cover BTC purchases, BTC sales and a combined BTC/ETH statement. The native parser checks quantity times price, costs, signed EUR settlement and custody identity. Coin identity resolution reuses the native statement resolver for BTC and ETH, including its stored CoinGecko identifiers. Importing these statements does not require a live metadata lookup.

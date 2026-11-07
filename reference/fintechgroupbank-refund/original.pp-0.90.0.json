@@ -1,0 +1,68 @@
+{
+  "bank": "fintechgroupbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "FinTechKauf10.txt",
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2017-12-04T00:00",
+          "currency": "EUR",
+          "source": "FinTechKauf10.txt",
+          "note": "Transaktion-Nr.: 1321692761",
+          "exDate": null,
+          "amount": "40000",
+          "shares": "820543100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0392494562",
+          "wkn": "ETF110",
+          "securityCurrency": "EUR",
+          "securityName": "COMS.-MSCI WORL.T.U.ETF I",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2017-12-04T00:00",
+          "currency": "EUR",
+          "source": "FinTechKauf10.txt",
+          "note": "Transaktion-Nr.: 1321692761",
+          "exDate": null,
+          "amount": "1",
+          "shares": "820543100",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0392494562",
+          "wkn": "ETF110",
+          "securityCurrency": "EUR",
+          "securityName": "COMS.-MSCI WORL.T.U.ETF I",
+          "units": [],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e10ec49af0ed5da6f63d256fb8072bfdcadd3b3c4657381dac91fe0ad041dfcf",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "FinTechKauf10.txt",
+        "sha256": "6fe1ebc6fccd3087e9768e9c0be1d19a7aaf2b69458ffa44395783d3341cb3a1"
+      }
+    ],
+    "executedAt": "2026-11-06T15:34:03.096017+00:00"
+  }
+}

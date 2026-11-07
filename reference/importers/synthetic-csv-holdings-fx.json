@@ -1,0 +1,286 @@
+[
+  {
+    "id": "explicit-new-usd",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "note": "Holdings FX source"
+    },
+    "quote": "55",
+    "quoteDate": "2025-03-04"
+  },
+  {
+    "id": "explicit-existing-usd",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "note": "Holdings FX source"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "explicit-usd-account-eur",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "USD",
+      "value": "125",
+      "gross": "100",
+      "currencyGross": "EUR",
+      "exchangeRate": "1.25",
+      "note": "Holdings FX source"
+    }
+  },
+  {
+    "id": "same-currency-eur",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "99",
+      "currencyGross": "EUR",
+      "exchangeRate": "1",
+      "note": "Holdings FX source"
+    }
+  },
+  {
+    "id": "standalone-existing-usd",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "100",
+      "gross": "",
+      "currencyGross": "",
+      "exchangeRate": "1.25",
+      "note": "Holdings FX source"
+    },
+    "existingCurrency": "USD"
+  },
+  {
+    "id": "implied-exact-new-usd",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "100",
+      "gross": "125",
+      "currencyGross": "USD",
+      "exchangeRate": "",
+      "note": "Holdings FX source"
+    }
+  },
+  {
+    "id": "german-new-usd",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99,00",
+      "gross": "110,00",
+      "currencyGross": "USD",
+      "exchangeRate": "0,9",
+      "note": "Holdings FX source"
+    },
+    "format": "de"
+  },
+  {
+    "id": "ordinary-usd-account",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "USD",
+      "value": "100",
+      "gross": "",
+      "currencyGross": "",
+      "exchangeRate": "",
+      "note": "Holdings FX source"
+    }
+  },
+  {
+    "id": "wrong-existing-currency",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "note": "Holdings FX source"
+    },
+    "existingCurrency": "GBP",
+    "expectedNative": "reject"
+  },
+  {
+    "id": "contradictory-amount",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "98",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "note": "Holdings FX source"
+    },
+    "expectedNative": "reject"
+  },
+  {
+    "id": "missing-gross-currency",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "",
+      "exchangeRate": "0.9",
+      "note": "Holdings FX source"
+    },
+    "expectedNative": "reject"
+  },
+  {
+    "id": "zero-exchange-rate",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0",
+      "note": "Holdings FX source"
+    },
+    "expectedNative": "reject"
+  },
+  {
+    "id": "inexact-implied-rate",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "117",
+      "currencyGross": "USD",
+      "exchangeRate": "",
+      "note": "Holdings FX source"
+    },
+    "expectedNative": "reject"
+  },
+  {
+    "id": "standalone-new-security",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "",
+      "currencyGross": "",
+      "exchangeRate": "1.25",
+      "note": "Holdings FX source"
+    },
+    "expectedNative": "reject"
+  },
+  {
+    "id": "wrong-account-currency",
+    "extractor": "portfolio",
+    "values": {
+      "date": "2025-03-04",
+      "time": "10:11",
+      "type": "BUY",
+      "isin": "US0378331005",
+      "name": "Synthetic holdings security",
+      "shares": "2",
+      "currency": "EUR",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD",
+      "exchangeRate": "0.9",
+      "note": "Holdings FX source"
+    },
+    "accountCurrency": "USD",
+    "expectedNative": "reject"
+  }
+]

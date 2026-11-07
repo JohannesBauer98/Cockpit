@@ -18,6 +18,7 @@ struct TigerBooking {
     var ticker: String? = nil
     var note: String? = nil
     var units: [TransactionUnit] = []
+    var printedSecurityName: String? = nil
 }
 
 func isTigerBrokersDocument(_ raw: String) -> Bool {
@@ -43,7 +44,17 @@ func parseTigerBrokersPDF(_ raw: String, context: ImportContext) -> ImportPrevie
         let trades = try tigerTrades(rows)
         let distributions = try tigerDistributions(rows)
         let cash = try tigerCash(rows)
-        let bookings = trades + distributions.dividends + distributions.refunds + cash
+        let bookings = trades.bookings + distributions.dividends + distributions.refunds + cash
+        if trades.requiresCashReconciliation {
+            let period = regexFirst(periods.first!, #"^Activity Statement : ([0-9.]+) - ([0-9.]+)$"#)!
+            let start = try importDate(period[1].replacingOccurrences(of: ".", with: "-"))
+            let end = try importDate(period[2].replacingOccurrences(of: ".", with: "-"))
+            guard start <= end, bookings.allSatisfy({ $0.date.prefix(10) >= start.prefix(10) && $0.date.prefix(10) <= end.prefix(10) }) else {
+                throw tigerError("A booking is outside the wrapped statement period.")
+            }
+            try tigerReconcileWrappedStatement(rows, trades: trades.bookings, dividends: distributions.dividends,
+                                                otherCash: distributions.refunds + cash)
+        }
         guard !bookings.isEmpty else { throw tigerError("Der Auszug enthält keine unterstützten Buchungen.") }
         var preview = ImportPreview(source: tigerSource)
         for booking in bookings {
@@ -52,6 +63,9 @@ func parseTigerBrokersPDF(_ raw: String, context: ImportContext) -> ImportPrevie
             let security = try booking.ticker.map { ticker in
                 guard let names = securities[ticker], names.count == 1, let name = names.first else {
                     throw tigerError("Wertpapier zu \(ticker) ist nicht eindeutig zugeordnet.")
+                }
+                guard booking.printedSecurityName == nil || booking.printedSecurityName == name else {
+                    throw tigerError("The purchase name contradicts the financial instrument table.")
                 }
                 let title = try importSecurity(&preview, context, name: name, ticker: ticker, currency: "USD")
                 guard title.ticker == ticker, title.currency == "USD" else {
@@ -62,6 +76,9 @@ func parseTigerBrokersPDF(_ raw: String, context: ImportContext) -> ImportPrevie
             try appendImportTransaction(&preview, context, type: booking.type, date: booking.date,
                 amount: decimalString(booking.amount), currency: "USD", shares: booking.shares,
                 securityID: security?.id, units: booking.units, note: booking.note)
+        }
+        if trades.requiresCashReconciliation {
+            preview.warnings.append("Both Tiger purchases are included and reconcile with the cash report. PP 0.90.0 omits the wrapped commission purchase.")
         }
         return preview
     } catch {

@@ -9,6 +9,7 @@ private struct SaxoTradeRow {
   let rate: Decimal
   let conversion: Decimal
   let booked: Decimal
+  let dates: [String]
 
   init(type: String, fields: [String]) throws {
     self.type = type
@@ -17,13 +18,15 @@ private struct SaxoTradeRow {
     rate = try saxoValue(fields[4], precision: 12)
     conversion = try saxoValue(fields[5])
     booked = try saxoValue(fields[6])
+    dates = regexMatches(fields[0], saxoDatePattern).map { $0[0] }
   }
 }
 
 func saxoTradeDetails(
   _ rows: SaxoRows, traded: Decimal, securityCurrency: String, currency: String, bought: Bool,
   bond: Bool
-) throws -> (cash: Decimal, units: [TransactionUnit], bondNote: String?) {
+) throws -> (cash: Decimal, units: [TransactionUnit], bondNote: String?,
+             feeRefund: (amount: Decimal, id: String, date: String)?) {
   let currencyRows = rows.matches(#"^ID ([A-Z]{3}) ([A-Z]{3}) ([A-Z]{3})$"#)
   guard !currencyRows.isEmpty,
     currencyRows.allSatisfy({ $0[1] == securityCurrency && $0[2] == currency && $0[3] == currency }
@@ -46,6 +49,7 @@ func saxoTradeDetails(
     "Aktienbetrag": "principal", "Share Amount": "principal", "Bond Traded Value": "principal",
     "Stempelgebühr": "stamp", "Swiss Stamp Duty": "stampFee", "Belgium Stock": "stockFee",
     "Provision": "commission", "Commission": "commission", "Bond Accrued": "interest",
+    "Kundenprovisionsgu": "commissionRefund",
   ]
   var bookings: [SaxoTradeRow] = []
   var accruedText: String?
@@ -55,10 +59,6 @@ func saxoTradeDetails(
       throw PortfolioIOError.invalid("Saxo Bank: Buchungszeile im Handel ist unvollständig")
     }
     let label = fields[1].isEmpty && index > 0 ? rows.lines[index - 1] : fields[1]
-    if label.hasPrefix("Kundenprovisionsgu") {
-      throw PortfolioIOError.invalid(
-        "Saxo Bank: Provisionsgutschrift ist im Handelsimport nicht darstellbar")
-    }
     guard let type = knownTypes[label],
       !bookings.contains(where: { $0.type == type || $0.id == fields[2] })
     else {
@@ -66,6 +66,11 @@ func saxoTradeDetails(
         "Saxo Bank: Buchungszeile im Handel ist nicht eindeutig zugeordnet")
     }
     let item = try SaxoTradeRow(type: type, fields: fields)
+    if type == "commissionRefund" {
+      guard index + 1 < rows.lines.count, rows.lines[index + 1] == "tschrift" else {
+        throw PortfolioIOError.invalid("Saxo Bank: the commission credit label is incomplete.")
+      }
+    }
     if type == "interest" {
       guard bond, index + 1 < rows.lines.count, rows.lines[index + 1] == "Interest" else {
         throw PortfolioIOError.invalid(
@@ -81,13 +86,23 @@ func saxoTradeDetails(
     bookings.reduce(Decimal.zero, { $0 + $1.conversion }) == totalConversion,
     principal.original + (bookings.first { $0.type == "interest" }?.original ?? .zero) == traded,
     principal.booked != 0, (principal.booked < 0) == bought,
-    bookings.filter({ $0.type != "principal" }).allSatisfy({ $0.booked < 0 && $0.original < 0 }),
+    bookings.filter({ $0.type != "principal" && $0.type != "commissionRefund" }).allSatisfy({ $0.booked < 0 && $0.original < 0 }),
     bookings.allSatisfy({ $0.conversion <= 0 })
   else {
     throw PortfolioIOError.invalid(
       "Saxo Bank: Kurswert, Buchungen und Nettobetrag stimmen nicht überein")
   }
   let sameCurrency = currency == securityCurrency
+  let refund = bookings.first { $0.type == "commissionRefund" }
+  if let refund {
+    guard let commission = bookings.first(where: { $0.type == "commission" }),
+      !bought, !bond, sameCurrency, refund.booked > 0, refund.original > 0, refund.conversion == 0,
+      refund.original == abs(commission.original), refund.booked == abs(commission.booked),
+      refund.dates.count == 2, refund.dates == principal.dates, refund.dates == commission.dates,
+      cash > refund.booked else {
+      throw PortfolioIOError.invalid("Saxo Bank: the commission credit needs a matching same-currency sale and commission debit.")
+    }
+  }
   if sameCurrency {
     guard principal.rate == 1,
       bookings.allSatisfy({ $0.original == $0.booked && $0.conversion == 0 })
@@ -132,7 +147,8 @@ func saxoTradeDetails(
   }
 
   let deductions = units.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
-  let adjusted = abs(cash) + (bought ? -deductions : deductions)
+  let tradeCash = abs(cash) - (refund?.booked ?? 0)
+  let adjusted = tradeCash + (bought ? -deductions : deductions)
   guard adjusted > 0, !sameCurrency || adjusted == abs(principal.booked) else {
     throw PortfolioIOError.invalid("Saxo Bank: Bruttowert kann nicht abgestimmt werden")
   }
@@ -145,7 +161,14 @@ func saxoTradeDetails(
         forexCurrency: securityCurrency,
         exchangeRate: decimalString(principal.rate)))
   }
-  return (abs(cash), units, accruedText)
+  let feeRefund = try refund.map { credit in
+    let date = try saxoDate(credit.dates[0])
+    guard try saxoDate(credit.dates[1]) >= date else {
+      throw PortfolioIOError.invalid("Saxo Bank: the commission credit value date precedes its trade date.")
+    }
+    return (amount: credit.booked, id: credit.id, date: date)
+  }
+  return (tradeCash, units, accruedText, feeRefund)
 }
 
 func saxoInterest(

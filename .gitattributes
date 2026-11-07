@@ -88,3 +88,16 @@ reference/directasim/**/*.txt -text -whitespace
 reference/gladbacherbankag/**/*.txt -text -whitespace
 reference/renaultbankdirekt/**/*.txt -text -whitespace
 reference/hellobank/**/*.txt -text -whitespace
+reference/fintechgroupbank-cash/*.txt -text -whitespace
+reference/fintechgroupbank-refund/*.txt -text -whitespace
+reference/fintechgroupbank-sale-refund/*.txt -text -whitespace
+reference/fintechgroupbank-summary/*.txt -text -whitespace
+reference/fintechgroupbank-redemptions/*.txt -text -whitespace
+reference/sbroker-additional/*.txt -text -whitespace
+reference/fintechgroupbank-crypto/*.txt -text -whitespace
+reference/fintechgroupbank-fund-tax/*.txt -text -whitespace
+reference/fintechgroupbank-fractional-sale/*.txt -text -whitespace
+reference/fintechgroupbank-foreign-income/*.txt -text -whitespace
+reference/fintechgroupbank-negative-distribution/*.txt -text -whitespace
+reference/fintechgroupbank-nominal-purchase/*.txt -text -whitespace
+reference/fintechgroupbank-corporate-income/*.txt -text -whitespace

@@ -22,8 +22,15 @@ func runCSVFXChecks() throws -> Int {
         let result = parseCSV(text, context: ctx ?? context, mapping: map ?? mapping)
         try require(!result.errors.isEmpty && result.transactions.isEmpty && result.securities.isEmpty, why); count += 1
     }
-    func unitFields(_ units: [[String: Any]]) -> [[String]] { units.map { u in ["type", "amount", "currency", "forexAmount", "forexCurrency", "exchangeRate"].map { u[$0] as? String ?? "" } } }
-    let rejected: Set<String> = ["existing-eur-conflict", "existing-gbp-conflict", "inconsistent-gross-autofix", "missing-rate-derived", "zero-rate-derived", "rate-only-opposite-direction", "missing-all-fx-existing-usd"]
+    func unitFields(_ units: [[String: Any]]) -> [[String]] {
+        units.map { unit in
+            ["type", "amount", "currency", "forexAmount", "forexCurrency", "exchangeRate"].map { key in
+                let value = unit[key] as? String ?? ""
+                return key == "exchangeRate" && !value.isEmpty ? NSDecimalNumber(decimal: Decimal(string: value)!).stringValue : value
+            }
+        }
+    }
+    let rejected: Set<String> = ["existing-eur-conflict", "existing-gbp-conflict", "inconsistent-gross-autofix", "missing-rate-derived", "zero-rate-derived", "missing-all-fx-existing-usd"]
     for scenario in scenarios {
         let id = scenario["id"] as! String, values = scenario["values"] as! [String: String]
         let existing = (scenario["existingCurrency"] as? String).map { [Security(id: "s", name: "Existing synthetic", currency: $0, isin: "US0378331005")] } ?? []

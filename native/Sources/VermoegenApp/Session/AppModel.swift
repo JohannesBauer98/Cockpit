@@ -1039,13 +1039,7 @@ enum QuoteUpdateMode { case historical, latest, both }
     for transaction in preview.transactions {
       if !seen.insert(identity(transaction)).inserted { duplicates.insert(transaction.id) }
     }
-    let groups = Set(
-      preview.transactions.filter { duplicates.contains($0.id) }.compactMap(\.crossEntryId))
-    for transaction in preview.transactions
-    where transaction.crossEntryId.map(groups.contains) == true {
-      duplicates.insert(transaction.id)
-    }
-    return duplicates
+    return duplicates.isEmpty ? [] : preview.linkedBookingIds(including: duplicates)
   }
   @discardableResult func commitSecurityCSV(
     _ preview: SecurityCSVPreview, expectedRevision: Int64, expectedIdentity: UUID
@@ -1148,12 +1142,9 @@ enum QuoteUpdateMode { case historical, latest, both }
       return false
     }
     let duplicates = duplicateImportIds(preview)
-    let includedGroups = Set(
-      preview.transactions.filter { includingDuplicates.contains($0.id) }.compactMap(\.crossEntryId)
-    )
+    let included = preview.linkedBookingIds(including: includingDuplicates)
     let transactions = preview.transactions.filter {
-      !duplicates.contains($0.id) || includingDuplicates.contains($0.id)
-        || $0.crossEntryId.map(includedGroups.contains) == true
+      !duplicates.contains($0.id) || included.contains($0.id)
     }
     guard !transactions.isEmpty else {
       error = L10n.text("No new transactions selected for import.")

@@ -13,3 +13,7 @@ The 39 included public FinTechGroupBank/Flatex documents are byte-identical to P
 `synthetic-csv-fx-scenarios.json` and `synthetic-csv-fx-buy.csv` are synthetic. The oracle runs the cases through the original CSV extractor with explicit column formats. They are outside the PDF corpus count.
 
 See [Import coverage and boundaries](../../docs/IMPORT_GAPS.md) for current format support and [the project notice](../../NOTICE) for repository attribution.
+
+`synthetic-csv-additional-fx.json` contains standalone rates on buys, sells and deliveries, and exact rates implied by gross and booking amounts. The [recorded original](../csv-additional-fx.pp-0.90.0.json) uses the installed PP 0.90.0 CSV extractors.
+
+`synthetic-csv-holdings-fx.json` compares explicit FX, standalone rates and exactly implied rates for purchase pairs. Vermögen accepts these transaction CSV fields on holdings rows. The [original transaction extractor results](../csv-holdings-fx.pp-0.90.0.json) verify the financial pairs. The original holdings extractor has no FX columns.

@@ -1,0 +1,14 @@
+<FlexQueryResponse queryName="Synthetic" type="AF">
+  <FlexStatements count="2">
+    <FlexStatement accountId="TEST-A">
+      <CashTransactions>
+        <CashTransaction currency="EUR" dateTime="20250101" amount="100" type="Deposits &amp; Withdrawals"/>
+      </CashTransactions>
+    </FlexStatement>
+    <FlexStatement accountId="TEST-B">
+      <CashTransactions>
+        <CashTransaction currency="EUR" dateTime="20250101" amount="200" type="Deposits &amp; Withdrawals"/>
+      </CashTransactions>
+    </FlexStatement>
+  </FlexStatements>
+</FlexQueryResponse>

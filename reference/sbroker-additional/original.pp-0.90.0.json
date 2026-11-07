@@ -1,0 +1,283 @@
+{
+  "bank": "sbroker",
+  "cases": [
+    {
+      "errors": [],
+      "file": "Dividende08.txt",
+      "transactions": [
+        {
+          "type": "DIVIDENDS",
+          "date": "2023-01-31T00:00",
+          "currency": "EUR",
+          "source": "Dividende08.txt",
+          "note": null,
+          "exDate": "2023-01-20T00:00",
+          "amount": "467",
+          "shares": "5700000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "BMG9156K1018",
+          "wkn": "A2PNW9",
+          "securityCurrency": "NOK",
+          "securityName": "2020 BULKERS LTD. REGISTERED SHARES DL 1",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "467",
+              "forexCurrency": "NOK",
+              "forexAmount": "5077",
+              "exchangeRate": "0.0919337342"
+            }
+          ],
+          "grossValue": "467",
+          "forexGrossValue": "5077",
+          "forexCurrency": "NOK",
+          "exchangeRate": "0.0919337342",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende09.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2018-01-15T00:00",
+          "currency": "EUR",
+          "source": "Dividende09.txt",
+          "note": "Abrechnungs-Nr. 70314707 | Ertragsthesaurierung für 2017 (54,16 USD)",
+          "exDate": null,
+          "amount": "65",
+          "shares": "6248900000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0D8Q49",
+          "wkn": null,
+          "securityCurrency": "USD",
+          "securityName": "iSh.DJ U.S.Select Div.U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "65",
+              "forexCurrency": "USD",
+              "forexAmount": "78",
+              "exchangeRate": "0.8384689557"
+            }
+          ],
+          "grossValue": "65",
+          "forexGrossValue": "78",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8384689557",
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende10.txt",
+      "transactions": [
+        {
+          "type": "TAXES",
+          "date": "2018-01-15T00:00",
+          "currency": "EUR",
+          "source": "Dividende10.txt",
+          "note": "Abrechnungs-Nr. 61314054 | Ertragsthesaurierung für 2017 (0,68 EUR)",
+          "exDate": null,
+          "amount": "1",
+          "shares": "25400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0005933923",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iShares MDAX UCITS ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Dividende17.txt",
+      "transactions": [
+        {
+          "type": "TAX_REFUND",
+          "date": "2018-01-15T00:00",
+          "currency": "EUR",
+          "source": "Dividende17.txt",
+          "note": "Abrechnungs-Nr. 13753098 | Ertragsthesaurierung für 2017 (0,94 EUR)",
+          "exDate": null,
+          "amount": "469",
+          "shares": "16500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000ETFL235",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Deka DAXplus Maximum Div.U.ETF Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Verkauf01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2015-06-02T08:05",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Abrechnungs-Nr. 10000000",
+          "exDate": null,
+          "amount": "564824",
+          "shares": "4700000000",
+          "fees": "821",
+          "taxes": "0",
+          "isin": "DE000A0H0785",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iS.EO G.B.C.1.5-10.5y.U.ETF DE Inhaber-Anteile",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "148",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "673",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2015-06-03T00:00",
+          "currency": "EUR",
+          "source": "Verkauf01.txt",
+          "note": "Abrechnungs-Nr. 10000000",
+          "exDate": null,
+          "amount": "1148",
+          "shares": "4700000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000A0H0785",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "iS.EO G.B.C.1.5-10.5y.U.ETF DE Inhaber-Anteile",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "Verkauf03.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-05-11T18:08",
+          "currency": "EUR",
+          "source": "Verkauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "175725",
+          "shares": "20000000000",
+          "fees": "995",
+          "taxes": "0",
+          "isin": "FR0013495298",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Gaussin S.A. Actions au Port. EO 1",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "995",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2021-05-11T00:00",
+          "currency": "EUR",
+          "source": "Verkauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "7402",
+          "shares": "20000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "FR0013495298",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "Gaussin S.A. Actions au Port. EO 1",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e10ec49af0ed5da6f63d256fb8072bfdcadd3b3c4657381dac91fe0ad041dfcf",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "Dividende08.txt",
+        "sha256": "5fc8eca505d2bf2c7a758253961bc4e29175af233e285774736ef007b404ad59"
+      },
+      {
+        "file": "Dividende09.txt",
+        "sha256": "5f751a7be1e9a08c8949bb1c5e44500cdfa3360b2e89f3ffeae1ae357a58f3ba"
+      },
+      {
+        "file": "Dividende10.txt",
+        "sha256": "c4a3fd4dac30ea6309d368f3e85c5cd834b53c77eea4073a0a5e90af4d5a4b1d"
+      },
+      {
+        "file": "Dividende17.txt",
+        "sha256": "fcf72826f553564e096e78f019d4cca37c156d874f5206461e5e7b48e63c5cf5"
+      },
+      {
+        "file": "Verkauf01.txt",
+        "sha256": "393853cd4cc70426fa0fa3515e5a5203cec41c89fb6bbc6f14739c4d8f82743f"
+      },
+      {
+        "file": "Verkauf03.txt",
+        "sha256": "07cf77a6fec06dfffb2971eb732335f06736c9ac3a57ad3ef5176c5b7a75ab55"
+      }
+    ],
+    "executedAt": "2026-11-07T12:46:04.815138+00:00"
+  }
+}

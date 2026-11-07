@@ -3,18 +3,77 @@
 import Foundation
 import PortfolioCore
 
-public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPreview {
+public func parseIBFlexXML(_ text: String, context: ImportContext,
+                           statementDestinations: [String: IBFlexStatementDestination] = [:]) -> ImportPreview {
     var result = ImportPreview(source: "Interactive Brokers Flex")
     do {
-        let root = try parseTree(text, expectedRoot: nil)
-        guard ["FlexQueryResponse", "FlexStatements", "FlexStatement"].contains(root.name) else { throw PortfolioIOError.invalid("Kein IB-Flex-Statement") }
-        var rows: [String: [[String: String]]] = [:]
-        root.walk { n in rows[n.name, default: []].append(n.attributes) }
+        let scopes = try ibFlexStatementScopes(text)
+        if scopes.count == 1 && statementDestinations.isEmpty {
+            guard scopes[0].accountIDs.count <= 1 else {
+                throw PortfolioIOError.invalid("Mehrere IB-Konten im Bericht; pro Import genau ein Konto exportieren")
+            }
+            return parseIBFlexStatement(scopes[0], context: context, mapped: false)
+        }
+        guard scopes.count > 1, !statementDestinations.isEmpty else {
+            throw PortfolioIOError.invalid("IB Flex: assign a separate destination for each source account.")
+        }
+        let sources = try ibFlexSourceAccounts(scopes)
+        guard Set(sources.map(\.id)) == Set(statementDestinations.keys) else {
+            throw PortfolioIOError.invalid("IB Flex: the source accounts do not match the selected destinations.")
+        }
+        var accountIDs: Set<String> = [], portfolioIDs: Set<String> = []
+        for source in sources {
+            let target = statementDestinations[source.id]!
+            guard Set(source.currencies) == Set(target.accounts.keys),
+                  target.accounts.allSatisfy({ currency, account in
+                      account.currency == currency && account.retired != true && !account.id.isEmpty && accountIDs.insert(account.id).inserted
+                  }) else {
+                throw PortfolioIOError.invalid("IB Flex: choose a distinct active destination for every source account and currency.")
+            }
+            if let portfolio = target.portfolio {
+                guard portfolio.retired != true, !portfolio.id.isEmpty, portfolioIDs.insert(portfolio.id).inserted else {
+                    throw PortfolioIOError.invalid("IB Flex: choose separate active securities accounts for different sources.")
+                }
+            }
+        }
+        for (scope, source) in zip(scopes, sources) {
+            let target = statementDestinations[source.id]!
+            var scopedContext = context
+            scopedContext.accountId = ""
+            scopedContext.accountCurrency = nil
+            scopedContext.portfolioId = target.portfolio?.id
+            scopedContext.currencyAccountIds = target.accounts.mapValues(\.id)
+            scopedContext.existingSecurities += result.securities
+            let preview = parseIBFlexStatement(scope, context: scopedContext, mapped: true)
+            result.warnings += preview.warnings
+            result.errors += preview.errors.map { "\(source.id): \($0)" }
+            if preview.errors.isEmpty {
+                result.transactions += preview.transactions
+                result.securities += preview.securities
+            }
+        }
+        if !result.errors.isEmpty { result.transactions = []; result.securities = [] }
+    } catch { result.errors.append(error.localizedDescription) }
+    return result
+}
+
+private func parseIBFlexStatement(_ scope: IBFlexStatementScope, context: ImportContext, mapped: Bool) -> ImportPreview {
+    var result = ImportPreview(source: "Interactive Brokers Flex")
+    let rows = scope.rows
+    func destination(_ currency: String) throws -> ImportContext {
+        guard mapped else { return context }
+        guard let id = context.currencyAccountIds[currency] else {
+            throw PortfolioIOError.invalid("IB Flex: this booking currency has no destination.")
+        }
+        var routed = context
+        routed.accountId = id
+        routed.accountCurrency = currency
+        return routed
+    }
+    do {
         let trades = rows["Trade"] ?? [], cash = rows["CashTransaction"] ?? [], actions = rows["CorporateAction"] ?? [], salesTaxes = rows["SalesTax"] ?? []
-        let canceled = Set(trades.filter { $0["transactionType"] == "TradeCancel" }.compactMap { $0["origTransactionID"] })
-        let accounts = Set((trades + cash + actions + salesTaxes).compactMap { $0["accountId"] }.filter { !$0.isEmpty })
-        guard accounts.count <= 1 else { throw PortfolioIOError.invalid("Mehrere IB-Konten im Bericht; pro Import genau ein Konto exportieren") }
-        for name in ["Transfer", "FxTransaction", "OptionEAE", "SLBActivity"] where !(rows[name] ?? []).isEmpty { result.errors.append("\(name): Dieser Abschnitt wird noch nicht unterstützt") }
+        let canceled = Set(trades.filter { $0["transactionType"] == "TradeCancel" }.compactMap { $0["origTransactionID"] }.filter { !["", "0", "N/A"].contains($0) })
+        for name in IBFlexStatementScope.protectedTags where !(rows[name] ?? []).isEmpty { result.errors.append("\(name): Dieser Abschnitt wird noch nicht unterstützt") }
         func money(_ text: String) throws -> String {
             let canonical = try importNumber(text, locale: "en", precision: 12)
             guard let input = Double(canonical), input.isFinite, abs(input) <= 1_000_000_000_000 else {
@@ -45,7 +104,7 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
                 let security = try importSecurity(&result, context, name: row["description"], isin: isin, ticker: row["symbol"], currency: code)
                 var units: [TransactionUnit] = []; if fees != "0" { units.append(TransactionUnit(type: "FEE", amount: fees, currency: code)) }; if taxes != "0" { units.append(TransactionUnit(type: "TAX", amount: taxes, currency: code)) }
                 let note = [row["description"], row["tradeID"].map { "Trade-ID: " + $0 }, row["transactionID"].map { "IB-ID: " + $0 }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " | ")
-                try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: code, shares: shares, securityID: security.id, units: units, note: note)
+                try appendImportTransaction(&result, try destination(code), type: type, date: date, amount: amount, currency: code, shares: shares, securityID: security.id, units: units, note: note)
             } catch { result.errors.append("Trade \(index + 1): \(error.localizedDescription)") }
         }
         for (index, row) in cash.enumerated() {
@@ -61,7 +120,7 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
                 let date = try importDate(row["reportDate"].flatMap { $0.isEmpty ? nil : $0 } ?? row["dateTime"] ?? "")
                 let isin = row["isin"].flatMap { $0.isEmpty ? nil : $0 }, symbol = row["symbol"].flatMap { $0.isEmpty ? nil : $0 }
                 let security = isin != nil || symbol != nil ? try importSecurity(&result, context, name: symbol ?? row["description"], isin: isin, ticker: symbol, currency: code) : nil
-                try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: code, securityID: security?.id, note: row["description"])
+                try appendImportTransaction(&result, try destination(code), type: type, date: date, amount: amount, currency: code, securityID: security?.id, note: row["description"])
             } catch { result.errors.append("Cash \(index + 1): \(error.localizedDescription)") }
         }
         for dividend in result.transactions.filter({ $0.type == "DIVIDENDS" && $0.securityId != nil }) {
@@ -84,7 +143,7 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
                 let code = try importCurrency(row["currency"] ?? ""), date = try importDate(row["reportDate"] ?? "")
                 let isin = row["isin"].flatMap { $0.isEmpty ? nil : $0 } ?? (row["securityIDType"] == "ISIN" ? row["securityID"] : nil)
                 let security = try importSecurity(&result, context, name: row["description"], isin: isin, ticker: row["symbol"], currency: code)
-                try appendImportTransaction(&result, context, type: type, date: date, amount: decimalString(proceeds), currency: code, shares: decimalString(abs(signed)), securityID: security.id, note: row["description"])
+                try appendImportTransaction(&result, try destination(code), type: type, date: date, amount: decimalString(proceeds), currency: code, shares: decimalString(abs(signed)), securityID: security.id, note: row["description"])
             } catch { result.errors.append("CorporateAction \(index + 1): \(error.localizedDescription)") }
         }
         for (index, row) in salesTaxes.enumerated() {
@@ -92,7 +151,7 @@ public func parseIBFlexXML(_ text: String, context: ImportContext) -> ImportPrev
                 guard row["accountId"] != "-" else { throw PortfolioIOError.invalid("Umsatzsteuer ohne Konto benötigt Zuordnung") }
                 let value = decimalValue(try importNumber(row["salesTax"] ?? "", locale: "en", precision: 12)), code = try importCurrency(row["currency"] ?? ""), date = try importDate(row["date"] ?? "")
                 let note = [row["taxableDescription"], row["taxableTransactionID"].map { "Tax-Transaction-ID: " + $0 }, row["transactionID"].map { "Transaction-ID: " + $0 }].compactMap { $0 }.joined(separator: " | ")
-                try appendImportTransaction(&result, context, type: value < 0 ? "TAXES" : "TAX_REFUND", date: date, amount: decimalString(rounded(abs(value))), currency: code, note: note)
+                try appendImportTransaction(&result, try destination(code), type: value < 0 ? "TAXES" : "TAX_REFUND", date: date, amount: decimalString(rounded(abs(value))), currency: code, note: note)
             } catch { result.errors.append("SalesTax \(index + 1): \(error.localizedDescription)") }
         }
         if trades.isEmpty && cash.isEmpty && actions.isEmpty && salesTaxes.isEmpty { result.errors.append("Keine unterstützten Buchungsabschnitte") }

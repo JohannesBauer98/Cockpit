@@ -1,0 +1,7 @@
+<FlexQueryResponse queryName="Synthetic" type="AF">
+  <FlexStatements count="1"><FlexStatement accountId="TEST" fromDate="20250101" toDate="20251231">
+    <Trades>
+      <Trade accountId="TEST" currency="EUR" assetCategory="STK" symbol="TEST" description="Synthetisches Wertpapier" isin="DE0001234567" quantity="10" multiplier="1" buySell="BUY" netCash="-1001.25" ibCommission="-1.25" ibCommissionCurrency="USD" taxes="0" tradeDate="20250102" tradeTime="103015" tradeID="123" transactionID="456" levelOfDetail="EXECUTION"/>
+    </Trades>
+  </FlexStatement></FlexStatements>
+</FlexQueryResponse>

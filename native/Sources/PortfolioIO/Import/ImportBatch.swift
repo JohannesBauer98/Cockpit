@@ -131,6 +131,14 @@ public func assembleImportBatch(_ batch: ImportBatchPreview, including fileIds: 
     result.warnings += file.preview.warnings.map { "\(file.filename): \($0)" }
     result.errors += file.preview.errors.map { "\(file.filename): \($0)" }
     guard file.preview.errors.isEmpty else { continue }
+    if let groups = file.preview.atomicBookingGroups {
+      let ids = Set(file.preview.transactions.map(\.id))
+      if groups.allSatisfy({ $0.count >= 2 && Set($0).count == $0.count && ids.isSuperset(of: $0) }) {
+        result.atomicBookingGroups = (result.atomicBookingGroups ?? []) + groups
+      } else {
+        result.errors.append("\(file.filename): related bookings are missing from the preview.")
+      }
+    }
     for var skipped in file.preview.skippedItems ?? [] {
       skipped.sourceFileId = file.id; skipped.sourceFilename = file.filename
       if result.skippedItems == nil { result.skippedItems = [] }
