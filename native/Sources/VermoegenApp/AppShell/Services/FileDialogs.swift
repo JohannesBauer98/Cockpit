@@ -1,0 +1,192 @@
+import AppContracts
+import AppInterface
+import AppKit
+import Combine
+import DesignSystem
+import Foundation
+import PortfolioCore
+import PortfolioIO
+import PortfolioMarketData
+import PortfolioPersistence
+import UniformTypeIdentifiers
+
+@MainActor final class FileDialogs: ObservableObject {
+  weak var model: FeatureModel?
+  private var documentStamp: DocumentStamp {
+    DocumentStamp(
+      identity: model?.documentIdentity ?? UUID(
+        uuidString: "00000000-0000-0000-0000-000000000000")!,
+      revision: model?.documentRevision ?? 0)
+  }
+  var confirmingDatabaseExit = false
+  weak var portfolioWindow: NSWindow?
+  private var dataDirectory: URL {
+    model?.dataDirectory ?? FileManager.default.temporaryDirectory
+  }
+  private var databaseReady: Bool {
+    model?.databaseReady ?? false
+  }
+  private var document: PortfolioDocument {
+    get { model?.document ?? PortfolioDocument() }
+    set { model?.document = newValue }
+  }
+  private var documentIdentity: UUID {
+    model?.documentIdentity ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
+  }
+  private var error: String? {
+    get { model?.error }
+    set { model?.error = newValue }
+  }
+  private var status: String {
+    get { model?.status ?? "" }
+    set { model?.status = newValue }
+  }
+  func openDatabase(_ url: URL, replacing entry: RecentPortfolio? = nil) {
+    model?.openDatabase(url, replacing: entry)
+  }
+  func createDatabase(_ url: URL) { model?.createDatabase(url) }
+  func requireCurrentDocument(_ stamp: DocumentStamp) -> Bool {
+    model?.requireCurrentDocument(stamp) ?? false
+  }
+  @discardableResult func commitReplacement(
+    _ replacement: PortfolioDocument, name: String, description: String,
+    expected: DocumentStamp
+  ) -> Bool {
+    model?.commitReplacement(replacement, name: name, description: description, expected: expected)
+      ?? false
+  }
+  func importXML(_ url: URL) { model?.importXML(url) }
+  func exportXML(_ url: URL) { model?.exportXML(url) }
+  private static func day(_ value: Date) -> String { ReportDate.day(value) }
+  func confirmXMLReplacement(_ imported: PortfolioDocument, from url: URL) -> Bool {
+    let alert = NSAlert()
+    alert.messageText = L10n.text("Replace the open portfolio?")
+    alert.informativeText = L10n.text(
+      "The file “%@” contains %@ securities and %@ transactions. It will replace the data in “%@”. You can restore the current state with Undo.",
+      url.lastPathComponent, String(imported.securities.count),
+      String(imported.transactions.count), model?.projectName ?? "")
+    alert.alertStyle = .warning
+    alert.addButton(withTitle: L10n.text("Cancel"))
+    alert.addButton(withTitle: L10n.text("Replace Portfolio"))
+    return alert.runModal() == .alertSecondButtonReturn
+  }
+  func confirmLeavingDatabase() -> Bool {
+    guard !confirmingDatabaseExit else { return false }
+    guard databaseReady,
+      model?.hasPendingImportDrafts == true || portfolioWindow?.attachedSheet != nil
+    else { return true }
+    confirmingDatabaseExit = true
+    defer { confirmingDatabaseExit = false }
+    let alert = NSAlert()
+    alert.messageText = L10n.text("Discard open drafts?")
+    alert.informativeText = L10n.text(
+      "Saved changes will be kept. Open drafts and import previews will close."
+    )
+    alert.addButton(withTitle: L10n.text("Cancel")).keyEquivalent = "\u{1b}"
+    let discard = alert.addButton(withTitle: L10n.text("Discard Drafts"))
+    discard.hasDestructiveAction = true
+    return alert.runModal() == .alertSecondButtonReturn
+  }
+  func chooseOpenDatabase() {
+    chooseOpenDatabase(replacing: nil)
+  }
+  func chooseOpenDatabase(replacing entry: RecentPortfolio?) {
+    let identity = documentIdentity
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
+    panel.message = L10n.text("Open a Vermögen database")
+    if let entry { panel.directoryURL = entry.url.deletingLastPathComponent() }
+    if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
+      openDatabase(url, replacing: entry)
+    }
+  }
+  func chooseNewDatabase() {
+    let identity = documentIdentity
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
+    panel.nameFieldStringValue = L10n.text("My Portfolio.sqlite")
+    panel.message = L10n.text("Choose a location for a new Vermögen database")
+    let directory = dataDirectory.appendingPathComponent("Portfolios", isDirectory: true)
+    do {
+      try FileManager.default.createDirectory(
+        at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+      panel.directoryURL = directory
+    } catch {
+      panel.message = L10n.text(
+        "The default folder is unavailable. Choose another location.")
+    }
+    if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
+      createDatabase(url)
+    }
+  }
+  func chooseImport() {
+    guard databaseReady else {
+      error = L10n.text("The database is unavailable.")
+      return
+    }
+    let stamp = documentStamp
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [.xml]
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    panel.message = L10n.text("Choose a Portfolio Performance XML file")
+    if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
+      importXML(url)
+    }
+  }
+  func chooseExport() {
+    let stamp = documentStamp
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [.xml]
+    panel.nameFieldStringValue = "Vermoegen.xml"
+    if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
+      exportXML(url)
+    }
+  }
+  func chooseBackup() {
+    guard let backup = model?.prepareBackup?() else {
+      error = L10n.text("The database is unavailable.")
+      return
+    }
+    let stamp = documentStamp
+    let panel = NSSavePanel()
+    panel.nameFieldStringValue = "Vermoegen-\(Self.day(Date())).sqlite"
+    if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
+      do {
+        try backup.write(to: url)
+        error = nil
+        status = L10n.text("Database backup created")
+      } catch { self.error = error.localizedDescription }
+    }
+  }
+  func chooseRestore() {
+    chooseRestore(expected: documentStamp)
+  }
+  func chooseRestore(expected stamp: DocumentStamp) {
+    guard databaseReady else {
+      error = L10n.text("The database is unavailable.")
+      return
+    }
+    guard requireCurrentDocument(stamp) else { return }
+    let panel = NSOpenPanel()
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
+    panel.message = L10n.text(
+      "Choose a Vermögen database backup. You can restore the current state with Undo."
+    )
+    if panel.runModal() == .OK, let url = panel.url {
+      do {
+        let restored = try PortfolioStore.readBackup(url)
+        guard
+          commitReplacement(
+            restored.document, name: restored.name,
+            description: "Datenbanksicherung wiederhergestellt", expected: stamp)
+        else { return }
+        status = L10n.text("Backup restored")
+      } catch { self.error = error.localizedDescription }
+    }
+  }
+}

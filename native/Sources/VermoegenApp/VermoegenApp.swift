@@ -1,3 +1,4 @@
+import AppContracts
 import SwiftUI
 
 @MainActor public func runVermoegenApp() {
@@ -21,9 +22,11 @@ private struct VermoegenApp: App {
     .defaultSize(width: 1360, height: 900)
     .commands {
       CommandGroup(replacing: .newItem) {
-        Button(L10n.text("New Portfolio File …"), action: model.chooseNewDatabase).keyboardShortcut("n")
-        Button(L10n.text("Open Portfolio File …"), action: model.chooseOpenDatabase).keyboardShortcut(
-          "o")
+        Button(L10n.text("New Portfolio File …"), action: model.chooseNewDatabase).keyboardShortcut(
+          "n")
+        Button(L10n.text("Open Portfolio File …"), action: model.chooseOpenDatabase)
+          .keyboardShortcut(
+            "o")
         Button(L10n.text("Close Portfolio File"), action: model.closeDatabase).disabled(
           !model.databaseReady)
         Divider()
@@ -43,8 +46,7 @@ private struct VermoegenApp: App {
           !model.databaseReady || !model.redoAvailable)
       }
       CommandGroup(after: .toolbar) {
-        Button(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values"))
-        {
+        Button(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values")) {
           hidesFinancialValues.toggle()
         }
         .keyboardShortcut("h", modifiers: [.command, .shift])
@@ -109,7 +111,9 @@ private struct PortfolioWindowLifecycle: NSViewRepresentable {
       super.viewDidMoveToWindow()
       guard window !== trackedWindow else { return }
       if trackedWindow?.delegate === self { trackedWindow?.delegate = previousDelegate }
-      if window != nil || model?.portfolioWindow === trackedWindow { model?.portfolioWindow = window }
+      if window != nil || model?.portfolioWindow === trackedWindow {
+        model?.portfolioWindow = window
+      }
       trackedWindow = window
       previousDelegate = window?.delegate
       window?.delegate = self

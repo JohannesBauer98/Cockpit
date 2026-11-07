@@ -3,6 +3,44 @@
   "matching": "first matching module wins; paths use shell globs",
   "modules": [
     {
+      "id": "app.shared",
+      "paths": [
+        "native/Modules/App/**",
+        "native/Sources/VermoegenApp/DesignSystem/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
+      },
+      "guide": "native/Sources/VermoegenApp/DesignSystem/AGENTS.md",
+      "risk": "high",
+      "view_checks": true
+    },
+    {
+      "id": "app.shell",
+      "paths": [
+        "native/Sources/VermoegenApp/AppShell/**",
+        "native/Sources/VermoegenApp/Session/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
+      },
+      "guide": "native/Sources/VermoegenApp/AppShell/AGENTS.md",
+      "risk": "high",
+      "view_checks": true
+    },
+    {
+      "id": "app.feature",
+      "paths": [
+        "native/Sources/VermoegenApp/Features/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence"
+      },
+      "guide": "native/Sources/VermoegenApp/Features/AGENTS.md",
+      "risk": "normal",
+      "view_checks": true
+    },
+    {
       "id": "importkit",
       "paths": [
         "native/Modules/Importers/ImportKit/**"

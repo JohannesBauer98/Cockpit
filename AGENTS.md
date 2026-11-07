@@ -19,6 +19,8 @@ python3 tools/build-native.py
 
 ## Ownership
 
+[factory/ownership.json](factory/ownership.json) is the authoritative path-to-module, guide, risk and check mapping. Use `python3 tools/affected-checks.py --matrix` for the affected gate.
+
 [factory/ownership.json](factory/ownership.json) maps repository paths to modules, guides, checks, and CI risk. Run `python3 tools/affected-checks.py --validate` after introducing a new path and `python3 tools/affected-checks.py --base origin/main` to select checks. High-risk changes require the full gate. Read the guide returned by the owning module.
 
 ## Data and language
