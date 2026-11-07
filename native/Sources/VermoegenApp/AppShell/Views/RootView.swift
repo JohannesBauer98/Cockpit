@@ -150,6 +150,24 @@ struct RootView: View {
       }
       .id(model.selection == .accounts ? ledgerDetail : nil)
       .background(WorkbenchStyle.background)
+      .safeAreaInset(edge: .top, spacing: 0) {
+        if !model.quoteWarnings.isEmpty {
+          VStack(alignment: .leading, spacing: 8) {
+            DataWarnings(title: L10n.text("Quote data needs attention"),
+              messages: model.quoteWarnings, maxMessageHeight: 140)
+            HStack {
+              Text(L10n.text("Some quote data may be out of date. Please review the details and quote sources."))
+                .font(.caption).foregroundStyle(.secondary)
+              Spacer()
+              Button(L10n.text("Review quote sources")) { model.selection = .securities }
+              Button(L10n.text("Retry quote update")) { model.updateAllQuotes() }
+                .disabled(model.quoteUpdating || !model.document.securities.contains {
+                  $0.retired != true && (canUpdateHistoricalQuotes($0) || canUpdateLatestQuote($0))
+                })
+            }
+          }.padding(12).background(.bar)
+        }
+      }
       .toolbar { toolbar }
       .navigationTitle(model.projectName)
       .navigationSubtitle(model.selection.title)
@@ -287,7 +305,10 @@ struct RootView: View {
         Text(model.databaseReady ? model.projectName : L10n.text("No database open"))
           .fontWeight(.medium).lineLimit(1)
         Spacer(minLength: 8)
-        if model.busy { ProgressView().controlSize(.mini) }
+        if model.quoteUpdating {
+          ProgressView().controlSize(.mini)
+          Text(L10n.text("Fetching quotes"))
+        } else if model.busy { ProgressView().controlSize(.mini) }
         if model.databaseReady {
           Text(
             hidesFinancialValues

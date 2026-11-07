@@ -30,6 +30,7 @@
     AppModelSecurityCSVChecksScenario.self,
     AppModelTransferChecksScenario.self,
     AppModelTypedGroupChecksScenario.self,
+    AppModelQuoteRefreshScenario.self,
     DocumentReplacementChecksScenario.self,
     EditorSessionChecksScenario.self,
     InvestmentHeatmapViewChecksScenario.self,

@@ -20,6 +20,11 @@ open -n --env VERMOEGEN_DATA_DIR="$PWD/Vermoegen-Test-Data" "$PWD/Vermoegen.app"
 The small status button to the left of Search and the privacy toggle shows whether the market data used at the selected valuation date is current. Green requires quotes for held securities and the exchange rates needed for holdings and nonzero cash balances. Historical dates use their trading calendar; today's valuation requires the last completed trading day. Missing or older data and failed retrievals show an amber status. Empty portfolios have a neutral status.
 
 Click the status to inspect quote and exchange-rate dates and refresh market data. The details distinguish the last completed request, last successful retrieval, and last download that changed saved data. These times describe the latest requested update, which can cover a selection of securities. Activity is remembered locally per database; older or imported files show **Not recorded** until an update has been made. Manual transaction imports do not establish completeness.
+## Keep quotes current
+
+Opening a portfolio database automatically fetches historical and latest quotes for active securities with configured online sources. The app catches up from older saved quotes and revisits the last four weeks to fill recent gaps.
+
+No action is needed when the stored data is recent, even if the provider returns no new quotes over a weekend. Friday quotes remain current through Monday. A notice appears above the current page when a security has no usable quote, its newest quote is more than three calendar days old, or the update reports a problem. Expand the notice for details, then choose **Review quote sources** or **Retry quote update**. Securities with manual sources may need quotes entered by hand. Inactive securities do not trigger this notice.
 
 ## Review a statement before importing
 

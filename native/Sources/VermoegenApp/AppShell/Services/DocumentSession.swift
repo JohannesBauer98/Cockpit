@@ -12,6 +12,7 @@ import UniformTypeIdentifiers
 
 @MainActor final class DocumentSession: ObservableObject, DocumentEditing {
   weak var model: FeatureModel?
+  var didActivate: (() -> Void)?
   var confirmXMLReplacement: ((PortfolioDocument, URL) -> Bool)?
   @Published var document = PortfolioDocument()
   @Published var projectName = ""
@@ -136,6 +137,7 @@ import UniformTypeIdentifiers
       runDuePlans()
       startPlanClock()
     }
+    didActivate?()
   }
   func setPendingImportDraft(_ pending: Bool, source: UUID, for identity: UUID) {
     guard databaseReady, identity == documentIdentity else { return }
