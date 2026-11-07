@@ -2,6 +2,29 @@
 
 The baseline is Portfolio Performance 0.90.0 at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. The independent oracle executes the installed original JAR. The [reference directory](../reference/README.md) contains recorded comparisons and their scope.
 
+## Cockpit rename validation (7 November 2026)
+
+The rename passed 37,760 native assertions: Core 1,340, IO 35,090, Persistence 87,
+Market data 1,238 and Authentication 5. Optional private-oracle and local OAuth
+listener checks were not enabled. Bringing in the subsequent main UI changes did
+not change these backend sources or native checks. The merged app passed 1,738
+view/CSV assertions, one fresh-install language check and 21 English localization
+checks. Nine release-tooling tests and twelve factory tests passed. Ownership,
+application boundaries, localization syntax and the reference catalog were validated.
+
+A signed debug bundle (binary SHA-256 `26ecaffd8ebbe31f8e1e3a5d5f44d4f85c802f9482add42fc0e0af55d39f8a5b`)
+visibly launched as Cockpit with the isolated directory `.local/rename-smoke/data`.
+The smoke test created a separate SQLite portfolio, imported
+`.local/fixtures/Cockpit_Example.xml`, displayed the overview and chart, opened the
+Cockpit search and exported to `.local/fixtures/Cockpit_Rename_Export.xml`.
+The export matched the input byte for byte; the original downloaded example was
+also unchanged. The new database dialog and export filename used Cockpit.
+
+Preference and support-directory compatibility checks used isolated preferences
+and files. Credential fallback, replacement and deletion, including failure cases,
+used injected stores; live Keychain access and sign-in were not exercised.
+Historical reference artifacts and their recorded source names remain unchanged.
+
 ## Check layers
 
 | Layer | Command or evidence | Scope |
