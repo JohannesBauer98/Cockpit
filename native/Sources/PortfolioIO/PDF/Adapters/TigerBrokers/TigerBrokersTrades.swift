@@ -8,10 +8,11 @@ private let tigerDatedTrade = "^" + tigerSymbolGroup + " (" + tigerDay + "), (" 
 private let tigerOldAmounts = "(" + tigerNumber + ") (" + tigerNumber + ") " + tigerNumber + " (" + tigerNumber + ")"
 private let tigerLocalTime = " (" + tigerClock + "),"
 
-func tigerTrades(_ rows: [String]) throws -> [TigerBooking] {
+func tigerTrades(_ rows: [String]) throws -> (bookings: [TigerBooking], requiresCashReconciliation: Bool) {
     let section = tigerSection(rows, start: "Trades", end: ["Open Positions", "Holdings", "Deposits & Withdrawals",
         "Dividends", "Withholding Tax", "Financial Instrument Information"])
     var bookings: [TigerBooking] = []
+    var requiresCashReconciliation = false
     var index = 0
     while index < section.count {
         try Task.checkCancellation()
@@ -24,8 +25,14 @@ func tigerTrades(_ rows: [String]) throws -> [TigerBooking] {
             bookings.append(try tigerSettlementTrade(remaining))
             index += 3
         } else if line.hasPrefix("Commission: ") {
-            bookings.append(try tigerSplitTrade(remaining))
-            index += 3
+            if remaining.count >= 6, regexFirst(remaining[2], "^US [A-Z]+ Open ") != nil {
+                bookings.append(try tigerWrappedCommissionTrade(remaining))
+                requiresCashReconciliation = true
+                index += 6
+            } else {
+                bookings.append(try tigerSplitTrade(remaining))
+                index += 3
+            }
         } else if let booking = try tigerInlineTrade(line) {
             bookings.append(booking)
             index += 1
@@ -40,7 +47,28 @@ func tigerTrades(_ rows: [String]) throws -> [TigerBooking] {
     if !section.isEmpty && bookings.isEmpty {
         throw tigerError("Der Handelsabschnitt enthält keine eindeutig erfassten Käufe.")
     }
-    return bookings
+    return (bookings, requiresCashReconciliation)
+}
+
+private func tigerWrappedCommissionTrade(_ rows: [String]) throws -> TigerBooking {
+    let zero = "0(?:\\.0+)?"
+    guard rows.count >= 6, let day = regexFirst(rows[0], "^Commission: (" + tigerDay + ")$"),
+          let name = regexFirst(rows[1], "^(.+) ([0-9]{4})-$"),
+          let trade = regexFirst(rows[2], "^US [A-Z]+ Open (" + tigerNumber + ") (" + tigerNumber
+                                 + ") (" + tigerNumber + ") " + zero + " -(" + tigerNumber + ")$"),
+          let tail = regexFirst(rows[3], "^\\(" + tigerSymbolGroup + "\\) Platform Fee: " + zero + " " + zero
+                                + tigerLocalTime + " US USD$"),
+          let settlement = regexFirst(rows[4], "^[0-9]{2}-[0-9]{2}$"),
+          let platform = regexFirst(rows[5], "^-(" + tigerNumber + ") /Eastern$") else {
+        throw tigerError("The wrapped commission purchase has incomplete amounts, dates, currency or fees.")
+    }
+    guard try importDate(name[2] + "-" + settlement[0]) >= importDate(day[1]) else {
+        throw tigerError("The wrapped purchase settlement precedes its execution.")
+    }
+    var booking = try tigerPurchase(ticker: tail[1], date: day[1], time: tail[2], shares: trade[1],
+                                   price: trade[2], gross: trade[3], fees: [platform[1], trade[4]])
+    booking.printedSecurityName = name[1]
+    return booking
 }
 
 private func tigerSettlementTrade(_ rows: [String]) throws -> TigerBooking {
@@ -105,8 +133,10 @@ private func tigerLateTrade(_ rows: [String]) throws -> TigerBooking {
     guard try tigerValue(trade[1], precision: 8) < 10 else {
         throw tigerError("Das Originallayout kann mehrstellige Stückzahlen nicht eindeutig belegen.")
     }
-    return try tigerPurchase(ticker: symbol[1], date: fee[2], time: commission[2], shares: trade[1],
-        price: trade[2], gross: trade[3], fees: [platform[1], commission[1], fee[1]])
+    var booking = try tigerPurchase(ticker: symbol[1], date: fee[2], time: commission[2], shares: trade[1],
+                                   price: trade[2], gross: trade[3], fees: [platform[1], commission[1], fee[1]])
+    booking.printedSecurityName = rows[2]
+    return booking
 }
 
 private func tigerPurchase(ticker: String, date: String, time: String, shares: String, price: String, gross: String,
