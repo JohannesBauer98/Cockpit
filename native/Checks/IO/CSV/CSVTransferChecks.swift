@@ -4,8 +4,8 @@ import PortfolioCore
 import PortfolioIO
 
 func runCSVTransferChecks() throws -> Int {
-    let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/csv-transfer-fixtures.json"))) as! [[String: Any]]
-    let golden = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/csv-transfer-fixtures.pp-0.90.0.json"))) as! [String: Any]
+    let fixtures = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/csv-transfer-fixtures").file("metadata/csv-transfer-fixtures.json"))) as! [[String: Any]]
+    let golden = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/csv-transfer-fixtures").file("oracle/csv-transfer-fixtures"))) as! [String: Any]
     let results = Dictionary(uniqueKeysWithValues: (golden["cases"] as! [[String: Any]]).map { ($0["id"] as! String, $0) })
     let columns = [("date", "Datum"), ("type", "Typ"), ("value", "Betrag"), ("currency", "Währung"), ("shares", "Stück"), ("name", "Wertpapier"), ("isin", "ISIN"), ("note", "Notiz"), ("fees", "Gebühren"), ("taxes", "Steuern"), ("gross", "Bruttobetrag"), ("currencyGross", "Währung Bruttobetrag"), ("exchangeRate", "Wechselkurs")]
     func csv(_ values: [String: String]) -> String { columns.map(\.1).joined(separator: ";") + "\n" + columns.map { values[$0.0] ?? "" }.joined(separator: ";") }

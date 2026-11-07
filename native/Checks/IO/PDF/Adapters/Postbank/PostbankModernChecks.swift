@@ -33,8 +33,8 @@ func runPostbankModernChecks() throws -> Int {
     let selected = assembleImportBatch(batch, including: ["multi"])
     try require(selected.preview.errors.isEmpty && selected.preview.transactions.count == 10 && selected.transactionSourceFileIds.values.allSatisfy { $0 == ["multi"] }, "All five Postbank trades preserve single-file provenance in batch selection")
     try require(assembleImportBatch(batch, including: []).preview.transactions.isEmpty, "Excluding a Postbank multi-trade file removes every block atomically")
-    let rejected = try String(contentsOf: ReferenceCase.resolve("reference/import-rejections/postbank-Kauf05.txt"), encoding: .utf8)
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/postbank-corpus.pp-0.90.0.json"))) as! [String: Any]
+    let rejected = try String(contentsOf: ReferenceCase(id: "imports/import-rejections").file("input/postbank-Kauf05"), encoding: .utf8)
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/postbank").file("oracle/postbank-corpus"))) as! [String: Any]
     let row = (oracle["cases"] as! [[String: Any]]).first { $0["file"] as? String == "Kauf05.txt" }!
     let tx = (row["transactions"] as! [[String: Any]])[0]
     try require(tx["amount"] as? String == "1716909" && tx["fees"] as? String == "58061" && 1725230 - 8294 - 1716909 == 27, "Original Postbank Kauf05 does not resolve the printed 27-cent gross/rebate contradiction")

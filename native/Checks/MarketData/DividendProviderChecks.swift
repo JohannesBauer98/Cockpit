@@ -25,12 +25,12 @@ func runDividendProviderChecks() async throws -> Int {
   let fixtures =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: ReferenceCase.resolve("reference/dividend-provider-fixtures.json")))
+        contentsOf: ReferenceCase(id: "dividends/dividend-provider-fixtures").file("metadata/dividend-provider-fixtures.json")))
     as! [String: Any]
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: ReferenceCase.resolve("reference/dividend-provider-fixtures.pp-0.90.0.json"))) as! [String: Any]
+        contentsOf: ReferenceCase(id: "dividends/dividend-provider-fixtures").file("oracle/dividend-provider-fixtures"))) as! [String: Any]
   var specs = fixtures["cases"] as! [[String: Any]]
   var goldens = oracle["cases"] as! [[String: Any]]
   let environment = ProcessInfo.processInfo.environment

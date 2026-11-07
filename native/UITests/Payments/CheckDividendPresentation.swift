@@ -11,7 +11,7 @@ import PortfolioPersistence
 @MainActor func checkDividendPresentation() throws {
   let eventDocument = try parsePortfolioXML(
     String(
-      contentsOf: ReferenceCase.resolve("reference/security-events-null.xml"), encoding: .utf8))
+      contentsOf: ReferenceCase(id: "xml/security-events-null").file("input/security-events-null"), encoding: .utf8))
   guard var security = eventDocument.securities.first else {
     throw CheckFailure(description: "Security for dividend events is missing")
   }

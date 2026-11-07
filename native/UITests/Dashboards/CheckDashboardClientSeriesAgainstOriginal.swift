@@ -31,7 +31,7 @@ import PortfolioPersistence
 
   let reference = try JSONDecoder().decode(
     Golden.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/dashboard-client-series.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "dashboards/dashboard-client-series").file("oracle/dashboard-client-series")))
   let names = DashboardClientSeries.allCases.filter { $0 != .dailyReturn }.map {
     $0.rawValue.uppercased()
   }

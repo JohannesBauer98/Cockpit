@@ -50,11 +50,11 @@ func runGenericQuoteDownloadChecks() async throws -> Int {
   let root = CheckPaths.repository
   let fixture = try JSONDecoder().decode(
     GenericDownloadCases.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/generic-download-fixtures.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/generic-download-fixtures").file("metadata/generic-download-fixtures.json")))
   let golden = try JSONDecoder().decode(
     GenericDownloadGoldens.self,
     from: Data(
-      contentsOf: ReferenceCase.resolve("reference/generic-download-fixtures.pp-0.90.0.json"))
+      contentsOf: ReferenceCase(id: "market/generic-download-fixtures").file("oracle/generic-download-fixtures"))
   )
   let formatter = DateFormatter()
   formatter.locale = Locale(identifier: "en_US_POSIX")

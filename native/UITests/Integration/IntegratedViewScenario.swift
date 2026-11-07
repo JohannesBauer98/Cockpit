@@ -803,7 +803,7 @@ if FileManager.default.fileExists(atPath: syntheticURL.path) {
     "Trade search filters by security and portfolio names")
 }
 
-let groupURL = ReferenceCase.resolve("reference/multi-group.xml")
+let groupURL = ReferenceCase(id: "scopes/multi-group").file("input/multi-group")
 if FileManager.default.fileExists(atPath: groupURL.path) {
   let groupDocument = try parsePortfolioXML(String(contentsOf: groupURL, encoding: .utf8))
   let exampleGroup = PortfolioGroup(

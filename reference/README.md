@@ -1,11 +1,16 @@
-# Reference data and evidence
+# Reference cases and evidence
 
-This directory contains public or synthetic inputs and the results of independent Portfolio Performance comparisons. The baseline is PP 0.90.0, commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
+Public and synthetic verification work packages live under `cases/<domain>/<case-id>/`. Every folder has a `case.json` manifest listing its owner, registered suite, input files, primary oracle and comparison where available, logical artifact keys, preserved source labels and SHA-256 checksums. The baseline remains PP 0.90.0, commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
 
-- `synthetic.xml` is the public example portfolio used by CI.
-- `*.pp-0.90.0.json` captures original values. `native-*.comparison.json` describes the native comparison and its scope.
-- `native-checkpoint.json` records a particular integrated verification run and keeps earlier evidence clearly attributable.
-- Bank directories and [importers](importers/NOTICE.md) contain public fixture text, provenance notices, and per-bank comparison data. Source text and identifiers retain their original language and encoding.
-- [HTML attribution](HTML-NOTICE.md) covers the public quote-feed examples.
+`synthetic.xml` stays at this level as the public CI entry point. [Importer attribution](IMPORTERS-NOTICE.md) and [HTML attribution](HTML-NOTICE.md) cover the public fixtures. Bank-specific notices and licenses move with their corpora. Fixture bytes, source-language labels and historical JSON provenance remain unchanged.
 
-Use [Verification](../docs/VERIFICATION.md) to reproduce checks and find recorded comparisons. Keep genuine portfolios, database files, and private oracle output under `.local`.
+Cases marked `historical` retain their artifact's recorded scope; they do not assert that a new verification ran. Some cases contain shared inputs or historical evidence without an oracle. Check the manifest and recorded scope before using one as a new work package.
+
+```sh
+python3 tools/generate-reference-catalog.py --check
+python3 tools/new.py case payments/example --module core --suite core.paymentsboundary
+```
+
+New checks use `ReferenceCase(id:)` and logical artifact keys. The generated catalog also resolves upstream labels stored in existing PP output through manifest aliases. Independent Python runners use `tools/reference_cases.py`. Regenerate catalogs after adding a case; update checksums deliberately when regenerating oracle output.
+
+The reviewed one-time relocation is recorded in `factory/reference-layout.json`; `tools/migrate-reference.py --verify` verifies every moved artifact against the original Git snapshot. Keep real portfolios, SQLite files and private oracle output under `.local`.

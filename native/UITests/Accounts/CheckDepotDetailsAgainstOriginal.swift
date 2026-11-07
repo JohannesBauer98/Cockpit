@@ -42,7 +42,7 @@ import PortfolioPersistence
         encoding: .utf8))
     if currency == "fx" {
       document.exchangeRates = try parseECBRates(
-        Data(contentsOf: ReferenceCase.resolve("reference/payment-short-long-fx-rates.xml")))
+        Data(contentsOf: ReferenceCase(id: "payments/payment-short-long-fx-rates").file("input/payment-short-long-fx-rates")))
     }
     for stage in ["before", "after"] {
       for owner in ["source", "destination"] {

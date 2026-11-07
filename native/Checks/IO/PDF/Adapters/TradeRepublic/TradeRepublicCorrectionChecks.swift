@@ -64,7 +64,7 @@ private struct TRCorrectionOracle: Decodable {
 func runTradeRepublicCorrectionChecks() throws -> Int {
     
     let oracle = try JSONDecoder().decode(TRCorrectionOracle.self,
-        from: Data(contentsOf: ReferenceCase.resolve("traderepublic-corrections.pp-0.90.0.json")))
+        from: Data(contentsOf: ReferenceCase(id: "pdf/traderepublic").file("oracle/traderepublic-corrections")))
 
     func evidence(_ file: String) throws -> (String, TRCorrectionOracle.Row) {
         let raw = String(decoding: try Data(contentsOf: ReferenceCase.resolve("traderepublic-complete/fixtures").appendingPathComponent(file)), as: UTF8.self)

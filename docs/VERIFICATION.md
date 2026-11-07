@@ -23,8 +23,8 @@ The oracle expects the pinned upstream source at `work/pp-0.90.0`, the installed
 
 ```sh
 python3 tools/oracle/run.py reference/synthetic.xml 2025-06-30 2024-12-31
-python3 tools/oracle/run-pdf.py comdirect reference/importers/comdirect-Dividende11.txt
-python3 tools/oracle/run-quotes.py --provider PROVIDER_LATEST reference/latest-provider-fixtures.json
+python3 tools/oracle/run-pdf.py comdirect reference/cases/pdf/comdirect/comdirect-Dividende11.txt
+python3 tools/oracle/run-quotes.py --provider PROVIDER_LATEST reference/cases/market/latest-provider-fixtures/latest-provider-fixtures.json
 ```
 
 For the large PDF comparison, run `python3 tools/oracle/regenerate-corpus.py` after setting up the oracle. Then run `PP_CHECK_MODULES=io PP_PDF_CORPUS=1 python3 tools/check-native.py`. It compares the selected corpus against the original values cached under `.local/oracle/` and protects each previously accepted file against regression. Financial bookings and explicit skips count separately. See [Import coverage and boundaries](IMPORT_GAPS.md) for the corpus scope.
@@ -51,10 +51,10 @@ The comparison does not modify the baseline or enable an importer. Review each c
 
 ## Read the recorded evidence
 
-[The native checkpoint](../reference/native-checkpoint.json) records the inputs, counts, source and binary hashes, and signature result for a particular release run. Each linked comparison preserves its own execution date, source, and scope. Live-provider and visible checks retained from earlier builds are historical evidence.
+[The native checkpoint](../reference/cases/evidence/checkpoint/native-checkpoint.json) records the inputs, counts, source and binary hashes, and signature result for a particular release run. Each linked comparison preserves its own execution date, source, and scope. Live-provider and visible checks retained from earlier builds are historical evidence.
 
-- The XML checks cover reference graphs, unknown metadata, comments, typed attributes, chart profiles, quote details, and legacy hydration. The [compressed database round trip](../reference/native-compressed-roundtrip.comparison.json) compared seven report sections with the original JAR.
-- The [PDF comparison](../reference/native-pdf-corpus.comparison.json) records each accepted, skipped, or protected statement. CSV comparisons exercise the original extractor stage and selected native preview and commit paths. The original CSV file dialog and tokenizer are outside that coverage.
+- The XML checks cover reference graphs, unknown metadata, comments, typed attributes, chart profiles, quote details, and legacy hydration. The [compressed database round trip](../reference/cases/xml/compressed-roundtrip/native-compressed-roundtrip.comparison.json) compared seven report sections with the original JAR.
+- The [PDF comparison](../reference/cases/evidence/pdf-corpus/native-pdf-corpus.comparison.json) records each accepted, skipped, or protected statement. CSV comparisons exercise the original extractor stage and selected native preview and commit paths. The original CSV file dialog and tokenizer are outside that coverage.
 - The provider comparisons distinguish parser fixtures and simulated HTTP transport from authenticated live requests. Local OAuth tests exercise loopback, state, refresh, cancellation, and races. Browser login and the interactive Keychain flow require a separate check.
 - GUI evidence should identify the tested build, input, and steps. A screenshot or headless view check covers only the layout or behavior it actually exercises. Record the exact interactions separately from the release check counts.
 

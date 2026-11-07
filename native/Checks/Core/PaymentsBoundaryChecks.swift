@@ -11,7 +11,7 @@ func runPaymentsBoundaryChecks() throws -> Int {
         }
         let payments: [Matrix]
     }
-    let document = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/payments-multidepot-transfer.xml"), encoding: .utf8))
+    let document = try parsePortfolioXML(String(contentsOf: ReferenceCase(id: "payments/payments-multidepot-transfer").file("input/payments-multidepot-transfer"), encoding: .utf8))
     let samples: [(String, String?)] = [("transfer", nil), ("source", "27d5c2a5-f5b3-48b0-a94a-a0aa096885d6"), ("destination", "33333333-3333-4333-8333-333333333333")]
     var count = 0
     for (scope, portfolioId) in samples {
@@ -30,8 +30,8 @@ func runPaymentsBoundaryChecks() throws -> Int {
             count += 1
         }
     }
-    let shortDocument = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/payments-long-then-short.xml"), encoding: .utf8))
-    let shortGolden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/payments-long-then-short.pp-0.90.0.json")))
+    let shortDocument = try parsePortfolioXML(String(contentsOf: ReferenceCase(id: "payments/payments-long-then-short").file("input/payments-long-then-short"), encoding: .utf8))
+    let shortGolden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase(id: "payments/payments-long-then-short").file("oracle/payments-long-then-short")))
     for sample in shortGolden.payments where ["TRADES", "ALL"].contains(sample.mode) {
         let method = sample.costMethod == "FIFO" ? "fifo" : "movingAverage"
         let result = try calculatePayments(shortDocument, options: OverviewOptions(date: "2025-12-31", from: "2023-12-31", costMethod: method), mode: PaymentMode(rawValue: sample.mode)!, gross: sample.gross)

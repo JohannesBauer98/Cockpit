@@ -36,7 +36,7 @@ func runCreditSuisseChecks() throws -> Int {
         let cases: [Sample]
     }
 
-    let folder = ReferenceCase.resolve("reference/creditsuisseag", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/creditsuisseag").directory
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     func fixture(_ name: String) throws -> String {

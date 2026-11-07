@@ -68,9 +68,25 @@ def apply(plan, move=False):
     print(f"Moved {len(plan['moves'])} references without changing artifact bytes.")
 
 
+def verify(plan):
+    import io
+    import tarfile
+    archive=subprocess.check_output(['git','archive',plan['source_commit'],'reference'],cwd=ROOT)
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        originals={member.name:hashlib.sha256(tar.extractfile(member).read()).hexdigest()
+                   for member in tar.getmembers() if member.isfile()}
+    changed=[source for source,target in plan['moves'].items()
+             if not (ROOT/target).is_file() or originals[source]!=digest(ROOT/target)]
+    if changed:raise SystemExit('Moved artifacts differ from the original snapshot:\n'+'\n'.join(changed))
+    print(f"All {len(plan['moves'])} moved artifacts match the original Git snapshot byte for byte.")
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--layout',type=Path,default=ROOT/'factory/reference-layout.json')
     parser.add_argument('--apply',action='store_true')
+    parser.add_argument('--verify',action='store_true')
     args=parser.parse_args()
-    apply(json.loads(args.layout.read_text()),args.apply)
+    plan=json.loads(args.layout.read_text())
+    if args.verify:verify(plan)
+    else:apply(plan,args.apply)

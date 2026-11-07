@@ -134,12 +134,12 @@ func runLatestQuoteChecks() throws -> Int {
   }
   let input =
     try JSONSerialization.jsonObject(
-      with: Data(contentsOf: ReferenceCase.resolve("reference/coingecko-dates.json")))
+      with: Data(contentsOf: ReferenceCase(id: "market/coingecko-dates").file("metadata/coingecko-dates.json")))
     as! [String: Any]
   let rows = input["prices"] as! [[Any]]
   let original = try JSONDecoder().decode(
     CoinOracle.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/coingecko-dates.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/coingecko-dates").file("oracle/coingecko-dates")))
   for scenario in original.scenarios {
     for (row, expected) in zip(rows, scenario.quotes) {
       let actual = try parseCoinGeckoQuotes(
@@ -184,11 +184,11 @@ func runLatestQuoteChecks() throws -> Int {
   }
   let providerInput = try JSONDecoder().decode(
     ProviderInputs.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/latest-provider-fixtures.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/latest-provider-fixtures").file("metadata/latest-provider-fixtures.json")))
   let providerOriginal = try JSONDecoder().decode(
     ProviderOracle.self,
     from: Data(
-      contentsOf: ReferenceCase.resolve("reference/latest-provider-fixtures.pp-0.90.0.json")))
+      contentsOf: ReferenceCase(id: "market/latest-provider-fixtures").file("oracle/latest-provider-fixtures")))
   func quoteString(_ scaled: String) -> String {
     NSDecimalNumber(decimal: Decimal(string: scaled)! / 100_000_000).stringValue
   }

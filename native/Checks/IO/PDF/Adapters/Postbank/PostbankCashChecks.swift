@@ -25,7 +25,7 @@ func runPostbankCashChecks() throws -> Int {
     try rejects(zero + "\nKapitalertragsteuer (KESt) - 1,00 EUR\n", "Zero tax with hidden debit rejects")
     try rejects(zero.replacingOccurrences(of: "15. Januar 2026", with: "15. Unbekannt 2026"), "Skip requires precise date")
     let skipped = parsePDFText(zero, context: context)
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/postbank-cash.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/postbank").file("oracle/postbank-cash"))) as! [String: Any]
     let cases = oracle["cases"] as! [[String: Any]]
     let originalSkip = (cases.first { ($0["file"] as? String)?.contains("Vorabpauschale02") == true }!["skippedItems"] as! [[String: Any]])[0]
     try require(skipped.errors.isEmpty && skipped.transactions.isEmpty && skipped.securities.isEmpty && skipped.skippedItems?.count == 1 && skipped.warnings.contains(where: { $0.contains("Übersprungen") }), "Zero tax is visible deliberate skip without transaction/security mutation"); count += 1

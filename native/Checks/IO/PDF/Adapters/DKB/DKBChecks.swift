@@ -12,7 +12,7 @@ func runDKBChecks() throws -> Int {
         let preview = parsePDFText(text, context: context)
         try require(!preview.errors.isEmpty && preview.transactions.isEmpty, reason)
     }
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/dkb-protected.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/dkb").file("oracle/dkb-protected"))) as! [String: Any]
     for row in oracle["cases"] as! [[String: Any]] {
         let name = (row["file"] as! String).replacingOccurrences(of: "dkb-", with: "").replacingOccurrences(of: ".txt", with: "")
         let tx = (row["transactions"] as! [[String: Any]])[0]

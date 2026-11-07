@@ -58,7 +58,7 @@ import PortfolioPersistence
 
   let input = PDFImportInput(
     id: "postbank-buy", filename: "Kauf02.pdf",
-    text: try String(contentsOf: ReferenceCase.resolve("reference/importers/postbank-Kauf02.txt"), encoding: .utf8))
+    text: try String(contentsOf: ReferenceCase(id: "pdf/postbank").file("input/postbank-Kauf02"), encoding: .utf8))
   let batch = parsePDFBatch([input], context: try depotTargets.context(in: document))
   let preview = assembleImportBatch(batch, including: [input.id]).preview
   try require(
@@ -88,7 +88,7 @@ import PortfolioPersistence
 
   let foreignInput = PDFImportInput(
     id: "ebase-foreign", filename: "Umsatzabrechnung04.pdf",
-    text: try String(contentsOf: ReferenceCase.resolve("reference/ebase/Umsatzabrechnung04.txt"), encoding: .utf8))
+    text: try String(contentsOf: ReferenceCase(id: "pdf/ebase").file("input/Umsatzabrechnung04"), encoding: .utf8))
   let foreignBatch = parsePDFBatch([foreignInput], context: pdfContext)
   let foreignPreview = assembleImportBatch(foreignBatch, including: [foreignInput.id]).preview
   let foreignPayments = foreignPreview.transactions.filter { $0.ownerType == "account" }

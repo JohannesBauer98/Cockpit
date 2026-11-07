@@ -21,7 +21,7 @@ func runJSONValueChecks() throws -> Int {
   struct Golden: Decodable { var cases: [Case] }
   let golden = try JSONDecoder().decode(
     Golden.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/json-values.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/json-values").file("oracle/json-values")))
   var checks = 0
   for c in golden.cases {
     var props = ["GENERIC-JSON-DATE": "$[*].date", "GENERIC-JSON-CLOSE": "$[*].close"]

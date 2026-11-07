@@ -5,7 +5,7 @@ import PortfolioIO
 
 func runWeightedGroupIOChecks() throws -> Int {
     let root = CheckPaths.repository
-    let xml = try String(contentsOf: ReferenceCase.resolve("reference/portfolio-groups.xml"), encoding: .utf8)
+    let xml = try String(contentsOf: ReferenceCase(id: "scopes/portfolio-groups").file("input/portfolio-groups"), encoding: .utf8)
     let original = try parsePortfolioXML(xml), portfolio = original.portfolios[0].id, account = original.accounts[0].id
     let weighted = original.portfolioGroups!.first { $0.id == "weighted" }!
     try require(weighted.weights == [portfolio: 5000] && original.portfolioGroupsMetadataVersion == 2, "PP UUID:weight parsed as exact hundredth-percent")
@@ -40,7 +40,7 @@ func runWeightedGroupIOChecks() throws -> Int {
     let invalid = try parsePortfolioXML(xml.replacingOccurrences(of: "\(portfolio):5000", with: "\(portfolio):10001"))
     try require(invalid.portfolioGroups?.count == 1 && invalid.warnings.count == 2, "Out-of-range original weight remains protected")
     try changedXML.write(to: root.appendingPathComponent(".local/oracle/native-weighted-groups.xml"), atomically: true, encoding: .utf8)
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/weighted-groups-edited.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "scopes/weighted-groups-edited").file("oracle/weighted-groups-edited"))) as! [String: Any]
     let configs = oracle["clientFilterDefinitions"] as! [[String: String]]
     try require(configs.first { $0["id"] == "group-one" }?["data"] == "\(portfolio):2500,\(account):7500" && configs.first { $0["id"] == "weighted" }?["data"] == "\(portfolio):5000", "Original JAR loads both edited and retained weighted groups exactly")
     return 14

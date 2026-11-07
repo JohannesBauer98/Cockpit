@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Create an isolated factory work package from a repository template."""
+import argparse
+import hashlib
+import json
+import re
+import shutil
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def create(template,name,module,suite):
+    if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z][A-Za-z0-9_-]*)*',name):
+        raise ValueError('Use a safe logical name without spaces or traversal components.')
+    targets={'case':ROOT/'reference/cases'/name,
+             'pdf-adapter':ROOT/'native/Modules/Importers/PDF'/name,
+             'feature':ROOT/'native/Sources/VermoegenApp/Features'/name}
+    source=ROOT/'factory/templates'/template
+    if template not in targets or not source.is_dir():raise ValueError(f'Unknown template: {template}')
+    target=targets[template]
+    if target.exists():raise ValueError(f'Work package already exists: {target}')
+    if template=='case' and len(Path(name).parts)!=2:raise ValueError('Case names use domain/case-id.')
+    shutil.copytree(source,target)
+    kind=''.join(part[:1].upper()+part[1:] for part in re.split(r'[-_]',name.split('/')[-1]))
+    values={'{{NAME}}':name,'{{TYPE}}':kind,'{{MODULE}}':module,'{{SUITE}}':suite}
+    for path in sorted(target.rglob('*')):
+        if path.is_file():
+            text=path.read_text()
+            for a,b in values.items():text=text.replace(a,b)
+            path.write_text(text)
+        if '{{TYPE}}' in path.name:path.rename(path.with_name(path.name.replace('{{TYPE}}',values['{{TYPE}}'])))
+    if template=='case':
+        manifest=target/'case.json';spec=json.loads(manifest.read_text())
+        spec['files']['metadata/guide']='AGENTS.md'
+        spec['sha256']={file:hashlib.sha256((target/file).read_bytes()).hexdigest() for file in spec['files'].values()}
+        manifest.write_text(json.dumps(spec,indent=2)+'\n')
+    return target
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('template',choices=['case','pdf-adapter','feature'])
+    parser.add_argument('name')
+    parser.add_argument('--module',required=True)
+    parser.add_argument('--suite',required=True)
+    args=parser.parse_args()
+    try:print(create(args.template,args.name,args.module,args.suite).relative_to(ROOT))
+    except ValueError as error:parser.error(str(error))

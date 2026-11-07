@@ -12,9 +12,9 @@ func runProviderSeparationChecks() throws -> Int {
   let original = try JSONDecoder().decode(
     Golden.self,
     from: Data(
-      contentsOf: ReferenceCase.resolve("reference/eurostat-float-boundaries.pp-0.90.0.json")))
+      contentsOf: ReferenceCase(id: "fx/eurostat-float-boundaries").file("oracle/eurostat-float-boundaries")))
   let eurostat = try parseEurostatQuotes(
-    Data(contentsOf: ReferenceCase.resolve("reference/eurostat-float-boundaries.json")))
+    Data(contentsOf: ReferenceCase(id: "fx/eurostat-float-boundaries").file("metadata/eurostat-float-boundaries.json")))
   let expected = original.quotes.map {
     Price(
       date: $0.date,
@@ -54,11 +54,11 @@ func runProviderSeparationChecks() throws -> Int {
   try require(
     lastYear.prices.first?.date == "9999-12-31", "last supported calendar year remains available")
   let stringFixture = try Data(
-    contentsOf: ReferenceCase.resolve("reference/eurostat-string-boundaries.json"))
+    contentsOf: ReferenceCase(id: "fx/eurostat-string-boundaries").file("metadata/eurostat-string-boundaries.json"))
   let stringOriginal = try JSONDecoder().decode(
     Golden.self,
     from: Data(
-      contentsOf: ReferenceCase.resolve("reference/eurostat-string-boundaries.pp-0.90.0.json")))
+      contentsOf: ReferenceCase(id: "fx/eurostat-string-boundaries").file("oracle/eurostat-string-boundaries")))
   let stringExpected = stringOriginal.quotes.map {
     Price(
       date: $0.date,

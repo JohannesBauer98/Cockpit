@@ -10,7 +10,7 @@ import subprocess
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from reference_cases import ReferenceCase, reference_url, reference_glob
+from reference_cases import ReferenceCase, reference_url, reference_glob, catalog
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -67,11 +67,10 @@ def compare_cases(before, after, identifier):
 
 
 def auxiliary_comparisons(baseline_source, baseline_env, candidate_source, candidate_env, candidate, pinned):
-    reference = ROOT / 'reference'
     comparisons = {}
 
     def provenance(report):
-        data = json.loads((reference / f'{report}.pp-0.90.0.json').read_text())['provenance']
+        data = json.loads(reference_url(f'{report}.pp-0.90.0.json').read_text())['provenance']
         if data['sourceCommit'] != pinned['sourceCommit'] or data['coreJarSha256'] != pinned['coreJarSha256']:
             raise ValueError(f'Baseline provenance differs for {report}.')
         return data
@@ -79,7 +78,7 @@ def auxiliary_comparisons(baseline_source, baseline_env, candidate_source, candi
     for name in CSV_MATRICES:
         try:
             origin = provenance(name)
-            path = reference / 'importers' / origin['fixture']
+            path = reference_url('importers/' + origin['fixture'])
             if sha256(path) != origin['fixtureSha256']:
                 raise ValueError(f'Baseline CSV fixture bytes differ for {name}.')
             before = run_oracle('run-csv.py', [path, '--source', baseline_source], baseline_env)
@@ -94,12 +93,12 @@ def auxiliary_comparisons(baseline_source, baseline_env, candidate_source, candi
             comparisons[name] = {'failure': (getattr(error, 'stderr', None) or str(error))[-4000:]}
 
     try:
-        folders = (reference, reference / 'importers', reference / 'ibflex-trade-categories',
-                   reference / 'ibflex-protected')
+        prefixes = ('', 'importers/', 'ibflex-trade-categories/', 'ibflex-protected/')
         paths = []
         for report in FLEX_REPORTS:
             for fixture in provenance(report)['fixtures']:
-                matches = [folder / fixture['file'] for folder in folders if (folder / fixture['file']).is_file()]
+                matches = [reference_url(prefix + fixture['file']) for prefix in prefixes
+                           if prefix + fixture['file'] in catalog()['legacy']]
                 if len(matches) != 1 or sha256(matches[0]) != fixture['sha256']:
                     raise ValueError(f"Missing or changed Flex fixture {fixture['file']}.")
                 paths.append(matches[0])

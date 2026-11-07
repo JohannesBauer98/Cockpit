@@ -18,7 +18,7 @@ func runJSONFilterChecks() throws -> Int {
   }
   let provider = try JSONDecoder().decode(
     Provider.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/json-filter-provider.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/json-filter-provider").file("oracle/json-filter-provider")))
   var count = 0
   for row in provider.cases {
     let result = try parseJSONQuotes(
@@ -44,7 +44,7 @@ func runJSONFilterChecks() throws -> Int {
   }
   let engine = try JSONDecoder().decode(
     Engine.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/json-filter-engine.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/json-filter-engine").file("oracle/json-filter-engine")))
   var body = try JSONSerialization.jsonObject(with: Data(engine.body.utf8)) as! [String: Any]
   var rows = body["rows"] as! [[String: Any]]
   var idToDay: [String: String] = [:]
@@ -90,7 +90,7 @@ func runJSONFilterChecks() throws -> Int {
   }
   let edge = try JSONDecoder().decode(
     Engine.self,
-    from: Data(contentsOf: ReferenceCase.resolve("reference/json-filter-edges.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/json-filter-edges").file("oracle/json-filter-edges")))
   for row in edge.cases {
     let prefix = row.path.hasSuffix(".id") ? String(row.path.dropLast(3)) : row.path
     var rejected = false

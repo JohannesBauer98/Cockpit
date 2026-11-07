@@ -25,12 +25,12 @@ func runAdditionalSearchChecks() async throws -> Int {
   let fixtures =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: ReferenceCase.resolve("reference/additional-search-fixtures.json")))
+        contentsOf: ReferenceCase(id: "market/additional-search-fixtures").file("metadata/additional-search-fixtures.json")))
     as! [String: Any]
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: ReferenceCase.resolve("reference/additional-search-fixtures.pp-0.90.0.json"))) as! [String: Any]
+        contentsOf: ReferenceCase(id: "market/additional-search-fixtures").file("oracle/additional-search-fixtures"))) as! [String: Any]
   var specs = fixtures["cases"] as! [[String: Any]]
   var goldens = oracle["cases"] as! [[String: Any]]
   let environment = ProcessInfo.processInfo.environment

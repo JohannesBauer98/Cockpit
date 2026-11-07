@@ -76,13 +76,13 @@ func runFinTechChecks() throws -> Int {
     try require(!parsePDFText(fxSell, context: context).warnings.isEmpty, "Original zero-fee omission is visible"); count += 1
     let fxPair = parsePDFText(fxSell, context: context).transactions
     try require(fxPair.count == 2 && fxPair[0].units.map(\.type) == ["GROSS_VALUE", "TAX", "FEE", "FEE"] && fxPair[1].units.isEmpty && fxPair[1].shares == "0" && fxPair[0].crossEntryId == fxPair[1].crossEntryId, "FX sale units only on portfolio; explicit zero fees retained"); count += 1
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/fintechgroupbank").file("oracle/fintechgroupbank"))) as! [String: Any]
     func exactUnits(_ units: [[String: Any]]) -> [[String]] { units.map { unit in ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"].map { unit[$0] as? String ?? "" } } }
-    let existingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank-existing-fx.pp-0.90.0.json"))) as! [String: Any]
+    let existingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/fintechgroupbank").file("oracle/fintechgroupbank-existing-fx"))) as! [String: Any]
     let existingScenarios = existingOracle["scenarios"] as! [[String: Any]]
     let existingReference = ((existingScenarios[0]["cases"] as! [[String: Any]])[0]["transactions"] as! [[String: Any]])[0]
     try require(exactUnits(originalScaleImportUnits(existingUSD.transactions[0])) == exactUnits(existingReference["units"] as! [[String: Any]]), "Existing USD security has independently checked original FX units"); count += 1
-    let roundingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank-fx-rounding.pp-0.90.0.json"))) as! [String: Any]
+    let roundingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "pdf/fintechgroupbank").file("oracle/fintechgroupbank-fx-rounding"))) as! [String: Any]
     let allCases = (oracle["cases"] as! [[String: Any]]) + (roundingOracle["cases"] as! [[String: Any]])
     for item in allCases {
         let raw = String(decoding: try Data(contentsOf: ReferenceCase.resolve("reference/importers/" + (item["file"] as! String))), as: UTF8.self)

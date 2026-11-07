@@ -5,7 +5,7 @@ import PortfolioIO
 
 func runSecurityAttributeChecks() throws -> Int {
     let root = CheckPaths.repository
-    let source = try String(contentsOf: ReferenceCase.resolve("reference/security-attributes.xml"), encoding: .utf8)
+    let source = try String(contentsOf: ReferenceCase(id: "xml/security-attributes").file("input/security-attributes"), encoding: .utf8)
     var doc = try parsePortfolioXML(source)
     try require(doc.securityAttributeDefinitions?.count == 3 && doc.securities[0].typedAttributes?["date-field"]?.date == "2025-06-30", "Typed security date definitions exclude account duplicate ID")
     try require(doc.securities[0].typedAttributes?["limit-field"]?.limit == "125.12345678" && doc.securities[0].typedAttributes?["limit-field"]?.relationalOperator == "GREATER", "Typed limit exact original quote scale and operator")
