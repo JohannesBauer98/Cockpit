@@ -49,13 +49,17 @@ func runNativePDFCorpusChecks() throws -> Int {
     }
     for report in reports {
         let bank = report["bank"] as! String; var cases: [[String: Any]] = [], matched = 0
-        let correctedCetes: [String: Any]?
-        if bank == "cetesdirecto" {
-            let data = try Data(contentsOf: root.appendingPathComponent("reference/cetesdirecto/corrected.upstream.json"))
-            correctedCetes = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            try require(correctedCetes != nil, "Cetesdirecto corrected reference")
+        let correctionPaths = [
+            "cetesdirecto": "reference/cetesdirecto/corrected.upstream.json",
+            "fintechgroupbank": "reference/fintechgroupbank-redemptions/corrected.incoming.json",
+        ]
+        let correctedReference: [String: Any]?
+        if let path = correctionPaths[bank] {
+            let data = try Data(contentsOf: root.appendingPathComponent(path))
+            correctedReference = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            try require(correctedReference != nil, "Independent corrected reference for \(bank)")
         } else {
-            correctedCetes = nil
+            correctedReference = nil
         }
         for item in report["cases"] as! [[String: Any]] {
             total += 1
@@ -161,15 +165,15 @@ func runNativePDFCorpusChecks() throws -> Int {
                 return normalized(row, strict: strict, roundRate: roundRate)
             }
             let nativeSkips = result.skippedItems ?? []
-            if let correction = (correctedCetes?["cases"] as? [[String: Any]])?.first(where: { $0["file"] as? String == file }) {
+            if let correction = (correctedReference?["cases"] as? [[String: Any]])?.first(where: { $0["file"] as? String == file }) {
                 let correctedRows = correction["transactions"] as! [[String: Any]]
-                let expectedCorrection = correctedRows.map { normalized($0) }
+                let expectedCorrection = correctedRows.map { normalized($0, strict: strict, roundRate: roundRate) }
                 try require(originalErrors.isEmpty && !failed && expected != expectedCorrection
                     && (correction["errors"] as! [String]).isEmpty && nativeSkips.isEmpty,
-                    "Cetesdirecto documented deviations and corrected reference")
+                    "Documented deviation and independent corrected reference for \(bank)")
                 if actual == expectedCorrection {
                     corrected += 1
-                    cases.append(["file": file, "status": "corrected", "reason": "Korrektur für Stückzahl, Steuer, BONDDIA-Kauf und Wertpapierkennung nach Upstream #6175."])
+                    cases.append(["file": file, "status": "corrected", "reason": correction["reason"] as? String ?? "Correction from the recorded independent reference."])
                 } else {
                     mismatches.append(bank + "/" + file)
                     cases.append(["file": file, "status": "mismatch", "actual": actual, "expected": expectedCorrection])
@@ -207,7 +211,7 @@ func runNativePDFCorpusChecks() throws -> Int {
             cases.append(matchedCase)
         }
         var result: [String: Any] = ["bank": bank, "matched": matched, "skipped": cases.filter { $0["status"] as? String == "skipped" }.count, "total": cases.count, "cases": cases, "originalProvenance": report["provenance"]!]
-        if let correction = correctedCetes?["provenance"] {
+        if let correction = correctedReference?["provenance"] {
             result["corrected"] = cases.filter { $0["status"] as? String == "corrected" }.count
             result["correctedProvenance"] = correction
         }

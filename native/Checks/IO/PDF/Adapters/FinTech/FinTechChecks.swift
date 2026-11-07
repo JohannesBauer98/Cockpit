@@ -97,7 +97,7 @@ func runFinTechChecks() throws -> Int {
     count += 4
     let batch = parsePDFBatch([PDFImportInput(id: "buy", filename: "buy.pdf", text: buy), PDFImportInput(id: "bad", filename: "bad.pdf", text: try changed(buy, "760,09", "760,10"))], context: context)
     try require(!assembleImportBatch(batch, including: ["buy", "bad"]).preview.errors.isEmpty && assembleImportBatch(batch, including: ["buy"]).preview.transactions.count == 2, "FinTech batch failure blocks selected document; explicit exclusion rebuilds valid pair"); count += 1
-    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund()) + (try checkFinTechSummaries()) + (try checkFinTechSaleRefunds())
+    return count + (try checkFinTechCashStatements()) + (try checkFinTechPurchaseRefund()) + (try checkFinTechSummaries()) + (try checkFinTechSaleRefunds()) + (try runFinTechRedemptionChecks())
 }
 
 private func checkFinTechSummaries() throws -> Int {
@@ -234,7 +234,7 @@ private func checkFinTechCashStatements() throws -> Int {
     let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-cash")
     let original = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", accountCurrency: "EUR")
-    let reconciled: Set<String> = ["FinTechKontoauszug02.txt", "FinTechKontoauszug04.txt", "FinTechKontoauszug05.txt", "FinTechKontoauszug06.txt"]
+    let reconciled: Set<String> = ["FinTechKontoauszug02.txt", "FinTechKontoauszug04.txt", "FinTechKontoauszug05.txt", "FinTechKontoauszug06.txt", "FlatExDegiroKontoauszug09.txt", "FlatExDegiroKontoauszug10.txt", "FlatExDegiroKontoauszug11.txt"]
     var count = 0
     for item in original["cases"] as! [[String: Any]] {
         let name = item["file"] as! String
@@ -269,6 +269,16 @@ private func checkFinTechCashStatements() throws -> Int {
     for broken in variants {
         let p = parsePDFText(broken, context: context)
         try require(broken != raw && !p.errors.isEmpty && p.transactions.isEmpty, "Flatex cash rejects an unknown row, an inconsistent balance/sign, or a repeated page")
+        count += 1
+    }
+    let wrapped = try String(contentsOf: folder.appendingPathComponent("FlatExDegiroKontoauszug09.txt"), encoding: .utf8)
+    for (before, after) in [("4.899,04+", "4.899,05+"), ("Seite 2 von 2", "Seite 1 von 2"),
+                            ("Lastschrift", "Unknown payment type"), ("150,00+", "150,00-"),
+                            ("03.10. 03.10.", "03.09. 03.10.")] {
+        let changed = wrapped.replacingOccurrences(of: before, with: after)
+        let preview = parsePDFText(changed, context: context)
+        try require(changed != wrapped && !preview.errors.isEmpty && preview.transactions.isEmpty && preview.securities.isEmpty,
+                    "Wrapped Flatex statement rejects a balance, page, type, sign or period conflict")
         count += 1
     }
     let wrongCurrency = parsePDFText(raw, context: ImportContext(accountId: "cash", accountCurrency: "USD"))

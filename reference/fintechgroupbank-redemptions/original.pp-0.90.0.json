@@ -1,0 +1,982 @@
+{
+  "bank": "fintechgroupbank",
+  "cases": [
+    {
+      "errors": [],
+      "file": "FinTechWertpapierAusgang01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2009-12-02T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang01.txt",
+          "note": "Transaktion-Nr.: 197409035",
+          "exDate": null,
+          "amount": "286788",
+          "shares": "32500000000",
+          "fees": "0",
+          "taxes": "38212",
+          "isin": "DE000CM31SV9",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMMERZBANK INLINE09EO/SF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "38212",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FinTechWertpapierAusgang02.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2011-07-18T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang02.txt",
+          "note": "Transaktion-Nr.: 376762270",
+          "exDate": null,
+          "amount": "20",
+          "shares": "20000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CK1Q3N7",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMMERZBANK INLINE11EO/SF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FinTechWertpapierAusgang03.txt",
+      "transactions": [
+        {
+          "type": "DELIVERY_OUTBOUND",
+          "date": "2010-03-16T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang03.txt",
+          "note": "Transaktion-Nr.: 223770199",
+          "exDate": null,
+          "amount": "0",
+          "shares": "200000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CB81KN1",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMMERZBANK PUT10 EOLS",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_OUTBOUND",
+          "date": "2010-03-16T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang03.txt",
+          "note": "Transaktion-Nr.: 223770243",
+          "exDate": null,
+          "amount": "0",
+          "shares": "125000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CM3C8A3",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMMERZBANK CALL10 EO/DL",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_OUTBOUND",
+          "date": "2010-03-16T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang03.txt",
+          "note": "Transaktion-Nr.: 223770249",
+          "exDate": null,
+          "amount": "0",
+          "shares": "75000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CM3C896",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMMERZBANK CALL10 EO/DL",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FinTechWertpapierAusgang04.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2015-09-28T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang04.txt",
+          "note": "Transaktionsnummer: 921414163",
+          "exDate": null,
+          "amount": "11122",
+          "shares": "8300000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000SG0WRD3",
+          "wkn": "SG0WRD",
+          "securityCurrency": "EUR",
+          "securityName": "SG EFF. TURBOL ZS",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FinTechWertpapierAusgang05.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2021-06-25T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang05.txt",
+          "note": "Transaktion-Nr.: 1234567890",
+          "exDate": null,
+          "amount": "30520",
+          "shares": "40000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0585795898",
+          "wkn": "UE5KPQ",
+          "securityCurrency": "EUR",
+          "securityName": "UBS LDN CALL21 SQ3",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2021-06-25T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang05.txt",
+          "note": "Transaktion-Nr.: 1234567890",
+          "exDate": null,
+          "amount": "8853",
+          "shares": "40000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CH0585795898",
+          "wkn": "UE5KPQ",
+          "securityCurrency": "EUR",
+          "securityName": "UBS LDN CALL21 SQ3",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FinTechWertpapierAusgang06.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-09-18T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang06.txt",
+          "note": "Transaktion-Nr.: 9876543211",
+          "exDate": null,
+          "amount": "0",
+          "shares": "31000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0392494562",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMS.-MSCI WORL.T.U.ETF I",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2020-09-18T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierAusgang06.txt",
+          "note": "Transaktion-Nr.: 9876543210",
+          "exDate": null,
+          "amount": "0",
+          "shares": "11800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "LU0444605645",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "C-IBO.E.L.S.D.O.T.U.ETF I",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "FinTechWertpapierEingang01.txt",
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-02-16T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461796",
+          "exDate": null,
+          "amount": "550",
+          "shares": "5200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-02-20T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461797",
+          "exDate": null,
+          "amount": "30",
+          "shares": "300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-03-16T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461798",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "43200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-04-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461799",
+          "exDate": null,
+          "amount": "4998",
+          "shares": "42400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-05-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461800",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "44600000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-06-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461801",
+          "exDate": null,
+          "amount": "4998",
+          "shares": "46700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-07-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461802",
+          "exDate": null,
+          "amount": "4998",
+          "shares": "44700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-08-17T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461803",
+          "exDate": null,
+          "amount": "4998",
+          "shares": "46200000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-09-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461804",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "50400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-10-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461805",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "50400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-11-16T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461806",
+          "exDate": null,
+          "amount": "4998",
+          "shares": "47400000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-12-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461807",
+          "exDate": null,
+          "amount": "4998",
+          "shares": "49000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2016-01-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461808",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "52500000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2016-02-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461809",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "55100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2016-02-19T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461810",
+          "exDate": null,
+          "amount": "1012",
+          "shares": "11700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2016-03-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461811",
+          "exDate": null,
+          "amount": "4998",
+          "shares": "52300000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2016-04-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461812",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "51700000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2016-05-17T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461813",
+          "exDate": null,
+          "amount": "5000",
+          "shares": "52100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2016-06-15T00:00",
+          "currency": "EUR",
+          "source": "FinTechWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 1127461814",
+          "exDate": null,
+          "amount": "4999",
+          "shares": "54100000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008474503",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "DEKAFONDS CF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "biwAGWertpapierAusgang01.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2009-12-29T00:00",
+          "currency": "EUR",
+          "source": "biwAGWertpapierAusgang01.txt",
+          "note": "Transaktion-Nr.: 203036888",
+          "exDate": null,
+          "amount": "65",
+          "shares": "65000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CM35Z36",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMMERZBANK INLINE09EO/SF",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2009-12-29T00:00",
+          "currency": "EUR",
+          "source": "biwAGWertpapierAusgang01.txt",
+          "note": "Transaktion-Nr.: 203037029",
+          "exDate": null,
+          "amount": "13000",
+          "shares": "1300000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000SG1JXM7",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "SG EFF. INLINE09 DAX",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2009-12-29T00:00",
+          "currency": "EUR",
+          "source": "biwAGWertpapierAusgang01.txt",
+          "note": "Transaktion-Nr.: 203036888",
+          "exDate": null,
+          "amount": "38212",
+          "shares": "65000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000CM35Z36",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "COMMERZBANK INLINE09EO/SF",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    },
+    {
+      "errors": [],
+      "file": "biwAGWertpapierEingang01.txt",
+      "transactions": [
+        {
+          "type": "DELIVERY_INBOUND",
+          "date": "2015-11-24T00:00",
+          "currency": "EUR",
+          "source": "biwAGWertpapierEingang01.txt",
+          "note": "Transaktion-Nr.: 952921288",
+          "exDate": null,
+          "amount": "751750",
+          "shares": "25000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000US9RGR9",
+          "wkn": null,
+          "securityCurrency": "EUR",
+          "securityName": "UBS AG LONDON 14/16 RWE",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "skippedItems": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e10ec49af0ed5da6f63d256fb8072bfdcadd3b3c4657381dac91fe0ad041dfcf",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "FinTechWertpapierAusgang01.txt",
+        "sha256": "334c88b677435f6211f30c7296b5724c446e1c86c960d6badf26e043d439d50d"
+      },
+      {
+        "file": "FinTechWertpapierAusgang02.txt",
+        "sha256": "293883207f0b4b578de6625b613ab3b6a4e7df5c7b37a011a3ed39c865fd9939"
+      },
+      {
+        "file": "FinTechWertpapierAusgang03.txt",
+        "sha256": "c8f3e2ac54a2d3fb94973f74a81cebbcf91c50e6d303a9001d03774453299a6c"
+      },
+      {
+        "file": "FinTechWertpapierAusgang04.txt",
+        "sha256": "c4ef85102888af6b9f535f32b6bf0c33db45a2197b9e48033ce616f0382e8157"
+      },
+      {
+        "file": "FinTechWertpapierAusgang05.txt",
+        "sha256": "5749e8eab345c53eb0a7857762a41e45d08a6aba4ed73864665a75bd92891866"
+      },
+      {
+        "file": "FinTechWertpapierAusgang06.txt",
+        "sha256": "201ac38da61e444e59c58cbd1d4edf2f0ede66d350165dae7bb6a11b6cd6ff0c"
+      },
+      {
+        "file": "FinTechWertpapierEingang01.txt",
+        "sha256": "fd809dc055ca6099689a9277d18ade8353ef7393ec9446edad03a4a31d445472"
+      },
+      {
+        "file": "biwAGWertpapierAusgang01.txt",
+        "sha256": "a0cf7e85720dbb35596bf65185d291f430a4fb8be29f5e12a49bfbcb1c8aba5a"
+      },
+      {
+        "file": "biwAGWertpapierEingang01.txt",
+        "sha256": "80847895837a73a0f6c1c556b7e2acbb02ee9233384fbcc32c9f265a54149792"
+      }
+    ],
+    "executedAt": "2026-11-07T12:39:46.827408+00:00"
+  }
+}
