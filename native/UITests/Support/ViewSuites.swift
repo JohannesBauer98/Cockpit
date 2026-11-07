@@ -3,6 +3,7 @@
   static let all: [any ViewCheckSuite.Type] = [
     IntegratedViewScenario.self,
     CheckDepotDetailsAgainstOriginalScenario.self,
+    CheckGroupMemberListScenario.self,
     CheckLedgerDetailReportsScenario.self,
     CheckRebalancingViewScenario.self,
     CheckBookingCopyDraftScenario.self,
