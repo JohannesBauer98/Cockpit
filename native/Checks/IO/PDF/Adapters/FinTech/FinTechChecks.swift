@@ -182,12 +182,27 @@ private func checkFinTechSaleRefunds() throws -> Int {
                         "Flatex single sale matches original financial fields \(file)")
             count += 1
         }
-        guard let refund = rows.first(where: { $0.type == "TAX_REFUND" }) else {
-            throw CheckFailure(description: "Missing separate refund booking in \(file)")
+        guard let adjustment = rows.first(where: { $0.type == "TAX_REFUND" || $0.type == "FEES" }) else {
+            throw CheckFailure(description: "Missing separate sale adjustment in \(file)")
         }
-        try require(preview.linkedBookingIds(including: [refund.id]) == Set(preview.transactions.map(\.id)),
-                    "Single sale, refund, cash counterpart and any separate fee are selected together")
+        try require(preview.linkedBookingIds(including: [adjustment.id]) == Set(preview.transactions.map(\.id)),
+                    "Single sale, cash counterpart, refund and any separate fee are selected together")
         count += 1
+        if file == "FlatExDegiroVerkauf02.txt" {
+            let cash = preview.transactions.filter { $0.ownerType == "account" }
+            try require(cash.count == 2 && cash.allSatisfy { $0.units.isEmpty }
+                        && cash.reduce(Decimal.zero, { $0 + ($1.type == "SELL" ? 1 : -1) * Decimal(string: $1.amount)! }) == Decimal(string: "-2.42"),
+                        "The sale cash less its separate fee reproduces the printed debit without duplicating tax units")
+            count += 1
+            for (before, after) in [("-2,42 EUR", "-2,43 EUR"), ("9,108000", "9,208000"),
+                                    ("0,385884", "0,485884"), ("0,03 EUR", "0,04 EUR")] {
+                let malformed = raw.replacingOccurrences(of: before, with: after)
+                let rejected = parsePDFText(malformed, context: context)
+                try require(malformed != raw && !rejected.errors.isEmpty && rejected.transactions.isEmpty && rejected.securities.isEmpty,
+                            "A negative sale settlement requires reconciled price, quantity, tax and net cash")
+                count += 1
+            }
+        }
         if file == "FlatExDegiroVerkauf04.txt" {
             for (before, after) in [("-1,66 EUR", "-1,65 EUR"), ("8,382000", "8,482000"), ("-0,09 EUR", "-0,08 EUR")] {
                 let malformed = raw.replacingOccurrences(of: before, with: after)

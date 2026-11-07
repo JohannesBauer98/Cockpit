@@ -223,14 +223,14 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             gross = try finTechMoney(body, label: "Kurswert")!
             guard regexFirst(body, "Zinsbetrag|Ausgabeaufschlag") == nil else { throw PortfolioIOError.invalid("Flatex: Stückzinsen/Ausgabeaufschlag benötigen eigene Bruttozuordnung") }
             let signedNet = decimalValue(net.amount)
-            guard type == "BUY" ? signedNet < 0 : signedNet > 0 || (signedNet < 0 && saleRefund != nil) else {
-                throw PortfolioIOError.invalid("Flatex: negativer Verkaufserlös oder Kaufgutschrift bleibt geschützt")
+            guard type == "BUY" ? signedNet < 0 : signedNet != 0 else {
+                throw PortfolioIOError.invalid("Flatex: the purchase debit or nonzero sale settlement has an invalid direction.")
             }
-            if saleRefund != nil {
+            if saleRefund != nil || (type == "SELL" && signedNet < 0) {
                 let price = decimalValue(try importNumber(prices[0][1], locale: "de"))
                 guard securityCurrency == "EUR", price > 0,
                       rounded(price * decimalValue(shares)) == decimalValue(gross.amount) else {
-                    throw PortfolioIOError.invalid("Flatex: the price and quantity do not reconcile in the sale with a tax refund.")
+                    throw PortfolioIOError.invalid("Flatex: the price and quantity do not reconcile with the EUR sale gross.")
                 }
             }
         } else {
@@ -272,8 +272,10 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         let charges = units.filter { $0.type != "GROSS_VALUE" }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
         let expected = decimalValue(grossEuro) + (type == "BUY" ? charges : -charges)
         let signedNet = decimalValue(net.amount)
-        let separateFees = saleRefund != nil && expected < 0 && signedNet < 0
-            && units.allSatisfy { $0.type == "FEE" || decimalValue($0.amount) == 0 }
+        let fees = units.filter { $0.type == "FEE" }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
+        let saleProceeds = decimalValue(grossEuro) - (charges - fees)
+        let separateFees = type == "SELL" && securityCurrency == "EUR" && expected < 0 && signedNet < 0
+            && fees > 0 && saleProceeds > 0 && units.allSatisfy { $0.type == "FEE" || $0.type == "TAX" }
         guard (expected >= 0 || separateFees),
               (type == "BUY" ? -expected : expected) - (refund.map(decimalValue) ?? 0) == signedNet else {
             throw PortfolioIOError.invalid("Flatex: Brutto, Kosten/Steuern und Nettobetrag stimmen nicht überein")
@@ -281,13 +283,20 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         let security = try importSecurity(&result, context, name: name, isin: position[2], wkn: position[3], currency: securityCurrency)
         guard security.currency == securityCurrency else { throw PortfolioIOError.invalid("Flatex: abweichende vorhandene Wertpapierwährung benötigt Original-FX-Nachweis") }
         let note = try finTechNote(text)
-        try appendImportTransaction(&result, context, type: type, date: date, amount: separateFees ? grossEuro : decimalString(expected), currency: net.currency, shares: shares, securityID: security.id, units: separateFees ? [] : units, note: note)
+        let tradeAmount = separateFees ? saleProceeds : expected
+        let tradeUnits = separateFees ? units.filter { $0.type == "TAX" && decimalValue($0.amount) > 0 } : units
+        try appendImportTransaction(&result, context, type: type, date: date, amount: decimalString(tradeAmount),
+                                    currency: net.currency, shares: shares, securityID: security.id, units: tradeUnits, note: note)
         if let refund {
             guard type != "BUY" || note != nil else { throw PortfolioIOError.invalid("Flatex: the tax refund must identify the purchase.") }
             try appendImportTransaction(&result, context, type: "TAX_REFUND", date: date, amount: absolute(refund), currency: net.currency, shares: shares, securityID: security.id, note: note)
-            if separateFees {
-                try appendImportTransaction(&result, context, type: "FEES", date: date, amount: decimalString(charges), currency: net.currency, shares: shares, securityID: security.id, note: note)
-            }
+        }
+        if separateFees {
+            try appendImportTransaction(&result, context, type: "FEES", date: date, amount: decimalString(fees), currency: net.currency, shares: shares, securityID: security.id, note: note)
+            result.warnings.append("The Flatex sale and its cash adjustments are imported together. Their net cash movement is "
+                                   + net.amount + " " + net.currency + ".")
+        }
+        if refund != nil || separateFees {
             result.atomicBookingGroups = [result.transactions.map(\.id)]
         }
         if type == "DIVIDENDS" { result.transactions[result.transactions.count - 1].exDate = exDate }
