@@ -6,7 +6,7 @@
   "oracle": "dashboard-yearly-heatmap.pp-0.90.0.json",
   "comparison": "native-dashboard-yearly-heatmap.comparison.json",
   "status": "historical",
-  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "notes": "Relocated historical evidence; local log storage paths updated without changing results, recorded hashes, or verification scope. See artifact provenance and notices.",
   "files": {
     "oracle/dashboard-yearly-heatmap": "dashboard-yearly-heatmap.pp-0.90.0.json",
     "comparison/native-dashboard-yearly-heatmap": "native-dashboard-yearly-heatmap.comparison.json"
@@ -17,6 +17,6 @@
   },
   "sha256": {
     "dashboard-yearly-heatmap.pp-0.90.0.json": "c78ed98dc2b436dc437f66959bb7864a3404cd1369706ccd76c2015b874ad4d5",
-    "native-dashboard-yearly-heatmap.comparison.json": "7c66b89a85c1ca95113b80ff8414948603f6ef0b2a77cabdb971c95f935aaee7"
+    "native-dashboard-yearly-heatmap.comparison.json": "104a1c71a1ee54c8b3b8a90c2a59fba712d704132e5665a4173abc2c526ba0c6"
   }
 }

@@ -6,7 +6,7 @@
   "oracle": null,
   "comparison": "native-yahoo-aggregation.comparison.json",
   "status": "historical",
-  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "notes": "Relocated historical evidence; local log storage paths updated without changing results, recorded hashes, or verification scope. See artifact provenance and notices.",
   "files": {
     "comparison/native-yahoo-aggregation": "native-yahoo-aggregation.comparison.json"
   },
@@ -14,6 +14,6 @@
     "native-yahoo-aggregation.comparison.json": "comparison/native-yahoo-aggregation"
   },
   "sha256": {
-    "native-yahoo-aggregation.comparison.json": "81bfae027026a4cb3eb98a64a655e1798e0b0d9f69b22def3e44f168f05431eb"
+    "native-yahoo-aggregation.comparison.json": "1075d085eda880e006d4bb486481d7e60545f2accfb3adeac347fd7f5f6119fc"
   }
 }
