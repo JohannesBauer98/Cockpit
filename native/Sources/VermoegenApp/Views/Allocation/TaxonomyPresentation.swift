@@ -176,54 +176,34 @@ struct TaxonomyDistributionPanel: View {
 
 struct TaxonomyComparison: View {
   let allocation: TaxonomyAllocation
-  @State private var availableWidth: CGFloat = 0
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   var body: some View {
-    ScrollView(.horizontal) {
-      Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 0) {
-        GridRow {
-          Text(L10n.text("Category"))
-            .frame(minWidth: 165, maxWidth: .infinity, alignment: .leading)
-          Text(L10n.text("Market Value"))
-            .frame(minWidth: 105, maxWidth: .infinity, alignment: .trailing)
-            .gridColumnAlignment(.trailing)
-          Text(L10n.text("Actual / Target"))
-            .frame(minWidth: 270, maxWidth: .infinity, alignment: .leading)
-          Text(L10n.text("Deviation"))
-            .frame(minWidth: 85, maxWidth: .infinity, alignment: .trailing)
-            .gridColumnAlignment(.trailing)
-          Text(L10n.text("Adjustment to Target"))
-            .frame(minWidth: 180, maxWidth: .infinity, alignment: .trailing)
-            .gridColumnAlignment(.trailing)
-        }
-        .font(.caption.weight(.medium)).foregroundStyle(.secondary)
-        .accessibilityAddTraits(.isHeader).padding(.vertical, 10)
-        ForEach(allocation.items) { row in
-          Divider().gridCellUnsizedAxes(.horizontal)
-          GridRow {
-            category(row)
-            FinancialValue(WorkbenchFormat.money(row.actualValue, allocation.currency))
-              .monospacedDigit().lineLimit(1)
-            weights(row)
-            FinancialValue(pointLabel(row)).monospacedDigit().lineLimit(1)
-              .foregroundStyle(deviationColor(row))
-              .help(L10n.text("Deviation in percentage points"))
-            adjustment(row).monospacedDigit().lineLimit(1)
-          }
-          .font(.subheadline).fontWeight(row.depth == 0 ? .semibold : .regular)
-          .padding(.vertical, 8)
-          .accessibilityElement(children: .combine)
-        }
-      }.frame(minWidth: availableWidth, alignment: .leading)
+    Table(allocation.items) {
+      TableColumn(L10n.text("Category")) { row in
+        category(row).fontWeight(row.depth == 0 ? .semibold : .regular)
+      }.width(min: 165, ideal: 230)
+      TableColumn(L10n.text("Market Value")) { row in
+        FinancialValue(WorkbenchFormat.money(row.actualValue, allocation.currency))
+          .monospacedDigit().lineLimit(1)
+          .frame(maxWidth: .infinity, alignment: .trailing)
+      }.width(min: 105, ideal: 140)
+      TableColumn(L10n.text("Actual / Target")) { row in
+        weights(row)
+      }.width(min: 270, ideal: 300)
+      TableColumn(L10n.text("Deviation")) { row in
+        FinancialValue(pointLabel(row)).monospacedDigit().lineLimit(1)
+          .foregroundStyle(deviationColor(row))
+          .frame(maxWidth: .infinity, alignment: .trailing)
+          .help(L10n.text("Deviation in percentage points"))
+      }.width(min: 85, ideal: 110)
+      TableColumn(L10n.text("Adjustment to Target")) { row in
+        adjustment(row).monospacedDigit().lineLimit(1)
+          .frame(maxWidth: .infinity, alignment: .trailing)
+      }.width(min: 180, ideal: 215)
     }
-    .background {
-      GeometryReader { geometry in
-        Color.clear
-          .onAppear { availableWidth = geometry.size.width }
-          .onChange(of: geometry.size.width) { _, width in availableWidth = width }
-      }
-    }
+    .tableStyle(.inset(alternatesRowBackgrounds: true))
+    .frame(height: tableHeight(allocation.items.count, rowHeight: 28, maxHeight: 500))
     HStack(spacing: 16) {
       Label(L10n.text("Actual Weight"), systemImage: "minus")
         .foregroundStyle(AllocationStyle.accent)
