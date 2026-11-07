@@ -19,7 +19,10 @@
     "groups"
   ],
   "native/Sources/CockpitApp/Features/Allocation/Views/*": [
-    "allocation"
+    "allocation",
+    "classification-editor",
+    "classification-editor-assignments",
+    "classification-editor-privacy"
   ],
   "native/Sources/CockpitApp/Features/Analysis/Views/*": [
     "trades"
@@ -52,7 +55,10 @@
     "dashboard",
     "payments",
     "watchlist",
-    "security-detail"
+    "security-detail",
+    "classification-editor",
+    "classification-editor-assignments",
+    "classification-editor-privacy"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -69,6 +75,9 @@
     "dashboard",
     "payments",
     "watchlist",
-    "security-detail"
+    "security-detail",
+    "classification-editor",
+    "classification-editor-assignments",
+    "classification-editor-privacy"
   ]
 }

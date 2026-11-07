@@ -1,5 +1,7 @@
 import AppKit
 import AppContracts
+import DesignSystem
+import FeatureAllocation
 import PortfolioIO
 import PortfolioCore
 import PortfolioPersistence
@@ -17,6 +19,9 @@ import SwiftUI
   static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities)]
+    + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy"].map {
+      Scene(id: $0, section: .allocation)
+    }
 
   static func runIfRequested() -> Bool {
     let arguments = Array(CommandLine.arguments.dropFirst())
@@ -66,6 +71,16 @@ import SwiftUI
           DashboardColumn(widgets: [DashboardWidget(type: "INVESTED_CAPITAL"), DashboardWidget(type: "DELTA")]),
         ])]
       }
+      if scene.id.hasPrefix("classification-editor") {
+        document.taxonomies = [Taxonomy(
+          id: "screenshot-classification", name: "Cockpit Example",
+          root: Classification(id: "screenshot-root", name: "Cockpit Example", weight: "10000", children: [
+            Classification(id: "screenshot-securities", name: L10n.text("Securities"), weight: "7000",
+              assignments: document.securities.map { ClassificationAssignment(vehicleId: $0.id, weight: "10000") }),
+            Classification(id: "screenshot-accounts", name: L10n.text("Accounts"), weight: "3000",
+              assignments: document.accounts.map { ClassificationAssignment(vehicleId: $0.id, weight: "10000") }),
+          ]))]
+      }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
       let model = scene.section == nil
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
@@ -76,7 +91,21 @@ import SwiftUI
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
       let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
-      let view = RootView(model: model, hidesFinancialValues: .constant(false), screenshotSecurity: security)
+      let view = RootView(
+        model: model, hidesFinancialValues: .constant(scene.id == "classification-editor-privacy"),
+        screenshotSecurity: security)
+        .overlay {
+          if scene.id.hasPrefix("classification-editor") {
+            Color.black.opacity(0.18)
+            TaxonomySheet(
+              row: document.taxonomies.first, model: model,
+              selectedCategory: scene.id == "classification-editor-assignments" ? "screenshot-securities" : nil,
+              onSave: { _ in })
+              .environment(\.hidesFinancialValues, scene.id == "classification-editor-privacy")
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+        }
         .environment(\.colorScheme, .light)
         .environment(\.controlActiveState, .inactive)
         .transaction { $0.animation = nil; $0.disablesAnimations = true }
