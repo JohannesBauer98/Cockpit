@@ -74,7 +74,7 @@ func finTechUnits(_ body: String, currency: String, fx: FinTechFX?, omitsForeign
     return units
 }
 
-private func finTechPurchaseRefund(_ text: String, body: String) throws -> String? {
+func finTechPurchaseRefund(_ text: String, body: String) throws -> String? {
     guard let tax = try finTechMoney(body, label: "\\*\\*Einbeh\\. Steuer", required: false),
           decimalValue(tax.amount) < 0 else { return nil }
     guard tax.currency == "EUR", text.contains("negative Werte bedeuten Steuererstattung") else {
@@ -111,6 +111,18 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     var result = ImportPreview(source: "Flatex / FinTech Group Bank")
     do {
         guard regexFirst(text, "(?i)Storno|Stornierung|Reklassifiz") == nil else { throw PortfolioIOError.invalid("Flatex-Storno benötigt die ursprüngliche Buchung") }
+        if regexFirst(text, "^Stamp Duty aus Dividenden-Reinvestment$", options: .anchorsMatchLines) != nil {
+            try appendFinTechReinvestmentFee(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^Stockdividende$", options: .anchorsMatchLines) != nil {
+            try appendFinTechStockDividend(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^Rechnungsabschluss: \(pdfDay) - \(pdfDay)$", options: .anchorsMatchLines) != nil {
+            try appendFinTechInterestClosing(text, context: context, result: &result)
+            return result
+        }
         if regexFirst(text, "^Kontoauszug Nr", options: .anchorsMatchLines) != nil {
             if regexFirst(text, "^Kontoauszug Nr\\.: [0-9]+/[0-9]{4}$", options: .anchorsMatchLines) != nil {
                 try appendFinTechWrappedCashStatement(text, context: context, result: &result)
@@ -150,6 +162,11 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         }
         if regexFirst(text, "^Spitzenregulierung in ", options: .anchorsMatchLines) != nil {
             try appendFinTechFractionalSale(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "^Wertpapierabrechnung Kauf$", options: .anchorsMatchLines) != nil,
+           regexFirst(text, "^Ausgef.hrt[: ]+\(pdfNumber) (?:EUR|USD)(?: |$)", options: .anchorsMatchLines) != nil {
+            try appendFinTechNominalPurchase(text, context: context, result: &result)
             return result
         }
         if regexFirst(text, "^(?:Dividendengutschrift(?: f.r .*Wertpapiere)?|Ertragsmitteilung - aussch.ttender/teilthesaurierender Fonds)$", options: .anchorsMatchLines) != nil,
