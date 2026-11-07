@@ -40,6 +40,9 @@ func runPostfinanceChecks() throws -> Int {
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("postfinance.pp-0.90.0.json")))
+  let mixedReport = try JSONDecoder().decode(
+    Report.self,
+    from: Data(contentsOf: root.appendingPathComponent("account-mixed.pp-0.90.0.json")))
   func fixture(_ name: String) throws -> String {
     String(
       decoding: try Data(contentsOf: root.appendingPathComponent("fixtures/" + name)), as: UTF8.self
@@ -57,13 +60,12 @@ func runPostfinanceChecks() throws -> Int {
     "Kontoauszug01.txt": "Seitenfolge",
     "Kontoauszug03.txt": "Zwischensaldo",
     "Kontoauszug04.txt": "Seitenfolge",
-    "Kontoauszug05MitTwintKauf.txt": "nicht zugeordnete Buchungsart",
     "Kontoauszug06.txt": "Seitenfolge",
     "Kontoauszug7MitPFPay.txt": "Endsaldo",
   ]
   var checks = 0
   var failures: [String] = []
-  for sample in report.cases {
+  for sample in report.cases.filter({ $0.file != "Kontoauszug05MitTwintKauf.txt" }) + mixedReport.cases {
     do {
       let currency = sample.transactions.first?.currency ?? "EUR"
       let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: currency)
@@ -109,7 +111,7 @@ func runPostfinanceChecks() throws -> Int {
           "Typ, Betrag oder Stückzahl: \(actual.type), \(actual.amount), \(actual.shares)")
         try require(
           actual.date == date(expected.date) && actual.exDate == date(expected.exDate)
-            && actual.note == expected.note,
+            && actual.note == expected.note.flatMap({ $0.isEmpty ? nil : $0 }),
           "Datum oder Notiz: \(actual.date), \(actual.exDate ?? "") \(actual.note ?? "")")
         try require(
           security?.isin == expected.isin && security?.wkn == expected.wkn
@@ -193,6 +195,25 @@ func runPostfinanceChecks() throws -> Int {
   let dividend = try fixture("Dividende01.txt")
   let statement = try fixture("Kontoauszug02.txt")
   let interest = try fixture("Zinsabschluss02.txt")
+  let mixed = try fixture("Kontoauszug05MitTwintKauf.txt")
+  let mixedPreview = parsePDFText(mixed, context: ImportContext(accountId: "a", accountCurrency: "CHF"))
+  try require(mixedPreview.errors.isEmpty && mixedPreview.transactions.count == 27
+    && mixedPreview.securities.isEmpty && (mixedPreview.skippedItems ?? []).isEmpty
+    && mixedPreview.warnings.contains { $0.contains("3 securities cash rows") && $0.contains("-100.37 CHF") },
+    "A mixed PostFinance account statement reconciles every cash row, imports the original 27 bookings and discloses separate securities statements")
+  checks += 1
+  for (before, after) in [("NETTOAUSSCHÜTTUNG 16.35", "NETTOAUSSCHÜTTUNG 16.36"),
+                          ("FONDSANTEILEN 16.39", "FONDSANTEILEN 17.39"),
+                          ("Total 8 982.15 11 200.90", "Total 8 982.16 11 200.90"),
+                          ("ISIN LU0245329841", "Missing security reference"),
+                          ("31.12.24 Kontostand 5 780.67", "31.12.24 Kontostand 5 780.68"),
+                          ("ZINSABSCHLUSS 01.01.2024 -  0.00 31.12.24 \n31.12.2024", "ZINSABSCHLUSS 01.01.2024 -  0.00 31.12.24 \nMissing period end")] {
+    let changed = mixed.replacingOccurrences(of: before, with: after)
+    let rejected = parsePDFText(changed, context: ImportContext(accountId: "a", accountCurrency: "CHF"))
+    try require(changed != mixed && !rejected.errors.isEmpty && rejected.transactions.isEmpty && rejected.securities.isEmpty,
+                "Mixed PostFinance cash statements reject conflicting rows, totals, identities or period details atomically")
+    checks += 1
+  }
   let invalid = [
     buy.replacingOccurrences(of: "1.08279", with: "1.10279"),
     buy.replacingOccurrences(of: "Lasten", with: "Gunsten"),
