@@ -43,6 +43,7 @@ import SwiftUI
         "interfaceLanguage": language, "AppleLanguages": [language],
         "AppleLocale": language == "de" ? "de_DE" : "en_GB",
         "hidesFinancialValues": false, "showsInactiveAssets": false, "costMethod": "fifo",
+        "bookingCSVPresetsV1": Data(),
       ], forName: UserDefaults.argumentDomain)
       NSTimeZone.default = TimeZone(secondsFromGMT: 0)!
       let app = NSApplication.shared
