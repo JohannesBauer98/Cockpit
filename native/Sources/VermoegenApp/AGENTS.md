@@ -1,5 +1,7 @@
-# Application module instructions
+# Application instructions
 
-Keep window and process lifecycle in the SwiftUI scene. Place session state and document operations under [Session](Session/README.md), screens under [Views](Views/README.md), and translations under `Resources`. Keep domain calculations in PortfolioCore.
+AppShell owns window/process composition, document sessions, dialogs and background task lifetimes. Each Features/<Name> directory is an independent target with State and Views; peer feature imports are forbidden. DesignSystem owns reusable presentation, shared reporting adapters and split editor implementations. AppContracts owns document protocols, report selections and localization resources; AppInterface is a frozen compatibility bridge for existing screens. New feature state receives DocumentReading/DocumentEditing rather than AppModel or a concrete session.
 
-Use English source copy with `L10n.text` and add German translations under `Resources/de.lproj`. Use a context key when two translations share the same English label. Keep `L10n.legacyText` for labels that still come from stored data or legacy format values. Keep privacy-aware rendering on `FinancialValue` and `FinancialContent`. Guard asynchronous writes with the document identity and revision used to start the operation. Check new application behavior through `python3 native/UITests/check.py` and the running app.
+Keep document writes atomic through the store. Guard asynchronous writes and drafts with document identity and revision, and cancel document work when switching portfolios. Materialized reporting data must never be persisted. Keep financial algorithms in Core. Use English source copy through L10n and German resources under native/Modules/App/AppContracts/Resources. Preserve FinancialValue/FinancialContent privacy rendering.
+
+Use factory/ownership.json for the owning checks. Run `python3 tools/check-app-boundaries.py`, `python3 native/UITests/check.py`, the relevant native suites and an isolated example-portfolio app smoke test.

@@ -1,0 +1,161 @@
+import AppContracts
+import Combine
+import DesignSystem
+import FeatureBookings
+import FeatureImports
+import FeaturePlanning
+import FeatureSecurities
+import FeatureSettings
+import Foundation
+import PortfolioCore
+import PortfolioIO
+
+@testable import VermoegenApp
+
+@MainActor private final class FeatureDocument: DocumentEditing {
+  var document: PortfolioDocument
+  var documentIdentity = UUID()
+  var documentRevision: Int64 = 1
+  var databaseReady = true
+  var error: String?
+  var status = ""
+  var writes = 0
+  init(_ document: PortfolioDocument) { self.document = document }
+  func saveDocument(_ updated: PortfolioDocument, description: String, statusMessage: String?)
+    -> Bool
+  {
+    document = updated
+    documentRevision += 1
+    writes += 1
+    error = nil
+    return true
+  }
+  func updateDocument(
+    _ description: String, statusMessage: String?, _ edit: (inout PortfolioDocument) throws -> Void
+  ) -> Bool {
+    var updated = document
+    do {
+      try edit(&updated)
+      return saveDocument(updated, description: description, statusMessage: statusMessage)
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
+  }
+}
+
+struct FeatureBoundarySuite: ViewCheckSuite {
+  static let name = "view.feature.boundaries"
+  @MainActor static func run() throws {
+    let document = FeatureDocument(
+      PortfolioDocument(accounts: [Account(id: "cash", name: "Cash", currency: "EUR")]))
+    let bookings = BookingsStore()
+    bookings.model = document
+    let deposit = Transaction(
+      id: "deposit", ownerType: "account", ownerId: "cash", type: "DEPOSIT",
+      date: "2025-01-01", amount: "23.45", currency: "EUR", shares: "0")
+    try require(
+      bookings.saveTransaction(deposit) && document.document.transactions == [deposit],
+      "Booking state writes through a DocumentEditing test double without AppModel")
+    let stamp = DocumentStamp(document)
+    try require(
+      !bookings.deleteTransactions(
+        [deposit.id], expectedIdentity: UUID(), expectedRevision: stamp.revision)
+        && document.writes == 1, "A foreign document identity cannot delete the selection")
+    try require(
+      !bookings.deleteTransactions(
+        [deposit.id], expectedIdentity: stamp.identity, expectedRevision: stamp.revision - 1)
+        && document.writes == 1, "A stale revision cannot delete the selection")
+    try require(
+      bookings.deleteTransactions(
+        [deposit.id], expectedIdentity: stamp.identity, expectedRevision: stamp.revision)
+        && document.document.transactions.isEmpty,
+      "The current selection deletes through the document contract")
+    var settings = SettingsDraft(document: document.document)
+    settings.currency = "usd"
+    try require(
+      settings.save(in: document) && document.document.baseCurrency == "USD",
+      "The settings draft preserves existing currency normalization")
+    let writes = document.writes
+    settings.currency = "invalid"
+    try require(
+      !settings.save(in: document) && document.writes == writes
+        && document.document.baseCurrency == "USD",
+      "An invalid settings draft leaves the document unchanged")
+    let planning = PlanningStore()
+    planning.model = document
+    planning.runDuePlans()
+    try require(
+      document.writes == writes,
+      "Planning state without due plans leaves the supplied document unchanged")
+    let active = Security(id: "active", name: "Example AG", currency: "EUR", isin: "DE1234567890")
+    let inactive = Security(id: "inactive", name: "Example retired", currency: "EUR", retired: true)
+    try require(
+      SecurityFilter(search: "1234", visibility: .active, members: nil).includes(active),
+      "Security filtering searches security identifiers without a view")
+    try require(
+      !SecurityFilter(search: "Example", visibility: .active, members: nil).includes(inactive),
+      "The default security filter excludes inactive assets")
+    try require(
+      !SecurityFilter(search: "", visibility: .all, members: []).includes(active),
+      "An empty watchlist remains an empty selection")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let previousCostMethod = UserDefaults.standard.object(forKey: "costMethod")
+    defer {
+      if let previousCostMethod {
+        UserDefaults.standard.set(previousCostMethod, forKey: "costMethod")
+      } else {
+        UserDefaults.standard.removeObject(forKey: "costMethod")
+      }
+    }
+    let model = AppModel(dataDirectory: directory, catalogDefaults: nil)
+    var observations = 0
+    let subscription = model.objectWillChange.sink { observations += 1 }
+    model.reportSettings.costMethod = "moving-average"
+    try require(
+      observations > 0 && model.costMethod == "moving-average",
+      "Owned report settings forward observation to the compatibility interface")
+    withExtendedLifetime(subscription) {}
+    let database = directory.appendingPathComponent("document.sqlite")
+    model.createDatabase(database)
+    let saved = PortfolioDocument(accounts: [
+      Account(id: "original", name: "Original", currency: "EUR")
+    ])
+    try require(model.saveDocument(saved), "The composed session saves the isolated document")
+    let input = directory.appendingPathComponent("replacement.xml")
+    try exportPortfolioXML(
+      PortfolioDocument(accounts: [Account(id: "replacement", name: "Replacement", currency: "EUR")]
+      )
+    )
+    .write(to: input, atomically: true, encoding: .utf8)
+    let beforePrompt = DocumentStamp(model)
+    var prompted = false
+    model.documentSession.confirmXMLReplacement = { imported, url in
+      prompted = imported.accounts.first?.id == "replacement" && url == input
+      return false
+    }
+    model.importXML(input)
+    try require(
+      prompted && DocumentStamp(model) == beforePrompt && model.document.accounts == saved.accounts,
+      "Cancelling an injected replacement prompt leaves the document and revision unchanged")
+    model.documentSession.confirmXMLReplacement = { [weak model] _, _ in
+      model?.endDatabaseSession()
+      return true
+    }
+    model.importXML(input)
+    model.openDatabase(database)
+    try require(
+      model.document.accounts == saved.accounts,
+      "A document invalidated during confirmation cannot commit the imported replacement")
+    model.endDatabaseSession()
+    model.documentSession.confirmXMLReplacement = nil
+    var captured: URL?
+    let backup = DatabaseBackupRequest { captured = $0 }
+    let target = directory.appendingPathComponent("backup.sqlite")
+    try backup.write(to: target)
+    try require(
+      captured == target,
+      "File panels receive a captured backup operation without exposing the store")
+  }
+}

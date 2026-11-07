@@ -26,6 +26,7 @@ icon = verified_app_icon(ROOT)
 sdk = macos_sdk()
 environment = swift_environment()
 subprocess.run(["python3", str(ROOT / "tools/generate-pdf-registry.py"), "--check"], check=True)
+subprocess.run(["python3", str(ROOT / "tools/check-app-boundaries.py")], check=True)
 common = swiftpm_command("build", sdk) + ["-c", configuration]
 subprocess.run(common + ["--product", "Vermoegen"], env=environment, check=True, cwd=ROOT)
 binary_directory = Path(subprocess.check_output(common + ["--show-bin-path"], env=environment, text=True, cwd=ROOT).strip().splitlines()[-1])
@@ -34,7 +35,11 @@ contents = bundle / "Contents"
 (contents / "MacOS").mkdir(parents=True, exist_ok=True)
 (contents / "Resources").mkdir(parents=True, exist_ok=True)
 shutil.copy2(binary_directory / "Vermoegen", contents / "MacOS" / "Vermoegen")
-localizations = "Vermoegen_VermoegenApp.bundle"
+# Remove the superseded resource target when updating an existing output bundle.
+legacy_localizations = contents / "Resources" / "Vermoegen_VermoegenApp.bundle"
+if legacy_localizations.is_dir():
+    shutil.rmtree(legacy_localizations)
+localizations = "Vermoegen_AppContracts.bundle"
 shutil.copytree(
     binary_directory / localizations, contents / "Resources" / localizations, dirs_exist_ok=True)
 shutil.copy2(icon, contents / "Resources" / "Vermoegen.icns")

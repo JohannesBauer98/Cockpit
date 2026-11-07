@@ -86,3 +86,16 @@ Native suites implement `CheckSuite` in their owning check file. Add a unique do
 Reference work packages live under `reference/cases/`. Run `python3 tools/generate-reference-catalog.py --check` to validate manifest ownership, checksums and registered suites. `tools/new.py case <domain>/<id> --module <module> --suite <suite>` creates a pending case from the template. Existing PP source labels resolve through generated aliases; new checks should use logical case IDs and artifact keys.
 
 PDF adapters live in `native/Modules/Importers/PDF`. Start one with `python3 tools/new.py pdf-adapter NewBank --module io.pdf --suite io.pdf.newbank`; it creates the adapter, its check and its pending reference case in their owning folders. Choose an unused dispatch priority before the fallback. Regenerate `tools/generate-pdf-registry.py`, the check registry and the reference catalog before running the focused suite. `PP_CHECK_SUITES=io.pdf.dispatch python3 tools/check-native.py` checks frozen routing, allowed overlaps and input hashes.
+
+## Create a feature work package
+
+```sh
+python3 tools/new.py feature ExampleFeature
+python3 tools/generate-view-registry.py
+python3 tools/check-app-boundaries.py
+PP_VIEW_SUITES=view.examplefeature python3 native/UITests/check.py
+```
+
+The template creates State, Views, a local guide and a smoke suite under UITests/ExampleFeature. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the screen in AppShell when ready. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Share reusable presentation through DesignSystem and put financial rules in Core. Localization resources live under native/Modules/App/AppContracts/Resources.
+
+Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.

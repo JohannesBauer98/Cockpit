@@ -1,0 +1,21 @@
+import AppContracts
+import Feature{{TYPE}}
+import Foundation
+import PortfolioCore
+
+@MainActor private final class {{TYPE}}Document: DocumentReading {
+  let document = PortfolioDocument()
+  let documentIdentity = UUID()
+  let documentRevision: Int64 = 7
+  let databaseReady = true
+}
+
+struct {{TYPE}}SmokeSuite: ViewCheckSuite {
+  static let name = "{{SUITE}}"
+  @MainActor static func run() async throws {
+    let document = {{TYPE}}Document()
+    let state = {{TYPE}}State(document: document)
+    try require(state.stamp == DocumentStamp(document) && state.securityCount == 0,
+                "{{TYPE}} state reads the supplied document without a window")
+  }
+}
