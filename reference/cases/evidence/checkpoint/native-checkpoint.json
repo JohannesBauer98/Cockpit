@@ -1,79 +1,72 @@
 {
-  "checkedAt": "2026-11-06T14:44:13.846616+00:00",
-  "runId": "20261106T142810Z-a39e120f",
+  "checkedAt": "2026-11-07T20:12:51.080631+00:00",
+  "runId": "20261107T195740Z-c9014cdb",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "8f894a71e510bf552c59cc97771fb24ef7dd1922abacae112dd3a47bf079623d",
+  "sourceTreeSha256": "4387ae03bdb9b5ee6c986500ee51f13bd912650c764bd80e7869a155385406b9",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded",
   "appVersion": "0.3.0",
   "appBuildNumber": "4",
-  "releaseBinarySha256": "e4d022d21382b0bd2a2b755a63207f22430cb1153556ee5c97760739a93644de",
-  "releaseInfoPlistSha256": "ac3d70d7c5c031747bf837edc0c0b6e3bf61b835143ff060f898dc2761d20dc7",
+  "releaseBinarySha256": "56b44f440d833843c7444b41eee0d57597801fe5b9239c5be7fadd0351a9465e",
+  "releaseInfoPlistSha256": "402e89eb0c7b5b54801231dce3614d9fd70b5edfa8fb622e9a8eace3e7ffc25e",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
-    "total": 29598,
-    "core": 1321,
-    "xmlAndImports": 26945,
+    "total": 37762,
+    "core": 1340,
+    "xmlAndImports": 35090,
     "sqlite": 87,
     "marketData": 1238,
     "authentication": 7,
     "privateOriginalComparisons": 0
   },
-  "nativeViewAssertions": 1635,
+  "nativeViewAssertions": 1764,
   "optimizedNativeChecks": {
-    "total": 29598,
-    "core": 1321,
-    "xmlAndImports": 26945,
+    "total": 37762,
+    "core": 1340,
+    "xmlAndImports": 35090,
     "sqlite": 87,
     "marketData": 1238,
     "authentication": 7,
     "privateOriginalComparisons": 0
   },
-  "factoryChecks": "passed",
-  "factoryUnitTests": 19,
   "optionalChecksEnabled": [
     "PP_LOCAL_OAUTH_CHECK"
   ],
   "logs": {
-    "factory": {
-      "path": ".local/releases/20261106T142810Z-a39e120f/factory.log",
-      "sha256": "96c5c008fe46f5590b71a4c84053c1ec218c084c71a60d2e5a02511b9d9907c5",
-      "exitCode": 0
-    },
-    "factory-tests": {
-      "path": ".local/releases/20261106T142810Z-a39e120f/factory-tests.log",
-      "sha256": "efeacb4652b3c5f2342bb341a79730bcc604d2e7b7bac9af9dcf49bce7bbad46",
+    "release-tool-tests": {
+      "path": ".local/releases/20261107T195740Z-c9014cdb/release-tool-tests.log",
+      "sha256": "ca76ae23d74a4f8311220fb98bf9133410292fe2127b0b3238e002043c23db77",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261106T142810Z-a39e120f/native-checks.log",
-      "sha256": "80e3f73161fad41f86f8e8e4e3d6836ddb551b3f38bfd9a2306da52632ea5486",
+      "path": ".local/releases/20261107T195740Z-c9014cdb/native-checks.log",
+      "sha256": "3e5f507aff41baeab19a308027c2c16cb8220f28824496c86e28b63d894f2dd6",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261106T142810Z-a39e120f/optimized-native-checks.log",
-      "sha256": "45cd10fa55a141666ed03404aac27e243079d612a11e38050a49124326181c94",
+      "path": ".local/releases/20261107T195740Z-c9014cdb/optimized-native-checks.log",
+      "sha256": "cbdbc498fc383d1e99fe0e72407c462c9b370ddfc363b917983e021c9b7b75d2",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261106T142810Z-a39e120f/view-checks.log",
-      "sha256": "98220f93520f062669831eeb37d394279d70ae2103421093af2596eab5215d49",
+      "path": ".local/releases/20261107T195740Z-c9014cdb/view-checks.log",
+      "sha256": "a6bafa5b1263ae86a956bf0ee9d35b163bf6cd726e6898a52344172abfdbc5b8",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261106T142810Z-a39e120f/release-build.log",
-      "sha256": "396fe5c6a2d00eb7fad4e755b98646d444477961fd9ec245d503d0fcf560b504",
+      "path": ".local/releases/20261107T195740Z-c9014cdb/release-build.log",
+      "sha256": "a95cb7b90ef64d03a30872bf560e80d7c90bcfb2fc07012578c858cadc002185",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261106T142810Z-a39e120f/signature.log",
+      "path": ".local/releases/20261107T195740Z-c9014cdb/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "24109879f8735f5116c32afcf89045a8cfabfb72470f8b8dd39c78b34895cfe9",
+  "verificationInputsSha256": "3abcd655534e2b7bae263b26780fd48090e8978728d26b59713b44e415ceffac",
   "exampleXmlSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
   "optionalInputSha256": {},
   "limitations": [
@@ -531,6 +524,28 @@
       "Ein lokaler Mac mit macOS 27.0.1. Die Mindestversion 14 wurde nicht ausgeführt."
     ]
   },
+  "release030GUISmokeEvidence": {
+    "checkedAt": "2026-11-06T14:34:48.051563+00:00",
+    "appVersion": "0.3.0",
+    "appBuildNumber": "4",
+    "platform": "macOS 27.0.1 arm64",
+    "fixture": "Vermoegen_Example.xml",
+    "scope": [
+      "Created a portfolio in a separate SQLite test directory and imported the example through the File menu.",
+      "Observed the imported portfolio in Overview and confirmed SQLite quick_check returned ok.",
+      "Confirmed English startup copy and English selected in the language picker on a fresh instance after the picker fix."
+    ]
+  },
+  "release030DiskImageEvidence": {
+    "file": "Vermoegen-0.3.0-macOS-arm64.dmg",
+    "sha256": "769eb195811c35e9c59a626821e40c3a30dbc45f1bc94148c690c7fb4971d3be",
+    "embeddedBinarySha256": "e4d022d21382b0bd2a2b755a63207f22430cb1153556ee5c97760739a93644de",
+    "appVersion": "0.3.0",
+    "appBuildNumber": "4",
+    "architecture": "arm64",
+    "diskImageVerification": "passed",
+    "adHocSignatureVerification": "passed"
+  },
   "historicalProviderChecks": {
     "checkedAt": "2026-11-05T23:52:54.099639+00:00",
     "livePublicFeeds": {
@@ -570,28 +585,5 @@
     "total": 960,
     "mismatchesAmongAccepted": 0,
     "reportSha256": "ebeeedbd4eb01aa8bb0a3e1341afb39903ebf54f138d68122f6e7c8926604805"
-  },
-  "release030GUISmokeEvidence": {
-    "checkedAt": "2026-11-06T14:34:48.051563+00:00",
-    "appVersion": "0.3.0",
-    "appBuildNumber": "4",
-    "platform": "macOS 27.0.1 arm64",
-    "fixture": "Vermoegen_Example.xml",
-    "scope": [
-      "Created a portfolio in a separate SQLite test directory and imported the example through the File menu.",
-      "Observed the imported portfolio in Overview and confirmed SQLite quick_check returned ok.",
-      "Confirmed English startup copy and English selected in the language picker on a fresh instance after the picker fix."
-    ]
-  },
-  "release030DiskImageEvidence": {
-    "file": "Vermoegen-0.3.0-macOS-arm64.dmg",
-    "sha256": "769eb195811c35e9c59a626821e40c3a30dbc45f1bc94148c690c7fb4971d3be",
-    "embeddedBinarySha256": "e4d022d21382b0bd2a2b755a63207f22430cb1153556ee5c97760739a93644de",
-    "appVersion": "0.3.0",
-    "appBuildNumber": "4",
-    "architecture": "arm64",
-    "diskImageVerification": "passed",
-    "adHocSignatureVerification": "passed"
-  },
-  "checkpointFinalization": "Recorded from the completed verification logs after restoring README.md to its original bytes. The snapshot guard reported the documentation edit after the build and signature commands had passed. All other tracked verification inputs retained their pre-run contents."
+  }
 }

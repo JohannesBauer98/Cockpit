@@ -70,10 +70,6 @@
     {
       "path": "tools/oracle/run-dividends.py",
       "sha256": "6c4527bb7967390ad433f34ed1b26c8728c7595dab1baef031e22a8cb97f904c"
-    },
-    {
-      "path": "NOTICE",
-      "sha256": "6c03f57a6a7701fed7d693ac7d277e0386027453d01e589995c4d067b3454497"
     }
   ]
 }
