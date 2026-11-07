@@ -1,15 +1,15 @@
 {
-  "checkedAt" : "2026-11-07T16:16:03Z",
+  "checkedAt" : "2026-11-07T16:52:21Z",
   "corrected" : 8,
   "implementation" : "Native Swift PortfolioIO",
-  "matched" : 2215,
+  "matched" : 2216,
   "mismatches" : [
 
   ],
   "passed" : true,
   "protectedOriginalOutcomes" : {
     "failed-item" : 160,
-    "financial-output" : 129,
+    "financial-output" : 128,
     "parser-error" : 1,
     "skip-only" : 2
   },
@@ -16842,12 +16842,8 @@
           "status" : "unsupported"
         },
         {
-          "errors" : [
-            "PostFinance: Kontoauszug enthält eine nicht zugeordnete Buchungsart"
-          ],
           "file" : "Kontoauszug05MitTwintKauf.txt",
-          "originalOutcome" : "financial-output",
-          "status" : "unsupported"
+          "status" : "matched"
         },
         {
           "errors" : [
@@ -16906,7 +16902,7 @@
           "status" : "matched"
         }
       ],
-      "matched" : 26,
+      "matched" : 27,
       "originalProvenance" : {
         "compilerSha256" : "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
         "coreJarSha256" : "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
@@ -25097,5 +25093,5 @@
   "skipped" : 20,
   "sourceCommit" : "789cbb149c2d891d9c353dbac467a15f91e5890b",
   "total" : 2535,
-  "unsupported" : 292
+  "unsupported" : 291
 }
