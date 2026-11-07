@@ -212,7 +212,7 @@ package struct GroupedAccountsPage: View {
         if portfolioGroupHasSharedOwnerID(group, in: document) {
           Text(
             L10n.text(
-              "An account and a portfolio share an ID. This group can only be saved in Vermögen."
+              "An account and a portfolio share an ID. This group can only be saved in Cockpit."
             )
           )
           .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 14)

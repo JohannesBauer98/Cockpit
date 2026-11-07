@@ -473,7 +473,7 @@
 "Diagrammprofile gespeichert" = "Chart profiles saved";
 "Diagrammreihen" = "Chart Series";
 "Die Anlageklasse gilt für die Historie und den letzten Kurs von Sifting." = "The asset class applies to both historical quotes and the latest quote from Sifting.";
-"Die Anmeldung öffnet deinen Browser. Vermögen speichert die Zugangsdaten im eigenen macOS-Schlüsselbundeintrag." = "Signing in opens your browser. Vermögen stores the credentials in its own macOS Keychain entry.";
+"Die Anmeldung öffnet deinen Browser. Vermögen speichert die Zugangsdaten im eigenen macOS-Schlüsselbundeintrag." = "Signing in opens your browser. Cockpit stores the credentials in its own macOS Keychain entry.";
 "Die Auswahl der Vermögen konnte nicht gespeichert werden: %@" = "Could not save the recent portfolios: %@";
 "Die Auswahl enthält inzwischen entfernte Wertpapiere." = "The selection includes securities that have been removed.";
 "Die Buchung enthält mehrere importierte Umrechnungseinheiten." = "The transaction contains multiple imported currency conversion entries.";
@@ -541,7 +541,7 @@
 "Diese Datenreihe wird für Erträge noch nicht ausgewertet." = "Income reporting for this data series is not yet supported.";
 "Diese Datenreihe wird noch nicht ausgewertet." = "This data series is not yet supported.";
 "Diese Einstandsmethode wird für abgeschlossene Trades noch nicht ausgewertet." = "This cost basis method is not yet supported for closed trades.";
-"Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne." = "This setting is used for PP XML exchange. Vermögen displays shades of green.";
+"Diese Einstellung wird beim PP-XML-Austausch verwendet. Vermögen zeigt Grüntöne." = "This setting is used for PP XML exchange. Cockpit displays shades of green.";
 "Diese Ertragsdatenreihe wird noch nicht ausgewertet." = "This income data series is not yet supported.";
 "Diese Kontengruppe wurde inzwischen geändert." = "This account group has changed.";
 "Diese Notiz fehlt." = "This note is missing.";
@@ -588,7 +588,7 @@
 "Ein Kauf importiert" = "One purchase imported";
 "Ein Kurslimit muss größer als null sein." = "A price limit must be greater than zero.";
 "Ein Wertpapier wurde seit der Vorschau geändert oder ist mehrfach enthalten." = "A security changed since the preview was created or appears more than once.";
-"Ein ausgewähltes Konto oder Depot teilt seine ID. Diese Gruppe bleibt in Vermögen und in SQLite-Sicherungen erhalten. Der PP-XML-Export ist gesperrt." = "A selected account or portfolio shares its ID. This group is saved in Vermögen and in SQLite backups. PP XML export is unavailable.";
+"Ein ausgewähltes Konto oder Depot teilt seine ID. Diese Gruppe bleibt in Vermögen und in SQLite-Sicherungen erhalten. Der PP-XML-Export ist gesperrt." = "A selected account or portfolio shares its ID. This group is saved in Cockpit and in SQLite backups. PP XML export is unavailable.";
 "Ein importierter Jahreszusatz ist unbekannt." = "An imported annual summary option is unknown.";
 "Ein importierter Monatszusatz ist unbekannt." = "An imported monthly summary option is unknown.";
 "Ein unbekannter importierter Zusatz bleibt erhalten." = "An unknown imported summary option is preserved.";
@@ -596,8 +596,8 @@
 "Eindeutig" = "Unambiguous";
 "Eine Anlage darf insgesamt höchstens zu 100 % zugeordnet werden." = "Total assignments for an asset cannot exceed 100%.";
 "Eine Gruppe kann Konten und Depots aus deinem Portfolio gemeinsam auswerten." = "Return";
-"Eine Vermögen-Datenbank öffnen" = "Open a Vermögen database";
-"Eine Vermögen-Datenbanksicherung auswählen. Der aktuelle Stand bleibt über Rückgängig erreichbar." = "Choose a Vermögen database backup. You can restore the current state with Undo.";
+"Eine Vermögen-Datenbank öffnen" = "Open a Cockpit database";
+"Eine Vermögen-Datenbanksicherung auswählen. Der aktuelle Stand bleibt über Rückgängig erreichbar." = "Choose a Cockpit database backup. You can restore the current state with Undo.";
 "Einfache Zuordnung" = "Simple Assignment";
 "Eingelesen" = "Read";
 "Einheitsrisikolinie" = "Unit Risk Line";
@@ -838,8 +838,8 @@
 "Identisch" = "Identical";
 "Im Finder zeigen" = "Show in Finder";
 "Im Prüfzeitraum liegen keine historischen Kurse vor." = "No historical quotes in the review period.";
-"Im Vermögen suchen" = "Search Vermögen";
-"Im Vermögen suchen (⌘K)" = "Search Vermögen (⌘K)";
+"Im Vermögen suchen" = "Search Cockpit";
+"Im Vermögen suchen (⌘K)" = "Search Cockpit (⌘K)";
 "Import & Export" = "Import & Export";
 "Importfehler" = "Import errors";
 "Importhinweise" = "Import notes";
@@ -996,7 +996,7 @@
 "Konto in %@" = "Account in %@";
 "Konto konnte nicht berechnet werden" = "Could not calculate account values";
 "Konto oder Depot" = "Account or Portfolio";
-"Konto und Depot teilen eine ID. Diese Gruppe kann nur in Vermögen gespeichert werden." = "An account and a portfolio share an ID. This group can only be saved in Vermögen.";
+"Konto und Depot teilen eine ID. Diese Gruppe kann nur in Vermögen gespeichert werden." = "An account and a portfolio share an ID. This group can only be saved in Cockpit.";
 "Konto · " = "Account · ";
 "Konto · %@" = "Account · %@";
 "Konto öffnen" = "Open account";
@@ -1317,7 +1317,7 @@
 "Sparplanbuchungen erzeugt" = "Investment plan transactions generated";
 "Sparpläne" = "Investment Plans";
 "Speichern" = "Save";
-"Speicherort für ein neues Vermögen auswählen" = "Choose a location for a new Vermögen database";
+"Speicherort für ein neues Vermögen auswählen" = "Choose a location for a new Cockpit database";
 "Split übernehmen" = "Apply split";
 "Sprache" = "Language";
 "Sprache, Basiswährung, Wechselkurse und Änderungsverlauf." = "Interface language, base currency, exchange rates and change history.";
@@ -1652,7 +1652,7 @@
 "Änderungsverlauf" = "Change History";
 "Öffne ein vorhandenes Konto oder Depot und starte den Import erneut." = "Open an existing cash or portfolio and start the import again.";
 "Öffne eine vorhandene Datei oder lege ein neues Vermögen an." = "Open an existing file or create a new portfolio.";
-"Öffne eine vorhandene Vermögen-Datei oder lege ein neues Vermögen an." = "Open an existing Vermögen file or create a new portfolio.";
+"Öffne eine vorhandene Vermögen-Datei oder lege ein neues Vermögen an." = "Open an existing Cockpit file or create a new portfolio.";
 "Öffnen" = "Open";
 "Öffnet die Wertpapierdetails" = "Opens the security details";
 "Übernahme" = "Import";

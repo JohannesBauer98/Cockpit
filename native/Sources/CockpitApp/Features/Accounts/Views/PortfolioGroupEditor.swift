@@ -128,7 +128,7 @@ package struct PortfolioGroupEditor: View {
         if !sharedIDs.isDisjoint(with: accounts.union(portfolios)) {
           Text(
             L10n.text(
-              "A selected account or portfolio shares its ID. This group is saved in Vermögen and in SQLite backups. PP XML export is unavailable."
+              "A selected account or portfolio shares its ID. This group is saved in Cockpit and in SQLite backups. PP XML export is unavailable."
             ))
         }
       }.font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

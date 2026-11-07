@@ -1,5 +1,5 @@
 import ReferenceCases
-@testable import VermoegenApp
+@testable import CockpitApp
 import CoreGraphics
 import CoreText
 import Foundation

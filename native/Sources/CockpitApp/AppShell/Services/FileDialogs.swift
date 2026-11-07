@@ -96,7 +96,7 @@ import UniformTypeIdentifiers
     panel.canChooseDirectories = false
     panel.allowsMultipleSelection = false
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
-    panel.message = L10n.text("Open a Vermögen database")
+    panel.message = L10n.text("Open a Cockpit database")
     if let entry { panel.directoryURL = entry.url.deletingLastPathComponent() }
     if panel.runModal() == .OK, let url = panel.url, identity == documentIdentity {
       openDatabase(url, replacing: entry)
@@ -107,7 +107,7 @@ import UniformTypeIdentifiers
     let panel = NSSavePanel()
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
     panel.nameFieldStringValue = L10n.text("My Portfolio.sqlite")
-    panel.message = L10n.text("Choose a location for a new Vermögen database")
+    panel.message = L10n.text("Choose a location for a new Cockpit database")
     let directory = dataDirectory.appendingPathComponent("Portfolios", isDirectory: true)
     do {
       try FileManager.default.createDirectory(
@@ -140,7 +140,7 @@ import UniformTypeIdentifiers
     let stamp = documentStamp
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.xml]
-    panel.nameFieldStringValue = "Vermoegen.xml"
+    panel.nameFieldStringValue = "Cockpit.xml"
     if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
       exportXML(url)
     }
@@ -152,7 +152,7 @@ import UniformTypeIdentifiers
     }
     let stamp = documentStamp
     let panel = NSSavePanel()
-    panel.nameFieldStringValue = "Vermoegen-\(Self.day(Date())).sqlite"
+    panel.nameFieldStringValue = "Cockpit-\(Self.day(Date())).sqlite"
     if panel.runModal() == .OK, let url = panel.url, requireCurrentDocument(stamp) {
       do {
         try backup.write(to: url)
@@ -175,7 +175,7 @@ import UniformTypeIdentifiers
     panel.allowsMultipleSelection = false
     panel.allowedContentTypes = [UTType(filenameExtension: "sqlite") ?? .data]
     panel.message = L10n.text(
-      "Choose a Vermögen database backup. You can restore the current state with Undo."
+      "Choose a Cockpit database backup. You can restore the current state with Undo."
     )
     if panel.runModal() == .OK, let url = panel.url {
       do {

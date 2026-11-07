@@ -1,16 +1,22 @@
 import AppContracts
 import SwiftUI
 
-@MainActor public func runVermoegenApp() {
-  VermoegenApp.main()
+@MainActor public func runCockpitApp() {
+  if Bundle.main.bundleIdentifier == AppIdentity.bundleIdentifier,
+    ProcessInfo.processInfo.environment["COCKPIT_DATA_DIR"] == nil,
+    Bundle.main.object(forInfoDictionaryKey: "CockpitDataDirectory") == nil
+  {
+    AppIdentity.migratePreferences()
+  }
+  CockpitApp.main()
 }
 
-private struct VermoegenApp: App {
+private struct CockpitApp: App {
   @StateObject private var model = AppModel()
   @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
   var body: some Scene {
-    Window("Vermögen", id: "portfolio") {
+    Window("Cockpit", id: "portfolio") {
       RootView(model: model, hidesFinancialValues: $hidesFinancialValues)
         .frame(minWidth: 1080, minHeight: 700)
         .background {

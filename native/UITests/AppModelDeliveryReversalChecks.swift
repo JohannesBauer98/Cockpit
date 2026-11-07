@@ -1,4 +1,4 @@
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -11,7 +11,7 @@ import PortfolioPersistence
     count += 1
   }
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
-    "vermoegen-delivery-reversal-" + UUID().uuidString)
+    "cockpit-delivery-reversal-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("deliveries.sqlite"))
   let security = Security(id: "asset", name: "Testwert", currency: "EUR")
