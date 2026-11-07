@@ -261,3 +261,9 @@ func runMarketDataChecks() throws -> Int {
   )
   return 46 + (try runECBQuoteChecks()) + (try runEurostatQuoteChecks()) + (try runLatestQuoteChecks())
 }
+
+struct MarketDataCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.providers"
+  static func run() async throws -> Int { try runMarketDataChecks() }
+}

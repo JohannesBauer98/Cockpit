@@ -58,12 +58,12 @@ def main():
         return
     paths = args.paths
     if not paths:
-        command = ['git', 'diff', '--name-only', '-z']
+        command = ['git', 'diff', '--no-renames', '--name-only', '-z']
         if args.base:
             command += [f'{args.base}...HEAD']
         paths = list(filter(None, subprocess.check_output(command, cwd=ROOT).decode().split('\0')))
         if not args.base:
-            for command in (['git', 'diff', '--cached', '--name-only', '-z'],
+            for command in (['git', 'diff', '--cached', '--no-renames', '--name-only', '-z'],
                             ['git', 'ls-files', '--others', '--exclude-standard', '-z']):
                 paths += list(filter(None, subprocess.check_output(command, cwd=ROOT).decode().split('\0')))
     result = plan(paths, args.full)
