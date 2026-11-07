@@ -1679,3 +1679,23 @@
 "Retrieval times refer to the latest requested update." = "Die Abrufzeiten beziehen sich auf die zuletzt angeforderte Aktualisierung.";
 "The last retrieval did not complete successfully." = "Der letzte Abruf wurde nicht vollständig erfolgreich abgeschlossen.";
 "Not recorded" = "Nicht aufgezeichnet";
+
+"%@ categories" = "%@ Kategorien";
+
+"Current Distribution" = "Aktuelle Verteilung";
+
+"Other / Unassigned" = "Weitere / Nicht zugeordnet";
+
+"Distribution Unavailable" = "Verteilung nicht verfügbar";
+
+"A distribution requires complete, nonnegative category values without overlaps." = "Eine Verteilung erfordert vollständige, nicht negative Kategoriewerte ohne Überschneidungen.";
+
+"Actual / Target" = "Ist / Ziel";
+
+"Deviation in percentage points" = "Abweichung in Prozentpunkten";
+
+"%@ pp" = "%@ PP";
+
+"Detailed Values" = "Detailwerte";
+
+"Weights and deviations at a glance." = "Gewichtung und Abweichung auf einen Blick.";
