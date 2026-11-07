@@ -1,17 +1,82 @@
-# Cockpit for macOS
+<p align="center">
+  <img src="docs/images/app-icon.png" alt="Cockpit app icon" width="96">
+</p>
 
-Cockpit is a native SwiftUI portfolio application. It stores each portfolio in a local SQLite database and imports and exports unencrypted Portfolio Performance XML. It runs on macOS 14 or later.
+<h1 align="center">Cockpit</h1>
 
-Download the Apple Silicon test build from [GitHub Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest). The disk image uses ad hoc signing. See the [quickstart](docs/QUICKSTART.md) for installation and portfolio setup.
+<p align="center">A native macOS portfolio tracker, local-first and compatible with Portfolio Performance XML.</p>
 
-## Build and check
+<p align="center">
+  <a href="https://github.com/JohannesBauer98/Cockpit/releases"><img alt="Latest release" src="https://img.shields.io/badge/Latest_release-Downloads-214f43"></a>
+  <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-222222?logo=apple">
+  <img alt="Apple Silicon" src="https://img.shields.io/badge/Apple_Silicon-arm64-222222">
+  <a href="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml"><img alt="Native macOS quality gate" src="https://github.com/JohannesBauer98/Cockpit/actions/workflows/native.yml/badge.svg"></a>
+</p>
 
-Run these commands from the repository root with Python 3 and the Apple Command Line Tools or Xcode.
+![Cockpit Overview with an example portfolio](docs/images/overview.png)
+
+## What is Cockpit?
+
+Cockpit is a native Swift and SwiftUI application for tracking investments on macOS. Each portfolio lives in its own local SQLite file; no cloud storage or account is required. Import and export unencrypted Portfolio Performance 0.90.0 XML to move between applications. Financial calculations and import rules are checked against the original implementation within the [documented verification scope](docs/VERIFICATION.md). Cockpit is an independent project and is not affiliated with Portfolio Performance.
+
+## Features
+
+- **Portfolio & ledger:** securities, cash accounts, securities portfolios, weighted account groups, watchlists, and a transaction journal with undo/redo and a 30-step history.
+- **Analysis:** Overview, performance and trade reports, risk and return analysis, allocation and rebalancing, payments and dividend matrices, and configurable dashboards with heatmaps.
+- **Planning:** investment plans with a preview of scheduled transactions.
+- **Market data:** quote providers including ECB, Eurostat, Finnhub and AMFI; DivvyDiary dividend data; ECB exchange rates; API keys stored in the macOS Keychain; and a currency calculator. Provider access may require credentials.
+- **Import & export:** PP XML round trips; PDF statement previews with duplicate detection across 142 PP adapter families, including Trade Republic, Comdirect, Deutsche Bank and Flatex; CSV workflows for transactions, holdings, securities and quotes; and selected Interactive Brokers Flex records. Coverage varies by layout and record type; see [import boundaries](docs/IMPORT_GAPS.md).
+- **Data safety:** local portfolio files, separate database backups, XML export to a distinct destination, and a privacy toggle for displayed financial values.
+- **Language:** English and German, selectable in Settings.
+
+## Screenshots
+
+Screenshots use example data in an isolated database. Click an image to inspect it at full size.
+
+| Overview | Dashboards |
+| --- | --- |
+| [![Portfolio overview](docs/images/overview.png)](docs/images/overview.png) | [![Configurable dashboard](docs/images/dashboards.png)](docs/images/dashboards.png) |
+| **Allocation & rebalancing** | **Payments** |
+| [![Allocation and rebalancing](docs/images/allocation.png)](docs/images/allocation.png) | [![Payments and dividend matrix](docs/images/payments.png)](docs/images/payments.png) |
+| **Statement import preview** | **Security details** |
+| [![PDF statement import preview](docs/images/pdf-import.png)](docs/images/pdf-import.png) | [![Security details and price chart](docs/images/security.png)](docs/images/security.png) |
+
+## Installation
+
+Requires **macOS 14 or later** and an **Apple Silicon Mac** for the published build.
+
+1. Download the DMG attached to the newest available build on [GitHub Releases](https://github.com/JohannesBauer98/Cockpit/releases).
+2. Open it and drag **Cockpit** into **Applications**.
+3. Open Cockpit from Applications.
+
+Test builds use an **ad hoc signature** and are not notarized. If macOS blocks the first launch, dismiss the alert, then use **System Settings → Privacy & Security → Open Anyway** for Cockpit and confirm the launch. On older macOS versions, **Control-click → Open** may also be available. See [Apple's instructions](https://support.apple.com/en-us/102445). Downloads from a private release require repository access. If no release is available yet, use the source build below.
+
+## Getting started
+
+1. Choose **New Portfolio File …** and create a local SQLite file.
+2. Choose **File → Import PP XML …** and select an unencrypted PP XML file. Import copies the data into the database and preserves the source file.
+3. Explore **Overview**, select a reporting period and scope, and inspect holdings and transactions.
+4. In **Import & Export**, select a statement PDF, assign its destinations, review the preview and duplicates, then apply the selected records.
+5. Use the **File** menu to create a separate database backup or export PP XML to a new path.
+
+The [quickstart](docs/QUICKSTART.md) covers setup, statement review and market-data status in more detail.
+
+## Coming from Portfolio Performance
+
+Cockpit uses PP 0.90.0 XML format 70 for interchange. It preserves modeled securities, accounts, portfolios, transactions and their references, together with supported settings and otherwise unknown XML metadata. An unchanged imported XML document can be exported byte for byte. Edits rebuild references and are checked for XML compatibility; transformations that cannot preserve the source reliably are rejected.
+
+Full product parity is not established. Some statement layouts, CSV fields, Flex record types and XML edits remain unsupported or protected. Read the [known import gaps](docs/IMPORT_GAPS.md) and [XML preservation rules](docs/ARCHITECTURE.md#xml-and-legacy-data) before migrating a working portfolio. **Encrypted XML is not supported**; save an unencrypted XML copy from PP first. Keep the original portfolio and a separate backup.
+
+## Build from source
+
+Use macOS, Swift 6.1 or newer, Python 3, and Apple Command Line Tools or Xcode. Run from the repository root:
 
 ```sh
 python3 tools/build-native.py
 open dist/Cockpit.app
 ```
+
+Run the integrated checks with a local example:
 
 ```sh
 python3 tools/prepare-example.py
@@ -20,9 +85,9 @@ python3 native/UITests/check.py
 python3 -m unittest discover -s tools -p 'test_native_release.py'
 ```
 
-For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of preparing a local example. The [development guide](docs/DEVELOPMENT.md) covers isolated databases, targeted checks, and release builds.
+For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of preparing a local example. See [Development](docs/DEVELOPMENT.md) for isolated sessions, screenshot capture and packaging, and [Verification](docs/VERIFICATION.md) for check scope and independent PP comparisons.
 
-## Repository map
+## Project structure
 
 | Path | Responsibility |
 | --- | --- |
@@ -30,6 +95,11 @@ For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of 
 | [tools](tools/README.md) | Build, packaging, evidence checks, and PP reference runners |
 | [docs](docs/README.md) | Architecture, development, verification, and installation |
 | [reference](reference/README.md) | Public fixtures and independent PP comparisons |
+| [factory](docs/FACTORY.md) | Module ownership, scaffolding, and generated check catalogs |
 | [.github](.github/README.md) | GitHub Actions checks and tagged releases |
 
-See the [verification guide](docs/VERIFICATION.md) for check scope and the pinned PP release comparisons. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and upstream attribution.
+## Privacy · Acknowledgements
+
+Portfolio files and backups stay where you save them. Online quote, exchange-rate, dividend and security-search features contact their selected providers; optional provider authentication also uses the network. Credentials are stored separately in the macOS Keychain. There is no portfolio cloud sync or required Cockpit account.
+
+Thanks to [Portfolio Performance](https://www.portfolio-performance.info/) and its contributors for the reference implementation, financial rules and public test fixtures that make independent comparisons possible.
