@@ -33,7 +33,7 @@ Keep private portfolios, provider credentials, raw logs with private data, and g
 
 ## Compare a new Portfolio Performance release
 
-Keep the pinned source and JAR. Place the source checkout or verified archive for the candidate release under `work/`, and its installed plug-ins in a separate location. Record the full release commit and SHA-256 of its core JAR. Use the candidate's Java runtime via `JAVA_HOME` if it differs from the pinned app's runtime.
+Keep the pinned source and JAR. Place the source checkout or verified archive for the candidate release under `work/`, and its installed plug-ins in a separate location. Record the full release commit and SHA-256 of its core JAR. Use the candidate's Java runtime via `JAVA_HOME` if its installation layout differs. Use `--baseline-plugins` if the pinned app is installed outside `/Applications`.
 
 ```sh
 python3 tools/oracle/regenerate-corpus.py
@@ -45,9 +45,9 @@ python3 tools/oracle/compare-import-release.py \
   --candidate-jar-sha256 "$pp_candidate_sha256"
 ```
 
-The command writes `.local/oracle/import-release-delta.json`. It reruns the candidate PDF extractors on the exact pinned corpus bytes and records changed transactions, skips and errors. It also inventories new, removed and changed upstream PDF fixtures, registry entries, and PDF, CSV, Flex and XML import source files. New fixture bytes and new adapters require separate qualification. Use `--bank` to narrow the candidate run while working on one parser. A failed extractor run makes the command fail and remains visible in the report.
+The command writes `.local/oracle/import-release-delta.json`. It reruns the candidate PDF extractors on the exact pinned corpus bytes and records changed transactions, skips and errors. The full run also compares the pinned and candidate JARs on three transaction CSV exchange-rate matrices and selected IB Flex fixtures. The report inventories new, removed and changed upstream PDF and Flex fixtures, registry entries, and PDF, CSV, Flex and XML import source files. New fixture bytes and new adapters require separate qualification. Use `--bank` to run only the selected PDF banks while working on one parser. A failed extractor run makes the command fail and remains visible in the report.
 
-The comparison does not modify the baseline or enable an importer. Review each changed booking against the printed document, add independent reference data and native checks for accepted variants, and keep changes to the baseline explicit. CSV, Flex and XML changes still require the matching oracle runs before being accepted.
+The comparison does not modify the baseline or enable an importer. Review each changed booking against the printed document, add independent reference data and native checks for accepted variants, and keep changes to the baseline explicit. For CSV, Flex and XML behavior outside the report, run the matching oracle before accepting changes.
 
 ## Read the recorded evidence
 

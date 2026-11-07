@@ -1,0 +1,230 @@
+{
+  "bank": "fintechgroupbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "FlatExDegiroVerkauf04.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2024-10-04T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroVerkauf04.txt",
+          "note": "Transaktion-Nr.: 12345678942",
+          "exDate": null,
+          "amount": "310",
+          "shares": "37030200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BHZPJ569",
+          "wkn": "A2PCB4",
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES MSCI WORLD ESG EN",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2024-10-04T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroVerkauf04.txt",
+          "note": "Transaktion-Nr.: 12345678942",
+          "exDate": null,
+          "amount": "114",
+          "shares": "37030200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BHZPJ569",
+          "wkn": "A2PCB4",
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES MSCI WORLD ESG EN",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2024-10-04T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroVerkauf04.txt",
+          "note": "Transaktion-Nr.: 12345678942",
+          "exDate": null,
+          "amount": "590",
+          "shares": "37030200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00BHZPJ569",
+          "wkn": "A2PCB4",
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES MSCI WORLD ESG EN",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "FlatExDegiroVerkauf06.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-01-16T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroVerkauf06.txt",
+          "note": "Transaktion-Nr.: 4076392428",
+          "exDate": null,
+          "amount": "525",
+          "shares": "10544200",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": "A0RPWH",
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES CORE MSCI WORLD E",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2025-01-16T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroVerkauf06.txt",
+          "note": "Transaktion-Nr.: 4076392428",
+          "exDate": null,
+          "amount": "108",
+          "shares": "10544200",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "IE00B4L5Y983",
+          "wkn": "A0RPWH",
+          "securityCurrency": "EUR",
+          "securityName": "ISHARES CORE MSCI WORLD E",
+          "units": [],
+          "failure": null
+        }
+      ]
+    },
+    {
+      "skippedItems": [],
+      "errors": [],
+      "file": "FlatExVerkauf03.txt",
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-11-10T17:55",
+          "currency": "EUR",
+          "source": "FlatExVerkauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1074630",
+          "shares": "9100000000",
+          "fees": "990",
+          "taxes": "0",
+          "isin": "DE0009848119",
+          "wkn": "984811",
+          "securityCurrency": "EUR",
+          "securityName": "DWS TOP DIVIDENDE LD",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "990",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-11-10T17:55",
+          "currency": "EUR",
+          "source": "FlatExVerkauf03.txt",
+          "note": null,
+          "exDate": null,
+          "amount": "1887",
+          "shares": "9100000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0009848119",
+          "wkn": "984811",
+          "securityCurrency": "EUR",
+          "securityName": "DWS TOP DIVIDENDE LD",
+          "units": [],
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e10ec49af0ed5da6f63d256fb8072bfdcadd3b3c4657381dac91fe0ad041dfcf",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "FlatExDegiroVerkauf04.txt",
+        "sha256": "b5a3d47ec36a6d162137ada8ab1e614a0ae76d5ede31416a52ff39f8cdd6eaf3"
+      },
+      {
+        "file": "FlatExDegiroVerkauf06.txt",
+        "sha256": "b02ac897de66f2ed0d52a364e06810766ffc1b157356f2fcef978e191bf3e849"
+      },
+      {
+        "file": "FlatExVerkauf03.txt",
+        "sha256": "030a3d13e71685e9da764024778433403746ec7061830a709891356532d364f3"
+      }
+    ],
+    "executedAt": "2026-11-06T16:47:04.470432+00:00"
+  }
+}

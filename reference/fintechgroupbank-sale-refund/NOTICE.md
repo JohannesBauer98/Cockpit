@@ -1,0 +1,3 @@
+These unchanged trade statements come from the public Portfolio Performance FinTechGroupBank PDF extractor tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Copyright remains with Andreas Buchen and the Portfolio Performance contributors. See the [EPL-1.0 license](../importers/LICENSE-PP.txt).
+
+The [original results](original.pp-0.90.0.json) from the installed PP JAR cover positive and negative EUR settlements with tax refunds. Two statements print the tax breakdown. The older layout points to a separate tax report and still prints an explicit negative tax amount and a reconciled settlement.
