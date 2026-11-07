@@ -9,6 +9,7 @@ import PortfolioPersistence
   var latestCalls = 0
   var response = [Price(date: "2026-11-06", value: "12")]
   var providerFailure = false
+  var providerWarnings = false
   var pause: CheckedContinuation<Void, Never>?
   var pauseDownload = false
 }
@@ -21,6 +22,34 @@ import PortfolioPersistence
   }
   var security = Security(id: "quote", name: "Quote fixture", currency: "EUR", ticker: "TEST",
     feed: "YAHOO", prices: [Price(date: "2026-11-06", value: "12")])
+  var listing = Security(id: "listing", name: "NASDAQ 100", currency: "EUR",
+    isin: "IE0000000001", ticker: "HISTORY.DE", feed: "YAHOO",
+    feedProperties: ["TICKER-SYMBOL-LATEST": "LATEST.F"])
+  let historyIdentity = quoteWarningIdentity(listing)
+  let latestIdentity = quoteWarningIdentity(listing, latest: true)
+  try expect(historyIdentity == "NASDAQ 100 (ISIN: IE0000000001 · Ticker: HISTORY.DE · Währung: EUR)"
+    && latestIdentity.contains("Ticker: LATEST.F") && !latestIdentity.contains("HISTORY.DE"),
+    "Quote notices identify the ISIN, currency and actual history or latest listing")
+  var sameName = listing
+  sameName.isin = "IE0000000002"
+  try expect(quoteWarningIdentity(sameName) != historyIdentity,
+    "Same-name listings with the same ticker remain distinct by ISIN")
+  listing.isin = "  "
+  listing.wkn = " A12345 "
+  listing.ticker = " "
+  try expect(quoteWarningIdentity(listing) == "NASDAQ 100 (WKN: A12345 · Währung: EUR)",
+    "Missing or blank ISINs fall back to the trimmed WKN without empty labels")
+  listing.wkn = nil
+  try expect(quoteWarningIdentity(listing) == "NASDAQ 100 (ID: listing · Währung: EUR)",
+    "A security without public identifiers retains its exact internal ID")
+  listing.ticker = "^NDX"
+  try expect(quoteWarningIdentity(listing).contains("Ticker: ^NDX")
+    && !quoteWarningIdentity(listing).contains("ID:"),
+    "Indices and crypto without an ISIN use their available ticker")
+  let freshness = quoteFreshnessWarnings([sameName, listing], asOf: "2026-11-08")
+  try expect(freshness.count == 2 && freshness[0].contains("IE0000000002")
+    && freshness[1].contains("Ticker: ^NDX"),
+    "Freshness warnings identify same-name instruments separately")
   for day in ["2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09"] {
     try expect(quoteFreshnessWarnings([security], asOf: day).isEmpty,
       "A Friday quote stays current over the weekend and at the three-day boundary")
@@ -55,6 +84,8 @@ import PortfolioPersistence
     "vermoegen-quote-refresh-" + UUID().uuidString, isDirectory: true)
   defer { try? FileManager.default.removeItem(at: directory) }
   let store = try PortfolioStore.createNew(directory.appendingPathComponent("quotes.sqlite"))
+  security.isin = "IE0000000001"
+  security.feedProperties = ["TICKER-SYMBOL-LATEST": "LATEST.F"]
   security.prices = [Price(date: "2026-10-01", value: "10")]
   try store.save(PortfolioDocument(securities: [security]), name: "Quote fixture",
     description: "Fixture", recordHistory: false)
@@ -65,11 +96,15 @@ import PortfolioPersistence
     fixture.historyCalls.append(from)
     if fixture.pauseDownload { await withCheckedContinuation { fixture.pause = $0 } }
     if fixture.providerFailure { throw MarketDataError.invalid("Synthetic provider failure") }
-    return QuoteResult(prices: fixture.response, source: "Offline fixture")
+    return QuoteResult(prices: fixture.response,
+      warnings: fixture.providerWarnings ? ["Synthetic history note"] : [], source: "Offline fixture")
   }
   downloads.latest = { _, _, _ in
     fixture.latestCalls += 1
-    return nil
+    if fixture.providerFailure { throw MarketDataError.invalid("Synthetic latest failure") }
+    return fixture.providerWarnings
+      ? LatestQuote(price: Price(date: "2026-11-06", value: "12"), source: "Offline fixture",
+          warnings: ["Synthetic latest note"]) : nil
   }
   let model = AppModel(dataDirectory: directory, catalogDefaults: nil,
     automaticQuotes: true, quoteDownloads: downloads)
@@ -117,7 +152,23 @@ import PortfolioPersistence
   try await finish()
   try expect(model.quoteWarnings.contains { $0.contains("Synthetic provider failure") }
     && model.error == nil, "Automatic provider failures use the support notice without a modal alert")
+  try expect(model.quoteWarnings.contains {
+    $0.contains("ISIN: IE0000000001") && $0.contains("Ticker: TEST")
+      && $0.contains("Historie") && $0.contains("Synthetic provider failure")
+  } && model.quoteWarnings.contains {
+    $0.contains("ISIN: IE0000000001") && $0.contains("Ticker: LATEST.F")
+      && $0.contains("aktueller Kurs") && $0.contains("Synthetic latest failure")
+  }, "Provider failures identify the affected listing in both download paths")
   fixture.providerFailure = false
+  fixture.providerWarnings = true
+  model.updateAllQuotes()
+  try await finish()
+  try expect(model.quoteWarnings.contains {
+    $0.contains("Ticker: TEST") && $0.contains("Synthetic history note")
+  } && model.quoteWarnings.contains {
+    $0.contains("Ticker: LATEST.F") && $0.contains("Synthetic latest note")
+  }, "Successful downloads retain listing identifiers on provider warnings")
+  fixture.providerWarnings = false
   model.updateAllQuotes()
   try await finish()
   try expect(model.quoteWarnings.isEmpty && model.error == nil,
