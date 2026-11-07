@@ -11,6 +11,8 @@ enum QuoteUpdateMode { case historical, latest, both }
 @MainActor final class AppModel: ObservableObject {
   @Published var document = PortfolioDocument()
   @Published var overview: Overview?
+  @Published private(set) var marketDataFreshness: MarketDataFreshness?
+  @Published private(set) var marketDataActivity = MarketDataActivity()
   @Published var selection: AppSection = .overview {
     didSet {
       if reportScopeSelection != .client && (oldValue == .overview) != (selection == .overview) {
@@ -94,6 +96,7 @@ enum QuoteUpdateMode { case historical, latest, both }
     catalog = nil
     runBackgroundWork = false
     self.store = store
+    marketDataActivity = MarketDataActivity.load(database: store.url, directory: dataDirectory)
     _ = reload()
   }
 
@@ -148,6 +151,8 @@ enum QuoteUpdateMode { case historical, latest, both }
     quoteWarnings = []
     quoteProgress = 0
     quoteTotal = 0
+    marketDataFreshness = nil
+    marketDataActivity = MarketDataActivity()
     dividendTask?.cancel()
     dividendTask = nil
     dividendUpdating = false
@@ -198,6 +203,8 @@ enum QuoteUpdateMode { case historical, latest, both }
     selectedPortfolioId = nil
     selection = .overview
     overview = nil
+    marketDataFreshness = nil
+    marketDataActivity = MarketDataActivity.load(database: candidate.url, directory: dataDirectory)
     error = nil
     apply(loaded)
     rememberOpened(candidate.url, replacing: entry)
@@ -382,10 +389,17 @@ enum QuoteUpdateMode { case historical, latest, both }
     let request = options
     let scope: ReportScopeSelection = selection == .overview ? .client : reportScopeSelection
     overview = nil
+    marketDataFreshness = nil
     busy = true
     calculation = Task {
+      let today = Self.day(Date())
       let worker = Task.detached(priority: .userInitiated) {
-        Result { try calculateScopedOverview(scope.prepare(in: snapshot, options: request)) }
+        Result {
+          let context = try scope.prepare(in: snapshot, options: request)
+          let overview = try calculateScopedOverview(context)
+          let freshness = try calculateMarketDataFreshness(context.document, overview: overview, today: today)
+          return (overview, freshness)
+        }
       }
       let result = await withTaskCancellationHandler {
         await worker.value
@@ -394,7 +408,9 @@ enum QuoteUpdateMode { case historical, latest, both }
       }
       guard !Task.isCancelled else { return }
       switch result {
-      case .success(let value): overview = value
+      case .success(let value):
+        overview = value.0
+        marketDataFreshness = value.1
       case .failure(let failure): error = failure.localizedDescription
       }
       busy = false
@@ -530,6 +546,8 @@ enum QuoteUpdateMode { case historical, latest, both }
       try validateChartProfileReferences(replacement)
       try store.save(replacement, name: name, description: description, expectedRevision: expected.revision)
       cancelDocumentWork()
+      marketDataActivity = MarketDataActivity()
+      saveMarketDataActivity()
       guard reload() else { return false }
       error = nil
       status = L10n.legacyText(description)
@@ -655,11 +673,16 @@ enum QuoteUpdateMode { case historical, latest, both }
       do {
         let rates = try await downloadECBRates()
         guard !Task.isCancelled, identity == documentIdentity else { return }
-        updateDocument("EZB-Wechselkurse aktualisiert") { document in
+        let changed = document.exchangeRates != rates
+        let saved = updateDocument("EZB-Wechselkurse aktualisiert") { document in
           document.exchangeRates = rates
         }
+        marketDataActivity.exchangeRates.finish(at: Date(), succeeded: saved, changed: saved && changed)
+        saveMarketDataActivity()
       } catch {
         guard !Task.isCancelled, identity == documentIdentity else { return }
+        marketDataActivity.exchangeRates.finish(at: Date(), succeeded: false, changed: false)
+        saveMarketDataActivity()
         self.error = error.localizedDescription
       }
     }
@@ -793,8 +816,9 @@ enum QuoteUpdateMode { case historical, latest, both }
         } catch { messages.append("\(security.name): \(error.localizedDescription)") }
       }
       quoteWarnings = messages
+      var saved = true
       if !accepted.isEmpty {
-        saveDocument(
+        saved = saveDocument(
           updated,
           description:
             "\(historyCount) historische und \(latestCount) aktuelle Kurse für \(accepted.count) Wertpapiere übernommen",
@@ -806,7 +830,16 @@ enum QuoteUpdateMode { case historical, latest, both }
         status = L10n.text("No new quotes saved")
         if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
       }
+      marketDataActivity.quotes.finish(
+        at: Date(), succeeded: saved && messages.isEmpty,
+        changed: saved && !accepted.isEmpty)
+      saveMarketDataActivity()
     }
+  }
+  private func saveMarketDataActivity() {
+    guard let activeDatabaseURL else { return }
+    // The current session retains accurate times even if local metadata cannot be saved.
+    try? marketDataActivity.save(database: activeDatabaseURL, directory: dataDirectory)
   }
   func cancelDividendUpdate() { dividendTask?.cancel() }
   func updateDividends(securityIds: Set<String>? = nil) {
