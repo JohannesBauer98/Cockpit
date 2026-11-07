@@ -5,10 +5,10 @@ import argparse
 import plistlib
 import re
 import shutil
-import struct
 import subprocess
 
-from native_toolchain import CACHE, ROOT, macos_sdk, swift_environment, swiftpm_command
+from native_icon import verified_app_icon
+from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 
 DEFAULT_VERSION = "0.3.0"
 DEFAULT_BUILD_NUMBER = "4"
@@ -22,6 +22,7 @@ args = parser.parse_args()
 if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version):
     parser.error("--version requires MAJOR.MINOR.PATCH")
 configuration = "debug" if args.debug else "release"
+icon = verified_app_icon(ROOT)
 sdk = macos_sdk()
 environment = swift_environment()
 common = swiftpm_command("build", sdk) + ["-c", configuration]
@@ -35,18 +36,6 @@ shutil.copy2(binary_directory / "Vermoegen", contents / "MacOS" / "Vermoegen")
 localizations = "Vermoegen_VermoegenApp.bundle"
 shutil.copytree(
     binary_directory / localizations, contents / "Resources" / localizations, dirs_exist_ok=True)
-iconset = CACHE / "Vermoegen.iconset"
-icon = CACHE / "Vermoegen.icns"
-subprocess.run(["swift", "-sdk", str(sdk), str(ROOT / "tools/icon.swift"), str(iconset)], env=environment, check=True)
-# ICNS is a container of the already-rendered PNG representations. Encoding it
-# directly also works on CLT versions whose iconutil rejects valid iconsets.
-representations = [(b"icp4", "16x16"), (b"icp5", "32x32"), (b"ic07", "128x128"), (b"ic08", "256x256"), (b"ic09", "512x512"), (b"ic10", "512x512@2x"), (b"ic11", "16x16@2x"), (b"ic12", "32x32@2x"), (b"ic13", "128x128@2x"), (b"ic14", "256x256@2x")]
-chunks = []
-for kind, name in representations:
-    png = (iconset / f"icon_{name}.png").read_bytes()
-    chunks.append(struct.pack(">4sI", kind, len(png) + 8) + png)
-payload = b"".join(chunks)
-icon.write_bytes(struct.pack(">4sI", b"icns", len(payload) + 8) + payload)
 shutil.copy2(icon, contents / "Resources" / "Vermoegen.icns")
 info = {
     "CFBundleName": "Vermögen", "CFBundleDisplayName": "Vermögen",
