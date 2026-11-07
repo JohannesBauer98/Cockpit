@@ -37,8 +37,8 @@
     "reference/dashboard-opening-series.pp-0.90.0.json": "17be6b5158c0b396c6b3e434d4828f9d6325f0dae1e5e8a2fdd16365a029dde0"
   },
   "logSha256": {
-    "work/ui-check-dashboard-opening.log": "0f832ab0513db339e95b8ae1360f4cdab9ebdd1d396df301f4ba1bc426cedab2",
-    "work/ui-build-dashboard-opening.log": "bb7d8472c684d8f1885e8b049ddb7e5a2648024def6eaaac3be403805e36a3ac"
+    ".local/evidence/historical/work/ui-check-dashboard-opening.log": "0f832ab0513db339e95b8ae1360f4cdab9ebdd1d396df301f4ba1bc426cedab2",
+    ".local/evidence/historical/work/ui-build-dashboard-opening.log": "bb7d8472c684d8f1885e8b049ddb7e5a2648024def6eaaac3be403805e36a3ac"
   },
   "scope": [
     "Seven original client/account/portfolio/FX scenarios with 19 entire daily arrays (36157 scalar values). Actual DashboardReportCache.evaluate and imported Client-interest profile are checked. Interest uses net credits minus interest charges rather than credits only.",

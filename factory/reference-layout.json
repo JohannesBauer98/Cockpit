@@ -4740,6 +4740,36 @@
       "sourceSha256": "7256be0fff9a80053cf99e71c3b2d8925d3485ba6e1991ab359a5ec50a67dc72",
       "targetSha256": "161b12f2c076a26dbdecf5640e6ebdc2f6e66f52f1d4a031682a086df96ac7bc",
       "reason": "Update repository and public fixture roots after moving the runner into tools/oracle/banks; original harness and fixture bytes are unchanged."
+    },
+    "reference/native-testable-workflows.comparison.json": {
+      "sourceSha256": "b728c6ebfbf95116933df0e0f8b89c268809e6287736420edd49c4e0114b2a16",
+      "targetSha256": "88cdaa62b108d7ad9a96d271a39049aa279f5fc087d37c00a05161b9349bbf10",
+      "reason": "Relocate local evidence log storage paths; preserve original log hashes, execution dates, and comparison results."
+    },
+    "reference/native-dashboard-yearly-heatmap.comparison.json": {
+      "sourceSha256": "7c66b89a85c1ca95113b80ff8414948603f6ef0b2a77cabdb971c95f935aaee7",
+      "targetSha256": "104a1c71a1ee54c8b3b8a90c2a59fba712d704132e5665a4173abc2c526ba0c6",
+      "reason": "Relocate local evidence log storage paths; preserve original log hashes, execution dates, and comparison results."
+    },
+    "reference/native-dashboard-series.comparison.json": {
+      "sourceSha256": "21a2af554fd4a7063b2a7fc52ad20d6fd50fbab567dfb11ba116b6b28eae78c9",
+      "targetSha256": "4f5b1c254616a2053c31eeefbea12fb6bdbdec4078737077580d04269a6ab6f7",
+      "reason": "Relocate local evidence log storage paths; preserve original log hashes, execution dates, and comparison results."
+    },
+    "reference/native-dashboard-monthly-heatmap.comparison.json": {
+      "sourceSha256": "280514e8735430b25f29a3aef3b5e6597a6a14fbb7fcf1c57115b045638626e9",
+      "targetSha256": "3e0d58f7a278a50315d0f69c58e3340f9b2c236d7cab418a657afb0ebbd351d0",
+      "reason": "Relocate local evidence log storage paths; preserve original log hashes, execution dates, and comparison results."
+    },
+    "reference/native-yahoo-aggregation.comparison.json": {
+      "sourceSha256": "81bfae027026a4cb3eb98a64a655e1798e0b0d9f69b22def3e44f168f05431eb",
+      "targetSha256": "1075d085eda880e006d4bb486481d7e60545f2accfb3adeac347fd7f5f6119fc",
+      "reason": "Relocate local evidence log storage paths; preserve original log hashes, execution dates, and comparison results."
+    },
+    "reference/native-dividend-provider.comparison.json": {
+      "sourceSha256": "60d69ff827d927364a88a62c14f69efbd955bc536ba02e050d56525892bccb34",
+      "targetSha256": "70ff990ff63b7875526fc21870ca1cb86e011a7ae3cfbd00286bee128634c353",
+      "reason": "Relocate local evidence log storage paths; preserve original log hashes, execution dates, and comparison results."
     }
   }
 }

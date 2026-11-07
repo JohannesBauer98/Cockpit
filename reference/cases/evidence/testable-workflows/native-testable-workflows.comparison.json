@@ -9,7 +9,7 @@
     "pdfImportDetails": 9
   },
   "verification": {
-    "integratedLog": "work/ui-tr-testable-final.log",
+    "integratedLog": ".local/evidence/historical/work/ui-tr-testable-final.log",
     "logSha256": "27df5083ce92a9e1f8113919187e74add383e9734a2b4099cf13ba5a2fe39ec0",
     "integratedUIAssertions": 1509,
     "executedChecksPassed": true,

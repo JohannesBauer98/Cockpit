@@ -6,7 +6,7 @@
   "oracle": null,
   "comparison": "native-testable-workflows.comparison.json",
   "status": "historical",
-  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "notes": "Relocated historical evidence; local log storage paths updated without changing results, recorded hashes, or verification scope. See artifact provenance and notices.",
   "files": {
     "comparison/native-testable-workflows": "native-testable-workflows.comparison.json"
   },
@@ -14,6 +14,6 @@
     "native-testable-workflows.comparison.json": "comparison/native-testable-workflows"
   },
   "sha256": {
-    "native-testable-workflows.comparison.json": "b728c6ebfbf95116933df0e0f8b89c268809e6287736420edd49c4e0114b2a16"
+    "native-testable-workflows.comparison.json": "88cdaa62b108d7ad9a96d271a39049aa279f5fc087d37c00a05161b9349bbf10"
   }
 }

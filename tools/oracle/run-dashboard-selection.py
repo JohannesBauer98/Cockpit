@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read a native synthetic XML export using pinned PP and its AspectConfig.
 
-Generate the input: PP_DASHBOARD_SELECTION_XML_OUTPUT="$PWD/work/selection.xml" python3 native/UITests/check.py
+Create work/experiments/dashboard-selection, then generate the input: PP_DASHBOARD_SELECTION_XML_OUTPUT="$PWD/work/experiments/dashboard-selection/selection.xml" python3 native/UITests/check.py
 """
 import upstream
 

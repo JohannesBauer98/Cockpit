@@ -31,11 +31,11 @@
     "fullUIAssertions": 1149,
     "logs": [
       {
-        "path": "work/ui-check-monthly-heatmap-verified-targeted.log",
+        "path": ".local/evidence/historical/work/ui-check-monthly-heatmap-verified-targeted.log",
         "sha256": "91492f71e120d978ff60437441685f575294cf6e56688fa1006afda6de1e6f65"
       },
       {
-        "path": "work/ui-check-monthly-heatmap-final.log",
+        "path": ".local/evidence/historical/work/ui-check-monthly-heatmap-final.log",
         "sha256": "1cd921a42a216e89f965a9e5dbc16e83e390f916e5cf854390712c439043cd51"
       }
     ],
@@ -52,7 +52,7 @@
     "sdk": "MacOSX26.5.sdk",
     "isolatedScratchBuild": true,
     "log": {
-      "path": "work/ui-build-monthly-heatmap-final.log",
+      "path": ".local/evidence/historical/work/ui-build-monthly-heatmap-final.log",
       "sha256": "0ec17f8c7a8254123b9df23d5862f97b2daa4fd6796977eb86ab0ad5cad117d9"
     }
   },
