@@ -13,12 +13,17 @@ import SwiftUI
   struct Scene {
     let id: String
     let section: AppSection?
-    var size: NSSize { NSSize(width: 1360, height: 900) }
+    var size: NSSize {
+      NSSize(width: 1360, height: id.hasPrefix("allocation-comparison") ? 1300 : 900)
+    }
   }
 
   static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities)]
+    + ["allocation-comparison", "allocation-comparison-privacy"].map {
+      Scene(id: $0, section: .allocation)
+    }
     + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy"].map {
       Scene(id: $0, section: .allocation)
     }
@@ -71,7 +76,7 @@ import SwiftUI
           DashboardColumn(widgets: [DashboardWidget(type: "INVESTED_CAPITAL"), DashboardWidget(type: "DELTA")]),
         ])]
       }
-      if scene.id.hasPrefix("classification-editor") {
+      if scene.id.hasPrefix("classification-editor") || scene.id.hasPrefix("allocation-comparison") {
         document.taxonomies = [Taxonomy(
           id: "screenshot-classification", name: "Cockpit Example",
           root: Classification(id: "screenshot-root", name: "Cockpit Example", weight: "10000", children: [
@@ -80,6 +85,13 @@ import SwiftUI
             Classification(id: "screenshot-accounts", name: L10n.text("Accounts"), weight: "3000",
               assignments: document.accounts.map { ClassificationAssignment(vehicleId: $0.id, weight: "10000") }),
           ]))]
+      }
+      if scene.id.hasPrefix("allocation-comparison") {
+        // Include zero-value categories and enough rows to catch clipped table footers.
+        document.taxonomies[0].root.children += (3...8).map { index in
+          Classification(id: "screenshot-category-\(index)",
+            name: L10n.text("Category") + " \(index)", weight: "0")
+        }
       }
       if scene.section == .groups, document.portfolioGroups?.isEmpty != false {
         document.portfolioGroups = [PortfolioGroup(
@@ -97,9 +109,11 @@ import SwiftUI
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
       let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
+      let hidesValues = scene.id.hasSuffix("-privacy")
       let view = RootView(
-        model: model, hidesFinancialValues: .constant(scene.id == "classification-editor-privacy"),
-        screenshotSecurity: security)
+        model: model, hidesFinancialValues: .constant(hidesValues),
+        screenshotSecurity: security,
+        screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"))
         .overlay {
           if scene.id.hasPrefix("classification-editor") {
             Color.black.opacity(0.18)

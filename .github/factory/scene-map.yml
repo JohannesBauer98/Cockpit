@@ -25,7 +25,9 @@
     "allocation",
     "classification-editor",
     "classification-editor-assignments",
-    "classification-editor-privacy"
+    "classification-editor-privacy",
+    "allocation-comparison",
+    "allocation-comparison-privacy"
   ],
   "native/Sources/CockpitApp/Features/Analysis/Views/*": [
     "trades"
@@ -61,7 +63,9 @@
     "security-detail",
     "classification-editor",
     "classification-editor-assignments",
-    "classification-editor-privacy"
+    "classification-editor-privacy",
+    "allocation-comparison",
+    "allocation-comparison-privacy"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -81,6 +85,8 @@
     "security-detail",
     "classification-editor",
     "classification-editor-assignments",
-    "classification-editor-privacy"
+    "classification-editor-privacy",
+    "allocation-comparison",
+    "allocation-comparison-privacy"
   ]
 }

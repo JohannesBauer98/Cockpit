@@ -1753,3 +1753,8 @@
 "No assignments yet" = "Noch keine Zuordnungen";
 "Choose a security or account for this category." = "Wähle ein Wertpapier oder Konto für diese Kategorie.";
 "New Subgroup" = "Neue Untergruppe";
+
+"All values and weights in one view." = "Alle Werte und Gewichtungen in einer Übersicht.";
+"Weighting · Actual / Target" = "Gewichtung · Ist / Ziel";
+"Add to target" = "Zuführen";
+"Reduce to target" = "Reduzieren";
