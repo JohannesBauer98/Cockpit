@@ -1711,3 +1711,13 @@
 "Ascending" = "Aufsteigend";
 "Descending" = "Absteigend";
 "Unsorted" = "Unsortiert";
+"%@ accounts · %@ portfolios selected" = "%@ Konten · %@ Depots ausgewählt";
+"Accounts and portfolios" = "Konten und Depots";
+"Group name" = "Name der Gruppe";
+"Member type" = "Art des Eintrags";
+"No matching accounts or portfolios" = "Keine passenden Konten oder Depots";
+"Save changes" = "Änderungen speichern";
+"Search accounts and portfolios" = "Konten und Depots suchen";
+"Select accounts and portfolios to analyze together." = "Konten und Depots für die gemeinsame Auswertung auswählen.";
+"Try another search or member type." = "Ändere die Suche oder die Art des Eintrags.";
+"Weight" = "Anteil";
