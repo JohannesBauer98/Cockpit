@@ -1,4 +1,4 @@
-# Vermögen application composition
+# Cockpit application composition
 
 The SwiftUI scene and [AppShell](AppShell/README.md) assemble document, reporting, market-data, authentication and file-dialog services. AppModel contains composition only. Features own their State and Views in independently discovered Swift targets. [DesignSystem](DesignSystem/README.md) supplies reusable components and editors.
 

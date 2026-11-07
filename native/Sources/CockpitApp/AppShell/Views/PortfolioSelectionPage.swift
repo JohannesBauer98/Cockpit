@@ -67,7 +67,7 @@ struct PortfolioSelectionPage: View {
       .frame(maxWidth: .infinity)
     }
     .background(WorkbenchStyle.background)
-    .navigationTitle("Vermögen")
+    .navigationTitle("Cockpit")
     .onChange(of: scenePhase) { _, phase in
       if phase == .active { refreshAvailability() }
     }

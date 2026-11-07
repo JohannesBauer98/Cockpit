@@ -34,15 +34,14 @@ import SwiftUI
     _ = reload()
   }
   convenience init() {
-    if let path = ProcessInfo.processInfo.environment["VERMOEGEN_DATA_DIR"] ?? Bundle.main.object(
-      forInfoDictionaryKey: "VermoegenDataDirectory") as? String
+    if let path = ProcessInfo.processInfo.environment["COCKPIT_DATA_DIR"] ?? Bundle.main.object(
+      forInfoDictionaryKey: "CockpitDataDirectory") as? String
     {
       self.init(dataDirectory: URL(fileURLWithPath: path, isDirectory: true), catalogDefaults: nil,
         automaticQuotes: true)
     } else {
-      let directory = FileManager.default.urls(
-        for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(
-          "Vermoegen", isDirectory: true)
+      let directory = AppIdentity.dataDirectory(in: FileManager.default.urls(
+        for: .applicationSupportDirectory, in: .userDomainMask)[0])
       self.init(dataDirectory: directory, catalogDefaults: .standard, runBackgroundWork: true, automaticQuotes: true)
     }
   }

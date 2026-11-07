@@ -255,7 +255,7 @@ public func downloadLatestQuote(
       return try parseYahooLatestQuote(
         try await latestResponse(
           url.url!,
-          headers: ["User-Agent": "Mozilla/5.0 Vermoegen/0.1"]), currency: security.currency)
+          headers: ["User-Agent": "Mozilla/5.0 Cockpit/0.1"]), currency: security.currency)
     }
     if feed == "PP" {
       // PP only supplies this endpoint for US equities; EU quotes remain historical.
