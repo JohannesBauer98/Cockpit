@@ -44,6 +44,7 @@ private struct DekaBankOracle: Decodable {
         let errors: [String]
     }
     let cases: [Case]
+    let derivedCases: [Case]?
 
     static func unscale(_ value: String, by divisor: Decimal) -> String {
         let decimal = Decimal(string: value, locale: Locale(identifier: "en_US_POSIX"))! / divisor
@@ -55,6 +56,7 @@ private struct DekaBankOracle: Decodable {
 
 private struct DekaBankCoverage: Decodable {
     let oracleMatched: [String]
+    let sourceCorrected: [String]
     let protected: [String]
 }
 
@@ -67,7 +69,9 @@ func runDekaBankChecks() throws -> Int {
         from: Data(contentsOf: root.appendingPathComponent("original.pp-0.90.0.json")))
     let coverage = try JSONDecoder().decode(DekaBankCoverage.self,
         from: Data(contentsOf: root.appendingPathComponent("coverage.json")))
-    let classified = coverage.oracleMatched + coverage.protected
+    let corrected = try JSONDecoder().decode(DekaBankOracle.self,
+        from: Data(contentsOf: root.appendingPathComponent("corrected.contracts.json")))
+    let classified = coverage.oracleMatched + coverage.sourceCorrected + coverage.protected
     try require(Set(classified).count == classified.count && classified.count == 53
         && Set(classified) == Set(oracle.cases.map(\.file)), "DekaBank complete public corpus inventory")
 
@@ -82,7 +86,14 @@ func runDekaBankChecks() throws -> Int {
         count += 1
     }
 
-    for test in oracle.cases {
+    try require(corrected.cases.map(\.file) == coverage.sourceCorrected,
+                "Deka source-qualified contract reference inventory")
+    count += 1
+    try require(corrected.derivedCases?.map(\.file) == ["probes/Q3_PDFKit.txt"],
+                "Deka PDFKit reflow is a separately identified derived input")
+    count += 1
+    for originalCase in oracle.cases + (corrected.derivedCases ?? []) {
+        let test = corrected.cases.first { $0.file == originalCase.file } ?? originalCase
         let raw = try fixture(test.file)
         if coverage.protected.contains(test.file) {
             try reject(raw, test.file)
@@ -114,7 +125,7 @@ func runDekaBankChecks() throws -> Int {
                     && peers[0].shares == "0" && peers[0].securityId == transaction.securityId,
                     "DekaBank buy/sell counter-entry")
             } else {
-                let owner = original.type == "DELIVERY_INBOUND" ? portfolio.id : account.id
+                let owner = ["DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(original.type) ? portfolio.id : account.id
                 try require(!["BUY", "SELL"].contains(original.type) && transaction.ownerId == owner
                     && transaction.crossEntryId == nil, "DekaBank standalone transaction")
             }
@@ -141,7 +152,48 @@ func runDekaBankChecks() throws -> Int {
             } && Set(read.securities.compactMap(\.isin)) == Set(result.securities.compactMap(\.isin)),
             "DekaBank XML roundtrip \(test.file)")
         count += 1
+        if coverage.sourceCorrected.contains(test.file) || test.file.hasPrefix("probes/") {
+            let groups = result.atomicBookingGroups ?? []
+            try require(!groups.isEmpty && groups.allSatisfy { ids in
+                let grouped = result.transactions.filter { ids.contains($0.id) }
+                let complete = grouped.allSatisfy { $0.amount == grouped[0].amount }
+                    && result.linkedBookingIds(including: [ids[0]]) == Set(ids)
+                if grouped.count == 4 {
+                    return complete && grouped.filter { $0.ownerType == "portfolio" }.count == 2
+                        && Set(grouped.map(\.type)) == ["BUY", "SELL"]
+                        && Set(grouped.compactMap(\.securityId)).count == 2
+                        && Set(grouped.compactMap(\.crossEntryId)).count == 2
+                }
+                return complete && grouped.count == 3 && grouped.filter { $0.ownerType == "portfolio" }.count == 1
+                    && grouped.filter { $0.type == "FEES" || $0.type == "DIVIDENDS" }.count == 1
+            }, "Deka switches, funded reinvestments and fee sales keep every linked ledger row selected together")
+            count += 1
+        }
     }
+
+    let contract = try fixture("Quartalsbericht19.txt")
+    for (before, after) in [("91,980000 21,100", "91,980000 21,101"),
+                            ("47,670000 35,626", "48,670000 35,626"),
+                            ("682,17 91,740000 +7,436", "682,17 91,740000 +7,437"),
+                            ("Verkauf / Tausch Deka-Renten konservativ 340,80", "Verkauf / Tausch Deka-Renten konservativ 340,81"),
+                            ("Seite 2", "Seite 3"),
+                            ("Dieser Report besteht aus 2 Seiten.", "Dieser Report besteht aus 999999999 Seiten."),
+                            ("Deka-RentenStrategie Global CF DE000DK2J6P1 GiroSammel", "Missing fund table row"),
+                            ("10.06.2020 10.06.2020", "22.05.2020 22.05.2020")] {
+        let changed = contract.replacingOccurrences(of: before, with: after)
+        try require(changed != contract, "The contract mutation changes source evidence")
+        count += 1
+        try reject(changed, "inconsistent contract holdings, switches, pages or same-day entitlement")
+    }
+    let dissolution = try fixture("Quartalsbericht20.txt")
+    try reject(dissolution.replacingOccurrences(of: "-0,287 24.08.2020", with: "+0,287 24.08.2020"),
+               "incoming sign on a valued outgoing repayment")
+    try reject(dissolution.replacingOccurrences(of: "Vertragspreis Deka-DividendenStrategi 1,95", with: "Vertragspreis Deka-DividendenStrategi 2,95"),
+               "a contract fee exceeding its printed share and unit-price rounding interval")
+    let zeroMovement = parsePDFText(try fixture("Quartalsbericht23.txt"), context: context)
+    try require(zeroMovement.errors.contains { $0.contains("rounded zero shares cannot be invented") },
+                "A printed nonzero switch with zero rounded shares needs exact broker quantities")
+    count += 1
 
     let daily = try fixture("Tagesauszug03.txt")
     try reject(daily.replacingOccurrences(of: "DekaBank", with: "Fremde Bank"), "issuer")
