@@ -2,9 +2,17 @@ import PortfolioCore
 import SwiftUI
 
 struct DashboardYearlyHeatmapView: View {
+  @State private var order: [TableColumnSort<DashboardYearlyHeatmap.Row>] = []
   let matrix: DashboardYearlyHeatmap
 
   var body: some View {
+    let catalog = TableSortCatalog<DashboardYearlyHeatmap.Row>()
+    let yearSort = catalog.text("year", { $0.id })
+    let valueSorts = matrix.columns.enumerated().map { index, column in
+      catalog.number(column.id, { row in row.values.indices.contains(index) ? row.values[index] : nil })
+    }
+    let sorted = sortedTableRows(matrix.rows, using: catalog.resolve(order),
+      pinned: { Int($0.id) == nil })
     if matrix.rows.isEmpty || matrix.columns.isEmpty {
       Text(L10n.text("No calendar years or data series in the selected period."))
         .font(.caption).foregroundStyle(.secondary)
@@ -14,14 +22,15 @@ struct DashboardYearlyHeatmapView: View {
       ScrollView(.horizontal) {
         Grid(alignment: .leading, horizontalSpacing: 5, verticalSpacing: 5) {
           GridRow {
-            Text(L10n.text("Year")).font(.caption2.weight(.semibold))
-            ForEach(Array(matrix.columns.enumerated()), id: \.offset) { _, column in
-              Text(column.title)
+            TableSortHeader(title: L10n.text("Year"), comparator: yearSort, order: $order)
+              .font(.caption2.weight(.semibold))
+            ForEach(Array(matrix.columns.enumerated()), id: \.offset) { index, column in
+              TableSortHeader(title: column.title, comparator: valueSorts[index], order: $order)
                 .font(.caption2.weight(.semibold)).lineLimit(2)
                 .frame(width: 102, alignment: .leading).help(column.title)
             }
           }
-          ForEach(matrix.rows) { row in
+          ForEach(sorted) { row in
             GridRow {
               Text(row.title).font(.caption2.weight(.medium))
                 .lineLimit(2).frame(minWidth: 47, maxWidth: 90, alignment: .leading)

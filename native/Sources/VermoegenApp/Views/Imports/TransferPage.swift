@@ -760,20 +760,20 @@ private struct BookingPreviewSheet: View {
 
   private var table: some View {
     let labels = BookingImportLabels(model.document, newSecurities: preview.source.securities)
-    return Table(preview.source.transactions) {
-      TableColumn(L10n.text("Date")) { row in Text(WorkbenchFormat.dayLabel(row.date)) }.width(min: 75)
-      TableColumn(L10n.text("Type")) { row in Text(bookingLabel(row.type)) }.width(min: 77)
-      TableColumn(L10n.text("Account / Portfolio")) { row in
+    return SortableTable(preview.source.transactions) { sort in
+      TableColumn(L10n.text("Date"), sortUsing: sort.text("date", { $0.date })) { row in Text(WorkbenchFormat.dayLabel(row.date)) }.width(min: 75)
+      TableColumn(L10n.text("Type"), sortUsing: sort.text("type", { bookingLabel($0.type) })) { row in Text(bookingLabel(row.type)) }.width(min: 77)
+      TableColumn(L10n.text("Account / Portfolio"), sortUsing: sort.text("owner", { labels.owner($0) })) { row in
         let owner = labels.owner(row)
         Text(owner).lineLimit(1).truncationMode(.middle).help(owner)
       }.width(min: 85, ideal: 145)
-      TableColumn(L10n.text("Security")) { row in
+      TableColumn(L10n.text("Security"), sortUsing: sort.text("security", { labels.security($0.securityId) })) { row in
         Text(labels.security(row.securityId)).lineLimit(1)
       }.width(min: 100)
-      TableColumn(L10n.text("Amount")) { row in
+      TableColumn(L10n.text("Amount"), sortUsing: sort.decimal("amount", { $0.amount })) { row in
         Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()
       }.width(min: 78)
-      TableColumn(L10n.text("Import")) { row in
+      TableColumn(L10n.text("Import"), sortUsing: sort.text("import", { preview.duplicates.contains($0.id) ? L10n.text("Duplicate") : L10n.text("New") })) { row in
         if preview.duplicates.contains(row.id) {
           Toggle(
             L10n.text("Duplicate"),

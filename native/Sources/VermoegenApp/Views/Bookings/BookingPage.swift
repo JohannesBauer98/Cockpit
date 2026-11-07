@@ -21,7 +21,7 @@ struct BookingPage: View {
   @State private var from = Date.now.addingTimeInterval(-31_536_000)
   @State private var until = Date.now
   @State private var selection: Set<String> = []
-  @State private var order = [KeyPathComparator(\PortfolioCore.Transaction.date, order: .reverse)]
+  @State private var order = [TableColumnSort<PortfolioCore.Transaction>.text("date", { $0.date }).reversedOrder]
   @State private var deletion: PendingDeletion?
 
   private struct PendingDeletion {
@@ -40,7 +40,7 @@ struct BookingPage: View {
     let rows = journal.rows(
       scope: scope, kind: type, dates: dates, search: search,
       includeFinancialDetails: !hidesFinancialValues)
-    let ordered = rows.sorted(using: order)
+    let ordered = sortedTableRows(rows, using: currentBookingSortOrder(order, document: document), hidingFinancialValues: hidesFinancialValues)
     let selected = visibleBookingSelection(selection, rows: ordered)
     PageTitle(
       title: L10n.text("Transactions"),

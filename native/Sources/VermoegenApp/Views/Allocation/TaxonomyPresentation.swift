@@ -179,25 +179,40 @@ struct TaxonomyComparison: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   var body: some View {
-    Table(allocation.items) {
-      TableColumn(L10n.text("Category")) { row in
+    SortableTable(allocation.items) { sort in
+      TableColumn(L10n.text("Category"), sortUsing: sort.text("category", { $0.name })) { row in
         category(row).fontWeight(row.depth == 0 ? .semibold : .regular)
       }.width(min: 165, ideal: 230)
-      TableColumn(L10n.text("Market Value")) { row in
+      TableColumn(L10n.text("Market Value"), sortUsing: sort.decimal("actual", { $0.actualValue }))
+      { row in
         FinancialValue(WorkbenchFormat.money(row.actualValue, allocation.currency))
           .monospacedDigit().lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .trailing)
       }.width(min: 105, ideal: 140)
-      TableColumn(L10n.text("Actual / Target")) { row in
+      TableColumn(
+        L10n.text("Actual / Target"),
+        sortUsing: sort.number("weight", financial: true, { $0.actualPercent })
+      ) { row in
         weights(row)
       }.width(min: 270, ideal: 300)
-      TableColumn(L10n.text("Deviation")) { row in
+      TableColumn(
+        L10n.text("Deviation"),
+        sortUsing: sort.number(
+          "deviation", financial: true, { TaxonomyDistribution.percentagePointDifference($0) })
+      ) { row in
         FinancialValue(pointLabel(row)).monospacedDigit().lineLimit(1)
           .foregroundStyle(deviationColor(row))
           .frame(maxWidth: .infinity, alignment: .trailing)
           .help(L10n.text("Deviation in percentage points"))
       }.width(min: 85, ideal: 110)
-      TableColumn(L10n.text("Adjustment to Target")) { row in
+      TableColumn(
+        L10n.text("Adjustment to Target"),
+        sortUsing: sort.decimal(
+          "adjustment",
+          {
+            WorkbenchFormat.decimal($0.difference).map { NSDecimalNumber(decimal: -$0).stringValue }
+          })
+      ) { row in
         adjustment(row).monospacedDigit().lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .trailing)
       }.width(min: 180, ideal: 215)

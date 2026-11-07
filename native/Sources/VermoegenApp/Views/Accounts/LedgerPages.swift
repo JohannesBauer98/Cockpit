@@ -15,7 +15,7 @@ struct SecuritiesPage: View {
   @State private var discovering = false
   @State private var selectedIds: Set<String> = []
   @State private var statusChange: SecurityStatusChange?
-  @State private var sortOrder = [KeyPathComparator(\Security.name, comparator: .localizedStandard)]
+  @State private var sortOrder = [TableColumnSort<Security>.text("name", { $0.name })]
 
   private struct SecurityStatusChange {
     let ids: Set<String>
@@ -175,7 +175,7 @@ struct SecuritiesPage: View {
 
   private func securityTable(_ rows: [Security]) -> some View {
     Table(rows, selection: $selectedIds, sortOrder: $sortOrder) {
-      TableColumn(L10n.text("Security"), value: \.name) { row in
+      TableColumn(L10n.text("Security"), sortUsing: .text("name", { $0.name })) { row in
         HStack {
           SymbolTile(name: row.name, code: row.ticker)
           VStack(alignment: .leading, spacing: 2) {
@@ -186,16 +186,16 @@ struct SecuritiesPage: View {
           }
         }
       }.width(min: 175, ideal: 250)
-      TableColumn("Ticker") { row in Text(row.ticker ?? "—") }.width(min: 52, ideal: 70)
-      TableColumn(L10n.text("Currency"), value: \.currency).width(min: 54, ideal: 65)
-      TableColumn(L10n.text("Latest Quote")) { row in
+      TableColumn("Ticker", sortUsing: .text("ticker", { $0.ticker })) { row in Text(row.ticker ?? "—") }.width(min: 52, ideal: 70)
+      TableColumn(L10n.text("Currency"), sortUsing: .text("currency", { $0.currency })) { Text($0.currency) }.width(min: 54, ideal: 65)
+      TableColumn(L10n.text("Latest Quote"), sortUsing: .decimal("quote", financial: false, { lastPrice($0)?.value })) { row in
         VStack(alignment: .leading, spacing: 2) {
           let price = lastPrice(row)
           Text(WorkbenchFormat.quote(price?.value, row.currency)).monospacedDigit()
           Text(WorkbenchFormat.dayLabel(price?.date)).font(.caption2).foregroundStyle(.secondary)
         }
       }.width(min: 83, ideal: 105)
-      TableColumn("Status") { row in StatusPill(active: row.retired != true) }.width(
+      TableColumn("Status", sortUsing: .text("status", { $0.retired == true ? L10n.text("Inactive") : L10n.text("Active") })) { row in StatusPill(active: row.retired != true) }.width(
         min: 58, ideal: 75)
       TableColumn(" ") { row in
         HStack {
@@ -500,11 +500,11 @@ private struct SecurityDetail: View {
             L10n.text("Add a quote or import quote history from Portfolio Performance.")
           )
         } else {
-          Table(quotes) {
-            TableColumn(L10n.text("Date")) { row in
+          SortableTable(quotes) { sort in
+            TableColumn(L10n.text("Date"), sortUsing: sort.text("date", { $0.price.date })) { row in
               Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
             }.width(min: 105, ideal: 150)
-            TableColumn(L10n.text("Quote")) { row in
+            TableColumn(L10n.text("Quote"), sortUsing: sort.decimal("quote", financial: false, { $0.price.value })) { row in
               Text(WorkbenchFormat.quote(row.price.value, security.currency)).monospacedDigit()
             }
             TableColumn(" ") { row in
@@ -731,8 +731,8 @@ struct AccountsPage: View {
     _ accounts: [Account], report: LedgerBalancesReport?, currency: String, loading: Bool
   ) -> some View {
     let rows = accounts.map(LedgerRow<Account>.entry) + [.total]
-    return Table(rows) {
-      TableColumn(L10n.text("Account")) { row in
+    return SortableTable(rows, pinned: { $0.value == nil }) { sort in
+      TableColumn(L10n.text("Account"), sortUsing: sort.text("name", { $0.value?.name })) { row in
         if let account = row.value {
           Button {
             openDetail(.account(account.id))
@@ -743,10 +743,10 @@ struct AccountsPage: View {
           Text(L10n.text("Total Balance")).fontWeight(.semibold)
         }
       }.width(min: 130, ideal: 220)
-      TableColumn(L10n.text("Currency")) { row in
+      TableColumn(L10n.text("Currency"), sortUsing: sort.text("currency", { $0.value?.currency })) { row in
         Text(row.value?.currency ?? currency).fontWeight(row.value == nil ? .semibold : .regular)
       }.width(min: 62, ideal: 82)
-      TableColumn(L10n.text("Balance")) { row in
+      TableColumn(L10n.text("Balance"), sortUsing: sort.decimal("balance", { row in row.value.flatMap { report?.accountBalances[$0.id] } })) { row in
         if let account = row.value {
           FinancialValue(WorkbenchFormat.money(report?.accountBalances[account.id], account.currency))
             .monospacedDigit()
@@ -754,7 +754,7 @@ struct AccountsPage: View {
           totalBalance(report?.cashValue, currency: currency, loading: loading)
         }
       }.width(min: 90, ideal: 125)
-      TableColumn(L10n.text("Status")) { row in
+      TableColumn(L10n.text("Status"), sortUsing: sort.text("status", { $0.value.map { $0.retired == true ? L10n.text("Inactive") : L10n.text("Active") } })) { row in
         if let account = row.value { StatusPill(active: account.retired != true) }
       }.width(min: 65, ideal: 76)
       TableColumn(" ") { row in
@@ -771,8 +771,8 @@ struct AccountsPage: View {
     let names = Dictionary(
       model.document.accounts.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     let rows = portfolios.map(LedgerRow<Portfolio>.entry) + [.total]
-    return Table(rows) {
-      TableColumn(L10n.text("Portfolio")) { row in
+    return SortableTable(rows, pinned: { $0.value == nil }) { sort in
+      TableColumn(L10n.text("Portfolio"), sortUsing: sort.text("name", { $0.value?.name })) { row in
         if let portfolio = row.value {
           Button {
             openDetail(.portfolio(portfolio.id))
@@ -783,10 +783,10 @@ struct AccountsPage: View {
           Text(L10n.text("Total Balance")).fontWeight(.semibold)
         }
       }.width(min: 130, ideal: 220)
-      TableColumn(L10n.text("Currency")) { row in
+      TableColumn(L10n.text("Currency"), sortUsing: sort.text("currency", { _ in currency })) { row in
         Text(currency).fontWeight(row.value == nil ? .semibold : .regular)
       }.width(min: 62, ideal: 82)
-      TableColumn(L10n.text("Balance")) { row in
+      TableColumn(L10n.text("Balance"), sortUsing: sort.decimal("balance", { row in row.value.flatMap { report?.portfolioValues[$0.id] } })) { row in
         if let portfolio = row.value {
           FinancialValue(WorkbenchFormat.money(report?.portfolioValues[portfolio.id], currency))
             .monospacedDigit()
@@ -794,12 +794,12 @@ struct AccountsPage: View {
           totalBalance(report?.portfolioTotal, currency: currency, loading: loading)
         }
       }.width(min: 90, ideal: 125)
-      TableColumn(L10n.text("Reference Account")) { row in
+      TableColumn(L10n.text("Reference Account"), sortUsing: sort.text("reference", { $0.value?.referenceAccountId.flatMap { names[$0] } })) { row in
         if let portfolio = row.value {
           Text(portfolio.referenceAccountId.flatMap { names[$0] } ?? "—")
         }
       }.width(min: 112, ideal: 174)
-      TableColumn(L10n.text("Status")) { row in
+      TableColumn(L10n.text("Status"), sortUsing: sort.text("status", { $0.value.map { $0.retired == true ? L10n.text("Inactive") : L10n.text("Active") } })) { row in
         if let portfolio = row.value { StatusPill(active: portfolio.retired != true) }
       }.width(min: 65, ideal: 76)
       TableColumn(" ") { row in
@@ -867,13 +867,13 @@ struct BookingTable: View {
   let rows: [PortfolioCore.Transaction]
   let document: PortfolioDocument
   var selection: Binding<Set<String>>? = nil
-  var order: Binding<[KeyPathComparator<PortfolioCore.Transaction>]>? = nil
+  var order: Binding<[TableColumnSort<PortfolioCore.Transaction>]>? = nil
   var counterpartNames: [String: String] = [:]
   var duplicate: ((String) -> Void)? = nil
   let edit: (PortfolioCore.Transaction) -> Void
   @State private var localSelection: Set<String> = []
   @State private var localSortOrder = [
-    KeyPathComparator(\PortfolioCore.Transaction.date, order: .reverse)
+    TableColumnSort<PortfolioCore.Transaction>.text("date", { $0.date }).reversedOrder
   ]
 
   var body: some View {
@@ -882,10 +882,10 @@ struct BookingTable: View {
       document.securities.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     let sort = order ?? $localSortOrder
     Table(
-      rows.sorted(using: sort.wrappedValue), selection: selection ?? $localSelection,
+      sortedTableRows(rows, using: currentBookingSortOrder(sort.wrappedValue, document: document), hidingFinancialValues: hidesFinancialValues), selection: selection ?? $localSelection,
       sortOrder: sort
     ) {
-      TableColumn(L10n.text("Date"), value: \.date) { row in
+      TableColumn(L10n.text("Date"), sortUsing: .text("date", { $0.date })) { row in
         let time = WorkbenchFormat.transactionTime(row.date)
         VStack(alignment: .leading, spacing: 2) {
           Text(WorkbenchFormat.dayLabel(row.date))
@@ -894,9 +894,9 @@ struct BookingTable: View {
           }
         }.monospacedDigit()
       }.width(min: 73, ideal: 90)
-      TableColumn(L10n.text("Transaction type")) { row in Text(bookingLabel(row.type)) }.width(
+      TableColumn(L10n.text("Transaction type"), sortUsing: .text("type", { bookingLabel($0.type) })) { row in Text(bookingLabel(row.type)) }.width(
         min: 80, ideal: 125)
-      TableColumn(L10n.text("Account / Portfolio")) { row in
+      TableColumn(L10n.text("Account / Portfolio"), sortUsing: .text("owner", { owners[$0] })) { row in
         VStack(alignment: .leading, spacing: 2) {
           Text(owners[row] ?? "—").lineLimit(1)
           if let counterpart = counterpartNames[row.id] {
@@ -906,7 +906,7 @@ struct BookingTable: View {
           }
         }
       }.width(min: 90, ideal: 135)
-      TableColumn(L10n.text("Security")) { row in
+      TableColumn(L10n.text("Security"), sortUsing: .text("security", { $0.securityId.flatMap { securities[$0] } })) { row in
         VStack(alignment: .leading, spacing: 2) {
           Text(row.securityId.flatMap { securities[$0] } ?? "—").lineLimit(1)
           if !hidesFinancialValues, let note = row.note, !note.isEmpty {
@@ -914,10 +914,10 @@ struct BookingTable: View {
           }
         }
       }.width(min: 112, ideal: 210)
-      TableColumn(L10n.text("Shares")) { row in
+      TableColumn(L10n.text("Shares"), sortUsing: .decimal("shares", financial: false, { $0.shares })) { row in
         Text(WorkbenchFormat.decimal(row.shares) == 0 ? "—" : WorkbenchFormat.number(row.shares)).monospacedDigit()
       }.width(min: 55, ideal: 72)
-      TableColumn(L10n.text("Amount")) { row in
+      TableColumn(L10n.text("Amount"), sortUsing: .decimal("amount", { $0.amount })) { row in
         FinancialValue(WorkbenchFormat.money(row.amount, row.currency))
           .monospacedDigit().fontWeight(.medium)
       }.width(min: 83, ideal: 110)
@@ -937,4 +937,18 @@ struct BookingTable: View {
     .tableStyle(.inset(alternatesRowBackgrounds: true))
     .frame(height: tableHeight(rows.count, rowHeight: 36))
   }
+}
+
+func currentBookingSortOrder(_ order: [TableColumnSort<PortfolioCore.Transaction>],
+  document: PortfolioDocument) -> [TableColumnSort<PortfolioCore.Transaction>] {
+  let owners = LedgerOwnerNames(document)
+  let securities = Dictionary(document.securities.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+  let catalog = TableSortCatalog<PortfolioCore.Transaction>()
+  _ = catalog.text("date", { $0.date })
+  _ = catalog.text("type", { bookingLabel($0.type) })
+  _ = catalog.text("owner", { owners[$0] })
+  _ = catalog.text("security", { $0.securityId.flatMap { securities[$0] } })
+  _ = catalog.decimal("shares", financial: false, { $0.shares })
+  _ = catalog.decimal("amount", { $0.amount })
+  return catalog.resolve(order)
 }

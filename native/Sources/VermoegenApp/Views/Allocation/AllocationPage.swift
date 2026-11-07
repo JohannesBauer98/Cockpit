@@ -19,6 +19,8 @@ struct AllocationPage: View {
   @State private var allocation: TaxonomyAllocation?
   @State private var completed: AnalysisKey?
   @State private var allocationError: String?
+  @State private var marketOrder: [TableColumnSort<Share>] = []
+  @State private var privateMarketOrder: [TableColumnSort<Share>] = []
 
   private struct Share: Identifiable {
     let id: String
@@ -168,11 +170,25 @@ struct AllocationPage: View {
     _ rows: [Share], total: Decimal, currency: String, colors: [String: Color]
   ) -> some View {
     let largest = rows.map(\.value).max() ?? total
+    let sorting = hidesFinancialValues ? $privateMarketOrder : $marketOrder
+    let sorted = sortedTableRows(
+      rows, using: sorting.wrappedValue, hidingFinancialValues: hidesFinancialValues)
     return Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 0) {
       GridRow {
-        Text(L10n.text("Security"))
-        Text(L10n.text("Market Value")).gridColumnAlignment(.trailing)
-        Text(L10n.text("Share")).gridColumnAlignment(.trailing)
+        TableSortHeader(
+          title: L10n.text("Security"), comparator: .text("name", { $0.name }), order: sorting)
+        TableSortHeader(
+          title: L10n.text("Market Value"),
+          comparator: .decimal("value", { NSDecimalNumber(decimal: $0.value).stringValue }),
+          order: sorting
+        )
+        .gridColumnAlignment(.trailing)
+        TableSortHeader(
+          title: L10n.text("Share"),
+          comparator: .decimal("share", { NSDecimalNumber(decimal: $0.value).stringValue }),
+          order: sorting
+        )
+        .gridColumnAlignment(.trailing)
         if !hidesFinancialValues {
           Color.clear.frame(width: 76, height: 0).accessibilityHidden(true)
         }
@@ -181,7 +197,7 @@ struct AllocationPage: View {
       .foregroundStyle(.secondary)
       .accessibilityAddTraits(.isHeader)
       .padding(.vertical, 8)
-      ForEach(rows) { row in
+      ForEach(sorted) { row in
         let color = colors[row.id] ?? AllocationStyle.other
         Divider().gridCellUnsizedAxes(.horizontal)
         GridRow {
@@ -354,32 +370,54 @@ struct AllocationPage: View {
           TaxonomyComparison(allocation: allocation)
             .padding(.horizontal, WorkbenchStyle.panelInset)
           DisclosureGroup(L10n.text("Detailed Values")) {
-            Table(allocation.items) {
-              TableColumn(L10n.text("Category")) { row in
+            SortableTable(allocation.items) { sort in
+              TableColumn(L10n.text("Category"), sortUsing: sort.text("category", { $0.name })) {
+                row in
                 Text(row.name).lineLimit(1).padding(.leading, CGFloat(min(row.depth, 7) * 9))
               }.width(min: 130)
-              TableColumn(L10n.text("Actual Value")) { row in
+              TableColumn(
+                L10n.text("Actual Value"), sortUsing: sort.decimal("actual", { $0.actualValue })
+              ) { row in
                 FinancialValue(
                   WorkbenchFormat.money(row.actualValue, allocation.currency)
                 ).monospacedDigit()
               }.width(min: 74)
-              TableColumn(L10n.text("Actual Weight")) { row in
+              TableColumn(
+                L10n.text("Actual Weight"),
+                sortUsing: sort.number("weight", financial: true, { $0.actualPercent })
+              ) { row in
                 FinancialValue(WorkbenchFormat.percent(row.actualPercent)).monospacedDigit()
               }.width(min: 65)
-              TableColumn(L10n.text("Target Value")) { row in
+              TableColumn(
+                L10n.text("Target Value"), sortUsing: sort.decimal("target", { $0.targetValue })
+              ) { row in
                 FinancialValue(
                   WorkbenchFormat.money(row.targetValue, allocation.currency)
                 ).monospacedDigit()
               }.width(min: 75)
-              TableColumn(L10n.text("Target Weight")) { row in
+              TableColumn(
+                L10n.text("Target Weight"),
+                sortUsing: sort.number("targetWeight", financial: true, { $0.targetPercent })
+              ) { row in
                 FinancialValue(WorkbenchFormat.percent(row.targetPercent)).monospacedDigit()
               }.width(min: 65)
-              TableColumn(L10n.text("Deviation")) { row in
+              TableColumn(
+                L10n.text("Deviation"), sortUsing: sort.decimal("deviation", { $0.difference })
+              ) { row in
                 FinancialValue(
                   WorkbenchFormat.money(row.difference, allocation.currency)
                 ).monospacedDigit()
               }.width(min: 87)
-              TableColumn(L10n.text("Adjustment to Target")) { row in
+              TableColumn(
+                L10n.text("Adjustment to Target"),
+                sortUsing: sort.decimal(
+                  "adjustment",
+                  {
+                    WorkbenchFormat.decimal($0.difference).map {
+                      NSDecimalNumber(decimal: -$0).stringValue
+                    }
+                  })
+              ) { row in
                 if hidesFinancialValues {
                   FinancialValue("")
                 } else if let difference = WorkbenchFormat.decimal(row.difference), difference != 0

@@ -169,6 +169,7 @@ struct GroupedAccountsPage: View {
     let role: String
     let weight: Int?
     let detail: String
+    let sortValue: String?
   }
 
   private func memberPanel(_ group: PortfolioGroup, overview: Overview?) -> some View {
@@ -185,14 +186,16 @@ struct GroupedAccountsPage: View {
         Member(
           id: .account($0.id), name: $0.name, role: L10n.text("Account"),
           weight: group.accountWeight($0.id),
-          detail: WorkbenchFormat.money(balances[$0.id]?.balance, $0.currency))
+          detail: WorkbenchFormat.money(balances[$0.id]?.balance, $0.currency),
+          sortValue: balances[$0.id]?.balance)
       }
       + portfolios.map {
         Member(
           id: .portfolio($0.id), name: assetStatusLabel($0.name, retired: $0.retired),
           role: L10n.text("Portfolio"), weight: group.portfolioWeight($0.id),
           detail: overview == nil
-            ? "—" : L10n.text("Open positions: %@", String(positions[$0.id]?.count ?? 0)))
+            ? "—" : L10n.text("Open positions: %@", String(positions[$0.id]?.count ?? 0)),
+          sortValue: overview == nil ? nil : String(positions[$0.id]?.count ?? 0))
       }
     return Panel {
       VStack(alignment: .leading, spacing: 8) {
@@ -214,15 +217,15 @@ struct GroupedAccountsPage: View {
             L10n.text("No visible members"),
             L10n.text("Show inactive portfolios under Settings → General."))
         } else {
-          Table(rows) {
-            TableColumn("Name") { row in
+          SortableTable(rows) { sort in
+            TableColumn("Name", sortUsing: sort.text("name", { $0.name })) { row in
               Button(row.name) { openBookings(row.id) }.buttonStyle(.link).lineLimit(1)
             }.width(min: 135, ideal: 230)
-            TableColumn(L10n.text("Type"), value: \.role).width(min: 67, ideal: 98)
-            TableColumn(L10n.text("Share")) { row in
+            TableColumn(L10n.text("Type"), sortUsing: sort.text("type", { $0.role })) { Text($0.role) }.width(min: 67, ideal: 98)
+            TableColumn(L10n.text("Share"), sortUsing: sort.number("weight", { $0.weight.map(Double.init) })) { row in
               FinancialValue(GroupWeightDraft.display(row.weight)).monospacedDigit()
             }.width(min: 64, ideal: 85)
-            TableColumn(L10n.text("Balance or holdings")) { row in
+            TableColumn(L10n.text("Balance or holdings"), sortUsing: sort.decimal("balance", { $0.sortValue })) { row in
               FinancialValue(row.detail).monospacedDigit()
             }
             .width(min: 115, ideal: 165)
