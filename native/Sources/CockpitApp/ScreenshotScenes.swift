@@ -81,6 +81,12 @@ import SwiftUI
               assignments: document.accounts.map { ClassificationAssignment(vehicleId: $0.id, weight: "10000") }),
           ]))]
       }
+      if scene.section == .groups, document.portfolioGroups?.isEmpty != false {
+        document.portfolioGroups = [PortfolioGroup(
+          id: "screenshot-group", name: "Cockpit Example",
+          portfolioIds: document.portfolios.map(\.id).sorted(),
+          accountIds: document.accounts.map(\.id).sorted())]
+      }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
       let model = scene.section == nil
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
