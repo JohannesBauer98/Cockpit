@@ -1,0 +1,26 @@
+name: Factory configuration
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  factory-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check policy, pin and screenshot tooling
+        run: |
+          node --test .github/factory/policy.test.cjs
+          python3 -m unittest discover -s tools -p 'test_software_factory.py'
+          python3 -m unittest discover -s tools -p 'test_capture_screenshots.py'
+      - name: Compile with the pinned gh-aw release and verify committed locks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh extension install github/gh-aw --pin v1.0.1
+          gh aw compile --no-check-update --action-mode action --action-tag 221ba4f4319de6b8e809d1a15528b3ae6a818aa5
+          git diff --exit-code -- .github/workflows/ .gitattributes

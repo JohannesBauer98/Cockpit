@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Execute original PP bank parsers; development only, no app dependency."""
+import upstream
 from pathlib import Path
 import argparse
 import datetime
@@ -15,12 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reference_cases import ReferenceCase, reference_url, reference_glob
 
 root = Path(__file__).resolve().parents[2]
-plugins = Path(os.environ.get('PP_PLUGINS', '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'))
-java_home = Path(os.environ.get('JAVA_HOME', str(plugins / 'name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home')))
-compiler = Path(os.environ.get('PP_ECJ', str(root / '.local/oracle/ecj-3.39.0.jar')))
+plugins = upstream.PLUGINS
+java_home = upstream.JAVA_HOME
+compiler = upstream.COMPILER
 harness = root / 'tools/oracle/PdfOracle.java'
 sha256 = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-expected = '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
+expected = upstream.COMPILER_SHA
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('bank')
 parser.add_argument('files', nargs='+', type=Path)
@@ -30,7 +31,7 @@ parser.add_argument('--candidate', nargs=3, metavar=('VERSION', 'SOURCE_COMMIT',
 args = parser.parse_intermixed_args()
 bank = args.bank
 files = [p.resolve() for p in args.files]
-baseline = json.loads((reference_url(('fintechgroupbank.pp-0.90.0.json'))).read_text())['provenance']
+baseline = upstream.provenance()
 version, commit, expected_core = args.candidate or (baseline['version'], baseline['sourceCommit'], baseline['coreJarSha256'])
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version) or not re.fullmatch(r'[a-f0-9]{40}', commit) or not re.fullmatch(r'[a-f0-9]{64}', expected_core):
     parser.error('Expected a release version, full Git commit, and SHA-256 for the core JAR.')
@@ -40,7 +41,7 @@ if not compiler.exists() or sha256(compiler) != expected:
 if not core.is_file() or sha256(core) != expected_core:
     sys.exit(f'The installed PP {version} core JAR is missing or has a different checksum from the expected release.')
 classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
-java = str(java_home / 'bin/java')
+java = str(upstream.JAVA)
 harness_hash = sha256(harness)
 # Every bank uses the same harness. Rebuild only when the pinned compiler, source or classpath changes.
 cache_key = hashlib.sha256('\n'.join([harness_hash, expected, expected_core, classpath]).encode()).hexdigest()

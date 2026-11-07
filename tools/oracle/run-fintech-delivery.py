@@ -64,7 +64,7 @@ def main():
         case['reason'] = 'Acquisition value from the full printed unit price and quantity, rounded once to cents.'
     corrected['provenance']['originalHarnessSha256'] = corrected['provenance'].pop('harnessSha256')
     corrected['provenance'].update({
-        'engine': 'PP 0.90.0 original extraction with independent Python Decimal acquisition-value derivation',
+        'engine': f'PP {upstream.VERSION} original extraction with independent Python Decimal acquisition-value derivation',
         'derivationSha256': sha256(Path(__file__)),
         'rounding': 'Printed quantity times full unit price, ROUND_HALF_UP to cents. Both printed-price interval endpoints must give the same cent value.',
     })

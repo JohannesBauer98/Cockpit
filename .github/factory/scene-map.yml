@@ -1,0 +1,74 @@
+{
+  "native/Sources/CockpitApp/AppShell/Views/*": [
+    "overview",
+    "watchlist",
+    "security-detail"
+  ],
+  "native/Sources/CockpitApp/Features/Dashboards/Views/*": [
+    "dashboard"
+  ],
+  "native/Sources/CockpitApp/Features/Payments/Views/*": [
+    "payments"
+  ],
+  "native/Sources/CockpitApp/Features/Securities/Views/*": [
+    "securities",
+    "security-detail"
+  ],
+  "native/Sources/CockpitApp/Features/Accounts/Views/*": [
+    "accounts",
+    "groups"
+  ],
+  "native/Sources/CockpitApp/Features/Allocation/Views/*": [
+    "allocation"
+  ],
+  "native/Sources/CockpitApp/Features/Analysis/Views/*": [
+    "trades"
+  ],
+  "native/Sources/CockpitApp/Features/Bookings/Views/*": [
+    "transactions"
+  ],
+  "native/Sources/CockpitApp/Features/Planning/Views/*": [
+    "plans"
+  ],
+  "native/Sources/CockpitApp/Features/Imports/Views/*": [
+    "transfer"
+  ],
+  "native/Sources/CockpitApp/Features/Settings/Views/*": [
+    "settings"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/*": [
+    "overview",
+    "dashboard",
+    "payments",
+    "watchlist",
+    "security-detail"
+  ],
+  "native/Sources/CockpitApp/AppShell/*": [
+    "overview",
+    "dashboard"
+  ],
+  "native/Sources/CockpitApp/ScreenshotScenes.swift": [
+    "overview",
+    "dashboard",
+    "payments",
+    "watchlist",
+    "security-detail"
+  ],
+  "native/Sources/CockpitApp/Features/Securities/*": [
+    "securities",
+    "watchlist",
+    "security-detail"
+  ],
+  "native/Sources/CockpitApp/Features/Analysis/*": [
+    "overview",
+    "performance",
+    "trades"
+  ],
+  "native/Modules/App/AppContracts/Resources/*": [
+    "overview",
+    "dashboard",
+    "payments",
+    "watchlist",
+    "security-detail"
+  ]
+}

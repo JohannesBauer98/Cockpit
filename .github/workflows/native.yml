@@ -38,6 +38,7 @@ jobs:
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   native:
+    name: Native checks (${{ matrix.module }})
     needs: plan
     strategy:
       fail-fast: false
@@ -53,6 +54,9 @@ jobs:
           python3 -m unittest discover -s tools -p 'test_native_release.py'
           python3 -m unittest discover -s tools -p 'test_factory.py'
           python3 -m unittest discover -s tools -p 'test_reference_cases.py'
+          python3 -m unittest discover -s tools -p 'test_software_factory.py'
+          python3 -m unittest discover -s tools -p 'test_capture_screenshots.py'
+          node --test .github/factory/policy.test.cjs
       - name: Check native business rules and public reference cases
         env:
           PP_CHECK_MODULES: ${{ matrix.module }}
@@ -79,7 +83,7 @@ jobs:
         run: |
           git archive --format=zip --prefix=Cockpit-Quellcode/ \
             --output=dist/Cockpit-Quellcode.zip HEAD \
-            native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift
+            native LICENSE NOTICE tools/oracle/upstream.json tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:
@@ -91,9 +95,21 @@ jobs:
           overwrite: true
           compression-level: 0
 
+  native-result:
+    name: native
+    needs: [plan, native]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the complete selected matrix
+        env:
+          PLAN_RESULT: ${{ needs.plan.result }}
+          NATIVE_RESULT: ${{ needs.native.result }}
+        run: test "$PLAN_RESULT" = success && test "$NATIVE_RESULT" = success
+
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
-    needs: native
+    needs: native-result
     runs-on: ubuntu-latest
     permissions:
       contents: write

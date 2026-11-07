@@ -1,0 +1,54 @@
+name: PR screenshots
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build and capture PR head
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p .local/ci dist/screenshots
+          python3 -c 'import os,pathlib; pathlib.Path(".local/ci/pr-body.txt").write_text(os.environ["PR_BODY"])'
+          git diff --name-only -z "$BASE_SHA...$HEAD_SHA" > .local/ci/changed-files
+          python3 tools/build-native.py --debug
+          python3 - <<'PYCODE'
+          import subprocess, pathlib, sys
+          changed=pathlib.Path('.local/ci/changed-files').read_bytes().decode().strip('\0').split('\0')
+          subprocess.run([sys.executable,'tools/capture-screenshots.py','--output','dist/screenshots/after','--body-file','.local/ci/pr-body.txt','--changed-files',*changed],check=True)
+          PYCODE
+          git merge-base "$BASE_SHA" "$HEAD_SHA" > .local/ci/base-sha
+          python3 - <<'PYCODE'
+          import json,os,pathlib
+          pathlib.Path('dist/screenshots/context.json').write_text(json.dumps({'pr':int(os.environ['PR_NUMBER']),'head':os.environ['HEAD_SHA'],'base':pathlib.Path('.local/ci/base-sha').read_text().strip()}))
+          PYCODE
+      - name: Build and capture merge base
+        run: |
+          base=$(cat .local/ci/base-sha)
+          git worktree add --detach .local/ci/base "$base"
+          (cd .local/ci/base && python3 tools/build-native.py --debug)
+          python3 tools/capture-screenshots.py --phase before --allow-missing-scenes \
+            --project-root .local/ci/base --app .local/ci/base/dist/Cockpit.app \
+            --output dist/screenshots/before --selection dist/screenshots/after/manifest.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pr-screenshots
+          path: dist/screenshots/
+          if-no-files-found: error
+          retention-days: 14

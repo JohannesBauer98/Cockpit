@@ -1,0 +1,26 @@
+name: factory-setup
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  labels:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const labels=require('./.github/factory/labels.json');
+            const existing=await github.paginate(github.rest.issues.listLabelsForRepo,{...context.repo,per_page:100});
+            for(const [name,description] of Object.entries(labels)) {
+              const data={...context.repo,name,description,color:name==='needs-human'?'b60205':name.startsWith('release:')?'5319e7':'0e8a16'};
+              if(existing.some(x=>x.name===name)) await github.rest.issues.updateLabel(data);
+              else await github.rest.issues.createLabel(data);
+            }

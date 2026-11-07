@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Execute the original PP parsers for the pinned public native-test corpus.
 
-Development only: requires Python, PP 0.90.0 and the checked ECJ JAR.
+Development only: requires Python, pinned PP and the checked ECJ JAR.
 The native application has no dependency on this toolchain.
 """
+import upstream
 from pathlib import Path
 import json
 import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[2]
-source = root / 'work/pp-0.90.0/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf'
+source = root / f'work/pp-{upstream.VERSION}/name.abuchen.portfolio.tests/src/name/abuchen/portfolio/datatransfer/pdf'
 # Earlier adapters used selected trade/income variants. New families use their entire public corpus.
 selected_layouts = (
     'scalablecapital', 'baaderbank', 'ingdiba', 'dkb', 'comdirect', 'consorsbank', 'sbroker', 'commerzbank',

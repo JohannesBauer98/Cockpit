@@ -1,6 +1,6 @@
 # Reference cases and evidence
 
-Public and synthetic verification work packages live under `cases/<domain>/<case-id>/`. Every folder has a `case.json` manifest listing its owner, registered suite, input files, primary oracle and comparison where available, logical artifact keys, preserved source labels and SHA-256 checksums. The baseline remains PP 0.90.0, commit `789cbb149c2d891d9c353dbac467a15f91e5890b`.
+Public and synthetic verification work packages live under `cases/<domain>/<case-id>/`. Every folder has a `case.json` manifest listing its owner, registered suite, input files, primary oracle and comparison where available, logical artifact keys, preserved source labels and SHA-256 checksums. The baseline remains the pinned PP release, the revision recorded in `tools/oracle/upstream.json`.
 
 `synthetic.xml` stays at this level as the public CI entry point. [Importer attribution](IMPORTERS-NOTICE.md) and [HTML attribution](HTML-NOTICE.md) cover the public fixtures. Bank-specific notices and licenses move with their corpora. Fixture bytes, source-language labels and historical JSON provenance remain unchanged.
 

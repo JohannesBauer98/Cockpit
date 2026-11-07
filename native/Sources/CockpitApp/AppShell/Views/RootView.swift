@@ -28,6 +28,12 @@ struct RootView: View {
   @State private var searchDestination: WorkbenchSearchDestination?
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
+  init(model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil) {
+    self.model = model
+    _hidesFinancialValues = hidesFinancialValues
+    _focusedSecurity = State(initialValue: screenshotSecurity)
+  }
+
   private var assetVisibility: AssetVisibility { showsInactiveAssets ? .all : .active }
 
   var body: some View {
