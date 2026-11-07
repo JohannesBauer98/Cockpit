@@ -97,8 +97,30 @@ package struct EntityEditor: View {
   private func usesFeed(_ id: String) -> Bool { feed == id || latestEffectiveFeed == id }
 
   package var body: some View {
+    Group {
+      if case .account = editor {
+        AccountEditorForm(
+          name: $name, currency: $currency, note: $note, retired: $retired,
+          isEditing: entity.1 != nil, currencies: currencyChoices, error: error,
+          cancel: { dismiss() }, submit: save, delete: { deleting = true })
+      } else {
+        standardEditor
+      }
+    }
+    .confirmationDialog(
+      L10n.text("Delete %@?", L10n.legacyText(entity.0)), isPresented: $deleting,
+      titleVisibility: .visible
+    ) {
+      Button(L10n.text("Delete Permanently"), role: .destructive, action: remove)
+      Button(L10n.text("Cancel"), role: .cancel) {}
+    } message: {
+      Text(L10n.text("The entry will be removed from the current portfolio."))
+    }
+  }
+
+  private var standardEditor: some View {
     let entityTitle = L10n.legacyText(entity.0)
-    SheetLayout(
+    return SheetLayout(
       title: L10n.legacyText(entity.1 == nil ? "%@ hinzufügen" : "%@ bearbeiten", entityTitle),
       subtitle: nil,
       error: error, actionTitle: L10n.text("Save"), cancel: { dismiss() }, submit: save
@@ -272,14 +294,6 @@ package struct EntityEditor: View {
       if entity.1 != nil {
         Button(L10n.text("Delete %@ …", entityTitle), role: .destructive) { deleting = true }
       }
-    }
-    .confirmationDialog(
-      L10n.text("Delete %@?", entityTitle), isPresented: $deleting, titleVisibility: .visible
-    ) {
-      Button(L10n.text("Delete Permanently"), role: .destructive, action: remove)
-      Button(L10n.text("Cancel"), role: .cancel) {}
-    } message: {
-      Text(L10n.text("The entry will be removed from the current portfolio."))
     }
   }
 
