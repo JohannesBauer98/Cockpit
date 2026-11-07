@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -49,7 +50,7 @@ private struct TradeRepublicCSVCheckFailure: Error, CustomStringConvertible {
 
 func runTradeRepublicCSVChecks() throws -> Int {
   let root = CheckPaths.repository
-  let fixtures = root.appendingPathComponent("reference/traderepublic-csv")
+  let fixtures = ReferenceCase(id: "csv/traderepublic-csv").directory
   let originals = try JSONDecoder().decode(
     TradeRepublicCSVOriginal.self, from: Data(contentsOf: fixtures.appendingPathComponent("original.pp-0.90.0.json")))
   let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")

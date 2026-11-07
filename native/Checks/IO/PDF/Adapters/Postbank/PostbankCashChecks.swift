@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioIO
 
 func runPostbankCashChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
-    func input(_ name: String) throws -> String { try String(contentsOf: root.appendingPathComponent("reference/importers/postbank-" + name + ".txt"), encoding: .utf8) }
+    func input(_ name: String) throws -> String { try String(contentsOf: ReferenceCase.resolve("reference/importers/postbank-" + name + ".txt"), encoding: .utf8) }
     var count = 0
     func rejects(_ text: String, _ message: String) throws {
         let preview = parsePDFText(text, context: context)
@@ -24,7 +25,7 @@ func runPostbankCashChecks() throws -> Int {
     try rejects(zero + "\nKapitalertragsteuer (KESt) - 1,00 EUR\n", "Zero tax with hidden debit rejects")
     try rejects(zero.replacingOccurrences(of: "15. Januar 2026", with: "15. Unbekannt 2026"), "Skip requires precise date")
     let skipped = parsePDFText(zero, context: context)
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/postbank-cash.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/postbank-cash.pp-0.90.0.json"))) as! [String: Any]
     let cases = oracle["cases"] as! [[String: Any]]
     let originalSkip = (cases.first { ($0["file"] as? String)?.contains("Vorabpauschale02") == true }!["skippedItems"] as! [[String: Any]])[0]
     try require(skipped.errors.isEmpty && skipped.transactions.isEmpty && skipped.securities.isEmpty && skipped.skippedItems?.count == 1 && skipped.warnings.contains(where: { $0.contains("Übersprungen") }), "Zero tax is visible deliberate skip without transaction/security mutation"); count += 1
@@ -52,7 +53,7 @@ func runPostbankCashChecks() throws -> Int {
     try rejects(zero + "\nDividendengutschrift\nAusmachender Betrag 10,00+ EUR\n", "Skip cannot hide an appended income document")
     try rejects(statement + "\n" + tax, "Cash fragment cannot swallow an appended advance-tax document")
     for original in cases {
-        let preview = parsePDFText(try String(contentsOf: root.appendingPathComponent("reference/importers/" + (original["file"] as! String)), encoding: .utf8), context: context)
+        let preview = parsePDFText(try String(contentsOf: ReferenceCase.resolve("reference/importers/" + (original["file"] as! String)), encoding: .utf8), context: context)
         let expected = original["transactions"] as! [[String: Any]]
         try require(preview.transactions.count == expected.count && zip(preview.transactions, expected).allSatisfy { tx, ref in tx.note == ref["note"] as? String }, "Postbank original notes and transaction count preserved")
     }

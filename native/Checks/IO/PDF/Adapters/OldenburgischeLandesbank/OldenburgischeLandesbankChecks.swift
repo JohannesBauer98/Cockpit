@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -43,8 +44,7 @@ func runOldenburgischeLandesbankChecks() throws -> Int {
         }
         let cases: [Fixture]
     }
-    let directory = CheckPaths.repository
-        .appendingPathComponent("reference/oldenburgischelandesbankag")
+    let directory = ReferenceCase(id: "pdf/oldenburgischelandesbankag").directory
     func input(_ name: String) throws -> String {
         String(decoding: try Data(contentsOf: directory.appendingPathComponent(name)), as: UTF8.self)
     }

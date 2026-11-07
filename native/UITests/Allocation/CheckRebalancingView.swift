@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -27,11 +28,10 @@ private struct RebalancingViewGolden: Decodable {
     try JSONDecoder().decode(
       RebalancingViewGolden.self,
       from: Data(
-        contentsOf: URL(
-          fileURLWithPath: "reference/\(name).pp-0.90.0.json")))
+        contentsOf: ReferenceCase.resolve("reference/\(name).pp-0.90.0.json")))
   }
   func referenceDocument(_ name: String) throws -> PortfolioDocument {
-    try parsePortfolioXML(String(contentsOfFile: "reference/\(name).xml", encoding: .utf8))
+    try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/\(name).xml"), encoding: .utf8))
   }
   var original = try referenceDocument("synthetic")
   let stockId = original.securities[0].id

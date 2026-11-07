@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -5,7 +6,7 @@ import PortfolioIO
 func runOnvistaChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["ONVISTA_REFERENCE_ROOT"].map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/onvista")
+    ?? ReferenceCase(id: "pdf/onvista").directory
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(contentsOf: root.appendingPathComponent("onvista.pp-0.90.0.json")))

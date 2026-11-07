@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -60,7 +61,7 @@ private struct SutorBankCoverage: Decodable {
 }
 
 func runSutorBankChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/sutorbankgmbh")
+    let root = ReferenceCase(id: "pdf/sutorbankgmbh").directory
     let account = Account(id: "a", name: "Sutor-Konto", currency: "EUR")
     let portfolio = Portfolio(id: "p", name: "Sutor-Depot", referenceAccountId: account.id)
     let context = ImportContext(accountId: account.id, portfolioId: portfolio.id, accountCurrency: account.currency)

@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -35,8 +36,7 @@ private struct HargreavesCheckError: Error, CustomStringConvertible {
 }
 
 func runHargreavesLansdownChecks() throws -> Int {
-  let directory = CheckPaths.repository
-    .appendingPathComponent("reference/hargreaveslansdownplc")
+  let directory = ReferenceCase(id: "pdf/hargreaveslansdownplc").directory
   func input(_ file: String) throws -> String {
     String(decoding: try Data(contentsOf: directory.appendingPathComponent(file)), as: UTF8.self)
   }

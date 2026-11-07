@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -45,7 +46,7 @@ private struct KFintechOracle: Decodable {
 }
 
 func runKFintechChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/kfintech")
+    let root = ReferenceCase(id: "pdf/kfintech").directory
     let oracle = try JSONDecoder().decode(KFintechOracle.self,
         from: Data(contentsOf: root.appendingPathComponent("original.pp-0.90.0.json")))
     let account = Account(id: "a", name: "Verrechnung", currency: "INR")

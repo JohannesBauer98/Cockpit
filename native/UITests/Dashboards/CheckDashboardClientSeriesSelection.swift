@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -20,7 +21,7 @@ import PortfolioPersistence
   }
   let originalSelection = try JSONDecoder().decode(
     OriginalSelection.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/dashboard-series-selection.pp-0.90.0.json"))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/dashboard-series-selection.pp-0.90.0.json"))
   )
   let expectedNames = originalSelection.options
   let options = DashboardClientSeriesSelection.options
@@ -31,7 +32,7 @@ import PortfolioPersistence
       && Set(options.map(\.selectionLabel)).count == expectedNames.count,
     "The 19 chart options have unique labels and follow the original order")
   let interval = DashboardInterval(start: "2024-12-31", end: "2025-06-30")
-  let source = try String(contentsOfFile: "reference/dashboard-reorder.xml", encoding: .utf8)
+  let source = try String(contentsOf: ReferenceCase.resolve("reference/dashboard-reorder.xml"), encoding: .utf8)
   let chartSource = source
     .replacingOccurrences(of: "type=\"TOTAL_SUM\"", with: "type=\"CLIENT_DATA_SERIES_CHART\"")
     .replacingOccurrences(
@@ -41,7 +42,7 @@ import PortfolioPersistence
   let original = document.dashboards[0]
   let originalWidget = original.columns[0].widgets[0]
   let ledger = try parsePortfolioXML(
-    String(contentsOfFile: "reference/payments-charges.xml", encoding: .utf8))
+    String(contentsOf: ReferenceCase.resolve("reference/payments-charges.xml"), encoding: .utf8))
   var cache = DashboardReportCache(document: ledger, costMethod: "fifo")
   func rendered(_ widget: DashboardWidget) throws -> DashboardChartOutput {
     let result = cache.evaluate(widget, kind: .clientSeriesChart, interval: interval)

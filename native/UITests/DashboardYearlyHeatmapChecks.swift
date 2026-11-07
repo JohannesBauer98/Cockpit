@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import Foundation
 import PortfolioCore
@@ -25,15 +26,15 @@ private struct YearlyHeatmapGolden: Decodable {
 @MainActor
 func checkDashboardYearlyHeatmap() throws {
   typealias Config = DashboardYearlyHeatmapConfiguration
-  let fixture = URL(fileURLWithPath: "reference")
+  
   let golden = try JSONDecoder().decode(
     YearlyHeatmapGolden.self,
     from: Data(
-      contentsOf: fixture.appendingPathComponent("dashboard-yearly-heatmap.pp-0.90.0.json")))
+      contentsOf: ReferenceCase.resolve("dashboard-yearly-heatmap.pp-0.90.0.json")))
   let kind = DashboardWidgetKind.yearlyReturnHeatmap
   for sample in golden.cases {
     let document = try parsePortfolioXML(
-      String(contentsOf: fixture.appendingPathComponent(sample.input), encoding: .utf8)
+      String(contentsOf: ReferenceCase.resolve(sample.input), encoding: .utf8)
     )
     let scope: PortfolioReportScope
     if sample.scope == "weighted" {
@@ -83,7 +84,7 @@ func checkDashboardYearlyHeatmap() throws {
   }
 
   var document = try parsePortfolioXML(
-    String(contentsOf: fixture.appendingPathComponent("payments-charges.xml"), encoding: .utf8)
+    String(contentsOf: ReferenceCase.resolve("payments-charges.xml"), encoding: .utf8)
   )
   let account = document.accounts[0]
   let portfolio = document.portfolios[0]

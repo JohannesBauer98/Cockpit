@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -30,7 +31,7 @@ import PortfolioPersistence
     let cases: [Sample]
   }
   let original = try JSONDecoder().decode(
-    Original.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/chart-profile-style.pp-0.90.0.json")))
+    Original.self, from: Data(contentsOf: ReferenceCase.resolve("reference/chart-profile-style.pp-0.90.0.json")))
   let originalStrokePatterns: [String: [Double]] = [
     "NONE": [], "SOLID": [], "DASH": [3, 1], "DOT": [1, 1],
     "DASHDOT": [3, 1, 1, 1], "DASHDOTDOT": [3, 1, 1, 1, 1, 1],
@@ -40,7 +41,7 @@ import PortfolioPersistence
       && Set(original.lineStyles) == Set(DashboardChartStroke.allCases.map(\.rawValue)),
     "The 21 PP style cases cover all six original line types")
   let document = try parsePortfolioXML(
-    String(contentsOfFile: "reference/payments-charges.xml", encoding: .utf8))
+    String(contentsOf: ReferenceCase.resolve("reference/payments-charges.xml"), encoding: .utf8))
   let interval = DashboardInterval(start: "2024-12-31", end: "2025-06-30")
   func render(_ wire: String, isReturn: Bool) throws -> DashboardChartOutput {
     let kind: DashboardWidgetKind = isReturn ? .returnChart : .assetChart

@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -57,7 +58,7 @@ private struct QuestradeCoverage: Decodable {
 }
 
 func runQuestradeChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/questradegroup")
+    let root = ReferenceCase(id: "pdf/questradegroup").directory
     let accounts = [Account(id: "cad", name: "CAD", currency: "CAD"), Account(id: "usd", name: "USD", currency: "USD")]
     let byCurrency = Dictionary(uniqueKeysWithValues: accounts.map { ($0.currency, $0.id) })
     let portfolio = Portfolio(id: "p", name: "Questrade", referenceAccountId: "cad")

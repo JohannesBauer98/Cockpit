@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -5,7 +6,7 @@ import PortfolioPersistence
 
 func runBatchDeletionChecks() throws -> Int {
   var document = try parsePortfolioXML(
-    String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
+    String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8))
   let trade = Transaction(
     id: "batch-pair", ownerType: "portfolio", ownerId: document.portfolios[0].id, type: "BUY",
     date: "2025-02-01T12:00:00", amount: "100", currency: "EUR", shares: "1",

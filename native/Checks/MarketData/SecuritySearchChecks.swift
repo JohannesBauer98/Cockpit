@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioMarketData
 
@@ -13,9 +14,9 @@ private struct SearchOracleSet: Decodable {
 func runSecuritySearchChecks() async throws -> Int {
   let root = CheckPaths.repository
   let fixtures = try JSONDecoder().decode(SearchFixtureSet.self,
-    from: Data(contentsOf: root.appendingPathComponent("reference/security-search-fixtures.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/security-search-fixtures.json")))
   let oracle = try JSONDecoder().decode(SearchOracleSet.self,
-    from: Data(contentsOf: root.appendingPathComponent("reference/security-search-fixtures.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/security-search-fixtures.pp-0.90.0.json")))
   var count = 0
   func check(_ passed: Bool, _ label: String) throws { try require(passed, label); count += 1 }
   for fixture in fixtures.cases {

@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioIO
 
@@ -5,13 +6,13 @@ func runDKBChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     func input(_ name: String, rejected: Bool = false) throws -> String {
-        try String(contentsOf: root.appendingPathComponent("reference/" + (rejected ? "import-rejections/" : "importers/") + "dkb-" + name + ".txt"), encoding: .utf8)
+        try String(contentsOf: ReferenceCase.resolve("reference/" + (rejected ? "import-rejections/" : "importers/") + "dkb-" + name + ".txt"), encoding: .utf8)
     }
     func rejects(_ text: String, _ reason: String) throws {
         let preview = parsePDFText(text, context: context)
         try require(!preview.errors.isEmpty && preview.transactions.isEmpty, reason)
     }
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/dkb-protected.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/dkb-protected.pp-0.90.0.json"))) as! [String: Any]
     for row in oracle["cases"] as! [[String: Any]] {
         let name = (row["file"] as! String).replacingOccurrences(of: "dkb-", with: "").replacingOccurrences(of: ".txt", with: "")
         let tx = (row["transactions"] as! [[String: Any]])[0]

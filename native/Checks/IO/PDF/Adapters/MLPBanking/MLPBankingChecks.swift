@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -39,8 +40,7 @@ private struct MLPCheckError: Error, CustomStringConvertible {
 }
 
 func runMLPBankingChecks() throws -> Int {
-  let directory = CheckPaths.repository
-    .appendingPathComponent("reference/mlpbank")
+  let directory = ReferenceCase(id: "pdf/mlpbank").directory
   func input(_ file: String) throws -> String {
     String(decoding: try Data(contentsOf: directory.appendingPathComponent(file)), as: UTF8.self)
   }

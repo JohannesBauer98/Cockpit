@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import Foundation
 import PortfolioCore
@@ -6,7 +7,7 @@ import PortfolioIO
 @MainActor
 func runInvestmentHeatmapViewChecks() throws -> Int {
   let kind = DashboardWidgetKind.investmentsHeatmap
-  let path = "reference/dashboard-investment-transfer.xml"
+  let path = ReferenceCase.resolve("reference/dashboard-investment-transfer.xml").path
   var document = try parsePortfolioXML(String(contentsOfFile: path, encoding: .utf8))
   let target = document.portfolios[0].id
   let configuration = [

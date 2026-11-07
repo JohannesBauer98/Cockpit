@@ -8,6 +8,10 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
+
 ROOT = Path(__file__).resolve().parents[2]
 PLUGINS = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
 JAVA_HOME = Path(os.environ.get(
@@ -56,7 +60,7 @@ results = []
 with TemporaryDirectory(prefix="pp-dashboard-yearly-heatmap-") as classes:
     subprocess.run([java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True)
     for case_id, filename, start, end, ids, layout, scope in CASES:
-        source = ROOT / "reference" / filename
+        source = reference_url((filename))
         wire = ",".join(identifier + STYLE for identifier in ids) if ids else None
         original = json.loads(subprocess.check_output(
             [java, "-cp", os.pathsep.join([classes, classpath]), "DashboardYearlyHeatmapOracle",

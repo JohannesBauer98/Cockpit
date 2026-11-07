@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runFinTechCryptoChecks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-crypto")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-crypto").directory
     let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
     let keys = ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"]

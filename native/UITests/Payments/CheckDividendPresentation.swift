@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -10,7 +11,7 @@ import PortfolioPersistence
 @MainActor func checkDividendPresentation() throws {
   let eventDocument = try parsePortfolioXML(
     String(
-      contentsOfFile: "reference/security-events-null.xml", encoding: .utf8))
+      contentsOf: ReferenceCase.resolve("reference/security-events-null.xml"), encoding: .utf8))
   guard var security = eventDocument.securities.first else {
     throw CheckFailure(description: "Security for dividend events is missing")
   }
@@ -52,7 +53,7 @@ import PortfolioPersistence
   try require(draft.value == nil, "The ex-date can be cleared explicitly")
 
   var booking = try parsePortfolioXML(
-    String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
+    String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8))
   guard let index = booking.transactions.firstIndex(where: { $0.type == "DIVIDENDS" }) else {
     throw CheckFailure(description: "Dividend transaction for XML verification is missing")
   }

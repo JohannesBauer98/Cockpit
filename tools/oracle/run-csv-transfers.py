@@ -3,8 +3,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import datetime, hashlib, json, os, subprocess, sys
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
 root=Path(__file__).resolve().parents[2]
-fixture=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root/'reference/csv-transfer-fixtures.json'
+fixture=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else reference_url(('csv-transfer-fixtures.json'))
 plugins=Path(os.environ.get('PP_PLUGINS','/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'))
 jar=plugins/'name.abuchen.portfolio_0.90.0.jar'
 java=Path(os.environ.get('JAVA_HOME',str(plugins/'name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home')))/'bin/java'

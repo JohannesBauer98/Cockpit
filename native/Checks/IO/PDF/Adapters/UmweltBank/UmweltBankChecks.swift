@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -39,7 +40,7 @@ func runUmweltBankChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["UMWELTBANK_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/umweltbankag")
+    ?? ReferenceCase(id: "pdf/umweltbankag").directory
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("umweltbankag.pp-0.90.0.json")))

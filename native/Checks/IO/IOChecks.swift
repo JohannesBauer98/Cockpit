@@ -1,17 +1,18 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runIOChecks() throws -> Int {
     let root = CheckPaths.repository
-    let source = try String(contentsOf: root.appendingPathComponent("reference/synthetic.xml"), encoding: .utf8)
+    let source = try String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8)
     var doc = try parsePortfolioXML(source)
     try require(doc.securities.count == 1 && doc.accounts.count == 1 && doc.portfolios.count == 1, "PP XML inventory")
     try require(doc.transactions.count == 9, "PP XML transaction count")
     try require(doc.securities[0].prices.last?.value == "125.125", "Exact quote scale")
     let overview = try calculateOverview(doc, options: OverviewOptions(date: "2025-06-30", from: "2024-12-31"))
     try require(overview.totalValue == "2244.55" && overview.balances[0].balance == "1306.11", "Native import against original PP values")
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/synthetic.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/synthetic.pp-0.90.0.json"))) as! [String: Any]
     let expectedHolding = (oracle["holdings"] as! [[String: String]])[0], holding = overview.holdings[0], performance = oracle["performance"] as! [String: Any]
     func exact(_ value: String?, _ scaled: String, factor: Decimal) -> Bool { guard let value, let number = Decimal(string: value), let expected = Decimal(string: scaled) else { return false }; return number * factor == expected }
     try require(exact(holding.shares, expectedHolding["shares"]!, factor: 100000000) && exact(holding.price, expectedHolding["price"]!, factor: 100000000) && exact(holding.value, expectedHolding["value"]!, factor: 100), "Native holding against original PP")

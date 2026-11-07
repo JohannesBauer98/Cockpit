@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -26,7 +27,7 @@ func runCryptoStatementPDFChecks() throws -> Int {
     }
   }
 
-  let root = URL(fileURLWithPath: "reference/crypto-statements")
+  let root = ReferenceCase(id: "pdf/crypto-statements").directory
   let accounts = [Account(id: "a", name: "Testkonto", currency: "EUR")]
   let portfolios = [Portfolio(id: "p", name: "Testdepot", referenceAccountId: "a")]
   let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")

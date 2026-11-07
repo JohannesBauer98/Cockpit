@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -6,7 +7,7 @@ func runSBrokerChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     func input(_ name: String) throws -> String {
-        try String(contentsOf: root.appendingPathComponent("reference/importers/sbroker-" + name + ".txt"), encoding: .utf8)
+        try String(contentsOf: ReferenceCase.resolve("reference/importers/sbroker-" + name + ".txt"), encoding: .utf8)
     }
     let trade = try input("Kauf17")
     try require(!parsePDFText(trade.replacingOccurrences(of: "1,1438", with: "0,0000"), context: context).errors.isEmpty, "S Broker zero FX rate rejected")

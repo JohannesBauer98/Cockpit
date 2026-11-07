@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -26,8 +27,7 @@ func runBundesschatzChecks() throws -> Int {
         }
         let cases: [Fixture]
     }
-    let directory = CheckPaths.repository
-        .appendingPathComponent("reference/bundesschatz")
+    let directory = ReferenceCase(id: "pdf/bundesschatz").directory
     let original = try JSONDecoder().decode(
         Original.self, from: Data(contentsOf: directory.appendingPathComponent("original.pp-0.90.0.json")))
     let context = ImportContext(accountId: "schatz", accountCurrency: "EUR")

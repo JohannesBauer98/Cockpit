@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -30,7 +31,7 @@ import PortfolioPersistence
 
   let reference = try JSONDecoder().decode(
     Golden.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/dashboard-client-series.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/dashboard-client-series.pp-0.90.0.json")))
   let names = DashboardClientSeries.allCases.filter { $0 != .dailyReturn }.map {
     $0.rawValue.uppercased()
   }
@@ -49,10 +50,10 @@ import PortfolioPersistence
     default: throw CheckFailure(description: "Unknown original scope \(sample.id)")
     }
     var document = try parsePortfolioXML(
-      String(contentsOfFile: "reference/" + sample.input, encoding: .utf8))
+      String(contentsOf: ReferenceCase.resolve("reference/" + sample.input), encoding: .utf8))
     if let rates = sample.rates {
       document.exchangeRates = try parseECBRates(
-        Data(contentsOf: URL(fileURLWithPath: "reference/" + rates)))
+        Data(contentsOf: ReferenceCase.resolve("reference/" + rates)))
     }
     var cache = DashboardReportCache(document: document, costMethod: "fifo")
     let result = cache.evaluate(

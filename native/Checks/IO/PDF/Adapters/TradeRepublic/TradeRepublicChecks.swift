@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runTradeRepublicChecks() throws -> Int {
-    let root = ProcessInfo.processInfo.environment["TR_REFERENCE_ROOT"].map { URL(fileURLWithPath:$0) } ?? CheckPaths.repository.appendingPathComponent("reference/traderepublic-complete")
+    let root = ProcessInfo.processInfo.environment["TR_REFERENCE_ROOT"].map { URL(fileURLWithPath:$0) } ?? ReferenceCase(id: "pdf/traderepublic-complete").directory
     let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let cases = oracle["cases"] as! [[String: Any]]
     let support = try JSONSerialization.jsonObject(with:Data(contentsOf:root.appendingPathComponent("baseline-support.json"))) as! [String:Any]

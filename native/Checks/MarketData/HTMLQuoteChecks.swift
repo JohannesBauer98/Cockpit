@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -18,9 +19,9 @@ private struct HTMLQuoteGoldens: Decodable {
 func runHTMLQuoteChecks() async throws -> Int {
   let root = CheckPaths.repository
   let fixtures = try JSONDecoder().decode(HTMLQuoteCases.self,
-    from: Data(contentsOf: root.appendingPathComponent("reference/html-table-fixtures.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/html-table-fixtures.json")))
   let oracle = try JSONDecoder().decode(HTMLQuoteGoldens.self,
-    from: Data(contentsOf: root.appendingPathComponent("reference/html-table-fixtures.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/html-table-fixtures.pp-0.90.0.json")))
   let formatter = DateFormatter()
   formatter.locale = Locale(identifier: "en_US_POSIX")
   formatter.calendar = Calendar(identifier: .gregorian)

@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runSBrokerAdditionalChecks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/sbroker-additional")
+    let folder = ReferenceCase(id: "pdf/sbroker-additional").directory
     let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
     let keys = ["type", "amount", "currency", "forexAmount", "forexCurrency", "exchangeRate"]

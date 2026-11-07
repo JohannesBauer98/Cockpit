@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -23,12 +24,12 @@ func runQuoteCacheLeewayChecks() async throws -> Int {
   let root = CheckPaths.repository
   let fixture =
     try JSONSerialization.jsonObject(
-      with: Data(contentsOf: root.appendingPathComponent("reference/leeway-quote-fixtures.json")))
+      with: Data(contentsOf: ReferenceCase.resolve("reference/leeway-quote-fixtures.json")))
     as! [String: Any]
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: root.appendingPathComponent("reference/leeway-quote-fixtures.pp-0.90.0.json")))
+        contentsOf: ReferenceCase.resolve("reference/leeway-quote-fixtures.pp-0.90.0.json")))
     as! [String: Any]
   for (spec, expected) in zip(
     fixture["cases"] as! [[String: Any]], oracle["cases"] as! [[String: Any]])

@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -34,7 +35,7 @@ func runEasyBankChecks() throws -> Int {
         let cases: [Sample]
     }
 
-    let folder = URL(fileURLWithPath: "reference/easybankag", isDirectory: true)
+    let folder = ReferenceCase.resolve("reference/easybankag", isDirectory: true)
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     func fixture(_ name: String) throws -> String {

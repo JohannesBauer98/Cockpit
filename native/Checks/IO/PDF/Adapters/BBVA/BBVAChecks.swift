@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runBBVAChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/bancobilbaovizcayaargentaria")
+    let root = ReferenceCase(id: "pdf/bancobilbaovizcayaargentaria").directory
     let account = Account(id: "eur", name: "BBVA", currency: "EUR")
     let depot = Portfolio(id: "p", name: "BBVA", referenceAccountId: account.id)
     let context = ImportContext(accountId: account.id, portfolioId: depot.id, accountCurrency: account.currency)

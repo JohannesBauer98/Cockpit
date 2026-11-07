@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -31,8 +32,7 @@ private struct FreiburgerCheckError: Error, CustomStringConvertible {
 }
 
 func runFreiburgerKantonalbankChecks() throws -> Int {
-  let directory = CheckPaths.repository
-    .appendingPathComponent("reference/freiburgerkantonalbank")
+  let directory = ReferenceCase(id: "pdf/freiburgerkantonalbank").directory
   let oracle = try JSONDecoder().decode(
     FreiburgerOriginal.self, from: Data(contentsOf: directory.appendingPathComponent("original.pp-0.90.0.json")))
   let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "CHF")

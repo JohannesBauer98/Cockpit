@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -43,7 +44,7 @@ func runUBSBankChecks() throws -> Int {
         let provenance: Provenance
     }
 
-    let folder = URL(fileURLWithPath: "reference/ubsag", isDirectory: true)
+    let folder = ReferenceCase.resolve("reference/ubsag", isDirectory: true)
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     func fixture(_ name: String) throws -> String {

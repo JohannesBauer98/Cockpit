@@ -5,8 +5,11 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 from tempfile import TemporaryDirectory
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
 
 HERE = Path(__file__).resolve()
 ROOT = next(path for path in HERE.parents if (path / "native" / "Package.swift").is_file())
@@ -19,7 +22,7 @@ COMPILER = Path(os.environ.get("PP_ECJ", str(ROOT / ".local/oracle/ecj-3.39.0.ja
 HARNESS = HERE.with_name("DABPDFOracle.java")
 CORE_SHA256 = "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8"
 COMPILER_SHA256 = "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948"
-folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "reference" / "dab"
+folder = Path(sys.argv[1]) if len(sys.argv) > 1 else ReferenceCase('pdf/dab').directory
 fixtures = sorted(folder.glob("*.txt"))
 if not fixtures:
     raise SystemExit("No DAB statement text fixtures found.")

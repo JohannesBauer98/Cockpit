@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -46,7 +47,7 @@ private struct SimpelOracle: Decodable {
 }
 
 func runSimpelChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/simpel")
+    let root = ReferenceCase(id: "pdf/simpel").directory
     let account = Account(id: "a", name: "Verrechnung", currency: "EUR")
     let portfolio = Portfolio(id: "p", name: "Depot", referenceAccountId: account.id)
     let context = ImportContext(accountId: account.id, portfolioId: portfolio.id, accountCurrency: account.currency)

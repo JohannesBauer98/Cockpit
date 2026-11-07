@@ -1,11 +1,12 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runLatestQuoteIOChecks() throws -> Int {
     let root = CheckPaths.repository
-    let xml = try String(contentsOf: root.appendingPathComponent("reference/latest-quotes.xml"), encoding: .utf8)
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/latest-quotes.pp-0.90.0.json"))) as! [String: Any]
+    let xml = try String(contentsOf: ReferenceCase.resolve("reference/latest-quotes.xml"), encoding: .utf8)
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/latest-quotes.pp-0.90.0.json"))) as! [String: Any]
     var doc = try parsePortfolioXML(xml)
     var count = 0
     func index(_ id: String) -> Int { doc.securities.firstIndex { $0.id == id }! }
@@ -55,7 +56,7 @@ func runLatestQuoteIOChecks() throws -> Int {
     rejected = false; do { _ = try exportPortfolioXML(bad) } catch { rejected = true }
     try require(rejected, "Latest volume overflow rejected")
     try output.write(to: root.appendingPathComponent(".local/oracle/native-latest-edited.xml"), atomically: true, encoding: .utf8)
-    let editedOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/latest-quotes-edited.pp-0.90.0.json"))) as! [String: Any]
+    let editedOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/latest-quotes-edited.pp-0.90.0.json"))) as! [String: Any]
     let rows = editedOracle["securities"] as! [[String: Any]]
     let editedQuote = rows.first { $0["id"] as? String == "same-day" }!["latest"] as! [String: String]
     try require(parsed.securities[first].latest?.value == value(editedQuote["value"]) && parsed.securities[first].latestDetails == LatestQuoteDetails(high: value(editedQuote["high"]), low: value(editedQuote["low"]), volume: editedQuote["volume"]), "Original JAR loads native edited latest details exactly")

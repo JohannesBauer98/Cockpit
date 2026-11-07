@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioMarketData
 
@@ -17,7 +18,7 @@ func runJSONFilterChecks() throws -> Int {
   }
   let provider = try JSONDecoder().decode(
     Provider.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/json-filter-provider.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/json-filter-provider.pp-0.90.0.json")))
   var count = 0
   for row in provider.cases {
     let result = try parseJSONQuotes(
@@ -43,7 +44,7 @@ func runJSONFilterChecks() throws -> Int {
   }
   let engine = try JSONDecoder().decode(
     Engine.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/json-filter-engine.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/json-filter-engine.pp-0.90.0.json")))
   var body = try JSONSerialization.jsonObject(with: Data(engine.body.utf8)) as! [String: Any]
   var rows = body["rows"] as! [[String: Any]]
   var idToDay: [String: String] = [:]
@@ -89,7 +90,7 @@ func runJSONFilterChecks() throws -> Int {
   }
   let edge = try JSONDecoder().decode(
     Engine.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/json-filter-edges.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/json-filter-edges.pp-0.90.0.json")))
   for row in edge.cases {
     let prefix = row.path.hasSuffix(".id") ? String(row.path.dropLast(3)) : row.path
     var rejected = false

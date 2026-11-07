@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -59,7 +60,7 @@ func runNativePDFCorpusChecks() throws -> Int {
         ]
         let correctedReference: [String: Any]?
         if let path = correctionPaths[bank] {
-            let data = try Data(contentsOf: root.appendingPathComponent(path))
+            let data = try Data(contentsOf: ReferenceCase.resolve(path))
             correctedReference = try JSONSerialization.jsonObject(with: data) as? [String: Any]
             try require(correctedReference != nil, "Independent corrected reference for \(bank)")
         } else {
@@ -222,7 +223,7 @@ func runNativePDFCorpusChecks() throws -> Int {
         }
         results.append(result)
     }
-    let prior = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/native-pdf-corpus.comparison.json"))) as! [String: Any]
+    let prior = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/native-pdf-corpus.comparison.json"))) as! [String: Any]
     let accepted = ["matched", "skipped", "corrected"]
     let supported = Set(results.flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { accepted.contains($0["status"] as? String ?? "") }.map { bank + "/" + ($0["file"] as! String) } })
     let previouslySupported = Set((prior["reports"] as! [[String: Any]]).flatMap { report -> [String] in let bank = report["bank"] as! String; return (report["cases"] as! [[String: Any]]).filter { accepted.contains($0["status"] as? String ?? "") }.map { bank + "/" + ($0["file"] as! String) } })

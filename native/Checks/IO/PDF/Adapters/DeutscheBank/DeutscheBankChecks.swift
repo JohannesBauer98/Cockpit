@@ -1,13 +1,14 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runDeutscheBankChecks() throws -> Int {
     let root = CheckPaths.repository
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/deutschebank.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/deutschebank.pp-0.90.0.json"))) as! [String: Any]
     let cases = oracle["cases"] as! [[String: Any]]
     let protected: Set<String> = ["Dividende02.txt", "Dividende03.txt", "Kauf08.txt", "Kauf09.txt", "Kauf10.txt", "Kupon01.txt", "Sparplan01.txt", "Sparplan02.txt", "Verkauf01.txt"]
-    func input(_ name: String) throws -> String { String(decoding: try Data(contentsOf: root.appendingPathComponent("reference/deutschebank/" + name)), as: UTF8.self) }
+    func input(_ name: String) throws -> String { String(decoding: try Data(contentsOf: ReferenceCase.resolve("reference/deutschebank/" + name)), as: UTF8.self) }
     func value(_ s: String, _ scale: Decimal = 1) -> String { NSDecimalNumber(decimal: Decimal(string: s)! * scale).stringValue }
     func datetime(_ s: String?) -> String? { s.map { $0.count == 16 ? $0 + ":00" : $0 } }
     func units(_ rows: [[String: Any]]) -> [[String]] { rows.map { row in ["type","currency","amount","forexCurrency","forexAmount","exchangeRate"].map { key in let raw = row[key] as? String ?? ""; return key == "exchangeRate" && !raw.isEmpty ? value(raw) : raw } } }
