@@ -14,7 +14,7 @@
     "newOfflineProviderAssertions": 51,
     "additionalPublicEventAssertions": 94,
     "newExDatePersistenceAssertions": 9,
-    "log": "work/native-public-dividends-checks.log",
+    "log": ".local/evidence/historical/work/native-public-dividends-checks.log",
     "logSha256": "26ff8674cfbf6e3634fb50f5d3f6b726607c4fd5dda828ae0d77263d0eda961b"
   },
   "originalParser": {

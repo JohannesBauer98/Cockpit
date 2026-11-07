@@ -86,8 +86,8 @@
     }
   },
   "logSha256": {
-    "work/native-yahoo-public-checks.log": "435475805cdf63199fd43b3907ba701921579cef220e88274f83e47e7752b0fe",
-    "work/native-yahoo-search-live.log": "44052eab35bb8a3ebf361812a25a952edda0d3c5d57ee1cd5a4dea52461c90f0"
+    ".local/evidence/historical/work/native-yahoo-public-checks.log": "435475805cdf63199fd43b3907ba701921579cef220e88274f83e47e7752b0fe",
+    ".local/evidence/historical/work/native-yahoo-search-live.log": "44052eab35bb8a3ebf361812a25a952edda0d3c5d57ee1cd5a4dea52461c90f0"
   },
   "checkedAt": "2026-11-06T01:15:20.277889+00:00",
   "limits": [

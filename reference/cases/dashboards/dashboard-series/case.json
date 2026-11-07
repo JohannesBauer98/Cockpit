@@ -6,7 +6,7 @@
   "oracle": null,
   "comparison": "native-dashboard-series.comparison.json",
   "status": "historical",
-  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "notes": "Relocated historical evidence; local log storage paths updated without changing results, recorded hashes, or verification scope. See artifact provenance and notices.",
   "files": {
     "comparison/native-dashboard-series": "native-dashboard-series.comparison.json"
   },
@@ -14,6 +14,6 @@
     "native-dashboard-series.comparison.json": "comparison/native-dashboard-series"
   },
   "sha256": {
-    "native-dashboard-series.comparison.json": "21a2af554fd4a7063b2a7fc52ad20d6fd50fbab567dfb11ba116b6b28eae78c9"
+    "native-dashboard-series.comparison.json": "4f5b1c254616a2053c31eeefbea12fb6bdbdec4078737077580d04269a6ab6f7"
   }
 }

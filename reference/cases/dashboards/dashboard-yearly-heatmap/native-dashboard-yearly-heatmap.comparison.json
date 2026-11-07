@@ -39,7 +39,7 @@
     "totalPassed": 847,
     "yearlyHeatmapAssertions": 88,
     "log": {
-      "path": "work/ui-check-yearly-heatmap-contrast.log",
+      "path": ".local/evidence/historical/work/ui-check-yearly-heatmap-contrast.log",
       "sha256": "7240281c8c9bb676692781add3a6025ee7bcb4701135b551aa77660a4d59172e"
     },
     "coverage": [
@@ -56,7 +56,7 @@
     "sdk": "MacOSX26.5.sdk",
     "isolatedScratchBuild": true,
     "log": {
-      "path": "work/ui-build-yearly-heatmap-contrast.log",
+      "path": ".local/evidence/historical/work/ui-build-yearly-heatmap-contrast.log",
       "sha256": "6c36a219c4d86c087b2033033120cb3882dbdd270c8e1b38d438509b3a2f31bc"
     }
   },
