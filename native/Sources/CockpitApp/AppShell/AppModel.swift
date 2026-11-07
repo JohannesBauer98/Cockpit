@@ -23,9 +23,10 @@ import SwiftUI
   let planningStore = PlanningStore()
   let reportSettings = ReportSettings()
   var subscriptions: Set<AnyCancellable> = []
-  init(store: PortfolioStore) {
+  init(store: PortfolioStore, quoteDownloads: QuoteDownloads = QuoteDownloads()) {
     documentSession = DocumentSession(store: store)
-    marketDataCoordinator = MarketDataCoordinator(authentication: ppAccountSession.ppAuthentication)
+    marketDataCoordinator = MarketDataCoordinator(authentication: ppAccountSession.ppAuthentication,
+      quoteDownloads: quoteDownloads)
     super.init(session: ())
     connectServices()
     marketDataActivity = MarketDataActivity.load(
@@ -36,21 +37,30 @@ import SwiftUI
     if let path = ProcessInfo.processInfo.environment["COCKPIT_DATA_DIR"] ?? Bundle.main.object(
       forInfoDictionaryKey: "CockpitDataDirectory") as? String
     {
-      self.init(dataDirectory: URL(fileURLWithPath: path, isDirectory: true), catalogDefaults: nil)
+      self.init(dataDirectory: URL(fileURLWithPath: path, isDirectory: true), catalogDefaults: nil,
+        automaticQuotes: true)
     } else {
       let directory = AppIdentity.dataDirectory(in: FileManager.default.urls(
         for: .applicationSupportDirectory, in: .userDomainMask)[0])
-      self.init(dataDirectory: directory, catalogDefaults: .standard, runBackgroundWork: true)
+      self.init(dataDirectory: directory, catalogDefaults: .standard, runBackgroundWork: true, automaticQuotes: true)
     }
   }
 
-  init(dataDirectory: URL, catalogDefaults: UserDefaults?, runBackgroundWork: Bool = false) {
+  init(dataDirectory: URL, catalogDefaults: UserDefaults?, runBackgroundWork: Bool = false,
+    automaticQuotes: Bool = false, quoteDownloads: QuoteDownloads = QuoteDownloads())
+  {
     documentSession = DocumentSession(
       dataDirectory: dataDirectory, catalogDefaults: catalogDefaults,
       runBackgroundWork: runBackgroundWork)
-    marketDataCoordinator = MarketDataCoordinator(authentication: ppAccountSession.ppAuthentication)
+    marketDataCoordinator = MarketDataCoordinator(authentication: ppAccountSession.ppAuthentication,
+      quoteDownloads: quoteDownloads)
     super.init(session: ())
     connectServices()
+    if automaticQuotes {
+      documentSession.didActivate = { [marketDataCoordinator] in
+        marketDataCoordinator.updateQuotesAfterOpening()
+      }
+    }
     if runBackgroundWork {
       ppSignedIn = ppAccountSession.ppAuthentication.hasSession
       configuredQuoteProviders = Set(

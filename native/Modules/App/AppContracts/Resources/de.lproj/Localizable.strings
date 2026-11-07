@@ -1735,3 +1735,13 @@
 "For example, bank or purpose" = "Zum Beispiel Bank oder Verwendungszweck";
 "Account active" = "Konto aktiv";
 "Available for new bookings." = "Für neue Buchungen verfügbar.";
+
+"Quote data needs attention" = "Kursdaten benötigen Aufmerksamkeit";
+"Some quote data may be out of date. Please review the details and quote sources." = "Einige Kursdaten sind möglicherweise nicht aktuell. Bitte prüfe die Details und Kursquellen.";
+"Review quote sources" = "Kursquellen prüfen";
+"Retry quote update" = "Kursabruf wiederholen";
+"The portfolio changed during quote retrieval. Please retry the update." = "Das Portfolio wurde während des Kursabrufs geändert. Bitte wiederhole die Aktualisierung.";
+"The downloaded quotes could not be saved. Please retry the update." = "Die geladenen Kurse konnten nicht gespeichert werden. Bitte wiederhole die Aktualisierung.";
+"%@: quote data contains an invalid date or value. Please review the quote source." = "%@: Die Kursdaten enthalten ein ungültiges Datum oder einen ungültigen Wert. Bitte prüfe die Kursquelle.";
+"%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes." = "%@: Der letzte Kurs stammt vom %@ und ist mehr als drei Tage alt. Bitte prüfe die Kursquelle oder ergänze fehlende Kurse.";
+"%@: no quote data is available. Please configure a quote source or add quotes." = "%@: Es sind keine Kursdaten vorhanden. Bitte richte eine Kursquelle ein oder ergänze Kurse.";
