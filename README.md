@@ -76,16 +76,15 @@ python3 tools/build-native.py
 open dist/Cockpit.app
 ```
 
-Run the integrated checks with a local example:
+Run the integrated checks with the public example portfolio:
 
 ```sh
-python3 tools/prepare-example.py
 python3 tools/check-native.py
 python3 native/UITests/check.py
 python3 -m unittest discover -s tools -p 'test_native_release.py'
 ```
 
-For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of preparing a local example. See [Development](docs/DEVELOPMENT.md) for isolated sessions, screenshot capture and packaging, and [Verification](docs/VERIFICATION.md) for check scope and independent PP comparisons.
+The checks use the public example portfolio `reference/synthetic.xml`. Set `COCKPIT_EXAMPLE_XML` to check a different PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands. See [Development](docs/DEVELOPMENT.md) for isolated sessions, screenshot capture and packaging, and [Verification](docs/VERIFICATION.md) for check scope and independent PP comparisons.
 
 ## Project structure
 

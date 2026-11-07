@@ -4,7 +4,6 @@ Run these commands from the repository root.
 
 | Command | Purpose |
 | --- | --- |
-| `python3 tools/prepare-example.py` | Stage the local example XML without replacing a different existing file |
 | `python3 tools/check-native.py` | Run the Swift check suite |
 | `python3 -m unittest discover -s tools -p 'test_native_release.py'` | Test release verification tooling |
 | `python3 tools/native_icon.py` | Regenerate the tracked app icon after changing its renderer or generator |
