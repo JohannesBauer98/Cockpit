@@ -1,0 +1,47 @@
+{
+  "id": "pdf/nibcbank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Kauf01.txt",
+    "synthetic-sale.txt"
+  ],
+  "oracle": "existing-eur.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Dividende01": "Dividende01.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/existing-eur": "existing-eur.pp-0.90.0.json",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "oracle/synthetic-sale": "synthetic-sale.pp-0.90.0.json",
+    "input/synthetic-sale": "synthetic-sale.txt"
+  },
+  "legacyPaths": {
+    "nibcbank/.gitattributes": "metadata/.gitattributes",
+    "nibcbank/Dividende01.txt": "input/Dividende01",
+    "nibcbank/Kauf01.txt": "input/Kauf01",
+    "nibcbank/NOTICE.md": "metadata/NOTICE.md",
+    "nibcbank/existing-eur.pp-0.90.0.json": "oracle/existing-eur",
+    "nibcbank/native.comparison.json": "comparison/native",
+    "nibcbank/original.pp-0.90.0.json": "oracle/original",
+    "nibcbank/synthetic-sale.pp-0.90.0.json": "oracle/synthetic-sale",
+    "nibcbank/synthetic-sale.txt": "input/synthetic-sale"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "Dividende01.txt": "e3120a8a45627c7bc59c92ad97176dbbbd4954501c6bb04507cdb0bcdd613ab6",
+    "Kauf01.txt": "d3971af1c9b8750598a307e45195f3c578f6eae10580bd7fbe1e61d6dd8b689d",
+    "NOTICE.md": "621d2f3514e395b0850d68d3c952eeb9553a2c9714076dcdb0096d82245dfb6b",
+    "existing-eur.pp-0.90.0.json": "802689f71b8887b5bf8f19e9e44654cb693eec71723de55977a9aa39ab91bdea",
+    "native.comparison.json": "090919dd1abb52fa1a3d467aa10a481b8f35cc1e11a462ea86a355d627c5b72c",
+    "original.pp-0.90.0.json": "2dd49e47e5d98b0ad4fafd449e6728a6afcdc4541be4dc802b99c2979f35a5a9",
+    "synthetic-sale.pp-0.90.0.json": "c7f875900a324ce71afb540b3d605b675f53937427caa61002a00c7ee7bf1a4f",
+    "synthetic-sale.txt": "aadbd706d0252e0ed3a0d0359050e738bd287ace84b6b2b8c20265397524e02b"
+  }
+}

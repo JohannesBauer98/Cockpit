@@ -1,0 +1,22 @@
+{
+  "id": "csv/csv-transfer-fixtures",
+  "module": "io",
+  "suite": "io.csv.csvtransfer",
+  "inputs": [],
+  "oracle": "csv-transfer-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/csv-transfer-fixtures.json": "csv-transfer-fixtures.json",
+    "oracle/csv-transfer-fixtures": "csv-transfer-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "csv-transfer-fixtures.json": "metadata/csv-transfer-fixtures.json",
+    "csv-transfer-fixtures.pp-0.90.0.json": "oracle/csv-transfer-fixtures"
+  },
+  "sha256": {
+    "csv-transfer-fixtures.json": "c7256f8d32404a69dd0322301917f5f8fa7fec19eb19d8014f7650dda539c33f",
+    "csv-transfer-fixtures.pp-0.90.0.json": "56d8d58fd677cd6838bc5ccd662e5675d3bf8545d3031d7e69f192d729d37072"
+  }
+}

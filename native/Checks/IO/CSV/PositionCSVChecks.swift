@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 func runPositionCSVChecks() throws -> Int {
-  let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"reference/csv-position-fixtures.json"))) as! [[String:Any]]
-  let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath:"reference/csv-position.pp-0.90.0.json"))) as! [String:Any]
+  let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/csv-position-fixtures").file("metadata/csv-position-fixtures.json"))) as! [[String:Any]]
+  let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase(id: "csv/csv-position").file("oracle/csv-position"))) as! [String:Any]
   let records=Dictionary(uniqueKeysWithValues:(oracle["cases"] as! [[String:Any]]).map { ($0["id"] as! String,$0) })
   let today = String((records["missing-date"]!["transactions"] as! [[String: Any]])[0]["date"].flatMap { $0 as? String }!.prefix(10))
   let cols=[("date","Datum"),("time","Uhrzeit"),("isin","ISIN"),("ticker","Ticker-Symbol"),("wkn","WKN"),("name","Wertpapiername"),("value","Wert"),("currency","Währung"),("shares","Stück"),("note","Notiz"),("date-quote","Kursdatum"),("quote","Kurs")]

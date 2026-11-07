@@ -1,0 +1,24 @@
+{
+  "id": "payments/payments-charges",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payments-charges.xml"
+  ],
+  "oracle": "payments-charges.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payments-charges": "payments-charges.pp-0.90.0.json",
+    "input/payments-charges": "payments-charges.xml"
+  },
+  "legacyPaths": {
+    "payments-charges.pp-0.90.0.json": "oracle/payments-charges",
+    "payments-charges.xml": "input/payments-charges"
+  },
+  "sha256": {
+    "payments-charges.pp-0.90.0.json": "d53aee35616d8a9636b58d5b63a15e7a20670c7c47b8fc11788b1b77916fdcc5",
+    "payments-charges.xml": "9ead74cd6223dc8f7676940b91d70e7fb49ef70a921601e8c598b592c74a4d59"
+  }
+}

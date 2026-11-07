@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalance-parent-weight-2500",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalance-parent-weight-2500.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-parent-weight-2500": "rebalance-parent-weight-2500.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalance-parent-weight-2500.pp-0.90.0.json": "oracle/rebalance-parent-weight-2500"
+  },
+  "sha256": {
+    "rebalance-parent-weight-2500.pp-0.90.0.json": "a9e41731dc8b588e80ff7118f28e8eb317ce4060d2cec1e180fc6dfee9a17ced"
+  }
+}

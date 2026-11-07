@@ -1,0 +1,19 @@
+{
+  "id": "market/json-filter-provider",
+  "module": "market",
+  "suite": "market.jsonfiltercancellation",
+  "inputs": [],
+  "oracle": "json-filter-provider.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/json-filter-provider": "json-filter-provider.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "json-filter-provider.pp-0.90.0.json": "oracle/json-filter-provider"
+  },
+  "sha256": {
+    "json-filter-provider.pp-0.90.0.json": "0abd3d3b917359089661ec1069f7f4a61d6bacef81fb5354aac8a5af016ed750"
+  }
+}

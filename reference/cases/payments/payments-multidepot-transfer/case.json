@@ -1,0 +1,24 @@
+{
+  "id": "payments/payments-multidepot-transfer",
+  "module": "core",
+  "suite": "core.paymentsboundary",
+  "inputs": [
+    "payments-multidepot-transfer.xml"
+  ],
+  "oracle": "payments-multidepot-transfer.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payments-multidepot-transfer": "payments-multidepot-transfer.pp-0.90.0.json",
+    "input/payments-multidepot-transfer": "payments-multidepot-transfer.xml"
+  },
+  "legacyPaths": {
+    "payments-multidepot-transfer.pp-0.90.0.json": "oracle/payments-multidepot-transfer",
+    "payments-multidepot-transfer.xml": "input/payments-multidepot-transfer"
+  },
+  "sha256": {
+    "payments-multidepot-transfer.pp-0.90.0.json": "7f0be9645bd87b45fd08c12515d482235a4a09cd2d603853421bae96a2af44bc",
+    "payments-multidepot-transfer.xml": "c70d991af9a171ae55ef1162b8e58a06a20630e30e611a9719e9940dce02fc7c"
+  }
+}

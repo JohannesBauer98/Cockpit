@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalance-parent",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalance-parent.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-parent": "rebalance-parent.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalance-parent.pp-0.90.0.json": "oracle/rebalance-parent"
+  },
+  "sha256": {
+    "rebalance-parent.pp-0.90.0.json": "6fd6de6c01a1e504f0a6fd409662100442f85c9e70c23f35ca4fad421cfae913"
+  }
+}

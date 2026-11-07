@@ -1,0 +1,58 @@
+{
+  "id": "pdf/c24",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt",
+    "Kontoauszug03.txt",
+    "Kontoauszug04.txt",
+    "Kontoauszug05.txt",
+    "Kontoauszug06.txt",
+    "Kontoauszug07.txt",
+    "Kontoauszug08.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "input/Kontoauszug03": "Kontoauszug03.txt",
+    "input/Kontoauszug04": "Kontoauszug04.txt",
+    "input/Kontoauszug05": "Kontoauszug05.txt",
+    "input/Kontoauszug06": "Kontoauszug06.txt",
+    "input/Kontoauszug07": "Kontoauszug07.txt",
+    "input/Kontoauszug08": "Kontoauszug08.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "c24/Kontoauszug01.txt": "input/Kontoauszug01",
+    "c24/Kontoauszug02.txt": "input/Kontoauszug02",
+    "c24/Kontoauszug03.txt": "input/Kontoauszug03",
+    "c24/Kontoauszug04.txt": "input/Kontoauszug04",
+    "c24/Kontoauszug05.txt": "input/Kontoauszug05",
+    "c24/Kontoauszug06.txt": "input/Kontoauszug06",
+    "c24/Kontoauszug07.txt": "input/Kontoauszug07",
+    "c24/Kontoauszug08.txt": "input/Kontoauszug08",
+    "c24/NOTICE.md": "metadata/NOTICE.md",
+    "c24/native.comparison.json": "comparison/native",
+    "c24/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Kontoauszug01.txt": "f4e52eb24b18e2bc8f6bdd35294198f37f049d6613b4a94622696a9672225d55",
+    "Kontoauszug02.txt": "32df7b7dcd6eedf1afe6c4bcb1497affb3c75c8de841c6328aef37bb310000a6",
+    "Kontoauszug03.txt": "6e7a0c1da89e446ce2d34caf6c98fd010bf21315c67ed9c13c7cfaa101fe3ee7",
+    "Kontoauszug04.txt": "d9850fb687f0282615ae0241b027e0979226e2c98c34ad58c0a44a4e8ab03a89",
+    "Kontoauszug05.txt": "0835cbb718e01e6366f30ed55125bc7b97b8a4d63dadd8fbd50c887f2c59b1c7",
+    "Kontoauszug06.txt": "71dd2806950cea234e102d81930b95b0a148f62511d909577c2ab91d46787d5c",
+    "Kontoauszug07.txt": "2c8e476c0acd80d3b725e7db53299d6d735122941e7848bd94668b89361c0d85",
+    "Kontoauszug08.txt": "33b1738498980a9afc13e3a2ffebfcd098eb24e1398e3161318b90774b75197f",
+    "NOTICE.md": "7e4693fa6ca6cbf28898507dce15f1f5ae36bc0f5ebdf76797172208da1e69f7",
+    "native.comparison.json": "4badfaa77d5e16b53b85bb54b6fdb9032f64ec4e721115e84a86efe26a6a227a",
+    "original.pp-0.90.0.json": "b114e75b6371e5c7efbdb2a62054204ba5adda7cf3bb707958b9f2f97315cbaf"
+  }
+}

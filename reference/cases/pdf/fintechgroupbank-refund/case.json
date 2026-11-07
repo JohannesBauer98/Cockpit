@@ -1,0 +1,30 @@
+{
+  "id": "pdf/fintechgroupbank-refund",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FinTechKauf10.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/FinTechKauf10": "FinTechKauf10.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-refund/.gitattributes": "metadata/.gitattributes",
+    "fintechgroupbank-refund/FinTechKauf10.txt": "input/FinTechKauf10",
+    "fintechgroupbank-refund/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-refund/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "a23dab8aca427c6e6d7d1a62124b3d8d5728c2e374ffac0ca0c066484a96268d",
+    "FinTechKauf10.txt": "6fe1ebc6fccd3087e9768e9c0be1d19a7aaf2b69458ffa44395783d3341cb3a1",
+    "NOTICE.md": "d02906c90570c269b57b195b7daf6b6cd9d13c47377dbde223ee4cb1ca584342",
+    "original.pp-0.90.0.json": "a431df53b54b75057a6a7912a613fdcc0c2b092d88c0f969cea5428f2ecb0d7c"
+  }
+}

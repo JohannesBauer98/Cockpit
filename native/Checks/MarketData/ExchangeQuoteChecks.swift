@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -11,12 +12,12 @@ func runExchangeQuoteChecks() throws -> Int {
   let root = CheckPaths.repository
   let fixtures =
     try JSONSerialization.jsonObject(
-      with: Data(contentsOf: root.appendingPathComponent("reference/exchange-quote-fixtures.json")))
+      with: Data(contentsOf: ReferenceCase(id: "market/exchange-quote-fixtures").file("metadata/exchange-quote-fixtures.json")))
     as! [String: Any]
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: root.appendingPathComponent("reference/exchange-quote-fixtures.pp-0.90.0.json"))
+        contentsOf: ReferenceCase(id: "market/exchange-quote-fixtures").file("oracle/exchange-quote-fixtures"))
     ) as! [String: Any]
   for (fixture, expectedCase) in zip(
     fixtures["cases"] as! [[String: Any]], oracle["cases"] as! [[String: Any]])

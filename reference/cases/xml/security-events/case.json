@@ -1,0 +1,27 @@
+{
+  "id": "xml/security-events",
+  "module": "io",
+  "suite": "io.xml.securityeventio",
+  "inputs": [
+    "security-events.xml"
+  ],
+  "oracle": "security-events.pp-0.90.0.json",
+  "comparison": "native-security-events.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-security-events": "native-security-events.comparison.json",
+    "oracle/security-events": "security-events.pp-0.90.0.json",
+    "input/security-events": "security-events.xml"
+  },
+  "legacyPaths": {
+    "native-security-events.comparison.json": "comparison/native-security-events",
+    "security-events.pp-0.90.0.json": "oracle/security-events",
+    "security-events.xml": "input/security-events"
+  },
+  "sha256": {
+    "native-security-events.comparison.json": "9c4751b4f6bd8a5bd49377c3fcd6d5c09d2f9b46ecea72077c5d9dcf30543a61",
+    "security-events.pp-0.90.0.json": "9888caa696076d41004f30be938f6c101fdc5fec7395906cd4113867d83db415",
+    "security-events.xml": "915e62f2db3ce951e32197eb1bf128fc919ac7de98d24c34bca28e6650864178"
+  }
+}

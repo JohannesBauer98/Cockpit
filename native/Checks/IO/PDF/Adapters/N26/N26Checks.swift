@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -15,14 +16,14 @@ func runN26Checks() throws -> Int {
         }
         var cases: [Case]
     }
-    let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/n26.pp-0.90.0.json")))
+    let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase(id: "pdf/n26").file("oracle/n26")))
     let context = ImportContext(accountId: "n26", baseCurrency: "EUR", accountCurrency: "EUR")
     func cents(_ value: String) -> String {
         NSDecimalNumber(decimal: Decimal(string: value, locale: Locale(identifier: "en_US_POSIX"))! * 100).stringValue
     }
     var count = 0
     for sample in golden.cases {
-        let text = try String(contentsOfFile: "reference/n26/" + sample.file, encoding: .utf8)
+        let text = try String(contentsOf: ReferenceCase.resolve("reference/n26/" + sample.file), encoding: .utf8)
         let preview = parsePDFText(text, context: context)
         try require(preview.errors.isEmpty && sample.errors.isEmpty && preview.transactions.count == sample.transactions.count, "N26 transaction count \(sample.file): \(preview.errors)")
         count += 1
@@ -37,7 +38,7 @@ func runN26Checks() throws -> Int {
     let unsupported = parsePDFText("Kontoauszug\nN26 Bank AG | Voltairestraße 8, 10179 Berlin, Deutschland\nZinsertrag 01.01.2025 +1,00€", context: context)
     try require(!unsupported.errors.isEmpty, "N26 missing interest breakdown is rejected")
     count += 1
-    let example = try String(contentsOfFile: "reference/n26/Kontoauszug01.txt", encoding: .utf8)
+    let example = try String(contentsOf: ReferenceCase(id: "pdf/n26").file("input/Kontoauszug01"), encoding: .utf8)
     let inconsistent = parsePDFText(example.replacingOccurrences(of: "Gesamt -66,50€", with: "Gesamt -66,51€"), context: context)
     try require(!inconsistent.errors.isEmpty, "N26 inconsistent tax total is rejected")
     let foreign = parsePDFText("Kontoauszug\nN26 Bank AG | Voltairestraße 8, 10179 Berlin, Deutschland\nTransfer 01.01.2025 +10,00$", context: context)

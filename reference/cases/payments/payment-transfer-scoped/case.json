@@ -1,0 +1,19 @@
+{
+  "id": "payments/payment-transfer-scoped",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "payment-transfer-scoped.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-transfer-scoped": "payment-transfer-scoped.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "payment-transfer-scoped.pp-0.90.0.json": "oracle/payment-transfer-scoped"
+  },
+  "sha256": {
+    "payment-transfer-scoped.pp-0.90.0.json": "82736c1461d4e3ff50a496c4b38063a711837e88f46993f672032c7fca223944"
+  }
+}

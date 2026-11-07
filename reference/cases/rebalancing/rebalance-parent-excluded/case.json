@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalance-parent-excluded",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalance-parent-excluded.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-parent-excluded": "rebalance-parent-excluded.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalance-parent-excluded.pp-0.90.0.json": "oracle/rebalance-parent-excluded"
+  },
+  "sha256": {
+    "rebalance-parent-excluded.pp-0.90.0.json": "ab1023233828cb395a9f6fc92181b79bcc1029343d66e042bb812f36d32ee893"
+  }
+}

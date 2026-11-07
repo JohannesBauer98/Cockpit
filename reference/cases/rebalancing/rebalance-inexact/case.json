@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalance-inexact",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalance-inexact.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-inexact": "rebalance-inexact.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalance-inexact.pp-0.90.0.json": "oracle/rebalance-inexact"
+  },
+  "sha256": {
+    "rebalance-inexact.pp-0.90.0.json": "f9e0dddf01687eeaa269d49c5bfc240c77143691b56fc1de8ababe5a7e737380"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "fx/interest-rates-long",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "interest-rates-long.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/interest-rates-long": "interest-rates-long.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "interest-rates-long.pp-0.90.0.json": "oracle/interest-rates-long"
+  },
+  "sha256": {
+    "interest-rates-long.pp-0.90.0.json": "ac286125109969e4ac40693b3e129a69be55cc21c22f4eb9fcdd2ae2f2f3d22c"
+  }
+}

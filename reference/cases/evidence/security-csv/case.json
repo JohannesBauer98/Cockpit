@@ -1,0 +1,19 @@
+{
+  "id": "evidence/security-csv",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-security-csv.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-security-csv": "native-security-csv.comparison.json"
+  },
+  "legacyPaths": {
+    "native-security-csv.comparison.json": "comparison/native-security-csv"
+  },
+  "sha256": {
+    "native-security-csv.comparison.json": "f6de4d04e330f7ed982c4bf1764672b2d38265c93a53ad3d88525cfed5c1d94a"
+  }
+}

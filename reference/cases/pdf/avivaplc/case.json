@@ -1,0 +1,48 @@
+{
+  "id": "pdf/avivaplc",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fixtures/Kauf01.txt",
+    "fixtures/Kauf02.txt",
+    "fixtures/Verkauf01.txt",
+    "fixtures/Verkauf02.txt"
+  ],
+  "oracle": "avivaplc.pp-0.90.0.json",
+  "comparison": "native-avivaplc.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/LICENSE": "LICENSE",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/avivaplc": "avivaplc.pp-0.90.0.json",
+    "input/fixtures/Kauf01": "fixtures/Kauf01.txt",
+    "input/fixtures/Kauf02": "fixtures/Kauf02.txt",
+    "input/fixtures/Verkauf01": "fixtures/Verkauf01.txt",
+    "input/fixtures/Verkauf02": "fixtures/Verkauf02.txt",
+    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
+    "comparison/native-avivaplc": "native-avivaplc.comparison.json"
+  },
+  "legacyPaths": {
+    "avivaplc/LICENSE": "metadata/LICENSE",
+    "avivaplc/NOTICE.md": "metadata/NOTICE.md",
+    "avivaplc/avivaplc.pp-0.90.0.json": "oracle/avivaplc",
+    "avivaplc/fixtures/Kauf01.txt": "input/fixtures/Kauf01",
+    "avivaplc/fixtures/Kauf02.txt": "input/fixtures/Kauf02",
+    "avivaplc/fixtures/Verkauf01.txt": "input/fixtures/Verkauf01",
+    "avivaplc/fixtures/Verkauf02.txt": "input/fixtures/Verkauf02",
+    "avivaplc/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
+    "native-avivaplc.comparison.json": "comparison/native-avivaplc"
+  },
+  "sha256": {
+    "LICENSE": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "NOTICE.md": "e4f8f2f4e74c695421f39312e9842a40d756951c5c34ef9fe83ace9007e1b1b7",
+    "avivaplc.pp-0.90.0.json": "a1108600c847b9b84b4d25d1a7f1f02810f956cceddd985189146751834b4561",
+    "fixtures/Kauf01.txt": "daabc11b660cead10230fefd1adb29aac5901713ee48d352daacc23859626255",
+    "fixtures/Kauf02.txt": "ceabc92262a70ee3ad79b91c7b507ec89db47dfafc4ceb779eb3322436fedbf1",
+    "fixtures/Verkauf01.txt": "34be73facbb7b590eea88c2219a3d0dd69a4acd3cddaa34b8f5cb1c2819fe28e",
+    "fixtures/Verkauf02.txt": "54b3da5179539873bb5c0e6c74c0fc623a853a7aabaa7762e0bc5bbf9ae93ed3",
+    "oracle/PdfOracle.java": "c2d0a6573a20e8c5a5eb5128ea405f44eb3e0faceaeb7dbf908f142826b55b71",
+    "native-avivaplc.comparison.json": "639a0fa8305df0d305e4ddeeaf5fc0bbfc230cac46d8f8f8c93019b8bc24d927"
+  }
+}

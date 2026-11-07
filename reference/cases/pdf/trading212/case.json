@@ -1,0 +1,35 @@
+{
+  "id": "pdf/trading212",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Aktivitaetsauszug01.txt",
+    "Aktivitaetsauszug02.txt",
+    "Aktivitaetsauszug03.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Aktivitaetsauszug01": "Aktivitaetsauszug01.txt",
+    "input/Aktivitaetsauszug02": "Aktivitaetsauszug02.txt",
+    "input/Aktivitaetsauszug03": "Aktivitaetsauszug03.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "trading212/Aktivitaetsauszug01.txt": "input/Aktivitaetsauszug01",
+    "trading212/Aktivitaetsauszug02.txt": "input/Aktivitaetsauszug02",
+    "trading212/Aktivitaetsauszug03.txt": "input/Aktivitaetsauszug03",
+    "trading212/NOTICE.md": "metadata/NOTICE.md",
+    "trading212/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Aktivitaetsauszug01.txt": "5db022700ec411e44fc885f046a1a6f6b923bb9cffc8667bfac0623919e182f2",
+    "Aktivitaetsauszug02.txt": "cd38dbef3288fad5dfd0b24cb9a32450186b0d38e0026083346d1cf935d9fa02",
+    "Aktivitaetsauszug03.txt": "2a106eb1121afcce37854502c5febb781932102058d5e850441eb76f6c245ef9",
+    "NOTICE.md": "0678e5d13dd4e380c403f235f6e8896ee05ad1287dcc9e7431089710f75e5186",
+    "original.pp-0.90.0.json": "e2de4dc7e843ac7523bc1f3d7e7b71124b04e592d1ca3cdb5c6d572835763c85"
+  }
+}

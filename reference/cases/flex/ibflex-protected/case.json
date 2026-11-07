@@ -1,0 +1,38 @@
+{
+  "id": "flex/ibflex-protected",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "foreign-commission.xml",
+    "testIBFlexStatementFile30.xml",
+    "testIBFlexStatementFile31.xml"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/foreign-commission": "foreign-commission.xml",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/testIBFlexStatementFile30": "testIBFlexStatementFile30.xml",
+    "input/testIBFlexStatementFile31": "testIBFlexStatementFile31.xml"
+  },
+  "legacyPaths": {
+    "ibflex-protected/.gitattributes": "metadata/.gitattributes",
+    "ibflex-protected/NOTICE.md": "metadata/NOTICE.md",
+    "ibflex-protected/foreign-commission.xml": "input/foreign-commission",
+    "ibflex-protected/original.pp-0.90.0.json": "oracle/original",
+    "ibflex-protected/testIBFlexStatementFile30.xml": "input/testIBFlexStatementFile30",
+    "ibflex-protected/testIBFlexStatementFile31.xml": "input/testIBFlexStatementFile31"
+  },
+  "sha256": {
+    ".gitattributes": "d27809f94de187c8c1d5dab09b08ec891cc97a4de3dfa2960c7421dc59fb5127",
+    "NOTICE.md": "d4647f31850de1f6023ad1777dfcbd29f72e62771f1348f0195595a0444b6fc1",
+    "foreign-commission.xml": "ead2313921032fcfda11a2f737c3dbfa67d794b53d00601a4d0efbaeb5f09d1c",
+    "original.pp-0.90.0.json": "37bc6b301f96fb1f5f24c785c845f655cc9b409ecc26e557f421e942a752086a",
+    "testIBFlexStatementFile30.xml": "fbacea88f28ad28fb719e561dd51bced0804986dbf0d46f68af0f9ff5f12cf58",
+    "testIBFlexStatementFile31.xml": "8d870fa84aac780cf0406edc2430f23ac625af35f16f80a82fba902e20f6929e"
+  }
+}

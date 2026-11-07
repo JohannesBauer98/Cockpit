@@ -1,0 +1,19 @@
+{
+  "id": "flex/ibflex",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "ibflex.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ibflex": "ibflex.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "ibflex.pp-0.90.0.json": "oracle/ibflex"
+  },
+  "sha256": {
+    "ibflex.pp-0.90.0.json": "a49882cfcf34bdf0a9c6b85eb18c086e9db4d2fbbae0891163386174211645e6"
+  }
+}

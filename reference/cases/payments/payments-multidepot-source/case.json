@@ -1,0 +1,19 @@
+{
+  "id": "payments/payments-multidepot-source",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "payments-multidepot-source.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payments-multidepot-source": "payments-multidepot-source.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "payments-multidepot-source.pp-0.90.0.json": "oracle/payments-multidepot-source"
+  },
+  "sha256": {
+    "payments-multidepot-source.pp-0.90.0.json": "127b44880daf72d24348cc99fcc1939c51c1880078caefc84d8c3696202b7f44"
+  }
+}

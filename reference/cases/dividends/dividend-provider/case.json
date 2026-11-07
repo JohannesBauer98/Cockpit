@@ -1,0 +1,19 @@
+{
+  "id": "dividends/dividend-provider",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-dividend-provider.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-dividend-provider": "native-dividend-provider.comparison.json"
+  },
+  "legacyPaths": {
+    "native-dividend-provider.comparison.json": "comparison/native-dividend-provider"
+  },
+  "sha256": {
+    "native-dividend-provider.comparison.json": "60d69ff827d927364a88a62c14f69efbd955bc536ba02e050d56525892bccb34"
+  }
+}

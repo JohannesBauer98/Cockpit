@@ -1,0 +1,24 @@
+{
+  "id": "scopes/weighted-groups-edited",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "weighted-groups-edited.xml"
+  ],
+  "oracle": "weighted-groups-edited.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-groups-edited": "weighted-groups-edited.pp-0.90.0.json",
+    "input/weighted-groups-edited": "weighted-groups-edited.xml"
+  },
+  "legacyPaths": {
+    "weighted-groups-edited.pp-0.90.0.json": "oracle/weighted-groups-edited",
+    "weighted-groups-edited.xml": "input/weighted-groups-edited"
+  },
+  "sha256": {
+    "weighted-groups-edited.pp-0.90.0.json": "58fb3af8e736ec524e438c6c0c4ddc38aa807247f703a4a9b46cf5eea1ce6525",
+    "weighted-groups-edited.xml": "867eea7f719759c4c724c855ac8b07f66bf7ce00ea9343fdbeb7f318bb21fbfc"
+  }
+}

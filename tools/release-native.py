@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run every native quality gate, build the Mac app, and atomically record the verified checkpoint."""
 from pathlib import Path
+from reference_cases import ReferenceCase
 import argparse
 import datetime
 import hashlib
@@ -83,7 +84,7 @@ def main() -> None:
         raise RuntimeError('The private input changed during verification.')
     if optional_hashes != {key: sha256(path) for key, path in optional_files.items()}:
         raise RuntimeError('An optional input changed during verification.')
-    checkpoint_path = ROOT / 'reference/native-checkpoint.json'
+    checkpoint_path = ReferenceCase('evidence/checkpoint').file('metadata/native-checkpoint.json')
     prior = json.loads(checkpoint_path.read_text()) if checkpoint_path.exists() else {}
     checkpoint = {
         'checkedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -132,6 +133,7 @@ def main() -> None:
     temporary = checkpoint_path.with_suffix('.json.tmp')
     temporary.write_text(json.dumps(checkpoint, ensure_ascii=False, indent=2) + '\n')
     os.replace(temporary, checkpoint_path)
+    ReferenceCase("evidence/checkpoint").refresh_hashes()
     print(f"Verified release with {checks['total']} native checks and {views} view checks. Checkpoint: {checkpoint_path}")
     print('Commit the verified workspace, then run tools/package-native.py with a new output directory.')
 

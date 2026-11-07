@@ -1,0 +1,22 @@
+{
+  "id": "fx/eurostat-float-boundaries",
+  "module": "market",
+  "suite": "market.providerseparation",
+  "inputs": [],
+  "oracle": "eurostat-float-boundaries.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/eurostat-float-boundaries.json": "eurostat-float-boundaries.json",
+    "oracle/eurostat-float-boundaries": "eurostat-float-boundaries.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "eurostat-float-boundaries.json": "metadata/eurostat-float-boundaries.json",
+    "eurostat-float-boundaries.pp-0.90.0.json": "oracle/eurostat-float-boundaries"
+  },
+  "sha256": {
+    "eurostat-float-boundaries.json": "9267c013de7eaa3a47fa277f4fb1c6dfd5a9c89cd45f48c97946b624375538ae",
+    "eurostat-float-boundaries.pp-0.90.0.json": "bd98fa38042711f51671f41f8907e4a4b28065bcccda1a45f3a03e4e4da56afe"
+  }
+}

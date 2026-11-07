@@ -1,0 +1,19 @@
+{
+  "id": "performance/security-contributions",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "security-contributions.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/security-contributions": "security-contributions.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "security-contributions.pp-0.90.0.json": "oracle/security-contributions"
+  },
+  "sha256": {
+    "security-contributions.pp-0.90.0.json": "5b58d6cd8b6c26cf4b83a3bd6955a0a1dfa45f70b12f1005d2b3c1ead8d26ca4"
+  }
+}

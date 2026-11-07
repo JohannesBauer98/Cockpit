@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -26,8 +27,7 @@ func runOpenBankChecks() throws -> Int {
         let cases: [Fixture]
     }
 
-    let directory = CheckPaths.repository
-        .appendingPathComponent("reference/openbanksa")
+    let directory = ReferenceCase(id: "pdf/openbanksa").directory
     let original = try JSONDecoder().decode(
         Original.self, from: Data(contentsOf: directory.appendingPathComponent("original.pp-0.90.0.json")))
     let context = ImportContext(accountId: "cash", portfolioId: "portfolio", accountCurrency: "EUR")

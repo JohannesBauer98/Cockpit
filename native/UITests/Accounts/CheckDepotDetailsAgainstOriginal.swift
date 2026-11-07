@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -37,11 +38,11 @@ import PortfolioPersistence
     let suffix = currency == "fx" ? "-fx" : ""
     var document = try parsePortfolioXML(
       String(
-        contentsOfFile: "reference/transfer-in-before-out-next-day\(suffix).xml",
+        contentsOf: ReferenceCase.resolve("reference/transfer-in-before-out-next-day\(suffix).xml"),
         encoding: .utf8))
     if currency == "fx" {
       document.exchangeRates = try parseECBRates(
-        Data(contentsOf: URL(fileURLWithPath: "reference/payment-short-long-fx-rates.xml")))
+        Data(contentsOf: ReferenceCase(id: "payments/payment-short-long-fx-rates").file("input/payment-short-long-fx-rates")))
     }
     for stage in ["before", "after"] {
       for owner in ["source", "destination"] {
@@ -49,7 +50,7 @@ import PortfolioPersistence
         let original = try JSONDecoder().decode(
           Original.self,
           from: Data(
-            contentsOf: URL(fileURLWithPath: "reference/transfer-depot-view-\(name).pp-0.90.0.json")))
+            contentsOf: ReferenceCase.resolve("reference/transfer-depot-view-\(name).pp-0.90.0.json")))
         let ownerId = original.provenance.options.portfolio
         for method in ["fifo", "movingAverage"] {
           let report = try calculateLedgerDetail(

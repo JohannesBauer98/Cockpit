@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -47,7 +48,7 @@ func runLiechtensteinischeLBChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["LIECHTENSTEINISCHELB_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/liechtensteinischelb")
+    ?? ReferenceCase(id: "pdf/liechtensteinischelb").directory
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("liechtensteinischelb.pp-0.90.0.json")))

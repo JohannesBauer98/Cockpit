@@ -1,0 +1,34 @@
+{
+  "id": "pdf/chase",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "chase/Kontoauszug01.txt": "input/Kontoauszug01",
+    "chase/Kontoauszug02.txt": "input/Kontoauszug02",
+    "chase/NOTICE.md": "metadata/NOTICE.md",
+    "chase/native.comparison.json": "comparison/native",
+    "chase/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Kontoauszug01.txt": "cba6a27a6b9b89677ce5b2c51fa081cff9174d8b6f778bab73a824205cf524b7",
+    "Kontoauszug02.txt": "db274709222762fdd1caa119ba666d057adea2a78cd0a37c26c71ecc754c5740",
+    "NOTICE.md": "91796f54fd8576aa225d7aae863aa23c150c1293233d2ff9214e9d708ed1ff7c",
+    "native.comparison.json": "e01dd15345d3dbb3c8970fa36be5e63de58253fe63078ee8d81a4ec4a2089c19",
+    "original.pp-0.90.0.json": "fc151b91707814552240b546bdc3f389268362ff3b041eb1e3964c12cbc22808"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "fx/ecb-sdmx-overnight",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "ecb-sdmx-overnight.xml"
+  ],
+  "oracle": "ecb-sdmx-overnight.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ecb-sdmx-overnight": "ecb-sdmx-overnight.pp-0.90.0.json",
+    "input/ecb-sdmx-overnight": "ecb-sdmx-overnight.xml"
+  },
+  "legacyPaths": {
+    "ecb-sdmx-overnight.pp-0.90.0.json": "oracle/ecb-sdmx-overnight",
+    "ecb-sdmx-overnight.xml": "input/ecb-sdmx-overnight"
+  },
+  "sha256": {
+    "ecb-sdmx-overnight.pp-0.90.0.json": "92c500811e31d01e81b15aa83592f8f7fcad348a571daefeb39316af1041aa32",
+    "ecb-sdmx-overnight.xml": "72c52ff5d81887762fca952ada422531ddca8acc2a5ad8976ab3789202b57ab5"
+  }
+}

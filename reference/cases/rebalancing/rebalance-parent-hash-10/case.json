@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalance-parent-hash-10",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalance-parent-hash-10.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-parent-hash-10": "rebalance-parent-hash-10.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalance-parent-hash-10.pp-0.90.0.json": "oracle/rebalance-parent-hash-10"
+  },
+  "sha256": {
+    "rebalance-parent-hash-10.pp-0.90.0.json": "f2655884bb06673f9ce0ba04901df1f97df3cbb5b45241860f3e974e60e929d7"
+  }
+}

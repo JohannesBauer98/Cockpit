@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -32,8 +33,7 @@ func runWealthsimpleChecks() throws -> Int {
         }
         let cases: [Fixture]
     }
-    let directory = CheckPaths.repository
-        .appendingPathComponent("reference/wealthsimpleInvestmentsInc")
+    let directory = ReferenceCase(id: "pdf/wealthsimpleInvestmentsInc").directory
     func oracle(_ filename: String) throws -> Oracle {
         try JSONDecoder().decode(Oracle.self, from: Data(contentsOf: directory.appendingPathComponent(filename)))
     }

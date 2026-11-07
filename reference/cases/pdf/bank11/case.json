@@ -1,0 +1,34 @@
+{
+  "id": "pdf/bank11",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "bank11/Kontoauszug01.txt": "input/Kontoauszug01",
+    "bank11/Kontoauszug02.txt": "input/Kontoauszug02",
+    "bank11/NOTICE.md": "metadata/NOTICE.md",
+    "bank11/native.comparison.json": "comparison/native",
+    "bank11/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Kontoauszug01.txt": "5af907fb5444e29d4532c49bfd936576490fb8446e7a97e31f55e1310ac9352c",
+    "Kontoauszug02.txt": "0d4fb9ca5006a1aaa028006380c54c05f13cf9fb04122a11284c8d27da39b262",
+    "NOTICE.md": "ebf3b6213cb04d7b104588d6547fef549409f8bb35370b39cf74f318a16c0eca",
+    "native.comparison.json": "b77e3a14a6b41e58cffcd4acd6a9338a67a40cd01568289124a6efc1f81827fe",
+    "original.pp-0.90.0.json": "ab0b10e0cffa868a44e730041551cb4967e8f720c28f2f1c1d0fd6f2bc685b32"
+  }
+}

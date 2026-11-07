@@ -1,0 +1,19 @@
+{
+  "id": "performance/svd-matrices",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "svd-matrices.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/svd-matrices": "svd-matrices.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "svd-matrices.pp-0.90.0.json": "oracle/svd-matrices"
+  },
+  "sha256": {
+    "svd-matrices.pp-0.90.0.json": "d7e06ac312a89868a44a1a2305feb7c8f907beb590b3b6a6e986bcfedf4bb0d4"
+  }
+}

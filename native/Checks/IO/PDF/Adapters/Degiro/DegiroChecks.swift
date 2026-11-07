@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -41,8 +42,7 @@ private struct DegiroOriginal: Decodable {
 }
 
 func runDegiroChecks() throws -> Int {
-  let root = CheckPaths.repository
-    .appendingPathComponent("reference/degiro")
+  let root = ReferenceCase(id: "pdf/degiro").directory
   let oracle = try JSONDecoder().decode(
     DegiroOriginal.self, from: Data(contentsOf: root.appendingPathComponent("original.pp-0.90.0.json")))
   let fixtureRoot = root.appendingPathComponent("fixtures")

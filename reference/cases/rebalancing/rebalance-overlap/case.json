@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalance-overlap",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalance-overlap.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-overlap": "rebalance-overlap.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalance-overlap.pp-0.90.0.json": "oracle/rebalance-overlap"
+  },
+  "sha256": {
+    "rebalance-overlap.pp-0.90.0.json": "ff285681c4a0a100bf6f61be17f86c8fc0b8dd064fc45a22fefe6dd786f05b5f"
+  }
+}

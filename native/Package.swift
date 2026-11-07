@@ -20,6 +20,7 @@ let package = Package(
     .library(name: "PortfolioPersistence", targets: ["PortfolioPersistence"]),
   ],
   targets: [
+    .target(name: "ReferenceCases", path: "Support/ReferenceCases", exclude: documentation()),
     .systemLibrary(name: "CSQLite"),
     .target(name: "PortfolioCore", exclude: documentation()),
     .target(
@@ -39,11 +40,11 @@ let package = Package(
     .executableTarget(
       name: "PortfolioChecks",
       dependencies: [
-        "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "CSQLite",
+        "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "CSQLite", "ReferenceCases",
       ], path: "Checks", exclude: documentation(["Core", "IO", "IO/PDF", "MarketData", "Persistence"])),
     .executableTarget(
       name: "PortfolioViewChecks",
-      dependencies: ["VermoegenApp", "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData"],
+      dependencies: ["VermoegenApp", "PortfolioCore", "PortfolioIO", "PortfolioPersistence", "PortfolioMarketData", "ReferenceCases"],
       path: "UITests", exclude: documentation() + ["check.py"]),
     .executableTarget(
       name: "PortfolioCLI",

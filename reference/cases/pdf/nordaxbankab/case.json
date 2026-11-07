@@ -1,0 +1,45 @@
+{
+  "id": "pdf/nordaxbankab",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountStatement01.txt",
+    "AccountStatement02.txt",
+    "AccountStatement03.txt",
+    "AccountStatement04.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/AccountStatement01": "AccountStatement01.txt",
+    "input/AccountStatement02": "AccountStatement02.txt",
+    "input/AccountStatement03": "AccountStatement03.txt",
+    "input/AccountStatement04": "AccountStatement04.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "nordaxbankab/.gitattributes": "metadata/.gitattributes",
+    "nordaxbankab/AccountStatement01.txt": "input/AccountStatement01",
+    "nordaxbankab/AccountStatement02.txt": "input/AccountStatement02",
+    "nordaxbankab/AccountStatement03.txt": "input/AccountStatement03",
+    "nordaxbankab/AccountStatement04.txt": "input/AccountStatement04",
+    "nordaxbankab/NOTICE.md": "metadata/NOTICE.md",
+    "nordaxbankab/native.comparison.json": "comparison/native",
+    "nordaxbankab/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "AccountStatement01.txt": "f0563e0b1bd47e52b3aacb5a8e247cc8e9a67dc30e43827c72b0fb4a90d997b9",
+    "AccountStatement02.txt": "9e23eced95ed8a960ea4ed573c2c6e33f88fc8d8a3541cc4a92d84e3ccd38d43",
+    "AccountStatement03.txt": "a0139d47c1774bcb6ce5a1aa3e170eda66b14a0d4d72fd9948135cb8c3a2a324",
+    "AccountStatement04.txt": "5110cfe17a5489a287dfd37e116f1f70c44d5753c39ec062707c838f2cc0d75a",
+    "NOTICE.md": "76441d265956fac6a4524a2ca391b3c4d8db66f0406c7520d8234d3a2aa18570",
+    "native.comparison.json": "94619c75830609354f4474219ab1fd5ce49fc6775b32af11b5ee98e143b688fb",
+    "original.pp-0.90.0.json": "aca46edb434bdeeca44176a7c88b840b0f087f85acaf15f07a4d4effc8c4ebc1"
+  }
+}

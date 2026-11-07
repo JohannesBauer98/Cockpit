@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -241,9 +242,9 @@ func runMarketDataChecks() throws -> Int {
   struct MergeInput: Decodable { var existing: [Price]; var incoming: [Price] }
   struct MergeOracle: Decodable { var quotes: [Price]; var executionDate: String }
   let mergeInput = try JSONDecoder().decode(MergeInput.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/quote-merge.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/quote-merge").file("metadata/quote-merge.json")))
   let mergeOracle = try JSONDecoder().decode(MergeOracle.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/quote-merge.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/quote-merge").file("oracle/quote-merge")))
   func unscale(_ prices: [Price]) -> [Price] {
     prices.map { Price(date: $0.date,
       value: NSDecimalNumber(decimal: Decimal(string: $0.value)! / 100_000_000).stringValue) }

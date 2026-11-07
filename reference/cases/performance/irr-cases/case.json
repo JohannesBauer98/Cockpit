@@ -1,0 +1,19 @@
+{
+  "id": "performance/irr-cases",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "irr-cases.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/irr-cases": "irr-cases.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "irr-cases.pp-0.90.0.json": "oracle/irr-cases"
+  },
+  "sha256": {
+    "irr-cases.pp-0.90.0.json": "7e6b4990787478c3c31cec5741b915bab5c3abc0290c38cacc85f36f26a8765e"
+  }
+}

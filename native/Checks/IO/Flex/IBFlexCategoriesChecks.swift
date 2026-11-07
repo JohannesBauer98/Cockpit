@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -13,14 +14,14 @@ func runIBFlexCategoriesChecks() throws -> Int {
         }
         var cases: [Case]
     }
-    let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/ibflex-trade-categories.pp-0.90.0.json")))
+    let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase(id: "flex/ibflex-trade-categories").file("oracle/ibflex-trade-categories")))
     var count = 0
     let context = ImportContext(accountId: "a", portfolioId: "p", baseCurrency: "EUR")
     func scaled(_ value: String, factor: Decimal) -> String {
         NSDecimalNumber(decimal: Decimal(string: value, locale: Locale(identifier: "en_US_POSIX"))! * factor).stringValue
     }
     for sample in golden.cases {
-        let text = try String(contentsOfFile: "reference/ibflex-trade-categories/" + sample.file, encoding: .utf8)
+        let text = try String(contentsOf: ReferenceCase.resolve("reference/ibflex-trade-categories/" + sample.file), encoding: .utf8)
         let result = parseIBFlexXML(text, context: context)
         let trades = result.transactions.filter { $0.ownerType == "portfolio" && $0.type == "BUY" }
         let expected = sample.transactions.filter { $0.type == "BUY" }

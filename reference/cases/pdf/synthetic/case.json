@@ -1,0 +1,45 @@
+{
+  "id": "pdf/synthetic",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "synthetic-fintech-fx-cent-tie.txt",
+    "synthetic-fintech-fx-inverse-tie.txt",
+    "synthetic-fintech-fx-mc10.txt",
+    "synthetic-fintech-fx-omitted-fee.txt"
+  ],
+  "oracle": "synthetic-extended.pp-0.90.0.json",
+  "comparison": "synthetic.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/synthetic-fintech-fx-cent-tie": "synthetic-fintech-fx-cent-tie.txt",
+    "input/synthetic-fintech-fx-inverse-tie": "synthetic-fintech-fx-inverse-tie.txt",
+    "input/synthetic-fintech-fx-mc10": "synthetic-fintech-fx-mc10.txt",
+    "input/synthetic-fintech-fx-omitted-fee": "synthetic-fintech-fx-omitted-fee.txt",
+    "oracle/synthetic-extended": "synthetic-extended.pp-0.90.0.json",
+    "comparison/synthetic": "synthetic.comparison.json",
+    "comparison/synthetic.native": "synthetic.native.comparison.json",
+    "oracle/synthetic": "synthetic.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "importers/synthetic-fintech-fx-cent-tie.txt": "input/synthetic-fintech-fx-cent-tie",
+    "importers/synthetic-fintech-fx-inverse-tie.txt": "input/synthetic-fintech-fx-inverse-tie",
+    "importers/synthetic-fintech-fx-mc10.txt": "input/synthetic-fintech-fx-mc10",
+    "importers/synthetic-fintech-fx-omitted-fee.txt": "input/synthetic-fintech-fx-omitted-fee",
+    "synthetic-extended.pp-0.90.0.json": "oracle/synthetic-extended",
+    "synthetic.comparison.json": "comparison/synthetic",
+    "synthetic.native.comparison.json": "comparison/synthetic.native",
+    "synthetic.pp-0.90.0.json": "oracle/synthetic"
+  },
+  "sha256": {
+    "synthetic-fintech-fx-cent-tie.txt": "6180f8044d34057456894d1ac24194008e7b376aca4a76b6c13bf4c2df59096e",
+    "synthetic-fintech-fx-inverse-tie.txt": "d475e1bc1722423df38222a1ccae20fc14d901d5caaea3a875714fcba7400273",
+    "synthetic-fintech-fx-mc10.txt": "387be08f4258b0bfc5f7dfdd2fa67854ea972ad90560068ac18e47ccb3f6e87b",
+    "synthetic-fintech-fx-omitted-fee.txt": "3568b7372e215bdd216edb2fea5c8baf8103270e1bb55e3964e6bd85aaae8edf",
+    "synthetic-extended.pp-0.90.0.json": "1b23f600dafc9aa99708d9ec27330778b3ec53245888fff24b01c59a56278342",
+    "synthetic.comparison.json": "2a9201d6e08a822fd9b71e2cb68a3836c42d3bf6d338bebbcee0674b838904f6",
+    "synthetic.native.comparison.json": "7fc40492c53d122b575975d78d609ac6d99afce4028e440bfe0ebb939520ac96",
+    "synthetic.pp-0.90.0.json": "693de7c06af46132a9b4f641809b8a9172b2f4b6d15e47f33534cd876d914c1d"
+  }
+}

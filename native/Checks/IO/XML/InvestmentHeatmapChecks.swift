@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -24,10 +25,10 @@ func runInvestmentHeatmapChecks() throws -> Int {
     let cases: [Scenario]
   }
   let source = try JSONDecoder().decode(Original.self, from: Data(
-    contentsOf: URL(fileURLWithPath: "reference/dashboard-investment-heatmap.pp-0.90.0.json")))
+    contentsOf: ReferenceCase(id: "dashboards/dashboard-investment-heatmap").file("oracle/dashboard-investment-heatmap")))
   var count = 0
   for sample in source.cases {
-    let xml = try String(contentsOfFile: "reference/" + sample.input, encoding: .utf8)
+    let xml = try String(contentsOf: ReferenceCase.resolve("reference/" + sample.input), encoding: .utf8)
     var document = try parsePortfolioXML(xml)
     document.exchangeRates = sample.rates.map { key, rate in
       let parts = key.split(separator: "|")
@@ -64,7 +65,7 @@ func runInvestmentHeatmapChecks() throws -> Int {
     }
   }
 
-  let xml = try String(contentsOfFile: "reference/payment-fx.xml", encoding: .utf8)
+  let xml = try String(contentsOf: ReferenceCase(id: "payments/payment-fx").file("input/payment-fx"), encoding: .utf8)
   let noFX = try parsePortfolioXML(xml)
   do {
     _ = try calculateInvestmentHeatmap(

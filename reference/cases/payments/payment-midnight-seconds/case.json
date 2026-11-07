@@ -1,0 +1,24 @@
+{
+  "id": "payments/payment-midnight-seconds",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-midnight-seconds.xml"
+  ],
+  "oracle": "payment-midnight-seconds.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-midnight-seconds": "payment-midnight-seconds.pp-0.90.0.json",
+    "input/payment-midnight-seconds": "payment-midnight-seconds.xml"
+  },
+  "legacyPaths": {
+    "payment-midnight-seconds.pp-0.90.0.json": "oracle/payment-midnight-seconds",
+    "payment-midnight-seconds.xml": "input/payment-midnight-seconds"
+  },
+  "sha256": {
+    "payment-midnight-seconds.pp-0.90.0.json": "cb9831cf0f29ea44fec3d199156134c8eb458316eea3528b07446785537a68a5",
+    "payment-midnight-seconds.xml": "3b4900122eb9f790773012fae4031409951d18bee47e3f475d1d0f5a07df6ceb"
+  }
+}

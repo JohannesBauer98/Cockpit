@@ -1,0 +1,19 @@
+{
+  "id": "market/public-indices",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-public-indices.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-public-indices": "native-public-indices.comparison.json"
+  },
+  "legacyPaths": {
+    "native-public-indices.comparison.json": "comparison/native-public-indices"
+  },
+  "sha256": {
+    "native-public-indices.comparison.json": "4bf1f161d9d90f8c72a32c9ef6266404f85b92980004386cb030c3aa6e69aba1"
+  }
+}

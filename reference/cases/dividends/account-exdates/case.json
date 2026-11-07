@@ -1,0 +1,21 @@
+{
+  "id": "dividends/account-exdates",
+  "module": "io",
+  "suite": "io.xml.securityeventio",
+  "inputs": [
+    "account-exdates.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/account-exdates": "account-exdates.xml"
+  },
+  "legacyPaths": {
+    "account-exdates.xml": "input/account-exdates"
+  },
+  "sha256": {
+    "account-exdates.xml": "658408ec716a0b740d18e13612edfa8aa8cd49ed94da78305a3be4ccb15bf6e6"
+  }
+}

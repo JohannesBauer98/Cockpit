@@ -1,0 +1,27 @@
+{
+  "id": "fx/cash-interest-fee",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "cash-interest-fee.xml"
+  ],
+  "oracle": "cash-interest-fee.pp-0.90.0.json",
+  "comparison": "native-cash-interest-fee.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/cash-interest-fee": "cash-interest-fee.pp-0.90.0.json",
+    "input/cash-interest-fee": "cash-interest-fee.xml",
+    "comparison/native-cash-interest-fee": "native-cash-interest-fee.comparison.json"
+  },
+  "legacyPaths": {
+    "cash-interest-fee.pp-0.90.0.json": "oracle/cash-interest-fee",
+    "cash-interest-fee.xml": "input/cash-interest-fee",
+    "native-cash-interest-fee.comparison.json": "comparison/native-cash-interest-fee"
+  },
+  "sha256": {
+    "cash-interest-fee.pp-0.90.0.json": "47a68e00c6f6b1d7151e57b2336e84067ad3e851a5c62b34834dc17f472b81e7",
+    "cash-interest-fee.xml": "778d68f4998fef0582fdc9f5978d81195c683188db1035ce18305c83af793b77",
+    "native-cash-interest-fee.comparison.json": "995af7bcd67d7d4d9253a9107137367e5482d6a67a12245c9241b6caf20591ad"
+  }
+}

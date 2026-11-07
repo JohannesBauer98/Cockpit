@@ -1,0 +1,25 @@
+{
+  "id": "market/json-array-selectors",
+  "module": "market",
+  "suite": "market.jsonarrayselector",
+  "inputs": [],
+  "oracle": "json-array-selectors.pp-0.90.0.json",
+  "comparison": "native-json-array-selectors.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/json-array-selectors.json": "json-array-selectors.json",
+    "oracle/json-array-selectors": "json-array-selectors.pp-0.90.0.json",
+    "comparison/native-json-array-selectors": "native-json-array-selectors.comparison.json"
+  },
+  "legacyPaths": {
+    "json-array-selectors.json": "metadata/json-array-selectors.json",
+    "json-array-selectors.pp-0.90.0.json": "oracle/json-array-selectors",
+    "native-json-array-selectors.comparison.json": "comparison/native-json-array-selectors"
+  },
+  "sha256": {
+    "json-array-selectors.json": "73bdde2fb6d45571d8fb02696c18b6ef4d63ae30d51723e196e01fd2694ba104",
+    "json-array-selectors.pp-0.90.0.json": "b67bcc7dcc875cb0f14e8619603e17f410e066a4b5186e9c60baae6d78217817",
+    "native-json-array-selectors.comparison.json": "4920a3a4a7e95fc7aeb654996553c1aeb66b2914d14d14bfe71346eba32533d4"
+  }
+}

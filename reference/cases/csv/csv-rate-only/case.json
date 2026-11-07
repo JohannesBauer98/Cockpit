@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-rate-only",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "csv-rate-only.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/csv-rate-only": "csv-rate-only.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "csv-rate-only.pp-0.90.0.json": "oracle/csv-rate-only"
+  },
+  "sha256": {
+    "csv-rate-only.pp-0.90.0.json": "7789973814f45cc99f522c106c1c46817055764febc8aa0959a11e9cbe31b071"
+  }
+}

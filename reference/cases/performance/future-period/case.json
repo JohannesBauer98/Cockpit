@@ -1,0 +1,24 @@
+{
+  "id": "performance/future-period",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "future-period.xml"
+  ],
+  "oracle": "future-period.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/future-period": "future-period.pp-0.90.0.json",
+    "input/future-period": "future-period.xml"
+  },
+  "legacyPaths": {
+    "future-period.pp-0.90.0.json": "oracle/future-period",
+    "future-period.xml": "input/future-period"
+  },
+  "sha256": {
+    "future-period.pp-0.90.0.json": "3a7daaa7085e22255f80f31b3b32358dc0f94d6a5ddb7370229ac3e18ffb9c78",
+    "future-period.xml": "6572e22f0687cbcfd6499dfe6cff8fe372ce159bbf9c781ad33b0e7b67b7ae37"
+  }
+}

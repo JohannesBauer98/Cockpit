@@ -1,0 +1,22 @@
+{
+  "id": "market/variable-urls",
+  "module": "market",
+  "suite": "market.variablequoteurl",
+  "inputs": [],
+  "oracle": "variable-urls.pp-0.90.0.json",
+  "comparison": "native-variable-urls.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-variable-urls": "native-variable-urls.comparison.json",
+    "oracle/variable-urls": "variable-urls.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "native-variable-urls.comparison.json": "comparison/native-variable-urls",
+    "variable-urls.pp-0.90.0.json": "oracle/variable-urls"
+  },
+  "sha256": {
+    "native-variable-urls.comparison.json": "6f8c56e6a295e27e0e1fba53e045836b4acedc43772b0c73c4fb82a4d7c2268a",
+    "variable-urls.pp-0.90.0.json": "66c99998c62979cf0384bd79a121d3d3d0c33885cd92474407586eae1637152c"
+  }
+}

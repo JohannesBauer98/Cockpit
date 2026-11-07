@@ -1,0 +1,19 @@
+{
+  "id": "planning/plan-preview-schedule",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "plan-preview-schedule.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/plan-preview-schedule": "plan-preview-schedule.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "plan-preview-schedule.pp-0.90.0.json": "oracle/plan-preview-schedule"
+  },
+  "sha256": {
+    "plan-preview-schedule.pp-0.90.0.json": "376ae9e1cdf50298bde62d8743c5106b8786927b31140a8fcd23bbbacf142412"
+  }
+}

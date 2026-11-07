@@ -1,0 +1,41 @@
+{
+  "id": "pdf/bundesschatz",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "EinUndAuszahlungen01.txt",
+    "EinUndAuszahlungen02.txt",
+    "Kontoauszug01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/EinUndAuszahlungen01": "EinUndAuszahlungen01.txt",
+    "input/EinUndAuszahlungen02": "EinUndAuszahlungen02.txt",
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "bundesschatz/.gitattributes": "metadata/.gitattributes",
+    "bundesschatz/EinUndAuszahlungen01.txt": "input/EinUndAuszahlungen01",
+    "bundesschatz/EinUndAuszahlungen02.txt": "input/EinUndAuszahlungen02",
+    "bundesschatz/Kontoauszug01.txt": "input/Kontoauszug01",
+    "bundesschatz/NOTICE.md": "metadata/NOTICE.md",
+    "bundesschatz/native.comparison.json": "comparison/native",
+    "bundesschatz/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "EinUndAuszahlungen01.txt": "3e389237cf8adc99e0d6fd9bd5df7a9afc3bbf9c8bc0e29b646a589bbda1b813",
+    "EinUndAuszahlungen02.txt": "7d183649668b5d5d40e0a1296569cf5c64bdabc5e082689e99866692e9467af2",
+    "Kontoauszug01.txt": "bc297f8516dbab23fe25bb05c1fe1a033623db0ebe9488db356e17d84384052b",
+    "NOTICE.md": "83241da6bf7aa1ea0177da017e0a1a62778d6deb1200712cf97fd341d9496af5",
+    "native.comparison.json": "675d633f1b67d207bf2135541dba5490b2ec37697fc7ca6c19f8c132534b967c",
+    "original.pp-0.90.0.json": "d6c2595a91500341b4be25691f3e27b7a37690707d002b08795cc6d59b969cec"
+  }
+}

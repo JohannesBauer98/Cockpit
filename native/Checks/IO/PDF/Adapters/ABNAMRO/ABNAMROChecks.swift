@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -25,8 +26,7 @@ func runABNAMROChecks() throws -> Int {
         }
         let cases: [Fixture]
     }
-    let directory = CheckPaths.repository
-        .appendingPathComponent("reference/abnamrogroup")
+    let directory = ReferenceCase(id: "pdf/abnamrogroup").directory
     func read(_ file: String) throws -> Oracle {
         try JSONDecoder().decode(Oracle.self, from: Data(contentsOf: directory.appendingPathComponent(file)))
     }

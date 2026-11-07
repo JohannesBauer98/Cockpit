@@ -10,6 +10,10 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PLUGINS = '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'
 EXPECTED_COMPILER = '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948'
@@ -26,7 +30,7 @@ def main():
     parser.add_argument('--source', type=Path, default=ROOT / 'work/pp-0.90.0')
     parser.add_argument('--candidate', nargs=3, metavar=('VERSION', 'SOURCE_COMMIT', 'JAR_SHA256'))
     args = parser.parse_args()
-    baseline = json.loads((ROOT / 'reference/fintechgroupbank.pp-0.90.0.json').read_text())['provenance']
+    baseline = json.loads((reference_url(('fintechgroupbank.pp-0.90.0.json'))).read_text())['provenance']
     version, commit, expected_jar = args.candidate or (
         baseline['version'], baseline['sourceCommit'], baseline['coreJarSha256'])
     if not (re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version)

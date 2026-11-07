@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runComdirectFXChecks() throws -> Int {
     let root = CheckPaths.repository
-    func input(_ name: String) throws -> String { try String(contentsOf: root.appendingPathComponent("reference/importers/comdirect-" + name + ".txt"), encoding: .utf8) }
+    func input(_ name: String) throws -> String { try String(contentsOf: ReferenceCase.resolve("reference/importers/comdirect-" + name + ".txt"), encoding: .utf8) }
     func row(_ text: String, starts: String, replacement: String) -> String {
         text.components(separatedBy: .newlines).map { line in
             line.replacingOccurrences(of: "[\\s_]", with: "", options: .regularExpression).hasPrefix(starts) ? replacement : line

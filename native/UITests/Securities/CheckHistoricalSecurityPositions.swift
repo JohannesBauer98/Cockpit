@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -20,9 +21,9 @@ import PortfolioPersistence
   }
 
   let fixture = "reference/transfer-in-before-out-fx"
-  var document = try parsePortfolioXML(String(contentsOfFile: fixture + ".xml", encoding: .utf8))
+  var document = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve(fixture + ".xml"), encoding: .utf8))
   let original = try JSONDecoder().decode(
-    OriginalLots.self, from: Data(contentsOf: URL(fileURLWithPath: fixture + "-lots.pp-0.90.0.json")))
+    OriginalLots.self, from: Data(contentsOf: ReferenceCase.resolve(fixture + "-lots.pp-0.90.0.json")))
   let securityId = document.securities[0].id
   document.exchangeRates = [
     ExchangeRate(date: "2023-12-29", baseCurrency: "EUR", currency: "USD", rate: "1.2"),

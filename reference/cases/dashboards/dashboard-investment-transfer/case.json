@@ -1,0 +1,21 @@
+{
+  "id": "dashboards/dashboard-investment-transfer",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "dashboard-investment-transfer.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/dashboard-investment-transfer": "dashboard-investment-transfer.xml"
+  },
+  "legacyPaths": {
+    "dashboard-investment-transfer.xml": "input/dashboard-investment-transfer"
+  },
+  "sha256": {
+    "dashboard-investment-transfer.xml": "125ae29d531524d7842e22db1d1153d6367611ed2e18cced0270472cceaae678"
+  }
+}

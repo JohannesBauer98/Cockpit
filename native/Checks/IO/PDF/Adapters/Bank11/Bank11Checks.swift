@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -21,7 +22,7 @@ func runBank11Checks() throws -> Int {
         }
         let cases: [Sample]
     }
-    let folder = URL(fileURLWithPath: "reference/bank11", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/bank11").directory
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     let context = ImportContext(accountId: "bank11", accountCurrency: "EUR")

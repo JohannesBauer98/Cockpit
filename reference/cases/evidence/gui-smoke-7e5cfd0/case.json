@@ -1,0 +1,19 @@
+{
+  "id": "evidence/gui-smoke-7e5cfd0",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-gui-smoke-7e5cfd0.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-gui-smoke-7e5cfd0": "native-gui-smoke-7e5cfd0.comparison.json"
+  },
+  "legacyPaths": {
+    "native-gui-smoke-7e5cfd0.comparison.json": "comparison/native-gui-smoke-7e5cfd0"
+  },
+  "sha256": {
+    "native-gui-smoke-7e5cfd0.comparison.json": "57b9af63f17847d640236c25ba2a5d4ff53755d4e06dc6fe20561cadad730704"
+  }
+}

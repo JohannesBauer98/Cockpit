@@ -1,0 +1,44 @@
+{
+  "id": "pdf/commsec",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fixtures/Kauf01.txt",
+    "fixtures/Kauf02.txt",
+    "fixtures/Verkauf01.txt"
+  ],
+  "oracle": "commsec.pp-0.90.0.json",
+  "comparison": "native-commsec.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/LICENSE": "LICENSE",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/commsec": "commsec.pp-0.90.0.json",
+    "input/fixtures/Kauf01": "fixtures/Kauf01.txt",
+    "input/fixtures/Kauf02": "fixtures/Kauf02.txt",
+    "input/fixtures/Verkauf01": "fixtures/Verkauf01.txt",
+    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
+    "comparison/native-commsec": "native-commsec.comparison.json"
+  },
+  "legacyPaths": {
+    "commsec/LICENSE": "metadata/LICENSE",
+    "commsec/NOTICE.md": "metadata/NOTICE.md",
+    "commsec/commsec.pp-0.90.0.json": "oracle/commsec",
+    "commsec/fixtures/Kauf01.txt": "input/fixtures/Kauf01",
+    "commsec/fixtures/Kauf02.txt": "input/fixtures/Kauf02",
+    "commsec/fixtures/Verkauf01.txt": "input/fixtures/Verkauf01",
+    "commsec/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
+    "native-commsec.comparison.json": "comparison/native-commsec"
+  },
+  "sha256": {
+    "LICENSE": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "NOTICE.md": "b65fcb10bd9e6ea270b8db16aa2fe2b69bad5c203b370b641b46ba66a248d269",
+    "commsec.pp-0.90.0.json": "d04daac7fa0a3141ef903eb72dfba2a64522617129b9f89ca27647620cd74344",
+    "fixtures/Kauf01.txt": "f6f4892c2bfde66e96eede031aa1770df81688ef3ee53d1860eefd28015a9a93",
+    "fixtures/Kauf02.txt": "a1a7de142454d2ee6b9028d1b8c279ec166fa21c9e6f988a9e30cfa4486a0546",
+    "fixtures/Verkauf01.txt": "f70c3ccfb00b5425880bce43896d7ca73adf6480002347604bd52569f4c9d153",
+    "oracle/PdfOracle.java": "c3244d7f43ff50254021ac1ee0edbe73b9254098a07c25376fd6816dcbb052f2",
+    "native-commsec.comparison.json": "73a6bade2cd52e4789c5a1313c1c9e1efc657d542c0b5285b0c6a54b9c09b48c"
+  }
+}

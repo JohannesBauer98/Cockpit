@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -8,7 +9,7 @@ import PortfolioMarketData
 import PortfolioPersistence
 
 @MainActor func checkBookingCopyDraft() throws {
-  let xml = try String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8)
+  let xml = try String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8)
   let document = try parsePortfolioXML(
     xml.replacingOccurrences(
       of: "<date>2025-01-01T00:00</date>",

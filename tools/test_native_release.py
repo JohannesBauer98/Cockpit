@@ -57,6 +57,25 @@ class ReleaseEvidenceTests(unittest.TestCase):
             localization.write_text('"File" = "Portfolio File";')
             self.assertNotEqual(source_after, release.native_source_hash(root))
 
+    def test_filtered_suites_cannot_be_release_evidence(self):
+        with self.assertRaises(ValueError):
+            release.parse_native_checks('Selected check suites: io.pdf.comdirect\nNative checks passed: 6 (Core 1, IO 1, Persistence 1, Market data 1, Authentication 1, Private reference 1)')
+        with self.assertRaises(ValueError):
+            release.parse_view_checks('Selected view check suites: imports.pdfimportreview\n9 native view and CSV checks passed.')
+
+    def test_case_checkpoint_does_not_hash_itself(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            checkpoint=root/'reference/cases/evidence/checkpoint'
+            checkpoint.mkdir(parents=True)
+            before=release.verification_inputs(root)
+            (checkpoint/'case.json').write_text('{}')
+            (checkpoint/'native-checkpoint.json').write_text('{}')
+            self.assertEqual(before,release.verification_inputs(root))
+            (root/'factory').mkdir()
+            (root/'factory/ownership.json').write_text('{}')
+            self.assertNotEqual(before,release.verification_inputs(root))
+
     def test_symlinked_verification_input_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -10,7 +11,7 @@ import PortfolioPersistence
 @MainActor func checkDashboardLayoutEditing() throws {
   let originalDocument = try parsePortfolioXML(
     String(
-      contentsOfFile: "reference/dashboard-reorder.xml", encoding: .utf8))
+      contentsOf: ReferenceCase(id: "dashboards/dashboard-reorder").file("input/dashboard-reorder"), encoding: .utf8))
   guard let original = originalDocument.dashboards.first else {
     throw CheckFailure(description: "Dashboard for layout verification is missing")
   }

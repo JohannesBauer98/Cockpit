@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-transfers",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-csv-transfers.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-csv-transfers": "native-csv-transfers.comparison.json"
+  },
+  "legacyPaths": {
+    "native-csv-transfers.comparison.json": "comparison/native-csv-transfers"
+  },
+  "sha256": {
+    "native-csv-transfers.comparison.json": "0c33c9fc9a869df2e847178a0f15d70f93f25cbdbdd960b0095cfaf59a90b863"
+  }
+}

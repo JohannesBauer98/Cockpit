@@ -1,0 +1,41 @@
+{
+  "id": "pdf/limetradingcorp",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountStatement01.txt",
+    "AccountStatement02.txt",
+    "derived/JournalLayouts.txt"
+  ],
+  "oracle": "derived/original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/AccountStatement01": "AccountStatement01.txt",
+    "input/AccountStatement02": "AccountStatement02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "metadata/coverage.json": "coverage.json",
+    "input/derived/JournalLayouts": "derived/JournalLayouts.txt",
+    "oracle/derived/original": "derived/original.pp-0.90.0.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "limetradingcorp/AccountStatement01.txt": "input/AccountStatement01",
+    "limetradingcorp/AccountStatement02.txt": "input/AccountStatement02",
+    "limetradingcorp/NOTICE.md": "metadata/NOTICE.md",
+    "limetradingcorp/coverage.json": "metadata/coverage.json",
+    "limetradingcorp/derived/JournalLayouts.txt": "input/derived/JournalLayouts",
+    "limetradingcorp/derived/original.pp-0.90.0.json": "oracle/derived/original",
+    "limetradingcorp/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "AccountStatement01.txt": "d2d977547f3a1eca6c1cbbbf11634dc3f64db3bf7a96795a9a5d1dcc0213872e",
+    "AccountStatement02.txt": "a401664931a005ea581d5637593ea5adf6cab2545296511ddc88a8f706015561",
+    "NOTICE.md": "c382f6568c7ba2235d8284812051e524bf29f3ebcfaab42321f1e631dfdf9377",
+    "coverage.json": "d0ea19bb2d970cb7d3d8bab2ba5bbf595759ad858e02d9f5570123f76facd8f1",
+    "derived/JournalLayouts.txt": "ff5cb0541d637feb2d378726f52d7e8b88298451d40103a86eee36627d31a47d",
+    "derived/original.pp-0.90.0.json": "9f97a80436cd59c3885452499aa76de5c5ea77563a00319422fcff2ca0b26c5a",
+    "original.pp-0.90.0.json": "acd718df4db8a0ac490cfb5abf68fa1ca2548575d604986659613b1939dc895b"
+  }
+}

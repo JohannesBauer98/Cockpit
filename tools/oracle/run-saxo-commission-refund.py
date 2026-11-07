@@ -8,11 +8,14 @@ import hashlib
 import json
 import re
 import subprocess
+
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'reference/saxobank/fixtures/Verkauf01.txt'
-VARIANT = ROOT / 'reference/saxobank/variants/VerkaufOhneErstattung.txt'
+SOURCE = reference_url(('saxobank/fixtures/Verkauf01.txt'))
+VARIANT = reference_url(('saxobank/variants/VerkaufOhneErstattung.txt'))
 
 
 def number(value):

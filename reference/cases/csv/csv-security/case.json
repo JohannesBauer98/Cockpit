@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-security",
+  "module": "io",
+  "suite": "io.csv.securitycsv",
+  "inputs": [],
+  "oracle": "csv-security.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/csv-security": "csv-security.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "csv-security.pp-0.90.0.json": "oracle/csv-security"
+  },
+  "sha256": {
+    "csv-security.pp-0.90.0.json": "3642b4dad56203f44d4900c55fb1e09519cff9badc45d69ee684092dfeff96a9"
+  }
+}

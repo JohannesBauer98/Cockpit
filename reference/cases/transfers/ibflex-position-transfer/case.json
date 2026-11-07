@@ -1,0 +1,24 @@
+{
+  "id": "transfers/ibflex-position-transfer",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "ibflex-position-transfer.xml"
+  ],
+  "oracle": "ibflex-position-transfer.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ibflex-position-transfer": "ibflex-position-transfer.pp-0.90.0.json",
+    "input/ibflex-position-transfer": "ibflex-position-transfer.xml"
+  },
+  "legacyPaths": {
+    "ibflex-position-transfer.pp-0.90.0.json": "oracle/ibflex-position-transfer",
+    "ibflex-position-transfer.xml": "input/ibflex-position-transfer"
+  },
+  "sha256": {
+    "ibflex-position-transfer.pp-0.90.0.json": "7f8b218fc474d8307b5f459c1c28390947cface94bee76352071e952e4c8fc94",
+    "ibflex-position-transfer.xml": "12d41610fe9c28b1b2b5db9dacdeda65b3e74a45624f3ee0960df93f3fec5f13"
+  }
+}

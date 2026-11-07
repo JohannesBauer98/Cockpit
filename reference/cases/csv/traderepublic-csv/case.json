@@ -1,0 +1,53 @@
+{
+  "id": "csv/traderepublic-csv",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "TransactionExport01.csv",
+    "TransactionExport02.csv",
+    "TransactionExport03.csv",
+    "TransactionExport04.csv",
+    "TransactionExport05.csv",
+    "TransactionExport06.csv"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/TransactionExport01": "TransactionExport01.csv",
+    "input/TransactionExport02": "TransactionExport02.csv",
+    "input/TransactionExport03": "TransactionExport03.csv",
+    "input/TransactionExport04": "TransactionExport04.csv",
+    "input/TransactionExport05": "TransactionExport05.csv",
+    "input/TransactionExport06": "TransactionExport06.csv",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "traderepublic-csv/.gitattributes": "metadata/.gitattributes",
+    "traderepublic-csv/NOTICE.md": "metadata/NOTICE.md",
+    "traderepublic-csv/TransactionExport01.csv": "input/TransactionExport01",
+    "traderepublic-csv/TransactionExport02.csv": "input/TransactionExport02",
+    "traderepublic-csv/TransactionExport03.csv": "input/TransactionExport03",
+    "traderepublic-csv/TransactionExport04.csv": "input/TransactionExport04",
+    "traderepublic-csv/TransactionExport05.csv": "input/TransactionExport05",
+    "traderepublic-csv/TransactionExport06.csv": "input/TransactionExport06",
+    "traderepublic-csv/native.comparison.json": "comparison/native",
+    "traderepublic-csv/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "4ab74e6ad1733d145a13cb6718612e7b19b7fcc516de462b68c69ea26886c9f4",
+    "NOTICE.md": "924981e284af89666ace23aced9912bdf26180072a4d0d1d419bba3d45d96af5",
+    "TransactionExport01.csv": "4a5a73c5e90cbb8964eeb91a759d80ce533d0bb2b97c7db39aee58fb5a0aa8d9",
+    "TransactionExport02.csv": "7c0088a0bc32b9ceffc260a7ef43851dce371ac53a612872697cbae4d1595289",
+    "TransactionExport03.csv": "178bdaa3045d516ab8175b14b2b7b7f885a7e92ec2ec820cfa2157876ccd0998",
+    "TransactionExport04.csv": "37951aefc23cb508366c46506cbc10b653c6de4b4bf42655160ea5c38795d7a7",
+    "TransactionExport05.csv": "8e4740a6c91e72788352b901ba750402fabc51316f5fe9ff5ba91801bd418aac",
+    "TransactionExport06.csv": "b380b9ab4bb37ddee0fda62bbd136bb81dff2114ce23ec3f43b854a4de859456",
+    "native.comparison.json": "0e479f5639e55a5afaa535113536584f56296a838ba2ab2626a268d53e8092e4",
+    "original.pp-0.90.0.json": "d31b91a795485e1a82d4a7073cc37839b7b1d517a0c65dddc3d35d7d8420406f"
+  }
+}

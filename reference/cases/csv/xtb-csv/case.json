@@ -1,0 +1,31 @@
+{
+  "id": "csv/xtb-csv",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "EUR_account_sample.csv",
+    "EUR_ten_column_sample.csv"
+  ],
+  "oracle": "xtb.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/EUR_account_sample": "EUR_account_sample.csv",
+    "input/EUR_ten_column_sample": "EUR_ten_column_sample.csv",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/xtb": "xtb.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "xtb-csv/EUR_account_sample.csv": "input/EUR_account_sample",
+    "xtb-csv/EUR_ten_column_sample.csv": "input/EUR_ten_column_sample",
+    "xtb-csv/NOTICE.md": "metadata/NOTICE.md",
+    "xtb-csv/xtb.pp-0.90.0.json": "oracle/xtb"
+  },
+  "sha256": {
+    "EUR_account_sample.csv": "da3eade6322a4c061af5ee2ebf1521df666b688a605de4635349b1825eea0b6e",
+    "EUR_ten_column_sample.csv": "788efb0fd48d8426c42e76c9ff995cedc968ead95361668a76f15220886e8f92",
+    "NOTICE.md": "201a1b2c29f597449be00a125bfa96c5b543694893d7e3f738d27a7c41fe2d68",
+    "xtb.pp-0.90.0.json": "2eac2487ab44604d9a45509ade12b35949348307b231a786c451e8b4dbec563d"
+  }
+}

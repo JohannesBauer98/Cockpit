@@ -1,0 +1,24 @@
+{
+  "id": "xml/latest-quotes-edited",
+  "module": "io",
+  "suite": "io.xml.latestquoteio",
+  "inputs": [
+    "latest-quotes-edited.xml"
+  ],
+  "oracle": "latest-quotes-edited.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/latest-quotes-edited": "latest-quotes-edited.pp-0.90.0.json",
+    "input/latest-quotes-edited": "latest-quotes-edited.xml"
+  },
+  "legacyPaths": {
+    "latest-quotes-edited.pp-0.90.0.json": "oracle/latest-quotes-edited",
+    "latest-quotes-edited.xml": "input/latest-quotes-edited"
+  },
+  "sha256": {
+    "latest-quotes-edited.pp-0.90.0.json": "d9759942e176c1bb1146dfb54744f8bc045eac0bb5339f2fd96cc7c96932d248",
+    "latest-quotes-edited.xml": "1aa35dd6572cc26dc4fa8e4393db102719830512310e70d21c4ee0a84a490b0b"
+  }
+}

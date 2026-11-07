@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -69,7 +70,7 @@ private struct AlpianCoverage: Decodable {
 }
 
 func runAlpianChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/alpian")
+    let root = ReferenceCase(id: "pdf/alpian").directory
     let accounts = [Account(id: "chf", name: "CHF", currency: "CHF")]
     let byCurrency = Dictionary(uniqueKeysWithValues: accounts.map { ($0.currency, $0.id) })
     let portfolio = Portfolio(id: "p", name: "Alpian", referenceAccountId: "chf")

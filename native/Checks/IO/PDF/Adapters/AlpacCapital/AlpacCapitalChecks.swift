@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -32,7 +33,7 @@ func runAlpacCapitalChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["ALPACCAPITAL_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/alpaccapital")
+    ?? ReferenceCase(id: "pdf/alpaccapital").directory
   let original = try JSONDecoder().decode(
     OriginalReport.self,
     from: Data(contentsOf: root.appendingPathComponent("alpaccapital.pp-0.90.0.json")))

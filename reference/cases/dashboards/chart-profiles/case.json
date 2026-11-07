@@ -1,0 +1,27 @@
+{
+  "id": "dashboards/chart-profiles",
+  "module": "io",
+  "suite": "io.xml.chartprofile",
+  "inputs": [
+    "chart-profiles.xml"
+  ],
+  "oracle": "chart-profiles.pp-0.90.0.json",
+  "comparison": "native-chart-profiles.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/chart-profiles": "chart-profiles.pp-0.90.0.json",
+    "input/chart-profiles": "chart-profiles.xml",
+    "comparison/native-chart-profiles": "native-chart-profiles.comparison.json"
+  },
+  "legacyPaths": {
+    "chart-profiles.pp-0.90.0.json": "oracle/chart-profiles",
+    "chart-profiles.xml": "input/chart-profiles",
+    "native-chart-profiles.comparison.json": "comparison/native-chart-profiles"
+  },
+  "sha256": {
+    "chart-profiles.pp-0.90.0.json": "25bdcff4fcd7b877324148ca7864c0f491e64392ff337374af3d5e5cd8811c2b",
+    "chart-profiles.xml": "f49576f36d23ffa0ec59ff76dbd2b40b1f6c1b03f713cf9f80d49438a5d7c872",
+    "native-chart-profiles.comparison.json": "94bc35e8652ce9e75954287a4060c3a4dc46d8a01f8f15e34bc4b14473979356"
+  }
+}

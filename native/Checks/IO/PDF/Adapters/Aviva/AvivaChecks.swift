@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -29,7 +30,7 @@ func runAvivaChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["AVIVA_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/avivaplc")
+    ?? ReferenceCase(id: "pdf/avivaplc").directory
   let oracle = try JSONDecoder().decode(
     Report.self, from: Data(contentsOf: root.appendingPathComponent("avivaplc.pp-0.90.0.json")))
   func fixture(_ name: String) throws -> String {

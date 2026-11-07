@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -41,12 +42,14 @@ private struct DABCheckError: Error, CustomStringConvertible {
 }
 
 func runDABChecks(
-  reference: URL = CheckPaths.repository
-    .appendingPathComponent("reference")
+  reference: URL? = nil
 ) throws -> Int {
+  func resource(_ label: String) -> URL {
+    reference?.appendingPathComponent(label) ?? ReferenceCase.resolve(label)
+  }
   let oracle = try JSONDecoder().decode(
     DABOriginalCorpus.self,
-    from: Data(contentsOf: reference.appendingPathComponent("dab.pp-0.90.0.json")))
+    from: Data(contentsOf: resource("dab.pp-0.90.0.json")))
   let protected: [String: String] = [
     "Dividende02.txt": "Ertrag pro Stück", "Dividende05.txt": "Ertrag pro Stück",
     "Dividende10.txt": "Ertrag pro Stück", "Kauf02.txt": "Kurswert, Kosten",
@@ -67,7 +70,7 @@ func runDABChecks(
   }
   func input(_ name: String) throws -> String {
     String(
-      decoding: try Data(contentsOf: reference.appendingPathComponent("dab/" + name)),
+      decoding: try Data(contentsOf: resource("dab/" + name)),
       as: UTF8.self)
   }
   func decimal(_ text: String?) -> Decimal? {

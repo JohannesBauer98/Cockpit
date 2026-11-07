@@ -1,0 +1,53 @@
+{
+  "id": "pdf/schelhammercapitalbankag",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Dividende03.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Verkauf01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Dividende01": "Dividende01.txt",
+    "input/Dividende02": "Dividende02.txt",
+    "input/Dividende03": "Dividende03.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "schelhammercapitalbankag/.gitattributes": "metadata/.gitattributes",
+    "schelhammercapitalbankag/Dividende01.txt": "input/Dividende01",
+    "schelhammercapitalbankag/Dividende02.txt": "input/Dividende02",
+    "schelhammercapitalbankag/Dividende03.txt": "input/Dividende03",
+    "schelhammercapitalbankag/Kauf01.txt": "input/Kauf01",
+    "schelhammercapitalbankag/Kauf02.txt": "input/Kauf02",
+    "schelhammercapitalbankag/NOTICE.md": "metadata/NOTICE.md",
+    "schelhammercapitalbankag/Verkauf01.txt": "input/Verkauf01",
+    "schelhammercapitalbankag/native.comparison.json": "comparison/native",
+    "schelhammercapitalbankag/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "Dividende01.txt": "a5f4ff2003ec1240e76bacc3a6ab96f66cf304335cbf3358cfd4e0b769361258",
+    "Dividende02.txt": "78fe1da779be23ad6e536d6dfa7428c6acc9403b5287d98bf1a2b5cc634c7108",
+    "Dividende03.txt": "f79e57af7c4827418afb6de16a4f8143ebe1c00a173e323465faf9a4fe3b9e9c",
+    "Kauf01.txt": "4d464a91af0e07f17cc6a86af78506c4220232bd7e2540fce0634fee5f8b634d",
+    "Kauf02.txt": "eba5666785903ebf7609ac5e8d2eb4392eae670924973de133c4d7f8a19c92f6",
+    "NOTICE.md": "23b4073cee859882bcc608682127902a1419e3ff1d7278af1896cb43f7c44731",
+    "Verkauf01.txt": "83c286fab9bbc35198431be988d9917581590424e6b74f0470c77ad859f22f81",
+    "native.comparison.json": "7da36f12936c197e075927d3ae511c9591ac284841ae9b929a08711781573f42",
+    "original.pp-0.90.0.json": "c3501f78ae781c7388ec0938e4bee62a1d01deb07e4a6368f7934a798d0121ed"
+  }
+}

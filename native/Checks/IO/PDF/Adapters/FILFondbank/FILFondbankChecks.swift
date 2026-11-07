@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -39,8 +40,7 @@ private struct FILCheckError: Error, CustomStringConvertible {
 }
 
 func runFILFondbankChecks() throws -> Int {
-  let directory = CheckPaths.repository
-    .appendingPathComponent("reference/filfondbank")
+  let directory = ReferenceCase(id: "pdf/filfondbank").directory
   func input(_ file: String) throws -> String {
     String(decoding: try Data(contentsOf: directory.appendingPathComponent(file)), as: UTF8.self)
   }

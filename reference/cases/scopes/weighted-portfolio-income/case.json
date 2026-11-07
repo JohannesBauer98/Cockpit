@@ -1,0 +1,19 @@
+{
+  "id": "scopes/weighted-portfolio-income",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "weighted-portfolio-income.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-portfolio-income": "weighted-portfolio-income.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "weighted-portfolio-income.pp-0.90.0.json": "oracle/weighted-portfolio-income"
+  },
+  "sha256": {
+    "weighted-portfolio-income.pp-0.90.0.json": "9ee9d9295a8f3b869805cd1f8c81710ac5de640fda17d15e519d5aead15f2110"
+  }
+}

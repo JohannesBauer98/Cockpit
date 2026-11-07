@@ -1,0 +1,19 @@
+{
+  "id": "dividends/dividend-native-events",
+  "module": "io",
+  "suite": "io.xml.securityeventio",
+  "inputs": [],
+  "oracle": "dividend-native-events.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dividend-native-events": "dividend-native-events.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "dividend-native-events.pp-0.90.0.json": "oracle/dividend-native-events"
+  },
+  "sha256": {
+    "dividend-native-events.pp-0.90.0.json": "9d4cd3a2c7b251fe495b9ec086723956c5941693540e1cd82613cc39882371a8"
+  }
+}

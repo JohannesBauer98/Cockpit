@@ -1,0 +1,22 @@
+{
+  "id": "market/latest-provider-fixtures",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "latest-provider-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/latest-provider-fixtures.json": "latest-provider-fixtures.json",
+    "oracle/latest-provider-fixtures": "latest-provider-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "latest-provider-fixtures.json": "metadata/latest-provider-fixtures.json",
+    "latest-provider-fixtures.pp-0.90.0.json": "oracle/latest-provider-fixtures"
+  },
+  "sha256": {
+    "latest-provider-fixtures.json": "af4dff1682ff99603e8ecc5af38cd38b9b784ffb5801cfacf970e22df830358e",
+    "latest-provider-fixtures.pp-0.90.0.json": "2e45fd95f903de7ba7b431011fc9a63af2efda8cb2b4a3965e7dea9813ed5b26"
+  }
+}

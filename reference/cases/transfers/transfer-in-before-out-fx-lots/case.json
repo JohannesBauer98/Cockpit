@@ -1,0 +1,19 @@
+{
+  "id": "transfers/transfer-in-before-out-fx-lots",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "transfer-in-before-out-fx-lots.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-in-before-out-fx-lots": "transfer-in-before-out-fx-lots.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "transfer-in-before-out-fx-lots.pp-0.90.0.json": "oracle/transfer-in-before-out-fx-lots"
+  },
+  "sha256": {
+    "transfer-in-before-out-fx-lots.pp-0.90.0.json": "4b9f02e0753910cb154c5c90361414759dcb5d5d8d1c26b6f44d810f8c914e90"
+  }
+}

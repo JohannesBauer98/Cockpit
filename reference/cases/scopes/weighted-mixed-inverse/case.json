@@ -1,0 +1,19 @@
+{
+  "id": "scopes/weighted-mixed-inverse",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "weighted-mixed-inverse.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-mixed-inverse": "weighted-mixed-inverse.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "weighted-mixed-inverse.pp-0.90.0.json": "oracle/weighted-mixed-inverse"
+  },
+  "sha256": {
+    "weighted-mixed-inverse.pp-0.90.0.json": "e06f531254fe8ff9568ac7e3753f1a566e5cbcc4feb19b3a123eb24c66596d35"
+  }
+}

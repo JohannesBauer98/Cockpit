@@ -1,0 +1,57 @@
+{
+  "id": "pdf/bankslm",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Kauf03.txt",
+    "Verkauf01.txt",
+    "Verkauf02.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Dividende02": "Dividende02.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "input/Kauf03": "Kauf03.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "input/Verkauf02": "Verkauf02.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "oracle/variants": "variants.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "bankslm/Dividende01.txt": "input/Dividende01",
+    "bankslm/Dividende02.txt": "input/Dividende02",
+    "bankslm/Kauf01.txt": "input/Kauf01",
+    "bankslm/Kauf02.txt": "input/Kauf02",
+    "bankslm/Kauf03.txt": "input/Kauf03",
+    "bankslm/NOTICE.md": "metadata/NOTICE.md",
+    "bankslm/Verkauf01.txt": "input/Verkauf01",
+    "bankslm/Verkauf02.txt": "input/Verkauf02",
+    "bankslm/native.comparison.json": "comparison/native",
+    "bankslm/original.pp-0.90.0.json": "oracle/original",
+    "bankslm/variants.pp-0.90.0.json": "oracle/variants"
+  },
+  "sha256": {
+    "Dividende01.txt": "8067d96763e15e7d32774a35210389b89a5e07edbf480c0180dfd92e1d219184",
+    "Dividende02.txt": "2efcd23df8739c21de91d7cc6b242aad66b52148f34578be3bd8977521259cd7",
+    "Kauf01.txt": "a6a88aa12415ee07839d858c7eeeb1ef9601ad91e4c09e4f437f40fc62ca39d7",
+    "Kauf02.txt": "76352b406ffa54e536b31bbfbce2b1d192593d5f958744bfed38f272d2057127",
+    "Kauf03.txt": "afdb671e009030d73e7c3be3e32c9f0f2aaeecf2f6ddcc120a5ddf87659dd431",
+    "NOTICE.md": "3e0a1424e753f0bb31088c198483f60d061a3784d310229090209114ea8caf05",
+    "Verkauf01.txt": "35e64f54af0eb3a241ebe441fcca144ffec907939ad88fca228891e86d2f3541",
+    "Verkauf02.txt": "7a091857e85549fa579a3f59df2adae882f86f59d2e8e0084e212e8e84d8d9d4",
+    "native.comparison.json": "8efce9b33a3af767b280dc52d3b3c44cbb38866c469bd5b55340da2f71a8921f",
+    "original.pp-0.90.0.json": "3ab45374cb86e5f872a1b7e88375420bcd0ff7101dc7ec1bd66b9ce789619d65",
+    "variants.pp-0.90.0.json": "ee654151923b3e6d23718598f9485ee5ddd1aeb2ea8a9416d8e6fa90d53ffc43"
+  }
+}

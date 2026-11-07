@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -76,7 +77,7 @@ private struct SwissquoteCoverage: Decodable {
 }
 
 func runSwissquoteChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/swissquote")
+    let root = ReferenceCase(id: "pdf/swissquote").directory
     let accounts = ["CHF", "USD", "EUR"].map { Account(id: $0.lowercased(), name: $0, currency: $0) }
     let byCurrency = Dictionary(uniqueKeysWithValues: accounts.map { ($0.currency, $0.id) })
     let portfolio = Portfolio(id: "p", name: "Swissquote", referenceAccountId: "chf")

@@ -1,0 +1,58 @@
+{
+  "id": "pdf/dkb",
+  "module": "io",
+  "suite": "io.pdf.dkb",
+  "inputs": [
+    "dkb-Dividende10.txt",
+    "dkb-Dividende12.txt",
+    "dkb-Kauf01.txt",
+    "dkb-Kauf07.txt",
+    "dkb-Kauf08.txt",
+    "dkb-Kauf10.txt",
+    "dkb-Verkauf04.txt",
+    "dkb-Verkauf14.txt"
+  ],
+  "oracle": "dkb-protected.pp-0.90.0.json",
+  "comparison": "native-dkb-trades.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dkb-protected": "dkb-protected.pp-0.90.0.json",
+    "oracle/dkb": "dkb.pp-0.90.0.json",
+    "input/dkb-Dividende10": "dkb-Dividende10.txt",
+    "input/dkb-Dividende12": "dkb-Dividende12.txt",
+    "input/dkb-Kauf01": "dkb-Kauf01.txt",
+    "input/dkb-Kauf07": "dkb-Kauf07.txt",
+    "input/dkb-Kauf08": "dkb-Kauf08.txt",
+    "input/dkb-Kauf10": "dkb-Kauf10.txt",
+    "input/dkb-Verkauf04": "dkb-Verkauf04.txt",
+    "input/dkb-Verkauf14": "dkb-Verkauf14.txt",
+    "comparison/native-dkb-trades": "native-dkb-trades.comparison.json"
+  },
+  "legacyPaths": {
+    "dkb-protected.pp-0.90.0.json": "oracle/dkb-protected",
+    "dkb.pp-0.90.0.json": "oracle/dkb",
+    "importers/dkb-Dividende10.txt": "input/dkb-Dividende10",
+    "importers/dkb-Dividende12.txt": "input/dkb-Dividende12",
+    "importers/dkb-Kauf01.txt": "input/dkb-Kauf01",
+    "importers/dkb-Kauf07.txt": "input/dkb-Kauf07",
+    "importers/dkb-Kauf08.txt": "input/dkb-Kauf08",
+    "importers/dkb-Kauf10.txt": "input/dkb-Kauf10",
+    "importers/dkb-Verkauf04.txt": "input/dkb-Verkauf04",
+    "importers/dkb-Verkauf14.txt": "input/dkb-Verkauf14",
+    "native-dkb-trades.comparison.json": "comparison/native-dkb-trades"
+  },
+  "sha256": {
+    "dkb-protected.pp-0.90.0.json": "c4c31cbeeb2f166a0850763af2f6ae1f42fa9a734be65bc1665ca59c43f13a52",
+    "dkb.pp-0.90.0.json": "8d0ec188d6c56944c9ff6659fd014a58eed2b8482c6231e1158e44e6a7b605b5",
+    "dkb-Dividende10.txt": "025b7f9fe1d84bad70bad118134222818143ed298acaba0ff71430c8fee0d9ee",
+    "dkb-Dividende12.txt": "2da762906c6b32c59d73f9ccff1ce97d482cd74c542c1aa371cedc269d65c14e",
+    "dkb-Kauf01.txt": "e04bb19191203e3a9573f5afb93bdc8e6a335d93bd074faab6ba0c53b20c66aa",
+    "dkb-Kauf07.txt": "49118647e603eb520d5c80d8509d9d78e05b28bfb6178dca5f7ddc43013430a9",
+    "dkb-Kauf08.txt": "78ddc1a7962b5214e574eed24853e271d3b13ef8ade9e32110e9d4216d18cdf9",
+    "dkb-Kauf10.txt": "3a0945b688f78786bf1ab9a7bc34167e6b73b8f4f33926bdecfde2ef126843cb",
+    "dkb-Verkauf04.txt": "8ce99f5bf0f33c9319815c1a21cd2f9336d49098d9d6aa6ba67678cc7d9d6512",
+    "dkb-Verkauf14.txt": "d89eacaac0718665dec1d1ce6b9f92ea8a81d14c2e7fc56d01d63ed4817799f8",
+    "native-dkb-trades.comparison.json": "43a65384b95580eb60fbd6674d254da0a64eec5b568e345edcb9a13a30d8365a"
+  }
+}

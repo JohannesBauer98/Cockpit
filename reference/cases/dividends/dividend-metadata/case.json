@@ -1,0 +1,19 @@
+{
+  "id": "dividends/dividend-metadata",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-dividend-metadata.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-dividend-metadata": "native-dividend-metadata.comparison.json"
+  },
+  "legacyPaths": {
+    "native-dividend-metadata.comparison.json": "comparison/native-dividend-metadata"
+  },
+  "sha256": {
+    "native-dividend-metadata.comparison.json": "54fc2bf0ba082666489c2650ed65d393f800017ca4351a3eb55817a5f0db856e"
+  }
+}

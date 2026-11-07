@@ -1,0 +1,19 @@
+{
+  "id": "dashboards/dashboard-investment-heatmap",
+  "module": "io",
+  "suite": "io.xml.investmentheatmap",
+  "inputs": [],
+  "oracle": "dashboard-investment-heatmap.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dashboard-investment-heatmap": "dashboard-investment-heatmap.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "dashboard-investment-heatmap.pp-0.90.0.json": "oracle/dashboard-investment-heatmap"
+  },
+  "sha256": {
+    "dashboard-investment-heatmap.pp-0.90.0.json": "dd305121215281f84ee8ecfa21bda8f33c21549b203d399b3d2cf1226e8233aa"
+  }
+}

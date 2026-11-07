@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -131,10 +132,10 @@ import PortfolioPersistence
   }
   let late = try JSONDecoder().decode(
     BenchmarkGolden.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/benchmark-late.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "performance/benchmark-late").file("oracle/benchmark-late")))
     .benchmarks[0]
   var lateDocument = try parsePortfolioXML(
-    String(contentsOfFile: "reference/benchmark-late.xml", encoding: .utf8))
+    String(contentsOf: ReferenceCase(id: "performance/benchmark-late").file("input/benchmark-late"), encoding: .utf8))
   var lateProfile = ChartProfileDraft.create(.performance, name: "Später Einstieg")
   let benchmarkID = "[b]Security" + late.securityId
   try ChartProfileDraft.add(benchmarkID, to: &lateProfile, in: lateDocument)

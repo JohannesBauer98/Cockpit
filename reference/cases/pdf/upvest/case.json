@@ -1,0 +1,41 @@
+{
+  "id": "pdf/upvest",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fixtures/Kauf01.txt",
+    "fixtures/Verkauf01.txt",
+    "fixtures/Verkauf02.txt"
+  ],
+  "oracle": "upvest.pp-0.90.0.json",
+  "comparison": "native-upvest.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-upvest": "native-upvest.comparison.json",
+    "metadata/LICENSE": "LICENSE",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/fixtures/Kauf01": "fixtures/Kauf01.txt",
+    "input/fixtures/Verkauf01": "fixtures/Verkauf01.txt",
+    "input/fixtures/Verkauf02": "fixtures/Verkauf02.txt",
+    "oracle/upvest": "upvest.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "native-upvest.comparison.json": "comparison/native-upvest",
+    "upvest/LICENSE": "metadata/LICENSE",
+    "upvest/NOTICE.md": "metadata/NOTICE.md",
+    "upvest/fixtures/Kauf01.txt": "input/fixtures/Kauf01",
+    "upvest/fixtures/Verkauf01.txt": "input/fixtures/Verkauf01",
+    "upvest/fixtures/Verkauf02.txt": "input/fixtures/Verkauf02",
+    "upvest/upvest.pp-0.90.0.json": "oracle/upvest"
+  },
+  "sha256": {
+    "native-upvest.comparison.json": "69568f55f5a8a08f15cbb5bc397456d682eaf6c29705c6d6d5b058a695115d79",
+    "LICENSE": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "NOTICE.md": "ec8e476e67bdff36dd7cf4241723a0e7d4d14698c22ed1ad6eff710c007846ab",
+    "fixtures/Kauf01.txt": "ed15dc03a3d4bddc8f47ab612b60e869d8587218754c68b90766ae2d5d82dffa",
+    "fixtures/Verkauf01.txt": "8dab95d430e2ad1b4c146d1a8b2df7caf096846765af13206a7953bf006d22db",
+    "fixtures/Verkauf02.txt": "1e4271c7a004ad869b5e5255ef4b33c1f6b311cb0b74866af8b56d36c347c576",
+    "upvest.pp-0.90.0.json": "0a213eb9ae66b7cc1789c2417b1f35183ed010be3902ef50dd4e7c6ab6a310d0"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "pdf/wealthsimpleInvestmentsInc",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "DepotStatement01.txt",
+    "DepotStatement02.txt",
+    "synthetic-ticker-01.txt",
+    "synthetic-ticker-02.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/DepotStatement01": "DepotStatement01.txt",
+    "input/DepotStatement02": "DepotStatement02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/synthetic-ticker-01": "synthetic-ticker-01.txt",
+    "input/synthetic-ticker-02": "synthetic-ticker-02.txt",
+    "oracle/synthetic-ticker": "synthetic-ticker.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "wealthsimpleInvestmentsInc/.gitattributes": "metadata/.gitattributes",
+    "wealthsimpleInvestmentsInc/DepotStatement01.txt": "input/DepotStatement01",
+    "wealthsimpleInvestmentsInc/DepotStatement02.txt": "input/DepotStatement02",
+    "wealthsimpleInvestmentsInc/NOTICE.md": "metadata/NOTICE.md",
+    "wealthsimpleInvestmentsInc/native.comparison.json": "comparison/native",
+    "wealthsimpleInvestmentsInc/original.pp-0.90.0.json": "oracle/original",
+    "wealthsimpleInvestmentsInc/synthetic-ticker-01.txt": "input/synthetic-ticker-01",
+    "wealthsimpleInvestmentsInc/synthetic-ticker-02.txt": "input/synthetic-ticker-02",
+    "wealthsimpleInvestmentsInc/synthetic-ticker.pp-0.90.0.json": "oracle/synthetic-ticker"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "DepotStatement01.txt": "27e49ab98ef4f8e3a47485fe0e0829c3a6a9c2acc66f00be0d447ead88b5447b",
+    "DepotStatement02.txt": "28de7832eedba45bdec54208db49b9303c4ca857228604e9430cba4fa077acd7",
+    "NOTICE.md": "7491f885e653a6680507ecf9f9e3abcdb67e60442e22ce278f944702939b312f",
+    "native.comparison.json": "b799aa2ee94c345e17ae24e6b2e702336df2af177ce50be7413cbed31a35eec6",
+    "original.pp-0.90.0.json": "a491eef95551778e9ee8ac3b38463effb3dae6715ebe9546c125e47c4ec75e3f",
+    "synthetic-ticker-01.txt": "814b01dea9284d923a77ad2b444f8a7dbb78d898d00719b04a779657c2287a20",
+    "synthetic-ticker-02.txt": "5b8e75db6bf8b9e748de54cdaf1f98154bf2fbc34d2734f4c21878305fd6cc9c",
+    "synthetic-ticker.pp-0.90.0.json": "c9cd4ab141f1add3c7a53d226edb92f81029c5ffdca3e2e99e97892df0891ca8"
+  }
+}

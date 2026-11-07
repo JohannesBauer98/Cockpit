@@ -1,0 +1,22 @@
+{
+  "id": "csv/csv-fx",
+  "module": "io",
+  "suite": "io.csv.csvfx",
+  "inputs": [],
+  "oracle": "csv-fx.pp-0.90.0.json",
+  "comparison": "native-csv-fx.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/csv-fx": "csv-fx.pp-0.90.0.json",
+    "comparison/native-csv-fx": "native-csv-fx.comparison.json"
+  },
+  "legacyPaths": {
+    "csv-fx.pp-0.90.0.json": "oracle/csv-fx",
+    "native-csv-fx.comparison.json": "comparison/native-csv-fx"
+  },
+  "sha256": {
+    "csv-fx.pp-0.90.0.json": "db3c78c3db5690ae59562570b41d7c8358deeed37414db6d9900709fa7e48128",
+    "native-csv-fx.comparison.json": "4c0dfe1c7e1e1b1febf85e58742f6d87dc7049ce981f03bb07bfb91540406e07"
+  }
+}

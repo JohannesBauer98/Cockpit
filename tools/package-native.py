@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Package a verified native checkpoint and its tracked source without private working data."""
 from pathlib import Path
+from reference_cases import ReferenceCase
 import argparse
 import hashlib
 import json
@@ -16,7 +17,7 @@ args = parser.parse_args()
 destination = args.destination.resolve()
 if subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=ROOT):
     raise SystemExit('Commit the verified source tree before packaging.')
-checkpoint = json.loads((ROOT / 'reference/native-checkpoint.json').read_text())
+checkpoint = json.loads((ReferenceCase('evidence/checkpoint').file('metadata/native-checkpoint.json')).read_text())
 bundle = ROOT / 'dist/Vermoegen.app'
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 if checkpoint.get('releaseBuild') != 'passed' or sha(bundle / 'Contents/MacOS/Vermoegen') != checkpoint['releaseBinarySha256']:
@@ -44,7 +45,7 @@ try:
             if source.is_symlink() or not source.is_file():
                 raise RuntimeError('Unexpected source path: ' + relative)
             archive.write(source, 'Vermoegen-Quellcode/' + relative)
-    shutil.copy2(ROOT / 'reference/native-checkpoint.json', destination / 'Verification.json')
+    shutil.copy2(ReferenceCase('evidence/checkpoint').file('metadata/native-checkpoint.json'), destination / 'Verification.json')
     shutil.copy2(ROOT / 'docs/QUICKSTART.md', destination / 'Quickstart.md')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     (destination / 'Start Here.txt').write_text(

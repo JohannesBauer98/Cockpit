@@ -1,0 +1,19 @@
+{
+  "id": "dashboards/dashboard-series",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-dashboard-series.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-dashboard-series": "native-dashboard-series.comparison.json"
+  },
+  "legacyPaths": {
+    "native-dashboard-series.comparison.json": "comparison/native-dashboard-series"
+  },
+  "sha256": {
+    "native-dashboard-series.comparison.json": "21a2af554fd4a7063b2a7fc52ad20d6fd50fbab567dfb11ba116b6b28eae78c9"
+  }
+}

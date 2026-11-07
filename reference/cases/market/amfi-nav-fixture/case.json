@@ -1,0 +1,24 @@
+{
+  "id": "market/amfi-nav-fixture",
+  "module": "market",
+  "suite": "market.amfiquote",
+  "inputs": [
+    "amfi-nav-fixture.txt"
+  ],
+  "oracle": "amfi-nav-fixture.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/amfi-nav-fixture": "amfi-nav-fixture.pp-0.90.0.json",
+    "input/amfi-nav-fixture": "amfi-nav-fixture.txt"
+  },
+  "legacyPaths": {
+    "amfi-nav-fixture.pp-0.90.0.json": "oracle/amfi-nav-fixture",
+    "amfi-nav-fixture.txt": "input/amfi-nav-fixture"
+  },
+  "sha256": {
+    "amfi-nav-fixture.pp-0.90.0.json": "1749961fd2b3f9c91684022e86ebd698f571163493f3cf8bebb2de669a69a5a2",
+    "amfi-nav-fixture.txt": "ec93dd28478cadf2d2b0ef8e3bb1f9c552249adb22b006ac0cbc065a86fe2662"
+  }
+}

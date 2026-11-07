@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -41,7 +42,7 @@ func runRelaiChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["RELAI_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/relai")
+    ?? ReferenceCase(id: "pdf/relai").directory
   let oracle = try JSONDecoder().decode(
     Report.self, from: Data(contentsOf: root.appendingPathComponent("relai.pp-0.90.0.json")))
   func fixture(_ name: String) throws -> String {

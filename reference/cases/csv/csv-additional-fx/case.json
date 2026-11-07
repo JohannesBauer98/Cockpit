@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-additional-fx",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "csv-additional-fx.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/csv-additional-fx": "csv-additional-fx.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "csv-additional-fx.pp-0.90.0.json": "oracle/csv-additional-fx"
+  },
+  "sha256": {
+    "csv-additional-fx.pp-0.90.0.json": "4be119dd101ea513d0c29abac79bf4f26bec72d6bd326d18c6210fbfbecde6fc"
+  }
+}

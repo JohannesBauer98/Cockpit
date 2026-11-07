@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -28,8 +29,7 @@ private struct BawagCheckError: Error, CustomStringConvertible {
 }
 
 func runBawagChecks() throws -> Int {
-  let fixtures = CheckPaths.repository
-    .appendingPathComponent("reference/bawagag")
+  let fixtures = ReferenceCase(id: "pdf/bawagag").directory
   func input(_ filename: String) throws -> String {
     String(decoding: try Data(contentsOf: fixtures.appendingPathComponent(filename)), as: UTF8.self)
   }

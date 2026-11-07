@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runCommerzbankBoundaryChecks() throws -> Int {
     let root = CheckPaths.repository
-    func input(_ name: String, rejected: Bool = false) throws -> String { try String(contentsOf: root.appendingPathComponent("reference/\(rejected ? "import-rejections" : "importers")/commerzbank-\(name).txt"), encoding: .utf8) }
+    func input(_ name: String, rejected: Bool = false) throws -> String { try String(contentsOf: ReferenceCase.resolve("reference/\(rejected ? "import-rejections" : "importers")/commerzbank-\(name).txt"), encoding: .utf8) }
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     var count = 0
     for file in ["Dividende01", "Dividende03", "Verkauf06", "SteuerbehandlungVonDividende05", "SteuerbehandlungVonKauf06"] {

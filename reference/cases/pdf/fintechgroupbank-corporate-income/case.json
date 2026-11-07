@@ -1,0 +1,38 @@
+{
+  "id": "pdf/fintechgroupbank-corporate-income",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FlatExDegiroDividendeReinvestGebuehren01.txt",
+    "FlatExDegiroRechnungsabschluss01.txt",
+    "FlatExStockDividende01.txt"
+  ],
+  "oracle": "existing.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/FlatExDegiroDividendeReinvestGebuehren01": "FlatExDegiroDividendeReinvestGebuehren01.txt",
+    "input/FlatExDegiroRechnungsabschluss01": "FlatExDegiroRechnungsabschluss01.txt",
+    "input/FlatExStockDividende01": "FlatExStockDividende01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/existing": "existing.pp-0.90.0.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-corporate-income/FlatExDegiroDividendeReinvestGebuehren01.txt": "input/FlatExDegiroDividendeReinvestGebuehren01",
+    "fintechgroupbank-corporate-income/FlatExDegiroRechnungsabschluss01.txt": "input/FlatExDegiroRechnungsabschluss01",
+    "fintechgroupbank-corporate-income/FlatExStockDividende01.txt": "input/FlatExStockDividende01",
+    "fintechgroupbank-corporate-income/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-corporate-income/existing.pp-0.90.0.json": "oracle/existing",
+    "fintechgroupbank-corporate-income/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "FlatExDegiroDividendeReinvestGebuehren01.txt": "f86c9180916067e3e5e44b7623ec17dc9e5a09744d0e3aa4712696bb53d99027",
+    "FlatExDegiroRechnungsabschluss01.txt": "556d46372e55cc9fd1d9c66c6c0f8f675c327a2da8759aa781ddc45c3048ca60",
+    "FlatExStockDividende01.txt": "35190924f8149a9a96e6103f4755a7f0dd686f62d0aa9b3e9a11c9f5f0b25763",
+    "NOTICE.md": "7e791b5da7c23696477ac845b7f62b4b8fcbff663d2c678819e3f8f6691ec1ac",
+    "existing.pp-0.90.0.json": "572d86f195dbb795e15a95af4398f69bec6e4c5de7c5bdfb4632c12c1f8a58ad",
+    "original.pp-0.90.0.json": "3a474b16db54697498be072a06b54c93bafb7ec429798eae7b6f941d13b15f5b"
+  }
+}

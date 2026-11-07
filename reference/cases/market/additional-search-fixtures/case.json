@@ -1,0 +1,22 @@
+{
+  "id": "market/additional-search-fixtures",
+  "module": "market",
+  "suite": "market.additionalsearch",
+  "inputs": [],
+  "oracle": "additional-search-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/additional-search-fixtures.json": "additional-search-fixtures.json",
+    "oracle/additional-search-fixtures": "additional-search-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "additional-search-fixtures.json": "metadata/additional-search-fixtures.json",
+    "additional-search-fixtures.pp-0.90.0.json": "oracle/additional-search-fixtures"
+  },
+  "sha256": {
+    "additional-search-fixtures.json": "2c5faff77ef986d5f255d98d4ae368fdb3e5604c99953afb45741597d4b188fe",
+    "additional-search-fixtures.pp-0.90.0.json": "77f78f9849a89e92e5ca0c210c25077e1a046d90d0bc98c4f01fe009f3067595"
+  }
+}

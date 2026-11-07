@@ -1,0 +1,24 @@
+{
+  "id": "xml/security-attributes",
+  "module": "io",
+  "suite": "io.xml.securityattribute",
+  "inputs": [
+    "security-attributes.xml"
+  ],
+  "oracle": "security-attributes.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/security-attributes": "security-attributes.pp-0.90.0.json",
+    "input/security-attributes": "security-attributes.xml"
+  },
+  "legacyPaths": {
+    "security-attributes.pp-0.90.0.json": "oracle/security-attributes",
+    "security-attributes.xml": "input/security-attributes"
+  },
+  "sha256": {
+    "security-attributes.pp-0.90.0.json": "df323932bd5cd2bd9e378052d2344e26bad973d6a9bd4038d91626ea0da5efd9",
+    "security-attributes.xml": "5f9c834b69848aae23ef0f4c62be19696fc4cc4a0ce89854990ba047d9f8f786"
+  }
+}
