@@ -32,4 +32,4 @@ For public checks, set `COCKPIT_EXAMPLE_XML=reference/synthetic.xml` instead of 
 | [reference](reference/README.md) | Public fixtures and independent PP comparisons |
 | [.github](.github/README.md) | GitHub Actions checks and tagged releases |
 
-See the [verification guide](docs/VERIFICATION.md) for check scope and PP 0.90.0 comparisons. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and upstream attribution.
+See the [verification guide](docs/VERIFICATION.md) for check scope and the pinned PP release comparisons. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for licensing and upstream attribution.

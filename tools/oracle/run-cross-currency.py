@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Execute synthetic cross-currency cases with the pinned PP 0.90.0 core."""
+"""Execute synthetic cross-currency cases with the pinned pinned PP core."""
+import upstream
 from datetime import datetime, timezone
 import hashlib, json, os, subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 root = Path(__file__).resolve().parents[2]
-plugins = Path(os.environ.get('PP_PLUGINS', '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'))
-java = Path(os.environ.get('JAVA_HOME', str(plugins / 'name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home'))) / 'bin/java'
-core = plugins / 'name.abuchen.portfolio_0.90.0.jar'
-ecj = Path(os.environ.get('PP_ECJ', str(root / '.local/oracle/ecj-3.39.0.jar')))
+plugins = upstream.PLUGINS
+java = str(upstream.JAVA)
+core = plugins / upstream.PIN["jars"]['name.abuchen.portfolio']["file"]
+ecj = upstream.COMPILER
 harness = root / 'tools/oracle/CrossCurrencyOracle.java'
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
-for path, expected in [(core, '0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8'), (ecj, '01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948')]:
+for path, expected in [(core, upstream.PIN["jars"]['name.abuchen.portfolio']["sha256"]), (ecj, upstream.COMPILER_SHA)]:
     if sha(path) != expected: raise SystemExit('Incorrect SHA-256: ' + str(path))
 classpath = os.pathsep.join(map(str, [core] + sorted(p for p in plugins.glob('*.jar') if not p.name.startswith('name.abuchen.portfolio_'))))
 with TemporaryDirectory(prefix='pp-cross-currency-') as classes:

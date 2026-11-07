@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check active and inactive assets using the pinned PP 0.90.0 JAR."""
+"""Check active and inactive assets using the pinned pinned PP JAR."""
+import upstream
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,11 +11,11 @@ import os
 import subprocess
 
 root = Path(__file__).resolve().parents[2]
-plugins = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
-runtime = plugins / "name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home"
-java = Path(os.environ.get("JAVA_HOME", str(runtime))) / "bin/java"
-core = plugins / "name.abuchen.portfolio_0.90.0.jar"
-compiler = Path(os.environ.get("PP_ECJ", str(root / ".local/oracle/ecj-3.39.0.jar")))
+plugins = upstream.PLUGINS
+runtime = upstream.JAVA_HOME
+java = str(upstream.JAVA)
+core = plugins / upstream.PIN["jars"]['name.abuchen.portfolio']["file"]
+compiler = upstream.COMPILER
 harness = Path(__file__).with_name("AssetVisibilityOracle.java")
 
 
@@ -23,8 +24,8 @@ def sha(path):
 
 
 for path, expected in [
-    (core, "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8"),
-    (compiler, "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948"),
+    (core, upstream.PIN["jars"]['name.abuchen.portfolio']["sha256"]),
+    (compiler, upstream.COMPILER_SHA),
 ]:
     if sha(path) != expected:
         raise SystemExit(f"Unexpected checksum: {path}")
@@ -39,8 +40,8 @@ with TemporaryDirectory(prefix="pp-asset-visibility-") as classes:
 print(json.dumps({
     "cases": cases,
     "provenance": {
-        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
-        "engine": "PP 0.90.0 Client.getActiveSecurities, getActiveAccounts, getActivePortfolios, getSecurities, getAccounts and getPortfolios",
+        "sourceCommit": upstream.COMMIT,
+        "engine": f"PP {upstream.VERSION} Client.getActiveSecurities, getActiveAccounts, getActivePortfolios, getSecurities, getAccounts and getPortfolios",
         "coreJarSha256": sha(core),
         "compilerSha256": sha(compiler),
         "harnessSha256": sha(harness),

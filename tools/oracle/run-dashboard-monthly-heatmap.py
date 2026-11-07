@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Read the heatmap table from the original PP 0.90.0 widget."""
+"""Read the heatmap table from the original pinned PP widget."""
+import upstream
 
 import hashlib
 import json
@@ -13,18 +14,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reference_cases import ReferenceCase, reference_url, reference_glob
 
 ROOT = Path(__file__).resolve().parents[2]
-PLUGINS = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
-JAVA_HOME = Path(os.environ.get(
-    "JAVA_HOME",
-    str(PLUGINS / "name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home"),
-))
-ECJ = Path(os.environ.get("PP_ECJ", str(ROOT / ".local/oracle/ecj-3.39.0.jar")))
+PLUGINS = upstream.PLUGINS
+JAVA_HOME = upstream.JAVA_HOME
+ECJ = upstream.COMPILER
 HARNESS = ROOT / "tools/oracle/DashboardMonthlyHeatmapOracle.java"
 JARS = {
-    "name.abuchen.portfolio_0.90.0.jar": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    "name.abuchen.portfolio.ui_0.90.0.jar": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587",
+    upstream.PIN["jars"]['name.abuchen.portfolio']["file"]: upstream.PIN["jars"]['name.abuchen.portfolio']["sha256"],
+    upstream.PIN["jars"]['name.abuchen.portfolio.ui']["file"]: upstream.PIN["jars"]['name.abuchen.portfolio.ui']["sha256"],
 }
-COMPILER_SHA = "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948"
+COMPILER_SHA = upstream.COMPILER_SHA
 CLIENT = "Client-totals"
 LATE = "Account22222222-2222-4222-8222-222222222222"
 EARLY = "Account33333333-3333-4333-8333-333333333333"
@@ -60,7 +58,7 @@ classpath = os.pathsep.join(map(str, [PLUGINS / jar for jar in JARS] + sorted(
     path for path in PLUGINS.glob("*.jar")
     if not path.name.startswith(("name.abuchen.portfolio_", "name.abuchen.portfolio.ui_"))
 )))
-java = str(JAVA_HOME / "bin/java")
+java = str(upstream.JAVA)
 results = []
 with TemporaryDirectory(prefix="pp-dashboard-monthly-heatmap-") as classes:
     subprocess.run([java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True)
@@ -82,8 +80,8 @@ with TemporaryDirectory(prefix="pp-dashboard-monthly-heatmap-") as classes:
 
 print(json.dumps({
     "provenance": {
-        "engine": "Portfolio Performance", "version": "0.90.0",
-        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "engine": "Portfolio Performance", "version": upstream.VERSION,
+        "sourceCommit": upstream.COMMIT,
         "jarSha256": JARS, "compilerSha256": COMPILER_SHA,
         "harnessSha256": sha256(HARNESS), "runnerSha256": sha256(Path(__file__)),
     },

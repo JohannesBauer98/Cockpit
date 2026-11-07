@@ -1,0 +1,57 @@
+"""Screenshot selection and corrupt/blank render regressions, without AppKit."""
+import importlib.util
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+import zlib
+
+spec = importlib.util.spec_from_file_location('capture', Path(__file__).with_name('capture-screenshots.py'))
+capture = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(capture)
+
+
+def png(uniform=False):
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    row = bytes([12,12,12] * 800) if uniform else bytes(c for i in range(800) for c in (i%256, i//4%256, 120))
+    pixels = (b'\0' + row) * 500
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB',800,500,8,2,0,0,0)) + chunk(b'IDAT',zlib.compress(pixels)) + chunk(b'IEND',b'')
+
+
+class ScreenshotTests(unittest.TestCase):
+    def test_explicit_languages_and_launches(self):
+        self.assertEqual(capture.select_scenes('<!-- factory:screenshots payments@de dashboard -->',[],{}),
+                         [('dashboard','de'),('dashboard','en'),('launch','de'),('launch','en'),('payments','de')])
+
+    def test_fallback_maps_multiple_scenes_and_deduplicates(self):
+        selected=capture.select_scenes('', ['Feature/Detail.swift'], {'Feature/*':['securities','security-detail','securities']})
+        self.assertEqual(len(selected),6)
+        self.assertIn(('security-detail','en'), selected)
+
+    def test_invalid_selection_cannot_escape_output_directory(self):
+        for text in ['../../private', 'dashboard@fr','dashboard;command']:
+            with self.assertRaises(ValueError):
+                capture.select_scenes(f'<!-- factory:screenshots {text} -->',[],{})
+        with self.assertRaises(ValueError):
+            capture.select_scenes('<!-- factory:screenshots launch --><!-- factory:screenshots dashboard -->',[],{})
+
+    def test_real_png_pixels_are_decoded_and_blank_images_fail(self):
+        self.assertEqual(capture.png_info(png()),(800,500))
+        with self.assertRaisesRegex(ValueError,'uniform'):
+            capture.png_info(png(uniform=True))
+
+    def test_truncation_and_corruption_fail(self):
+        data=png()
+        for broken in [data[:-12],data[:50]+b'x'+data[51:],b'not a PNG']:
+            with self.assertRaises(ValueError):
+                capture.png_info(broken)
+
+    def test_before_crash_is_not_reported_as_a_new_scene(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch('sys.argv', ['capture', '--output', temporary, '--phase', 'before', '--allow-missing-scenes']), \
+                 patch.object(capture.subprocess, 'run', return_value=subprocess.CompletedProcess(['app'],7,'','crashed')):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    capture.main()

@@ -1,0 +1,29 @@
+{
+  "repository": "portfolio-performance/portfolio",
+  "version": "0.90.0",
+  "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+  "jars": {
+    "name.abuchen.portfolio": {
+      "file": "name.abuchen.portfolio_0.90.0.jar",
+      "sha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8"
+    },
+    "name.abuchen.portfolio.ui": {
+      "file": "name.abuchen.portfolio.ui_0.90.0.jar",
+      "sha256": "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587"
+    },
+    "swtChart": {
+      "file": "org.eclipse.swtchart_1.1.0.202511241716.jar",
+      "sha256": "39ffad377a8f0fb3a146a769226b98dd96d6ee759791384ef81f2966b453c633"
+    },
+    "swtCocoa": {
+      "file": "org.eclipse.swt.cocoa.macosx.aarch64_3.134.0.v20260625-0614.jar",
+      "sha256": "a728b912de919d4a96b27ec03b819edc9c92ba12d4991e7e55486d46db1af096"
+    }
+  },
+  "compiler": {
+    "version": "3.39.0",
+    "sha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "url": "https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.39.0/ecj-3.39.0.jar"
+  },
+  "autoGo": false
+}

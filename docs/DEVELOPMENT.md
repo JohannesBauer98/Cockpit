@@ -28,7 +28,7 @@ Each launch retains its startup language settings and the shared toolchain envir
 ## Implement a change
 
 1. Check `git status --short` and read the closest `AGENTS.md`. The Swift package manifest defines target dependencies. The [architecture guide](ARCHITECTURE.md) explains the data boundaries.
-2. For changed financial or format behavior, inspect the pinned PP 0.90.0 source and establish the expected result with the installed JAR.
+2. For changed financial or format behavior, inspect the pinned PP release source and establish the expected result with the installed JAR.
 3. Extend the owning target. Add or update a focused regression when the available checks would miss the changed behavior. Update scope and evidence paths if the verification changes.
 4. Run the matching module checks, then the integration checks and an app build. Exercise affected workflows visibly with the local example in a separate database. Record the paths and outcomes checked.
 
@@ -113,3 +113,7 @@ replaces the previous entry, and signing out removes both services.
 The example preparation tool also accepts the original `Vermoegen_Example.xml`
 download and stages it as `.local/fixtures/Cockpit_Example.xml`. Historical
 reference evidence and upstream financial labels retain their recorded names.
+
+## Software factory and screenshot scenes
+
+See [Software factory](SOFTWARE_FACTORY.md) for activation, workflow compilation and rollout. Changed views must add/update `native/Sources/CockpitApp/ScreenshotScenes.swift` and `.github/factory/scene-map.yml`. Capture public-fixture scenes with `python3 tools/capture-screenshots.py --changed-files <paths...>` after an app build. PR bodies may select scenes with `<!-- factory:screenshots dashboard payments@de -->`; launch always runs in both languages. Keep private example-portfolio smoke tests separate from public screenshot artifacts.

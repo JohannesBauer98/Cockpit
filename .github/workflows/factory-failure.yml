@@ -1,0 +1,30 @@
+name: factory-failure
+on:
+  workflow_run:
+    workflows: [factory-refine, factory-implement, factory-review, factory-fix, upstream-analyze]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  handoff:
+    if: vars.FACTORY_ENABLED == 'true' && contains(fromJSON('["failure","timed_out","cancelled"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const run=context.payload.workflow_run;
+            const match=/^(factory-(?:refine|implement|review|fix)|upstream-analyze) #(\d+)$/.exec(run.display_title);
+            if(!match || run.path!==`.github/workflows/${match[1]}.lock.yml`) return;
+            const issue_number=Number(match[2]);
+            const issue=(await github.rest.issues.get({...context.repo,issue_number})).data;
+            if(issue.state!=='open') return;
+            if(issue.pull_request) {
+              const pr=(await github.rest.pulls.get({...context.repo,pull_number:issue_number})).data;
+              if(pr.head.sha!==run.head_sha || !pr.labels.some(x=>x.name==='factory')) return;
+            }
+            await github.rest.issues.addLabels({...context.repo,issue_number,labels:['needs-human']});
+            await github.rest.issues.createComment({...context.repo,issue_number,body:`The bounded factory agent stopped (${run.conclusion}). Owner action is required: ${run.html_url}`});

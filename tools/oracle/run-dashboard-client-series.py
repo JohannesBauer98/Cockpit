@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate daily series reference results using the original PP 0.90.0 core."""
+"""Generate daily series reference results using the original pinned PP core."""
+import upstream
 
 from datetime import date, timedelta
 import hashlib
@@ -14,13 +15,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reference_cases import ReferenceCase, reference_url, reference_glob
 
 ROOT = Path(__file__).resolve().parents[2]
-PLUGINS = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
-JAVA_HOME = Path(os.environ.get(
-    "JAVA_HOME",
-    str(PLUGINS / "name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home"),
-))
-ECJ = Path(os.environ.get("PP_ECJ", str(ROOT / ".local/oracle/ecj-3.39.0.jar")))
-CORE = PLUGINS / "name.abuchen.portfolio_0.90.0.jar"
+PLUGINS = upstream.PLUGINS
+JAVA_HOME = upstream.JAVA_HOME
+ECJ = upstream.COMPILER
+CORE = PLUGINS / upstream.PIN["jars"]['name.abuchen.portfolio']["file"]
 HARNESS = ROOT / "tools/oracle/DashboardClientSeriesOracle.java"
 
 PORTFOLIO = "33333333-3333-4333-8333-333333333333"
@@ -49,15 +47,15 @@ def runs(values):
 
 core_hash = sha256(CORE)
 compiler_hash = sha256(ECJ)
-if core_hash != "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8":
+if core_hash != upstream.PIN["jars"]['name.abuchen.portfolio']["sha256"]:
     raise SystemExit("Unexpected original PP core SHA-256 checksum.")
-if compiler_hash != "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948":
+if compiler_hash != upstream.COMPILER_SHA:
     raise SystemExit("Unexpected reference compiler SHA-256 checksum.")
 
 classpath = os.pathsep.join(map(str, [CORE] + sorted(
     path for path in PLUGINS.glob("*.jar") if not path.name.startswith("name.abuchen.portfolio_")
 )))
-java = str(JAVA_HOME / "bin/java")
+java = str(upstream.JAVA)
 results = []
 with TemporaryDirectory(prefix="pp-dashboard-client-series-") as classes:
     subprocess.run(
@@ -87,8 +85,8 @@ with TemporaryDirectory(prefix="pp-dashboard-client-series-") as classes:
 
 print(json.dumps({
     "provenance": {
-        "engine": "Portfolio Performance", "version": "0.90.0",
-        "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+        "engine": "Portfolio Performance", "version": upstream.VERSION,
+        "sourceCommit": upstream.COMMIT,
         "coreJarSha256": core_hash, "compilerSha256": compiler_hash,
         "harnessSha256": sha256(HARNESS), "runnerSha256": sha256(Path(__file__)),
     },
