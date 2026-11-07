@@ -16,7 +16,7 @@ def generate(check: bool = False) -> None:
         for path in sorted(directory.rglob('*.swift')):
             source = path.read_text()
             for match in re.finditer(r'(?:struct|enum)\s+(\w+)\s*:\s*CheckSuite\s*\{', source):
-                body = source[match.end():]
+                body = source[match.end():].split('\n}', 1)[0]
                 name = re.search(r'static let name = "([^"]+)"', body)
                 if name is None or name[1] in names:
                     raise SystemExit(f'Missing or duplicate suite name in {path}')
