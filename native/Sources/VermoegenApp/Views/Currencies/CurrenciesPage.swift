@@ -113,15 +113,15 @@ struct CurrenciesPage: View {
             Label(L10n.text("Period as CSV …"), systemImage: "square.and.arrow.up")
           }.disabled(rows.isEmpty)
         }.padding([.horizontal, .top], 14)
-        Table(Array(rows.reversed())) {
-          TableColumn(L10n.text("Date")) { row in
+        SortableTable(Array(rows.reversed())) { sort in
+          TableColumn(L10n.text("Date"), sortUsing: sort.text("date", { $0.id })) { row in
             Text(WorkbenchFormat.dayLabel(row.id)).monospacedDigit()
           }.width(min: 88, ideal: 124)
-          TableColumn(L10n.text("Base Currency")) { _ in Text(selected.id.base) }.width(
+          TableColumn(L10n.text("Base Currency"), sortUsing: sort.text("base", { _ in selected.id.base })) { _ in Text(selected.id.base) }.width(
             min: 74, ideal: 99)
-          TableColumn(L10n.text("Quote currency")) { _ in Text(selected.id.quote) }.width(
+          TableColumn(L10n.text("Quote currency"), sortUsing: sort.text("quote", { _ in selected.id.quote })) { _ in Text(selected.id.quote) }.width(
             min: 74, ideal: 99)
-          TableColumn(L10n.text("Exchange rate")) { row in
+          TableColumn(L10n.text("Exchange rate"), sortUsing: sort.decimal("rate", financial: false, { $0.rate })) { row in
             Text(formattedReferenceRate(row.rate)).monospacedDigit()
               .textSelection(.enabled)
           }.width(min: 100, ideal: 180)

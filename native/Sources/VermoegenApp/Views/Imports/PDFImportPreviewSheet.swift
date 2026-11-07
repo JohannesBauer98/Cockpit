@@ -91,8 +91,8 @@ struct PDFImportPreviewSheet: View {
   }
 
   private var filesTable: some View {
-    Table(item.batch.files) {
-      TableColumn(L10n.text("Selection")) { file in
+    SortableTable(item.batch.files) { sort in
+      TableColumn(L10n.text("Selection"), sortUsing: sort.number("selection", { selected.contains($0.id) ? 1 : 0 })) { file in
         Toggle(
           L10n.text("Include %@", file.filename),
           isOn: Binding(
@@ -104,14 +104,14 @@ struct PDFImportPreviewSheet: View {
             })
         ).toggleStyle(.checkbox).labelsHidden()
       }.width(55)
-      TableColumn(L10n.text("File")) { file in
+      TableColumn(L10n.text("File"), sortUsing: sort.text("filename", { $0.filename })) { file in
         Text(file.filename).lineLimit(1).help(file.filename)
       }.width(min: 180)
-      TableColumn(L10n.text("Status")) { file in
+      TableColumn(L10n.text("Status"), sortUsing: sort.text("status", { fileStatus($0).text })) { file in
         let status = fileStatus(file)
         Text(status.text).foregroundStyle(status.color)
       }.width(min: 130, ideal: 155)
-      TableColumn(L10n.text("Read")) { file in
+      TableColumn(L10n.text("Read"), sortUsing: sort.number("read", { $0.preview.errors.isEmpty ? Double($0.preview.transactions.count) : nil })) { file in
         Text(file.preview.errors.isEmpty ? String(file.preview.transactions.count) : "—")
           .monospacedDigit()
       }.width(min: 70, ideal: 80)
@@ -147,25 +147,25 @@ struct PDFImportPreviewSheet: View {
 
   private var transactionsTable: some View {
     let labels = BookingImportLabels(model.document, newSecurities: source.securities)
-    return Table(source.transactions, selection: $inspectedBooking) {
-      TableColumn(L10n.text("File")) { row in
+    return SortableTable(source.transactions, selection: $inspectedBooking) { sort in
+      TableColumn(L10n.text("File"), sortUsing: sort.text("file", { review.sourceFilenames(for: $0.id, files: item.batch.files).joined(separator: ", ") })) { row in
         let files = review.sourceFilenames(for: row.id, files: item.batch.files)
         Text(files.isEmpty ? "—" : files.joined(separator: ", ")).lineLimit(1)
           .help(files.joined(separator: "\n"))
       }.width(min: 100, ideal: 135)
-      TableColumn(L10n.text("Date")) { row in Text(WorkbenchFormat.dayLabel(row.date)) }.width(min: 74)
-      TableColumn(L10n.text("Type")) { row in Text(bookingLabel(row.type)).lineLimit(1) }.width(min: 77)
-      TableColumn(L10n.text("Account / Portfolio")) { row in
+      TableColumn(L10n.text("Date"), sortUsing: sort.text("date", { $0.date })) { row in Text(WorkbenchFormat.dayLabel(row.date)) }.width(min: 74)
+      TableColumn(L10n.text("Type"), sortUsing: sort.text("type", { bookingLabel($0.type) })) { row in Text(bookingLabel(row.type)).lineLimit(1) }.width(min: 77)
+      TableColumn(L10n.text("Account / Portfolio"), sortUsing: sort.text("owner", { labels.owner($0) })) { row in
         let owner = labels.owner(row)
         Text(owner).lineLimit(1).truncationMode(.middle).help(owner)
       }.width(min: 80, ideal: 140)
-      TableColumn(L10n.text("Security")) { row in
+      TableColumn(L10n.text("Security"), sortUsing: sort.text("security", { labels.security($0.securityId) })) { row in
         Text(labels.security(row.securityId)).lineLimit(1)
       }.width(min: 95)
-      TableColumn(L10n.text("Amount")) { row in
+      TableColumn(L10n.text("Amount"), sortUsing: sort.decimal("amount", { $0.amount })) { row in
         Text(WorkbenchFormat.money(row.amount, row.currency)).monospacedDigit()
       }.width(min: 79)
-      TableColumn(L10n.text("Import")) { row in
+      TableColumn(L10n.text("Import"), sortUsing: sort.text("import", { review.duplicates.contains($0.id) ? L10n.text("Duplicate") : L10n.text("New") })) { row in
         if review.duplicates.contains(row.id) {
           Toggle(
             L10n.text("Duplicate"),

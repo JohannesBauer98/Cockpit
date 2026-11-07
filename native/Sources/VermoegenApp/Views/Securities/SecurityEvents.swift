@@ -101,16 +101,16 @@ struct SecurityEventsPanel: View {
     VStack(alignment: .leading, spacing: 6) {
       Text(L10n.text("Distributions")).font(.subheadline.weight(.semibold)).accessibilityAddTraits(
         .isHeader)
-      Table(rows) {
-        TableColumn(L10n.text("Ex-date")) { row in dateCell(row.exDate) }.width(
+      SortableTable(rows) { sort in
+        TableColumn(L10n.text("Ex-date"), sortUsing: sort.text("exDate", { $0.exDate })) { row in dateCell(row.exDate) }.width(
           min: 76, ideal: 102)
-        TableColumn(L10n.text("Payment date")) { row in dateCell(row.paymentDate) }.width(
+        TableColumn(L10n.text("Payment date"), sortUsing: sort.text("paymentDate", { $0.paymentDate })) { row in dateCell(row.paymentDate) }.width(
           min: 78, ideal: 102)
-        TableColumn(L10n.text("Amount per share")) { row in
+        TableColumn(L10n.text("Amount per share"), sortUsing: sort.decimal("amount", { $0.amount })) { row in
           FinancialValue(row.amountLabel).lineLimit(1).monospacedDigit()
             .help(hidesFinancialValues ? "" : row.amountLabel)
         }.width(min: 105, ideal: 135)
-        TableColumn(L10n.text("Source")) { row in
+        TableColumn(L10n.text("Source"), sortUsing: sort.text("source", { $0.sourceLabel })) { row in
           VStack(alignment: .leading, spacing: 2) {
             Text(row.sourceLabel).lineLimit(1).help(row.source ?? row.sourceLabel)
             if !hidesFinancialValues, let details = row.details {
