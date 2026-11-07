@@ -167,14 +167,21 @@ struct TaxonomyComparison: View {
         GridRow {
           Text(L10n.text("Category"))
             .frame(minWidth: 165, maxWidth: .infinity, alignment: .leading)
-          Text(L10n.text("Market Value")).gridColumnAlignment(.trailing)
-          Text(L10n.text("Actual / Target")).frame(minWidth: 270, alignment: .leading)
-          Text(L10n.text("Deviation")).gridColumnAlignment(.trailing)
-          Text(L10n.text("Adjustment to Target")).gridColumnAlignment(.trailing)
+          Text(L10n.text("Market Value"))
+            .frame(minWidth: 105, maxWidth: .infinity, alignment: .trailing)
+            .gridColumnAlignment(.trailing)
+          Text(L10n.text("Actual / Target"))
+            .frame(minWidth: 270, maxWidth: .infinity, alignment: .leading)
+          Text(L10n.text("Deviation"))
+            .frame(minWidth: 85, maxWidth: .infinity, alignment: .trailing)
+            .gridColumnAlignment(.trailing)
+          Text(L10n.text("Adjustment to Target"))
+            .frame(minWidth: 180, maxWidth: .infinity, alignment: .trailing)
+            .gridColumnAlignment(.trailing)
         }
         .font(.caption.weight(.medium)).foregroundStyle(.secondary)
         .accessibilityAddTraits(.isHeader).padding(.vertical, 10)
-        ForEach(Array(allocation.items.enumerated()), id: \.element.id) { index, row in
+        ForEach(allocation.items) { row in
           Divider().gridCellUnsizedAxes(.horizontal)
           GridRow {
             category(row)
@@ -188,10 +195,6 @@ struct TaxonomyComparison: View {
           }
           .font(.subheadline).fontWeight(row.depth == 0 ? .semibold : .regular)
           .padding(.vertical, 8)
-          .background(
-            index.isMultiple(of: 2) ? Color.clear : WorkbenchStyle.background.opacity(0.65),
-            in: RoundedRectangle(cornerRadius: 5)
-          )
           .accessibilityElement(children: .combine)
         }
       }.frame(minWidth: availableWidth, alignment: .leading)
