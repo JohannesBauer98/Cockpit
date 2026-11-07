@@ -378,10 +378,12 @@ package struct DataWarnings: View {
     }
   }
 
-  package init(title: String, messages: [String], maxMessageHeight: CGFloat? = nil) {
+  package init(title: String, messages: [String], maxMessageHeight: CGFloat? = nil,
+    initiallyExpanded: Bool = false) {
     self.title = title
     self.messages = messages
     self.maxMessageHeight = maxMessageHeight
+    _expanded = State(initialValue: initiallyExpanded)
   }
 }
 
