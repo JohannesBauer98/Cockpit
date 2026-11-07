@@ -3045,12 +3045,22 @@ try checkDividendPresentation()
         nil, original.columns[0].sourcePath, original.columns[1].sourcePath,
       ],
     "Reordering columns preserves their original paths alongside newly created columns")
-  let down = moveDashboardWidget(
-    from: DashboardPosition(column: 1, widget: 0), to: DashboardPosition(column: 1, widget: 1),
-    in: &draft.columns)
-  let across = moveDashboardWidget(
-    from: DashboardPosition(column: 1, widget: 1), to: DashboardPosition(column: 0, widget: 0),
-    in: &draft.columns)
+  let first = DashboardPosition(column: 1, widget: 0)
+  let middle = DashboardPosition(column: 1, widget: 1)
+  let end = DashboardPosition(column: 1, widget: 2)
+  let nextColumn = DashboardPosition(column: 0, widget: 0)
+  try require(
+    dashboardWidgetDestination(from: first, at: first, in: draft.columns) == first
+      && dashboardWidgetDestination(from: first, at: middle, in: draft.columns) == first
+      && dashboardWidgetDestination(from: middle, at: first, in: draft.columns) == first
+      && dashboardWidgetDestination(
+        from: first, at: DashboardPosition(column: 1, widget: 3), in: draft.columns) == nil,
+    "Drop slots beside the source do not shift it and out-of-range slots are rejected")
+  guard let below = dashboardWidgetDestination(from: first, at: end, in: draft.columns),
+    let acrossColumn = dashboardWidgetDestination(from: middle, at: nextColumn, in: draft.columns)
+  else { throw CheckFailure(description: "A valid dashboard drop was rejected") }
+  let down = moveDashboardWidget(from: first, to: below, in: &draft.columns)
+  let across = moveDashboardWidget(from: middle, to: acrossColumn, in: &draft.columns)
   let inserted = moveDashboardWidget(
     from: DashboardPosition(column: 0, widget: 1), to: DashboardPosition(column: 1, widget: 0),
     in: &draft.columns)
