@@ -136,17 +136,17 @@ struct SecurityDiscoverySheet: View {
   }
 
   private func resultsTable(_ rows: [SecuritySearchResult]) -> some View {
-    Table(rows, selection: $selectedId) {
-      TableColumn(L10n.text("Security"), value: \.name).width(min: 150, ideal: 235)
-      TableColumn("Ticker", value: \.symbol).width(min: 63, ideal: 90)
-      TableColumn(L10n.text("Exchange")) { Text($0.exchange ?? "—").lineLimit(1) }
+    SortableTable(rows, selection: $selectedId) { sort in
+      TableColumn(L10n.text("Security"), sortUsing: sort.text("security", { $0.name })) { Text($0.name) }.width(min: 150, ideal: 235)
+      TableColumn("Ticker", sortUsing: sort.text("ticker", { $0.symbol })) { Text($0.symbol) }.width(min: 63, ideal: 90)
+      TableColumn(L10n.text("Exchange"), sortUsing: sort.text("exchange", { $0.exchange })) { Text($0.exchange ?? "—").lineLimit(1) }
         .width(min: 75, ideal: 105)
-      TableColumn(L10n.text("Currency")) { row in
+      TableColumn(L10n.text("Currency"), sortUsing: sort.text("currency", { $0.currency })) { row in
         Text(row.currency ?? L10n.text("Unknown", key: "report.unknown")).help(
           discoveryCurrency(row.currency) == nil
             ? L10n.text("Choose a currency when adding this security") : row.currency ?? "")
       }.width(min: 54, ideal: 70)
-      TableColumn("ISIN") { Text($0.isin ?? "—").monospacedDigit() }.width(min: 88, ideal: 115)
+      TableColumn("ISIN", sortUsing: sort.text("isin", { $0.isin })) { Text($0.isin ?? "—").monospacedDigit() }.width(min: 88, ideal: 115)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
       .frame(height: tableHeight(rows.count, maxHeight: 250))
   }

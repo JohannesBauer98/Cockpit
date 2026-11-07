@@ -258,32 +258,32 @@ struct PerformancePage: View {
                 "Show inactive securities under Settings → General.")
               : L10n.text("No metrics are available for this selection."))
         } else {
-          Table(rows) {
-            TableColumn(L10n.text("Security")) { row in
+          SortableTable(rows) { sort in
+            TableColumn(L10n.text("Security"), sortUsing: sort.text("security", { $0.value.name })) { row in
               Button(row.value.name) { onSecurity(row.id) }.buttonStyle(.link).lineLimit(1)
             }.width(min: 140)
-            TableColumn(L10n.text("Closing Value")) { row in
+            TableColumn(L10n.text("Closing Value"), sortUsing: sort.decimal("closing", { $0.value.endValue })) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.endValue, row.value.currency)
               ).monospacedDigit()
             }.width(min: 74, ideal: 100)
-            TableColumn(L10n.text("Time-Wtd. Return")) { row in
+            TableColumn(L10n.text("Time-Wtd. Return"), sortUsing: sort.number("twr", { $0.value.twr })) { row in
               Text(WorkbenchFormat.percent(row.value.twr, signed: true)).monospacedDigit()
             }.width(min: 80, ideal: 96)
-            TableColumn(L10n.text("IRR")) { row in
+            TableColumn(L10n.text("IRR"), sortUsing: sort.number("irr", { $0.value.irr })) { row in
               Text(WorkbenchFormat.percent(row.value.irr, signed: true)).monospacedDigit()
             }.width(min: 67, ideal: 85)
-            TableColumn(L10n.text("Dividends")) { row in
+            TableColumn(L10n.text("Dividends"), sortUsing: sort.decimal("dividends", { $0.value.dividends })) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.dividends, row.value.currency)
               ).monospacedDigit()
             }.width(min: 71, ideal: 92)
-            TableColumn(L10n.text("Fees")) { row in
+            TableColumn(L10n.text("Fees"), sortUsing: sort.decimal("fees", { $0.value.fees })) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.fees, row.value.currency)
               ).monospacedDigit()
             }.width(min: 62, ideal: 76)
-            TableColumn(L10n.text("Taxes")) { row in
+            TableColumn(L10n.text("Taxes"), sortUsing: sort.decimal("taxes", { $0.value.taxes })) { row in
               FinancialValue(
                 WorkbenchFormat.money(row.value.taxes, row.value.currency)
               ).monospacedDigit()
