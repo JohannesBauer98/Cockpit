@@ -109,3 +109,9 @@ func runDeliveryReversalChecks() throws -> Int {
   print("Lieferumkehr: \(count) Prüfungen")
   return count
 }
+
+struct DeliveryReversalCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.deliveryreversal"
+  static func run() async throws -> Int { try runDeliveryReversalChecks() }
+}

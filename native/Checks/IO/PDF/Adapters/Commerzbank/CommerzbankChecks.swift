@@ -33,3 +33,9 @@ func runCommerzbankBoundaryChecks() throws -> Int {
     try require(preferred.errors.isEmpty && preferred.transactions.first?.securityId == "isin", "Exact ISIN precedes WKN fallback"); count += 1
     return count + (try runCommerzbankBatchChecks())
 }
+
+struct CommerzbankBoundaryCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.commerzbankboundary"
+  static func run() async throws -> Int { try runCommerzbankBoundaryChecks() }
+}

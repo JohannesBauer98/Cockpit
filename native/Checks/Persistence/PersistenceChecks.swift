@@ -395,3 +395,9 @@ func runPersistenceChecks() throws -> Int {
   }
   return 61 + codecChecks
 }
+
+struct PersistenceCheckSuite: CheckSuite {
+  static let module: CheckModule = .persistence
+  static let name = "persistence.persistence"
+  static func run() async throws -> Int { try runPersistenceChecks() }
+}

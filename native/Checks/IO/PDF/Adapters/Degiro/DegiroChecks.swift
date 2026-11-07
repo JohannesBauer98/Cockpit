@@ -301,3 +301,9 @@ func runDegiroChecks() throws -> Int {
   print("DEGIRO: \(matchedFixtures) Finanzvergleiche, \(protected.count) Schutzfälle, \(assertions) Prüfungen")
   return assertions
 }
+
+struct DegiroCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.degiro"
+  static func run() async throws -> Int { try runDegiroChecks() }
+}

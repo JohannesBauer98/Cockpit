@@ -188,3 +188,9 @@ func runGenoBrokerChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct GenoBrokerCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.genobroker"
+  static func run() async throws -> Int { try runGenoBrokerChecks() }
+}

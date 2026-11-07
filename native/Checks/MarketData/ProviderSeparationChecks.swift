@@ -74,3 +74,9 @@ func runProviderSeparationChecks() throws -> Int {
   try require(suffixRejected, "Eurostat string suffix is rejected")
   return 7
 }
+
+struct ProviderSeparationCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.providerseparation"
+  static func run() async throws -> Int { try runProviderSeparationChecks() }
+}

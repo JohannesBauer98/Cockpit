@@ -184,3 +184,9 @@ func runGenericQuoteDownloadChecks() async throws -> Int {
     "Date scan exhaustion is visible separately from complete history")
   return count
 }
+
+struct GenericQuoteDownloadCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.genericquotedownload"
+  static func run() async throws -> Int { try await runGenericQuoteDownloadChecks() }
+}

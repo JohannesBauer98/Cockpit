@@ -68,3 +68,9 @@ func runComdirectChecks() throws -> Int {
     try require(!parsePDFText(wrongDirection, context: context).errors.isEmpty, "Negative-net fee splitting cannot apply to BUY"); count += 1
     return count
 }
+
+struct ComdirectCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.comdirect"
+  static func run() async throws -> Int { try runComdirectChecks() }
+}

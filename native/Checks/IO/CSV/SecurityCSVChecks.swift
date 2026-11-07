@@ -59,3 +59,9 @@ func runSecurityCSVChecks() throws -> Int {
   try check(!blankUnknown.errors.isEmpty, "stale mapping rejected even with absent column"); count += 1
   return count
 }
+
+struct SecurityCSVCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.csv.securitycsv"
+  static func run() async throws -> Int { try runSecurityCSVChecks() }
+}

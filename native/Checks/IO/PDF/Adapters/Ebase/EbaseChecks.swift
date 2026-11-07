@@ -155,3 +155,9 @@ func runEbaseChecks() throws -> Int {
   guard errors.isEmpty else { throw EbaseCheckError(description: errors.joined(separator: "\n")) }
   return assertions
 }
+
+struct EbaseCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.ebase"
+  static func run() async throws -> Int { try runEbaseChecks() }
+}

@@ -189,3 +189,9 @@ func runSchelhammerCapitalBankChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct SchelhammerCapitalBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.schelhammercapitalbank"
+  static func run() async throws -> Int { try runSchelhammerCapitalBankChecks() }
+}

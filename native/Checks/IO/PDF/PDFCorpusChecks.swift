@@ -238,3 +238,9 @@ func runNativePDFCorpusChecks() throws -> Int {
     try require(checked >= 280, "Native PDF coverage regression: \(checked)/\(total)")
     return checked + skipped + corrected
 }
+
+struct NativePDFCorpusCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.nativepdfcorpus"
+  static func run() async throws -> Int { try runNativePDFCorpusChecks() }
+}

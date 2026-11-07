@@ -151,3 +151,9 @@ func runPictetChecks() throws -> Int {
     }
     return checks + 1
 }
+
+struct PictetCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.pictet"
+  static func run() async throws -> Int { try runPictetChecks() }
+}

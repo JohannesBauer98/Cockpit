@@ -127,3 +127,9 @@ func runVDKBankChecks() throws -> Int {
   guard failures.isEmpty else { throw VDKCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct VDKBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.vdkbank"
+  static func run() async throws -> Int { try runVDKBankChecks() }
+}

@@ -168,3 +168,9 @@ func runCreditSuisseChecks() throws -> Int {
                 "Credit Suisse erhält separat ausgewiesene Kosten und Abgaben")
     return checks + 3
 }
+
+struct CreditSuisseCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.creditsuisse"
+  static func run() async throws -> Int { try runCreditSuisseChecks() }
+}

@@ -186,3 +186,8 @@ import PortfolioPersistence
     "Removal deletes the catalog entry and migration keeps it removed after restart")
   return checks
 }
+
+struct AppModelPortfolioLifecycleChecksScenario: ViewCheckSuite {
+  static let name = "session.appmodelportfoliolifecyclechecks"
+  static func run() throws { count += try runAppModelPortfolioLifecycleChecks() }
+}

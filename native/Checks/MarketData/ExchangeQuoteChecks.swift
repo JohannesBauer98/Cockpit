@@ -60,3 +60,9 @@ func runExchangeQuoteChecks() throws -> Int {
   }
   return count
 }
+
+struct ExchangeQuoteCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.exchangequote"
+  static func run() async throws -> Int { try runExchangeQuoteChecks() }
+}

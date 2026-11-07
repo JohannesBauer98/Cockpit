@@ -143,3 +143,9 @@ func runCommSecChecks() throws -> Int {
     "CommSec: AUD-Handel braucht ein AUD-Konto")
   return checks + 1
 }
+
+struct CommSecCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.commsec"
+  static func run() async throws -> Int { try runCommSecChecks() }
+}

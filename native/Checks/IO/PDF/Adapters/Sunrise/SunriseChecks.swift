@@ -182,3 +182,9 @@ func runSunriseChecks() throws -> Int {
   }
   return checks
 }
+
+struct SunriseCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.sunrise"
+  static func run() async throws -> Int { try runSunriseChecks() }
+}

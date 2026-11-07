@@ -757,3 +757,9 @@ for golden in interestFeeGolden.cases {
 }
 return 938
 }
+
+struct CoreCheckSuite: CheckSuite {
+  static let module: CheckModule = .core
+  static let name = "core.core"
+  static func run() async throws -> Int { try runCoreChecks() }
+}

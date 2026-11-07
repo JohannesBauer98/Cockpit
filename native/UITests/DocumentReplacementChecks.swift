@@ -37,3 +37,8 @@ import PortfolioPersistence
     "Store optimistic revision still protects changes outside the current AppModel")
   return count
 }
+
+struct DocumentReplacementChecksScenario: ViewCheckSuite {
+  static let name = "session.documentreplacementchecks"
+  static func run() throws { count += try runDocumentReplacementChecks() }
+}

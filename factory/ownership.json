@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "matching": "first matching module wins; paths use shell globs",
+  "modules": [
+    {
+      "id": "core",
+      "paths": [
+        "native/Sources/PortfolioCore/**",
+        "native/Checks/Core/**",
+        "native/Tests/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core"
+      },
+      "guide": "native/Sources/PortfolioCore/AGENTS.md",
+      "risk": "normal",
+      "view_checks": false
+    },
+    {
+      "id": "interchange.ppxml",
+      "paths": [
+        "native/Sources/PortfolioIO/XML/**",
+        "native/Checks/IO/XML/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "io,persistence"
+      },
+      "guide": "native/Sources/PortfolioIO/XML/AGENTS.md",
+      "risk": "high",
+      "view_checks": false
+    },
+    {
+      "id": "io.pdf",
+      "paths": [
+        "native/Sources/PortfolioIO/PDF/**",
+        "native/Checks/IO/PDF/**",
+        "reference/cases/pdf/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "io"
+      },
+      "guide": "native/Sources/PortfolioIO/PDF/AGENTS.md",
+      "risk": "normal",
+      "view_checks": false
+    },
+    {
+      "id": "io",
+      "paths": [
+        "native/Sources/PortfolioIO/**",
+        "native/Checks/IO/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "io"
+      },
+      "guide": "native/Sources/PortfolioIO/AGENTS.md",
+      "risk": "normal",
+      "view_checks": false
+    },
+    {
+      "id": "persistence",
+      "paths": [
+        "native/Sources/PortfolioPersistence/**",
+        "native/Sources/CSQLite/**",
+        "native/Checks/Persistence/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "persistence"
+      },
+      "guide": "native/Sources/PortfolioPersistence/AGENTS.md",
+      "risk": "high",
+      "view_checks": false
+    },
+    {
+      "id": "market",
+      "paths": [
+        "native/Sources/PortfolioMarketData/**",
+        "native/Checks/MarketData/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "market"
+      },
+      "guide": "native/Sources/PortfolioMarketData/AGENTS.md",
+      "risk": "normal",
+      "view_checks": false
+    },
+    {
+      "id": "authentication",
+      "paths": [
+        "native/Checks/Authentication/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "authentication"
+      },
+      "guide": "native/Checks/AGENTS.md",
+      "risk": "normal",
+      "view_checks": false
+    },
+    {
+      "id": "private",
+      "paths": [
+        "native/Checks/Private/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "private"
+      },
+      "guide": "native/Checks/AGENTS.md",
+      "risk": "normal",
+      "view_checks": false
+    },
+    {
+      "id": "app",
+      "paths": [
+        "native/Sources/VermoegenApp/**",
+        "native/Sources/VermoegenLauncher/**",
+        "native/UITests/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
+      },
+      "guide": "native/Sources/VermoegenApp/AGENTS.md",
+      "risk": "normal",
+      "view_checks": true
+    },
+    {
+      "id": "reference",
+      "paths": [
+        "reference/**"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
+      },
+      "guide": "reference/AGENTS.md",
+      "risk": "high",
+      "view_checks": false
+    },
+    {
+      "id": "infrastructure",
+      "paths": [
+        "native/**",
+        "tools/**",
+        "factory/**",
+        ".github/**",
+        "docs/**",
+        "*"
+      ],
+      "checks": {
+        "PP_CHECK_MODULES": "core,io,persistence,market,authentication,private"
+      },
+      "guide": "AGENTS.md",
+      "risk": "high",
+      "view_checks": true
+    }
+  ]
+}

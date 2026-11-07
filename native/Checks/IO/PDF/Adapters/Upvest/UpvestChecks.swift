@@ -137,3 +137,9 @@ func runUpvestChecks() throws -> Int {
     "Upvest: vorhandene ISIN wiederverwenden")
   return checks + 1
 }
+
+struct UpvestCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.upvest"
+  static func run() async throws -> Int { try runUpvestChecks() }
+}

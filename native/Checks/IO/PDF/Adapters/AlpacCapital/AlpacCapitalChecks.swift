@@ -168,3 +168,9 @@ func runAlpacCapitalChecks() throws -> Int {
   checks += 1
   return checks
 }
+
+struct AlpacCapitalCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.alpaccapital"
+  static func run() async throws -> Int { try runAlpacCapitalChecks() }
+}

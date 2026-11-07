@@ -187,3 +187,9 @@ func runScorePriorityChecks() throws -> Int {
     print("Score Priority: \(count) Prüfungen")
     return count
 }
+
+struct ScorePriorityCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.scorepriority"
+  static func run() async throws -> Int { try runScorePriorityChecks() }
+}

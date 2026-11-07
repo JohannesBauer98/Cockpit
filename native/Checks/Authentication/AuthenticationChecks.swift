@@ -162,3 +162,9 @@ private func waitForTokenRequest(_ service: OAuthServiceStub) async throws {
     "Abbruch nach Callback verhindert erneute Anmeldung durch eine verspätete Code-Antwort")
   return 7
 }
+
+struct AuthenticationCheckSuite: CheckSuite {
+  static let module: CheckModule = .authentication
+  static let name = "authentication.authentication"
+  static func run() async throws -> Int { try await runAuthenticationChecks() }
+}

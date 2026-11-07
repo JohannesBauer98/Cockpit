@@ -157,3 +157,9 @@ func runContractNotePDFChecks() throws -> Int {
     "Fehlerhafter Neon-Seitenübertrag blockiert den gesamten Tagesauszug")
   return checks + 4
 }
+
+struct ContractNotePDFCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.contractnotepdf"
+  static func run() async throws -> Int { try runContractNotePDFChecks() }
+}

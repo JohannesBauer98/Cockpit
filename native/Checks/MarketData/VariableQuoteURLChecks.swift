@@ -172,3 +172,9 @@ func runVariableQuoteURLChecks() throws -> Int {
   checks += 1
   return checks
 }
+
+struct VariableQuoteURLCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.variablequoteurl"
+  static func run() async throws -> Int { try runVariableQuoteURLChecks() }
+}

@@ -123,3 +123,9 @@ func runAustrianAnadiBankChecks() throws -> Int {
         "Anadi fehlerfreier Auszug bleibt im Stapel einzeln auswählbar")
     return count + 1
 }
+
+struct AustrianAnadiBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.austriananadibank"
+  static func run() async throws -> Int { try runAustrianAnadiBankChecks() }
+}

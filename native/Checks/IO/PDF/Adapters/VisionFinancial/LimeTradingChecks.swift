@@ -183,3 +183,9 @@ func runLimeTradingChecks() throws -> Int {
     print("Lime Trading: \(count) Prüfungen")
     return count
 }
+
+struct LimeTradingCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.limetrading"
+  static func run() async throws -> Int { try runLimeTradingChecks() }
+}

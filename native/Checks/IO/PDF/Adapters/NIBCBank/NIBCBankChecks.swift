@@ -157,3 +157,9 @@ func runNIBCBankChecks() throws -> Int {
     count += 1
     return count
 }
+
+struct NIBCBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.nibcbank"
+  static func run() async throws -> Int { try runNIBCBankChecks() }
+}

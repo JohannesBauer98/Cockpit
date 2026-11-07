@@ -19,11 +19,7 @@ python3 tools/build-native.py
 
 ## Ownership
 
-- [native](native/AGENTS.md) owns the Swift package, app, CLI and checks.
-- [tools](tools/AGENTS.md) owns build, packaging, and reference runners.
-- [docs](docs/AGENTS.md) owns maintained contributor and user guides.
-- [reference](reference/AGENTS.md) owns public fixtures and comparison evidence.
-- [.github](.github/AGENTS.md) owns hosted checks and tagged releases.
+[factory/ownership.json](factory/ownership.json) maps repository paths to modules, guides, checks, and CI risk. Run `python3 tools/affected-checks.py --validate` after introducing a new path and `python3 tools/affected-checks.py --base origin/main` to select checks. High-risk changes require the full gate. Read the guide returned by the owning module.
 
 ## Data and language
 

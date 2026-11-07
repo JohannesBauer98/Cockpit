@@ -257,3 +257,9 @@ func runCSSiftingQuoteChecks() async throws -> Int {
     "Sifting failed response never enters cache")
   return count
 }
+
+struct CSSiftingQuoteCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.cssiftingquote"
+  static func run() async throws -> Int { try await runCSSiftingQuoteChecks() }
+}

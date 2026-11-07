@@ -201,3 +201,9 @@ func runUBSBankChecks() throws -> Int {
                 "UBS verwendet den aktiven Titel bei stillgelegter Dublette")
     return checks + 3
 }
+
+struct UBSBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.ubsbank"
+  static func run() async throws -> Int { try runUBSBankChecks() }
+}

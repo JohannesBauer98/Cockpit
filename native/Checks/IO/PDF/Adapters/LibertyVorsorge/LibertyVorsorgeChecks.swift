@@ -182,3 +182,9 @@ func runLibertyVorsorgeChecks() throws -> Int {
   }
   return checks
 }
+
+struct LibertyVorsorgeCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.libertyvorsorge"
+  static func run() async throws -> Int { try runLibertyVorsorgeChecks() }
+}

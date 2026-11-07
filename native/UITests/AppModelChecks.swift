@@ -180,3 +180,8 @@ import PortfolioPersistence
     "Redo and independently reopened SQLite preserve the entire standalone delivery")
   return checks
 }
+
+struct AppModelChecksScenario: ViewCheckSuite {
+  static let name = "session.appmodelchecks"
+  static func run() throws { count += try runAppModelChecks() }
+}

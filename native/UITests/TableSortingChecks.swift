@@ -71,3 +71,8 @@ func runTableSortingChecks() throws -> Int {
     "The journal and its CSV export use current account labels")
   return 15
 }
+
+struct TableSortingScenario: ViewCheckSuite {
+  static let name = "design.sorting"
+  static func run() throws { count += try runTableSortingChecks() }
+}

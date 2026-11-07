@@ -162,3 +162,9 @@ func runVolksbankWienChecks() throws -> Int {
         "Volksbank Wien fehlerfreie Dateien und gemeinsames Wertpapier bleiben im Stapel auswählbar")
     return count + 1
 }
+
+struct VolksbankWienCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.volksbankwien"
+  static func run() async throws -> Int { try runVolksbankWienChecks() }
+}

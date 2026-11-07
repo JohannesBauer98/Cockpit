@@ -245,3 +245,9 @@ func runDABChecks(
     refund.replacingOccurrences(of: "EUR 90,09", with: "EUR 90,10"), "abweichende Erstattung")
   return count
 }
+
+struct DABCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.dab"
+  static func run() async throws -> Int { try runDABChecks() }
+}

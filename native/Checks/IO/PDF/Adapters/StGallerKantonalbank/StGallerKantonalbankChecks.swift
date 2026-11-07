@@ -182,3 +182,9 @@ func runStGallerKantonalbankChecks() throws -> Int {
   }
   return checks
 }
+
+struct StGallerKantonalbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.stgallerkantonalbank"
+  static func run() async throws -> Int { try runStGallerKantonalbankChecks() }
+}

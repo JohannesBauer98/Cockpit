@@ -136,3 +136,9 @@ func runFreiburgerKantonalbankChecks() throws -> Int {
             "Stapelimport erhält Dateiherkunft und markiert einen fehlerhaften Beleg")
   return assertions
 }
+
+struct FreiburgerKantonalbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.freiburgerkantonalbank"
+  static func run() async throws -> Int { try runFreiburgerKantonalbankChecks() }
+}

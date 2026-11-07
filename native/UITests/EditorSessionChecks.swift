@@ -109,3 +109,8 @@ import PortfolioPersistence
     "Deposit defaults exclude brokerage portfolios and inactive accounts.")
   return count
 }
+
+struct EditorSessionChecksScenario: ViewCheckSuite {
+  static let name = "session.editorsessionchecks"
+  static func run() throws { count += try runEditorSessionChecks() }
+}

@@ -190,3 +190,9 @@ func runDreiBankenEDVChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct DreiBankenEDVCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.dreibankenedv"
+  static func run() async throws -> Int { try runDreiBankenEDVChecks() }
+}

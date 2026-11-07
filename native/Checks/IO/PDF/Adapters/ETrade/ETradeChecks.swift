@@ -156,3 +156,9 @@ func runETradeChecks() throws -> Int {
         "E*TRADE: Stapel erhält Einlieferung, Verkaufspaar und Steuerentnahme")
     return count + 1
 }
+
+struct ETradeCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.etrade"
+  static func run() async throws -> Int { try runETradeChecks() }
+}
