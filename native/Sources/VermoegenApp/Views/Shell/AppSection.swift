@@ -36,7 +36,7 @@ enum AppSection: String, CaseIterable, Identifiable {
     case .payments: "banknote"
     case .groups: "folder"
     case .currencies: "dollarsign.arrow.circlepath"
-    case .transfer: "arrow.up.arrow.down.document"
+    case .transfer: "arrow.up.arrow.down"
     case .settings: "slider.horizontal.3"
     }
   }
