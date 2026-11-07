@@ -14,6 +14,9 @@
     "securities",
     "security-detail"
   ],
+  "native/Sources/CockpitApp/Features/Accounts/Views/GroupedAccountsPage.swift": [
+    "groups"
+  ],
   "native/Sources/CockpitApp/Features/Accounts/Views/*": [
     "accounts",
     "groups"

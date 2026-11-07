@@ -224,7 +224,11 @@ package struct GroupedAccountsPage: View {
         } else {
           SortableTable(rows) { sort in
             TableColumn("Name", sortUsing: sort.text("name", { $0.name })) { row in
-              Button(row.name) { openBookings(row.id) }.buttonStyle(.link).lineLimit(1)
+              Button(row.name) { openBookings(row.id) }
+                .buttonStyle(.plain)
+                .foregroundStyle(WorkbenchStyle.teal)
+                .fontWeight(.regular)
+                .lineLimit(1)
             }.width(min: 135, ideal: 230)
             TableColumn(L10n.text("Type"), sortUsing: sort.text("type", { $0.role })) {
               Text($0.role)
