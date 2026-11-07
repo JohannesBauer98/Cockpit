@@ -144,3 +144,9 @@ func runYahooSearchChecks() async throws -> Int {
   try check(rejected && requests.isEmpty, "Precancelled Yahoo request performs no HTTP")
   return count
 }
+
+struct YahooSearchCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.yahoosearch"
+  static func run() async throws -> Int { try await runYahooSearchChecks() }
+}

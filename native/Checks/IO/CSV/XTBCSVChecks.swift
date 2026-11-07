@@ -79,3 +79,9 @@ func runXTBCSVChecks() throws -> Int {
 private func scaledXTB(_ amount: String, by factor: Decimal) -> String {
     NSDecimalNumber(decimal: Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX"))! * factor).stringValue
 }
+
+struct XTBCSVCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.csv.xtbcsv"
+  static func run() async throws -> Int { try runXTBCSVChecks() }
+}

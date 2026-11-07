@@ -165,3 +165,9 @@ func runQuirinBankChecks() throws -> Int {
                 "Quirin verwendet vorhandenes Wertpapier")
     return checks + 4
 }
+
+struct QuirinBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.quirinbank"
+  static func run() async throws -> Int { try runQuirinBankChecks() }
+}

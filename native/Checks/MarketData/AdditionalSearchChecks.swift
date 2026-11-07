@@ -304,3 +304,9 @@ func runAdditionalSearchChecks() async throws -> Int {
     "Cancelled search response is not cached")
   return count
 }
+
+struct AdditionalSearchCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.additionalsearch"
+  static func run() async throws -> Int { try await runAdditionalSearchChecks() }
+}

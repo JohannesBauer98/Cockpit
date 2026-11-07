@@ -49,3 +49,9 @@ func runExDatePersistenceChecks() throws -> Int {
   try check(try store.read() == removed, "Redo removes only optional ex-date again")
   return count
 }
+
+struct ExDatePersistenceCheckSuite: CheckSuite {
+  static let module: CheckModule = .persistence
+  static let name = "persistence.exdatepersistence"
+  static func run() async throws -> Int { try runExDatePersistenceChecks() }
+}

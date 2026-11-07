@@ -141,3 +141,9 @@ func runNordaxBankChecks() throws -> Int {
         "Nordax Bank: Stapelauswahl erhält beide Überträge")
     return count + 1
 }
+
+struct NordaxBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.nordaxbank"
+  static func run() async throws -> Int { try runNordaxBankChecks() }
+}

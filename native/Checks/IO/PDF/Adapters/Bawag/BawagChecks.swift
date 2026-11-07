@@ -119,3 +119,9 @@ func runBawagChecks() throws -> Int {
             "Stapelimport erhält Dateiherkunft und markiert einen fehlerhaften Beleg")
   return assertions
 }
+
+struct BawagCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.bawag"
+  static func run() async throws -> Int { try runBawagChecks() }
+}

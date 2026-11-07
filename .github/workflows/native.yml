@@ -15,7 +15,33 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 tools/affected-checks.py --validate
+          if [ "$EVENT" = pull_request ]; then
+            matrix=$(python3 tools/affected-checks.py --matrix --base "$BASE_SHA")
+          else
+            matrix=$(python3 tools/affected-checks.py --matrix --full)
+          fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   native:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: macos-26
     timeout-minutes: 25
     steps:
@@ -23,17 +49,22 @@ jobs:
         with:
           persist-credentials: false
       - name: Check release tooling
-        run: python3 -m unittest discover -s tools -p 'test_native_release.py'
+        run: |
+          python3 -m unittest discover -s tools -p 'test_native_release.py'
+          python3 -m unittest discover -s tools -p 'test_factory.py'
       - name: Check native business rules and public reference cases
         env:
+          PP_CHECK_MODULES: ${{ matrix.module }}
           PP_LOCAL_OAUTH_CHECK: '1'
           VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
         run: python3 tools/check-native.py
       - name: Check native report and import view models
+        if: matrix.views
         env:
           VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
         run: python3 native/UITests/check.py
       - name: Build and verify the Apple Silicon disk image
+        if: matrix.package
         shell: bash
         run: |
           test "$(uname -m)" = arm64
@@ -43,11 +74,13 @@ jobs:
           fi
           python3 tools/build-dmg.py dist/Vermoegen-macOS-arm64.dmg "${version_args[@]}"
       - name: Archive the matching application sources
+        if: matrix.package
         run: |
           git archive --format=zip --prefix=Vermoegen-Quellcode/ \
             --output=dist/Vermoegen-Quellcode.zip HEAD \
             native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_icon.py tools/icon.swift
       - uses: actions/upload-artifact@v7
+        if: matrix.package
         with:
           name: vermoegen-release
           path: |

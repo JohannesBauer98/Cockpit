@@ -207,3 +207,9 @@ func runAlpianChecks() throws -> Int {
     print("Alpian: \(count) Prüfungen")
     return count
 }
+
+struct AlpianCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.alpian"
+  static func run() async throws -> Int { try runAlpianChecks() }
+}

@@ -48,3 +48,9 @@ func runCrossCurrencyChecks() throws -> Int {
   }
   return count
 }
+
+struct CrossCurrencyCheckSuite: CheckSuite {
+  static let module: CheckModule = .core
+  static let name = "core.crosscurrency"
+  static func run() async throws -> Int { try runCrossCurrencyChecks() }
+}

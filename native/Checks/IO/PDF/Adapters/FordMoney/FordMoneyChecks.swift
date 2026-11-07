@@ -126,3 +126,9 @@ func runFordMoneyChecks() throws -> Int {
     "Ford Money: EUR-Auszug nicht auf USD-Konto buchen")
   return checks + 1
 }
+
+struct FordMoneyCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.fordmoney"
+  static func run() async throws -> Int { try runFordMoneyChecks() }
+}

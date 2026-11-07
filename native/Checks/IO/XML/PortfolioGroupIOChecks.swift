@@ -48,3 +48,9 @@ func runPortfolioGroupIOChecks() throws -> Int {
     try require(rejected, "Protected invalid-weight group prevents deleting its portfolio before save")
     return 15 + (try runWeightedGroupIOChecks())
 }
+
+struct PortfolioGroupIOCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.portfoliogroupio"
+  static func run() async throws -> Int { try runPortfolioGroupIOChecks() }
+}

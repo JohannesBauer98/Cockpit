@@ -131,3 +131,9 @@ func runVanguardGroupEuropeChecks() throws -> Int {
   guard failures.isEmpty else { throw VanguardCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct VanguardGroupEuropeCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.vanguardgroupeurope"
+  static func run() async throws -> Int { try runVanguardGroupEuropeChecks() }
+}

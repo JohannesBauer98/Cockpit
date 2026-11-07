@@ -126,3 +126,9 @@ func runBarclaysBankIrelandChecks() throws -> Int {
             "Stapelimport erhält Dateiherkunft und markiert einen fehlerhaften Beleg")
   return assertions
 }
+
+struct BarclaysBankIrelandCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.barclaysbankireland"
+  static func run() async throws -> Int { try runBarclaysBankIrelandChecks() }
+}

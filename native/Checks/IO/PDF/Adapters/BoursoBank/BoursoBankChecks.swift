@@ -124,3 +124,9 @@ func runBoursoBankChecks() throws -> Int {
   guard failures.isEmpty else { throw BoursoCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct BoursoBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.boursobank"
+  static func run() async throws -> Int { try runBoursoBankChecks() }
+}

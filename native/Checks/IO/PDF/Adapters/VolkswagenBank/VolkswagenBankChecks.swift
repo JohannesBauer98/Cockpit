@@ -112,3 +112,9 @@ func runVolkswagenBankChecks() throws -> Int {
         "Volkswagen Bank fehlerfreier Auszug bleibt im Stapel einzeln auswählbar")
     return count + 1
 }
+
+struct VolkswagenBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.volkswagenbank"
+  static func run() async throws -> Int { try runVolkswagenBankChecks() }
+}

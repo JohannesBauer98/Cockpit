@@ -165,3 +165,9 @@ func runWealthsimpleChecks() throws -> Int {
         "Wealthsimple: Ausgeschlossener Beleg beeinflusst den vollständigen Report nicht")
     return checks + 1
 }
+
+struct WealthsimpleCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.wealthsimple"
+  static func run() async throws -> Int { try runWealthsimpleChecks() }
+}

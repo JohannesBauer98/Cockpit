@@ -21,3 +21,9 @@ func runSBrokerChecks() throws -> Int {
     try require(!parsePDFText(noCreditedTax, context: context).errors.isEmpty, "Unmapped raw withholding tax cannot silently replace original credited-tax semantics")
     return 6 + (try runSBrokerAdditionalChecks())
 }
+
+struct SBrokerCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.sbroker"
+  static func run() async throws -> Int { try runSBrokerChecks() }
+}

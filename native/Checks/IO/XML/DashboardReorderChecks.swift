@@ -56,3 +56,9 @@ func runDashboardReorderChecks() throws -> Int {
     try compatibleOutput.write(to: root.appendingPathComponent(".local/oracle/native-dashboard-compatible.xml"), atomically: true, encoding: .utf8)
     return 13
 }
+
+struct DashboardReorderCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.dashboardreorder"
+  static func run() async throws -> Int { try runDashboardReorderChecks() }
+}

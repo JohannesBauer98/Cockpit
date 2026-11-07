@@ -134,3 +134,9 @@ func runFILFondbankChecks() throws -> Int {
   guard failures.isEmpty else { throw FILCheckError(description: failures.joined(separator: "\n")) }
   return assertions
 }
+
+struct FILFondbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.filfondbank"
+  static func run() async throws -> Int { try runFILFondbankChecks() }
+}

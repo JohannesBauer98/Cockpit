@@ -26,3 +26,9 @@ func runPostbankChecks() throws -> Int {
     }
     return 9 + (try runPostbankModernChecks()) + (try runPostbankIncomeChecks()) + (try runPostbankCashChecks())
 }
+
+struct PostbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.postbank"
+  static func run() async throws -> Int { try runPostbankChecks() }
+}

@@ -190,3 +190,9 @@ func runGladbacherBankChecks() throws -> Int {
                 "Gladbacher Bank führt die ersatzweise anrechenbare Quellensteuer einmal")
     return checks + 4
 }
+
+struct GladbacherBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.gladbacherbank"
+  static func run() async throws -> Int { try runGladbacherBankChecks() }
+}

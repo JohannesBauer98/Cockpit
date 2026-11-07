@@ -221,3 +221,9 @@ func runSwissquoteChecks() throws -> Int {
     print("Swissquote: \(count) Prüfungen")
     return count
 }
+
+struct SwissquoteCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.swissquote"
+  static func run() async throws -> Int { try runSwissquoteChecks() }
+}

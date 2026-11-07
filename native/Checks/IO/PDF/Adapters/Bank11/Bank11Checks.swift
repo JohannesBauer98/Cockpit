@@ -117,3 +117,9 @@ func runBank11Checks() throws -> Int {
         "Bank11 fehlerfreier Auszug bleibt im Stapel einzeln auswählbar")
     return count + 1
 }
+
+struct Bank11CheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.bank11"
+  static func run() async throws -> Int { try runBank11Checks() }
+}

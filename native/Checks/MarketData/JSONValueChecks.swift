@@ -114,3 +114,9 @@ func runJSONValueChecks() throws -> Int {
   checks += 1
   return checks
 }
+
+struct JSONValueCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.jsonvalue"
+  static func run() async throws -> Int { try runJSONValueChecks() }
+}

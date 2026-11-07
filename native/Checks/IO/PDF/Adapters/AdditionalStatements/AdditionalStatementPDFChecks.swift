@@ -105,3 +105,9 @@ func runAdditionalStatementPDFChecks() throws -> Int {
                 "Suravenir übernimmt keine unbekannte Gebühr")
     return checks + 3
 }
+
+struct AdditionalStatementPDFCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.additionalstatementpdf"
+  static func run() async throws -> Int { try runAdditionalStatementPDFChecks() }
+}

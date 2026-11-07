@@ -140,3 +140,9 @@ func runDebitumInvestmentsChecks() throws -> Int {
     print("Debitum Investments: \(count) Prüfungen")
     return count
 }
+
+struct DebitumInvestmentsCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.debituminvestments"
+  static func run() async throws -> Int { try runDebitumInvestmentsChecks() }
+}

@@ -207,3 +207,9 @@ func runDZBankGroupChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct DZBankGroupCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.dzbankgroup"
+  static func run() async throws -> Int { try runDZBankGroupChecks() }
+}

@@ -195,3 +195,9 @@ func runOldenburgischeLandesbankChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct OldenburgischeLandesbankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.oldenburgischelandesbank"
+  static func run() async throws -> Int { try runOldenburgischeLandesbankChecks() }
+}

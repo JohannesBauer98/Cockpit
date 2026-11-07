@@ -67,3 +67,9 @@ func runLatestQuoteIOChecks() throws -> Int {
     try require(rejected, "Volume minus-one uses explicit unavailable state")
     return count + 16
 }
+
+struct LatestQuoteIOCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.latestquoteio"
+  static func run() async throws -> Int { try runLatestQuoteIOChecks() }
+}

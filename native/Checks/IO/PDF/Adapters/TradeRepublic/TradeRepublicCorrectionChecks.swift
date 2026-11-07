@@ -159,3 +159,9 @@ func runTradeRepublicCorrectionChecks() throws -> Int {
     print("Trade-Republic-Dividendenkorrekturen: \(count) Prüfungen")
     return count
 }
+
+struct TradeRepublicCorrectionCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.traderepubliccorrection"
+  static func run() async throws -> Int { try runTradeRepublicCorrectionChecks() }
+}

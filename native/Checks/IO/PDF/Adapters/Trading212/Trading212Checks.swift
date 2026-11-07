@@ -92,3 +92,9 @@ func runTrading212Checks() throws -> Int {
     try require(!wrongCurrency.errors.isEmpty && wrongCurrency.transactions.isEmpty, "Trading 212 Zielwährung")
     return count + 1
 }
+
+struct Trading212CheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.trading212"
+  static func run() async throws -> Int { try runTrading212Checks() }
+}

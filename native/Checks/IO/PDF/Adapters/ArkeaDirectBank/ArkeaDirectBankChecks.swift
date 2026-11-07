@@ -240,3 +240,9 @@ func runArkeaDirectBankChecks() throws -> Int {
                 "Arkéa meldet Saldenabweichung")
     return checks + 5
 }
+
+struct ArkeaDirectBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.arkeadirectbank"
+  static func run() async throws -> Int { try runArkeaDirectBankChecks() }
+}

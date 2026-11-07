@@ -110,3 +110,9 @@ func runChaseChecks() throws -> Int {
         "Chase fehlerfreier Auszug bleibt im Stapel einzeln auswählbar")
     return count + 1
 }
+
+struct ChaseCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.chase"
+  static func run() async throws -> Int { try runChaseChecks() }
+}

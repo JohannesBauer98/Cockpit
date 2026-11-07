@@ -183,3 +183,9 @@ func runSantanderConsumerBankChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct SantanderConsumerBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.santanderconsumerbank"
+  static func run() async throws -> Int { try runSantanderConsumerBankChecks() }
+}

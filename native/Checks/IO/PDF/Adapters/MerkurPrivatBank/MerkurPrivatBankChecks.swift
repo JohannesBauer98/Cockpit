@@ -176,3 +176,9 @@ func runMerkurPrivatBankChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct MerkurPrivatBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.merkurprivatbank"
+  static func run() async throws -> Int { try runMerkurPrivatBankChecks() }
+}

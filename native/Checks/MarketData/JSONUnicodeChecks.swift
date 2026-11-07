@@ -66,3 +66,9 @@ func runJSONUnicodeChecks() throws -> Int {
   count += 1
   return count
 }
+
+struct JSONUnicodeCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.jsonunicode"
+  static func run() async throws -> Int { try runJSONUnicodeChecks() }
+}

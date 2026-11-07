@@ -94,3 +94,8 @@ import PortfolioIO
     "The display preserves twelve documented decimal places and leaves a missing rate blank.")
   return count
 }
+
+struct PDFImportDetailChecksScenario: ViewCheckSuite {
+  static let name = "session.pdfimportdetailchecks"
+  static func run() throws { count += try runPDFImportDetailChecks() }
+}

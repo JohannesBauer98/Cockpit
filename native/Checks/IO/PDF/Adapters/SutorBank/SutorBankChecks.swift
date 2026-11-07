@@ -185,3 +185,9 @@ func runSutorBankChecks() throws -> Int {
     print("SutorBank: \(count) Prüfungen")
     return count
 }
+
+struct SutorBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.sutorbank"
+  static func run() async throws -> Int { try runSutorBankChecks() }
+}

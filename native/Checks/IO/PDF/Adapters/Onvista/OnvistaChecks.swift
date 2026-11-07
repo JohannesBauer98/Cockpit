@@ -302,3 +302,9 @@ func runOnvistaChecks() throws -> Int {
   count += 1
   return count
 }
+
+struct OnvistaCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.onvista"
+  static func run() async throws -> Int { try runOnvistaChecks() }
+}

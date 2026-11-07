@@ -186,3 +186,9 @@ func runRaiffeisenChecks() throws -> Int {
   }
   return checks
 }
+
+struct RaiffeisenCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.raiffeisen"
+  static func run() async throws -> Int { try runRaiffeisenChecks() }
+}

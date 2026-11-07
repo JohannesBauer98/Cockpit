@@ -96,3 +96,9 @@ func runJSONArraySelectorChecks() async throws -> Int {
   try check(rejected, "Cancelled JSON selection returns no quote result")
   return count
 }
+
+struct JSONArraySelectorCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.jsonarrayselector"
+  static func run() async throws -> Int { try await runJSONArraySelectorChecks() }
+}

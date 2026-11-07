@@ -124,3 +124,9 @@ func runAudiBankChecks() throws -> Int {
             "Stapelimport erhält Dateiherkunft und markiert einen fehlerhaften Beleg")
   return assertions
 }
+
+struct AudiBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.audibank"
+  static func run() async throws -> Int { try runAudiBankChecks() }
+}

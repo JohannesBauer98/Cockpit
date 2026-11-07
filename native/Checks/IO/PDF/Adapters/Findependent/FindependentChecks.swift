@@ -187,3 +187,9 @@ func runFindependentChecks() throws -> Int {
   }
   return checks
 }
+
+struct FindependentCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.findependent"
+  static func run() async throws -> Int { try runFindependentChecks() }
+}

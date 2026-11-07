@@ -119,3 +119,9 @@ func runBundesschatzChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct BundesschatzCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.bundesschatz"
+  static func run() async throws -> Int { try runBundesschatzChecks() }
+}

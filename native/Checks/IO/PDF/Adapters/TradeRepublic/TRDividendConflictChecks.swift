@@ -17,3 +17,9 @@ func runTRDividendConflictChecks() throws -> Int {
     }
     return 3
 }
+
+struct TRDividendConflictCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.trdividendconflict"
+  static func run() async throws -> Int { try runTRDividendConflictChecks() }
+}

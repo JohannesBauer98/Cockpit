@@ -142,3 +142,8 @@ import PortfolioPersistence
     "Failed XML preflight leaves both the original document and history in place")
   return count
 }
+
+struct AppModelPositionCSVChecksScenario: ViewCheckSuite {
+  static let name = "session.appmodelpositioncsvchecks"
+  static func run() throws { count += try runAppModelPositionCSVChecks() }
+}

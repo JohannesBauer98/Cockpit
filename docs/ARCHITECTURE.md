@@ -66,3 +66,7 @@ For PDF batches, share the security context across successful parses and keep ea
 CSV preview applies each complete row to a temporary candidate. Failed rows leave the candidate unchanged and errors remain visible at batch level. Trade pairs share a `crossEntryId`. Their account side has zero shares and empty units. Preview confirmation validates identity and revision, duplicates, and XML compatibility where applicable before an atomic SQLite write.
 
 See [Import coverage and boundaries](IMPORT_GAPS.md) for format contracts and [Verification](VERIFICATION.md) for the original comparison workflow.
+
+## Factory verification boundary
+
+`factory/ownership.json` is the path-to-module contract used by `tools/affected-checks.py` and the CI plan job. Module-local check types implement `CheckSuite`; generated registries compose those types without naming individual suites in the runner. View smoke scenarios use `ViewCheckSuite` and a generated registry. The full gate retains the same summary format required by release tooling.

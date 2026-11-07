@@ -231,3 +231,9 @@ func runPostfinanceChecks() throws -> Int {
   }
   return checks
 }
+
+struct PostfinanceCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.postfinance"
+  static func run() async throws -> Int { try runPostfinanceChecks() }
+}

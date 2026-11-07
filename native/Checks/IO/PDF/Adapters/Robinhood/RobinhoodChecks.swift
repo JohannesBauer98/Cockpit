@@ -170,3 +170,9 @@ func runRobinhoodChecks() throws -> Int {
     print("Robinhood: \(count) Prüfungen")
     return count
 }
+
+struct RobinhoodCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.robinhood"
+  static func run() async throws -> Int { try runRobinhoodChecks() }
+}

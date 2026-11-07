@@ -184,3 +184,9 @@ func runBourseDirectChecks() throws -> Int {
     print("Bourse Direct: \(count) Prüfungen")
     return count
 }
+
+struct BourseDirectCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.boursedirect"
+  static func run() async throws -> Int { try runBourseDirectChecks() }
+}

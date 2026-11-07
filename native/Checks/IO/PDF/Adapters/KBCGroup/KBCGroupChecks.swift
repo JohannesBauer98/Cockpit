@@ -193,3 +193,9 @@ func runKBCGroupChecks() throws -> Int {
     checks += 1
     return checks
 }
+
+struct KBCGroupCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.kbcgroup"
+  static func run() async throws -> Int { try runKBCGroupChecks() }
+}

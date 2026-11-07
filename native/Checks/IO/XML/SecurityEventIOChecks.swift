@@ -97,3 +97,9 @@ func runSecurityEventIOChecks() throws -> Int {
     try require(badPortfolioRejected, "Portfolio transaction cannot silently acquire account-only exDate")
     return 17
 }
+
+struct SecurityEventIOCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.xml.securityeventio"
+  static func run() async throws -> Int { try runSecurityEventIOChecks() }
+}

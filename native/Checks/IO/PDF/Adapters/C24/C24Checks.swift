@@ -124,3 +124,9 @@ func runC24Checks() throws -> Int {
         "C24 Belegauswahl lässt nur fehlerfreien Auszug zu")
     return count + 1
 }
+
+struct C24CheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.c24"
+  static func run() async throws -> Int { try runC24Checks() }
+}

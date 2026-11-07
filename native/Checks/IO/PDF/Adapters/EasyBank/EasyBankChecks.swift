@@ -164,3 +164,9 @@ func runEasyBankChecks() throws -> Int {
                 "easybank verwendet vorhandenes Wertpapier")
     return checks + 4
 }
+
+struct EasyBankCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.easybank"
+  static func run() async throws -> Int { try runEasyBankChecks() }
+}

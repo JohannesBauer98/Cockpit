@@ -104,3 +104,9 @@ func runPaymentStatementPDFChecks() throws -> Int {
     "Estateguru mit unbekannter Zeile blockiert den Auszug atomar")
   return checks + 3
 }
+
+struct PaymentStatementPDFCheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.paymentstatementpdf"
+  static func run() async throws -> Int { try runPaymentStatementPDFChecks() }
+}

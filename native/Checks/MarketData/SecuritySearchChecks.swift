@@ -69,3 +69,9 @@ func runSecuritySearchChecks() async throws -> Int {
   }
   return count
 }
+
+struct SecuritySearchCheckSuite: CheckSuite {
+  static let module: CheckModule = .market
+  static let name = "market.securitysearch"
+  static func run() async throws -> Int { try await runSecuritySearchChecks() }
+}

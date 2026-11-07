@@ -57,3 +57,9 @@ func runN26Checks() throws -> Int {
     count += 8
     return count
 }
+
+struct N26CheckSuite: CheckSuite {
+  static let module: CheckModule = .io
+  static let name = "io.pdf.n26"
+  static func run() async throws -> Int { try runN26Checks() }
+}
