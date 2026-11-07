@@ -7,7 +7,10 @@ import os
 from pathlib import Path
 import re
 import subprocess
+
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -143,7 +146,7 @@ def main():
     def flex_fixtures(source):
         return {path.name: sha256(path) for path in (source / FLEX_FIXTURES).glob('*.xml')}
 
-    tracked = json.loads((ROOT / 'reference/native-pdf-corpus.comparison.json').read_text())
+    tracked = json.loads((reference_url(('native-pdf-corpus.comparison.json'))).read_text())
     tracked_banks = {report['bank']: report['originalProvenance'] for report in tracked['reports']}
     baseline = json.loads(args.baseline_values.read_text())
     banks = {report['bank']: report for report in baseline}

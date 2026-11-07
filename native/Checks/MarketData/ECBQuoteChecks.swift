@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -17,10 +18,10 @@ private struct ECBQuoteCase: Decodable {
 
 func runECBQuoteChecks() throws -> Int {
   func compare(_ xml: String, _ oracle: String) throws -> Int {
-    let result = try parseECBDataPortalQuotes(Data(contentsOf: URL(fileURLWithPath: xml)))
+    let result = try parseECBDataPortalQuotes(Data(contentsOf: ReferenceCase.resolve(xml)))
     let expected = try JSONDecoder().decode(
       ECBQuoteOracle.self,
-      from: Data(contentsOf: URL(fileURLWithPath: oracle)))
+      from: Data(contentsOf: ReferenceCase.resolve(oracle)))
     guard expected.errors.isEmpty else {
       throw CheckFailure(description: "ECB-Original enthält Fehler")
     }
@@ -42,7 +43,7 @@ func runECBQuoteChecks() throws -> Int {
     rejected = true
   }
   try require(rejected, "EZB-SDMX-DTD wird vor XML-Verarbeitung abgewiesen")
-  let index = try String(contentsOfFile: "reference/ecb-sdmx-index.xml", encoding: .utf8)
+  let index = try String(contentsOf: ReferenceCase.resolve("reference/ecb-sdmx-index.xml"), encoding: .utf8)
   rejected = false
   do {
     _ = try parseECBDataPortalQuotes(
@@ -67,7 +68,7 @@ func runECBQuoteChecks() throws -> Int {
       estr: Data(contentsOf: URL(fileURLWithPath: estr)),
       eonia: Data(contentsOf: URL(fileURLWithPath: eonia)))
     let expected = try JSONDecoder().decode(
-      ECBQuoteOracle.self, from: Data(contentsOf: URL(fileURLWithPath: oracle)))
+      ECBQuoteOracle.self, from: Data(contentsOf: ReferenceCase.resolve(oracle)))
     let prices = expected.quotes.map {
       Price(date: $0.date,
         value: NSDecimalNumber(decimal: Decimal(string: $0.value)! / 100_000_000).stringValue)

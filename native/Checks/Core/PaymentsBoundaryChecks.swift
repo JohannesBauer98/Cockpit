@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -10,11 +11,11 @@ func runPaymentsBoundaryChecks() throws -> Int {
         }
         let payments: [Matrix]
     }
-    let document = try parsePortfolioXML(String(contentsOfFile: "reference/payments-multidepot-transfer.xml", encoding: .utf8))
+    let document = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/payments-multidepot-transfer.xml"), encoding: .utf8))
     let samples: [(String, String?)] = [("transfer", nil), ("source", "27d5c2a5-f5b3-48b0-a94a-a0aa096885d6"), ("destination", "33333333-3333-4333-8333-333333333333")]
     var count = 0
     for (scope, portfolioId) in samples {
-        let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/payments-multidepot-\(scope).pp-0.90.0.json")))
+        let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/payments-multidepot-\(scope).pp-0.90.0.json")))
         for sample in golden.payments where ["TRADES", "ALL"].contains(sample.mode) {
             let method = sample.costMethod == "FIFO" ? "fifo" : "movingAverage"
             let options = OverviewOptions(date: "2025-12-31", from: "2023-12-31", portfolioId: portfolioId, costMethod: method, includeReferenceAccount: false)
@@ -29,8 +30,8 @@ func runPaymentsBoundaryChecks() throws -> Int {
             count += 1
         }
     }
-    let shortDocument = try parsePortfolioXML(String(contentsOfFile: "reference/payments-long-then-short.xml", encoding: .utf8))
-    let shortGolden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/payments-long-then-short.pp-0.90.0.json")))
+    let shortDocument = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/payments-long-then-short.xml"), encoding: .utf8))
+    let shortGolden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/payments-long-then-short.pp-0.90.0.json")))
     for sample in shortGolden.payments where ["TRADES", "ALL"].contains(sample.mode) {
         let method = sample.costMethod == "FIFO" ? "fifo" : "movingAverage"
         let result = try calculatePayments(shortDocument, options: OverviewOptions(date: "2025-12-31", from: "2023-12-31", costMethod: method), mode: PaymentMode(rawValue: sample.mode)!, gross: sample.gross)
@@ -45,8 +46,8 @@ func runPaymentsBoundaryChecks() throws -> Int {
     }
     for index in 0...2 {
         let input = "reference/payments-sameday-lot-\(index)"
-        let document = try parsePortfolioXML(String(contentsOfFile: input + ".xml", encoding: .utf8))
-        let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: URL(fileURLWithPath: input + ".pp-0.90.0.json")))
+        let document = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve(input + ".xml"), encoding: .utf8))
+        let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: ReferenceCase.resolve(input + ".pp-0.90.0.json")))
         let original = golden.payments.first { $0.mode == "TRADES" && $0.costMethod == "FIFO" && !$0.gross }!
         let payments = try calculatePayments(document, options: OverviewOptions(date: "2025-12-31", from: "2023-12-31"), mode: .trades, gross: false)
         let value = payments.entries.first?.amount.flatMap { Decimal(string: $0) }

@@ -9,10 +9,13 @@ import hashlib
 import json
 import re
 import subprocess
+
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
 
 ROOT = Path(__file__).resolve().parents[2]
-FOLDER = ROOT / 'reference/dekabank'
+FOLDER = ReferenceCase('pdf/dekabank').directory
 FILES = [FOLDER / f'Quartalsbericht{number}.txt' for number in [19, 20, 21]]
 NUMBER = r'[0-9][0-9.,]*'
 DAY = r'[0-9]{2}\.[0-9]{2}\.[0-9]{4}'

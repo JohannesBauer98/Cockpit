@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runCetesDirectoChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/cetesdirecto")
+    let root = ReferenceCase(id: "pdf/cetesdirecto").directory
     func rows(_ file: String) throws -> [[String: Any]] {
         let data = try Data(contentsOf: root.appendingPathComponent(file))
         let report = try JSONSerialization.jsonObject(with: data) as! [String: Any]

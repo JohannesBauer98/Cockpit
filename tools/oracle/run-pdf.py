@@ -8,8 +8,11 @@ import json
 import os
 import re
 import subprocess
-import sys
 import tempfile
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
 
 root = Path(__file__).resolve().parents[2]
 plugins = Path(os.environ.get('PP_PLUGINS', '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'))
@@ -27,7 +30,7 @@ parser.add_argument('--candidate', nargs=3, metavar=('VERSION', 'SOURCE_COMMIT',
 args = parser.parse_intermixed_args()
 bank = args.bank
 files = [p.resolve() for p in args.files]
-baseline = json.loads((root / 'reference/fintechgroupbank.pp-0.90.0.json').read_text())['provenance']
+baseline = json.loads((reference_url(('fintechgroupbank.pp-0.90.0.json'))).read_text())['provenance']
 version, commit, expected_core = args.candidate or (baseline['version'], baseline['sourceCommit'], baseline['coreJarSha256'])
 if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version) or not re.fullmatch(r'[a-f0-9]{40}', commit) or not re.fullmatch(r'[a-f0-9]{64}', expected_core):
     parser.error('Expected a release version, full Git commit, and SHA-256 for the core JAR.')

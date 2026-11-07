@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -33,7 +34,7 @@ func runUpvestChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["UPVEST_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/upvest")
+    ?? ReferenceCase(id: "pdf/upvest").directory
   let oracle = try JSONDecoder().decode(
     Report.self, from: Data(contentsOf: root.appendingPathComponent("upvest.pp-0.90.0.json")))
   func fixture(_ name: String) throws -> String {

@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import CoreGraphics
 import CoreText
@@ -724,7 +725,7 @@ if case .earnings(_, _, let total, _, _) = validNet.report {
   throw CheckFailure(description: "Net report is missing")
 }
 
-let syntheticURL = URL(fileURLWithPath: "reference/synthetic.xml")
+let syntheticURL = ReferenceCase.resolve("reference/synthetic.xml")
 if FileManager.default.fileExists(atPath: syntheticURL.path) {
   let synthetic = try parsePortfolioXML(String(contentsOf: syntheticURL, encoding: .utf8))
   var comparator = DashboardReportCache(document: synthetic, costMethod: "fifo")
@@ -802,7 +803,7 @@ if FileManager.default.fileExists(atPath: syntheticURL.path) {
     "Trade search filters by security and portfolio names")
 }
 
-let groupURL = URL(fileURLWithPath: "reference/multi-group.xml")
+let groupURL = ReferenceCase.resolve("reference/multi-group.xml")
 if FileManager.default.fileExists(atPath: groupURL.path) {
   let groupDocument = try parsePortfolioXML(String(contentsOf: groupURL, encoding: .utf8))
   let exampleGroup = PortfolioGroup(
@@ -877,8 +878,8 @@ for (caseName, fixture, hasFX) in [
   ("weighted-mixed", "unusual-pair", false),
   ("weighted-transfers", "weighted-transfers", true),
 ] {
-  let xmlURL = URL(fileURLWithPath: "reference/\(fixture).xml")
-  let goldenURL = URL(fileURLWithPath: "reference/\(caseName).pp-0.90.0.json")
+  let xmlURL = ReferenceCase.resolve("reference/\(fixture).xml")
+  let goldenURL = ReferenceCase.resolve("reference/\(caseName).pp-0.90.0.json")
   let golden = try JSONDecoder().decode(WeightedGroupOracle.self, from: Data(contentsOf: goldenURL))
   var document = try parsePortfolioXML(String(contentsOf: xmlURL, encoding: .utf8))
   let input = golden.provenance.options
@@ -933,7 +934,7 @@ let commerzSources = try ["Dividende08", "SteuerbehandlungVonDividende08"].map {
   PDFImportInput(
     id: name, filename: name + ".pdf",
     text: try String(
-      contentsOfFile: "reference/importers/commerzbank-\(name).txt", encoding: .utf8))
+      contentsOf: ReferenceCase.resolve("reference/importers/commerzbank-\(name).txt"), encoding: .utf8))
 }
 let commerzBatch = parsePDFBatch(
   commerzSources, context: ImportContext(accountId: "a", accountCurrency: "EUR"))
@@ -1105,7 +1106,7 @@ try require(
 
 
 var noteDocument = try parsePortfolioXML(
-  String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8))
+  String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8))
 let noteSecurityId = noteDocument.securities[0].id
 let protectedSplit = SecurityEvent(date: "2025-01-01", type: "STOCK_SPLIT", details: "2:1")
 noteDocument.securities[0].events = [protectedSplit]

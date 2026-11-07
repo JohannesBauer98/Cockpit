@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runTrading212Checks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/trading212")
+    let folder = ReferenceCase(id: "pdf/trading212").directory
     let data = try Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))
     let oracle = try JSONSerialization.jsonObject(with: data) as! [String: Any]
     let cases = oracle["cases"] as! [[String: Any]]

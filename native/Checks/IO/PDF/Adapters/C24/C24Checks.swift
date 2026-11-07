@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -25,7 +26,7 @@ func runC24Checks() throws -> Int {
         }
         let cases: [Sample]
     }
-    let folder = URL(fileURLWithPath: "reference/c24", isDirectory: true)
+    let folder = ReferenceCase.resolve("reference/c24", isDirectory: true)
     let data = try Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))
     let oracle = try JSONDecoder().decode(Oracle.self, from: data)
     let context = ImportContext(accountId: "c24", accountCurrency: "EUR")

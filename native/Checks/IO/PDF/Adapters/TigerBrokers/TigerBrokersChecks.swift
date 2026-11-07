@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -61,7 +62,7 @@ private struct TigerBrokersCoverage: Decodable {
 }
 
 func runTigerBrokersChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/tigerbrokerspteltd")
+    let root = ReferenceCase(id: "pdf/tigerbrokerspteltd").directory
     let accounts = [Account(id: "usd", name: "USD", currency: "USD")]
     let byCurrency = Dictionary(uniqueKeysWithValues: accounts.map { ($0.currency, $0.id) })
     let portfolio = Portfolio(id: "p", name: "TigerBrokers", referenceAccountId: "usd")

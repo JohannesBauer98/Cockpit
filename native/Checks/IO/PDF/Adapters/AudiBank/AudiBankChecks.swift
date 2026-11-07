@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -31,8 +32,7 @@ private struct AudiBankCheckError: Error, CustomStringConvertible {
 }
 
 func runAudiBankChecks() throws -> Int {
-  let fixtures = CheckPaths.repository
-    .appendingPathComponent("reference/audibank")
+  let fixtures = ReferenceCase(id: "pdf/audibank").directory
   func input(_ filename: String) throws -> String {
     String(decoding: try Data(contentsOf: fixtures.appendingPathComponent(filename)), as: UTF8.self)
   }

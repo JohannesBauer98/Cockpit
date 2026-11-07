@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -6,10 +7,10 @@ func runCommerzbankBatchChecks() throws -> Int {
     let root = CheckPaths.repository
     func input(_ name: String, id: String? = nil) throws -> PDFImportInput {
         let filename = "commerzbank-\(name).txt"
-        return PDFImportInput(id: id ?? name, filename: filename, text: try String(contentsOf: root.appendingPathComponent("reference/importers/" + filename), encoding: .utf8))
+        return PDFImportInput(id: id ?? name, filename: filename, text: try String(contentsOf: ReferenceCase.resolve("reference/importers/" + filename), encoding: .utf8))
     }
     func expected(_ suffix: String) throws -> [[String: Any]] {
-        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/commerzbank-combined-\(suffix).pp-0.90.0.json"))) as! [String: Any]
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/commerzbank-combined-\(suffix).pp-0.90.0.json"))) as! [String: Any]
         return (json["cases"] as! [[String: Any]])[0]["transactions"] as! [[String: Any]]
     }
     func compare(_ selection: ImportBatchSelection, _ rows: [[String: Any]], label: String, identity: Bool = true) throws {

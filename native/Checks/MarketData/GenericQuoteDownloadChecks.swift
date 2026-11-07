@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -49,11 +50,11 @@ func runGenericQuoteDownloadChecks() async throws -> Int {
   let root = CheckPaths.repository
   let fixture = try JSONDecoder().decode(
     GenericDownloadCases.self,
-    from: Data(contentsOf: root.appendingPathComponent("reference/generic-download-fixtures.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/generic-download-fixtures.json")))
   let golden = try JSONDecoder().decode(
     GenericDownloadGoldens.self,
     from: Data(
-      contentsOf: root.appendingPathComponent("reference/generic-download-fixtures.pp-0.90.0.json"))
+      contentsOf: ReferenceCase.resolve("reference/generic-download-fixtures.pp-0.90.0.json"))
   )
   let formatter = DateFormatter()
   formatter.locale = Locale(identifier: "en_US_POSIX")

@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import Foundation
 import PortfolioCore
@@ -12,7 +13,7 @@ import PortfolioIO
 
   func readFixture(_ name: String) throws -> String {
     try String(
-      contentsOfFile: "reference/importers/traderepublic-" + name + ".txt", encoding: .utf8)
+      contentsOf: ReferenceCase.resolve("reference/importers/traderepublic-" + name + ".txt"), encoding: .utf8)
   }
   let sale = try readFixture("Verkauf01")
   let dividend = try readFixture("Dividende02")

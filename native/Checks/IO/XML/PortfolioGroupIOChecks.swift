@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runPortfolioGroupIOChecks() throws -> Int {
     let root = CheckPaths.repository
-    let source = try String(contentsOf: root.appendingPathComponent("reference/synthetic.xml"), encoding: .utf8)
+    let source = try String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8)
     let original = try parsePortfolioXML(source), account = original.accounts[0].id, portfolio = original.portfolios[0].id
     let configs = "<settings><configurationSets><entry><string>client-filter-definitions</string><config-set><configurations><config><uuid>group-one</uuid><name>Gruppe Eins</name><data>\(account),\(portfolio)</data><future>retain</future></config><config><uuid>weighted</uuid><name>Gewichtet</name><data>\(portfolio):0</data></config><config><uuid>unknown</uuid><name>Unbekannt</name><data>not-an-owner</data></config></configurations></config-set></entry></configurationSets></settings>"
     let xml = source.replacingOccurrences(of: "</client>", with: configs + "</client>")
@@ -36,9 +37,9 @@ func runPortfolioGroupIOChecks() throws -> Int {
     try edited.replacingOccurrences(of: "<future>retain</future>", with: "").write(to: local, atomically: true, encoding: .utf8)
     rejected = false; do { try validatePortfolioGroupRemoval("group-one", from: linkedDoc) } catch { rejected = true }
     try require(rejected, "Group editor uses same reference protection")
-    let reference = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/portfolio-groups.pp-0.90.0.json"))) as! [String: Any]
+    let reference = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/portfolio-groups.pp-0.90.0.json"))) as! [String: Any]
     let expected = reference["clientFilterDefinitions"] as! [[String: String]]
-    let golden = try parsePortfolioXML(String(contentsOf: root.appendingPathComponent("reference/portfolio-groups.xml"), encoding: .utf8))
+    let golden = try parsePortfolioXML(String(contentsOf: ReferenceCase.resolve("reference/portfolio-groups.xml"), encoding: .utf8))
     let group = golden.portfolioGroups![0]
     try require(expected.first(where: { $0["id"] == group.id }) == ["id": group.id, "name": group.name, "data": (group.portfolioIds + group.accountIds).joined(separator: ",")], "Native typed group exactly matches original JAR loaded configuration")
     let nameless = try parsePortfolioXML(xml.replacingOccurrences(of: "<name>Gruppe Eins</name>", with: "<name> </name>"))

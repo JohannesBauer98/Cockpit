@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -48,7 +49,7 @@ func runTypedGroupWeightChecks() throws -> Int {
   } catch let error as PortfolioIOError {
     try require(error.localizedDescription.contains(group.name), "An untyped PP group cannot select by owner kind")
   }
-  let canonicalSource = try String(contentsOfFile: "reference/portfolio-groups.xml", encoding: .utf8)
+  let canonicalSource = try String(contentsOf: ReferenceCase.resolve("reference/portfolio-groups.xml"), encoding: .utf8)
   var representable = try parsePortfolioXML(canonicalSource)
   let accountId = representable.accounts[0].id
   let depotId = representable.portfolios[0].id

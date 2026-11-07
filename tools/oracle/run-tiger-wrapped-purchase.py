@@ -8,10 +8,13 @@ import hashlib
 import json
 import re
 import subprocess
+
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / 'reference/tigerbrokerspteltd/AccountStatement11_late24.txt'
+SOURCE = reference_url(('tigerbrokerspteltd/AccountStatement11_late24.txt'))
 NUMBER = r'(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?'
 DAY = r'[0-9]{4}-[0-9]{2}-[0-9]{2}'
 

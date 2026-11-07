@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -61,7 +62,7 @@ private struct DekaBankCoverage: Decodable {
 }
 
 func runDekaBankChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/dekabank")
+    let root = ReferenceCase(id: "pdf/dekabank").directory
     let account = Account(id: "a", name: "Deka-Konto", currency: "EUR")
     let portfolio = Portfolio(id: "p", name: "Deka-Depot", referenceAccountId: account.id)
     let context = ImportContext(accountId: account.id, portfolioId: portfolio.id, accountCurrency: account.currency)

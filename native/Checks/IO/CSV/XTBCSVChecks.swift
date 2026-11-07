@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -15,11 +16,11 @@ func runXTBCSVChecks() throws -> Int {
     }
     let directory = "reference/xtb-csv/"
     let golden = try JSONDecoder().decode(Golden.self, from: Data(
-        contentsOf: URL(fileURLWithPath: directory + "xtb.pp-0.90.0.json")))
+        contentsOf: ReferenceCase.resolve(directory + "xtb.pp-0.90.0.json")))
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     var count = 0
     for sample in golden.cases {
-        let data = try Data(contentsOf: URL(fileURLWithPath: directory + sample.file))
+        let data = try Data(contentsOf: ReferenceCase.resolve(directory + sample.file))
         let result = parseXTBCSV(data, filename: sample.file, context: context)
         let main = result.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }
         try require(sample.errors.isEmpty && result.errors.isEmpty && main.count == sample.transactions.count,
@@ -57,7 +58,7 @@ func runXTBCSVChecks() throws -> Int {
         try require(roundtrip.transactions.count == result.transactions.count, "XTB XML roundtrip")
         count += 1
     }
-    let sample = try String(contentsOfFile: directory + "EUR_account_sample.csv", encoding: .utf8)
+    let sample = try String(contentsOf: ReferenceCase.resolve(directory + "EUR_account_sample.csv"), encoding: .utf8)
     let unrelated = parseXTBCSV(Data(sample.utf8), filename: "sample.csv", context: context)
     try require(!unrelated.errors.isEmpty && unrelated.transactions.isEmpty, "XTB filename currency is mandatory")
     let wrongAccount = parseXTBCSV(Data(sample.utf8), filename: "EUR_sample.csv",

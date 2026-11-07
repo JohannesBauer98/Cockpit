@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -33,7 +34,7 @@ func runFidelityInternationalChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["FIDELITYINTERNATIONAL_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/fidelityinternational")
+    ?? ReferenceCase(id: "pdf/fidelityinternational").directory
   let oracle = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("fidelityinternational.pp-0.90.0.json")))

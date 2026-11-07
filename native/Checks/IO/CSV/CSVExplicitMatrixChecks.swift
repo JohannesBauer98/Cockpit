@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runCSVExplicitMatrixChecks() throws -> Int {
     let root = CheckPaths.repository
-    func json(_ path: String) throws -> Any { try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(path))) }
+    func json(_ path: String) throws -> Any { try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve(path))) }
     let explicitScenarios = try json("reference/importers/synthetic-csv-explicit-matrix.json") as! [[String: Any]]
     let rateOnlyScenarios = try json("reference/importers/synthetic-csv-rate-only.json") as! [[String: Any]]
     let additionalScenarios = try json("reference/importers/synthetic-csv-additional-fx.json") as! [[String: Any]]

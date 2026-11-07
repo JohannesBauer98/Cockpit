@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -25,7 +26,7 @@ func runAdditionalStatementPDFChecks() throws -> Int {
             let forexAmount, forexCurrency, exchangeRate: String?
         }
     }
-    let root = URL(fileURLWithPath: "reference/additional-statements")
+    let root = ReferenceCase(id: "pdf/additional-statements").directory
     let cases = try JSONDecoder().decode([Bank].self, from: Data(contentsOf: root.appendingPathComponent("original.pp-0.90.0.json")))
     let cash = Account(id: "a", name: "Testkonto", currency: "EUR")
     let depot = Portfolio(id: "p", name: "Testdepot", referenceAccountId: cash.id)

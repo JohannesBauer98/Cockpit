@@ -101,3 +101,7 @@ reference/fintechgroupbank-foreign-income/*.txt -text -whitespace
 reference/fintechgroupbank-negative-distribution/*.txt -text -whitespace
 reference/fintechgroupbank-nominal-purchase/*.txt -text -whitespace
 reference/fintechgroupbank-corporate-income/*.txt -text -whitespace
+
+# Case migration preserves original fixture bytes.
+reference/cases/**/*.txt -text -whitespace
+reference/cases/**/*.csv -text -whitespace

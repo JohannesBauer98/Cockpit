@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -57,7 +58,7 @@ private struct BourseDirectCoverage: Decodable {
 }
 
 func runBourseDirectChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/boursedirect")
+    let root = ReferenceCase(id: "pdf/boursedirect").directory
     let account = Account(id: "eur", name: "EUR", currency: "EUR")
     let portfolio = Portfolio(id: "p", name: "Bourse Direct", referenceAccountId: account.id)
     let context = ImportContext(accountId: account.id, portfolioId: portfolio.id, accountCurrency: account.currency)

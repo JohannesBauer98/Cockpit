@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -6,7 +7,7 @@ func runFinTechChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     func input(_ name: String) throws -> String {
-        try String(contentsOf: root.appendingPathComponent("reference/importers/fintechgroupbank-" + name + ".txt"), encoding: .utf8).components(separatedBy: .newlines).map { $0.replacingOccurrences(of: "[ \\t]+$", with: "", options: .regularExpression).replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression) }.joined(separator: "\n")
+        try String(contentsOf: ReferenceCase.resolve("reference/importers/fintechgroupbank-" + name + ".txt"), encoding: .utf8).components(separatedBy: .newlines).map { $0.replacingOccurrences(of: "[ \\t]+$", with: "", options: .regularExpression).replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression) }.joined(separator: "\n")
     }
     var count = 0
     func rejects(_ text: String, _ reason: String, ctx: ImportContext? = nil) throws {
@@ -75,16 +76,16 @@ func runFinTechChecks() throws -> Int {
     try require(!parsePDFText(fxSell, context: context).warnings.isEmpty, "Original zero-fee omission is visible"); count += 1
     let fxPair = parsePDFText(fxSell, context: context).transactions
     try require(fxPair.count == 2 && fxPair[0].units.map(\.type) == ["GROSS_VALUE", "TAX", "FEE", "FEE"] && fxPair[1].units.isEmpty && fxPair[1].shares == "0" && fxPair[0].crossEntryId == fxPair[1].crossEntryId, "FX sale units only on portfolio; explicit zero fees retained"); count += 1
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/fintechgroupbank.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank.pp-0.90.0.json"))) as! [String: Any]
     func exactUnits(_ units: [[String: Any]]) -> [[String]] { units.map { unit in ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"].map { unit[$0] as? String ?? "" } } }
-    let existingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/fintechgroupbank-existing-fx.pp-0.90.0.json"))) as! [String: Any]
+    let existingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank-existing-fx.pp-0.90.0.json"))) as! [String: Any]
     let existingScenarios = existingOracle["scenarios"] as! [[String: Any]]
     let existingReference = ((existingScenarios[0]["cases"] as! [[String: Any]])[0]["transactions"] as! [[String: Any]])[0]
     try require(exactUnits(originalScaleImportUnits(existingUSD.transactions[0])) == exactUnits(existingReference["units"] as! [[String: Any]]), "Existing USD security has independently checked original FX units"); count += 1
-    let roundingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/fintechgroupbank-fx-rounding.pp-0.90.0.json"))) as! [String: Any]
+    let roundingOracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank-fx-rounding.pp-0.90.0.json"))) as! [String: Any]
     let allCases = (oracle["cases"] as! [[String: Any]]) + (roundingOracle["cases"] as! [[String: Any]])
     for item in allCases {
-        let raw = String(decoding: try Data(contentsOf: root.appendingPathComponent("reference/importers/" + (item["file"] as! String))), as: UTF8.self)
+        let raw = String(decoding: try Data(contentsOf: ReferenceCase.resolve("reference/importers/" + (item["file"] as! String))), as: UTF8.self)
         let native = parsePDFText(raw, context: context).transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }
         let expected = item["transactions"] as! [[String: Any]]
         try require(native.count == expected.count, "FinTech exact original row count: " + (item["file"] as! String))
@@ -101,7 +102,7 @@ func runFinTechChecks() throws -> Int {
 }
 
 private func checkFinTechSummaries() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-summary")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-summary").directory
     let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
     let unitKeys = ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"]
@@ -156,7 +157,7 @@ private func checkFinTechSummaries() throws -> Int {
 }
 
 private func checkFinTechSaleRefunds() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-sale-refund")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-sale-refund").directory
     let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
     var count = 0
@@ -217,7 +218,7 @@ private func checkFinTechSaleRefunds() throws -> Int {
 }
 
 private func checkFinTechPurchaseRefund() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-refund")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-refund").directory
     let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let raw = try String(contentsOf: folder.appendingPathComponent("FinTechKauf10.txt"), encoding: .utf8)
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
@@ -246,7 +247,7 @@ private func checkFinTechPurchaseRefund() throws -> Int {
 }
 
 private func checkFinTechCashStatements() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-cash")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-cash").directory
     let original = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let biw = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("biw.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", accountCurrency: "EUR")

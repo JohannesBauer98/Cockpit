@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -21,7 +22,7 @@ func runPaymentStatementPDFChecks() throws -> Int {
     let type, currency, amount: String
   }
 
-  let root = URL(fileURLWithPath: "reference/payment-statements")
+  let root = ReferenceCase(id: "pdf/payment-statements").directory
   let golden = try Data(contentsOf: root.appendingPathComponent("original.pp-0.90.0.json"))
   let reports = try JSONDecoder().decode([Report].self, from: golden)
   try require(

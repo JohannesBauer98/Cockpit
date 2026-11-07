@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -33,7 +34,7 @@ func runThurgauerKantonalbankChecks() throws -> Int {
         }
         let cases: [Sample]
     }
-    let folder = URL(fileURLWithPath: "reference/thurgauerkantonalbank", isDirectory: true)
+    let folder = ReferenceCase.resolve("reference/thurgauerkantonalbank", isDirectory: true)
     let samples = try ["original.pp-0.90.0.json", "synthetic.pp-0.90.0.json"].flatMap {
         try JSONDecoder().decode(Oracle.self, from: Data(contentsOf: folder.appendingPathComponent($0))).cases
     }

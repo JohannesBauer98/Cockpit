@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runFinTechNominalPurchaseChecks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-nominal-purchase")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-nominal-purchase").directory
     let original = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")
     let keys = ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"]

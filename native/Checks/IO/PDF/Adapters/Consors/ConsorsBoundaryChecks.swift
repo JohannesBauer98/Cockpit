@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioIO
 
@@ -5,7 +6,7 @@ func runConsorsBoundaryChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     func input(_ name: String, rejected: Bool = false) throws -> String {
-        try String(contentsOf: root.appendingPathComponent("reference/" + (rejected ? "import-rejections/" : "importers/") + "consorsbank-" + name + ".txt"), encoding: .utf8)
+        try String(contentsOf: ReferenceCase.resolve("reference/" + (rejected ? "import-rejections/" : "importers/") + "consorsbank-" + name + ".txt"), encoding: .utf8)
     }
     func rejects(_ text: String, _ reason: String) throws {
         let preview = parsePDFText(text, context: context)
@@ -18,7 +19,7 @@ func runConsorsBoundaryChecks() throws -> Int {
     try rejects(liquidity.components(separatedBy: .newlines).filter { !$0.contains("GUTSCHRIFT AUS STEUERLIQUIDITAET") }.joined(separator: "\n"), "Reinvested fund return cannot substitute absent tax liquidity cash")
     try rejects(liquidity.replacingOccurrences(of: "1,92", with: "1,93"), "Consors tax liquidity must reconcile all five tax units to cash")
     try rejects(input("Dividende28") + "\nZweite Aktie 865985 US0378331005\n", "Consors second nominal security cannot be ignored as metadata")
-    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/consorsbank-protected.pp-0.90.0.json"))) as! [String: Any]
+    let oracle = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/consorsbank-protected.pp-0.90.0.json"))) as! [String: Any]
     for row in oracle["cases"] as! [[String: Any]] {
         let name = (row["file"] as! String).replacingOccurrences(of: "consorsbank-", with: "").replacingOccurrences(of: ".txt", with: "")
         let transactions = row["transactions"] as! [[String: Any]]

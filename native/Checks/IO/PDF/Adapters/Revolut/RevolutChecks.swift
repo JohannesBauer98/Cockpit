@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runRevolutChecks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/revolutltd")
+    let folder = ReferenceCase(id: "pdf/revolutltd").directory
     func load(_ file: String) throws -> String {
         try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
     }

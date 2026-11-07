@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -6,9 +7,9 @@ func runComdirectChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     func input(_ filename: String, id: String? = nil) throws -> PDFImportInput {
-        PDFImportInput(id: id ?? filename, filename: filename, text: try String(contentsOf: root.appendingPathComponent("reference/importers/" + filename), encoding: .utf8))
+        PDFImportInput(id: id ?? filename, filename: filename, text: try String(contentsOf: ReferenceCase.resolve("reference/importers/" + filename), encoding: .utf8))
     }
-    let report = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/comdirect-batches.pp-0.90.0.json"))) as! [String: Any]
+    let report = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/comdirect-batches.pp-0.90.0.json"))) as! [String: Any]
     var count = 0
     for scenario in report["scenarios"] as! [[String: Any]] {
         let names = scenario["inputs"] as! [String]
@@ -38,7 +39,7 @@ func runComdirectChecks() throws -> Int {
         count += 1
     }
     for name in ["Dividende22", "Dividende25", "Dividende27", "SteuerbehandlungVonDividende09", "Kauf05"] {
-        let text = try String(contentsOf: root.appendingPathComponent("reference/import-rejections/comdirect-\(name).txt"), encoding: .utf8)
+        let text = try String(contentsOf: ReferenceCase.resolve("reference/import-rejections/comdirect-\(name).txt"), encoding: .utf8)
         try require(!parsePDFText(text, context: context).errors.isEmpty, "Unsafe or zero-tax Comdirect statement remains rejected: \(name)"); count += 1
     }
     let dividend = try input("comdirect-Dividende11.txt"), tax = try input("comdirect-SteuerbehandlungVonDividende11.txt")

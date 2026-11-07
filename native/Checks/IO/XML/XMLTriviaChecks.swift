@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runXMLTriviaChecks() throws -> Int {
     let root = CheckPaths.repository
-    let source = try String(contentsOf: root.appendingPathComponent("reference/synthetic.xml"), encoding: .utf8)
+    let source = try String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8)
     let decorated = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!--before root--><?portfolio mode=\"retain\"?>" + source
         .replacingOccurrences(of: "<baseCurrency>", with: "<!--currency--><?currency audit?><baseCurrency>")
         .replacingOccurrences(of: "<prices>", with: "<prices><!--price history-->")
@@ -31,8 +32,8 @@ func runXMLTriviaChecks() throws -> Int {
     var dup = try parsePortfolioXML(duplicate); dup.accounts[0].name = "Duplikate"
     let duplicateOutput = try exportPortfolioXML(dup)
     try require(duplicateOutput.components(separatedBy: "<!--duplicate-->").count == 3, "Duplicate comments retain multiplicity")
-    let originalPP = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/xml-trivia.pp-0.90.0.json"))) as! [String: Any]
-    let basePP = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/synthetic.pp-0.90.0.json"))) as! [String: Any]
+    let originalPP = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/xml-trivia.pp-0.90.0.json"))) as! [String: Any]
+    let basePP = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/synthetic.pp-0.90.0.json"))) as! [String: Any]
     for field in ["balances", "holdings", "performance"] {
         let a = try JSONSerialization.data(withJSONObject: originalPP[field]!, options: .sortedKeys), b = try JSONSerialization.data(withJSONObject: basePP[field]!, options: .sortedKeys)
         try require(a == b, "Original PP trivia roundtrip preserves \(field)")

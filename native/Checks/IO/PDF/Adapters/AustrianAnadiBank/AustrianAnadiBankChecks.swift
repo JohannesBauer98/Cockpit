@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -25,7 +26,7 @@ func runAustrianAnadiBankChecks() throws -> Int {
         }
         let cases: [Sample]
     }
-    let folder = URL(fileURLWithPath: "reference/austriananadibank", isDirectory: true)
+    let folder = ReferenceCase.resolve("reference/austriananadibank", isDirectory: true)
     let context = ImportContext(accountId: "anadi", accountCurrency: "EUR")
     func text(_ name: String) throws -> String {
         String(decoding: try Data(contentsOf: folder.appendingPathComponent(name)), as: UTF8.self)

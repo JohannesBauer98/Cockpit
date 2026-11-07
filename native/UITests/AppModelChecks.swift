@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import Foundation
 import PortfolioCore
@@ -31,7 +32,7 @@ import PortfolioPersistence
   let revision = model.documentRevision
   let identity = model.documentIdentity
   let context = ImportContext(accountId: "eur", portfolioId: "depot", accountCurrency: "EUR")
-  let refundText = try String(contentsOfFile: "reference/fintechgroupbank-refund/FinTechKauf10.txt", encoding: .utf8)
+  let refundText = try String(contentsOf: ReferenceCase.resolve("reference/fintechgroupbank-refund/FinTechKauf10.txt"), encoding: .utf8)
   let refundBatch = parsePDFBatch([PDFImportInput(id: "refund", filename: "refund.pdf", text: refundText)], context: context)
   let refundPreview = assembleImportBatch(refundBatch, including: ["refund"]).preview
   try expect(refundPreview.errors.isEmpty && refundPreview.transactions.count == 3, "The Flatex settlement contains the two purchase sides and its refund")

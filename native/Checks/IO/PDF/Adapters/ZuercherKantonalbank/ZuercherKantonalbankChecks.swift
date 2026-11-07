@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -38,7 +39,7 @@ func runZuercherKantonalbankChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["ZUERCHERKANTONALBANK_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/zuercherkantonalbank")
+    ?? ReferenceCase(id: "pdf/zuercherkantonalbank").directory
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("zuercherkantonalbank.pp-0.90.0.json")))

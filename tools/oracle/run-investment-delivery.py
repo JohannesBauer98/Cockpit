@@ -9,6 +9,10 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reference_cases import ReferenceCase, reference_url, reference_glob
+
 ROOT = Path(__file__).resolve().parents[2]
 PLUGINS = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
 JAVA_HOME = Path(os.environ.get(
@@ -61,7 +65,7 @@ with TemporaryDirectory(prefix="pp-investment-delivery-") as classes:
     else:
         results = []
         for case, filename, start, end, mode, amount, layout, scope in CASES:
-            source = ROOT / "reference" / filename
+            source = reference_url((filename))
             original = json.loads(subprocess.check_output(
                 command + [str(source), start, end, mode or "-", amount or "-", layout or "-", scope], text=True,
             ))

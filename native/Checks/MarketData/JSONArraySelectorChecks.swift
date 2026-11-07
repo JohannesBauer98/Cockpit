@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -31,9 +32,9 @@ func runJSONArraySelectorChecks() async throws -> Int {
   }
   let root = CheckPaths.repository
   let cases = try JSONDecoder().decode(JSONArrayCases.self,
-    from: Data(contentsOf: root.appendingPathComponent("reference/json-array-selectors.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/json-array-selectors.json")))
   let oracle = try JSONDecoder().decode(JSONArrayGoldens.self,
-    from: Data(contentsOf: root.appendingPathComponent("reference/json-array-selectors.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase.resolve("reference/json-array-selectors.pp-0.90.0.json")))
   var count = 0
   func check(_ condition: Bool, _ label: String) throws { try require(condition, label); count += 1 }
   for item in cases.cases {

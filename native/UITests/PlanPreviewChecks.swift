@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import Foundation
 import PortfolioCore
@@ -11,7 +12,7 @@ import PortfolioCore
     struct Case: Decodable { let calendar: String; let start: String; let next: String }
     let cases: Case
   }
-  let calendar = try JSONDecoder().decode(CalendarGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/plan-preview-calendar.pp-0.90.0.json"))).cases
+  let calendar = try JSONDecoder().decode(CalendarGolden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/plan-preview-calendar.pp-0.90.0.json"))).cases
   let stock = Security(id: "s", name: "Aktie", currency: "EUR", calendar: calendar.calendar, prices: [Price(date: "2025-07-03", value: "10")])
   let account = Account(id: "a", name: "Konto", currency: "EUR")
   let portfolio = Portfolio(id: "p", name: "Depot", referenceAccountId: account.id)
@@ -43,7 +44,7 @@ import PortfolioCore
   var missing = false
   do { _ = try PlanPreviewSnapshot.create(document: changed, identity: identity, revision: revision, planId: plan.id, until: calendar.next) } catch { missing = true }
   try expect(missing, "Missing plan security cannot produce preview")
-  let schedule = try JSONDecoder().decode(ScheduleGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/plan-preview-schedule.pp-0.90.0.json")))
+  let schedule = try JSONDecoder().decode(ScheduleGolden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/plan-preview-schedule.pp-0.90.0.json")))
   for row in schedule.cases {
     let previous = Transaction(id: "last", ownerType: "account", ownerId: "a", type: "DEPOSIT", date: row.last, amount: "100", currency: "EUR", shares: "0")
     let testPlan = InvestmentPlan(id: "test", name: "Plan", start: row.start, interval: row.interval, amount: "100", transactionIds: [previous.id])

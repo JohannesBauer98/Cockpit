@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -48,8 +49,7 @@ private struct TargobankCheckError: Error, CustomStringConvertible {
 }
 
 func runTargobankChecks() throws -> Int {
-  let directory = CheckPaths.repository
-    .appendingPathComponent("reference/targobank")
+  let directory = ReferenceCase(id: "pdf/targobank").directory
   func input(_ file: String) throws -> String {
     String(decoding: try Data(contentsOf: directory.appendingPathComponent(file)), as: UTF8.self)
   }

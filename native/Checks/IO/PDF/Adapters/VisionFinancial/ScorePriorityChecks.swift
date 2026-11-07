@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -57,7 +58,7 @@ private struct ScorePriorityCoverage: Decodable {
 }
 
 func runScorePriorityChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/scorepriorityinc")
+    let root = ReferenceCase(id: "pdf/scorepriorityinc").directory
     let account = Account(id: "usd", name: "USD", currency: "USD")
     let portfolio = Portfolio(id: "p", name: "Score Priority", referenceAccountId: account.id)
     let context = ImportContext(accountId: account.id, portfolioId: portfolio.id, accountCurrency: account.currency)

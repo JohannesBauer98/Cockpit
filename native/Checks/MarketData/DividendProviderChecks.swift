@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -24,13 +25,12 @@ func runDividendProviderChecks() async throws -> Int {
   let fixtures =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: root.appendingPathComponent("reference/dividend-provider-fixtures.json")))
+        contentsOf: ReferenceCase.resolve("reference/dividend-provider-fixtures.json")))
     as! [String: Any]
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: root.appendingPathComponent(
-          "reference/dividend-provider-fixtures.pp-0.90.0.json"))) as! [String: Any]
+        contentsOf: ReferenceCase.resolve("reference/dividend-provider-fixtures.pp-0.90.0.json"))) as! [String: Any]
   var specs = fixtures["cases"] as! [[String: Any]]
   var goldens = oracle["cases"] as! [[String: Any]]
   let environment = ProcessInfo.processInfo.environment
