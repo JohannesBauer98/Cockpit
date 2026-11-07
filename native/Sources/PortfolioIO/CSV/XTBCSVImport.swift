@@ -1,3 +1,4 @@
+import ImportKit
 // SPDX-License-Identifier: EPL-1.0
 // Transaction rules based on XTBCSVExtractor in Portfolio Performance 0.90.0.
 import Foundation

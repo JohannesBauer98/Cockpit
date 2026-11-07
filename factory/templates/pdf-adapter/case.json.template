@@ -1,0 +1,13 @@
+{
+  "id": "pdf/{{NAME}}",
+  "module": "{{MODULE}}",
+  "suite": "{{SUITE}}",
+  "inputs": ["input.txt"],
+  "oracle": null,
+  "comparison": null,
+  "status": "pending",
+  "notes": "Synthetic adapter work package; establish the PP 0.90.0 oracle before implementing financial rules.",
+  "files": {"input/statement": "input.txt"},
+  "legacyPaths": {},
+  "sha256": {}
+}

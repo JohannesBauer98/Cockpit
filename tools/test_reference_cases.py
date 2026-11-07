@@ -57,5 +57,18 @@ class ReferenceTests(unittest.TestCase):
             with self.assertRaises(ValueError):creator.create('case','payments/example','core','core.paymentsboundary')
             with self.assertRaises(ValueError):creator.create('case','../../escape','core','core.paymentsboundary')
 
+    def test_pdf_template_places_code_checks_and_case_in_their_owners(self):
+        import shutil
+        creator=load('new')
+        with tempfile.TemporaryDirectory() as temporary:
+            creator.ROOT=Path(temporary)
+            shutil.copytree(ROOT/'factory/templates/pdf-adapter',creator.ROOT/'factory/templates/pdf-adapter')
+            target=creator.create('pdf-adapter','NewBank','io.pdf','io.pdf.newbank')
+            self.assertTrue((target/'NewBankAdapter.swift').is_file())
+            self.assertTrue((creator.ROOT/'native/Checks/IO/PDF/Adapters/NewBank/NewBankChecks.swift').is_file())
+            manifest=creator.ROOT/'reference/cases/pdf/NewBank/case.json'
+            self.assertEqual(json.loads(manifest.read_text())['suite'],'io.pdf.newbank')
+            self.assertEqual(json.loads(manifest.read_text())['status'],'pending')
+
 
 if __name__=='__main__':unittest.main()
