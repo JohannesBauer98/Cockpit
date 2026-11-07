@@ -239,12 +239,13 @@ struct AllocationPage: View {
           TaxonomySummary(allocation: allocation)
           ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: WorkbenchStyle.pageSpacing) {
-              TaxonomyDistributionPanel(allocation: allocation).frame(minWidth: 480)
+              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected).frame(
+                minWidth: 480)
               classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
                 .frame(minWidth: 430)
             }
             VStack(spacing: WorkbenchStyle.pageSpacing) {
-              TaxonomyDistributionPanel(allocation: allocation)
+              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected)
               classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
             }
           }

@@ -20,12 +20,12 @@ struct TaxonomyDistribution {
   let categoryCount: Int
   let canChart: Bool
 
-  init(_ allocation: TaxonomyAllocation) {
+  init(_ allocation: TaxonomyAllocation, hasOverlappingAssignments: Bool = false) {
     let categories = allocation.items.filter { $0.depth == 1 }
     categoryCount = categories.count
     total = WorkbenchFormat.decimal(allocation.totalValue)
     let values = categories.compactMap { WorkbenchFormat.decimal($0.actualValue) }
-    guard let total, total > 0, values.count == categories.count,
+    guard !hasOverlappingAssignments, let total, total > 0, values.count == categories.count,
       values.allSatisfy({ $0 >= 0 }), values.reduce(0, +) <= total
     else {
       segments = []
@@ -47,6 +47,21 @@ struct TaxonomyDistribution {
     }
     segments = parts
     canChart = !parts.isEmpty
+  }
+
+  static func hasOverlappingAssignments(_ root: Classification) -> Bool {
+    var weights: [String: Decimal] = [:]
+    func visit(_ category: Classification) -> Bool {
+      for assignment in category.assignments {
+        guard let weight = WorkbenchFormat.decimal(assignment.weight), weight >= 0 else {
+          return true
+        }
+        weights[assignment.vehicleId, default: 0] += weight
+        if weights[assignment.vehicleId, default: 0] > 10000 { return true }
+      }
+      return category.children.contains(where: visit)
+    }
+    return visit(root)
   }
 
   static func percentagePointDifference(_ row: CategoryAllocation) -> Double? {
@@ -96,9 +111,12 @@ struct TaxonomySummary: View {
 
 struct TaxonomyDistributionPanel: View {
   let allocation: TaxonomyAllocation
+  let taxonomy: Taxonomy
 
   var body: some View {
-    let distribution = TaxonomyDistribution(allocation)
+    let distribution = TaxonomyDistribution(
+      allocation,
+      hasOverlappingAssignments: TaxonomyDistribution.hasOverlappingAssignments(taxonomy.root))
     Panel {
       VStack(alignment: .leading, spacing: 16) {
         PanelTitle(L10n.text("Current Distribution"))
