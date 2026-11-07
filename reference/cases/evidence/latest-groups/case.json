@@ -1,0 +1,19 @@
+{
+  "id": "evidence/latest-groups",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-latest-groups.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-latest-groups": "native-latest-groups.comparison.json"
+  },
+  "legacyPaths": {
+    "native-latest-groups.comparison.json": "comparison/native-latest-groups"
+  },
+  "sha256": {
+    "native-latest-groups.comparison.json": "8d78cc9cbc1d282b112803d08baaecb33c3ded32142597d5a9ebaad47689b02a"
+  }
+}

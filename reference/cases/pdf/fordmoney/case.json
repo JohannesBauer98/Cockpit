@@ -1,0 +1,40 @@
+{
+  "id": "pdf/fordmoney",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fixtures/Kontoauszug01.txt",
+    "fixtures/KontoauszugKirchensteuer.synthetic.txt"
+  ],
+  "oracle": "fordmoney-kirchensteuer.pp-0.90.0.json",
+  "comparison": "native-fordmoney.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/LICENSE": "LICENSE",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/fixtures/Kontoauszug01": "fixtures/Kontoauszug01.txt",
+    "input/fixtures/KontoauszugKirchensteuer.synthetic": "fixtures/KontoauszugKirchensteuer.synthetic.txt",
+    "oracle/fordmoney-kirchensteuer": "fordmoney-kirchensteuer.pp-0.90.0.json",
+    "oracle/fordmoney": "fordmoney.pp-0.90.0.json",
+    "comparison/native-fordmoney": "native-fordmoney.comparison.json"
+  },
+  "legacyPaths": {
+    "fordmoney/LICENSE": "metadata/LICENSE",
+    "fordmoney/NOTICE.md": "metadata/NOTICE.md",
+    "fordmoney/fixtures/Kontoauszug01.txt": "input/fixtures/Kontoauszug01",
+    "fordmoney/fixtures/KontoauszugKirchensteuer.synthetic.txt": "input/fixtures/KontoauszugKirchensteuer.synthetic",
+    "fordmoney/fordmoney-kirchensteuer.pp-0.90.0.json": "oracle/fordmoney-kirchensteuer",
+    "fordmoney/fordmoney.pp-0.90.0.json": "oracle/fordmoney",
+    "native-fordmoney.comparison.json": "comparison/native-fordmoney"
+  },
+  "sha256": {
+    "LICENSE": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "NOTICE.md": "17b20ac81cc558e5d98aca779294b9df1e0b36227bdc1f9144d11c5d37e30e36",
+    "fixtures/Kontoauszug01.txt": "2dc7cd9d5bc97fb2e9e51c1886e4ee202586248badc53e94bbf5af1f0fa361fe",
+    "fixtures/KontoauszugKirchensteuer.synthetic.txt": "bfffd4b62d701968aa61cc353c649cf3b30584448e184f06b36b65d8ec0d4908",
+    "fordmoney-kirchensteuer.pp-0.90.0.json": "5ad8bc6a4b38f832e57202efaf59478e6c2f495019c0275692fb579a5ee0741e",
+    "fordmoney.pp-0.90.0.json": "4060f4c66181155043865026f57050abb9f5facbf03f46c87ba539edefc3126c",
+    "native-fordmoney.comparison.json": "d1c7472c5819b4121257d55ee5289902146b2fa09b9652e78a7036a62de4049a"
+  }
+}

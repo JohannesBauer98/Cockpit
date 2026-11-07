@@ -1,0 +1,19 @@
+{
+  "id": "market/cs-sifting",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-cs-sifting.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-cs-sifting": "native-cs-sifting.comparison.json"
+  },
+  "legacyPaths": {
+    "native-cs-sifting.comparison.json": "comparison/native-cs-sifting"
+  },
+  "sha256": {
+    "native-cs-sifting.comparison.json": "2b0de2a8f12a5b2deb1a6bcf964b87eb3751129fc9f65605e8a673baab8224e1"
+  }
+}

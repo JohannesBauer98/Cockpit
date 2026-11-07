@@ -1,0 +1,24 @@
+{
+  "id": "dashboards/dashboard-reorder-native",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "dashboard-reorder-native.xml"
+  ],
+  "oracle": "dashboard-reorder-native.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dashboard-reorder-native": "dashboard-reorder-native.pp-0.90.0.json",
+    "input/dashboard-reorder-native": "dashboard-reorder-native.xml"
+  },
+  "legacyPaths": {
+    "dashboard-reorder-native.pp-0.90.0.json": "oracle/dashboard-reorder-native",
+    "dashboard-reorder-native.xml": "input/dashboard-reorder-native"
+  },
+  "sha256": {
+    "dashboard-reorder-native.pp-0.90.0.json": "2adb0dc377f8aa4c29e628034072f2f9ca6900c192e34b06ca10dc0fc4cb55d9",
+    "dashboard-reorder-native.xml": "7dd9912d9a3ca234fb9672dc9631d306105e7b823a6a0b9b33a5fe28c137c5bb"
+  }
+}

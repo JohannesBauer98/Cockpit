@@ -1,0 +1,19 @@
+{
+  "id": "performance/short-transfer-trades",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "short-transfer-trades.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-transfer-trades": "short-transfer-trades.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "short-transfer-trades.pp-0.90.0.json": "oracle/short-transfer-trades"
+  },
+  "sha256": {
+    "short-transfer-trades.pp-0.90.0.json": "72e44d4319e88268f75b9c408ab6c7a9f235b5790fcd97976dc50a5caebca8b4"
+  }
+}

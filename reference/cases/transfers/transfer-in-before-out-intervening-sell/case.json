@@ -1,0 +1,24 @@
+{
+  "id": "transfers/transfer-in-before-out-intervening-sell",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "transfer-in-before-out-intervening-sell.xml"
+  ],
+  "oracle": "transfer-in-before-out-intervening-sell.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-in-before-out-intervening-sell": "transfer-in-before-out-intervening-sell.pp-0.90.0.json",
+    "input/transfer-in-before-out-intervening-sell": "transfer-in-before-out-intervening-sell.xml"
+  },
+  "legacyPaths": {
+    "transfer-in-before-out-intervening-sell.pp-0.90.0.json": "oracle/transfer-in-before-out-intervening-sell",
+    "transfer-in-before-out-intervening-sell.xml": "input/transfer-in-before-out-intervening-sell"
+  },
+  "sha256": {
+    "transfer-in-before-out-intervening-sell.pp-0.90.0.json": "5fbde3f657cea04f59b284a6235c92907dac675e66faf6413864b319eb114a0d",
+    "transfer-in-before-out-intervening-sell.xml": "8cd7e9c12ab3ae21ac89d849acb2b35df11b929edafc9d803cd3c8cb4e7a17db"
+  }
+}

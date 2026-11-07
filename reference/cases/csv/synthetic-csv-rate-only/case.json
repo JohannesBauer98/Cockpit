@@ -1,0 +1,19 @@
+{
+  "id": "csv/synthetic-csv-rate-only",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/synthetic-csv-rate-only.json": "synthetic-csv-rate-only.json"
+  },
+  "legacyPaths": {
+    "importers/synthetic-csv-rate-only.json": "metadata/synthetic-csv-rate-only.json"
+  },
+  "sha256": {
+    "synthetic-csv-rate-only.json": "73a0a5f4f82cca4dfbc08355e597c11130aa42495c1737f71235892146a6d5ca"
+  }
+}

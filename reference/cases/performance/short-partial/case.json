@@ -1,0 +1,24 @@
+{
+  "id": "performance/short-partial",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "short-partial.xml"
+  ],
+  "oracle": "short-partial.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-partial": "short-partial.pp-0.90.0.json",
+    "input/short-partial": "short-partial.xml"
+  },
+  "legacyPaths": {
+    "short-partial.pp-0.90.0.json": "oracle/short-partial",
+    "short-partial.xml": "input/short-partial"
+  },
+  "sha256": {
+    "short-partial.pp-0.90.0.json": "f451e4ac8b7882808f46f364149999cbd507b09763392873ea6e3b31b415880c",
+    "short-partial.xml": "f17033c6757f620d8503dabdaceec613c2b10891fe943ba6e1709b04f28f67f1"
+  }
+}

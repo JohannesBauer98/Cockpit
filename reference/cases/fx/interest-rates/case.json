@@ -1,0 +1,19 @@
+{
+  "id": "fx/interest-rates",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "interest-rates.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/interest-rates": "interest-rates.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "interest-rates.pp-0.90.0.json": "oracle/interest-rates"
+  },
+  "sha256": {
+    "interest-rates.pp-0.90.0.json": "4e3e0e8e492a16fed9fb82cfb9dfa27ef622bcc757c35f48fbeb7ece1b127735"
+  }
+}

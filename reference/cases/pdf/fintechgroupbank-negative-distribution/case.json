@@ -1,0 +1,30 @@
+{
+  "id": "pdf/fintechgroupbank-negative-distribution",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FlatExDegiroDividende02.txt"
+  ],
+  "oracle": "existing.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/FlatExDegiroDividende02": "FlatExDegiroDividende02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/existing": "existing.pp-0.90.0.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-negative-distribution/FlatExDegiroDividende02.txt": "input/FlatExDegiroDividende02",
+    "fintechgroupbank-negative-distribution/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-negative-distribution/existing.pp-0.90.0.json": "oracle/existing",
+    "fintechgroupbank-negative-distribution/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "FlatExDegiroDividende02.txt": "b2415854432eeabfbedd7cb50c73debc2878d90942c1ae8672178e80d70d2a9c",
+    "NOTICE.md": "fbacbd2888e37586a24b225732d7e2ffa014a75fc798704f1d5a4536b41e4d02",
+    "existing.pp-0.90.0.json": "12e2e1cd2a1db2a6d3deb6075aed8c37acea48d3ad5effdbb986a93ba2bef619",
+    "original.pp-0.90.0.json": "5809a08172442a7445a619e99624994ff8296f8c83bbf139549288694111b430"
+  }
+}

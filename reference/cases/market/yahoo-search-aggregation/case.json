@@ -1,0 +1,22 @@
+{
+  "id": "market/yahoo-search-aggregation",
+  "module": "market",
+  "suite": "market.yahoosearch",
+  "inputs": [],
+  "oracle": "yahoo-search-aggregation.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/yahoo-search-aggregation.json": "yahoo-search-aggregation.json",
+    "oracle/yahoo-search-aggregation": "yahoo-search-aggregation.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "yahoo-search-aggregation.json": "metadata/yahoo-search-aggregation.json",
+    "yahoo-search-aggregation.pp-0.90.0.json": "oracle/yahoo-search-aggregation"
+  },
+  "sha256": {
+    "yahoo-search-aggregation.json": "40feab5520684769818c9beb6811e196df579167f8fc5cfd06075281ddeb3bb3",
+    "yahoo-search-aggregation.pp-0.90.0.json": "3084d460007290911d0df182640434711765cd69c77f049577e933d5f0798520"
+  }
+}

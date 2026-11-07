@@ -1,0 +1,19 @@
+{
+  "id": "evidence/calendars",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "calendars.native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/calendars.native": "calendars.native.comparison.json"
+  },
+  "legacyPaths": {
+    "calendars.native.comparison.json": "comparison/calendars.native"
+  },
+  "sha256": {
+    "calendars.native.comparison.json": "b48c17b85161db31fdab631f1c4068a68d4d1ce9bf1d687768bd6144ac1bde8d"
+  }
+}

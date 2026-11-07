@@ -1,0 +1,24 @@
+{
+  "id": "payments/payments-sameday-lot-2",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payments-sameday-lot-2.xml"
+  ],
+  "oracle": "payments-sameday-lot-2.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payments-sameday-lot-2": "payments-sameday-lot-2.pp-0.90.0.json",
+    "input/payments-sameday-lot-2": "payments-sameday-lot-2.xml"
+  },
+  "legacyPaths": {
+    "payments-sameday-lot-2.pp-0.90.0.json": "oracle/payments-sameday-lot-2",
+    "payments-sameday-lot-2.xml": "input/payments-sameday-lot-2"
+  },
+  "sha256": {
+    "payments-sameday-lot-2.pp-0.90.0.json": "ea1a6f286293d5a422f4f668ee8b619806632ce5b3bc3e83ec20ed3136bb00e9",
+    "payments-sameday-lot-2.xml": "bb94d6903c172210868bbcff3f7e4c02342cd6e2b2e2e80c18cf5f169be14e28"
+  }
+}

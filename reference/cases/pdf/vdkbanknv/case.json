@@ -1,0 +1,52 @@
+{
+  "id": "pdf/vdkbanknv",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Aankoop01.txt",
+    "Dividend01.txt",
+    "Verkoop01.txt",
+    "Verkoop02.txt",
+    "synthetic-dividend-fx.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Aankoop01": "Aankoop01.txt",
+    "input/Dividend01": "Dividend01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkoop01": "Verkoop01.txt",
+    "input/Verkoop02": "Verkoop02.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/synthetic-dividend-fx": "synthetic-dividend-fx.txt",
+    "oracle/synthetic": "synthetic.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "vdkbanknv/.gitattributes": "metadata/.gitattributes",
+    "vdkbanknv/Aankoop01.txt": "input/Aankoop01",
+    "vdkbanknv/Dividend01.txt": "input/Dividend01",
+    "vdkbanknv/NOTICE.md": "metadata/NOTICE.md",
+    "vdkbanknv/Verkoop01.txt": "input/Verkoop01",
+    "vdkbanknv/Verkoop02.txt": "input/Verkoop02",
+    "vdkbanknv/native.comparison.json": "comparison/native",
+    "vdkbanknv/original.pp-0.90.0.json": "oracle/original",
+    "vdkbanknv/synthetic-dividend-fx.txt": "input/synthetic-dividend-fx",
+    "vdkbanknv/synthetic.pp-0.90.0.json": "oracle/synthetic"
+  },
+  "sha256": {
+    ".gitattributes": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360",
+    "Aankoop01.txt": "487e6a9312193c5efd3a6d42154108cb574f502f1e6b96f86dadd04f60bdf138",
+    "Dividend01.txt": "d6287e28cae57690244a31ab65794c85ec7ce1c77d1bafd0202d7b11cb485498",
+    "NOTICE.md": "87827f8e0bed11fd86f6ecf3ef6e1698f88a7310deef62de07822080d0263be4",
+    "Verkoop01.txt": "99365d0ab51e3189d289a3e9e035f9eba29612a4e0b385de3500b3bb8af8e229",
+    "Verkoop02.txt": "34aef870e224d935878540cd088d7a25945fc74373e0a86c5738dd86943b390d",
+    "native.comparison.json": "bbb2d8beaaea24a44476d7308e507bfa15bba478e7886f8b185d2eb687dd857c",
+    "original.pp-0.90.0.json": "298f71573530058e3689a47e8c2d293ecf0e989826720e5db7dbb35faeba9564",
+    "synthetic-dividend-fx.txt": "3032903fe13ac34b4620c035884403a3760f15c099b00a966b7b160fc5532211",
+    "synthetic.pp-0.90.0.json": "701ed1f18ce189cc5a361bacdc5cc83602603c248d42aa2c6d9b8faae224a918"
+  }
+}

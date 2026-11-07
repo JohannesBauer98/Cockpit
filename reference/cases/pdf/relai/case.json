@@ -1,0 +1,40 @@
+{
+  "id": "pdf/relai",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fixtures/Buy01.txt",
+    "fixtures/BuyEURZeroFee.synthetic.txt"
+  ],
+  "oracle": "relai.pp-0.90.0.json",
+  "comparison": "native-relai.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-relai": "native-relai.comparison.json",
+    "metadata/LICENSE": "LICENSE",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/fixtures/Buy01": "fixtures/Buy01.txt",
+    "input/fixtures/BuyEURZeroFee.synthetic": "fixtures/BuyEURZeroFee.synthetic.txt",
+    "metadata/oracle/RelaiOracle.java": "oracle/RelaiOracle.java",
+    "oracle/relai": "relai.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "native-relai.comparison.json": "comparison/native-relai",
+    "relai/LICENSE": "metadata/LICENSE",
+    "relai/NOTICE.md": "metadata/NOTICE.md",
+    "relai/fixtures/Buy01.txt": "input/fixtures/Buy01",
+    "relai/fixtures/BuyEURZeroFee.synthetic.txt": "input/fixtures/BuyEURZeroFee.synthetic",
+    "relai/oracle/RelaiOracle.java": "metadata/oracle/RelaiOracle.java",
+    "relai/relai.pp-0.90.0.json": "oracle/relai"
+  },
+  "sha256": {
+    "native-relai.comparison.json": "c3d2fb79592e26740b5f6f995ffacb6f159c6d8a9ff9dd33105ec58ab83d0ab6",
+    "LICENSE": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "NOTICE.md": "4f7c235d23d482e7d0b8f2422e51f6476dc2ee7f42f7dfbcfd9223ac52e9b92f",
+    "fixtures/Buy01.txt": "ca062c3243e719f5da993b9c88e3fb9e4afcf794b0097d8315ca6e156dd5b320",
+    "fixtures/BuyEURZeroFee.synthetic.txt": "17ccdd1358e82f798fbd45141cbb88e63cc0520bff4a31c41678f43d8718b536",
+    "oracle/RelaiOracle.java": "d64d93bc33d30a03c4e6202334f33569dfd463f28207b7f70d70d6536952ffde",
+    "relai.pp-0.90.0.json": "40bf8f860b037fb85171b78c1c6f6f4d1b469ad0c77913719ee493eb6be8f224"
+  }
+}

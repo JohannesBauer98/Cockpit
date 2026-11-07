@@ -1,0 +1,24 @@
+{
+  "id": "performance/crossing-trade",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "crossing-trade.xml"
+  ],
+  "oracle": "crossing-trade.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/crossing-trade": "crossing-trade.pp-0.90.0.json",
+    "input/crossing-trade": "crossing-trade.xml"
+  },
+  "legacyPaths": {
+    "crossing-trade.pp-0.90.0.json": "oracle/crossing-trade",
+    "crossing-trade.xml": "input/crossing-trade"
+  },
+  "sha256": {
+    "crossing-trade.pp-0.90.0.json": "01cff2cdb100d3c3a808dc5e804eb5859f484b7235a898c0e34148c82799748a",
+    "crossing-trade.xml": "a65544f955ff1d3dd9dd81356137e57ab96414014c906ae15134cae652dbc809"
+  }
+}

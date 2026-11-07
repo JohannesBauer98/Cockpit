@@ -1,0 +1,45 @@
+{
+  "id": "pdf/austriananadibank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt",
+    "Kontoauszug03.txt",
+    "synthetic-reconciled-fixed-term-opening.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "input/Kontoauszug03": "Kontoauszug03.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/synthetic-reconciled-fixed-term-opening": "synthetic-reconciled-fixed-term-opening.txt",
+    "oracle/synthetic": "synthetic.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "austriananadibank/Kontoauszug01.txt": "input/Kontoauszug01",
+    "austriananadibank/Kontoauszug02.txt": "input/Kontoauszug02",
+    "austriananadibank/Kontoauszug03.txt": "input/Kontoauszug03",
+    "austriananadibank/NOTICE.md": "metadata/NOTICE.md",
+    "austriananadibank/native.comparison.json": "comparison/native",
+    "austriananadibank/original.pp-0.90.0.json": "oracle/original",
+    "austriananadibank/synthetic-reconciled-fixed-term-opening.txt": "input/synthetic-reconciled-fixed-term-opening",
+    "austriananadibank/synthetic.pp-0.90.0.json": "oracle/synthetic"
+  },
+  "sha256": {
+    "Kontoauszug01.txt": "da5e1f6e679b5dd0fe737eb826d603a36a7e400245fe1d70954c7e11af23f134",
+    "Kontoauszug02.txt": "628568a824e34334a656858338c3f9038f85f18240a1c3cb054b848ca53b93aa",
+    "Kontoauszug03.txt": "7f2e43d946a6369de590ec100634fc5a1fa97be7fdbad2a22a0c73c077621282",
+    "NOTICE.md": "1d9deec044044b89da2c5e27a7c6f31b50168cb998f506152bedba4da0374c8e",
+    "native.comparison.json": "a9fce940cf2318e52953a09e77cb35d7761e2eaeea157dcce77bca9e231333fb",
+    "original.pp-0.90.0.json": "8fa28e14aef4b6fd400dfc0723dc4bd149345e5af34cb11aec8edabf6cc3475e",
+    "synthetic-reconciled-fixed-term-opening.txt": "02c8acbd8c45ed8f82f1e74b510f5abc8587b5d0edc1f4391171cdb721e29e2d",
+    "synthetic.pp-0.90.0.json": "e8f9dd8c15772768222c6a6e00143579b5a9a565c8994fd15c7696df8b89055e"
+  }
+}

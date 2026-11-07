@@ -1,0 +1,19 @@
+{
+  "id": "csv/synthetic-csv-holdings-fx",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/synthetic-csv-holdings-fx.json": "synthetic-csv-holdings-fx.json"
+  },
+  "legacyPaths": {
+    "importers/synthetic-csv-holdings-fx.json": "metadata/synthetic-csv-holdings-fx.json"
+  },
+  "sha256": {
+    "synthetic-csv-holdings-fx.json": "4b611a61f1b3a23b7445ca312aec3f0795bb2acbcf8c17bd3d63609c93b47d00"
+  }
+}

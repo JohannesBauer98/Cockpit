@@ -1,0 +1,60 @@
+{
+  "id": "pdf/baaderbank",
+  "module": "io",
+  "suite": "io.nativeimport",
+  "inputs": [
+    "baaderbank-Dividende01.txt",
+    "baaderbank-Dividende02.txt",
+    "baaderbank-Dividende03.txt",
+    "baaderbank-Dividende13.txt",
+    "baaderbank-Kauf01.txt",
+    "baaderbank-Kauf10.txt",
+    "baaderbank-Kauf31.txt",
+    "baaderbank-Kauf37.txt",
+    "baaderbank-Verkauf01.txt",
+    "baaderbank-Verkauf20.txt"
+  ],
+  "oracle": "baaderbank.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/baaderbank": "baaderbank.pp-0.90.0.json",
+    "input/baaderbank-Dividende01": "baaderbank-Dividende01.txt",
+    "input/baaderbank-Dividende02": "baaderbank-Dividende02.txt",
+    "input/baaderbank-Dividende03": "baaderbank-Dividende03.txt",
+    "input/baaderbank-Dividende13": "baaderbank-Dividende13.txt",
+    "input/baaderbank-Kauf01": "baaderbank-Kauf01.txt",
+    "input/baaderbank-Kauf10": "baaderbank-Kauf10.txt",
+    "input/baaderbank-Kauf31": "baaderbank-Kauf31.txt",
+    "input/baaderbank-Kauf37": "baaderbank-Kauf37.txt",
+    "input/baaderbank-Verkauf01": "baaderbank-Verkauf01.txt",
+    "input/baaderbank-Verkauf20": "baaderbank-Verkauf20.txt"
+  },
+  "legacyPaths": {
+    "baaderbank.pp-0.90.0.json": "oracle/baaderbank",
+    "importers/baaderbank-Dividende01.txt": "input/baaderbank-Dividende01",
+    "importers/baaderbank-Dividende02.txt": "input/baaderbank-Dividende02",
+    "importers/baaderbank-Dividende03.txt": "input/baaderbank-Dividende03",
+    "importers/baaderbank-Dividende13.txt": "input/baaderbank-Dividende13",
+    "importers/baaderbank-Kauf01.txt": "input/baaderbank-Kauf01",
+    "importers/baaderbank-Kauf10.txt": "input/baaderbank-Kauf10",
+    "importers/baaderbank-Kauf31.txt": "input/baaderbank-Kauf31",
+    "importers/baaderbank-Kauf37.txt": "input/baaderbank-Kauf37",
+    "importers/baaderbank-Verkauf01.txt": "input/baaderbank-Verkauf01",
+    "importers/baaderbank-Verkauf20.txt": "input/baaderbank-Verkauf20"
+  },
+  "sha256": {
+    "baaderbank.pp-0.90.0.json": "31f42f756630d9d9f8c64af390272950e8e70c93069ba740c2daccfea75f680a",
+    "baaderbank-Dividende01.txt": "a52cfcdf9d1b382d53ccc9941d90033261bf876333e03b6a103e9badd3a3978f",
+    "baaderbank-Dividende02.txt": "4779199f631717fa27b7f04cf0e5efdf7b39f295510ec50f8209351c96da1fc4",
+    "baaderbank-Dividende03.txt": "88b840e9b0e58bb9b0d37f40fba6227b9e2bae22dab8d9838098958028e8d188",
+    "baaderbank-Dividende13.txt": "c8cad544eae7126c10dccee14784337a0360908c856340a11bd7ed4cda3ad696",
+    "baaderbank-Kauf01.txt": "197815979f2417b734511d6e64356ad8be2c395aa6bc0e0e968ce293947aca10",
+    "baaderbank-Kauf10.txt": "d2f8ebf86ebee0a284406eac31ab2806af989377f1436177ecd636e025d70076",
+    "baaderbank-Kauf31.txt": "1d9da9d795a0947729bdeb00d0b5d642a00287c4265b8d91176d4cc5b42ffe82",
+    "baaderbank-Kauf37.txt": "725f137979ab060bcd2aecef974ffee00760cd3c94862f4e99c6f10d3f1b74c1",
+    "baaderbank-Verkauf01.txt": "2f67352a0e67b29c9e708aa8557db28b1482d71f3928298f92eeb6650a2343ae",
+    "baaderbank-Verkauf20.txt": "16c964d1fdb6d8c1397f413091cf979344f8437f1868ca75dcff082f8e471b20"
+  }
+}

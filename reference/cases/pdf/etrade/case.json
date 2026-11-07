@@ -1,0 +1,48 @@
+{
+  "id": "pdf/etrade",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Buy01.txt",
+    "Release01.txt",
+    "Sell01.txt",
+    "synthetic-sell-fee.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Buy01": "Buy01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Release01": "Release01.txt",
+    "input/Sell01": "Sell01.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "oracle/synthetic-sell-fee": "synthetic-sell-fee.pp-0.90.0.json",
+    "input/synthetic-sell-fee": "synthetic-sell-fee.txt"
+  },
+  "legacyPaths": {
+    "etrade/.gitattributes": "metadata/.gitattributes",
+    "etrade/Buy01.txt": "input/Buy01",
+    "etrade/NOTICE.md": "metadata/NOTICE.md",
+    "etrade/Release01.txt": "input/Release01",
+    "etrade/Sell01.txt": "input/Sell01",
+    "etrade/native.comparison.json": "comparison/native",
+    "etrade/original.pp-0.90.0.json": "oracle/original",
+    "etrade/synthetic-sell-fee.pp-0.90.0.json": "oracle/synthetic-sell-fee",
+    "etrade/synthetic-sell-fee.txt": "input/synthetic-sell-fee"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "Buy01.txt": "09634a32e43384e9e95a8b14c61f25ee25b4708bdee5b8709e1fffa121b440f7",
+    "NOTICE.md": "c3f035836635135e0b0cd5e7b78737980231e00bfcfaf090c519fd44a128c4a5",
+    "Release01.txt": "1308426a1f5f2c8cd6327b654baa74645c1be4ff77df3499a38fef36e4cadd4b",
+    "Sell01.txt": "7a912fab452048373372d49b09264d1a518b2f013450baf5f8035c46fa908703",
+    "native.comparison.json": "b8749e7f38196c0cfe7987f95e9a3368fcac97d4afe4a038ce4dfb2f59f3eb4a",
+    "original.pp-0.90.0.json": "36d0a48d833c77822f57933ce336a941d29796bbdb3479a969a1975e0670146a",
+    "synthetic-sell-fee.pp-0.90.0.json": "4c48e2e2e733f73a50c87cfbfdcec7043bb01fc11c80f266289dd18cdd89a7e4",
+    "synthetic-sell-fee.txt": "4a2d2a0d622d184cca275e87108de1c5108bc65c571e48d6169ba0f88f793ee0"
+  }
+}

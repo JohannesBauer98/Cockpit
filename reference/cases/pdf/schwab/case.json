@@ -1,0 +1,37 @@
+{
+  "id": "pdf/schwab",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountStatement01.txt",
+    "probes/AdrGebuehren.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/AccountStatement01": "AccountStatement01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/probes/AdrGebuehren": "probes/AdrGebuehren.txt",
+    "oracle/probes/original": "probes/original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "schwab/AccountStatement01.txt": "input/AccountStatement01",
+    "schwab/NOTICE.md": "metadata/NOTICE.md",
+    "schwab/native.comparison.json": "comparison/native",
+    "schwab/original.pp-0.90.0.json": "oracle/original",
+    "schwab/probes/AdrGebuehren.txt": "input/probes/AdrGebuehren",
+    "schwab/probes/original.pp-0.90.0.json": "oracle/probes/original"
+  },
+  "sha256": {
+    "AccountStatement01.txt": "4f6bced0f3293c0c9b6af7a12f4baf6528556578604e2b3dbbd0d758b210b801",
+    "NOTICE.md": "4b089180d39290f73a266bca8d9175a4c86d418bdf5ea5802b4bec629d754699",
+    "native.comparison.json": "dddc330b4373f1a4fc807435adc90a19b4db7b5793e42b5bf16912ef5875bb36",
+    "original.pp-0.90.0.json": "ed28db9837461a33a4a5b2feafb09de163e1e0a8a464103cc154e3aa36a9ea7f",
+    "probes/AdrGebuehren.txt": "e4a148f13e0357418f2de85520e9d44427806cd8269c7f7f2cc6036118265c4a",
+    "probes/original.pp-0.90.0.json": "8bff589e52f9d13a09212fac55d19d908f6c1e12e282d47d1238c0ae4bbb6d3b"
+  }
+}

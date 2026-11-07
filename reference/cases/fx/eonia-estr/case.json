@@ -1,0 +1,19 @@
+{
+  "id": "fx/eonia-estr",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "eonia-estr.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/eonia-estr": "eonia-estr.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "eonia-estr.pp-0.90.0.json": "oracle/eonia-estr"
+  },
+  "sha256": {
+    "eonia-estr.pp-0.90.0.json": "e8020536c300726e410ac6c44a4cfb750d32d05154ce8e3c802595245a19f8ee"
+  }
+}

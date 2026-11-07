@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-explicit",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-csv-explicit.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-csv-explicit": "native-csv-explicit.comparison.json"
+  },
+  "legacyPaths": {
+    "native-csv-explicit.comparison.json": "comparison/native-csv-explicit"
+  },
+  "sha256": {
+    "native-csv-explicit.comparison.json": "8d748d07b5094114a2c8edde7de5f9943bf2fde856a06c74a2da68b2fa634d70"
+  }
+}

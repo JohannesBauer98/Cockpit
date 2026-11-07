@@ -1,0 +1,41 @@
+{
+  "id": "pdf/volksbankwien",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Kauf01.txt",
+    "synthetic-positive-dividend.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/synthetic-positive-dividend": "synthetic-positive-dividend.txt",
+    "oracle/synthetic": "synthetic.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "volksbankwien/Dividende01.txt": "input/Dividende01",
+    "volksbankwien/Kauf01.txt": "input/Kauf01",
+    "volksbankwien/NOTICE.md": "metadata/NOTICE.md",
+    "volksbankwien/native.comparison.json": "comparison/native",
+    "volksbankwien/original.pp-0.90.0.json": "oracle/original",
+    "volksbankwien/synthetic-positive-dividend.txt": "input/synthetic-positive-dividend",
+    "volksbankwien/synthetic.pp-0.90.0.json": "oracle/synthetic"
+  },
+  "sha256": {
+    "Dividende01.txt": "bba04c54591b2860d682257e200365fd843be1bb4116628a09b4a3494282260b",
+    "Kauf01.txt": "b1ee3746552c0f27b1bb9ea3117cdffc9212f1f7d53826b685215f9f5fac80c5",
+    "NOTICE.md": "8ffeb8a120143dce111a5708346490c16c9fb9930ac0e99666d585bd869805bd",
+    "native.comparison.json": "d262fcbea130c5220fd84717a5b9c797b7cea617f22488a6ceda99239d013f66",
+    "original.pp-0.90.0.json": "a388c9eecc26139acf17008d675462eda8050da4cf738f781e7390ab7ba51a33",
+    "synthetic-positive-dividend.txt": "19a14bd4f383f8780ae2dc50f48ac4b8146835b9a73b302467f052b157625772",
+    "synthetic.pp-0.90.0.json": "a2b345f01cc399e491ea08d9cbab861b92a506260f4188a7e9d9361b22f13a61"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "fx/ecb-sdmx-index",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "ecb-sdmx-index.xml"
+  ],
+  "oracle": "ecb-sdmx-index.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ecb-sdmx-index": "ecb-sdmx-index.pp-0.90.0.json",
+    "input/ecb-sdmx-index": "ecb-sdmx-index.xml"
+  },
+  "legacyPaths": {
+    "ecb-sdmx-index.pp-0.90.0.json": "oracle/ecb-sdmx-index",
+    "ecb-sdmx-index.xml": "input/ecb-sdmx-index"
+  },
+  "sha256": {
+    "ecb-sdmx-index.pp-0.90.0.json": "5098c0d0d61366a5738a1ba1daebbfbd055b40d78156835a9592f365e85a2f53",
+    "ecb-sdmx-index.xml": "03169348d65cfa2c93ca0b8d07fd9bc4411d56877f5d591c3abb3a5d47baacfd"
+  }
+}

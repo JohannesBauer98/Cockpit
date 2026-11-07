@@ -1,0 +1,19 @@
+{
+  "id": "transfers/transfer-in-before-out-group-fx",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "transfer-in-before-out-group-fx.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-in-before-out-group-fx": "transfer-in-before-out-group-fx.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "transfer-in-before-out-group-fx.pp-0.90.0.json": "oracle/transfer-in-before-out-group-fx"
+  },
+  "sha256": {
+    "transfer-in-before-out-group-fx.pp-0.90.0.json": "aedb65df1a8fb821b5d8586eaf8b9bc1b063b0d35b7ee49e8db4f4925a55e77c"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "market/finnhub-quandl-fixtures",
+  "module": "market",
+  "suite": "market.finnhubquandl",
+  "inputs": [],
+  "oracle": "finnhub-quandl-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/finnhub-quandl-fixtures.json": "finnhub-quandl-fixtures.json",
+    "oracle/finnhub-quandl-fixtures": "finnhub-quandl-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "finnhub-quandl-fixtures.json": "metadata/finnhub-quandl-fixtures.json",
+    "finnhub-quandl-fixtures.pp-0.90.0.json": "oracle/finnhub-quandl-fixtures"
+  },
+  "sha256": {
+    "finnhub-quandl-fixtures.json": "938a52a25063ee2c131efbe9d995b2de588408f1c4bb06435581a00e3e32ef71",
+    "finnhub-quandl-fixtures.pp-0.90.0.json": "1cae6ea4ff212cd8b0b571ab1f5d466ba4cc66618df24c01b019458eb830ea7d"
+  }
+}

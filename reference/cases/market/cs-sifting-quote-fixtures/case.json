@@ -1,0 +1,22 @@
+{
+  "id": "market/cs-sifting-quote-fixtures",
+  "module": "market",
+  "suite": "market.cssiftingquote",
+  "inputs": [],
+  "oracle": "cs-sifting-quote-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/cs-sifting-quote-fixtures.json": "cs-sifting-quote-fixtures.json",
+    "oracle/cs-sifting-quote-fixtures": "cs-sifting-quote-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "cs-sifting-quote-fixtures.json": "metadata/cs-sifting-quote-fixtures.json",
+    "cs-sifting-quote-fixtures.pp-0.90.0.json": "oracle/cs-sifting-quote-fixtures"
+  },
+  "sha256": {
+    "cs-sifting-quote-fixtures.json": "c943bd97520e37f1726370cd12a20ac54ed7c9d9957f20c9ad6bcd63fc52d14b",
+    "cs-sifting-quote-fixtures.pp-0.90.0.json": "252d7452fe009d57aced34f3fc26af86fa8e269daaa194ef66e9d408600424b9"
+  }
+}

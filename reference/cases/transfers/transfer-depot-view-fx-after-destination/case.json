@@ -1,0 +1,19 @@
+{
+  "id": "transfers/transfer-depot-view-fx-after-destination",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "transfer-depot-view-fx-after-destination.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-depot-view-fx-after-destination": "transfer-depot-view-fx-after-destination.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "transfer-depot-view-fx-after-destination.pp-0.90.0.json": "oracle/transfer-depot-view-fx-after-destination"
+  },
+  "sha256": {
+    "transfer-depot-view-fx-after-destination.pp-0.90.0.json": "8ed12c1e6a680d3282aeb1d98b563a720eb2caf4962368a7dc6248be6c66217e"
+  }
+}

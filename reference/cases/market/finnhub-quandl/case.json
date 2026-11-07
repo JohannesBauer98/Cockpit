@@ -1,0 +1,19 @@
+{
+  "id": "market/finnhub-quandl",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-finnhub-quandl.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-finnhub-quandl": "native-finnhub-quandl.comparison.json"
+  },
+  "legacyPaths": {
+    "native-finnhub-quandl.comparison.json": "comparison/native-finnhub-quandl"
+  },
+  "sha256": {
+    "native-finnhub-quandl.comparison.json": "2c876c594346cf0a4d27c3cb3afc20aaf0f5f48c1511fbfcf047945ea310c7c5"
+  }
+}

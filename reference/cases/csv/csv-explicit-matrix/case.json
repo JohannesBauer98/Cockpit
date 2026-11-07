@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-explicit-matrix",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "csv-explicit-matrix.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/csv-explicit-matrix": "csv-explicit-matrix.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "csv-explicit-matrix.pp-0.90.0.json": "oracle/csv-explicit-matrix"
+  },
+  "sha256": {
+    "csv-explicit-matrix.pp-0.90.0.json": "f70b8b916c72641cffd8be1f1c8961d833babbc8eff345d6d0fbba0758eae1c3"
+  }
+}

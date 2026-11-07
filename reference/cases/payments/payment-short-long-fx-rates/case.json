@@ -1,0 +1,21 @@
+{
+  "id": "payments/payment-short-long-fx-rates",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-short-long-fx-rates.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/payment-short-long-fx-rates": "payment-short-long-fx-rates.xml"
+  },
+  "legacyPaths": {
+    "payment-short-long-fx-rates.xml": "input/payment-short-long-fx-rates"
+  },
+  "sha256": {
+    "payment-short-long-fx-rates.xml": "30bb70ee4a31af370e35634114f43da52f4ac6538aa719e49761d2fa16ac0b61"
+  }
+}

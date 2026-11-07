@@ -1,0 +1,45 @@
+{
+  "id": "pdf/hargreaveslansdownplc",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Verkauf01.txt",
+    "Verkauf02.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "input/Verkauf02": "Verkauf02.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "hargreaveslansdownplc/.gitattributes": "metadata/.gitattributes",
+    "hargreaveslansdownplc/Kauf01.txt": "input/Kauf01",
+    "hargreaveslansdownplc/Kauf02.txt": "input/Kauf02",
+    "hargreaveslansdownplc/NOTICE.md": "metadata/NOTICE.md",
+    "hargreaveslansdownplc/Verkauf01.txt": "input/Verkauf01",
+    "hargreaveslansdownplc/Verkauf02.txt": "input/Verkauf02",
+    "hargreaveslansdownplc/native.comparison.json": "comparison/native",
+    "hargreaveslansdownplc/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360",
+    "Kauf01.txt": "3810652713fdb0a4bf16a06890e94ff77b154b427d2b3f29bdfb9b33edf1d7b8",
+    "Kauf02.txt": "5357823b127581a7a86937d3a52f16f378f5feb09645376651d05b26aaca4822",
+    "NOTICE.md": "72750da3a23e546e74c216cb1cf4ef49d9cfe2b482a53f0e147e3e4775b5a700",
+    "Verkauf01.txt": "f636327f021b45feaefed577bd52426293120bc0c71e08c1694e88a1f280ad99",
+    "Verkauf02.txt": "1e2cf807c1df56a06c0bd7ee84225f3b549e53b3dbf95b50ce68d6722aa4af50",
+    "native.comparison.json": "dced2e879391f0208ea508688ee9ec3f76d5a3d45b5bd52bc09eb462abff2df3",
+    "original.pp-0.90.0.json": "ff11a6a6b2e7c2cfb9c39773b85e2294e1a5f76cc58c9bcb7cab7634b8327cec"
+  }
+}

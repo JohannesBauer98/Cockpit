@@ -1,0 +1,45 @@
+{
+  "id": "pdf/gladbacherbankag",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Kauf01.txt",
+    "Verkauf01.txt",
+    "Verkauf02.txt"
+  ],
+  "oracle": "existing-security.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "input/Verkauf02": "Verkauf02.txt",
+    "oracle/existing-security": "existing-security.pp-0.90.0.json",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "gladbacherbankag/Dividende01.txt": "input/Dividende01",
+    "gladbacherbankag/Kauf01.txt": "input/Kauf01",
+    "gladbacherbankag/NOTICE.md": "metadata/NOTICE.md",
+    "gladbacherbankag/Verkauf01.txt": "input/Verkauf01",
+    "gladbacherbankag/Verkauf02.txt": "input/Verkauf02",
+    "gladbacherbankag/existing-security.pp-0.90.0.json": "oracle/existing-security",
+    "gladbacherbankag/native.comparison.json": "comparison/native",
+    "gladbacherbankag/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Dividende01.txt": "3469031b24f5da218491fdba9da0b18ce6c00bacc2f7b30fd8b1dd31f983706e",
+    "Kauf01.txt": "454cccc181e56d35ea2bd4880cd5b4ee0268953f9e1de0831403c6d00527027e",
+    "NOTICE.md": "c639c8168dea17eb009c1c5368883ca71a4299b995e35bb112864704916caa3c",
+    "Verkauf01.txt": "9b1c088553f601ac7806bbab091363e5dd7a5b33a7fd243340eb9d6e9a68d3d0",
+    "Verkauf02.txt": "facec27ea1157f3ee19adbb477403069ac26c68aecc1ed647e78e41a83001669",
+    "existing-security.pp-0.90.0.json": "989a47924c54213692baa3f3011a56de95abb1ef7be05a78ae275c029650d353",
+    "native.comparison.json": "1d450add393919a2561e05bf9b0966a211e31f06ff83b2100456e6445e1c2298",
+    "original.pp-0.90.0.json": "7ec409ff7d342a7bf42dd501ac9e7cfa5dd83c2153acdf2a510e374e7b40e5a3"
+  }
+}

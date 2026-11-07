@@ -1,0 +1,53 @@
+{
+  "id": "pdf/barclaysbankirelandplc",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "KreditKontoauszug01.txt",
+    "KreditKontoauszug02.txt",
+    "KreditKontoauszug03.txt",
+    "KreditKontoauszug04.txt",
+    "KreditKontoauszug05.txt",
+    "KreditKontoauszug06.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/KreditKontoauszug01": "KreditKontoauszug01.txt",
+    "input/KreditKontoauszug02": "KreditKontoauszug02.txt",
+    "input/KreditKontoauszug03": "KreditKontoauszug03.txt",
+    "input/KreditKontoauszug04": "KreditKontoauszug04.txt",
+    "input/KreditKontoauszug05": "KreditKontoauszug05.txt",
+    "input/KreditKontoauszug06": "KreditKontoauszug06.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "barclaysbankirelandplc/.gitattributes": "metadata/.gitattributes",
+    "barclaysbankirelandplc/KreditKontoauszug01.txt": "input/KreditKontoauszug01",
+    "barclaysbankirelandplc/KreditKontoauszug02.txt": "input/KreditKontoauszug02",
+    "barclaysbankirelandplc/KreditKontoauszug03.txt": "input/KreditKontoauszug03",
+    "barclaysbankirelandplc/KreditKontoauszug04.txt": "input/KreditKontoauszug04",
+    "barclaysbankirelandplc/KreditKontoauszug05.txt": "input/KreditKontoauszug05",
+    "barclaysbankirelandplc/KreditKontoauszug06.txt": "input/KreditKontoauszug06",
+    "barclaysbankirelandplc/NOTICE.md": "metadata/NOTICE.md",
+    "barclaysbankirelandplc/native.comparison.json": "comparison/native",
+    "barclaysbankirelandplc/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360",
+    "KreditKontoauszug01.txt": "2efe6852f8119ca1fcf1de26f671b1837fab29c36ca1e547364704858d9f8870",
+    "KreditKontoauszug02.txt": "377046d422ef60cf7b3414fbad6124623ca5d53078b7edc2ab0ae317319166d8",
+    "KreditKontoauszug03.txt": "6d1f2f538623f4bbc6c0b1e93450a3de4554d99e23b43b75ab44ce6ec381742a",
+    "KreditKontoauszug04.txt": "972bad7ac20ead17db8adf34575ffaafb48b05b48aca2b84f208b3275cc8ffab",
+    "KreditKontoauszug05.txt": "62e6207ad58699ac50b24c3bf27324d8f7f29f4b4210b09a7201490aeec9fdd4",
+    "KreditKontoauszug06.txt": "eadc1d15c41ab45dc1b6193d1dfc000d62ba3882608dc079d51827998ad6f7df",
+    "NOTICE.md": "470074c54db3929d4e76eb4d52615204cb1cecce854406297c84926561a37e6b",
+    "native.comparison.json": "543aa58a9857dc09491c5d351a8408ddf23059dc2fa78ca3934a48734eaf8057",
+    "original.pp-0.90.0.json": "288ed36cc8a3642b8878feaae232d0dd45c9a2d3d5194fcb78be3d378f970886"
+  }
+}

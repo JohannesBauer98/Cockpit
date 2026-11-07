@@ -1,0 +1,19 @@
+{
+  "id": "performance/short-partial-all-history",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "short-partial-all-history.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-partial-all-history": "short-partial-all-history.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "short-partial-all-history.pp-0.90.0.json": "oracle/short-partial-all-history"
+  },
+  "sha256": {
+    "short-partial-all-history.pp-0.90.0.json": "3e794ee4f6f01c546820ace1e6a80ce0cade08bc91df5d1ae6784dcf9ecacf63"
+  }
+}

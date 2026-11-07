@@ -1,0 +1,19 @@
+{
+  "id": "dividends/dividend-core",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "dividend-core.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dividend-core": "dividend-core.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "dividend-core.pp-0.90.0.json": "oracle/dividend-core"
+  },
+  "sha256": {
+    "dividend-core.pp-0.90.0.json": "abe12490737d3f6821e11ef8c429630b5efda4f6d3f7ba38a01b7723591663a3"
+  }
+}

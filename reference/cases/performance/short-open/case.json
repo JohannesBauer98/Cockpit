@@ -1,0 +1,19 @@
+{
+  "id": "performance/short-open",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "short-open.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-open": "short-open.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "short-open.pp-0.90.0.json": "oracle/short-open"
+  },
+  "sha256": {
+    "short-open.pp-0.90.0.json": "d8b9a651a56fce3654f3dba0efb59a9b79a6f8b137da348101e9daee3616e156"
+  }
+}

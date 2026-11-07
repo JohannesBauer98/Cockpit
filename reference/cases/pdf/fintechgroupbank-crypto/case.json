@@ -1,0 +1,38 @@
+{
+  "id": "pdf/fintechgroupbank-crypto",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FlatExDegiroCryptoKauf01.txt",
+    "FlatExDegiroCryptoVerkauf01.txt",
+    "FlatExDegiroSammelabrechnungCrypto01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/FlatExDegiroCryptoKauf01": "FlatExDegiroCryptoKauf01.txt",
+    "input/FlatExDegiroCryptoVerkauf01": "FlatExDegiroCryptoVerkauf01.txt",
+    "input/FlatExDegiroSammelabrechnungCrypto01": "FlatExDegiroSammelabrechnungCrypto01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-crypto/.gitattributes": "metadata/.gitattributes",
+    "fintechgroupbank-crypto/FlatExDegiroCryptoKauf01.txt": "input/FlatExDegiroCryptoKauf01",
+    "fintechgroupbank-crypto/FlatExDegiroCryptoVerkauf01.txt": "input/FlatExDegiroCryptoVerkauf01",
+    "fintechgroupbank-crypto/FlatExDegiroSammelabrechnungCrypto01.txt": "input/FlatExDegiroSammelabrechnungCrypto01",
+    "fintechgroupbank-crypto/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-crypto/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "FlatExDegiroCryptoKauf01.txt": "0a4735e18ac571b9a2c8b6a9147b6148cfb535f5b9df17ed52794eaa635ff566",
+    "FlatExDegiroCryptoVerkauf01.txt": "c65780d34d5092014c2a44b24c240060a83b405748ba09704462534e2d058557",
+    "FlatExDegiroSammelabrechnungCrypto01.txt": "d80195659aa21046f38fe08d8562fc6d2fdef37a1b40c85a2d659c54be3bc3f0",
+    "NOTICE.md": "3b539fa36d956b0621536c8aba4a2ad3f5f0098ad288e5d0d4d8884f03b53e2e",
+    "original.pp-0.90.0.json": "fc99b87d38409eff5e244fe1af69b68c7aaf9b7e21cd59857acbaee7c472b19a"
+  }
+}

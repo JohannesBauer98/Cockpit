@@ -1,0 +1,21 @@
+{
+  "id": "csv/synthetic-csv-fx-buy",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "synthetic-csv-fx-buy.csv"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/synthetic-csv-fx-buy": "synthetic-csv-fx-buy.csv"
+  },
+  "legacyPaths": {
+    "importers/synthetic-csv-fx-buy.csv": "input/synthetic-csv-fx-buy"
+  },
+  "sha256": {
+    "synthetic-csv-fx-buy.csv": "49c2f79f72518145d738a624f5846d095e22226c146c4fd8c925cbf489163f80"
+  }
+}

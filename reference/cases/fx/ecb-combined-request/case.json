@@ -1,0 +1,19 @@
+{
+  "id": "fx/ecb-combined-request",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/ecb-combined-request.json": "ecb-combined-request.json"
+  },
+  "legacyPaths": {
+    "ecb-combined-request.json": "metadata/ecb-combined-request.json"
+  },
+  "sha256": {
+    "ecb-combined-request.json": "b3c6bd9fd82a2a5ef433f0a9615ef1bf47bc5787b0cbbb6822bbf445d279367a"
+  }
+}

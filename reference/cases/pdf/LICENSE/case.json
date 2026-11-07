@@ -1,0 +1,21 @@
+{
+  "id": "pdf/LICENSE",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "LICENSE-PP.txt"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/LICENSE-PP": "LICENSE-PP.txt"
+  },
+  "legacyPaths": {
+    "importers/LICENSE-PP.txt": "input/LICENSE-PP"
+  },
+  "sha256": {
+    "LICENSE-PP.txt": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0"
+  }
+}

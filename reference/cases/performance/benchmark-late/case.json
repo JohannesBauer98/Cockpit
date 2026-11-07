@@ -1,0 +1,24 @@
+{
+  "id": "performance/benchmark-late",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "benchmark-late.xml"
+  ],
+  "oracle": "benchmark-late.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/benchmark-late": "benchmark-late.pp-0.90.0.json",
+    "input/benchmark-late": "benchmark-late.xml"
+  },
+  "legacyPaths": {
+    "benchmark-late.pp-0.90.0.json": "oracle/benchmark-late",
+    "benchmark-late.xml": "input/benchmark-late"
+  },
+  "sha256": {
+    "benchmark-late.pp-0.90.0.json": "6210179c551a87ccb2b6ff13f5b289409f6c6c80d7fefce66821b337cc76ba52",
+    "benchmark-late.xml": "63fb0164d0d29d9085a8d44e52919050f235988decccf0fee2c0b2dee9eeda95"
+  }
+}

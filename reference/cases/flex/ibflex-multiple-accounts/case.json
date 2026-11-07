@@ -1,0 +1,19 @@
+{
+  "id": "flex/ibflex-multiple-accounts",
+  "module": "io",
+  "suite": "io.nativeimport",
+  "inputs": [],
+  "oracle": "ibflex-multiple-accounts.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ibflex-multiple-accounts": "ibflex-multiple-accounts.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "ibflex-multiple-accounts.pp-0.90.0.json": "oracle/ibflex-multiple-accounts"
+  },
+  "sha256": {
+    "ibflex-multiple-accounts.pp-0.90.0.json": "27acf8f1d9a38ca6d785ff7da051ae600c98aec436d23d19d23a4b9e0358b519"
+  }
+}

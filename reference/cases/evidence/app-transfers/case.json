@@ -1,0 +1,19 @@
+{
+  "id": "evidence/app-transfers",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-app-transfers.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-app-transfers": "native-app-transfers.comparison.json"
+  },
+  "legacyPaths": {
+    "native-app-transfers.comparison.json": "comparison/native-app-transfers"
+  },
+  "sha256": {
+    "native-app-transfers.comparison.json": "8d8caa3ee01ca2d867f6ba8aedc56313a72cef1ba84e06e424f6cb38a77c370d"
+  }
+}

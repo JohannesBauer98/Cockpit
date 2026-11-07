@@ -1,0 +1,24 @@
+{
+  "id": "performance/benchmark-period",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "benchmark-period.xml"
+  ],
+  "oracle": "benchmark-period.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/benchmark-period": "benchmark-period.pp-0.90.0.json",
+    "input/benchmark-period": "benchmark-period.xml"
+  },
+  "legacyPaths": {
+    "benchmark-period.pp-0.90.0.json": "oracle/benchmark-period",
+    "benchmark-period.xml": "input/benchmark-period"
+  },
+  "sha256": {
+    "benchmark-period.pp-0.90.0.json": "c8eaf3a4d0210e75c487df39dbf395df14abf5a3fecf082571aaafa4077d16db",
+    "benchmark-period.xml": "bd1385d411065bc8d3f15e8c31b699020f60c46baa7dd7ef141921de4c7d3c1c"
+  }
+}

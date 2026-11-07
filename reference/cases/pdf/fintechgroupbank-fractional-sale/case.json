@@ -1,0 +1,35 @@
+{
+  "id": "pdf/fintechgroupbank-fractional-sale",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FlatExDegiroVerkauf03.txt",
+    "FlatExDegiroVerkauf05.txt",
+    "FlatExVerkauf04.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/FlatExDegiroVerkauf03": "FlatExDegiroVerkauf03.txt",
+    "input/FlatExDegiroVerkauf05": "FlatExDegiroVerkauf05.txt",
+    "input/FlatExVerkauf04": "FlatExVerkauf04.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-fractional-sale/FlatExDegiroVerkauf03.txt": "input/FlatExDegiroVerkauf03",
+    "fintechgroupbank-fractional-sale/FlatExDegiroVerkauf05.txt": "input/FlatExDegiroVerkauf05",
+    "fintechgroupbank-fractional-sale/FlatExVerkauf04.txt": "input/FlatExVerkauf04",
+    "fintechgroupbank-fractional-sale/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-fractional-sale/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "FlatExDegiroVerkauf03.txt": "c6a6ee84cc3af48893f402a611d79b5afb66d1c9f28cbdc3dd48f83b551a2383",
+    "FlatExDegiroVerkauf05.txt": "157c6fec7a1b804353432bc830ec089004b3d7e0b7f9b2be1b78896e63d5d519",
+    "FlatExVerkauf04.txt": "bce99246d468eed97712bd7d1330f13b59ddfa534407eb8c786540f4f79b1b14",
+    "NOTICE.md": "a1df41218f7ea378bdde280a80d5fc977dce6ee2d0b3c29ad2cf0cbfc98caee3",
+    "original.pp-0.90.0.json": "64c064f166d050d750c20ec7503146d35a6913b772a136bd0dd76d6fa963a48d"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "scopes/multi-group",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "multi-group.xml"
+  ],
+  "oracle": "multi-group.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/multi-group": "multi-group.pp-0.90.0.json",
+    "input/multi-group": "multi-group.xml"
+  },
+  "legacyPaths": {
+    "multi-group.pp-0.90.0.json": "oracle/multi-group",
+    "multi-group.xml": "input/multi-group"
+  },
+  "sha256": {
+    "multi-group.pp-0.90.0.json": "e93cccf542a24b29577694225ed20ce99780daaeb8e24f303c2e355e8f99690a",
+    "multi-group.xml": "0862049dbfce07e6e3236abbe1e35b4de861c389f83801809e975afebb3f333b"
+  }
+}

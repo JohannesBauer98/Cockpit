@@ -1,0 +1,24 @@
+{
+  "id": "performance/no-quotes",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "no-quotes.xml"
+  ],
+  "oracle": "no-quotes.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/no-quotes": "no-quotes.pp-0.90.0.json",
+    "input/no-quotes": "no-quotes.xml"
+  },
+  "legacyPaths": {
+    "no-quotes.pp-0.90.0.json": "oracle/no-quotes",
+    "no-quotes.xml": "input/no-quotes"
+  },
+  "sha256": {
+    "no-quotes.pp-0.90.0.json": "2846180bf681323a3f065205d2dacec1b48b39e405cfedaddb85c27ea1e52d97",
+    "no-quotes.xml": "d97850de5b3c513301cdd261cbe480bf2750aba79b9373d08f6c62e4b7842455"
+  }
+}

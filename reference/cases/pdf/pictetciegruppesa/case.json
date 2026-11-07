@@ -1,0 +1,50 @@
+{
+  "id": "pdf/pictetciegruppesa",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Kauf03.txt",
+    "Kauf04.txt",
+    "Verkauf01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "input/Kauf03": "Kauf03.txt",
+    "input/Kauf04": "Kauf04.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "pictetciegruppesa/Dividende01.txt": "input/Dividende01",
+    "pictetciegruppesa/Kauf01.txt": "input/Kauf01",
+    "pictetciegruppesa/Kauf02.txt": "input/Kauf02",
+    "pictetciegruppesa/Kauf03.txt": "input/Kauf03",
+    "pictetciegruppesa/Kauf04.txt": "input/Kauf04",
+    "pictetciegruppesa/NOTICE.md": "metadata/NOTICE.md",
+    "pictetciegruppesa/Verkauf01.txt": "input/Verkauf01",
+    "pictetciegruppesa/native.comparison.json": "comparison/native",
+    "pictetciegruppesa/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Dividende01.txt": "207bf731e12f6fa306ac0f9469bfbe30d14414468b92319110517898bac39797",
+    "Kauf01.txt": "a7e04a5e73ba283a2bed4ef961e0d816753080c9ba7260fee47aefc76280c005",
+    "Kauf02.txt": "1197f8207b0d4d1276a4df7720a37f1f2ee95724a6b11e4e06c5844e30b92195",
+    "Kauf03.txt": "f665e541be31704ce4ee013dbd740a6df0a4c0362d5ec228ea1ed86c9185f183",
+    "Kauf04.txt": "e60b465879c9aa175b2df0fd6d861c187180ddfea38b3eec88e7b12e1bb50cd4",
+    "NOTICE.md": "729df0d9389b1deee5fe5b97a590a179c4d32b2bae20c5b33fe69f494a36142c",
+    "Verkauf01.txt": "575e0a349f118648d49c3fdfa459fbc10ee0e944cb40a826ab4a31d5682d887d",
+    "native.comparison.json": "8d7894f58b6035c1d727731803d12aa0aaf8089cf50c6acadf8597883cfebf83",
+    "original.pp-0.90.0.json": "9886662c883e0b297c205ceb29696544a76ab44db2206a554dd9a3622f334ec3"
+  }
+}

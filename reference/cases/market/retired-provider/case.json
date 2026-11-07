@@ -1,0 +1,22 @@
+{
+  "id": "market/retired-provider",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "retired-provider.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/retired-provider.json": "retired-provider.json",
+    "oracle/retired-provider": "retired-provider.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "retired-provider.json": "metadata/retired-provider.json",
+    "retired-provider.pp-0.90.0.json": "oracle/retired-provider"
+  },
+  "sha256": {
+    "retired-provider.json": "f75c2c44a6eea89ea08909660dce7bacd60615c9e4ba93b2b34d14057d07016c",
+    "retired-provider.pp-0.90.0.json": "284f58d1b15eb73bdd018e7e37626f1a1b67a639b68f4ac1efabf8fcf8e7a8e0"
+  }
+}

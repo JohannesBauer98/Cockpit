@@ -1,0 +1,42 @@
+{
+  "id": "pdf/fintechgroupbank-sale-refund",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FlatExDegiroVerkauf02.txt",
+    "FlatExDegiroVerkauf04.txt",
+    "FlatExDegiroVerkauf06.txt",
+    "FlatExVerkauf03.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/FlatExDegiroVerkauf02": "FlatExDegiroVerkauf02.txt",
+    "input/FlatExDegiroVerkauf04": "FlatExDegiroVerkauf04.txt",
+    "input/FlatExDegiroVerkauf06": "FlatExDegiroVerkauf06.txt",
+    "input/FlatExVerkauf03": "FlatExVerkauf03.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-sale-refund/.gitattributes": "metadata/.gitattributes",
+    "fintechgroupbank-sale-refund/FlatExDegiroVerkauf02.txt": "input/FlatExDegiroVerkauf02",
+    "fintechgroupbank-sale-refund/FlatExDegiroVerkauf04.txt": "input/FlatExDegiroVerkauf04",
+    "fintechgroupbank-sale-refund/FlatExDegiroVerkauf06.txt": "input/FlatExDegiroVerkauf06",
+    "fintechgroupbank-sale-refund/FlatExVerkauf03.txt": "input/FlatExVerkauf03",
+    "fintechgroupbank-sale-refund/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-sale-refund/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "FlatExDegiroVerkauf02.txt": "6ec0fbd7032cbcd160e3c62e88dd9cab0a1822326eea3568b26c3bd254c2f8d1",
+    "FlatExDegiroVerkauf04.txt": "b5a3d47ec36a6d162137ada8ab1e614a0ae76d5ede31416a52ff39f8cdd6eaf3",
+    "FlatExDegiroVerkauf06.txt": "b02ac897de66f2ed0d52a364e06810766ffc1b157356f2fcef978e191bf3e849",
+    "FlatExVerkauf03.txt": "030a3d13e71685e9da764024778433403746ec7061830a709891356532d364f3",
+    "NOTICE.md": "82c540a5d0a5aa072b561f5be93fb4f28fc1216d5c6c97b4649765212f81b381",
+    "original.pp-0.90.0.json": "8811be93cb99730439135c768500d696f4a3c172c523775bd739843f11343d6f"
+  }
+}

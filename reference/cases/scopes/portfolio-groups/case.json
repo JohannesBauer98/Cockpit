@@ -1,0 +1,24 @@
+{
+  "id": "scopes/portfolio-groups",
+  "module": "io",
+  "suite": "io.xml.portfoliogroupio",
+  "inputs": [
+    "portfolio-groups.xml"
+  ],
+  "oracle": "portfolio-groups.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/portfolio-groups": "portfolio-groups.pp-0.90.0.json",
+    "input/portfolio-groups": "portfolio-groups.xml"
+  },
+  "legacyPaths": {
+    "portfolio-groups.pp-0.90.0.json": "oracle/portfolio-groups",
+    "portfolio-groups.xml": "input/portfolio-groups"
+  },
+  "sha256": {
+    "portfolio-groups.pp-0.90.0.json": "b912a7961f0c41e6536c4fbaab74d9f24ccae2d9984d5077cf3f86f4f2c426fe",
+    "portfolio-groups.xml": "622e660f2a6be29b3143c0faeec175c85de14dfc7e0e1e2124d52d75e836e2d9"
+  }
+}

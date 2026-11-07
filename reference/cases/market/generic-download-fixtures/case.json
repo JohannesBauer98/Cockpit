@@ -1,0 +1,22 @@
+{
+  "id": "market/generic-download-fixtures",
+  "module": "market",
+  "suite": "market.genericquotedownload",
+  "inputs": [],
+  "oracle": "generic-download-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/generic-download-fixtures.json": "generic-download-fixtures.json",
+    "oracle/generic-download-fixtures": "generic-download-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "generic-download-fixtures.json": "metadata/generic-download-fixtures.json",
+    "generic-download-fixtures.pp-0.90.0.json": "oracle/generic-download-fixtures"
+  },
+  "sha256": {
+    "generic-download-fixtures.json": "ea0a60100d3232bfbf2f35619772b3cbd28995c08aedf3649d1745e418037761",
+    "generic-download-fixtures.pp-0.90.0.json": "3b44ed855463d48761ae751bbfa0836430fd81a08a706e6bfba2b9d241059474"
+  }
+}

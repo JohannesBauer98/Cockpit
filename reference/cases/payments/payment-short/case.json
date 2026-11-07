@@ -1,0 +1,19 @@
+{
+  "id": "payments/payment-short",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "payment-short.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-short": "payment-short.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "payment-short.pp-0.90.0.json": "oracle/payment-short"
+  },
+  "sha256": {
+    "payment-short.pp-0.90.0.json": "5712e375c08fcf230da6f33594b3de1a6c554f2a9dd393f24626205565f961fc"
+  }
+}

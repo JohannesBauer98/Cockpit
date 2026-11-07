@@ -1,0 +1,21 @@
+{
+  "id": "flex/synthetic-flex",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "synthetic-flex.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/synthetic-flex": "synthetic-flex.xml"
+  },
+  "legacyPaths": {
+    "importers/synthetic-flex.xml": "input/synthetic-flex"
+  },
+  "sha256": {
+    "synthetic-flex.xml": "1f86c8ee5d91edc4057c1e408c3da57119dcf60b4594d9d4fd9709b29812b11a"
+  }
+}

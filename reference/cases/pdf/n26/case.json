@@ -1,0 +1,62 @@
+{
+  "id": "pdf/n26",
+  "module": "io",
+  "suite": "io.pdf.n26",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt",
+    "Kontoauszug03.txt",
+    "Kontoauszug04.txt",
+    "Kontoauszug05.txt",
+    "Kontoauszug06.txt",
+    "Kontoauszug07.txt",
+    "Kontoauszug08.txt",
+    "LICENSE-PP.txt"
+  ],
+  "oracle": "n26.pp-0.90.0.json",
+  "comparison": "native-n26.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/n26": "n26.pp-0.90.0.json",
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "input/Kontoauszug03": "Kontoauszug03.txt",
+    "input/Kontoauszug04": "Kontoauszug04.txt",
+    "input/Kontoauszug05": "Kontoauszug05.txt",
+    "input/Kontoauszug06": "Kontoauszug06.txt",
+    "input/Kontoauszug07": "Kontoauszug07.txt",
+    "input/Kontoauszug08": "Kontoauszug08.txt",
+    "input/LICENSE-PP": "LICENSE-PP.txt",
+    "metadata/PROVENANCE.json": "PROVENANCE.json",
+    "comparison/native-n26": "native-n26.comparison.json"
+  },
+  "legacyPaths": {
+    "n26.pp-0.90.0.json": "oracle/n26",
+    "n26/Kontoauszug01.txt": "input/Kontoauszug01",
+    "n26/Kontoauszug02.txt": "input/Kontoauszug02",
+    "n26/Kontoauszug03.txt": "input/Kontoauszug03",
+    "n26/Kontoauszug04.txt": "input/Kontoauszug04",
+    "n26/Kontoauszug05.txt": "input/Kontoauszug05",
+    "n26/Kontoauszug06.txt": "input/Kontoauszug06",
+    "n26/Kontoauszug07.txt": "input/Kontoauszug07",
+    "n26/Kontoauszug08.txt": "input/Kontoauszug08",
+    "n26/LICENSE-PP.txt": "input/LICENSE-PP",
+    "n26/PROVENANCE.json": "metadata/PROVENANCE.json",
+    "native-n26.comparison.json": "comparison/native-n26"
+  },
+  "sha256": {
+    "n26.pp-0.90.0.json": "3e8fd3a7198dabeba0309e84a61a9b3e19af016c1b65e220aa9408f2cdad325c",
+    "Kontoauszug01.txt": "8dd7d76c7c78d3c56bf9bb17b7c383e44de71a2687635a3b16339556dc544136",
+    "Kontoauszug02.txt": "a5fc239faebcbe02489ba2c24b21f15bf12129479fd1146f63b87d8634e49c0f",
+    "Kontoauszug03.txt": "4c55f14983deb3e8715ca3053a71241c448a242f20ffc9c0bbac79f5b441c170",
+    "Kontoauszug04.txt": "796cb8cd47f89666e903652064f9013bbb6fb8e867adf5397cf6cf27b9fcc1a9",
+    "Kontoauszug05.txt": "7a7f675959279dc84c25a14363f178bb66ee66490fcc94e2b3b3471910b0dd88",
+    "Kontoauszug06.txt": "7cd09a0b4c704bfc28a3c9e4f061546176c0b436de40869bc6082e42ac353230",
+    "Kontoauszug07.txt": "c0f6e858f5d61abc9f8a1f55a5f5623928994f9f33c871a21ae33c36d49e1fb5",
+    "Kontoauszug08.txt": "b2b95f286905d55737b69e9d760a07006ccb39ff3d2836d33973601d5e8c50dd",
+    "LICENSE-PP.txt": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "PROVENANCE.json": "c074b1c430bbe14dbdca5251e603b936c4b3379f1f71ebae21c2fa31363619c6",
+    "native-n26.comparison.json": "78218a040f6f055c650f0bd84f220e73ef4370c7a9708a617323206717d62bfa"
+  }
+}

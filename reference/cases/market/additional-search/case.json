@@ -1,0 +1,19 @@
+{
+  "id": "market/additional-search",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-additional-search.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-additional-search": "native-additional-search.comparison.json"
+  },
+  "legacyPaths": {
+    "native-additional-search.comparison.json": "comparison/native-additional-search"
+  },
+  "sha256": {
+    "native-additional-search.comparison.json": "a8c9f2331f46a8ca46e43090b274463dd07bcecba60d044de50af174c556d4d1"
+  }
+}
