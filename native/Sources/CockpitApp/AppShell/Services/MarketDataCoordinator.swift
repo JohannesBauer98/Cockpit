@@ -27,7 +27,11 @@ import UniformTypeIdentifiers
   var exchangeRateTask: Task<Void, Never>?
   @Published var exchangeRatesUpdating = false
   let ppAuthentication: PPAuthentication
-  init(authentication: PPAuthentication) { self.ppAuthentication = authentication }
+  private let quoteDownloads: QuoteDownloads
+  init(authentication: PPAuthentication, quoteDownloads: QuoteDownloads = QuoteDownloads()) {
+    self.ppAuthentication = authentication
+    self.quoteDownloads = quoteDownloads
+  }
   private var activeDatabaseURL: URL? {
     model?.activeDatabaseURL
   }
@@ -137,7 +141,22 @@ import UniformTypeIdentifiers
       }, mode: mode)
   }
   func cancelQuoteUpdate() { quoteTask?.cancel() }
-  private func startQuoteUpdate(_ securities: [Security], mode: QuoteUpdateMode) {
+  /// Opening a database is the trigger; ordinary reloads and recalculations do not fetch again.
+  func updateQuotesAfterOpening() {
+    let securities = document.securities.filter {
+      $0.retired != true
+        && (($0.feed ?? "MANUAL") != "MANUAL" || canRequestLatestQuote(for: $0))
+    }
+    guard !securities.isEmpty else {
+      quoteWarnings = quoteFreshnessWarnings(document.securities, asOf: quoteDownloads.today())
+      return
+    }
+    startQuoteUpdate(securities, mode: .both, automatic: true)
+  }
+
+  private func startQuoteUpdate(_ securities: [Security], mode: QuoteUpdateMode,
+    automatic: Bool = false)
+  {
     guard databaseReady, !quoteUpdating else { return }
     guard !securities.isEmpty else {
       error = L10n.text("None of the selected securities has a matching quote source.")
@@ -148,8 +167,17 @@ import UniformTypeIdentifiers
     quoteTotal = securities.count
     quoteWarnings = []
     let identity = documentIdentity
+    let requestRevision = revision
+    let today = quoteDownloads.today()
     quoteTask = Task {
-      defer { if identity == documentIdentity { quoteUpdating = false } }
+      defer {
+        if identity == documentIdentity {
+          quoteUpdating = false
+          if Task.isCancelled {
+            quoteWarnings = quoteFreshnessWarnings(document.securities, asOf: today)
+          }
+        }
+      }
       var histories: [(Security, QuoteResult)] = []
       var latestQuotes: [(Security, LatestQuote)] = []
       var messages: [String] = []
@@ -167,10 +195,8 @@ import UniformTypeIdentifiers
           do {
             try Task.checkCancellation()
             let (token, key) = try await access(for: security)
-            let result = try await downloadQuotes(
-              for: security,
-              from: security.prices.map(\.date).max() ?? "2000-01-01",
-              ppAccessToken: token, apiKey: key)
+            let result = try await quoteDownloads.historical(
+              security, quoteHistoryStart(for: security, asOf: today), token, key)
             histories.append((security, result))
             messages += result.warnings.map { "\(security.name): \($0)" }
           } catch is CancellationError {
@@ -186,9 +212,7 @@ import UniformTypeIdentifiers
           do {
             let configured = configuredLatestSecurity(for: security)
             let (token, key) = try await access(for: configured)
-            if let result = try await downloadLatestQuote(
-              for: security,
-              ppAccessToken: token, apiKey: key)
+            if let result = try await quoteDownloads.latest(security, token, key)
             {
               latestQuotes.append((security, result))
               messages += result.warnings.map {
@@ -209,6 +233,11 @@ import UniformTypeIdentifiers
       guard identity == documentIdentity else { return }
       guard !Task.isCancelled else {
         status = L10n.text("Quote retrieval canceled")
+        return
+      }
+      guard revision == requestRevision else {
+        quoteWarnings = [L10n.text(
+          "The portfolio changed during quote retrieval. Please retry the update.")]
         return
       }
       var updated = document
@@ -236,14 +265,13 @@ import UniformTypeIdentifiers
             throw MarketDataError.invalid(L10n.text("The security has been removed."))
           }
           let previous = updated.securities[index]
-          try mergeDownloadedQuotes(result, snapshot: security, into: &updated.securities[index])
+          try mergeDownloadedQuotes(result, snapshot: security, into: &updated.securities[index], today: today)
           if previous != updated.securities[index] {
             accepted.insert(security.id)
             historyCount += result.prices.count
           }
         } catch { messages.append("\(security.name): \(error.localizedDescription)") }
       }
-      quoteWarnings = messages
       var saved = true
       if !accepted.isEmpty {
         saved = saveDocument(
@@ -254,10 +282,12 @@ import UniformTypeIdentifiers
             "Quotes saved for %3$@ securities: %1$@ historical, %2$@ latest",
             String(historyCount), String(latestCount), String(accepted.count))
         )
+        if !saved { messages.append(L10n.text("The downloaded quotes could not be saved. Please retry the update.")) }
       } else {
         status = L10n.text("No new quotes saved")
-        if !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
+        if !automatic && !messages.isEmpty { error = messages.prefix(12).joined(separator: "\n") }
       }
+      quoteWarnings = messages + quoteFreshnessWarnings(document.securities, asOf: today)
       marketDataActivity.quotes.finish(
         at: Date(), succeeded: saved && messages.isEmpty,
         changed: saved && !accepted.isEmpty)
