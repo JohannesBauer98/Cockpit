@@ -1,3 +1,3 @@
 # PDF checks
 
-`Adapters/` mirrors the provider families in `native/Sources/PortfolioIO/PDF/Adapters`. `PDFCorpusChecks.swift` compares transaction and unit results with the recorded reference corpus.
+`Adapters/` mirrors the provider families in `native/Modules/Importers/PDF`. `PDFCorpusChecks.swift` compares transaction and unit results with the recorded reference corpus.

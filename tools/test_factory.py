@@ -16,7 +16,7 @@ def load(name):
 class FactoryTests(unittest.TestCase):
     def test_pdf_is_scoped(self):
         planner=load('affected-checks')
-        matrix=planner.plan(['native/Sources/PortfolioIO/PDF/NewBank/Parser.swift'])
+        matrix=planner.plan(['native/Modules/Importers/PDF/NewBank/Parser.swift'])
         self.assertEqual(matrix, {'include':[{'module':'io','views':False,'package':False}]})
 
     def test_high_risk_expands(self):
@@ -60,6 +60,25 @@ class FactoryTests(unittest.TestCase):
             generator.generate()
             self.assertIn('NewBankSuite.self', path.with_name('IOSuites.swift').read_text())
             generator.generate(check=True)
+
+    def test_pdf_registry_is_fresh(self):
+        load('generate-pdf-registry').generate(check=True)
+
+    def test_pdf_registry_discovers_new_provider_and_rejects_duplicate_priority(self):
+        import tempfile
+        generator=load('generate-pdf-registry')
+        with tempfile.TemporaryDirectory() as temporary:
+            generator.ROOT=Path(temporary)
+            directory=generator.ROOT/'native/Modules/Importers/PDF'
+            directory.mkdir(parents=True)
+            (directory/'One.swift').write_text('public struct One: PDFAdapter {\n  public static let id = "one"\n  public static let priority = 10\n}\n')
+            generator.generate()
+            (directory/'Two.swift').write_text('public struct Two: PDFAdapter {\n  public static let id = "two"\n  public static let priority = 20\n}\n')
+            with self.assertRaisesRegex(SystemExit,'Stale PDF registry'):generator.generate(check=True)
+            generator.generate()
+            self.assertIn('Two.self',(directory/'PDFAdapterRegistry.swift').read_text())
+            (directory/'Two.swift').write_text((directory/'Two.swift').read_text().replace('priority = 20','priority = 10'))
+            with self.assertRaisesRegex(SystemExit,'Duplicate PDF'):generator.generate()
 
 
 if __name__=='__main__':

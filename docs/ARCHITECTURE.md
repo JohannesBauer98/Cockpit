@@ -70,3 +70,9 @@ See [Import coverage and boundaries](IMPORT_GAPS.md) for format contracts and [V
 ## Factory verification boundary
 
 `factory/ownership.json` is the path-to-module contract used by `tools/affected-checks.py` and the CI plan job. Module-local check types implement `CheckSuite`; generated registries compose those types without naming individual suites in the runner. View smoke scenarios use `ViewCheckSuite` and a generated registry. The full gate retains the same summary format required by release tooling.
+
+## Import target boundaries
+
+`ImportKit` depends only on `PortfolioCore` and owns contexts, previews, batch models, reconciliation metadata, exact decimal import helpers and layout normalization. `PDFAdapters` depends only on `ImportKit` and `PortfolioCore`; one aggregate target contains the provider folders and shared legacy layout families. `PortfolioIO` composes its generated registry, selection-time reconciliation and XML-safe document application. Its public imports remain available to app and CLI consumers through re-exports.
+
+The registry generator orders local adapter declarations by explicit priority. Adding a provider does not edit dispatch source or the package manifest. Both check runners and app builds reject a stale registry. Native routing goldens cover every public text sample and record full allowed overlaps independently of financial PP expected values.

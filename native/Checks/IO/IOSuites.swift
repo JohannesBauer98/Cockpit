@@ -52,6 +52,7 @@ enum IOSuites {
     DeutscheBankCheckSuite.self,
     DirectaSimCheckSuite.self,
     Direkt1822BankCheckSuite.self,
+    PDFDispatchCheckSuite.self,
     DKBCheckSuite.self,
     DreiBankenEDVCheckSuite.self,
     DZBankGroupCheckSuite.self,

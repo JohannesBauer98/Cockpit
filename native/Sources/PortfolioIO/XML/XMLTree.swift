@@ -1,12 +1,9 @@
+import ImportKit
 import Foundation
 #if canImport(FoundationXML)
 import FoundationXML
 #endif
 
-public enum PortfolioIOError: Error, LocalizedError {
-    case invalid(String)
-    public var errorDescription: String? { switch self { case .invalid(let message): return message } }
-}
 
 final class XMLNodeModel {
     var name: String
@@ -101,20 +98,7 @@ final class XMLGraph {
     func referencedID(_ node: XMLNodeModel?) throws -> String? { try resolve(node)?.identifier }
 }
 
-func required(_ value: String?, _ label: String) throws -> String {
-    guard let value, !value.isEmpty else { throw PortfolioIOError.invalid("\(label) fehlt") }; return value
-}
-func scaled(_ text: String?, exponent: Int16) throws -> String {
-    let input = text ?? "0"
-    guard input.range(of: "^[+-]?[0-9]+(?:\\.[0-9]+)?$", options: .regularExpression) != nil, var number = Decimal(string: input, locale: Locale(identifier: "en_US_POSIX")) else { throw PortfolioIOError.invalid("Ungültige Dezimalzahl: \(input)") }
-    var result = Decimal()
-    guard NSDecimalMultiplyByPowerOf10(&result, &number, exponent, .plain) == .noError else { throw PortfolioIOError.invalid("Dezimalzahl außerhalb des exakten Wertebereichs") }
-    return NSDecimalNumber(decimal: result).stringValue
-}
-func scaledInteger(_ text: String, exponent: Int16) throws -> String {
-    let value = try scaled(text, exponent: exponent)
-    guard !value.contains(".") else { throw PortfolioIOError.invalid("Zahl nicht im PP-Maßstab darstellbar: \(text)") }; return value
-}
+
 func xmlEscape(_ string: String, attribute: Bool = false) -> String {
     let result = string.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;").replacingOccurrences(of: ">", with: "&gt;")
     return attribute ? result.replacingOccurrences(of: "\"", with: "&quot;").replacingOccurrences(of: "\n", with: "&#10;").replacingOccurrences(of: "\r", with: "&#13;") : result

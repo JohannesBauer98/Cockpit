@@ -11,3 +11,5 @@ This Swift module exchanges portfolio and transaction data. It depends on Portfo
 | [Import](Import/README.md) | Shared preview, validation, and batch reconciliation |
 
 Run the IO and persistence checks from the repository root with `PP_CHECK_MODULES=io,persistence python3 tools/check-native.py`.
+
+PDF implementation and shared preview types live in the `PDFAdapters` and `ImportKit` targets under `native/Modules/Importers/`. This target re-exports the existing public import interface and owns interchange composition and XML-safe document application.

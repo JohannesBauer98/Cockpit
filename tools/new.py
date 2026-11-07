@@ -30,10 +30,22 @@ def create(template,name,module,suite):
             for a,b in values.items():text=text.replace(a,b)
             path.write_text(text)
         if '{{TYPE}}' in path.name:path.rename(path.with_name(path.name.replace('{{TYPE}}',values['{{TYPE}}'])))
-    if template=='case':
-        manifest=target/'case.json';spec=json.loads(manifest.read_text())
-        spec['files']['metadata/guide']='AGENTS.md'
-        spec['sha256']={file:hashlib.sha256((target/file).read_bytes()).hexdigest() for file in spec['files'].values()}
+    case_target=target if template=='case' else None
+    if template=='pdf-adapter':
+        checks=ROOT/'native/Checks/IO/PDF/Adapters'/name
+        case_target=ROOT/'reference/cases/pdf'/name
+        if checks.exists() or case_target.exists():
+            shutil.rmtree(target)
+            raise ValueError('The check or reference work package already exists.')
+        checks.mkdir(parents=True)
+        case_target.mkdir(parents=True)
+        shutil.move(target/'CheckSuite.swift.template', checks/(kind+'Checks.swift'))
+        shutil.move(target/'case.json.template', case_target/'case.json')
+        shutil.move(target/'input.txt.template', case_target/'input.txt')
+    if case_target is not None:
+        manifest=case_target/'case.json';spec=json.loads(manifest.read_text())
+        if (case_target/'AGENTS.md').is_file():spec['files']['metadata/guide']='AGENTS.md'
+        spec['sha256']={file:hashlib.sha256((case_target/file).read_bytes()).hexdigest() for file in spec['files'].values()}
         manifest.write_text(json.dumps(spec,indent=2)+'\n')
     return target
 
