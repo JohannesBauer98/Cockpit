@@ -99,6 +99,7 @@ private let positionColumns = [
   "ticker": "Ticker-Symbol", "name": "Wertpapiername", "value": "Wert",
   "currency": "Währung", "shares": "Stück", "note": "Notiz", "quoteDate": "Kursdatum",
   "quote": "Kurs", "account": "Konto", "portfolio": "Depot",
+  "gross": "Bruttobetrag", "currencyGross": "Währung Bruttobetrag", "exchangeRate": "Wechselkurs",
 ]
 
 /// Each accepted row yields a BUY with a paired cash debit and may add a historical quote.
@@ -130,7 +131,8 @@ public func parsePositionCSV(
     let custom = mapping.columns.filter { !$0.value.isEmpty }
     var fields = positionColumns.merging(custom) { _, new in new }
     let indices = Dictionary(uniqueKeysWithValues: headers.enumerated().map { ($0.element, $0.offset) })
-    let aliases = ["date": ["Datum Wert"], "quote": ["Schluss", "Schlusskurs", "Close"]]
+    let aliases = ["date": ["Datum Wert"], "quote": ["Schluss", "Schlusskurs", "Close"],
+                   "currencyGross": ["Bruttowährung"]]
     for (key, alternatives) in aliases where custom[key] == nil && fields[key].flatMap({ indices[$0] }) == nil {
       let matches = alternatives.filter { indices[$0] != nil }
       guard matches.count <= 1 else {
@@ -210,12 +212,22 @@ public func parsePositionCSV(
         let context = ImportContext(
           accountId: account.id, portfolioId: portfolio.id, baseCurrency: document.baseCurrency,
           existingSecurities: working, accountCurrency: account.currency)
+        let gross = value("gross"), grossCurrency = value("currencyGross"), rate = value("exchangeRate")
+        let rateOnly = gross.isEmpty && grossCurrency.isEmpty && !rate.isEmpty
+        var conversion = rateOnly ? nil : try csvExplicitFXUnit(
+          type: "BUY", currency: currency, amount: amount, units: [], gross: gross,
+          grossCurrency: grossCurrency, exchangeRate: rate, locale: locale)
         var security = try importSecurity(
           &candidate, context, name: name, isin: isin, wkn: wkn.isEmpty ? nil : wkn,
-          ticker: ticker, currency: currency)
+          ticker: ticker, currency: conversion?.forexCurrency ?? currency)
         let isNew = !candidate.securities.isEmpty
         if isNew { security.feed = nil }
-        guard security.currency == currency else {
+        if rateOnly {
+          conversion = try csvRateOnlyUnit(
+            type: "BUY", currency: currency, amount: amount, units: [],
+            securityCurrency: security.currency, exchangeRate: rate, locale: locale)
+        }
+        guard security.currency == (conversion?.forexCurrency ?? currency) else {
           throw PortfolioIOError.invalid("Abweichende Wertpapierwährung benötigt belegte Umrechnung")
         }
         if let price {
@@ -232,6 +244,7 @@ public func parsePositionCSV(
         try appendImportTransaction(
           &candidate, context, type: "BUY", date: transactionDate, amount: amount,
           currency: currency, shares: shares, securityID: security.id,
+          units: conversion.map { [$0] } ?? [],
           note: value("note").isEmpty ? nil : value("note"))
         if let price, let purchase = candidate.transactions.first {
           importedPrices[security.id, default: [:]][price.date] = price.value

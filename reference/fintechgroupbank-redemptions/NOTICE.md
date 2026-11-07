@@ -1,0 +1,7 @@
+These statements come unchanged from the public Portfolio Performance 0.90.0 FinTechGroupBank PDF extractor tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Copyright remains with Andreas Buchen and the Portfolio Performance contributors. See the [EPL-1.0 license](../importers/LICENSE-PP.txt).
+
+The [installed JAR results](original.pp-0.90.0.json) cover redemptions, worthless write-offs and incoming lots. The native comparison enables reconciled redemptions and worthless write-offs. Explicit cash and tax amounts determine a redemption's value. A low-precision unit amount can confirm that value within its printed rounding interval.
+
+Incoming lots use the [independently derived acquisition values](corrected.incoming.json). PP rounds the unit price to cents before multiplying by shares, then truncates fractional cents. For example, the bond fixture prints EUR 25,000 nominal at 30.070360 percent. Multiplication yields EUR 7,517.59, while PP records EUR 7,517.50. The independent runner `tools/oracle/run-fintech-delivery.py` obtains the original JAR results, then uses Python Decimal to multiply the printed price at full precision by the quantity and round once to cents. Both endpoints of the printed-price rounding interval must yield the same cent value. The native preview shows this deviation from PP.
+
+The zero-cash outgoing ETF statement lacks a maturity date and a redemption reason, so its booking type remains unverified.

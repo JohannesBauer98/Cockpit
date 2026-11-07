@@ -1,0 +1,186 @@
+[
+  {
+    "id": "portfolio-rate-only-BUY",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "BUY",
+      "value": "102",
+      "fees": "1",
+      "taxes": "2",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "portfolio-rate-only-SELL",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "SELL",
+      "value": "96",
+      "fees": "1",
+      "taxes": "2",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "portfolio-rate-only-DELIVERY_INBOUND",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "DELIVERY_INBOUND",
+      "value": "102",
+      "fees": "1",
+      "taxes": "2",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "portfolio-rate-only-DELIVERY_OUTBOUND",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "DELIVERY_OUTBOUND",
+      "value": "96",
+      "fees": "1",
+      "taxes": "2",
+      "exchangeRate": "1.25"
+    }
+  },
+  {
+    "id": "amount-implied-BUY",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "BUY",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD"
+    }
+  },
+  {
+    "id": "amount-implied-SELL",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "SELL",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD"
+    }
+  },
+  {
+    "id": "amount-implied-DELIVERY_INBOUND",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "DELIVERY_INBOUND",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD"
+    }
+  },
+  {
+    "id": "amount-implied-DELIVERY_OUTBOUND",
+    "extractor": "portfolio",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "DELIVERY_OUTBOUND",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD"
+    }
+  },
+  {
+    "id": "amount-implied-DIVIDENDS",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "DIVIDENDS",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD"
+    }
+  },
+  {
+    "id": "amount-implied-TAX_REFUND",
+    "extractor": "account",
+    "existingCurrency": "USD",
+    "values": {
+      "date": "2025-02-03",
+      "time": "09:17",
+      "isin": "US0378331005",
+      "name": "Synthetic USD security",
+      "shares": "2",
+      "note": "Synthetic CSV FX",
+      "currency": "EUR",
+      "type": "TAX_REFUND",
+      "value": "99",
+      "gross": "110",
+      "currencyGross": "USD"
+    }
+  }
+]

@@ -10,7 +10,8 @@ public struct CSVMapping: Sendable {
     public var transferTargets: CSVTransferTargets?
     public var accountTarget: Account?
     public var portfolioTarget: Portfolio?
-    public init(columns: [String: String] = [:], delimiter: Character? = nil, decimalSeparator: Character? = nil, transferTargets: CSVTransferTargets? = nil, accountTarget: Account? = nil, portfolioTarget: Portfolio? = nil) { self.columns = columns; self.delimiter = delimiter; self.decimalSeparator = decimalSeparator; self.transferTargets = transferTargets; self.accountTarget = accountTarget; self.portfolioTarget = portfolioTarget }
+    public var namedTargets: CSVNamedTargets?
+    public init(columns: [String: String] = [:], delimiter: Character? = nil, decimalSeparator: Character? = nil, transferTargets: CSVTransferTargets? = nil, accountTarget: Account? = nil, portfolioTarget: Portfolio? = nil, namedTargets: CSVNamedTargets? = nil) { self.columns = columns; self.delimiter = delimiter; self.decimalSeparator = decimalSeparator; self.transferTargets = transferTargets; self.accountTarget = accountTarget; self.portfolioTarget = portfolioTarget; self.namedTargets = namedTargets }
 }
 public func readCSV(_ text: String, delimiter: Character) throws -> [[String]] {
     let input = Array(text.trimmingPrefix("\u{feff}")); var rows: [[String]] = [], row: [String] = [], cell = "", quoted = false, afterQuote = false, index = 0
@@ -40,8 +41,11 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
         }
         for field in ["date", "type", "amount"] { guard headers.contains(columns[field]!) else { throw PortfolioIOError.invalid("Pflichtspalte fehlt: \(columns[field]!)") } }
         func get(_ row: [String], _ key: String) -> String { guard let column = columns[key], let index = headers.firstIndex(of: column), row.indices.contains(index) else { return "" }; return row[index] }
-        let owners = Set(rows.map { get($0, "owner") }.filter { !$0.isEmpty }); guard owners.count <= 1 else { throw PortfolioIOError.invalid("CSV enthält mehrere Konten/Depots. Vor dem Import nach Ziel trennen, um doppelte Gegenbuchungen zu vermeiden.") }
-        if !owners.isEmpty { result.warnings.append("Kontoname wird dem ausgewählten Zielkonto/Depot zugeordnet.") }
+        if mapping.namedTargets == nil {
+            let owners = Set(rows.map { get($0, "owner") }.filter { !$0.isEmpty })
+            guard owners.count <= 1 else { throw PortfolioIOError.invalid("CSV enthält mehrere Konten/Depots. Vor dem Import nach Ziel trennen, um doppelte Gegenbuchungen zu vermeiden.") }
+            if !owners.isEmpty { result.warnings.append("Kontoname wird dem ausgewählten Zielkonto/Depot zugeordnet.") }
+        }
         let aliases = ["KAUF": "BUY", "VERKAUF": "SELL", "EINZAHLUNG": "DEPOSIT", "AUSZAHLUNG": "REMOVAL", "ENTNAHME": "REMOVAL", "DIVIDENDE": "DIVIDENDS", "DIVIDENDEN": "DIVIDENDS", "ZINSEN": "INTEREST", "GEBÜHREN": "FEES", "STEUERN": "TAXES", "STEUERERSTATTUNG": "TAX_REFUND", "EINLIEFERUNG": "DELIVERY_INBOUND", "AUSLIEFERUNG": "DELIVERY_OUTBOUND"]
         let supported: Set<String> = ["BUY", "SELL", "DEPOSIT", "REMOVAL", "DIVIDENDS", "INTEREST", "INTEREST_CHARGE", "FEES", "FEES_REFUND", "TAXES", "TAX_REFUND", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND", "TRANSFER_IN", "TRANSFER_OUT"]
         for (index, row) in rows.enumerated() {
@@ -50,6 +54,13 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                 guard row.count == headers.count else { throw PortfolioIOError.invalid("Falsche Spaltenanzahl") }
                 let rawType = get(row, "type").trimmingCharacters(in: .whitespaces).uppercased(), type = aliases[rawType] ?? rawType
                 guard supported.contains(type) else { throw PortfolioIOError.invalid("Nicht unterstützter Buchungstyp: \(rawType)") }
+                let routing = try mapping.namedTargets?.route(type: type, context: context,
+                    account: get(row, "account"), offsetAccount: get(row, "account2nd"),
+                    portfolio: get(row, "portfolio"), offsetPortfolio: get(row, "portfolio2nd"))
+                let context = routing?.context ?? context
+                let transferTargets = routing == nil ? mapping.transferTargets : routing?.transfer
+                let accountTarget = routing == nil ? mapping.accountTarget : routing?.account
+                let portfolioTarget = routing == nil ? mapping.portfolioTarget : routing?.portfolio
                 let code = try importCurrency(get(row, "currency").isEmpty ? context.baseCurrency : get(row, "currency")), locale = mapping.decimalSeparator == "," ? "de" : mapping.decimalSeparator == "." ? "en" : "auto"
                 let amount = try absolute(importNumber(get(row, "amount"), locale: locale, precision: 2)), shares = try absolute(importNumber(get(row, "shares").isEmpty ? "0" : get(row, "shares"), locale: locale)), date = try importDate(get(row, "date"))
                 var units: [TransactionUnit] = []
@@ -71,15 +82,15 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     }
                 }
                 if ["TRANSFER_IN", "TRANSFER_OUT"].contains(type) {
-                    if case let .accounts(primary, _) = mapping.transferTargets,
-                       let selected = mapping.accountTarget, selected.id != primary.id {
+                    if case let .accounts(primary, _) = transferTargets,
+                       let selected = accountTarget, selected.id != primary.id {
                         throw PortfolioIOError.invalid("Ausgewähltes Konto widerspricht dem primären Übertragskonto")
                     }
-                    if case let .portfolios(primary, _) = mapping.transferTargets,
-                       let selected = mapping.portfolioTarget, selected.id != primary.id {
+                    if case let .portfolios(primary, _) = transferTargets,
+                       let selected = portfolioTarget, selected.id != primary.id {
                         throw PortfolioIOError.invalid("Ausgewähltes Depot widerspricht dem primären Übertragsdepot")
                     }
-                    try appendCSVTransfer(&candidate, context: context, targets: mapping.transferTargets, type: type, date: date, amount: amount, currency: code, shares: shares,
+                    try appendCSVTransfer(&candidate, context: context, targets: transferTargets, type: type, date: date, amount: amount, currency: code, shares: shares,
                         name: get(row, "security"), isin: get(row, "isin"), ticker: get(row, "ticker"), note: get(row, "note"), hasCostFields: !get(row, "fee").isEmpty || !get(row, "tax").isEmpty,
                         gross: get(row, "gross"), grossCurrency: get(row, "currencyGross"), exchangeRate: get(row, "exchangeRate"), locale: locale, ownerName: get(row, "owner"),
                         primaryAccountName: get(row, "account"), secondaryAccountName: get(row, "account2nd"), primaryPortfolioName: get(row, "portfolio"), secondaryPortfolioName: get(row, "portfolio2nd"))
@@ -87,12 +98,12 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     continue
                 }
                 let isPortfolio = ["BUY", "SELL", "DELIVERY_INBOUND", "DELIVERY_OUTBOUND"].contains(type)
-                let selectedAccount: Account? = mapping.accountTarget ?? {
-                    if case let .accounts(primary, _) = mapping.transferTargets { return primary }
+                let selectedAccount: Account? = accountTarget ?? {
+                    if case let .accounts(primary, _) = transferTargets { return primary }
                     return nil
                 }()
-                let selectedPortfolio: Portfolio? = mapping.portfolioTarget ?? {
-                    if case let .portfolios(primary, _) = mapping.transferTargets { return primary }
+                let selectedPortfolio: Portfolio? = portfolioTarget ?? {
+                    if case let .portfolios(primary, _) = transferTargets { return primary }
                     return nil
                 }()
                 if let account = selectedAccount, account.id != context.accountId || account.id.isEmpty {
@@ -106,12 +117,12 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     guard !name.isEmpty else { return }
                     guard let expected, name == expected else { throw PortfolioIOError.invalid("CSV-\(field) stimmt nicht mit dem ausgewählten Ziel überein") }
                 }
-                if case let .accounts(primary, secondary) = mapping.transferTargets,
+                if case let .accounts(primary, secondary) = transferTargets,
                    primary.id != secondary.id, primary.name == secondary.name,
                    !get(row, "account").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     throw PortfolioIOError.invalid("CSV-Kontoname ist bei gleichnamigen ausgewählten Konten mehrdeutig")
                 }
-                if case let .portfolios(primary, secondary) = mapping.transferTargets,
+                if case let .portfolios(primary, secondary) = transferTargets,
                    primary.id != secondary.id, primary.name == secondary.name,
                    !get(row, "portfolio").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     throw PortfolioIOError.invalid("CSV-Depotname ist bei gleichnamigen ausgewählten Depots mehrdeutig")
@@ -136,7 +147,7 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                     units = units.filter { retained.contains($0.type) }.sorted { $0.type == "TAX" && $1.type != "TAX" }
                 }
                 let gross = get(row, "gross"), grossCurrency = get(row, "currencyGross"), exchangeRate = get(row, "exchangeRate")
-                let rateOnly = !isPortfolio && gross.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                let rateOnly = gross.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     && grossCurrency.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     && !exchangeRate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 var fx = rateOnly ? nil : try csvExplicitFXUnit(type: type, currency: code, amount: amount, units: units,
@@ -147,11 +158,11 @@ public func parseCSV(_ text: String, context: ImportContext, mapping: CSVMapping
                 if !retainsSecurity && hasSecurity { candidate.warnings.append("Zeile \(index + 2): PP verknüpft bei \(type) kein Wertpapier; Kennungen werden nicht übernommen.") }
                 let security = !retainsSecurity || !hasSecurity ? nil : try importSecurity(&candidate, context, name: name, isin: isin, ticker: ticker, currency: isPortfolio ? (fx?.forexCurrency ?? code) : code)
                 if rateOnly {
-                    fx = try csvAccountRateOnlyUnit(type: type, currency: code, amount: amount, units: units,
+                    fx = try csvRateOnlyUnit(type: type, currency: code, amount: amount, units: units,
                         securityCurrency: security?.currency, exchangeRate: exchangeRate, locale: locale)
                 }
                 if let fx {
-                    if isPortfolio { units.insert(fx, at: 0) } else { units.append(fx) }
+                    if isPortfolio && !rateOnly { units.insert(fx, at: 0) } else { units.append(fx) }
                     guard security?.currency == fx.forexCurrency else { throw PortfolioIOError.invalid("CSV-FX: Wertpapierwährung muss zur Bruttowährung passen; bei Kontobuchungen muss das Fremdwährungswertpapier bereits vorhanden sein") }
                 } else if hasFXFields, security?.currency != code {
                     throw PortfolioIOError.invalid("CSV: vorhandenes Wertpapier widerspricht der angegebenen Bruttowährung")

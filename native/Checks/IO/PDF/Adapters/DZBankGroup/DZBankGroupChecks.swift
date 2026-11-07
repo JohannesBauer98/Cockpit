@@ -59,8 +59,6 @@ func runDZBankGroupChecks() throws -> Int {
     let guarded = [
         "Aktiensplit01.txt": "Kapitalmaßnahme",
         "Kauf05.txt": "Kurswert",
-        "Verkauf01.txt": "unterschiedliche Konten",
-        "Verkauf04.txt": "unterschiedliche Konten",
         "Umsatzuebersicht17.txt": "Depotübersicht",
     ]
     let fixtureNames = try FileManager.default.contentsOfDirectory(atPath: directory.path)
@@ -72,7 +70,11 @@ func runDZBankGroupChecks() throws -> Int {
     var derived = 0
     var detachedZeroTaxes = 0
     for fixture in original.cases + synthetic.cases {
-        let preview = parsePDFText(try input(fixture.file), context: context)
+        let separateRefund = ["Verkauf01.txt", "Verkauf04.txt"].contains(fixture.file)
+        let counterpart = Account(id: "dz-refund", name: "Tax refund", currency: "EUR")
+        var target = context
+        if separateRefund { target.pdfTransferAccount = counterpart }
+        let preview = parsePDFText(try input(fixture.file), context: target)
         try require(preview.source == "DZ Bank Gruppe" && fixture.errors.isEmpty,
             "DZ Bank Gruppe: Erkennung \(fixture.file) \(preview.source): \(preview.errors)")
         checks += 1
@@ -86,7 +88,8 @@ func runDZBankGroupChecks() throws -> Int {
         }
 
         let primary = preview.transactions.filter { $0.ownerType == "portfolio" || $0.crossEntryId == nil }
-        try require(preview.errors.isEmpty && preview.warnings.isEmpty && (preview.skippedItems ?? []).isEmpty
+        try require(preview.errors.isEmpty && (separateRefund ? !preview.warnings.isEmpty : preview.warnings.isEmpty)
+                && (preview.skippedItems ?? []).isEmpty
                 && primary.count == fixture.transactions.count,
             "DZ Bank Gruppe: Buchungszahl \(fixture.file) \(primary.count)/\(fixture.transactions.count): \(preview.errors)")
         checks += 1
@@ -121,13 +124,22 @@ func runDZBankGroupChecks() throws -> Int {
                         && cash[0].date == actual.date && cash[0].shares == "0" && cash[0].units.isEmpty,
                     "DZ Bank Gruppe: Gegenbuchung \(key)")
             } else {
-                let owner = actual.type.hasPrefix("DELIVERY") ? depot.id : account.id
+                let owner = actual.type.hasPrefix("DELIVERY") ? depot.id
+                    : separateRefund && actual.type == "TAX_REFUND" ? counterpart.id : account.id
                 try require(actual.ownerId == owner && actual.crossEntryId == nil, "DZ Bank Gruppe: Buchungsziel \(key)")
             }
             checks += 1
             if fixture.file.hasPrefix("synthetic-") { derived += 1 } else { compared += 1 }
         }
-        let document = PortfolioDocument(securities: preview.securities, accounts: [account],
+        if separateRefund {
+            guard let refund = preview.transactions.first(where: { $0.type == "TAX_REFUND" }) else {
+                throw CheckFailure(description: "DZ Bank missing separate refund")
+            }
+            try require(preview.linkedBookingIds(including: [refund.id]).count == 3,
+                        "DZ Bank sale sides and the other account's refund are selected together")
+            checks += 1
+        }
+        let document = PortfolioDocument(securities: preview.securities, accounts: separateRefund ? [account, counterpart] : [account],
             portfolios: [depot], transactions: preview.transactions)
         let reread = try parsePortfolioXML(exportPortfolioXML(document))
         let byID = Dictionary(uniqueKeysWithValues: reread.transactions.map { ($0.id, $0) })
@@ -140,9 +152,20 @@ func runDZBankGroupChecks() throws -> Int {
         }, "DZ Bank Gruppe: XML-Rundlauf \(fixture.file)")
         checks += 1
     }
-    try require(compared == 113 && derived == 8 && detachedZeroTaxes == 3,
+    try require(compared == 117 && derived == 8 && detachedZeroTaxes == 3,
         "DZ Bank Gruppe: Vergleichsumfang und drei dokumentierte Nullsteuerabweichungen")
     checks += 1
+
+    for counterpart in [Account?.none, Account(id: account.id, name: "Same account", currency: "EUR"),
+                        Account(id: "dz-refund", name: "Wrong currency", currency: "USD"),
+                        Account(id: "dz-refund", name: "Retired", currency: "EUR", retired: true)] {
+        var target = context
+        target.pdfTransferAccount = counterpart
+        let rejected = parsePDFText(try input("Verkauf01.txt"), context: target)
+        try require(!rejected.errors.isEmpty && rejected.transactions.isEmpty && rejected.securities.isEmpty,
+                    "DZ Bank split cash destinations require a separate active EUR account")
+        checks += 1
+    }
 
     for (name, before, after) in [
         ("Kauf01.txt", "Ausmachender Betrag 5.109,01", "Ausmachender Betrag 5.109,02"),

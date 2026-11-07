@@ -1,0 +1,2071 @@
+{
+  "bank": "fintechgroupbank",
+  "cases": [
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2014-01-28T12:50",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung01.txt",
+          "note": "Transaktion-Nr.: 678984193",
+          "exDate": null,
+          "amount": "589310",
+          "shares": "15000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE0005194062",
+          "wkn": "519406",
+          "securityCurrency": "EUR",
+          "securityName": "BAYWA AG VINK.NA. O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "390",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "100",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2014-01-28T12:58",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung01.txt",
+          "note": "Transaktion-Nr.: 678985130",
+          "exDate": null,
+          "amount": "595480",
+          "shares": "10000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE0008402215",
+          "wkn": "840221",
+          "securityCurrency": "EUR",
+          "securityName": "HANN.RUECK SE NA O.N.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2014-01-28T12:58",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung01.txt",
+          "note": "Transaktion-Nr.: 678985130",
+          "exDate": null,
+          "amount": "594300",
+          "shares": "10000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE0008402215",
+          "wkn": "840221",
+          "securityCurrency": "EUR",
+          "securityName": "HANN.RUECK SE NA O.N.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2014-01-28T12:58",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung01.txt",
+          "note": "Transaktion-Nr.: 678985130",
+          "exDate": null,
+          "amount": "10000",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE0008402215",
+          "wkn": "840221",
+          "securityCurrency": "EUR",
+          "securityName": "HANN.RUECK SE NA O.N.",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FinTechSammelabrechnung01.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2017-11-01T14:41",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301138113",
+          "exDate": null,
+          "amount": "300890",
+          "shares": "455000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000CQ0U7Z4",
+          "wkn": "CQ0U7Z",
+          "securityCurrency": "EUR",
+          "securityName": "CITI.GL.M. CALL19 MGA",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T14:46",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301140879",
+          "exDate": null,
+          "amount": "300080",
+          "shares": "74500000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000CY1SEV5",
+          "wkn": "CY1SEV",
+          "securityCurrency": "EUR",
+          "securityName": "CITI.GL.M. CALL19 NVD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T14:46",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301141388",
+          "exDate": null,
+          "amount": "303990",
+          "shares": "410000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000CY49224",
+          "wkn": "CY4922",
+          "securityCurrency": "EUR",
+          "securityName": "CITI.GL.M. CALL19 AZ5",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T14:48",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301141655",
+          "exDate": null,
+          "amount": "301940",
+          "shares": "287000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000CQ0J2E5",
+          "wkn": "CQ0J2E",
+          "securityCurrency": "EUR",
+          "securityName": "CITI.GL.M. CALL19 XIX",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T14:51",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301143554",
+          "exDate": null,
+          "amount": "301590",
+          "shares": "430000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000CQ0L8X8",
+          "wkn": "CQ0L8X",
+          "securityCurrency": "EUR",
+          "securityName": "CITI.GL.M. CALL19 IUI1",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T14:53",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301143813",
+          "exDate": null,
+          "amount": "301940",
+          "shares": "205000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000TD53H52",
+          "wkn": "TD53H5",
+          "securityCurrency": "EUR",
+          "securityName": "HSBC T+B CALL19 HDI",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T15:09",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301160198",
+          "exDate": null,
+          "amount": "299260",
+          "shares": "247000000000",
+          "fees": "390",
+          "taxes": "0",
+          "isin": "DE000DM6DCB5",
+          "wkn": "DM6DCB",
+          "securityCurrency": "EUR",
+          "securityName": "DEUT.BANK CALL19 MSF",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "390",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T15:30",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301175761",
+          "exDate": null,
+          "amount": "301550",
+          "shares": "228000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000CQ0LAL1",
+          "wkn": "CQ0LAL",
+          "securityCurrency": "EUR",
+          "securityName": "CITI.GL.M. CALL19 MCP",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T15:31",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301175892",
+          "exDate": null,
+          "amount": "301725",
+          "shares": "114500000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000TD53FP5",
+          "wkn": "TD53FP",
+          "securityCurrency": "EUR",
+          "securityName": "HSBC T+B CALL19 FB2A",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-11-01T15:52",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 1301188569",
+          "exDate": null,
+          "amount": "541788",
+          "shares": "124700000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000TD752U9",
+          "wkn": "TD752U",
+          "securityCurrency": "EUR",
+          "securityName": "HSBC T+B CALL19 TL0",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "FinTechSammelabrechnung02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2017-01-02T13:15",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung05.txt",
+          "note": "Transaktion-Nr.: 1147218952",
+          "exDate": null,
+          "amount": "103640",
+          "shares": "175000000000",
+          "fees": "390",
+          "taxes": "0",
+          "isin": "DE000VN4LAU4",
+          "wkn": "VN4LAU",
+          "securityCurrency": "EUR",
+          "securityName": "VONT.FINL PR CALL17 DAX",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "390",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2017-01-02T14:55",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung05.txt",
+          "note": "Transaktion-Nr.: 1147259184",
+          "exDate": null,
+          "amount": "100390",
+          "shares": "125000000000",
+          "fees": "390",
+          "taxes": "0",
+          "isin": "DE000VN547F8",
+          "wkn": "VN547F",
+          "securityCurrency": "EUR",
+          "securityName": "VONT.FINL PR PUT17 DAX",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "390",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2017-01-02T16:00",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung05.txt",
+          "note": "Transaktion-Nr.: 1147293642",
+          "exDate": null,
+          "amount": "123240",
+          "shares": "175000000000",
+          "fees": "390",
+          "taxes": "7620",
+          "isin": "DE000VN4LAU4",
+          "wkn": "VN4LAU",
+          "securityCurrency": "EUR",
+          "securityName": "VONT.FINL PR CALL17 DAX",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "7620",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "390",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2017-01-02T16:07",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung05.txt",
+          "note": "Transaktion-Nr.: 1147294899",
+          "exDate": null,
+          "amount": "84410",
+          "shares": "125000000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "DE000VN547F8",
+          "wkn": "VN547F",
+          "securityCurrency": "EUR",
+          "securityName": "VONT.FINL PR PUT17 DAX",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2017-01-02T16:07",
+          "currency": "EUR",
+          "source": "FinTechSammelabrechnung05.txt",
+          "note": "Transaktion-Nr.: 1147294899",
+          "exDate": null,
+          "amount": "4472",
+          "shares": "125000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000VN547F8",
+          "wkn": "VN547F",
+          "securityCurrency": "EUR",
+          "securityName": "VONT.FINL PR PUT17 DAX",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FinTechSammelabrechnung05.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2022-11-07T17:21",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung03.txt",
+          "note": "Transaktion-Nr.: 2512347917",
+          "exDate": null,
+          "amount": "119",
+          "shares": "119000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000MA5GEG8",
+          "wkn": "MA5GEG",
+          "securityCurrency": "EUR",
+          "securityName": "MS CI.I. CALL23 ABL",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "FEES",
+          "date": "2022-11-07T17:21",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung03.txt",
+          "note": "Transaktion-Nr.: 2512347917",
+          "exDate": null,
+          "amount": "590",
+          "shares": "119000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "DE000MA5GEG8",
+          "wkn": "MA5GEG",
+          "securityCurrency": "EUR",
+          "securityName": "MS CI.I. CALL23 ABL",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FlatExDeGiroSammelabrechnung03.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2023-01-30T15:30",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung04.txt",
+          "note": "Transaktion-Nr.: 3157457617",
+          "exDate": null,
+          "amount": "53400",
+          "shares": "500000000",
+          "fees": "590",
+          "taxes": "0",
+          "isin": "US88579Y1010",
+          "wkn": "851745",
+          "securityCurrency": "USD",
+          "securityName": "3M CO.             DL-,01",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "52810",
+              "forexCurrency": "USD",
+              "forexAmount": "57235",
+              "exchangeRate": "0.9226879746"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "52810",
+          "forexGrossValue": "57235",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.9226879746",
+          "failure": null
+        }
+      ],
+      "file": "FlatExDeGiroSammelabrechnung04.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2025-12-29T08:31",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung06.txt",
+          "note": "Transaktion-Nr.: 4636047412",
+          "exDate": null,
+          "amount": "168396",
+          "shares": "900000000",
+          "fees": "864",
+          "taxes": "5007",
+          "isin": "JE00B2NFTL95",
+          "wkn": "A0V6Z0",
+          "securityCurrency": "EUR",
+          "securityName": "WITR COM.SEC.Z08/UN.IDX",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5007",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "274",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2025-12-29T08:51",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung06.txt",
+          "note": "Transaktion-Nr.: 4666192991",
+          "exDate": null,
+          "amount": "203304",
+          "shares": "15000000000",
+          "fees": "864",
+          "taxes": "0",
+          "isin": "XS2852999775",
+          "wkn": "A4AH1M",
+          "securityCurrency": "EUR",
+          "securityName": "LEVERAGE SHARES GOLD+ ETP",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "274",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "FlatExDeGiroSammelabrechnung06.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2026-01-02T15:30",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682588850",
+          "exDate": null,
+          "amount": "146005",
+          "shares": "12000000000",
+          "fees": "664",
+          "taxes": "931",
+          "isin": "US00130H1059",
+          "wkn": "882177",
+          "securityCurrency": "EUR",
+          "securityName": "AES CORP., THE",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "931",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "74",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-01-02T15:30",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682592903",
+          "exDate": null,
+          "amount": "140500",
+          "shares": "10500000000",
+          "fees": "830",
+          "taxes": "0",
+          "isin": "CA05156V1022",
+          "wkn": "A1W7D4",
+          "securityCurrency": "EUR",
+          "securityName": "AURINIA PHARMACEUTICALS I",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-01-02T15:30",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682595695",
+          "exDate": null,
+          "amount": "150011",
+          "shares": "500000000",
+          "fees": "664",
+          "taxes": "0",
+          "isin": "US11135F1012",
+          "wkn": "A2JG9Z",
+          "securityCurrency": "EUR",
+          "securityName": "BROADCOM INC.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "74",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-01-02T15:32",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682601474",
+          "exDate": null,
+          "amount": "136870",
+          "shares": "4500000000",
+          "fees": "830",
+          "taxes": "0",
+          "isin": "US14174T1079",
+          "wkn": "A11398",
+          "securityCurrency": "EUR",
+          "securityName": "CARETRUST REIT INC.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-01-02T15:32",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682602407",
+          "exDate": null,
+          "amount": "180136",
+          "shares": "200000000",
+          "fees": "664",
+          "taxes": "0",
+          "isin": "US5324571083",
+          "wkn": "858560",
+          "securityCurrency": "EUR",
+          "securityName": "ELI LILLY AND COMPANY",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "74",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-01-02T15:32",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682603713",
+          "exDate": null,
+          "amount": "164987",
+          "shares": "16000000000",
+          "fees": "664",
+          "taxes": "3309",
+          "isin": "US92556V1061",
+          "wkn": "A2QAME",
+          "securityCurrency": "EUR",
+          "securityName": "VIATRIS INC.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "3309",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "74",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-01-02T15:34",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682606959",
+          "exDate": null,
+          "amount": "145088",
+          "shares": "9500000000",
+          "fees": "830",
+          "taxes": "0",
+          "isin": "US83601L1026",
+          "wkn": "A2QHA5",
+          "securityCurrency": "EUR",
+          "securityName": "SOTERA HEALTH COMPANY",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-01-02T15:34",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682608626",
+          "exDate": null,
+          "amount": "138830",
+          "shares": "1000000000",
+          "fees": "830",
+          "taxes": "0",
+          "isin": "US29357K1034",
+          "wkn": "A12D51",
+          "securityCurrency": "EUR",
+          "securityName": "ENOVA INTERNATIONAL INC.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-01-02T15:35",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682610434",
+          "exDate": null,
+          "amount": "143390",
+          "shares": "10000000000",
+          "fees": "830",
+          "taxes": "0",
+          "isin": "KYG6683N1034",
+          "wkn": "A3C82G",
+          "securityCurrency": "EUR",
+          "securityName": "NU HOLDINGS LTD. A",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-01-02T15:35",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682612776",
+          "exDate": null,
+          "amount": "146082",
+          "shares": "13000000000",
+          "fees": "664",
+          "taxes": "0",
+          "isin": "US3453708600",
+          "wkn": "502391",
+          "securityCurrency": "EUR",
+          "securityName": "FORD MOTOR CO.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "74",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-01-02T15:35",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682613610",
+          "exDate": null,
+          "amount": "145564",
+          "shares": "6000000000",
+          "fees": "664",
+          "taxes": "0",
+          "isin": "US4062161017",
+          "wkn": "853986",
+          "securityCurrency": "EUR",
+          "securityName": "HALLIBURTON CO.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "74",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-01-02T15:36",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682615368",
+          "exDate": null,
+          "amount": "145430",
+          "shares": "3000000000",
+          "fees": "830",
+          "taxes": "0",
+          "isin": "LU0038705702",
+          "wkn": "889328",
+          "securityCurrency": "EUR",
+          "securityName": "MILLICOM INTL CELLULAR S.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "240",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-01-02T15:30",
+          "currency": "EUR",
+          "source": "FlatExDeGiroSammelabrechnung07.txt",
+          "note": "Transaktion-Nr.: 4682592903",
+          "exDate": null,
+          "amount": "931",
+          "shares": "10500000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "CA05156V1022",
+          "wkn": "A1W7D4",
+          "securityCurrency": "EUR",
+          "securityName": "AURINIA PHARMACEUTICALS I",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FlatExDeGiroSammelabrechnung07.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "BUY",
+          "date": "2026-06-12T00:00",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung11.txt",
+          "note": "Transaktion-Nr.: 5028417943",
+          "exDate": null,
+          "amount": "116661",
+          "shares": "1000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US84615Q1031",
+          "wkn": "A42D4F",
+          "securityCurrency": "USD",
+          "securityName": "SPACE EXPLORATION TECHS.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "116661",
+              "forexCurrency": "USD",
+              "forexAmount": "135000",
+              "exchangeRate": "0.8641548566"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "116661",
+          "forexGrossValue": "135000",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8641548566",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-06-12T18:02",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung11.txt",
+          "note": "Transaktion-Nr.: 5029322308",
+          "exDate": null,
+          "amount": "131957",
+          "shares": "1000000000",
+          "fees": "790",
+          "taxes": "5893",
+          "isin": "US84615Q1031",
+          "wkn": "A42D4F",
+          "securityCurrency": "USD",
+          "securityName": "SPACE EXPLORATION TECHS.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "138640",
+              "forexCurrency": "USD",
+              "forexAmount": "160434",
+              "exchangeRate": "0.8641548566"
+            },
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "5893",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "138640",
+          "forexGrossValue": "160434",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8641548566",
+          "failure": null
+        }
+      ],
+      "file": "FlatExDegiroSammelabrechnung11.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2026-09-29T15:53",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung12.txt",
+          "note": "Transaktion-Nr.: 5244678367",
+          "exDate": null,
+          "amount": "170710",
+          "shares": "4000000000",
+          "fees": "790",
+          "taxes": "0",
+          "isin": "US0152711091",
+          "wkn": "907179",
+          "securityCurrency": "EUR",
+          "securityName": "ALEXANDRIA REAL EST. EQU.",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-09-29T15:58",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung12.txt",
+          "note": "Transaktion-Nr.: 5244689219",
+          "exDate": null,
+          "amount": "93995",
+          "shares": "27200000000",
+          "fees": "592",
+          "taxes": "0",
+          "isin": "US0389231087",
+          "wkn": "A0CAPU",
+          "securityCurrency": "USD",
+          "securityName": "ARBOR REALTY TRUST INC.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "94587",
+              "forexCurrency": "USD",
+              "forexAmount": "107712",
+              "exchangeRate": "0.8781458477"
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "grossValue": "94587",
+          "forexGrossValue": "107712",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8781458477",
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2026-09-29T15:58",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung12.txt",
+          "note": "Transaktion-Nr.: 5244689238",
+          "exDate": null,
+          "amount": "9737",
+          "shares": "2800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0389231087",
+          "wkn": "A0CAPU",
+          "securityCurrency": "USD",
+          "securityName": "ARBOR REALTY TRUST INC.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "9737",
+              "forexCurrency": "USD",
+              "forexAmount": "11088",
+              "exchangeRate": "0.8781612708"
+            }
+          ],
+          "grossValue": "9737",
+          "forexGrossValue": "11088",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8781612708",
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2026-09-29T18:42",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung12.txt",
+          "note": "Transaktion-Nr.: 5244967808",
+          "exDate": null,
+          "amount": "116790",
+          "shares": "2000000000",
+          "fees": "790",
+          "taxes": "0",
+          "isin": "US92936U1097",
+          "wkn": "A1J5SB",
+          "securityCurrency": "EUR",
+          "securityName": "W.P. CAREY INC.",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "590",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "200",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-09-29T15:53",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung12.txt",
+          "note": "Transaktion-Nr.: 5244678367",
+          "exDate": null,
+          "amount": "23020",
+          "shares": "4000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0152711091",
+          "wkn": "907179",
+          "securityCurrency": "EUR",
+          "securityName": "ALEXANDRIA REAL EST. EQU.",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-09-29T15:58",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung12.txt",
+          "note": "Transaktion-Nr.: 5244689219",
+          "exDate": null,
+          "amount": "60520",
+          "shares": "27200000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0389231087",
+          "wkn": "A0CAPU",
+          "securityCurrency": "USD",
+          "securityName": "ARBOR REALTY TRUST INC.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "60520",
+              "forexCurrency": "USD",
+              "forexAmount": "68918",
+              "exchangeRate": "0.8781458477"
+            }
+          ],
+          "grossValue": "60520",
+          "forexGrossValue": "68918",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8781458477",
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2026-09-29T15:58",
+          "currency": "EUR",
+          "source": "FlatExDegiroSammelabrechnung12.txt",
+          "note": "Transaktion-Nr.: 5244689238",
+          "exDate": null,
+          "amount": "6422",
+          "shares": "2800000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US0389231087",
+          "wkn": "A0CAPU",
+          "securityCurrency": "USD",
+          "securityName": "ARBOR REALTY TRUST INC.",
+          "units": [
+            {
+              "type": "GROSS_VALUE",
+              "currency": "EUR",
+              "amount": "6422",
+              "forexCurrency": "USD",
+              "forexAmount": "7313",
+              "exchangeRate": "0.8781612708"
+            }
+          ],
+          "grossValue": "6422",
+          "forexGrossValue": "7313",
+          "forexCurrency": "USD",
+          "exchangeRate": "0.8781612708",
+          "failure": null
+        }
+      ],
+      "file": "FlatExDegiroSammelabrechnung12.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-11-30T18:09",
+          "currency": "USD",
+          "source": "FlatExSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 2101694078",
+          "exDate": null,
+          "amount": "477336",
+          "shares": "10000000000",
+          "fees": "714",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": "855681",
+          "securityCurrency": "USD",
+          "securityName": "INTEL CORP.       DL-,001",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "703",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2020-11-30T18:09",
+          "currency": "USD",
+          "source": "FlatExSammelabrechnung02.txt",
+          "note": "Transaktion-Nr.: 2101694102",
+          "exDate": null,
+          "amount": "95598",
+          "shares": "2000000000",
+          "fees": "2",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": "855681",
+          "securityCurrency": "USD",
+          "securityName": "INTEL CORP.       DL-,001",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "USD",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "FlatExSammelabrechnung02.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2020-11-30T18:09",
+          "currency": "USD",
+          "source": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+          "note": "Transaktion-Nr.: 2101694078",
+          "exDate": null,
+          "amount": "477336",
+          "shares": "10000000000",
+          "fees": "714",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": "855681",
+          "securityCurrency": "USD",
+          "securityName": "INTEL CORP.       DL-,001",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "703",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "11",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "SELL",
+          "date": "2020-11-30T18:09",
+          "currency": "USD",
+          "source": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+          "note": "Transaktion-Nr.: 2101694102",
+          "exDate": null,
+          "amount": "95598",
+          "shares": "2000000000",
+          "fees": "2",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": "855681",
+          "securityCurrency": "USD",
+          "securityName": "INTEL CORP.       DL-,001",
+          "units": [
+            {
+              "type": "FEE",
+              "currency": "USD",
+              "amount": "2",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-11-30T18:09",
+          "currency": "USD",
+          "source": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+          "note": "Transaktion-Nr.: 2101694078",
+          "exDate": null,
+          "amount": "100",
+          "shares": "10000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": "855681",
+          "securityCurrency": "USD",
+          "securityName": "INTEL CORP.       DL-,001",
+          "units": [],
+          "failure": null
+        },
+        {
+          "type": "TAX_REFUND",
+          "date": "2020-11-30T18:09",
+          "currency": "USD",
+          "source": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+          "note": "Transaktion-Nr.: 2101694102",
+          "exDate": null,
+          "amount": "100",
+          "shares": "2000000000",
+          "fees": "0",
+          "taxes": "0",
+          "isin": "US4581401001",
+          "wkn": "855681",
+          "securityCurrency": "USD",
+          "securityName": "INTEL CORP.       DL-,001",
+          "units": [],
+          "failure": null
+        }
+      ],
+      "file": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+      "errors": []
+    },
+    {
+      "skippedItems": [],
+      "transactions": [
+        {
+          "type": "SELL",
+          "date": "2019-07-25T09:04",
+          "currency": "EUR",
+          "source": "FlatExSammelabrechnung03.txt",
+          "note": "Transaktion-Nr.: 0000000000",
+          "exDate": null,
+          "amount": "155805",
+          "shares": "3800000000",
+          "fees": "618",
+          "taxes": "0",
+          "isin": "DE000A0S9GB0",
+          "wkn": "A0S9GB",
+          "securityCurrency": "EUR",
+          "securityName": "DT.BOERSE COM. XETRA-GOLD",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "380",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "238",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        },
+        {
+          "type": "BUY",
+          "date": "2019-07-25T09:09",
+          "currency": "EUR",
+          "source": "FlatExSammelabrechnung03.txt",
+          "note": "Transaktion-Nr.: 0000000000",
+          "exDate": null,
+          "amount": "158152",
+          "shares": "147000000000",
+          "fees": "935",
+          "taxes": "0",
+          "isin": "KYG9830T1067",
+          "wkn": "A2JNY1",
+          "securityCurrency": "EUR",
+          "securityName": "XIAOMI CORP. CL.B",
+          "units": [
+            {
+              "type": "TAX",
+              "currency": "EUR",
+              "amount": "0",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "380",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            },
+            {
+              "type": "FEE",
+              "currency": "EUR",
+              "amount": "555",
+              "forexCurrency": null,
+              "forexAmount": null,
+              "exchangeRate": null
+            }
+          ],
+          "failure": null
+        }
+      ],
+      "file": "FlatExSammelabrechnung03.txt",
+      "errors": []
+    }
+  ],
+  "provenance": {
+    "existingSecurity": {
+      "isin": null,
+      "currency": null
+    },
+    "engine": "Portfolio Performance",
+    "version": "0.90.0",
+    "sourceCommit": "789cbb149c2d891d9c353dbac467a15f91e5890b",
+    "coreJarSha256": "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
+    "harnessSha256": "e10ec49af0ed5da6f63d256fb8072bfdcadd3b3c4657381dac91fe0ad041dfcf",
+    "compilerSha256": "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    "textDecoding": "UTF-8 replacement matching PP loadTestCase Scanner; original bytes hashed",
+    "fixtures": [
+      {
+        "file": "FinTechSammelabrechnung01.txt",
+        "sha256": "18ffcb123ebcdb64d55f32726ba174b502da1ba640d806f817aa5fc45785d5c2"
+      },
+      {
+        "file": "FinTechSammelabrechnung02.txt",
+        "sha256": "2e50ee937e63d2a6c18db815e19ca7700a07701d189ed5b2870f28eea5e1a2b4"
+      },
+      {
+        "file": "FinTechSammelabrechnung05.txt",
+        "sha256": "8a1e7f032c21aeea3a025abaffefa416e008948853bc957aed40cc07a310cfd6"
+      },
+      {
+        "file": "FlatExDeGiroSammelabrechnung03.txt",
+        "sha256": "a11fee722fa113772eb531a5d4c7045e7e7612aa860a70d5b0afda2389dee79d"
+      },
+      {
+        "file": "FlatExDeGiroSammelabrechnung04.txt",
+        "sha256": "0e27dbb9202cdae00c42aa8c3644637ca5e636f2eacddb20da3ea14040c7405b"
+      },
+      {
+        "file": "FlatExDeGiroSammelabrechnung06.txt",
+        "sha256": "45b75c53cc7b032c41da2e1c6ceffa6445d0eff90d3f32505999c994d0f4bcbd"
+      },
+      {
+        "file": "FlatExDeGiroSammelabrechnung07.txt",
+        "sha256": "2dcdd2d1d3a87c38affc25531eb04b8c0cd6a3d0c92949738b3a8231e0da7488"
+      },
+      {
+        "file": "FlatExDegiroSammelabrechnung11.txt",
+        "sha256": "1bc74e51f3f8ef4a12584aaffa270491e74ca1a5b75b6d860d2b419b128e2105"
+      },
+      {
+        "file": "FlatExDegiroSammelabrechnung12.txt",
+        "sha256": "48de7e08c8219130172a7bd638112ea14a6d208f8b5453a4bd852c56d8fdf4ee"
+      },
+      {
+        "file": "FlatExSammelabrechnung02.txt",
+        "sha256": "65fdfae3cd8abdeffc9ce3126938d2f5d00ae052dba65bb7e396d9237ddf537d"
+      },
+      {
+        "file": "FlatExSammelabrechnung02TaxRefund_synthetic.txt",
+        "sha256": "f95f307cb9fdfad54721393eeca561b256e5003e121282cde3b933407cd8fa07"
+      },
+      {
+        "file": "FlatExSammelabrechnung03.txt",
+        "sha256": "8a948377cdf90f8318fb9413c32200ba3f225af920348c906a2d7662f62f17fb"
+      }
+    ],
+    "executedAt": "2026-11-06T16:39:04.332465+00:00"
+  }
+}

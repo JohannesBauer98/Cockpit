@@ -1,0 +1,5 @@
+This unchanged statement comes from the public Portfolio Performance 0.90.0 FinTechGroupBank PDF extractor tests at commit `789cbb149c2d891d9c353dbac467a15f91e5890b`. Copyright remains with Andreas Buchen and the Portfolio Performance contributors. See the [EPL-1.0 license](../importers/LICENSE-PP.txt).
+
+The [original result](original.pp-0.90.0.json) records an EUR 31.21 dividend and an EUR 99.39 tax debit on the same day and security. Together they reproduce the printed EUR 68.18 net debit. The native preview keeps the two cash bookings in one selection group. Quantity times the USD per-unit distribution must reconcile with the printed USD gross, and the stated exchange rate must reconcile the dividend less tax with the EUR settlement.
+
+The [existing-security result](existing.pp-0.90.0.json) independently verifies the original behavior with an existing EUR security. That context retains the existing currency and omits the foreign-value units on both cash bookings. Checks cover both contexts, full ordered units, notes, dates, atomic selection and XML exchange.

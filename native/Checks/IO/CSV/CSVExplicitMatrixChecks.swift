@@ -7,10 +7,13 @@ func runCSVExplicitMatrixChecks() throws -> Int {
     func json(_ path: String) throws -> Any { try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(path))) }
     let explicitScenarios = try json("reference/importers/synthetic-csv-explicit-matrix.json") as! [[String: Any]]
     let rateOnlyScenarios = try json("reference/importers/synthetic-csv-rate-only.json") as! [[String: Any]]
-    let scenarios = explicitScenarios + rateOnlyScenarios
+    let additionalScenarios = try json("reference/importers/synthetic-csv-additional-fx.json") as! [[String: Any]]
+    let scenarios = explicitScenarios + rateOnlyScenarios + additionalScenarios
     let oracle = try json("reference/csv-explicit-matrix.pp-0.90.0.json") as! [String: Any]
     let rateOnlyOracle = try json("reference/csv-rate-only.pp-0.90.0.json") as! [String: Any]
+    let additionalOracle = try json("reference/csv-additional-fx.pp-0.90.0.json") as! [String: Any]
     let originalCases = (oracle["cases"] as! [[String: Any]]) + (rateOnlyOracle["cases"] as! [[String: Any]])
+        + (additionalOracle["cases"] as! [[String: Any]])
     let references = Dictionary(uniqueKeysWithValues: originalCases.map { ($0["id"] as! String, $0) })
     let columns = [("date", "Datum"), ("type", "Typ"), ("isin", "ISIN"), ("name", "Wertpapier"), ("value", "Betrag"), ("currency", "Währung"), ("shares", "Stück"), ("fees", "Gebühren"), ("taxes", "Steuern"), ("gross", "Bruttobetrag"), ("currencyGross", "Währung Bruttobetrag"), ("exchangeRate", "Wechselkurs"), ("note", "Notiz")]
     func csv(_ rows: [[String: String]]) -> String {
@@ -29,7 +32,9 @@ func runCSVExplicitMatrixChecks() throws -> Int {
         let delivery = values["type"]!.hasPrefix("DELIVERY_")
         let context = ImportContext(accountId: delivery ? "" : "a", portfolioId: "p", existingSecurities: existing, accountCurrency: delivery ? "XXX" : values["currency"]!)
         let result = parseCSV(csv([values]), context: context, mapping: CSVMapping(decimalSeparator: "."))
-        if scenario["expectedNative"] as? String == "reject" {
+        // The matrix records the earlier explicit-only contract. Standalone portfolio rates
+        // now have their own native and original comparison.
+        if scenario["expectedNative"] as? String == "reject" && !id.hasPrefix("rate-only-") {
             try require(!result.errors.isEmpty && result.transactions.isEmpty && result.securities.isEmpty, "CSV protected original mode \(id)"); count += 1; continue
         }
         let ref = references[id]!, entries = ref["entries"] as! [[String: Any]]

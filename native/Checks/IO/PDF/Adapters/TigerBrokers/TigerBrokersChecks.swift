@@ -56,6 +56,7 @@ private struct TigerBrokersOracle: Decodable {
 
 private struct TigerBrokersCoverage: Decodable {
     let oracleMatched: [String]
+    let sourceCorrected: [String]
     let protected: [String]
 }
 
@@ -73,11 +74,11 @@ func runTigerBrokersChecks() throws -> Int {
     let oracle = try readOracle("original.pp-0.90.0.json", from: root)
     let coverage = try JSONDecoder().decode(TigerBrokersCoverage.self,
         from: Data(contentsOf: root.appendingPathComponent("coverage.json")))
-    let classified = coverage.oracleMatched + coverage.protected
+    let classified = coverage.oracleMatched + coverage.sourceCorrected + coverage.protected
     let accepted = oracle.cases.filter { coverage.oracleMatched.contains($0.file) }
     let blocked = oracle.cases.filter { coverage.protected.contains($0.file) }
     try require(accepted.reduce(0) { $0 + $1.transactions.count } == 8
-        && blocked.flatMap(\.transactions).count == 58
+        && blocked.flatMap(\.transactions).count == 49
         && blocked.flatMap(\.transactions).allSatisfy { $0.failure == nil },
         "TigerBrokers accepted rows and original failures")
     try require(Set(classified).count == classified.count && classified.count == 11 && coverage.oracleMatched.count == 4
@@ -165,6 +166,39 @@ func runTigerBrokersChecks() throws -> Int {
     for test in derived.cases {
         try check(test, raw: fixture(test.file, from: probes))
     }
+
+    let corrected = try readOracle("corrected.wrapped-purchase.json", from: root)
+    try require(corrected.cases.count == 1 && corrected.cases[0].transactions.count == 10
+                && corrected.cases.map(\.file) == coverage.sourceCorrected,
+                "Tiger wrapped purchase has a separately qualified complete-statement reference")
+    count += 1
+    for test in corrected.cases { try check(test, raw: fixture(test.file)) }
+    let wrapped = try fixture("AccountStatement11_late24.txt")
+    let wrappedPreview = parsePDFText(wrapped, context: context)
+    try require(wrappedPreview.warnings.contains { $0.contains("PP 0.90.0 omits") },
+                "The corrected Tiger statement discloses the additional purchase")
+    count += 1
+    for (before, after) in [("1 106.43000 106.43", "1 106.43000 106.44"),
+                            ("1 106.43000 106.43", "2 106.43000 106.43"),
+                            ("11:28:50, US USD", "11:28:50, US EUR"),
+                            ("-1.00 /Eastern", "-1.01 /Eastern"),
+                            ("Commissions -1.98", "Commissions -1.99"),
+                            ("208.45 208.45 0.00", "208.46 208.46 0.00"),
+                            ("350.41 350.41 0", "350.42 350.42 0"),
+                            ("4 461.33 0.00 -3.99", "4 461.34 0.00 -3.99"),
+                            ("04-09\n-1.00 /Eastern", "04-07\n-1.00 /Eastern"),
+                            ("Commission: 2025-04-08", "Commission: 2026-04-08"),
+                            ("Starting Cash", "Unknown component"),
+                            ("(VT) 12-20", "(QQQ) 12-20"),
+                            ("Vanguard Total World Stock ETF\nUS ARCA", "Another fund\nUS ARCA"),
+                            ("Ending Cash", "Unknown charge 1.00 1.00 0\nEnding Cash")] {
+        let changed = wrapped.replacingOccurrences(of: before, with: after)
+        try require(changed != wrapped, "The wrapped Tiger mutation changes its source")
+        count += 1
+        try reject(changed, "contradictory or incomplete wrapped-purchase evidence")
+    }
+    let mismatchedName = wrapped.replacingOccurrences(of: "Vanguard Total World Stock ETF 2025-", with: "Another fund 2025-")
+    try reject(mismatchedName, "a purchase name inconsistent with its instrument table")
 
     let trade = try fixture("AccountStatement03.txt")
     try reject(trade.replacingOccurrences(of: "Tiger Brokers (Singapore) PTE.LTD.", with: "Andere Bank"), "issuer")

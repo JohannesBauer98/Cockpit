@@ -51,6 +51,9 @@ func postfinanceAccount(
   else { throw PortfolioIOError.invalid("PostFinance: Anfangs- oder Endsaldo fehlt") }
   var balance = decimalValue(try postfinanceAmount(opening[2]))
   var bookings: [PostfinanceStatementBooking] = []
+  var securitiesRows = 0
+  var securitiesCash = Decimal.zero
+  var credits = Decimal.zero, debits = Decimal.zero
   let pattern =
     #"^(?:(\#(postfinanceShortDay)) )?(.+?) (\#(postfinanceNumber)) (\#(postfinanceShortDay))(?: (-?\#(postfinanceNumber)))?$"#
 
@@ -71,16 +74,52 @@ func postfinanceAccount(
     }
     let amount = try postfinanceAmount(fields[3])
     let valueDate = try isoDate(fields[4])
-    let classification = try postfinanceStatementType(
-      fields[2], following: following, date: valueDate)
+    let securities = ["NETTOAUSSCHÜTTUNG", "ZEICHNUNG VON FONDSANTEILEN"].contains(fields[2])
+    let classification: (String, String, String)
+    if securities {
+      let end = ((index + 1)..<positions[1]).first { regexFirst(rows.lines[$0], pattern) != nil }
+        ?? positions[1]
+      let isins = rows.lines[(index + 1)..<end].compactMap {
+        regexFirst($0, #"^ISIN ([A-Z]{2}[A-Z0-9]{9}[0-9])$"#)?[1]
+      }
+      guard isins.count == 1 else {
+        throw PortfolioIOError.invalid("PostFinance: the securities cash row needs its explicit ISIN block.")
+      }
+      classification = (fields[2] == "NETTOAUSSCHÜTTUNG" ? "DEPOSIT" : "REMOVAL", fields[2], valueDate)
+    } else {
+      var label = fields[2]
+      if regexFirst(label, #"^ZINSABSCHLUSS \#(postfinanceDay) [-–]$"#) != nil,
+        regexFirst(following, "^" + postfinanceDay + "$") != nil {
+        label += " " + following
+      }
+      classification = try postfinanceStatementType(label, following: following, date: valueDate)
+    }
     let booking = PostfinanceStatementBooking(
       type: classification.0, note: classification.1, date: classification.2, amount: amount)
     balance += booking.signedAmount
+    if booking.signedAmount >= 0 { credits += booking.signedAmount }
+    else { debits -= booking.signedAmount }
     if !fields[5].isEmpty, try balance != decimalValue(postfinanceAmount(fields[5])) {
       throw PortfolioIOError.invalid(
         "PostFinance: Buchung stimmt nicht mit dem gedruckten Zwischensaldo überein")
     }
+    if securities {
+      securitiesRows += 1
+      securitiesCash += booking.signedAmount
+      continue
+    }
     if decimalValue(amount) > 0 { bookings.append(booking) }
+  }
+  let totals = rows.matches(#"^Total (\#(postfinanceNumber)) (\#(postfinanceNumber))$"#)
+  guard totals.count <= 1 else {
+    throw PortfolioIOError.invalid("PostFinance: the statement credit and debit totals do not reconcile.")
+  }
+  if let total = totals.first {
+    let printedCredits = decimalValue(try postfinanceAmount(total[1]))
+    let printedDebits = decimalValue(try postfinanceAmount(total[2]))
+    guard printedCredits == credits, printedDebits == debits else {
+      throw PortfolioIOError.invalid("PostFinance: the statement credit and debit totals do not reconcile.")
+    }
   }
   guard !bookings.isEmpty, try balance == decimalValue(postfinanceAmount(closing[2])) else {
     throw PortfolioIOError.invalid(
@@ -90,8 +129,11 @@ func postfinanceAccount(
     for booking in bookings where booking.type == type {
       try appendImportTransaction(
         &preview, context, type: booking.type, date: booking.date, amount: booking.amount,
-        currency: currency, note: booking.note)
+        currency: currency, note: booking.note.isEmpty ? nil : booking.note)
     }
+  }
+  if securitiesRows > 0 {
+    preview.warnings.append("PostFinance: \(securitiesRows) securities cash rows were reconciled but not booked, matching PP 0.90.0. Their net cash movement is \(decimalString(securitiesCash)) \(currency). Import the separate securities statements for these distributions and subscriptions; this account statement does not supply all trade details.")
   }
 }
 

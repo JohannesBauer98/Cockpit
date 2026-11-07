@@ -166,6 +166,13 @@ private func saxoTrade(
   let order = try rows.one(#"(Order[- ]ID [0-9]+)$"#, "Order-ID")[1]
   let trade = try rows.one(#"(Trade[- ]ID [0-9]+)$"#, "Trade-ID")[1]
   let note = ([order, trade] + [details.bondNote].compactMap { $0 }).joined(separator: " | ")
+  if let refund = details.feeRefund {
+    let price = try rows.one(#"^.*(?:Preis|Price) (\#(saxoNumber)) ([A-Z]{3})$"#, "Sale execution price")
+    guard refund.date.prefix(10) == date.prefix(10), price[2] == quoted[2],
+      rounded(abs(nominal) * (try saxoValue(price[1], precision: 10))) == abs(quote) else {
+      throw PortfolioIOError.invalid("Saxo Bank: the commission credit sale has a contradictory date, quantity, price or gross value.")
+    }
+  }
   let security = try saxoSecurity(
     rows, name: positionName, isin: isin[1], currency: quoted[2], bond: bond, context: context,
     preview: &preview)
@@ -174,6 +181,15 @@ private func saxoTrade(
     amount: decimalString(details.cash),
     currency: currency, shares: decimalString(abs(nominal) / (bond ? 100 : 1)),
     securityID: security.id, units: details.units, note: note)
+  if let refund = details.feeRefund {
+    try appendImportTransaction(
+      &preview, context, type: "FEES_REFUND", date: refund.date, amount: decimalString(refund.amount),
+      currency: currency, shares: decimalString(abs(nominal)), securityID: security.id,
+      note: note + " | Kundenprovisionsgutschrift " + refund.id)
+    preview.atomicBookingGroups = [preview.transactions.map(\.id)]
+    preview.warnings.append("The Saxo sale and its commission credit are imported together. The separate credit adds "
+                            + decimalString(refund.amount) + " " + currency + " to the sale settlement.")
+  }
 }
 
 private func saxoDividend(

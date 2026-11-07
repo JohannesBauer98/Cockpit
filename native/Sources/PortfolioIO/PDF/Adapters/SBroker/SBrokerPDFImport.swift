@@ -7,14 +7,25 @@ func isSBrokerDocument(_ text: String) -> Bool {
     // Require an issuer line and a known statement heading, never a bare bank mention.
     let issuer = regexFirst(text, "^\\s*(?:S Broker AG & Co\\. KG|(?:Die )?(?:Kreis|Stadt)?[Ss]parkasse\\b)[^\\n]*$", options: .anchorsMatchLines) != nil
     let heading = regexFirst(text, "^(?:Wertpapier ?[Aa]brechnung|Ertr.gnisgutschrift aus Wertpapieren|Dividendengutschrift|Aussch.ttung Investmentfonds|Zinsgutschrift)\\b", options: .anchorsMatchLines) != nil
-    return issuer && heading
+    let additional = regexFirst(text, "^Gutschrift\\s*\\nKapitalr.ckzahlung$|^Ertragsthesaurierung$", options: .anchorsMatchLines) != nil
+    return issuer && (heading || additional)
 }
 
 func parseSBrokerPDF(_ raw: String, context: ImportContext) -> ImportPreview {
     let text = raw.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression) }.joined(separator: "\n")
     var result = ImportPreview(source: "S Broker / Sparkasse")
     do {
-        guard regexFirst(text, "Storno|Ertragsthesaurierung|Steuerausgleich|Kontoauszug", options: .caseInsensitive) == nil else { throw PortfolioIOError.invalid("Sparkassen-Storno, Thesaurierung oder zusätzliche Steuer-/Kontobuchung benötigt eine eigene Zuordnung") }
+        guard regexFirst(text, "Storno|Kontoauszug", options: .caseInsensitive) == nil else {
+            throw PortfolioIOError.invalid("S Broker: a reversal or cash statement needs a separately verified booking rule.")
+        }
+        if regexFirst(text, "^Ertragsthesaurierung$", options: .anchorsMatchLines) != nil {
+            try appendSBrokerAccumulation(text, context: context, result: &result)
+            return result
+        }
+        if regexFirst(text, "Steuerausgleich", options: .caseInsensitive) != nil {
+            return try parseSBrokerSaleTaxAdjustment(text, context: context)
+        }
+        let capitalRepayment = text.contains("Gutschrift\nKapitalrückzahlung")
         let trade = regexFirst(text, "^Wertpapier ?[Aa]brechnung\\b", options: .anchorsMatchLines) != nil
         let positions = regexMatches(text, "^(?:St.ck \(pdfNumber) .+|(?<=Gattungsbezeichnung ISIN\\n).+) ([A-Z]{2}[A-Z0-9]{9}[0-9])(?: \\([A-Z0-9]{6}\\))?$", options: .anchorsMatchLines)
         guard positions.count == 1 else { throw PortfolioIOError.invalid("Sparkassen-Wertpapierposition nicht eindeutig") }
@@ -123,10 +134,27 @@ func parseSBrokerPDF(_ raw: String, context: ImportContext) -> ImportPreview {
         if trade, securityCurrency != currency, let quotedRate {
             units.append(TransactionUnit(type: "GROSS_VALUE", amount: gross, currency: currency, forexAmount: decimalString(rounded(decimalValue(gross) * quotedRate)), forexCurrency: securityCurrency, exchangeRate: decimalString(rounded(1 / quotedRate, scale: 10))))
         }
+        if capitalRepayment {
+            let price = try pdfMatch(text, "^Zahlbarkeitstag \(pdfDay) Auszahlung pro Stück (\(pdfNumber)) \(securityCurrency)$", "Capital repayment per unit")[1]
+            let foreign = units.first { $0.type == "GROSS_VALUE" }?.forexAmount ?? gross
+            let total = rounded(decimalValue(shares) * decimalValue(try importNumber(price, locale: "de")))
+            guard total == decimalValue(foreign),
+                  regexFirst(text, "^Ausmachender Betrag \(pdfNumber)\\+ \(currency)$", options: .anchorsMatchLines) != nil else {
+                throw PortfolioIOError.invalid("S Broker: the capital repayment does not reconcile with the printed quantity and unit amount.")
+            }
+            if let conversion = units.first(where: { $0.type == "GROSS_VALUE" }), let rate = conversion.exchangeRate {
+                guard rounded(decimalValue(foreign) * decimalValue(rate)) == decimalValue(gross) else {
+                    throw PortfolioIOError.invalid("S Broker: the capital repayment currency conversion contradicts the printed cash amount.")
+                }
+            }
+        }
         let charges = units.filter { ["FEE", "TAX"].contains($0.type) }.reduce(Decimal.zero) { $0 + decimalValue($1.amount) }
         guard decimalValue(gross) + (type == "BUY" ? charges : -charges) == decimalValue(amount) else { throw PortfolioIOError.invalid("Sparkassen-Brutto-/Nettoabgleich fehlgeschlagen; nicht alle Buchungen aufgelöst") }
         let security = try importSecurity(&result, context, name: name, isin: isin, currency: securityCurrency)
-        try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: currency, shares: shares, securityID: security.id, units: units, note: "S Broker / Sparkasse · Abrechnung")
-    } catch { result.errors.append(error.localizedDescription) }
+        try appendImportTransaction(&result, context, type: type, date: date, amount: amount, currency: currency, shares: shares, securityID: security.id, units: units, note: capitalRepayment ? nil : "S Broker / Sparkasse · Abrechnung")
+    } catch {
+        result.errors.append(error.localizedDescription)
+        result.transactions = []; result.securities = []; result.atomicBookingGroups = nil
+    }
     return result
 }

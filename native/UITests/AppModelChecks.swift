@@ -31,6 +31,31 @@ import PortfolioPersistence
   let revision = model.documentRevision
   let identity = model.documentIdentity
   let context = ImportContext(accountId: "eur", portfolioId: "depot", accountCurrency: "EUR")
+  let refundText = try String(contentsOfFile: "reference/fintechgroupbank-refund/FinTechKauf10.txt", encoding: .utf8)
+  let refundBatch = parsePDFBatch([PDFImportInput(id: "refund", filename: "refund.pdf", text: refundText)], context: context)
+  let refundPreview = assembleImportBatch(refundBatch, including: ["refund"]).preview
+  try expect(refundPreview.errors.isEmpty && refundPreview.transactions.count == 3, "The Flatex settlement contains the two purchase sides and its refund")
+  let refund = refundPreview.transactions.first { $0.type == "TAX_REFUND" }!
+  var seededRefund = seed
+  seededRefund.securities = refundPreview.securities
+  seededRefund.transactions = [refund]
+  let refundStore = try PortfolioStore.createNew(directory.appendingPathComponent("refund.sqlite"))
+  try refundStore.save(seededRefund, name: "Refund", description: "Fixture", recordHistory: false)
+  let refundModel = AppModel(store: refundStore)
+  var refundContext = context
+  refundContext.existingSecurities = seededRefund.securities
+  let repeatedRefund = parsePDFBatch([PDFImportInput(id: "refund", filename: "refund.pdf", text: refundText)], context: refundContext)
+  var review = PDFImportReview(repeatedRefund, including: ["refund"], findDuplicates: refundModel.duplicateImportIds)
+  try expect(review.count == 0 && review.duplicates.count == 3, "A duplicate refund deselects the entire settlement")
+  let selectedRefund = review.selection.preview.transactions.first { $0.type == "TAX_REFUND" }!.id
+  review.setDuplicate(selectedRefund, included: true)
+  try expect(review.count == 3 && refundModel.commitImport(review.selection.preview, includingDuplicates: [selectedRefund],
+    expectedRevision: refundModel.documentRevision, expectedIdentity: refundModel.documentIdentity), "Explicitly including the duplicate refund commits the whole settlement")
+  let roundTrip = try parsePortfolioXML(exportPortfolioXML(refundStore.snapshot().document))
+  try expect(roundTrip.transactions.count == 4 && roundTrip.transactions.filter({ $0.type == "TAX_REFUND" }).count == 2,
+    "The settlement remains intact after SQLite save and PP XML exchange")
+  refundModel.undo()
+  try expect(try refundStore.snapshot().document.transactions.map(\.id) == [refund.id], "One undo removes the related purchase and refund together")
   let header = "Datum;Typ;Betrag;Währung;Wertpapier;ISIN;Stück;Gebühren;Steuern;Bruttobetrag;Bruttowährung;Wechselkurs"
   let valid = "2025-06-03;BUY;102;EUR;Synthetische USD-Aktie;US0000000001;1;1;2;110;USD;0.9"
   let invalid = "2025-06-04;BUY;102;EUR;Synthetische USD-Aktie;US0000000001;1;1;2;110;USD;0"

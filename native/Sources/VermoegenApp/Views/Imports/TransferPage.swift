@@ -219,6 +219,9 @@ private struct BookingImportOptions: Equatable {
   var portfolio: String
   var currencyAccounts: [String: String] = [:]
   var csvTransferMode: BookingCSVTransferMode = .none
+  var csvNamedDestinations = false
+  var flexCashDestinations: [String: [String: String]] = [:]
+  var flexPortfolioDestinations: [String: String] = [:]
   var secondaryAccount = ""
   var pdfTransferAccount = ""
   var secondaryPortfolio = ""
@@ -237,6 +240,7 @@ private struct BookingImportPanel: View {
   @State private var options: BookingImportOptions
   @State private var committedOptions: BookingImportOptions
   @State private var urls: [URL] = []
+  @State private var flexSources: [IBFlexSourceAccount] = []
   @State private var loading = false
   @State private var error: String?
   @State private var preview: BookingPreview?
@@ -260,6 +264,12 @@ private struct BookingImportPanel: View {
   private var hasCurrentProject: Bool {
     model.databaseReady && model.documentIdentity == project
   }
+
+  private var usesCSVNamedDestinations: Bool {
+    initialTargets == nil && options.kind == .csv && options.csvNamedDestinations
+  }
+
+  private var usesFlexDestinations: Bool { options.kind == .flex && !flexSources.isEmpty }
 
   var body: some View {
     let request = pdfRequest
@@ -308,6 +318,7 @@ private struct BookingImportPanel: View {
     .onChange(of: options.kind) { _, _ in
       options.pdfTransferAccount = ""
       urls = []
+      flexSources = []
       error = nil
     }
     .trackPortfolioDraft(!urls.isEmpty || options != committedOptions, in: model)
@@ -342,10 +353,21 @@ private struct BookingImportPanel: View {
         Text(kind.detail).font(.caption).foregroundStyle(.secondary)
       }
       Divider()
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 16) { targetPickers(labels) }
-        VStack(alignment: .leading, spacing: 8) { targetPickers(labels) }
-      }.disabled(loading || pdfRequest != nil)
+      if kind == .csv && initialTargets == nil {
+        Toggle(L10n.text("Use account and portfolio names from each CSV row"), isOn: $options.csvNamedDestinations)
+          .disabled(loading)
+      }
+      if usesFlexDestinations {
+        flexDestinationPickers(labels).disabled(loading)
+      } else if usesCSVNamedDestinations {
+        Text(L10n.text("Name each destination in its own CSV column. For transfers, also name the counterpart. Verify the resolved destinations in the preview."))
+          .font(.caption).foregroundStyle(.secondary)
+      } else {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 16) { targetPickers(labels) }
+          VStack(alignment: .leading, spacing: 8) { targetPickers(labels) }
+        }.disabled(loading || pdfRequest != nil)
+      }
       if let initialTargets, initialTargets.portfolioId == options.portfolio,
         initialTargets.accountId == nil,
         options.account.isEmpty
@@ -360,25 +382,25 @@ private struct BookingImportPanel: View {
           .font(.caption).foregroundStyle(.secondary)
       }
       if kind == .pdf, let primary = model.document.accounts.first(where: { $0.id == options.account }) {
-        let candidates = model.document.accounts.filter { $0.id != primary.id && $0.currency == primary.currency }
+        let candidates = model.document.accounts.filter { $0.id != primary.id && $0.currency == primary.currency && $0.retired != true }
         if !candidates.isEmpty {
-          DisclosureGroup(L10n.text("Transfers from PDFs")) {
+          DisclosureGroup(L10n.text("Additional accounts from PDFs")) {
             Picker(L10n.text("Counter Account"), selection: $options.pdfTransferAccount) {
               Text(L10n.text("No counterpart account selected")).tag("")
               ForEach(candidates) { Text(labels.account($0.id)).tag($0.id) }
             }
-            Text(L10n.text("For transfers, select the other account in the same currency."))
+            Text(L10n.text("For transfers and separate tax refunds, select the other account in the same currency. Review each destination in the preview."))
               .font(.caption).foregroundStyle(.secondary)
           }.disabled(loading || pdfRequest != nil)
         }
       }
-      if kind == .flex || kind == .pdf {
+      if (kind == .flex && !usesFlexDestinations) || kind == .pdf {
         currencyAccountMapping(labels, title: kind == .flex
           ? L10n.text("IB accounts by transaction currency") : L10n.text("PDF accounts by transaction currency"))
           .disabled(loading || pdfRequest != nil)
       }
       if kind == .csv {
-        csvTransferOptions(labels).disabled(loading || pdfRequest != nil)
+        if !usesCSVNamedDestinations { csvTransferOptions(labels).disabled(loading || pdfRequest != nil) }
         DisclosureGroup(L10n.text("CSV columns and separators")) {
           Text(L10n.text("Empty fields use the displayed default column headers.")).font(.caption)
             .foregroundStyle(.secondary)
@@ -392,7 +414,7 @@ private struct BookingImportPanel: View {
           }.padding(.vertical, 5)
           Text(
             L10n.text(
-              "When a gross amount and currency are specified, the rate converts to the transaction currency. For dividends, taxes and fees with an identified foreign-currency security, the exchange rate can be supplied on its own. It then converts from the transaction currency to the security currency. Deliveries and portfolio transfers can be imported without a cash account."
+              "With a gross amount and currency, the rate converts to the transaction currency. The importer can derive an exact rate from the two amounts when there are no fees or taxes. A standalone rate converts from the transaction currency to a known security currency. Deliveries and portfolio transfers can be imported without a cash account."
             )
           ).font(.caption).foregroundStyle(.secondary)
           HStack {
@@ -429,7 +451,7 @@ private struct BookingImportPanel: View {
         }
         .buttonStyle(.borderedProminent)
         .disabled(
-          urls.isEmpty || (options.account.isEmpty && !(kind == .csv && !options.portfolio.isEmpty))
+          urls.isEmpty || (!usesCSVNamedDestinations && !usesFlexDestinations && options.account.isEmpty && !(kind == .csv && !options.portfolio.isEmpty))
             || loading || pdfRequest != nil)
       }
     }
@@ -444,6 +466,34 @@ private struct BookingImportPanel: View {
       Text(BookingImportLabels.noPortfolio).tag("")
       ForEach(visibility.portfolios(in: model.document, retaining: [options.portfolio])) {
         Text(assetStatusLabel(labels.portfolio($0.id), retired: $0.retired)).tag($0.id)
+      }
+    }
+  }
+
+  private func flexDestinationPickers(_ labels: BookingImportLabels) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(L10n.text("Choose separate destinations for every account in the Flex report."))
+        .font(.caption).foregroundStyle(.secondary)
+      ForEach(flexSources) { source in
+        Text(L10n.text("Source account %@", source.id)).font(.subheadline.bold())
+        ForEach(source.currencies, id: \.self) { currency in
+          Picker(L10n.text("Account in %@", currency), selection: Binding(
+            get: { options.flexCashDestinations[source.id]?[currency] ?? "" },
+            set: { options.flexCashDestinations[source.id, default: [:]][currency] = optional($0) })) {
+            Text(L10n.text("Please select")).tag("")
+            ForEach(model.document.accounts.filter { $0.retired != true && $0.currency == currency }) { target in
+              Text(labels.account(target.id)).tag(target.id)
+            }
+          }.frame(maxWidth: 365, alignment: .leading)
+        }
+        Picker(L10n.text("Destination Portfolio"), selection: Binding(
+          get: { options.flexPortfolioDestinations[source.id] ?? "" },
+          set: { options.flexPortfolioDestinations[source.id] = optional($0) })) {
+          Text(BookingImportLabels.noPortfolio).tag("")
+          ForEach(model.document.portfolios.filter { $0.retired != true }) { target in
+            Text(labels.portfolio(target.id)).tag(target.id)
+          }
+        }.frame(maxWidth: 365, alignment: .leading)
       }
     }
   }
@@ -532,6 +582,28 @@ private struct BookingImportPanel: View {
       } else {
         urls = panel.urls
         error = nil
+        if kind == .flex, let url = urls.first { inspectFlexFile(url) }
+      }
+    }
+  }
+
+  private func inspectFlexFile(_ url: URL) {
+    flexSources = []
+    options.flexCashDestinations = [:]
+    options.flexPortfolioDestinations = [:]
+    loading = true
+    Task {
+      defer { loading = false }
+      do {
+        let sources = try await Task.detached {
+          try inspectIBFlexSourceAccounts(readBookingImportText(url))
+        }.value
+        guard hasCurrentProject, options.kind == .flex, urls.first == url else { return }
+        flexSources = sources
+      } catch let failure {
+        guard hasCurrentProject, options.kind == .flex, urls.first == url else { return }
+        error = failure.localizedDescription
+        urls = []
       }
     }
   }
@@ -540,20 +612,36 @@ private struct BookingImportPanel: View {
     guard hasCurrentProject, !loading, pdfRequest == nil, let url = urls.first else { return }
     let options = self.options
     let kind = options.kind
+    let document = model.document
+    let namedTargets = usesCSVNamedDestinations
+      ? CSVNamedTargets(accounts: document.accounts, portfolios: document.portfolios) : nil
+    let flexDestinations: [String: IBFlexStatementDestination] = usesFlexDestinations ? Dictionary(uniqueKeysWithValues: flexSources.map { source in
+      let accounts = source.currencies.compactMap { currency in
+        document.accounts.first { $0.id == options.flexCashDestinations[source.id]?[currency] }
+          .map { (currency, $0) }
+      }
+      let portfolio = document.portfolios.first { $0.id == options.flexPortfolioDestinations[source.id] }
+      return (source.id, IBFlexStatementDestination(accounts: Dictionary(uniqueKeysWithValues: accounts), portfolio: portfolio))
+    }) : [:]
     let targets = BookingImportTargets(
       accountId: optional(options.account), portfolioId: optional(options.portfolio))
     let context: ImportContext
     let csvTransfers: CSVTransferTargets?
     do {
-      context = try targets.context(
-        in: model.document,
-        currencyAccounts: kind == .flex || kind == .pdf ? options.currencyAccounts : [:],
-        pdfTransferAccountId: kind == .pdf ? optional(options.pdfTransferAccount) : nil,
-        allowPortfolioOnly: kind == .csv)
-      csvTransfers = kind == .csv
-        ? try targets.csvTransfers(in: model.document, mode: options.csvTransferMode,
-          secondaryAccountId: optional(options.secondaryAccount),
-          secondaryPortfolioId: optional(options.secondaryPortfolio)) : nil
+      if namedTargets != nil || !flexDestinations.isEmpty {
+        context = ImportContext(accountId: "", baseCurrency: document.baseCurrency, existingSecurities: document.securities)
+        csvTransfers = nil
+      } else {
+        context = try targets.context(
+          in: document,
+          currencyAccounts: kind == .flex || kind == .pdf ? options.currencyAccounts : [:],
+          pdfTransferAccountId: kind == .pdf ? optional(options.pdfTransferAccount) : nil,
+          allowPortfolioOnly: kind == .csv)
+        csvTransfers = kind == .csv
+          ? try targets.csvTransfers(in: document, mode: options.csvTransferMode,
+            secondaryAccountId: optional(options.secondaryAccount),
+            secondaryPortfolioId: optional(options.secondaryPortfolio)) : nil
+      }
     } catch {
       self.error = error.localizedDescription
       return
@@ -570,8 +658,9 @@ private struct BookingImportPanel: View {
         columns: options.columns.mapValues(WorkbenchFormat.trimmed).filter { !$0.value.isEmpty },
         delimiter: options.delimiter.first, decimalSeparator: options.decimal.first,
         transferTargets: csvTransfers,
-        accountTarget: model.document.accounts.first { $0.id == options.account },
-        portfolioTarget: model.document.portfolios.first { $0.id == options.portfolio })
+        accountTarget: document.accounts.first { $0.id == options.account },
+        portfolioTarget: document.portfolios.first { $0.id == options.portfolio },
+        namedTargets: namedTargets)
       : nil
     let format = kind
     let importContext = context
@@ -580,7 +669,8 @@ private struct BookingImportPanel: View {
     Task {
       do {
         let source = try await Task.detached {
-          try loadBookingImport(url: url, context: importContext, format: format, mapping: mapping)
+          try loadBookingImport(url: url, context: importContext, format: format, mapping: mapping,
+            flexDestinations: flexDestinations)
         }.value
         guard model.databaseReady, DocumentStamp(model) == stamp else {
           throw ViewInputError(
@@ -646,6 +736,7 @@ private struct BookingImportPanel: View {
 
   private func finishImport() {
     urls = []
+    flexSources = []
     committedOptions = options
   }
 
@@ -690,11 +781,21 @@ private struct BookingCSVColumnPreset: Codable {
   let decimal: String
 }
 
-private func loadBookingImport(
-  url: URL, context: ImportContext, format: ImportKind, mapping: CSVMapping?
-) throws -> ImportPreview {
+private func checkBookingImportSize(_ url: URL) throws {
   let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
   guard size <= 64 * 1024 * 1024 else { throw ViewInputError(L10n.text("The file is too large.")) }
+}
+
+private func readBookingImportText(_ url: URL) throws -> String {
+  try checkBookingImportSize(url)
+  return try String(contentsOf: url, encoding: .utf8)
+}
+
+private func loadBookingImport(
+  url: URL, context: ImportContext, format: ImportKind, mapping: CSVMapping?,
+  flexDestinations: [String: IBFlexStatementDestination]
+) throws -> ImportPreview {
+  try checkBookingImportSize(url)
   if format == .xtb {
     return parseXTBCSV(try Data(contentsOf: url), filename: url.lastPathComponent, context: context)
   }
@@ -704,7 +805,7 @@ private func loadBookingImport(
   }
   let text = try String(contentsOf: url, encoding: .utf8)
   if let mapping { return parseCSV(text, context: context, mapping: mapping) }
-  return parseIBFlexXML(text, context: context)
+  return parseIBFlexXML(text, context: context, statementDestinations: flexDestinations)
 }
 
 private struct BookingPreviewSheet: View {
