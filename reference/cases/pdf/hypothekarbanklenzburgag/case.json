@@ -60,7 +60,6 @@
     "input/fixtures/Verkauf04": "fixtures/Verkauf04.txt",
     "input/fixtures/Verkauf05": "fixtures/Verkauf05.txt",
     "oracle/hypothekarbanklenzburgag": "hypothekarbanklenzburgag.pp-0.90.0.json",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "comparison/native-hypothekarbanklenzburgag": "native-hypothekarbanklenzburgag.comparison.json"
   },
   "legacyPaths": {
@@ -91,7 +90,6 @@
     "hypothekarbanklenzburgag/fixtures/Verkauf04.txt": "input/fixtures/Verkauf04",
     "hypothekarbanklenzburgag/fixtures/Verkauf05.txt": "input/fixtures/Verkauf05",
     "hypothekarbanklenzburgag/hypothekarbanklenzburgag.pp-0.90.0.json": "oracle/hypothekarbanklenzburgag",
-    "hypothekarbanklenzburgag/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "native-hypothekarbanklenzburgag.comparison.json": "comparison/native-hypothekarbanklenzburgag"
   },
   "sha256": {
@@ -122,7 +120,6 @@
     "fixtures/Verkauf04.txt": "0e8a35043b7e737ae74831acdde1cd891266a8eef760c8ccde11ac9ac820ee2f",
     "fixtures/Verkauf05.txt": "ee0b2214ee1c42c31e0763b6b19c3d6ff6c09d70f0e20abf6a073dd4c0b03652",
     "hypothekarbanklenzburgag.pp-0.90.0.json": "629d4aa42a569cf4be6811e68360cba1ac1081b8d7b191cefb169f32bf1f046c",
-    "oracle/PdfOracle.java": "f055f31ac55cec1f5bac9a79397451aa2394c8ed2ab5e6b204d7d7aa36b94461",
     "native-hypothekarbanklenzburgag.comparison.json": "e5b4edb72dc9f63a64fe2d4d74196d8d44a5cfdef71163ca76c11be39a0eccf0"
   }
 }

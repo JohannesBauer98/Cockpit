@@ -68,7 +68,6 @@
     "input/fixtures/Kauf08": "fixtures/Kauf08.txt",
     "input/fixtures/Kontoauszug01": "fixtures/Kontoauszug01.txt",
     "input/fixtures/Verkauf01": "fixtures/Verkauf01.txt",
-    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
     "oracle/saxobank": "saxobank.pp-0.90.0.json",
     "input/variants/VerkaufOhneErstattung": "variants/VerkaufOhneErstattung.txt"
   },
@@ -104,7 +103,6 @@
     "saxobank/fixtures/Kauf08.txt": "input/fixtures/Kauf08",
     "saxobank/fixtures/Kontoauszug01.txt": "input/fixtures/Kontoauszug01",
     "saxobank/fixtures/Verkauf01.txt": "input/fixtures/Verkauf01",
-    "saxobank/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
     "saxobank/saxobank.pp-0.90.0.json": "oracle/saxobank",
     "saxobank/variants/VerkaufOhneErstattung.txt": "input/variants/VerkaufOhneErstattung"
   },
@@ -140,7 +138,6 @@
     "fixtures/Kauf08.txt": "3ed179df42c3b66c90365ca9813e702ddad68ada6a172c4d666075661497b2f3",
     "fixtures/Kontoauszug01.txt": "94659965386c8b050d0054d88e0693c95896cfdeda99cfc2712cd5296b6050ad",
     "fixtures/Verkauf01.txt": "81116da9c2de0b35c0396944ee3a683c8e1869291563b6a7de54b43ebf977647",
-    "oracle/PdfOracle.java": "ac75c48b1f1e9d3ef1da9e69be3a50370fd8fbffec2cf846858aee3751f6a5b2",
     "saxobank.pp-0.90.0.json": "1c891b90c3c2729ed61b1a047da025d9701b541941d7fa4dd10fa2659d8a87d3",
     "variants/VerkaufOhneErstattung.txt": "b3dc3d2afeb40f4fce808f0724b6b11f1ca3378404726874e255372d7a422888"
   }

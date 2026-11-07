@@ -9,8 +9,8 @@ import os
 import subprocess
 
 oracle = Path(__file__).resolve().parent
-reference = oracle.parent
-root = reference.parents[1]
+root = next(path for path in oracle.parents if (path / "native/Package.swift").is_file())
+reference = root / "reference/cases/pdf/traderepublic-complete"
 plugins = Path(os.environ.get(
     "PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
 java = Path(os.environ.get(
