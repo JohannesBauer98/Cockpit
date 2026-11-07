@@ -15,3 +15,11 @@ Verified on 7 November 2026 against main `eb38fb89abaa8d2ea92fd1803f2bfde5ac0270
 - Release app builds and verifies its ad hoc signature. A visible isolated session creates a database and imports `.local/fixtures/Vermoegen_Example.xml`, then renders the overview.
 
 The local runs do not enable optional OAuth listener, corpus, or private-oracle groups. GitHub Actions could not start a runner because the account reports failed payments or a spending limit; this is separate from local verification.
+
+## Phase 2: manifest-backed reference cases
+
+Moved 3,254 artifacts into 368 domain cases in a dedicated `git mv` commit. Every moved artifact matches the original Git snapshot byte for byte; the synthetic CI XML stays at its public entry point. Manifests and the generated catalog describe logical artifact keys, preserved upstream labels, registered suites, and checksums. Historical evidence is marked historical, including supporting-input-only cases.
+
+The Swift test-support target and independent Python runners resolve cases centrally. The case template and `tools/new.py` create pending work packages. Release checkpoints live in their evidence case and are excluded from their own input hash; filtered native and view suites cannot become full release evidence.
+
+Verified: unchanged 30,727 native assertions, 1,707 German view assertions, 1 fresh-install check and 21 English localization/freshness checks; seven reference-tooling tests, seven factory tests and nine release-tooling tests; signed release app build. Fresh pinned-JAR runs reproduce the synthetic portfolio and Comdirect reference results after relocation. GitHub-hosted execution remains blocked by account billing.
