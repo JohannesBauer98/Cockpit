@@ -3117,5 +3117,6 @@ try runTypedLedgerOwnerChecks { try require($0, $1) }
 try checkDashboardYearlyHeatmap()
 try checkDashboardMonthlyHeatmap()
 count += try runInvestmentHeatmapViewChecks()
+count += try runTableSortingChecks()
 
 print("\(count) native view and CSV checks passed.")

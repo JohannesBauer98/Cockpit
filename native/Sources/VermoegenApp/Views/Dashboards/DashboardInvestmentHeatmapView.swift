@@ -2,6 +2,9 @@ import PortfolioCore
 import SwiftUI
 
 struct DashboardInvestmentHeatmapView: View {
+  @State private var order: [TableColumnSort<InvestmentHeatmapYear>] = []
+  @State private var privateOrder: [TableColumnSort<InvestmentHeatmapYear>] = []
+  @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   let rows: [InvestmentHeatmapYear]
   let currency: String
   let showAverage: Bool
@@ -12,6 +15,15 @@ struct DashboardInvestmentHeatmapView: View {
   ]
 
   var body: some View {
+    let sorting = hidesFinancialValues ? $privateOrder : $order
+    let catalog = TableSortCatalog<InvestmentHeatmapYear>()
+    let yearSort = catalog.number("year", { Double($0.year) })
+    let monthSorts = months.indices.map { month in
+      catalog.decimal("month-\(month)", { $0.months[month].map(String.init) })
+    }
+    let totalSort = catalog.decimal("total", { String($0.total) })
+    let averageSort = catalog.decimal("average", { $0.average.map(String.init) })
+    let sorted = sortedTableRows(rows, using: catalog.resolve(sorting.wrappedValue), hidingFinancialValues: hidesFinancialValues)
     if rows.isEmpty {
       Text(L10n.text("The period does not cover any months.")).font(.caption).foregroundStyle(
         .secondary)
@@ -21,12 +33,18 @@ struct DashboardInvestmentHeatmapView: View {
       ScrollView(.horizontal) {
         Grid(alignment: .trailing, horizontalSpacing: 6, verticalSpacing: 5) {
           GridRow {
-            Text(L10n.text("Year"))
-            ForEach(months, id: \.self) { Text($0) }
-            Text("Σ").accessibilityLabel(L10n.text("Annual Total"))
-            if showAverage { Text("⌀").accessibilityLabel(L10n.text("Monthly Average")) }
+            TableSortHeader(title: L10n.text("Year"), comparator: yearSort, order: sorting)
+            ForEach(months.indices, id: \.self) { month in
+              TableSortHeader(title: months[month], comparator: monthSorts[month], order: sorting)
+            }
+            TableSortHeader(title: "Σ", comparator: totalSort, order: sorting)
+              .accessibilityLabel(L10n.text("Annual Total"))
+            if showAverage {
+              TableSortHeader(title: "⌀", comparator: averageSort, order: sorting)
+                .accessibilityLabel(L10n.text("Monthly Average"))
+            }
           }.font(.caption.weight(.semibold))
-          ForEach(rows, id: \.year) { row in
+          ForEach(sorted, id: \.year) { row in
             GridRow {
               Text(String(row.year)).font(.caption.weight(.medium))
               ForEach(months.indices, id: \.self) { month in

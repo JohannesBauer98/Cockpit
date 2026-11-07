@@ -183,18 +183,26 @@ struct WatchlistMembership {
 }
 
 private struct WatchlistSecurityTable: View {
+  @State private var order: [TableColumnSort<Security>] = []
   let members: [Security]
   let onSecurity: (String) -> Void
 
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: 8)
+    let rows = sortedTableRows(members, using: order)
     VStack(spacing: 0) {
-      columns(
-        name: L10n.text("Security"), identifier: L10n.text("Identifier"),
-        currency: L10n.text("Currency")
-      ) {
-        Color.clear
+      HStack(spacing: 12) {
+        TableSortHeader(title: L10n.text("Security"),
+          comparator: .text("name", { assetStatusLabel($0.name, retired: $0.retired) }), order: $order)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        TableSortHeader(title: L10n.text("Identifier"), comparator: .text("identifier", {
+          [$0.ticker, $0.isin, $0.wkn].compactMap { $0 }.first { !$0.isEmpty }
+        }), order: $order).frame(width: 110, alignment: .leading)
+        TableSortHeader(title: L10n.text("Currency"), comparator: .text("currency", { $0.currency }), order: $order)
+          .frame(width: 70, alignment: .leading)
+        Color.clear.frame(width: 14, height: 14).accessibilityHidden(true)
       }
+      .padding(.horizontal, 14)
       .font(.subheadline.weight(.semibold))
       .padding(.vertical, 9)
       .background(WorkbenchStyle.background)
@@ -202,7 +210,7 @@ private struct WatchlistSecurityTable: View {
       Divider()
       ScrollView {
         LazyVStack(spacing: 0) {
-          ForEach(members) { security in
+          ForEach(rows) { security in
             Button {
               onSecurity(security.id)
             } label: {
@@ -220,7 +228,7 @@ private struct WatchlistSecurityTable: View {
               .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            if security.id != members.last?.id { Divider() }
+            if security.id != rows.last?.id { Divider() }
           }
         }
       }
@@ -371,8 +379,8 @@ struct PlansPage: View {
   }
 
   private var table: some View {
-    Table(model.document.plans) {
-      TableColumn(L10n.text("Investment plan")) { row in
+    SortableTable(model.document.plans) { sort in
+      TableColumn(L10n.text("Investment plan"), sortUsing: sort.text("plan", { $0.name })) { row in
         Button {
           schedule = row
         } label: {
@@ -384,18 +392,18 @@ struct PlansPage: View {
           }
         }.buttonStyle(.plain)
       }.width(min: 130, ideal: 210)
-      TableColumn(L10n.text("Start date")) { row in Text(WorkbenchFormat.dayLabel(row.start)) }.width(
+      TableColumn(L10n.text("Start date"), sortUsing: sort.text("start", { $0.start })) { row in Text(WorkbenchFormat.dayLabel(row.start)) }.width(
         min: 74, ideal: 92)
-      TableColumn(L10n.text("Interval")) { row in
+      TableColumn(L10n.text("Interval"), sortUsing: sort.number("interval", { $0.interval > 100 ? Double($0.interval - 100) * 7 : Double($0.interval) * 365.25 / 12 })) { row in
         Text(
           row.interval > 100
             ? L10n.text("Every %@ wk.", String(row.interval - 100))
             : L10n.text("Every %@ mo.", String(row.interval)))
       }.width(min: 69, ideal: 89)
-      TableColumn(L10n.text("Amount")) { row in
+      TableColumn(L10n.text("Amount"), sortUsing: sort.decimal("amount", { $0.amount })) { row in
         FinancialValue(WorkbenchFormat.money(row.amount, currency(row))).monospacedDigit()
       }.width(min: 72)
-      TableColumn(L10n.text("Executions")) { row in
+      TableColumn(L10n.text("Executions"), sortUsing: sort.number("executions", { Double($0.transactionIds.count) })) { row in
         Text(String(row.transactionIds.count)).monospacedDigit()
       }.width(min: 69)
       TableColumn(" ") { row in

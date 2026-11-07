@@ -140,11 +140,11 @@ struct SettingsPage: View {
             L10n.text("Saved changes appear here."),
             symbol: "clock.arrow.circlepath")
         } else {
-          Table(model.history) {
-            TableColumn(L10n.text("Change")) { row in
+          SortableTable(model.history) { sort in
+            TableColumn(L10n.text("Change"), sortUsing: sort.text("change", financial: true, { L10n.legacyText($0.description) })) { row in
               FinancialValue(L10n.legacyText(row.description))
             }.width(min: 140)
-            TableColumn(L10n.text("Time", key: "booking.timestamp")) { row in
+            TableColumn(L10n.text("Time", key: "booking.timestamp"), sortUsing: sort.text("time", { $0.createdAt })) { row in
               let date = ISO8601DateFormatter().date(from: row.createdAt)
               Text(
                 date?.formatted(

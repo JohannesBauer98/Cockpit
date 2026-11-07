@@ -13,6 +13,18 @@ open -n --env VERMOEGEN_DATA_DIR="$test_data" "$PWD/dist/Vermoegen.app"
 
 The fixture tool copies the unencrypted `Vermoegen_Example.xml` from Downloads into `.local/fixtures/`. Use `--source` to supply it explicitly. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Vermoegen/Portfolios/`.
 
+## Application icon and repeated checks
+
+App builds copy the pre-rendered `native/Resources/Vermoegen.icns` without invoking
+Swift for the icon. After changing `tools/icon.swift` or `tools/native_icon.py`, run
+`python3 tools/native_icon.py` and commit both generated files under
+`native/Resources/`. The build validates their fingerprints and stops with a
+regeneration command if the asset is missing or stale.
+
+`python3 native/UITests/check.py` builds `PortfolioViewChecks` once, then launches
+that executable separately for the fresh-language, German, and English checks.
+Each launch retains its startup language settings and the shared toolchain environment.
+
 ## Implement a change
 
 1. Check `git status --short` and read the closest `AGENTS.md`. The Swift package manifest defines target dependencies. The [architecture guide](ARCHITECTURE.md) explains the data boundaries.
