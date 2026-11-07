@@ -1,5 +1,5 @@
 import ReferenceCases
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -17,7 +17,7 @@ import PortfolioPersistence
     return try encoder.encode(document)
   }
   let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
-    "vermoegen-app-import-" + UUID().uuidString, isDirectory: true)
+    "cockpit-app-import-" + UUID().uuidString, isDirectory: true)
   defer { try? FileManager.default.removeItem(at: directory) }
   let store = try PortfolioStore.createNew(directory.appendingPathComponent("import.sqlite"))
   let seed = PortfolioDocument(

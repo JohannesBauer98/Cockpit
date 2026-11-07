@@ -1,7 +1,7 @@
 import Foundation
 import PortfolioCore
 
-@testable import VermoegenApp
+@testable import CockpitApp
 
 @MainActor func checkTaxonomyPresentation() throws {
   func report(_ values: [String?], total: String? = "100") throws -> TaxonomyAllocation {

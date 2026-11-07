@@ -9,7 +9,7 @@ import tempfile
 
 from native_toolchain import CACHE, ROOT, macos_sdk, swift_environment
 
-ICON_PATH = Path("native/Resources/Vermoegen.icns")
+ICON_PATH = Path("native/Resources/Cockpit.icns")
 METADATA_PATH = ICON_PATH.with_suffix(".icns.json")
 INPUTS = {
     "renderer": Path("tools/icon.swift"),
@@ -45,7 +45,7 @@ def verified_app_icon(root: Path) -> Path:
 def main() -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="icon-", dir=CACHE) as temporary:
-        iconset = Path(temporary) / "Vermoegen.iconset"
+        iconset = Path(temporary) / "Cockpit.iconset"
         subprocess.run([
             "swift", "-sdk", str(macos_sdk()), str(ROOT / "tools/icon.swift"), str(iconset)
         ], env=swift_environment(), check=True, cwd=ROOT)
@@ -56,7 +56,7 @@ def main() -> None:
             png = (iconset / f"icon_{name}.png").read_bytes()
             chunks.append(struct.pack(">4sI", kind, len(png) + 8) + png)
         payload = b"".join(chunks)
-        generated = Path(temporary) / "Vermoegen.icns"
+        generated = Path(temporary) / "Cockpit.icns"
         generated.write_bytes(struct.pack(">4sI", b"icns", len(payload) + 8) + payload)
         destination = ROOT / ICON_PATH
         destination.parent.mkdir(parents=True, exist_ok=True)

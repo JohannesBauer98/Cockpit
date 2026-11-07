@@ -100,7 +100,7 @@ package struct SettingsPage: View {
           title: model.ppSignedIn ? L10n.text("Signed in with PP ID") : "PP-ID",
           detail:
             L10n.text(
-              "Signing in opens your browser. Vermögen stores the credentials in its own macOS Keychain entry."
+              "Signing in opens your browser. Cockpit stores the credentials in its own macOS Keychain entry."
             )
         ) {
           if model.ppSigningIn {

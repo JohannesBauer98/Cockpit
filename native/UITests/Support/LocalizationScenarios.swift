@@ -1,4 +1,4 @@
-@testable import VermoegenApp
+@testable import CockpitApp
 import CoreGraphics
 import CoreText
 import Foundation
@@ -9,7 +9,7 @@ import PortfolioPersistence
 
 @MainActor func runLocalizationLaunchCheck() async throws {
 if CommandLine.arguments.contains("--check-fresh-language") {
-  let suiteName = "VermoegenLanguageCheck.\(UUID().uuidString)"
+  let suiteName = "CockpitLanguageCheck.\(UUID().uuidString)"
   guard let freshDefaults = UserDefaults(suiteName: suiteName) else {
     throw CheckFailure(description: "Could not create isolated language preferences.")
   }

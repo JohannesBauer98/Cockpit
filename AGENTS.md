@@ -1,6 +1,6 @@
-# Vermögen repository guide
+# Cockpit repository guide
 
-Vermögen is a native Swift and SwiftUI application for macOS. Each portfolio lives in a local SQLite database. Portfolio Performance (PP) 0.90.0 XML is an interchange format.
+Cockpit is a native Swift and SwiftUI application for macOS. Each portfolio lives in a local SQLite database. Portfolio Performance (PP) 0.90.0 XML is an interchange format.
 
 ## Workflow
 
@@ -28,5 +28,5 @@ python3 tools/build-native.py
 - Write identifiers, source copy, and maintained documentation in English. Put German translations in localization resources. Preserve upstream identifiers, source document text, and persisted values.
 - Represent financial values as decimal strings or scaled integers. Preserve PP metadata and references during XML interchange. Surface transformations the destination format cannot represent reliably.
 - Keep private XML, databases, and test inputs under `.local/`. Use `work/` for temporary analysis. Never put either in a release archive or commit.
-- Run local portfolio checks and UI smoke tests with `.local/fixtures/Vermoegen_Example.xml`. Prepare it with `python3 tools/prepare-example.py` and import it into a separate database under `.local/`. Export to a distinct path.
-- Public CI uses `VERMOEGEN_EXAMPLE_XML=reference/synthetic.xml`. The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.
+- Run local portfolio checks and UI smoke tests with `.local/fixtures/Cockpit_Example.xml`. Prepare it with `python3 tools/prepare-example.py` and import it into a separate database under `.local/`. Export to a distinct path.
+- Public CI uses `COCKPIT_EXAMPLE_XML=reference/synthetic.xml`. The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.

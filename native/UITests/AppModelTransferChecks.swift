@@ -1,4 +1,4 @@
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -14,7 +14,7 @@ import PortfolioPersistence
     let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
     return try encoder.encode(document)
   }
-  let directory = FileManager.default.temporaryDirectory.appendingPathComponent("vermoegen-transfer-" + UUID().uuidString)
+  let directory = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-transfer-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: directory) }
   let store = try PortfolioStore.createNew(directory.appendingPathComponent("transfers.sqlite"))
   let seed = PortfolioDocument(

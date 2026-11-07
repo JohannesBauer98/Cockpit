@@ -1,6 +1,6 @@
-# Try Vermögen on macOS
+# Try Cockpit on macOS
 
-Open the disk image and drag **Vermögen** into **Applications**. If you received an app ZIP, extract it and open `Vermoegen.app`. The Apple Silicon build requires macOS 14 or later. The app is ad hoc signed. macOS may block the first launch of a downloaded build.
+Open the disk image and drag **Cockpit** into **Applications**. If you received an app ZIP, extract it and open `Cockpit.app`. The Apple Silicon build requires macOS 14 or later. The app is ad hoc signed. macOS may block the first launch of a downloaded build.
 
 ## Open an example portfolio
 
@@ -12,7 +12,7 @@ Open the disk image and drag **Vermögen** into **Applications**. If you receive
 For an isolated test session, run the following command from the directory containing the app.
 
 ```sh
-open -n --env VERMOEGEN_DATA_DIR="$PWD/Vermoegen-Test-Data" "$PWD/Vermoegen.app"
+open -n --env COCKPIT_DATA_DIR="$PWD/Cockpit-Test-Data" "$PWD/Cockpit.app"
 ```
 
 ## Check the data status

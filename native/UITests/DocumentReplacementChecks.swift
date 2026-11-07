@@ -1,4 +1,4 @@
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioPersistence
@@ -8,7 +8,7 @@ import PortfolioPersistence
   func expect(_ value: @autoclosure () throws -> Bool, _ message: String) throws {
     guard try value() else { throw CheckFailure(description: message) }; count += 1
   }
-  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vermoegen-replacement-" + UUID().uuidString)
+  let folder = FileManager.default.temporaryDirectory.appendingPathComponent("cockpit-replacement-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("first.sqlite"))
   let model = AppModel(store: store)

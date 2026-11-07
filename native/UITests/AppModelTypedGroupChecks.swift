@@ -1,5 +1,5 @@
 import ReferenceCases
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -13,7 +13,7 @@ import PortfolioPersistence
   }
 
   let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
-    "vermoegen-typed-group-" + UUID().uuidString)
+    "cockpit-typed-group-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("groups.sqlite"))
   let xml = try String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8)
