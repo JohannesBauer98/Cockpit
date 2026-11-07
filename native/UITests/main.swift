@@ -38,6 +38,8 @@ if CommandLine.arguments.contains("--check-fresh-language") {
 }
 
 if CommandLine.arguments.contains("--check-english") {
+  count += try await runDataFreshnessChecks()
+  try require(DataFreshnessStatus.current.title == "Data up to date", "Freshness uses English source copy")
   try require(AppLanguage.current == .english, "The saved language preference selects English")
   try require(AppSection.settings.title == "Settings", "Navigation loads the English catalog")
   try require(L10n.text("%@ is required.", "Name") == "Name is required.", "The English message is formatted")
@@ -48,6 +50,8 @@ if CommandLine.arguments.contains("--check-english") {
 }
 
 try require(AppLanguage.current == .german, "The German interface is active")
+count += try await runDataFreshnessChecks()
+try require(DataFreshnessStatus.current.title == "Daten sind aktuell", "Freshness has German localization")
 try require(AppSection.settings.title == "Einstellungen", "German navigation title")
 try require(L10n.text("Unknown key") == "Unknown key", "German catalog falls back to English source copy")
 try require(L10n.text("All Time", key: "period.all") == "Gesamt", "German catalog supports context keys")
