@@ -45,6 +45,22 @@ class FactoryTests(unittest.TestCase):
         load('generate-check-registry').generate(check=True)
         load('generate-view-registry').generate(check=True)
 
+    def test_new_suite_is_discovered_without_editing_runner(self):
+        import tempfile
+        generator = load('generate-check-registry')
+        with tempfile.TemporaryDirectory() as temporary:
+            generator.ROOT = Path(temporary)
+            for module in generator.MODULES:
+                (generator.ROOT / 'native/Checks' / module).mkdir(parents=True)
+            generator.generate()
+            path = generator.ROOT / 'native/Checks/IO/NewBankChecks.swift'
+            path.write_text('struct NewBankSuite: CheckSuite {\n  static let name = "io.pdf.newbank"\n}\n')
+            with self.assertRaisesRegex(SystemExit, 'Stale registries'):
+                generator.generate(check=True)
+            generator.generate()
+            self.assertIn('NewBankSuite.self', path.with_name('IOSuites.swift').read_text())
+            generator.generate(check=True)
+
 
 if __name__=='__main__':
     unittest.main()
