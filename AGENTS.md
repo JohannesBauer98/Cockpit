@@ -10,7 +10,6 @@ Cockpit is a native Swift and SwiftUI application for macOS. Each portfolio live
 4. Run the relevant checks, build the app, and exercise the affected workflow in the running app. Report the changed areas, checks and results, and outstanding findings. Record only the scope actually verified.
 
 ```sh
-python3 tools/prepare-example.py
 python3 tools/check-native.py
 python3 native/UITests/check.py
 python3 -m unittest discover -s tools -p 'test_native_release.py'
@@ -28,5 +27,5 @@ python3 tools/build-native.py
 - Write identifiers, source copy, and maintained documentation in English. Put German translations in localization resources. Preserve upstream identifiers, source document text, and persisted values.
 - Represent financial values as decimal strings or scaled integers. Preserve PP metadata and references during XML interchange. Surface transformations the destination format cannot represent reliably.
 - Keep private XML, databases, and test inputs under `.local/`. Use `work/` for temporary analysis. Never put either in a release archive or commit.
-- Run local portfolio checks and UI smoke tests with `.local/fixtures/Cockpit_Example.xml`. Prepare it with `python3 tools/prepare-example.py` and import it into a separate database under `.local/`. Export to a distinct path.
-- Public CI uses `COCKPIT_EXAMPLE_XML=reference/synthetic.xml`. The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.
+- Run portfolio checks and UI smoke tests with `reference/synthetic.xml`, the default for local runs and CI. Use the feature fixtures under `reference/` for specific workflows. Import into a separate database under `.local/` and export to a distinct path. Set `COCKPIT_EXAMPLE_XML` to check another PP XML file; `VERMOEGEN_EXAMPLE_XML` remains a fallback for existing commands.
+- The executable Swift checks also run with the Command Line Tools. The XCTest target requires full Xcode.

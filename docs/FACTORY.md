@@ -12,7 +12,7 @@ Verified on 7 November 2026 against main `eb38fb89abaa8d2ea92fd1803f2bfde5ac0270
 - German view assertions match exactly: 1,707; fresh-install localization 1; English localization and freshness 21.
 - Exact Comdirect selection passes 51 assertions; isolated PDF-review scenario passes 9.
 - Seven factory tests and seven release-tooling tests pass.
-- Release app builds and verifies its ad hoc signature. A visible isolated session creates a database and imports `.local/fixtures/Vermoegen_Example.xml`, then renders the overview.
+- Release app builds and verifies its ad hoc signature. A visible isolated session creates a database and imports the private example XML, then renders the overview.
 
 The local runs do not enable optional OAuth listener, corpus, or private-oracle groups. GitHub Actions could not start a runner because the account reports failed payments or a spending limit; this is separate from local verification.
 
