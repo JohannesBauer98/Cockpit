@@ -191,21 +191,21 @@ struct RebalancingPanel: View {
       $0.name.localizedStandardCompare($1.name) == .orderedAscending
     }
     let securities = Set(model.document.securities.map(\.id))
-    Table(rows) {
-      TableColumn(L10n.text("Asset")) { row in
+    SortableTable(rows) { sort in
+      TableColumn(L10n.text("Asset"), sortUsing: sort.text("asset", { $0.name })) { row in
         if securities.contains(row.vehicleId) {
           Button(row.name) { onSecurity(row.vehicleId) }.buttonStyle(.link)
         } else {
           Text(row.name)
         }
       }.width(min: 140, ideal: 210)
-      TableColumn(L10n.text("Actual Value")) { row in
+      TableColumn(L10n.text("Actual Value"), sortUsing: sort.decimal("actual", { $0.currentValue })) { row in
         FinancialValue(WorkbenchFormat.money(row.currentValue, result.currency)).monospacedDigit()
       }.width(min: 80, ideal: 110)
-      TableColumn(L10n.text("Target After Cash Flow")) { row in
+      TableColumn(L10n.text("Target After Cash Flow"), sortUsing: sort.decimal("target", { $0.targetValue })) { row in
         FinancialValue(WorkbenchFormat.money(row.targetValue, result.currency)).monospacedDigit()
       }.width(min: 135, ideal: 145)
-      TableColumn(L10n.text("Change")) { row in
+      TableColumn(L10n.text("Change"), sortUsing: sort.decimal("change", { $0.change })) { row in
         let sign = WorkbenchFormat.decimal(row.change).map {
           NSDecimalNumber(decimal: $0).doubleValue
         }
@@ -215,7 +215,7 @@ struct RebalancingPanel: View {
           .foregroundStyle(
             hidesFinancialValues ? Color.secondary : WorkbenchFormat.percentColor(sign))
       }.width(min: 84, ideal: 115)
-      TableColumn(L10n.text("Solution")) { row in FinancialValue(rebalancingSolutionLabel(row)) }
+      TableColumn(L10n.text("Solution"), sortUsing: sort.text("solution", financial: true, { rebalancingSolutionLabel($0) })) { row in FinancialValue(rebalancingSolutionLabel(row)) }
         .width(min: 135, ideal: 183)
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))

@@ -1679,3 +1679,6 @@
 "Retrieval times refer to the latest requested update." = "Die Abrufzeiten beziehen sich auf die zuletzt angeforderte Aktualisierung.";
 "The last retrieval did not complete successfully." = "Der letzte Abruf wurde nicht vollständig erfolgreich abgeschlossen.";
 "Not recorded" = "Nicht aufgezeichnet";
+"Ascending" = "Aufsteigend";
+"Descending" = "Absteigend";
+"Unsorted" = "Unsortiert";

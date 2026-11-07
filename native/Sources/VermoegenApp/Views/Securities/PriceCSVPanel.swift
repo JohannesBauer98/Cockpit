@@ -149,18 +149,26 @@ private struct PriceCSVSheet: View {
       .onChange(of: mappingKey) { _, _ in clearPreview() }
   }
 
+  private func priceImportStatus(_ row: ImportRow) -> String {
+    switch row.status {
+    case .new: L10n.text("New")
+    case .changed: replace ? L10n.text("Replace") : L10n.text("Skip")
+    case .identical: L10n.text("Identical")
+    }
+  }
+
   private func priceTable(_ rows: [ImportRow]) -> some View {
     let currency = security?.currency ?? model.document.baseCurrency
-    return Table(rows) {
-      TableColumn(L10n.text("Date")) { row in Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
+    return SortableTable(rows) { sort in
+      TableColumn(L10n.text("Date"), sortUsing: sort.text("date", { $0.price.date })) { row in Text(WorkbenchFormat.dayLabel(row.price.date)).monospacedDigit()
       }.width(min: 82)
-      TableColumn(L10n.text("CSV quote")) { row in
+      TableColumn(L10n.text("CSV quote"), sortUsing: sort.decimal("quote", financial: false, { $0.price.value })) { row in
         Text(WorkbenchFormat.number(row.price.value)).monospacedDigit()
       }.width(min: 87)
-      TableColumn(L10n.text("Existing quote")) { row in
+      TableColumn(L10n.text("Existing quote"), sortUsing: sort.decimal("previous", financial: false, { $0.previous?.value })) { row in
         Text(WorkbenchFormat.number(row.previous?.value)).monospacedDigit()
       }.width(min: 106)
-      TableColumn(L10n.text("Import")) { row in
+      TableColumn(L10n.text("Import"), sortUsing: sort.text("import", { row in priceImportStatus(row) })) { row in
         switch row.status {
         case .new: Text(L10n.text("New")).foregroundStyle(WorkbenchStyle.teal)
         case .changed: Text(replace ? L10n.text("Replace") : L10n.text("Skip")).foregroundStyle(.secondary)

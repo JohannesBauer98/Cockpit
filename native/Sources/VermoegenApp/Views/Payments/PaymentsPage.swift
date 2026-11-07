@@ -22,6 +22,8 @@ struct PaymentsPage: View {
   @State private var reportOptions: OverviewOptions?
   @State private var completed: AnalysisKey?
   @State private var error: String?
+  @State private var matrixOrder: [TableColumnSort<PaymentMatrix.Row>] = []
+  @State private var privateMatrixOrder: [TableColumnSort<PaymentMatrix.Row>] = []
 
   private var key: AnalysisKey { AnalysisKey(model, selection: "\(mode.rawValue)/\(gross)") }
   private var pending: Bool { completed != key }
@@ -195,6 +197,14 @@ struct PaymentsPage: View {
     let end = max(0, matrix.periods.count - page * pageSize)
     let start = max(0, end - pageSize)
     let periods = Array(matrix.periods[start..<end])
+    let sorting = hidesFinancialValues ? $privateMatrixOrder : $matrixOrder
+    let catalog = TableSortCatalog<PaymentMatrix.Row>()
+    let assetSort = catalog.text("asset", { $0.displayName })
+    let totalSort = catalog.decimal("total", { $0.total.decimal.map { NSDecimalNumber(decimal: $0).stringValue } })
+    let periodSorts = periods.map { period in
+      catalog.decimal(period.id, { ($0.cells[period.id] ?? .zero).decimal.map { NSDecimalNumber(decimal: $0).stringValue } })
+    }
+    let rows = sortedTableRows(matrix.rows, using: catalog.resolve(sorting.wrappedValue), hidingFinancialValues: hidesFinancialValues)
     return Panel {
       VStack(alignment: .leading, spacing: 10) {
         PanelTitle(
@@ -237,9 +247,14 @@ struct PaymentsPage: View {
         ScrollView(.horizontal) {
           LazyVStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-              Text(L10n.text("Asset")).frame(width: 155, alignment: .leading)
-              ForEach(periods) { Text($0.label).frame(width: 89, alignment: .trailing) }
-              Text(L10n.text("Total", key: "report.sum")).frame(width: 100, alignment: .trailing)
+              TableSortHeader(title: L10n.text("Asset"), comparator: assetSort, order: sorting)
+                .frame(width: 155, alignment: .leading)
+              ForEach(Array(periods.enumerated()), id: \.element.id) { index, period in
+                TableSortHeader(title: period.label, comparator: periodSorts[index], order: sorting)
+                  .frame(width: 89, alignment: .trailing)
+              }
+              TableSortHeader(title: L10n.text("Total", key: "report.sum"), comparator: totalSort, order: sorting)
+                .frame(width: 100, alignment: .trailing)
             }.font(.caption.weight(.semibold)).padding(.vertical, 6)
               .accessibilityAddTraits(.isHeader)
             Divider()
@@ -247,7 +262,7 @@ struct PaymentsPage: View {
               L10n.text("Total"), cells: matrix.totals, total: matrix.total, periods: periods,
               currency: currency
             ).fontWeight(.semibold)
-            ForEach(matrix.rows) { row in
+            ForEach(rows) { row in
               Divider()
               matrixRow(
                 row.displayName, cells: row.cells, total: row.total, periods: periods,

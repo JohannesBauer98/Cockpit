@@ -1,9 +1,17 @@
 import SwiftUI
 
 struct DashboardMonthlyHeatmapView: View {
+  @State private var order: [TableColumnSort<DashboardMonthlyHeatmap.Row>] = []
   let matrix: DashboardMonthlyHeatmap
 
   var body: some View {
+    let catalog = TableSortCatalog<DashboardMonthlyHeatmap.Row>()
+    let yearSort = catalog.text("year", { $0.id })
+    let valueSorts = matrix.columns.enumerated().map { index, column in
+      catalog.number(column.id, { row in row.cells.indices.contains(index) ? row.cells[index].number : nil })
+    }
+    let sorted = sortedTableRows(matrix.rows, using: catalog.resolve(order),
+      pinned: { $0.id == "geom" })
     Text(matrix.seriesDescription)
       .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
     if matrix.rows.isEmpty || matrix.rows.allSatisfy({ $0.id == "geom" }) {
@@ -13,16 +21,17 @@ struct DashboardMonthlyHeatmapView: View {
       ScrollView(.horizontal) {
         Grid(alignment: .leading, horizontalSpacing: 5, verticalSpacing: 5) {
           GridRow {
-            Text(L10n.text("Year")).font(.caption2.weight(.semibold))
-            ForEach(matrix.columns) { column in
-              Text(column.title)
+            TableSortHeader(title: L10n.text("Year"), comparator: yearSort, order: $order)
+              .font(.caption2.weight(.semibold))
+            ForEach(Array(matrix.columns.enumerated()), id: \.offset) { index, column in
+              TableSortHeader(title: column.title, comparator: valueSorts[index], order: $order)
                 .font(.caption2.weight(.semibold))
                 .frame(width: 70)
                 .help(column.help)
                 .accessibilityLabel(column.help)
             }
           }
-          ForEach(matrix.rows) { row in
+          ForEach(sorted) { row in
             GridRow {
               Text(row.title).font(.caption2.weight(.medium))
                 .frame(minWidth: 50, alignment: .leading)

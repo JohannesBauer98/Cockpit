@@ -101,8 +101,8 @@ struct TradesPage: View {
   }
 
   private func table(_ rows: [TradeReportRow], names: [String: String]) -> some View {
-    Table(rows) {
-      TableColumn(L10n.text("Security / Portfolio")) { trade in
+    SortableTable(rows) { sort in
+      TableColumn(L10n.text("Security / Portfolio"), sortUsing: sort.text("security", { (names[$0.securityId] ?? "") + " / " + (names[$0.portfolioId] ?? "") })) { trade in
         let security = names[trade.securityId] ?? L10n.text("Security")
         let portfolio = names[trade.portfolioId] ?? L10n.text("Portfolio")
         VStack(alignment: .leading, spacing: 3) {
@@ -116,12 +116,12 @@ struct TradesPage: View {
         }
         .padding(.vertical, 3)
       }.width(min: 190, ideal: 260)
-      TableColumn(L10n.text("Direction")) { Text($0.isLong ? "Long" : "Short") }.width(
+      TableColumn(L10n.text("Direction"), sortUsing: sort.text("direction", { $0.isLong ? "Long" : "Short" })) { Text($0.isLong ? "Long" : "Short") }.width(
         min: 49, ideal: 59, max: 72)
-      TableColumn(L10n.text("Start date")) { trade in
+      TableColumn(L10n.text("Start date"), sortUsing: sort.text("start", { $0.start })) { trade in
         Text(WorkbenchFormat.dayLabel(trade.start)).monospacedDigit()
       }.width(min: 70, ideal: 80, max: 90)
-      TableColumn(L10n.text("End")) { trade in
+      TableColumn(L10n.text("End"), sortUsing: sort.text("end", { $0.end })) { trade in
         if let end = trade.end {
           Text(WorkbenchFormat.dayLabel(end)).monospacedDigit()
         } else {
@@ -132,17 +132,17 @@ struct TradesPage: View {
             .background(WorkbenchStyle.teal.opacity(0.12), in: Capsule())
         }
       }.width(min: 70, ideal: 80, max: 90)
-      TableColumn(L10n.text("Shares")) { trade in
+      TableColumn(L10n.text("Shares"), sortUsing: sort.decimal("shares", financial: false, { $0.shares })) { trade in
         let shares = WorkbenchFormat.number(trade.shares)
         Text(shares).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8).help(shares)
       }.width(min: 64, ideal: 96).alignment(.trailing)
-      TableColumn(L10n.text("Entry")) { trade in
+      TableColumn(L10n.text("Entry"), sortUsing: sort.decimal("entry", { $0.entry })) { trade in
         FinancialValue(WorkbenchFormat.money(trade.entry, trade.currency)).monospacedDigit()
       }.width(min: 70, ideal: 90).alignment(.trailing)
-      TableColumn(L10n.text("Current / Exit")) { trade in
+      TableColumn(L10n.text("Current / Exit"), sortUsing: sort.decimal("exit", { $0.currentOrExit })) { trade in
         FinancialValue(WorkbenchFormat.money(trade.currentOrExit, trade.currency)).monospacedDigit()
       }.width(min: 86, ideal: 114).alignment(.trailing)
-      TableColumn(L10n.text("Result")) { trade in
+      TableColumn(L10n.text("Result"), sortUsing: sort.decimal("result", { $0.profitLoss })) { trade in
         let result = WorkbenchFormat.decimal(trade.profitLoss)
         let sign = (result ?? 0) > 0 ? "+" : ""
         let color = WorkbenchFormat.percentColor(
@@ -151,7 +151,7 @@ struct TradesPage: View {
           .foregroundStyle(hidesFinancialValues ? .primary : color)
           .fontWeight(.medium).monospacedDigit()
       }.width(min: 80, ideal: 99).alignment(.trailing)
-      TableColumn(L10n.text("Return")) { trade in
+      TableColumn(L10n.text("Return"), sortUsing: sort.number("return", { $0.returnPercent })) { trade in
         VStack(alignment: .trailing, spacing: 3) {
           Text(WorkbenchFormat.percent(trade.returnPercent, signed: true))
             .foregroundStyle(WorkbenchFormat.percentColor(trade.returnPercent))
@@ -164,7 +164,7 @@ struct TradesPage: View {
           }
         }.monospacedDigit()
       }.width(min: 71, ideal: 94).alignment(.trailing)
-      TableColumn(L10n.text("Duration")) { trade in
+      TableColumn(L10n.text("Duration"), sortUsing: sort.number("duration", { Double($0.holdingDays) })) { trade in
         Text(L10n.text("%@ days", String(trade.holdingDays))).monospacedDigit()
       }.width(min: 53, ideal: 70, max: 90)
     }

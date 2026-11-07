@@ -227,21 +227,21 @@ struct RiskReturnPanel: View {
       }
       return left.volatility < right.volatility
     }
-    return Table(ordered) {
-      TableColumn(L10n.text("Data Series")) { point in
+    return SortableTable(ordered) { sort in
+      TableColumn(L10n.text("Data Series"), sortUsing: sort.text("series", { $0.series.name })) { point in
         if let id = point.series.securityId {
           Button(point.series.name) { onSecurity(id) }.buttonStyle(.link).lineLimit(1)
         } else {
           Text(point.series.name)
         }
       }.width(min: 140, ideal: 220)
-      TableColumn(L10n.text("Type")) { point in
+      TableColumn(L10n.text("Type"), sortUsing: sort.text("type", { L10n.legacyText($0.series.kind.rawValue) })) { point in
         Text(L10n.legacyText(point.series.kind.rawValue)).foregroundStyle(color(point.series.kind))
       }.width(min: 70, ideal: 90)
-      TableColumn(L10n.legacyText(measure.rawValue)) { point in
+      TableColumn(L10n.legacyText(measure.rawValue), sortUsing: sort.number("risk", financial: true, { $0.volatility })) { point in
         FinancialValue(WorkbenchFormat.percent(point.volatility)).monospacedDigit()
       }.width(min: 96, ideal: 116)
-      TableColumn(returns.title) { point in
+      TableColumn(returns.title, sortUsing: sort.number("return", financial: true, { $0.performance })) { point in
         FinancialValue(WorkbenchFormat.percent(point.performance, signed: true)).monospacedDigit()
       }.width(min: 100, ideal: 140)
     }.tableStyle(.inset(alternatesRowBackgrounds: true))

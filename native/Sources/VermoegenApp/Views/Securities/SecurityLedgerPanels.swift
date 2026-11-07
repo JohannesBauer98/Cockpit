@@ -72,32 +72,32 @@ struct SecurityPositionsPanel: View {
     }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     Group {
       if positions.showsHistoricalCost {
-        Table(rows) {
-          positionColumns
-          TableColumn(L10n.text("Cost basis in %@ (historical)", positions.reportCurrency)) {
+        SortableTable(rows) { sort in
+          positionColumns(sort)
+          TableColumn(L10n.text("Cost basis in %@ (historical)", positions.reportCurrency), sortUsing: sort.decimal("historical", { $0.holding.currency == positions.reportCurrency ? nil : $0.holding.costBasisInReportCurrency })) {
             FinancialValue(positions.historicalCostText($0.holding)).monospacedDigit()
           }.width(min: 150, ideal: 180)
         }
       } else {
-        Table(rows) { positionColumns }
+        SortableTable(rows) { sort in positionColumns(sort) }
       }
     }.tableStyle(.inset(alternatesRowBackgrounds: true))
       .frame(height: tableHeight(rows.count, maxHeight: 240))
   }
 
-  @TableColumnBuilder<Position, Never>
-  private var positionColumns: some TableColumnContent<Position, Never> {
-    TableColumn(L10n.text("Portfolio")) { Text($0.name).lineLimit(1) }.width(min: 125)
-    TableColumn(L10n.text("Shares")) {
+  @TableColumnBuilder<Position, TableColumnSort<Position>>
+  private func positionColumns(_ sort: TableSortCatalog<Position>) -> some TableColumnContent<Position, TableColumnSort<Position>> {
+    TableColumn(L10n.text("Portfolio"), sortUsing: sort.text("portfolio", { $0.name })) { Text($0.name).lineLimit(1) }.width(min: 125)
+    TableColumn(L10n.text("Shares"), sortUsing: sort.decimal("shares", financial: false, { $0.holding.shares })) {
       Text(WorkbenchFormat.number($0.holding.shares)).monospacedDigit()
     }.width(min: 58, ideal: 86)
-    TableColumn(L10n.text("Market value")) {
+    TableColumn(L10n.text("Market value"), sortUsing: sort.decimal("value", { $0.holding.value })) {
       FinancialValue(WorkbenchFormat.money($0.holding.value, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
-    TableColumn(L10n.text("Cost Basis")) {
+    TableColumn(L10n.text("Cost Basis"), sortUsing: sort.decimal("cost", { $0.holding.costBasis })) {
       FinancialValue(WorkbenchFormat.money($0.holding.costBasis, $0.holding.currency)).monospacedDigit()
     }.width(min: 82, ideal: 110)
-    TableColumn(L10n.text("Capital Gain")) {
+    TableColumn(L10n.text("Capital Gain"), sortUsing: sort.decimal("gain", financial: false, { $0.holding.gain })) {
       Text(WorkbenchFormat.money($0.holding.gain, $0.holding.currency)).monospacedDigit()
         .foregroundStyle(WorkbenchFormat.percentColor($0.holding.gainPercent))
     }.width(min: 88, ideal: 120)
