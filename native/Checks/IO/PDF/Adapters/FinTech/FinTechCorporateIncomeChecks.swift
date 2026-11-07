@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runFinTechCorporateIncomeChecks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-corporate-income")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-corporate-income").directory
     func source(_ name: String) throws -> String { String(decoding: try Data(contentsOf: folder.appendingPathComponent(name)), as: UTF8.self) }
     let reference = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     let context = ImportContext(accountId: "cash", portfolioId: "depot", accountCurrency: "EUR")

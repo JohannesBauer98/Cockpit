@@ -1,0 +1,22 @@
+{
+  "id": "fx/cross-currency",
+  "module": "core",
+  "suite": "core.crosscurrency",
+  "inputs": [],
+  "oracle": "cross-currency.pp-0.90.0.json",
+  "comparison": "native-cross-currency.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/cross-currency": "cross-currency.pp-0.90.0.json",
+    "comparison/native-cross-currency": "native-cross-currency.comparison.json"
+  },
+  "legacyPaths": {
+    "cross-currency.pp-0.90.0.json": "oracle/cross-currency",
+    "native-cross-currency.comparison.json": "comparison/native-cross-currency"
+  },
+  "sha256": {
+    "cross-currency.pp-0.90.0.json": "d8f72bc1e1e1bec7f2eb3fd8883636bb1ae96911f4001bddd00df158122f075c",
+    "native-cross-currency.comparison.json": "45a23dbeb963d37a9e617993811011dabf67794a1e8ad34250fb1e041a71cbd5"
+  }
+}

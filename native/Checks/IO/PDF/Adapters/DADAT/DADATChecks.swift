@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -69,7 +70,7 @@ private struct DADATCoverage: Decodable {
 }
 
 func runDADATChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/dadatbankenhaus")
+    let root = ReferenceCase(id: "pdf/dadatbankenhaus").directory
     let account = Account(id: "eur", name: "DADAT", currency: "EUR")
     let other = Account(id: "other", name: "Gegenkonto", currency: "EUR")
     let accounts = [account, other]

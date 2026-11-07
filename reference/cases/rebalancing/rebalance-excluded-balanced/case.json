@@ -1,0 +1,24 @@
+{
+  "id": "rebalancing/rebalance-excluded-balanced",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "rebalance-excluded-balanced.xml"
+  ],
+  "oracle": "rebalance-excluded-balanced.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-excluded-balanced": "rebalance-excluded-balanced.pp-0.90.0.json",
+    "input/rebalance-excluded-balanced": "rebalance-excluded-balanced.xml"
+  },
+  "legacyPaths": {
+    "rebalance-excluded-balanced.pp-0.90.0.json": "oracle/rebalance-excluded-balanced",
+    "rebalance-excluded-balanced.xml": "input/rebalance-excluded-balanced"
+  },
+  "sha256": {
+    "rebalance-excluded-balanced.pp-0.90.0.json": "dfc8e92a0740e4c2b3659ccf27d5a4f941ab6c2ea02fa7674395a0fde2354288",
+    "rebalance-excluded-balanced.xml": "80feba2b4b14af49e520e1c7787552592b99ffc929f5ab962c0b7f9392c10b3e"
+  }
+}

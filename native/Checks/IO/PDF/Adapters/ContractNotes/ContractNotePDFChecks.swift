@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -22,7 +23,7 @@ func runContractNotePDFChecks() throws -> Int {
     }
   }
 
-  let root = URL(fileURLWithPath: "reference/contract-notes")
+  let root = ReferenceCase(id: "pdf/contract-notes").directory
   let golden = try Data(contentsOf: root.appendingPathComponent("original.pp-0.90.0.json"))
   let banks = try JSONDecoder().decode([Bank].self, from: golden)
   let currencies = [

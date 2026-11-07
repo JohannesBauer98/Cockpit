@@ -1,0 +1,37 @@
+{
+  "id": "pdf/volkswagenbank",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "synthetic-regular-transfers-and-church-tax.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/synthetic-regular-transfers-and-church-tax": "synthetic-regular-transfers-and-church-tax.txt",
+    "oracle/synthetic": "synthetic.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "volkswagenbank/Kontoauszug01.txt": "input/Kontoauszug01",
+    "volkswagenbank/NOTICE.md": "metadata/NOTICE.md",
+    "volkswagenbank/native.comparison.json": "comparison/native",
+    "volkswagenbank/original.pp-0.90.0.json": "oracle/original",
+    "volkswagenbank/synthetic-regular-transfers-and-church-tax.txt": "input/synthetic-regular-transfers-and-church-tax",
+    "volkswagenbank/synthetic.pp-0.90.0.json": "oracle/synthetic"
+  },
+  "sha256": {
+    "Kontoauszug01.txt": "1e2ad9a4f089b567ccae92909ade513c885bebf256b9cf955ecd132ded3c3ba4",
+    "NOTICE.md": "3bbdf1edd73eee48d72a22b49f7debcd1dd9e958a0d20cafa90224cb555db51a",
+    "native.comparison.json": "d52384162d0beb2a531961e2d3188cd0673239ed36fbce210d0578a3fc599bff",
+    "original.pp-0.90.0.json": "e1cd74706ec3e3ce8fa09d76e93728a587ac8dc9ce5d3eb2fa0bbb9d77e005e8",
+    "synthetic-regular-transfers-and-church-tax.txt": "9990b2e16da3f2044a63b48e1dd240e4c4f109323014f40b344a5c29802d03f8",
+    "synthetic.pp-0.90.0.json": "53e38b0a7a5bf779093e215f0506df4982f536f9d0e29df4471ba6eb0ea10e63"
+  }
+}

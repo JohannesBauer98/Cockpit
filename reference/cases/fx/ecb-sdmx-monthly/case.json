@@ -1,0 +1,24 @@
+{
+  "id": "fx/ecb-sdmx-monthly",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "ecb-sdmx-monthly.xml"
+  ],
+  "oracle": "ecb-sdmx-monthly.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/ecb-sdmx-monthly": "ecb-sdmx-monthly.pp-0.90.0.json",
+    "input/ecb-sdmx-monthly": "ecb-sdmx-monthly.xml"
+  },
+  "legacyPaths": {
+    "ecb-sdmx-monthly.pp-0.90.0.json": "oracle/ecb-sdmx-monthly",
+    "ecb-sdmx-monthly.xml": "input/ecb-sdmx-monthly"
+  },
+  "sha256": {
+    "ecb-sdmx-monthly.pp-0.90.0.json": "535658ba8268a315879cb90e088eeac0c97f9d72220bc10008d1d243544b09a9",
+    "ecb-sdmx-monthly.xml": "2b21fefcc6691ffde3f59150d611a4eda26510d7d82b161fd1e5eb47e2a04cde"
+  }
+}

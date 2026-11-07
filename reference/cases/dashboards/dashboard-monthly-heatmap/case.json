@@ -1,0 +1,27 @@
+{
+  "id": "dashboards/dashboard-monthly-heatmap",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "dashboard-monthly-heatmap.xml"
+  ],
+  "oracle": "dashboard-monthly-heatmap.pp-0.90.0.json",
+  "comparison": "native-dashboard-monthly-heatmap.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dashboard-monthly-heatmap": "dashboard-monthly-heatmap.pp-0.90.0.json",
+    "input/dashboard-monthly-heatmap": "dashboard-monthly-heatmap.xml",
+    "comparison/native-dashboard-monthly-heatmap": "native-dashboard-monthly-heatmap.comparison.json"
+  },
+  "legacyPaths": {
+    "dashboard-monthly-heatmap.pp-0.90.0.json": "oracle/dashboard-monthly-heatmap",
+    "dashboard-monthly-heatmap.xml": "input/dashboard-monthly-heatmap",
+    "native-dashboard-monthly-heatmap.comparison.json": "comparison/native-dashboard-monthly-heatmap"
+  },
+  "sha256": {
+    "dashboard-monthly-heatmap.pp-0.90.0.json": "a5694760aa5988bc24c8bb61cbc4e2f86fa91bf23fe0b3ac28b0ae4f036fe8df",
+    "dashboard-monthly-heatmap.xml": "3157dd68e8e1763b9505f68509e553577d214143288085b7a3fc7d0c1c9d4c14",
+    "native-dashboard-monthly-heatmap.comparison.json": "280514e8735430b25f29a3aef3b5e6597a6a14fbb7fcf1c57115b045638626e9"
+  }
+}

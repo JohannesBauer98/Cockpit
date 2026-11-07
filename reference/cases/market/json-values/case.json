@@ -1,0 +1,22 @@
+{
+  "id": "market/json-values",
+  "module": "market",
+  "suite": "market.jsonvalue",
+  "inputs": [],
+  "oracle": "json-values.pp-0.90.0.json",
+  "comparison": "native-json-values.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/json-values": "json-values.pp-0.90.0.json",
+    "comparison/native-json-values": "native-json-values.comparison.json"
+  },
+  "legacyPaths": {
+    "json-values.pp-0.90.0.json": "oracle/json-values",
+    "native-json-values.comparison.json": "comparison/native-json-values"
+  },
+  "sha256": {
+    "json-values.pp-0.90.0.json": "a5e8174de3a2d907a09c45439a4aa242823a235a7795d3787a2024077499641d",
+    "native-json-values.comparison.json": "84995b874ff7fa410153ed5809f75c2d94dd95d75258b34776ad7afd9809acc0"
+  }
+}

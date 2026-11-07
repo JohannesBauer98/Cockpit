@@ -1,0 +1,30 @@
+{
+  "id": "pdf/cetesdirecto",
+  "module": "io",
+  "suite": "io.pdf.nativepdfcorpus",
+  "inputs": [
+    "EdoCta01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/EdoCta01": "EdoCta01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "metadata/corrected.upstream.json": "corrected.upstream.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "cetesdirecto/EdoCta01.txt": "input/EdoCta01",
+    "cetesdirecto/NOTICE.md": "metadata/NOTICE.md",
+    "cetesdirecto/corrected.upstream.json": "metadata/corrected.upstream.json",
+    "cetesdirecto/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "EdoCta01.txt": "0fda1d0c5e742ced433ddb913b6ad0b4fb6b62c7fbab2251968bc29c93093964",
+    "NOTICE.md": "690281d322085d6ff21002c66f9dd899b4f130789de54bc95721c3633bf97913",
+    "corrected.upstream.json": "0dafe0d463e86402376938038894369deaa181945a036fac6ef1369ee47a9ff0",
+    "original.pp-0.90.0.json": "e85288b88091f6ee32a71fdb63e46530f1f2e5845bcb6ba6315733c1196b378e"
+  }
+}

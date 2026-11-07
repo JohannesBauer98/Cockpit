@@ -1,0 +1,19 @@
+{
+  "id": "payments/payments-boundaries",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-payments-boundaries.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-payments-boundaries": "native-payments-boundaries.comparison.json"
+  },
+  "legacyPaths": {
+    "native-payments-boundaries.comparison.json": "comparison/native-payments-boundaries"
+  },
+  "sha256": {
+    "native-payments-boundaries.comparison.json": "4d8840775bbd51b85f402b4441f5778f298d0be4dae7b5a1302416af21a4d6dc"
+  }
+}

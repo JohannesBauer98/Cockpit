@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -24,13 +25,12 @@ func runCSSiftingQuoteChecks() async throws -> Int {
   let fixture =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: root.appendingPathComponent("reference/cs-sifting-quote-fixtures.json")))
+        contentsOf: ReferenceCase(id: "market/cs-sifting-quote-fixtures").file("metadata/cs-sifting-quote-fixtures.json")))
     as! [String: Any]
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: root.appendingPathComponent(
-          "reference/cs-sifting-quote-fixtures.pp-0.90.0.json"))) as! [String: Any]
+        contentsOf: ReferenceCase(id: "market/cs-sifting-quote-fixtures").file("oracle/cs-sifting-quote-fixtures"))) as! [String: Any]
   for (spec, expected) in zip(
     fixture["cases"] as! [[String: Any]], oracle["cases"] as! [[String: Any]])
   {

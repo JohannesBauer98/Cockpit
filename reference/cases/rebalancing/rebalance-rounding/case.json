@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalance-rounding",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalance-rounding.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalance-rounding": "rebalance-rounding.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalance-rounding.pp-0.90.0.json": "oracle/rebalance-rounding"
+  },
+  "sha256": {
+    "rebalance-rounding.pp-0.90.0.json": "c8c68aad6428ff760f1282bab23377f261ea53572552d3e4600a7c02bfa17650"
+  }
+}

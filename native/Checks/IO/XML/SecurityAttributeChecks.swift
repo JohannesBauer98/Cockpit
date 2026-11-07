@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runSecurityAttributeChecks() throws -> Int {
     let root = CheckPaths.repository
-    let source = try String(contentsOf: root.appendingPathComponent("reference/security-attributes.xml"), encoding: .utf8)
+    let source = try String(contentsOf: ReferenceCase(id: "xml/security-attributes").file("input/security-attributes"), encoding: .utf8)
     var doc = try parsePortfolioXML(source)
     try require(doc.securityAttributeDefinitions?.count == 3 && doc.securities[0].typedAttributes?["date-field"]?.date == "2025-06-30", "Typed security date definitions exclude account duplicate ID")
     try require(doc.securities[0].typedAttributes?["limit-field"]?.limit == "125.12345678" && doc.securities[0].typedAttributes?["limit-field"]?.relationalOperator == "GREATER", "Typed limit exact original quote scale and operator")
@@ -45,7 +46,7 @@ func runSecurityAttributeChecks() throws -> Int {
     var dangling = original; dangling.securityAttributeDefinitions?.removeAll { $0.id == "date-field" }
     var rejected = false; do { _ = try exportPortfolioXML(dangling) } catch { rejected = true }; try require(rejected, "Attribute definition deletion with live value rejected")
     func compareOriginal(_ model: PortfolioDocument, _ file: String) throws {
-        let report = try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("reference/" + file))) as! [String: Any]
+        let report = try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve("reference/" + file))) as! [String: Any]
         let definitions = report["securityAttributeDefinitions"] as! [[String: String]]
         try require(definitions.count == model.securityAttributeDefinitions?.count && definitions.allSatisfy { expected in model.securityAttributeDefinitions!.contains { $0.id == expected["id"] && $0.name == expected["name"] && $0.target == expected["target"] } }, "Native attribute definitions match original PP")
         for security in report["securityAttributes"] as! [[String: Any]] {

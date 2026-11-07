@@ -1,0 +1,19 @@
+{
+  "id": "flex/ibflex-categories",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-ibflex-categories.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-ibflex-categories": "native-ibflex-categories.comparison.json"
+  },
+  "legacyPaths": {
+    "native-ibflex-categories.comparison.json": "comparison/native-ibflex-categories"
+  },
+  "sha256": {
+    "native-ibflex-categories.comparison.json": "6f0297846c8fa7e0fb33fb768dbe8d31a27341a520a034e7bbbd9dab7b6645e5"
+  }
+}

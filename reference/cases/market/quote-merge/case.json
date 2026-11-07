@@ -1,0 +1,22 @@
+{
+  "id": "market/quote-merge",
+  "module": "market",
+  "suite": "market.providers",
+  "inputs": [],
+  "oracle": "quote-merge.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/quote-merge.json": "quote-merge.json",
+    "oracle/quote-merge": "quote-merge.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "quote-merge.json": "metadata/quote-merge.json",
+    "quote-merge.pp-0.90.0.json": "oracle/quote-merge"
+  },
+  "sha256": {
+    "quote-merge.json": "919db1638c2b38f7894974f34a8026ff0c3117427f49f08f38a0ef3c4755f357",
+    "quote-merge.pp-0.90.0.json": "c1e8811438f3c34d280ee9c4a524a221a7adc434cb7ce8d40ce577e1f5966aae"
+  }
+}

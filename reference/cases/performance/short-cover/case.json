@@ -1,0 +1,19 @@
+{
+  "id": "performance/short-cover",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "short-cover.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-cover": "short-cover.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "short-cover.pp-0.90.0.json": "oracle/short-cover"
+  },
+  "sha256": {
+    "short-cover.pp-0.90.0.json": "b1a7ffac89a174b2a991ef3bcf64efc5774ee4134f1e41fc774cabaa82fbb6fd"
+  }
+}

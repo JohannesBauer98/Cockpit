@@ -1,0 +1,21 @@
+{
+  "id": "flex/synthetic-flex-actions",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "synthetic-flex-actions.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/synthetic-flex-actions": "synthetic-flex-actions.xml"
+  },
+  "legacyPaths": {
+    "importers/synthetic-flex-actions.xml": "input/synthetic-flex-actions"
+  },
+  "sha256": {
+    "synthetic-flex-actions.xml": "48b5794055e744e75c084e9d647104a106db21a75553544600dbfeaecc39f001"
+  }
+}

@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -15,7 +16,7 @@ func runDeliveryReversalChecks() throws -> Int {
     let cases: [Scenario]
   }
   let source = try JSONDecoder().decode(
-    Original.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/delivery-reversal.pp-0.90.0.json")))
+    Original.self, from: Data(contentsOf: ReferenceCase(id: "xml/delivery-reversal").file("oracle/delivery-reversal")))
   let inputs: [String: (Bool, String, String, String, Bool)] = [
     "einfach-ein": (true, "100", "0", "0", false),
     "einfach-aus": (false, "50", "0", "0", false),

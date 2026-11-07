@@ -1,0 +1,22 @@
+{
+  "id": "market/exchange-quote-fixtures",
+  "module": "market",
+  "suite": "market.exchangequote",
+  "inputs": [],
+  "oracle": "exchange-quote-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/exchange-quote-fixtures.json": "exchange-quote-fixtures.json",
+    "oracle/exchange-quote-fixtures": "exchange-quote-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "exchange-quote-fixtures.json": "metadata/exchange-quote-fixtures.json",
+    "exchange-quote-fixtures.pp-0.90.0.json": "oracle/exchange-quote-fixtures"
+  },
+  "sha256": {
+    "exchange-quote-fixtures.json": "39c46b1c0069ababa2ce3dfa883b6f80cc53148e4b4a89f39c709a40f8033a0c",
+    "exchange-quote-fixtures.pp-0.90.0.json": "49c9abb342df42a24efda13bd468b28ef996337b2045a4c0d86b05a4eb102d94"
+  }
+}

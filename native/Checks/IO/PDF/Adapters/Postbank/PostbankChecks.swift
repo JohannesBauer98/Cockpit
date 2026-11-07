@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioIO
 
@@ -5,7 +6,7 @@ func runPostbankChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
     func input(_ name: String, rejected: Bool = false) throws -> String {
-        try String(contentsOf: root.appendingPathComponent("reference/" + (rejected ? "import-rejections/" : "importers/") + "postbank-" + name + ".txt"), encoding: .utf8)
+        try String(contentsOf: ReferenceCase.resolve("reference/" + (rejected ? "import-rejections/" : "importers/") + "postbank-" + name + ".txt"), encoding: .utf8)
     }
     func rejects(_ text: String, _ reason: String) throws {
         let preview = parsePDFText(text, context: context)

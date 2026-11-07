@@ -1,0 +1,19 @@
+{
+  "id": "scopes/weighted-half",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "weighted-half.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/weighted-half": "weighted-half.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "weighted-half.pp-0.90.0.json": "oracle/weighted-half"
+  },
+  "sha256": {
+    "weighted-half.pp-0.90.0.json": "0ad155e0e42a25ed0a88f19acfa2faf36346d3431154cd1bc254e7b1147359e6"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "performance/benchmark-early-latest",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "benchmark-early-latest.xml"
+  ],
+  "oracle": "benchmark-early-latest.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/benchmark-early-latest": "benchmark-early-latest.pp-0.90.0.json",
+    "input/benchmark-early-latest": "benchmark-early-latest.xml"
+  },
+  "legacyPaths": {
+    "benchmark-early-latest.pp-0.90.0.json": "oracle/benchmark-early-latest",
+    "benchmark-early-latest.xml": "input/benchmark-early-latest"
+  },
+  "sha256": {
+    "benchmark-early-latest.pp-0.90.0.json": "17e5cfbd0ff972f30f4383ebdde604e43fe8b928be60129770aa6ba143b7f8ff",
+    "benchmark-early-latest.xml": "14966899e90eacb67330a09cfdbd7daca9535eb8adf5d11581b987d4f5d13489"
+  }
+}

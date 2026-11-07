@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -42,7 +43,7 @@ func runLGTBankChecks() throws -> Int {
         let provenance: Provenance
     }
 
-    let folder = URL(fileURLWithPath: "reference/lgtbank", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/lgtbank").directory
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     func fixture(_ name: String) throws -> String {

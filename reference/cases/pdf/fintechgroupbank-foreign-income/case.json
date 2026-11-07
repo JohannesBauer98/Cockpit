@@ -1,0 +1,51 @@
+{
+  "id": "pdf/fintechgroupbank-foreign-income",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FlatExDegiroDividende04.txt",
+    "FlatExDegiroDividende08.txt",
+    "FlatExDegiroDividende09.txt",
+    "FlatExDegiroDividende10.txt",
+    "FlatExDegiroDividende13.txt",
+    "FlatExDegiroDividende16.txt",
+    "FlatExDividende06.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/FlatExDegiroDividende04": "FlatExDegiroDividende04.txt",
+    "input/FlatExDegiroDividende08": "FlatExDegiroDividende08.txt",
+    "input/FlatExDegiroDividende09": "FlatExDegiroDividende09.txt",
+    "input/FlatExDegiroDividende10": "FlatExDegiroDividende10.txt",
+    "input/FlatExDegiroDividende13": "FlatExDegiroDividende13.txt",
+    "input/FlatExDegiroDividende16": "FlatExDegiroDividende16.txt",
+    "input/FlatExDividende06": "FlatExDividende06.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-foreign-income/FlatExDegiroDividende04.txt": "input/FlatExDegiroDividende04",
+    "fintechgroupbank-foreign-income/FlatExDegiroDividende08.txt": "input/FlatExDegiroDividende08",
+    "fintechgroupbank-foreign-income/FlatExDegiroDividende09.txt": "input/FlatExDegiroDividende09",
+    "fintechgroupbank-foreign-income/FlatExDegiroDividende10.txt": "input/FlatExDegiroDividende10",
+    "fintechgroupbank-foreign-income/FlatExDegiroDividende13.txt": "input/FlatExDegiroDividende13",
+    "fintechgroupbank-foreign-income/FlatExDegiroDividende16.txt": "input/FlatExDegiroDividende16",
+    "fintechgroupbank-foreign-income/FlatExDividende06.txt": "input/FlatExDividende06",
+    "fintechgroupbank-foreign-income/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-foreign-income/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "FlatExDegiroDividende04.txt": "a6ff9e1a43763b2a71c0f79fb18aa08f11bebab147072b5ced6e1e5a165fbc4a",
+    "FlatExDegiroDividende08.txt": "d3f355d3d31f5c5f8fbd9c52cbf1a10ae6d8b85f1573422960b93f1313ac6d3f",
+    "FlatExDegiroDividende09.txt": "e49b6fa9b84c43382285bd4181a6e3eee2b920680593c38cbc5893f4601d3272",
+    "FlatExDegiroDividende10.txt": "07438dfcf72c66be4b6e27376eef71d8196555fea2436b6f4eb00a273783d105",
+    "FlatExDegiroDividende13.txt": "55911f092fbb6851cae07423be33db5a70da0368b885634e481e8724a86cfe0e",
+    "FlatExDegiroDividende16.txt": "c6e0aaf33c13f73fad59f24f1da02d7df4510bef79c4df68b29b5758c99b414b",
+    "FlatExDividende06.txt": "690bc24297efa19fbd1025f2dc7ea4aa90a4240e1196f592a493c0a472b8e337",
+    "NOTICE.md": "94b1831061ba553cdb561566fa25be17c0be01bf360b562b641653519689eb11",
+    "original.pp-0.90.0.json": "bf0659c93ec804ad3d37f5e1d9881b3f947293ffed84e5b01d86999910abe121"
+  }
+}

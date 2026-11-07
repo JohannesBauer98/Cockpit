@@ -4,6 +4,8 @@ do {
   let suites = CoreSuites.all + IOSuites.all + PersistenceSuites.all
     + MarketDataSuites.all + AuthenticationSuites.all + PrivateSuites.all
   let environment = ProcessInfo.processInfo.environment
+  if let selection = environment["PP_CHECK_MODULES"] { print("Selected check modules: " + selection) }
+  if let selection = environment["PP_CHECK_SUITES"] { print("Selected check suites: " + selection) }
   let modules = try checkSelection(
     environment["PP_CHECK_MODULES"], valid: Set(CheckModule.allCases.map(\.rawValue)), label: "check modules")
   let names = try checkSelection(

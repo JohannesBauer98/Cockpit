@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-position-fixtures",
+  "module": "io",
+  "suite": "io.csv.positioncsv",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/csv-position-fixtures.json": "csv-position-fixtures.json"
+  },
+  "legacyPaths": {
+    "csv-position-fixtures.json": "metadata/csv-position-fixtures.json"
+  },
+  "sha256": {
+    "csv-position-fixtures.json": "578c30a2e1ebaa93072521c6df39e3b4945e72fd7febf6778dd71c4c54165491"
+  }
+}

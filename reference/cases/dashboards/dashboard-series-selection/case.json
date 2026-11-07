@@ -1,0 +1,19 @@
+{
+  "id": "dashboards/dashboard-series-selection",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "dashboard-series-selection.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dashboard-series-selection": "dashboard-series-selection.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "dashboard-series-selection.pp-0.90.0.json": "oracle/dashboard-series-selection"
+  },
+  "sha256": {
+    "dashboard-series-selection.pp-0.90.0.json": "e46bc281bbd9b8b5e8164be6489d199e58bf71fbca169e13f3de9b153d4dcb3a"
+  }
+}

@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import Foundation
 import PortfolioCore
@@ -15,7 +16,7 @@ import PortfolioPersistence
     "vermoegen-typed-group-" + UUID().uuidString)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("groups.sqlite"))
-  let xml = try String(contentsOfFile: "reference/synthetic.xml", encoding: .utf8)
+  let xml = try String(contentsOf: ReferenceCase.resolve("reference/synthetic.xml"), encoding: .utf8)
   var seed = try parsePortfolioXML(xml)
   let shared = seed.accounts[0].id
   let nativeDepot = Portfolio(id: shared, name: "Natives Testdepot", referenceAccountId: shared)

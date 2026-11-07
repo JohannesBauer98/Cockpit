@@ -1,0 +1,21 @@
+{
+  "id": "fx/cash-interest-fee-rates",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "cash-interest-fee-rates.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/cash-interest-fee-rates": "cash-interest-fee-rates.xml"
+  },
+  "legacyPaths": {
+    "cash-interest-fee-rates.xml": "input/cash-interest-fee-rates"
+  },
+  "sha256": {
+    "cash-interest-fee-rates.xml": "28c84c895fbb32c7c776726fe6db99e16762eb0e605952669f57e904d662e54f"
+  }
+}

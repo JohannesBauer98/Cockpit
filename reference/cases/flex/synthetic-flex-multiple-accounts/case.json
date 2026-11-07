@@ -1,0 +1,21 @@
+{
+  "id": "flex/synthetic-flex-multiple-accounts",
+  "module": "io",
+  "suite": "io.nativeimport",
+  "inputs": [
+    "synthetic-flex-multiple-accounts.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/synthetic-flex-multiple-accounts": "synthetic-flex-multiple-accounts.xml"
+  },
+  "legacyPaths": {
+    "importers/synthetic-flex-multiple-accounts.xml": "input/synthetic-flex-multiple-accounts"
+  },
+  "sha256": {
+    "synthetic-flex-multiple-accounts.xml": "0b42951674e536e173e988977ac599ce5a4e062cc052a3de9b5abd66d897fcf7"
+  }
+}

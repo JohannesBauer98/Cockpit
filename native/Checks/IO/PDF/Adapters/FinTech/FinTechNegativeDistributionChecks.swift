@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runFinTechNegativeDistributionChecks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-negative-distribution")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-negative-distribution").directory
     let source = String(decoding: try Data(contentsOf: folder.appendingPathComponent("FlatExDegiroDividende02.txt")), as: UTF8.self)
     let keys = ["type", "currency", "amount", "forexCurrency", "forexAmount", "exchangeRate"]
     func units(_ values: [[String: Any]]) -> [[String?]] { values.map { value in keys.map { value[$0] as? String } } }

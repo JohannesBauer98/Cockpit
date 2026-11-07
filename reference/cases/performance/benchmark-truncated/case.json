@@ -1,0 +1,19 @@
+{
+  "id": "performance/benchmark-truncated",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "benchmark-truncated.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/benchmark-truncated": "benchmark-truncated.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "benchmark-truncated.pp-0.90.0.json": "oracle/benchmark-truncated"
+  },
+  "sha256": {
+    "benchmark-truncated.pp-0.90.0.json": "bc0620cd15e48a3a79f041978296264a295166b90af40c979515978019dbd8e9"
+  }
+}

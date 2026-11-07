@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -50,7 +51,7 @@ private struct DebitumOracle: Decodable {
 }
 
 func runDebitumInvestmentsChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/debituminvestments")
+    let root = ReferenceCase(id: "pdf/debituminvestments").directory
     let account = Account(id: "a", name: "Verrechnung", currency: "EUR")
     let context = ImportContext(accountId: account.id, accountCurrency: account.currency)
     var count = 0

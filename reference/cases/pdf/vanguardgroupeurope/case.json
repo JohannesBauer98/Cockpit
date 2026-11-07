@@ -1,0 +1,53 @@
+{
+  "id": "pdf/vanguardgroupeurope",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Kauf03.txt",
+    "Verkauf01.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Dividende01": "Dividende01.txt",
+    "input/Dividende02": "Dividende02.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "input/Kauf03": "Kauf03.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "vanguardgroupeurope/.gitattributes": "metadata/.gitattributes",
+    "vanguardgroupeurope/Dividende01.txt": "input/Dividende01",
+    "vanguardgroupeurope/Dividende02.txt": "input/Dividende02",
+    "vanguardgroupeurope/Kauf01.txt": "input/Kauf01",
+    "vanguardgroupeurope/Kauf02.txt": "input/Kauf02",
+    "vanguardgroupeurope/Kauf03.txt": "input/Kauf03",
+    "vanguardgroupeurope/NOTICE.md": "metadata/NOTICE.md",
+    "vanguardgroupeurope/Verkauf01.txt": "input/Verkauf01",
+    "vanguardgroupeurope/native.comparison.json": "comparison/native",
+    "vanguardgroupeurope/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360",
+    "Dividende01.txt": "c46e57f1ac1d0121d4409517838af8e92d46768d5a662fee7eb7b356ac97c616",
+    "Dividende02.txt": "6cb8a94d5036b5af217959ba68de94f664a2a086f3bc6db147ca98e84cfc7b1a",
+    "Kauf01.txt": "5b15ad68e6b30afeeb089de9534054c9ee436eaafe28367290d4051a20c429b9",
+    "Kauf02.txt": "64fc72c66150073eee433fc0413be0601d96c9d45528e44d59260ec44cb6810c",
+    "Kauf03.txt": "3a72522145cad76f0eac5787a21eae332f36df8bbb6bc1e2ef1e0f3a44765a0c",
+    "NOTICE.md": "9821f161396cb1757a84db993814d78903d0ec493d0b8a1fbf23d8f889ad5462",
+    "Verkauf01.txt": "863184012d0895e8f7d7a6ed8abee6619640ecd8e1d0948c4a7774131e179322",
+    "native.comparison.json": "b6178ed79c4018aac1167f8b92a6e526debfd72f193f98bbd2a314c869f8efc1",
+    "original.pp-0.90.0.json": "230ed193b6e4d67254d014da3faca05268d0c5a7e0a5f14cc0c1d96e6781e93e"
+  }
+}

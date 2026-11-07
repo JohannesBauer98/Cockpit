@@ -1,0 +1,24 @@
+{
+  "id": "payments/payment-multilot",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "payment-multilot.xml"
+  ],
+  "oracle": "payment-multilot.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-multilot": "payment-multilot.pp-0.90.0.json",
+    "input/payment-multilot": "payment-multilot.xml"
+  },
+  "legacyPaths": {
+    "payment-multilot.pp-0.90.0.json": "oracle/payment-multilot",
+    "payment-multilot.xml": "input/payment-multilot"
+  },
+  "sha256": {
+    "payment-multilot.pp-0.90.0.json": "d05f98403c5cf3ba7c43e23fafc8178ed9a484ad771d6c8d146ddfdcdbc7358e",
+    "payment-multilot.xml": "3f6bec70f7fd999ac463693df3a71d615e3a96dab99af9325959d138ee70c964"
+  }
+}

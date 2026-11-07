@@ -1,0 +1,19 @@
+{
+  "id": "payments/payment-weighted",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "payment-weighted.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-weighted": "payment-weighted.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "payment-weighted.pp-0.90.0.json": "oracle/payment-weighted"
+  },
+  "sha256": {
+    "payment-weighted.pp-0.90.0.json": "889ca7b250c0fdf738a26db7ea00a8145847b7d4e8f0d8b916e64915e80d9e14"
+  }
+}

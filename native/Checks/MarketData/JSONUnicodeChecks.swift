@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioMarketData
 
@@ -17,7 +18,7 @@ func runJSONUnicodeChecks() throws -> Int {
   struct Golden: Decodable { var cases: [Case] }
   let golden = try JSONDecoder().decode(
     Golden.self,
-    from: Data(contentsOf: URL(fileURLWithPath: "reference/json-unicode.pp-0.90.0.json")))
+    from: Data(contentsOf: ReferenceCase(id: "market/json-unicode").file("oracle/json-unicode")))
   var count = 0
   for row in golden.cases {
     let props = ["GENERIC-JSON-DATE": row.datePath, "GENERIC-JSON-CLOSE": row.closePath]

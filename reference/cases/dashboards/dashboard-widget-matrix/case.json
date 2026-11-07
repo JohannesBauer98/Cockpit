@@ -1,0 +1,19 @@
+{
+  "id": "dashboards/dashboard-widget-matrix",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/native-dashboard-widget-matrix.json": "native-dashboard-widget-matrix.json"
+  },
+  "legacyPaths": {
+    "native-dashboard-widget-matrix.json": "metadata/native-dashboard-widget-matrix.json"
+  },
+  "sha256": {
+    "native-dashboard-widget-matrix.json": "3079c47cbcbd3f6d5709156b177f53328be9475fa05774c03782077952d9dba8"
+  }
+}

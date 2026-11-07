@@ -1,0 +1,19 @@
+{
+  "id": "market/json-filter-edges",
+  "module": "market",
+  "suite": "market.jsonfiltercancellation",
+  "inputs": [],
+  "oracle": "json-filter-edges.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/json-filter-edges": "json-filter-edges.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "json-filter-edges.pp-0.90.0.json": "oracle/json-filter-edges"
+  },
+  "sha256": {
+    "json-filter-edges.pp-0.90.0.json": "1c3f6c5d60197794092e2845179cd3b80737c74b0b4abf0bd3196d4216a25bb0"
+  }
+}

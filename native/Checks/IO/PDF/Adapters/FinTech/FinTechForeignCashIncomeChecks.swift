@@ -1,9 +1,10 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runFinTechForeignCashIncomeChecks() throws -> Int {
-    let folder = CheckPaths.repository.appendingPathComponent("reference/fintechgroupbank-foreign-income")
+    let folder = ReferenceCase(id: "pdf/fintechgroupbank-foreign-income").directory
     let original = try JSONSerialization.jsonObject(with: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))) as! [String: Any]
     var count = 0
     for example in original["cases"] as! [[String: Any]] {

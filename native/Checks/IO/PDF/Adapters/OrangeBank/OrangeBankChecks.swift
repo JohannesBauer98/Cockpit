@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -20,8 +21,7 @@ func runOrangeBankChecks() throws -> Int {
         }
         let cases: [Fixture]
     }
-    let directory = CheckPaths.repository
-        .appendingPathComponent("reference/orangebank")
+    let directory = ReferenceCase(id: "pdf/orangebank").directory
     let expected = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: directory.appendingPathComponent("original.pp-0.90.0.json")))
     try require(expected.cases.count == 1 && expected.cases[0].file == "Kontoauszug01.txt",

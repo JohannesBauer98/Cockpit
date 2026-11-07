@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -20,8 +21,7 @@ func runNordaxBankChecks() throws -> Int {
         }
         let cases: [Fixture]
     }
-    let reference = CheckPaths.repository
-        .appendingPathComponent("reference/nordaxbankab")
+    let reference = ReferenceCase(id: "pdf/nordaxbankab").directory
     let original = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: reference.appendingPathComponent("original.pp-0.90.0.json")))
     let investment = Account(id: "nordax", name: "Anlagekonto", currency: "EUR")

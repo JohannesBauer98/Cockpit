@@ -1,0 +1,48 @@
+{
+  "id": "pdf/abnamrogroup",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Kontoauszug01.txt",
+    "Kontoauszug02.txt",
+    "Kontoauszug03.txt",
+    "synthetic-before-tax-page.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Kontoauszug01": "Kontoauszug01.txt",
+    "input/Kontoauszug02": "Kontoauszug02.txt",
+    "input/Kontoauszug03": "Kontoauszug03.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "oracle/synthetic-before-tax-page": "synthetic-before-tax-page.pp-0.90.0.json",
+    "input/synthetic-before-tax-page": "synthetic-before-tax-page.txt"
+  },
+  "legacyPaths": {
+    "abnamrogroup/.gitattributes": "metadata/.gitattributes",
+    "abnamrogroup/Kontoauszug01.txt": "input/Kontoauszug01",
+    "abnamrogroup/Kontoauszug02.txt": "input/Kontoauszug02",
+    "abnamrogroup/Kontoauszug03.txt": "input/Kontoauszug03",
+    "abnamrogroup/NOTICE.md": "metadata/NOTICE.md",
+    "abnamrogroup/native.comparison.json": "comparison/native",
+    "abnamrogroup/original.pp-0.90.0.json": "oracle/original",
+    "abnamrogroup/synthetic-before-tax-page.pp-0.90.0.json": "oracle/synthetic-before-tax-page",
+    "abnamrogroup/synthetic-before-tax-page.txt": "input/synthetic-before-tax-page"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "Kontoauszug01.txt": "a21065f82ab2ba00c1aba69a963e3a9ad769d2ba436ea6e6669d7cc21de88644",
+    "Kontoauszug02.txt": "5cbc1d76b1ba2fa17d913ecdccd7e7adac958cb7e49bd1d950de045543127dca",
+    "Kontoauszug03.txt": "5a7367a124ed18e0899248e1e9cdeef6d17e14913fdee97cf702d4e639d933d5",
+    "NOTICE.md": "95568b0092e74d85be212166f671079f94ab1c3b13d6df66c4b88e5fdbd0c3f7",
+    "native.comparison.json": "d64558585b62d42eac18dded21281e6316603f5604750138e8aadf8a8deafa0b",
+    "original.pp-0.90.0.json": "004f7e2086bd6fd8033746efa526299e4fd1ae68eb41f886d1af35060d344c13",
+    "synthetic-before-tax-page.pp-0.90.0.json": "55f8b4b2bd111613f57ecde75920bf1e88e7c1b602eae412fda4038dcdbae5ef",
+    "synthetic-before-tax-page.txt": "765f566f7d5cccdad92459fad743251d3ea036abfd6c2c1fd58375f86465c9e9"
+  }
+}

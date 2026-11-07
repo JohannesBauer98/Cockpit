@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -61,12 +62,12 @@ private struct TRCorrectionOracle: Decodable {
 }
 
 func runTradeRepublicCorrectionChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference")
+    
     let oracle = try JSONDecoder().decode(TRCorrectionOracle.self,
-        from: Data(contentsOf: root.appendingPathComponent("traderepublic-corrections.pp-0.90.0.json")))
+        from: Data(contentsOf: ReferenceCase(id: "pdf/traderepublic").file("oracle/traderepublic-corrections")))
 
     func evidence(_ file: String) throws -> (String, TRCorrectionOracle.Row) {
-        let raw = String(decoding: try Data(contentsOf: root.appendingPathComponent("traderepublic-complete/fixtures").appendingPathComponent(file)), as: UTF8.self)
+        let raw = String(decoding: try Data(contentsOf: ReferenceCase.resolve("traderepublic-complete/fixtures").appendingPathComponent(file)), as: UTF8.self)
         guard let row = oracle.cases.first(where: { $0.file == file })?.transactions?.first else {
             throw CheckFailure(description: "Missing PP dividend correction row \(file)")
         }

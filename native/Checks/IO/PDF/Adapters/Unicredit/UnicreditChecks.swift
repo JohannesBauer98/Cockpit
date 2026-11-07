@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -47,8 +48,7 @@ private struct UnicreditCheckError: Error, CustomStringConvertible {
 }
 
 func runUnicreditChecks() throws -> Int {
-  let directory = CheckPaths.repository
-    .appendingPathComponent("reference/unicredit")
+  let directory = ReferenceCase(id: "pdf/unicredit").directory
   func input(_ file: String) throws -> String {
     String(decoding: try Data(contentsOf: directory.appendingPathComponent(file)), as: UTF8.self)
   }

@@ -1,0 +1,19 @@
+{
+  "id": "fx/fx-unit-tolerance",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": "fx-unit-tolerance.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/fx-unit-tolerance": "fx-unit-tolerance.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fx-unit-tolerance.pp-0.90.0.json": "oracle/fx-unit-tolerance"
+  },
+  "sha256": {
+    "fx-unit-tolerance.pp-0.90.0.json": "8d692b82b9769b91f32c4eb6a4877e1a18bacf5ecd5a7bdfa27c9d61047cfb83"
+  }
+}

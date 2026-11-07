@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -33,7 +34,7 @@ func runCommSecChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["COMMSEC_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/commsec")
+    ?? ReferenceCase(id: "pdf/commsec").directory
   let oracle = try JSONDecoder().decode(
     Report.self, from: Data(contentsOf: root.appendingPathComponent("commsec.pp-0.90.0.json")))
   func fixture(_ name: String) throws -> String {

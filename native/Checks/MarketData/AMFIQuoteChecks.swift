@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioMarketData
@@ -9,11 +10,11 @@ func runAMFIQuoteChecks() throws -> Int {
     count += 1
   }
   let root = CheckPaths.repository
-  let fixture = try Data(contentsOf: root.appendingPathComponent("reference/amfi-nav-fixture.txt"))
+  let fixture = try Data(contentsOf: ReferenceCase(id: "market/amfi-nav-fixture").file("input/amfi-nav-fixture"))
   let oracle =
     try JSONSerialization.jsonObject(
       with: Data(
-        contentsOf: root.appendingPathComponent("reference/amfi-nav-fixture.pp-0.90.0.json")))
+        contentsOf: ReferenceCase(id: "market/amfi-nav-fixture").file("oracle/amfi-nav-fixture")))
     as! [String: Any]
   for fund in oracle["funds"] as! [[String: Any]] {
     let golden = fund["price"] as! [String: String]

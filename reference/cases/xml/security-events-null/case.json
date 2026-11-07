@@ -1,0 +1,21 @@
+{
+  "id": "xml/security-events-null",
+  "module": "io",
+  "suite": "io.xml.securityeventio",
+  "inputs": [
+    "security-events-null.xml"
+  ],
+  "oracle": null,
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/security-events-null": "security-events-null.xml"
+  },
+  "legacyPaths": {
+    "security-events-null.xml": "input/security-events-null"
+  },
+  "sha256": {
+    "security-events-null.xml": "62f7f1002990f86c9f0ce9be3719827fa8933fb49aa46455ad872ff3687f7eae"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "pdf/scalablecapital",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "scalablecapital-Dividende02.txt",
+    "scalablecapital-Kauf01.txt",
+    "scalablecapital-Verkauf01.txt"
+  ],
+  "oracle": "scalablecapital.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/scalablecapital-Dividende02": "scalablecapital-Dividende02.txt",
+    "input/scalablecapital-Kauf01": "scalablecapital-Kauf01.txt",
+    "input/scalablecapital-Verkauf01": "scalablecapital-Verkauf01.txt",
+    "oracle/scalablecapital": "scalablecapital.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "importers/scalablecapital-Dividende02.txt": "input/scalablecapital-Dividende02",
+    "importers/scalablecapital-Kauf01.txt": "input/scalablecapital-Kauf01",
+    "importers/scalablecapital-Verkauf01.txt": "input/scalablecapital-Verkauf01",
+    "scalablecapital.pp-0.90.0.json": "oracle/scalablecapital"
+  },
+  "sha256": {
+    "scalablecapital-Dividende02.txt": "eebc76b7e3b33f086efca3df23f09cc2e9454e77a40bf918793711945d0ea45a",
+    "scalablecapital-Kauf01.txt": "ccd71b6341db1f9415de5796a0da7f0d7ea0c9882ca8803163681443eb051a5b",
+    "scalablecapital-Verkauf01.txt": "6d33bb280de0f0558a63a97aaccf7d00222374f4d423f7a21e1d780a992795a9",
+    "scalablecapital.pp-0.90.0.json": "79fbbd4fec3fc4645e2746fc598291e2e75c0291ddfe6e8a3cffa95612d2522c"
+  }
+}

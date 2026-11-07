@@ -1,0 +1,22 @@
+{
+  "id": "market/html-table-fixtures",
+  "module": "market",
+  "suite": "market.htmlquote",
+  "inputs": [],
+  "oracle": "html-table-fixtures.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/html-table-fixtures.json": "html-table-fixtures.json",
+    "oracle/html-table-fixtures": "html-table-fixtures.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "html-table-fixtures.json": "metadata/html-table-fixtures.json",
+    "html-table-fixtures.pp-0.90.0.json": "oracle/html-table-fixtures"
+  },
+  "sha256": {
+    "html-table-fixtures.json": "b464706b4c440480aba5fbbd1839440ab26061e0355ed212e0e79a81b3610fcb",
+    "html-table-fixtures.pp-0.90.0.json": "8d7af09405f2f1c5240b36a345736bd8bbcf8c522680be9de887017dd8171d33"
+  }
+}

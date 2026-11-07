@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioIO
 
 func runPostbankIncomeChecks() throws -> Int {
     let root = CheckPaths.repository
     let context = ImportContext(accountId: "a", portfolioId: "p", accountCurrency: "EUR")
-    func input(_ name: String) throws -> String { try String(contentsOf: root.appendingPathComponent("reference/importers/postbank-" + name + ".txt"), encoding: .utf8) }
+    func input(_ name: String) throws -> String { try String(contentsOf: ReferenceCase.resolve("reference/importers/postbank-" + name + ".txt"), encoding: .utf8) }
     func rejects(_ text: String, _ reason: String) throws {
         let preview = parsePDFText(text, context: context)
         try require(!preview.errors.isEmpty && preview.transactions.isEmpty && preview.securities.isEmpty, reason)

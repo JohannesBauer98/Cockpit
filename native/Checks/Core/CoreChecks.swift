@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 
@@ -77,7 +78,7 @@ latestList.latest=Price(date:"2025-01-02",value:"20");let insertedPair=try lates
 let roundingDoc=PortfolioDocument(securities:[Security(id:"rs",name:"Rounding",currency:"EUR",prices:[Price(date:"2024-01-01",value:"100")])],accounts:[Account(id:"ra",name:"Account",currency:"EUR")],portfolios:[Portfolio(id:"rp",name:"Portfolio",referenceAccountId:"ra")],transactions:[Transaction(id:"r1",ownerType:"account",ownerId:"ra",type:"DEPOSIT",date:"2024-01-01T00:00",amount:"0.01",currency:"EUR",shares:"0"),Transaction(id:"r2",ownerType:"account",ownerId:"ra",type:"DEPOSIT",date:"2024-01-02T00:00",amount:"0.03",currency:"EUR",shares:"0"),Transaction(id:"r3",ownerType:"portfolio",ownerId:"rp",type:"DELIVERY_INBOUND",date:"2024-01-03T00:00",amount:"0.03",currency:"EUR",shares:"0.00000003",securityId:"rs",units:[TransactionUnit(type:"FEE",amount:"0.01",currency:"EUR")])]);let roundingGroup=PortfolioGroup(id:"round",name:"Round",portfolioIds:["rp"],accountIds:["ra"],weights:["rp":5000,"ra":5000]);let roundingFiltered=try filteredPortfolioGroup(roundingDoc,group:roundingGroup);let roundingOverview=try calculateGroupOverview(roundingDoc,group:roundingGroup,options:OverviewOptions(date:"2025-01-01",from:"2023-12-31"));let roundingAttribution=try calculateAttribution(roundingFiltered,options:OverviewOptions(date:"2025-01-01",from:"2023-12-31"));try require(roundingOverview.totalValue=="0.02" && roundingOverview.holdings.first?.shares=="0.00000002" && roundingFiltered.transactions.first(where:{$0.id=="r3"})?.units.first?.amount=="0.01" && roundingAttribution.fees=="0.01","PP weighted transaction half-even and unit half-up rounding")
 var largeRoundingDoc=roundingDoc;largeRoundingDoc.transactions[0].amount="1234567890.12";largeRoundingDoc.transactions[1].amount="0";largeRoundingDoc.transactions[2].amount="1234567890.12";largeRoundingDoc.transactions[2].shares="12345.67890128";let largeGroup=PortfolioGroup(id:"large",name:"Large",portfolioIds:["rp"],accountIds:["ra"],weights:["rp":3333,"ra":3333]);let largeResult=try calculateGroupOverview(largeRoundingDoc,group:largeGroup,options:OverviewOptions(date:"2025-01-01",from:"2023-12-31"));try require(largeResult.balances.first?.balance=="411481477.8" && largeResult.holdings.first?.shares=="4114.814778","PP 10-significant-digit weighted rounding")
 let incomeGroup=PortfolioGroup(id:"income",name:"Income",portfolioIds:["p"],accountIds:[],weights:["p":5000]);let incomeFiltered=try filteredPortfolioGroup(chargePaymentsDoc,group:incomeGroup);let incomeResult=try calculateGroupOverview(chargePaymentsDoc,group:incomeGroup,options:OverviewOptions(date:"2025-06-30",from:"2024-12-31"));let incomeAttribution=try calculateAttribution(incomeFiltered,options:OverviewOptions(date:"2025-06-30",from:"2024-12-31"));try require(incomeResult.totalValue=="469.22" && close(incomeResult.irr,62.78798350525432,0.000001) && close(incomeResult.twr,32.87887090414596,0.000001) && incomeAttribution.earningsGross=="7.84" && incomeAttribution.fees=="3" && incomeAttribution.taxes=="1.17","PP weighted portfolio-only income with excluded reference account")
-struct LatestGolden:Decodable {struct Row:Decodable {var date:String;var value:String};struct Scenario:Decodable {var id:String;var history:[Row];var latest:Row?;var includingLatest:[Row];var latestTwo:[Row]};var executionDate:String;var scenarios:[Scenario]};let latestGolden=try JSONDecoder().decode(LatestGolden.self,from:Data(contentsOf:URL(fileURLWithPath:"reference/latest-quotes.pp-0.90.0.json")));func goldenPrice(_ row:LatestGolden.Row)->Price {Price(date:row.date,value:NSDecimalNumber(decimal:Decimal(string:row.value)!/100_000_000).stringValue)};for scenario in latestGolden.scenarios {let security=Security(id:scenario.id,name:scenario.id,currency:"EUR",prices:scenario.history.map(goldenPrice),latest:scenario.latest.map(goldenPrice));let actualPrices=try securityPricesIncludingLatest(security);let pair=try latestTwoSecurityPrices(security,asOf:latestGolden.executionDate);let actualPair=pair.map{[$0.latest,$0.previous]} ?? [];try require(actualPrices==scenario.includingLatest.map(goldenPrice) && actualPair==scenario.latestTwo.map(goldenPrice),"PP latest prices \(scenario.id)")}
+struct LatestGolden:Decodable {struct Row:Decodable {var date:String;var value:String};struct Scenario:Decodable {var id:String;var history:[Row];var latest:Row?;var includingLatest:[Row];var latestTwo:[Row]};var executionDate:String;var scenarios:[Scenario]};let latestGolden=try JSONDecoder().decode(LatestGolden.self,from:Data(contentsOf:ReferenceCase(id: "xml/latest-quotes").file("oracle/latest-quotes")));func goldenPrice(_ row:LatestGolden.Row)->Price {Price(date:row.date,value:NSDecimalNumber(decimal:Decimal(string:row.value)!/100_000_000).stringValue)};for scenario in latestGolden.scenarios {let security=Security(id:scenario.id,name:scenario.id,currency:"EUR",prices:scenario.history.map(goldenPrice),latest:scenario.latest.map(goldenPrice));let actualPrices=try securityPricesIncludingLatest(security);let pair=try latestTwoSecurityPrices(security,asOf:latestGolden.executionDate);let actualPair=pair.map{[$0.latest,$0.previous]} ?? [];try require(actualPrices==scenario.includingLatest.map(goldenPrice) && actualPair==scenario.latestTwo.map(goldenPrice),"PP latest prices \(scenario.id)")}
 var benchmarkPeriodDoc=doc;benchmarkPeriodDoc.securities[0].prices.insert(Price(date:"2024-01-01",value:"90"),at:0);let benchmarkPeriod=try calculateBenchmark(benchmarkPeriodDoc,securityId:"s",from:"2023-12-31",date:"2025-06-30");try require(benchmarkPeriod.startDate=="2024-12-31" && close(benchmarkPeriod.changePercent,39.02777777777777) && close(benchmarkPeriod.annualizedReturnPercent,24.641637172055608),"PP benchmark aligns first portfolio asset and reporting interval IRR")
 let truncatedBenchmark=try calculateBenchmark(doc,securityId:"s",from:"2024-12-31",date:"2026-06-30");try require(truncatedBenchmark.endDate=="2025-06-30" && close(truncatedBenchmark.annualizedReturnPercent,16.196687815685062),"PP benchmark IRR uses reporting end beyond last historical quote")
 var earlyLatestDoc=doc;earlyLatestDoc.transactions[0].date="2024-01-02T00:00";earlyLatestDoc.securities[0].latest=Price(date:"2023-12-01",value:"90");let earlyLatestBenchmark=try calculateBenchmark(earlyLatestDoc,securityId:"s",from:"2023-12-31",date:"2025-06-30");try require(earlyLatestBenchmark.startDate=="2024-01-01" && close(earlyLatestBenchmark.changePercent,25.125) && close(earlyLatestBenchmark.annualizedReturnPercent,16.132929199600432),"PP benchmark interval includes latest earlier than history")
@@ -218,7 +219,7 @@ struct SplitPrecisionGolden: Decodable {
   struct Scenario: Decodable { var newShares: String; var oldShares: String; var input: String; var shares: String; var quote: String }
   var splitPrecision: [Scenario]
 }
-let splitGolden = try JSONDecoder().decode(SplitPrecisionGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/stock-split-precision.pp-0.90.0.json")))
+let splitGolden = try JSONDecoder().decode(SplitPrecisionGolden.self, from: Data(contentsOf: ReferenceCase(id: "performance/stock-split-precision").file("oracle/stock-split-precision")))
 for row in splitGolden.splitPrecision {
   let unscaled = NSDecimalNumber(decimal: Decimal(string: row.input)! / 100_000_000).stringValue
   let sample = PortfolioDocument(securities: [Security(id: "precision-s", name: "Precision", currency: "EUR", prices: [Price(date: "2025-01-01", value: unscaled)])], portfolios: [Portfolio(id: "precision-p", name: "Precision")], transactions: [Transaction(id: "precision-t", ownerType: "portfolio", ownerId: "precision-p", type: "BUY", date: "2025-01-01T00:00", amount: "1", currency: "EUR", shares: unscaled, securityId: "precision-s")])
@@ -241,7 +242,7 @@ struct RebalanceRoundingGolden: Decodable {
   struct Scenario: Decodable { var amount: String; var items: [Item] }
   var rebalance: [Scenario]
 }
-let rebalanceRounding = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-rounding.pp-0.90.0.json")))
+let rebalanceRounding = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase(id: "rebalancing/rebalance-rounding").file("oracle/rebalance-rounding")))
 for scenario in rebalanceRounding.rebalance where ["-50", "-47", "-1", "1", "47", "50"].contains(scenario.amount) {
   let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
   let result = try calculateSimpleRebalancing(multiRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
@@ -256,7 +257,7 @@ struct PlanPrecisionGolden: Decodable {
   struct Scenario: Decodable { var amount: String; var price: String; var shares: String }
   var planPrecision: [Scenario]
 }
-let planGolden = try JSONDecoder().decode(PlanPrecisionGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/investment-plan-precision.pp-0.90.0.json")))
+let planGolden = try JSONDecoder().decode(PlanPrecisionGolden.self, from: Data(contentsOf: ReferenceCase(id: "planning/investment-plan-precision").file("oracle/investment-plan-precision")))
 for row in planGolden.planPrecision {
   let amount = NSDecimalNumber(decimal: Decimal(string: row.amount)! / 100).stringValue
   let price = NSDecimalNumber(decimal: Decimal(string: row.price)! / 100_000_000).stringValue
@@ -272,7 +273,7 @@ struct QuoteQualityGolden: Decodable {
   struct Scenario: Decodable { var calendar: String; var feed: String?; var asOf: String?; var quoteDates: [String]?; var start: String; var end: String; var actual: Int; var expected: Int; var completeness: Double; var missing: [Range]; var unexpected: [Range] }
   var quoteQuality: [Scenario]
 }
-let qualityGolden = try JSONDecoder().decode(QuoteQualityGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/quote-quality.pp-0.90.0.json")))
+let qualityGolden = try JSONDecoder().decode(QuoteQualityGolden.self, from: Data(contentsOf: ReferenceCase(id: "market/quote-quality").file("oracle/quote-quality")))
 for row in qualityGolden.quoteQuality {
   let dates = row.quoteDates ?? ["2025-01-02", "2025-01-06", "2025-01-11", "2025-01-12", "2025-01-14"]
   let security = Security(id: "quality", name: "Quality", currency: "EUR", calendar: row.calendar, feed: row.feed ?? "MANUAL", prices: dates.map { Price(date: $0, value: "1") }, latest: Price(date: "2025-02-01", value: "2"))
@@ -285,7 +286,7 @@ var threeRebalanceDoc = multiRebalanceDoc
 threeRebalanceDoc.accounts.append(Account(id: "rb-third", name: "Third", currency: "EUR"))
 threeRebalanceDoc.transactions.append(Transaction(id: "rb-third-deposit", ownerType: "account", ownerId: "rb-third", type: "DEPOSIT", date: "2025-01-01T00:00", amount: "100", currency: "EUR", shares: "0"))
 threeRebalanceDoc.taxonomies[0].root.children[0].assignments.append(ClassificationAssignment(vehicleId: "rb-third", weight: "10000"))
-let threeGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-three.pp-0.90.0.json")))
+let threeGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase(id: "rebalancing/rebalance-three").file("oracle/rebalance-three")))
 for scenario in threeGolden.rebalance where ["-50", "-47", "-1", "0", "1", "47", "50"].contains(scenario.amount) {
   let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
   let result = try calculateSimpleRebalancing(threeRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra", "rb-third"])
@@ -297,7 +298,7 @@ parentRebalanceDoc.taxonomies[0].root.children[0].assignments.removeLast()
 parentRebalanceDoc.taxonomies[0].root.assignments = [ClassificationAssignment(vehicleId: "rb-extra", weight: "10000")]
 let parentIDMap = ["11111111-1111-4111-8111-111111111111": "s", "22222222-2222-4222-8222-222222222222": "a", "77777777-7777-4777-8777-777777777777": "rb-extra"]
 for file in ["reference/rebalance-parent.pp-0.90.0.json", "reference/rebalance-parent-amounts.pp-0.90.0.json"] {
-  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase.resolve(file)))
   for scenario in golden.rebalance where ["-10000", "-50", "-47", "-1", "0", "1", "47", "50", "10000"].contains(scenario.amount) {
     let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
     let result = try calculateSimpleRebalancing(parentRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
@@ -320,7 +321,7 @@ struct SVDGolden: Decodable {
   struct Scenario: Decodable { var matrix: [[Double]]; var target: [Double]; var solution: [Double]; var rounded: [Int]; var rank: Int; var ambiguous: [Bool] }
   var svdCases: [Scenario]
 }
-let svdGolden = try JSONDecoder().decode(SVDGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/svd-matrices.pp-0.90.0.json")))
+let svdGolden = try JSONDecoder().decode(SVDGolden.self, from: Data(contentsOf: ReferenceCase(id: "performance/svd-matrices").file("oracle/svd-matrices")))
 for (index, row) in svdGolden.svdCases.enumerated() {
   let actual = try solvePortfolioLeastSquares(row.matrix, target: row.target)
   let rounded = actual.values.map { Int(floor($0 + 0.5)) }
@@ -331,7 +332,7 @@ struct LinearRebalancingGolden: Decodable {
   struct Scenario: Decodable { var matrix: [[Double]]; var target: [Int64]; var total: Int64; var items: [Item] }
   var linearRebalancing: [Scenario]
 }
-let linearGolden = try JSONDecoder().decode(LinearRebalancingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/linear-rebalancing.pp-0.90.0.json")))
+let linearGolden = try JSONDecoder().decode(LinearRebalancingGolden.self, from: Data(contentsOf: ReferenceCase(id: "rebalancing/linear-rebalancing").file("oracle/linear-rebalancing")))
 for (index, row) in linearGolden.linearRebalancing.enumerated() {
   let equations = zip(row.matrix, row.target).map { coefficients, target in LinearRebalancingConstraint(weights: Dictionary(uniqueKeysWithValues: coefficients.enumerated().filter { $0.element != 0 }.map { ("v\($0.offset)", $0.element) }), targetCents: target) }
   let actual = try solvePortfolioRebalancing(equations, totalCents: row.total)
@@ -353,7 +354,7 @@ for value in ["100", "2500", "5000", "7500", "9900"] {
   var scenarioDoc = parentRebalanceDoc
   scenarioDoc.taxonomies[0].root.children[0].weight = value
   scenarioDoc.taxonomies[0].root.children[1].weight = String(10000 - Int(value)!)
-  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-parent-weight-\(value).pp-0.90.0.json")))
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/rebalance-parent-weight-\(value).pp-0.90.0.json")))
   for scenario in golden.rebalance where ["-39", "0", "13"].contains(scenario.amount) {
     let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
     let result = try calculateGeneralRebalancing(scenarioDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s", "rb-extra"])
@@ -368,7 +369,7 @@ for value in ["100", "2500", "5000", "7500", "9900"] {
 var overlapRebalance = rebalanceDoc
 overlapRebalance.taxonomies[0].root.children[0].assignments[0].weight = "7500"
 overlapRebalance.taxonomies[0].root.children[1].assignments.append(ClassificationAssignment(vehicleId: "s", weight: "2500"))
-let overlapGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-overlap.pp-0.90.0.json")))
+let overlapGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase(id: "rebalancing/rebalance-overlap").file("oracle/rebalance-overlap")))
 for scenario in overlapGolden.rebalance {
   let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
   let result = try calculateGeneralRebalancing(overlapRebalance, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s"])
@@ -382,7 +383,7 @@ var inexactTaxonomy = rebalanceDoc
 inexactTaxonomy.taxonomies[0].root.children[0].weight = "2000"
 inexactTaxonomy.taxonomies[0].root.children[0].assignments[0].weight = "5000"
 inexactTaxonomy.taxonomies[0].root.children.append(Classification(id: "rbother", name: "Other", weight: "4000", assignments: [ClassificationAssignment(vehicleId: "s", weight: "5000")]))
-let inexactGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-inexact.pp-0.90.0.json")))
+let inexactGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase(id: "rebalancing/rebalance-inexact").file("oracle/rebalance-inexact")))
 for scenario in inexactGolden.rebalance {
   let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
   let result = try calculateGeneralRebalancing(inexactTaxonomy, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s"])
@@ -393,7 +394,7 @@ for scenario in inexactGolden.rebalance {
   }
 }
 for (fixture, sample) in [("reference/rebalance-excluded.pp-0.90.0.json", rebalanceDoc), ("reference/rebalance-excluded-balanced.pp-0.90.0.json", balancedRebalance)] {
-  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: fixture)))
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase.resolve(fixture)))
   for scenario in golden.rebalance {
     let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
     let result = try calculateGeneralRebalancing(sample, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a"])
@@ -408,7 +409,7 @@ var invalidLinearRejected = false
 do { _ = try solvePortfolioRebalancing([LinearRebalancingConstraint(weights: ["bad": .infinity], targetCents: 100)], totalCents: 100) } catch { invalidLinearRejected = true }
 try require(invalidLinearRejected, "general rebalancer rejects non-finite coefficients")
 for weightText in ["100", "2500", "5000", "7500", "9900"] {
-  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalance-parent-weight-\(weightText).pp-0.90.0.json")))
+  let golden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/rebalance-parent-weight-\(weightText).pp-0.90.0.json")))
   let weight = Double(weightText)! / 10000
   let other = 1 - weight
   for scenario in golden.rebalance {
@@ -427,7 +428,7 @@ for weightText in ["100", "2500", "5000", "7500", "9900"] {
 var excludedParentRejected = false
 do { _ = try calculateGeneralRebalancing(parentRebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: "0", includedVehicleIds: ["a", "s"]) } catch { excludedParentRejected = true }
 try require(excludedParentRejected, "excluded ancestor is never silently included in rebalancing")
-let baselineRebalanceGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/rebalancing.pp-0.90.0.json")))
+let baselineRebalanceGolden = try JSONDecoder().decode(RebalanceRoundingGolden.self, from: Data(contentsOf: ReferenceCase(id: "rebalancing/rebalancing").file("oracle/rebalancing")))
 for scenario in baselineRebalanceGolden.rebalance {
   let amount = NSDecimalNumber(decimal: Decimal(string: scenario.amount)! / 100).stringValue
   let result = try calculateGeneralRebalancing(rebalanceDoc, taxonomyId: "rebalance", options: OverviewOptions(date: "2026-11-05"), amountToInvest: amount, includedVehicleIds: ["a", "s"])
@@ -458,7 +459,7 @@ func dividendEvent(_ value: DividendCoreGolden.Event, path: String? = nil) -> Se
   let amount = value.amount.map { NSDecimalNumber(decimal: Decimal(string: $0)! / 100).stringValue }
   return SecurityEvent(date: value.date ?? "", type: value.type, details: value.details, source: value.source, paymentDate: value.paymentDate, amount: amount, currency: value.currency, sourcePath: path)
 }
-let dividendGolden = try JSONDecoder().decode(DividendCoreGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/dividend-core.pp-0.90.0.json")))
+let dividendGolden = try JSONDecoder().decode(DividendCoreGolden.self, from: Data(contentsOf: ReferenceCase(id: "dividends/dividend-core").file("oracle/dividend-core")))
 for row in dividendGolden.matching {
   let result = try findDividendExDate(paymentDate: row.booking, events: row.events.map { dividendEvent($0) })
   try require(result == row.exDate, "PP dividend ex-date match \(row.id)")
@@ -587,8 +588,8 @@ struct TransferLotGolden: Decodable {
   struct Lot: Decodable { var portfolioId: String; var currency: String; var shares: String; var gross: String; var net: String }
   var fifoLots: [Lot]
 }
-let transferLotGolden = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/transfer-in-before-out-lots.pp-0.90.0.json")))
-let transferFXLotGolden = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/transfer-in-before-out-fx-lots.pp-0.90.0.json")))
+let transferLotGolden = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: ReferenceCase(id: "transfers/transfer-in-before-out-lots").file("oracle/transfer-in-before-out-lots")))
+let transferFXLotGolden = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: ReferenceCase(id: "transfers/transfer-in-before-out-fx-lots").file("oracle/transfer-in-before-out-fx-lots")))
 let transferOwnerIds = ["27d5c2a5-f5b3-48b0-a94a-a0aa096885d6": "source", "33333333-3333-4333-8333-333333333333": "destination"]
 for (golden, overview, currency) in [(transferLotGolden, earlyOverview, "EUR"), (transferFXLotGolden, earlyFXOverview, "USD")] {
   for lot in golden.fifoLots where lot.currency == currency {
@@ -600,7 +601,7 @@ for (golden, overview, currency) in [(transferLotGolden, earlyOverview, "EUR"), 
 }
 for (name, result) in [("next-day", nextDayOverview), ("intervening-buy", interveningOverview), ("intervening-sell", saleOverview)] {
   let path = "reference/transfer-in-before-out-\(name).pp-0.90.0.json"
-  let original = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+  let original = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: ReferenceCase.resolve(path)))
   for holding in result.holdings {
     let originalLots = original.fifoLots.filter { transferOwnerIds[$0.portfolioId] == holding.portfolioId && $0.currency == "EUR" }
     let cents = originalLots.compactMap { Int($0.gross) }.reduce(0, +)
@@ -612,7 +613,7 @@ var beforeOutboundFXDoc = earlyInboundFX
 beforeOutboundFXDoc.transactions[1].date = "2024-07-02T10:00"
 let beforeOutboundFX = try calculateOverview(beforeOutboundFXDoc, options: OverviewOptions(date: "2024-07-01", from: "2023-12-31", currency: "EUR"))
 for (filename, result, nativeCurrency) in [("reference/transfer-in-before-out-next-day-before-out.pp-0.90.0.json", beforeOutbound, "EUR"), ("reference/transfer-in-before-out-next-day-fx-before-out.pp-0.90.0.json", beforeOutboundFX, "USD")] {
-  let original = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: URL(fileURLWithPath: filename)))
+  let original = try JSONDecoder().decode(TransferLotGolden.self, from: Data(contentsOf: ReferenceCase.resolve(filename)))
   for lot in original.fifoLots {
     let cost = NSDecimalNumber(decimal: Decimal(string: lot.gross)! / 100).stringValue
     let holding = result.holdings.first { $0.portfolioId == transferOwnerIds[lot.portfolioId] }
@@ -631,7 +632,7 @@ for (name, weights) in [("group", [String: Int]()), ("group-half", ["source": 50
   let group = PortfolioGroup(id: name, name: name, portfolioIds: ["source", "destination"], accountIds: [], weights: weights)
   let scoped = try materializePortfolioReport(beforeOutboundFXDoc, scope: .group(group))
   let result = try calculateOverview(scoped, options: OverviewOptions(date: "2024-07-01", from: "2023-12-31", currency: "EUR"))
-  let original = try JSONDecoder().decode(TransferGroupGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/transfer-in-before-out-\(name)-fx.pp-0.90.0.json")))
+  let original = try JSONDecoder().decode(TransferGroupGolden.self, from: Data(contentsOf: ReferenceCase.resolve("reference/transfer-in-before-out-\(name)-fx.pp-0.90.0.json")))
   try require(original.holdings.count == 1 && result.holdings.count == 1 && result.holdings[0].shares == NSDecimalNumber(decimal: Decimal(string: original.holdings[0].shares)! / 100_000_000).stringValue && result.holdings[0].value == NSDecimalNumber(decimal: Decimal(string: original.holdings[0].value)! / 100).stringValue, "original PP group pre-outbound shares and market value \(name)")
   let eurLot = original.fifoLots.first { $0.currency == "EUR" }!
   let usdLot = original.fifoLots.first { $0.currency == "USD" }!
@@ -647,7 +648,7 @@ for (currency, document) in [("eur", nextDayTransfer), ("fx", beforeOutboundFXDo
   for (stage, date) in [("before", "2024-07-01"), ("after", "2024-07-03")] {
     for owner in ["source", "destination"] {
       let path = "reference/transfer-depot-view-\(currency)-\(stage)-\(owner).pp-0.90.0.json"
-      let original = try JSONDecoder().decode(DepotViewGolden.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+      let original = try JSONDecoder().decode(DepotViewGolden.self, from: Data(contentsOf: ReferenceCase.resolve(path)))
       let scoped = try materializePortfolioReport(document, scope: .portfolio(owner, includeReferenceAccount: false))
       for method in ["fifo", "movingAverage"] {
         let result = try calculateOverview(scoped, options: OverviewOptions(date: date, from: "2023-12-31", currency: "EUR", costMethod: method))
@@ -690,7 +691,7 @@ struct DashboardOpeningGolden: Decodable {
   struct Case: Decodable { var start: String; var scope: String; var series: [String: [Int]] }
   var cases: [Case]
 }
-let openingGolden = try JSONDecoder().decode(DashboardOpeningGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/dashboard-opening-series.pp-0.90.0.json")))
+let openingGolden = try JSONDecoder().decode(DashboardOpeningGolden.self, from: Data(contentsOf: ReferenceCase(id: "dashboards/dashboard-opening-series").file("oracle/dashboard-opening-series")))
 for golden in openingGolden.cases {
   var options = OverviewOptions(date: "2025-06-30", from: golden.start)
   var document = chargePaymentsDoc
@@ -731,7 +732,7 @@ struct InterestFeeGolden: Decodable {
   struct Case: Decodable { var scope: String; var start: String; var dates: [String]; var series: [String: [Int]] }
   var cases: [Case]
 }
-let interestFeeGolden = try JSONDecoder().decode(InterestFeeGolden.self, from: Data(contentsOf: URL(fileURLWithPath: "reference/cash-interest-fee.pp-0.90.0.json")))
+let interestFeeGolden = try JSONDecoder().decode(InterestFeeGolden.self, from: Data(contentsOf: ReferenceCase(id: "fx/cash-interest-fee").file("oracle/cash-interest-fee")))
 var feeCreditEUR = chargePaymentsDoc
 let feeCreditIndex = feeCreditEUR.transactions.firstIndex { $0.id == "charge-interest" }!
 feeCreditEUR.transactions[feeCreditIndex].units.append(TransactionUnit(type: "FEE", amount: "0.25", currency: "EUR"))

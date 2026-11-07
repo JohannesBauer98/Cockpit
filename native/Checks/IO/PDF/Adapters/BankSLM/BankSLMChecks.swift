@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -47,7 +48,7 @@ func runBankSLMChecks() throws -> Int {
         let provenance: Provenance
     }
 
-    let folder = URL(fileURLWithPath: "reference/bankslm", isDirectory: true)
+    let folder = ReferenceCase(id: "pdf/bankslm").directory
     let oracle = try JSONDecoder().decode(
         Oracle.self, from: Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json")))
     func fixture(_ name: String) throws -> String {

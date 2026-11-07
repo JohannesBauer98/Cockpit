@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -57,7 +58,7 @@ private struct LimeTradingCoverage: Decodable {
 }
 
 func runLimeTradingChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/limetradingcorp")
+    let root = ReferenceCase(id: "pdf/limetradingcorp").directory
     let account = Account(id: "usd", name: "USD", currency: "USD")
     let portfolio = Portfolio(id: "p", name: "Lime Trading", referenceAccountId: account.id)
     let context = ImportContext(accountId: account.id, portfolioId: portfolio.id, accountCurrency: account.currency)

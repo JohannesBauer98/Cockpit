@@ -1,0 +1,24 @@
+{
+  "id": "dashboards/chart-profiles-native",
+  "module": "io",
+  "suite": "io.xml.chartprofile",
+  "inputs": [
+    "chart-profiles-native.xml"
+  ],
+  "oracle": "chart-profiles-native.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/chart-profiles-native": "chart-profiles-native.pp-0.90.0.json",
+    "input/chart-profiles-native": "chart-profiles-native.xml"
+  },
+  "legacyPaths": {
+    "chart-profiles-native.pp-0.90.0.json": "oracle/chart-profiles-native",
+    "chart-profiles-native.xml": "input/chart-profiles-native"
+  },
+  "sha256": {
+    "chart-profiles-native.pp-0.90.0.json": "f6706274691a42528b7277834fe9284ff8df4406f395f04520a76384dccb01ad",
+    "chart-profiles-native.xml": "cb880fb164e68d6569c4d24383d65af60a80324a3dad453b9041d4b3e43e236d"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "evidence/testable-workflows",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-testable-workflows.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-testable-workflows": "native-testable-workflows.comparison.json"
+  },
+  "legacyPaths": {
+    "native-testable-workflows.comparison.json": "comparison/native-testable-workflows"
+  },
+  "sha256": {
+    "native-testable-workflows.comparison.json": "b728c6ebfbf95116933df0e0f8b89c268809e6287736420edd49c4e0114b2a16"
+  }
+}

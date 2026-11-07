@@ -1,10 +1,11 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
 
 func runCSVFXChecks() throws -> Int {
     let root = CheckPaths.repository
-    func json(_ path: String) throws -> Any { try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(path))) }
+    func json(_ path: String) throws -> Any { try JSONSerialization.jsonObject(with: Data(contentsOf: ReferenceCase.resolve(path))) }
     let scenarios = try json("reference/importers/synthetic-csv-fx-scenarios.json") as! [[String: Any]]
     let oracle = try json("reference/csv-fx.pp-0.90.0.json") as! [String: Any]
     let references = Dictionary(uniqueKeysWithValues: (oracle["cases"] as! [[String: Any]]).map { ($0["id"] as! String, $0) })

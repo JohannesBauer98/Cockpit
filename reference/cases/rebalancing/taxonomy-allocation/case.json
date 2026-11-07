@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/taxonomy-allocation",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "taxonomy-allocation.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/taxonomy-allocation": "taxonomy-allocation.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "taxonomy-allocation.pp-0.90.0.json": "oracle/taxonomy-allocation"
+  },
+  "sha256": {
+    "taxonomy-allocation.pp-0.90.0.json": "41a259955db6fe0aedd47ecf4f1d85cb361f8c6c4f9b82e1b707fff82ec80d47"
+  }
+}

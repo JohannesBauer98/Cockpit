@@ -1,0 +1,49 @@
+{
+  "id": "pdf/simpel",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Kauf01.txt",
+    "Verkauf01.txt",
+    "probes/SchweizerGruppierung.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Dividende02": "Dividende02.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/probes/SchweizerGruppierung": "probes/SchweizerGruppierung.txt",
+    "oracle/probes/original": "probes/original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "simpel/Dividende01.txt": "input/Dividende01",
+    "simpel/Dividende02.txt": "input/Dividende02",
+    "simpel/Kauf01.txt": "input/Kauf01",
+    "simpel/NOTICE.md": "metadata/NOTICE.md",
+    "simpel/Verkauf01.txt": "input/Verkauf01",
+    "simpel/native.comparison.json": "comparison/native",
+    "simpel/original.pp-0.90.0.json": "oracle/original",
+    "simpel/probes/SchweizerGruppierung.txt": "input/probes/SchweizerGruppierung",
+    "simpel/probes/original.pp-0.90.0.json": "oracle/probes/original"
+  },
+  "sha256": {
+    "Dividende01.txt": "bb961697d07689cc14dc9351d0a401cfc9341f670658c9e2ecda9f46e0cdbd46",
+    "Dividende02.txt": "924c97bc303db9a45db99f51b74aaa9a3de004df40e3b37e0367c4dac6d02219",
+    "Kauf01.txt": "8092de9a940ee07c88be6fa74febe9a92fdc5fd09059b400265499a1c3b377a1",
+    "NOTICE.md": "84dd5fde2d13bea34b90d5d8dad49ffd740038afd99e8c160b178126f5f3ba6b",
+    "Verkauf01.txt": "dcff6edc7ce42a3141b2c38842d46266fe45778e78955d6f8276eba17ab419dc",
+    "native.comparison.json": "80c97f3368d4375f5b6b20d7a1bae3923ed332073e3a3e2d899a6e901d98d47d",
+    "original.pp-0.90.0.json": "2b14cc4ceef8cda417eca11aad6ddf3ea28f61a38ef5f916c0bc692e6b9fd444",
+    "probes/SchweizerGruppierung.txt": "30252049579af473b6a35f2ab74cbfa3a3268a8a5fb1bf090828665428682cb9",
+    "probes/original.pp-0.90.0.json": "c9739c30fa2fbbef4cdb1ae8d4dce021622a15f21a40e42ae54186738ea34b91"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "market/quote-quality",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "quote-quality.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/quote-quality": "quote-quality.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "quote-quality.pp-0.90.0.json": "oracle/quote-quality"
+  },
+  "sha256": {
+    "quote-quality.pp-0.90.0.json": "f86a1c1ead1b8efbf4d0d59a340d8410ca62a8567f014b1cbd59b211e7edb6e6"
+  }
+}

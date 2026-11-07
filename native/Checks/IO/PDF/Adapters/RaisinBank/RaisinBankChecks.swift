@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -60,7 +61,7 @@ private struct RaisinOracle: Decodable {
 }
 
 func runRaisinBankChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/raisinbankag")
+    let root = ReferenceCase(id: "pdf/raisinbankag").directory
     func oracle(_ base: URL) throws -> [RaisinOracle.Case] {
         try JSONDecoder().decode(RaisinOracle.self,
             from: Data(contentsOf: base.appendingPathComponent("original.pp-0.90.0.json"))).cases

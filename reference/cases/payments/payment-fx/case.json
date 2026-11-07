@@ -1,0 +1,24 @@
+{
+  "id": "payments/payment-fx",
+  "module": "io",
+  "suite": "io.xml.investmentheatmap",
+  "inputs": [
+    "payment-fx.xml"
+  ],
+  "oracle": "payment-fx.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/payment-fx": "payment-fx.pp-0.90.0.json",
+    "input/payment-fx": "payment-fx.xml"
+  },
+  "legacyPaths": {
+    "payment-fx.pp-0.90.0.json": "oracle/payment-fx",
+    "payment-fx.xml": "input/payment-fx"
+  },
+  "sha256": {
+    "payment-fx.pp-0.90.0.json": "cb68d420e7a4c37627c8afe94653ed62fe206b9905d9f0aa2220c246113db082",
+    "payment-fx.xml": "6c9cd444b6d57ab6bcf0b6b267ca56f7c381c76976a829c19ac65e9b7d28f6b2"
+  }
+}

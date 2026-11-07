@@ -1,0 +1,52 @@
+{
+  "id": "pdf/umweltbankag",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fixtures/Kauf01.txt",
+    "fixtures/Kauf02.txt",
+    "fixtures/Kontoauszug01.txt",
+    "variants/Kauf100ProzentOhneEntgelt.txt",
+    "variants/KontoauszugDauerauftragSoll.txt"
+  ],
+  "oracle": "umweltbankag.pp-0.90.0.json",
+  "comparison": "native-umweltbankag.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-umweltbankag": "native-umweltbankag.comparison.json",
+    "metadata/LICENSE": "LICENSE",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/fixtures/Kauf01": "fixtures/Kauf01.txt",
+    "input/fixtures/Kauf02": "fixtures/Kauf02.txt",
+    "input/fixtures/Kontoauszug01": "fixtures/Kontoauszug01.txt",
+    "metadata/oracle/PdfOracle.java": "oracle/PdfOracle.java",
+    "oracle/umweltbankag": "umweltbankag.pp-0.90.0.json",
+    "input/variants/Kauf100ProzentOhneEntgelt": "variants/Kauf100ProzentOhneEntgelt.txt",
+    "input/variants/KontoauszugDauerauftragSoll": "variants/KontoauszugDauerauftragSoll.txt"
+  },
+  "legacyPaths": {
+    "native-umweltbankag.comparison.json": "comparison/native-umweltbankag",
+    "umweltbankag/LICENSE": "metadata/LICENSE",
+    "umweltbankag/NOTICE.md": "metadata/NOTICE.md",
+    "umweltbankag/fixtures/Kauf01.txt": "input/fixtures/Kauf01",
+    "umweltbankag/fixtures/Kauf02.txt": "input/fixtures/Kauf02",
+    "umweltbankag/fixtures/Kontoauszug01.txt": "input/fixtures/Kontoauszug01",
+    "umweltbankag/oracle/PdfOracle.java": "metadata/oracle/PdfOracle.java",
+    "umweltbankag/umweltbankag.pp-0.90.0.json": "oracle/umweltbankag",
+    "umweltbankag/variants/Kauf100ProzentOhneEntgelt.txt": "input/variants/Kauf100ProzentOhneEntgelt",
+    "umweltbankag/variants/KontoauszugDauerauftragSoll.txt": "input/variants/KontoauszugDauerauftragSoll"
+  },
+  "sha256": {
+    "native-umweltbankag.comparison.json": "b18bbb1d96a8e39bef29112019538e149a26e059bdd25319587515cfbd2475f1",
+    "LICENSE": "22e0ff3e946377a65cede42300b894ab228488194b1474412bb305a68327b4f0",
+    "NOTICE.md": "fd2bc0cdcf683b0004bc80006cbf65eba81c015fa6696e7216cfdcd2ec9d5f8f",
+    "fixtures/Kauf01.txt": "96fa6bb059a53f80c3452c601b5725e23d92c11347fe63f6b67475b6f62718c5",
+    "fixtures/Kauf02.txt": "d18739871b2d7c06ce9f27cd67b2bbf786f8412704199330a266376dd9bc5a6a",
+    "fixtures/Kontoauszug01.txt": "df5fdbd7e3db792e7bfbc3680187dd0efb0f73f32d621595204e6de3c32251cc",
+    "oracle/PdfOracle.java": "d03effad2183336ead5ac10aa622f58d5a7e5b1f27ea1d47fe569bdf0d4effa3",
+    "umweltbankag.pp-0.90.0.json": "10a33a7f0c7cdef4a4573057983335f9abe13869ebf4ddbe8017ffdeac7f5649",
+    "variants/Kauf100ProzentOhneEntgelt.txt": "ab4df55ab9a0ea0831f3c71ad63667db00b753828c706120b4737093ad590a47",
+    "variants/KontoauszugDauerauftragSoll.txt": "c7731a1520d09f0871480c9b9e1794660b34da7a8b1e48a472d834928812fc03"
+  }
+}

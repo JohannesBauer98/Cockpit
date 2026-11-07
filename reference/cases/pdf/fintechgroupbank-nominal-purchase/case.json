@@ -1,0 +1,42 @@
+{
+  "id": "pdf/fintechgroupbank-nominal-purchase",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "FlatExDegiroKauf01.txt",
+    "FlatExDegiroKauf02.txt",
+    "FlatExDegiroKauf03.txt",
+    "FlatExDegiroKauf07.txt"
+  ],
+  "oracle": "existing.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/FlatExDegiroKauf01": "FlatExDegiroKauf01.txt",
+    "input/FlatExDegiroKauf02": "FlatExDegiroKauf02.txt",
+    "input/FlatExDegiroKauf03": "FlatExDegiroKauf03.txt",
+    "input/FlatExDegiroKauf07": "FlatExDegiroKauf07.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "oracle/existing": "existing.pp-0.90.0.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "fintechgroupbank-nominal-purchase/FlatExDegiroKauf01.txt": "input/FlatExDegiroKauf01",
+    "fintechgroupbank-nominal-purchase/FlatExDegiroKauf02.txt": "input/FlatExDegiroKauf02",
+    "fintechgroupbank-nominal-purchase/FlatExDegiroKauf03.txt": "input/FlatExDegiroKauf03",
+    "fintechgroupbank-nominal-purchase/FlatExDegiroKauf07.txt": "input/FlatExDegiroKauf07",
+    "fintechgroupbank-nominal-purchase/NOTICE.md": "metadata/NOTICE.md",
+    "fintechgroupbank-nominal-purchase/existing.pp-0.90.0.json": "oracle/existing",
+    "fintechgroupbank-nominal-purchase/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "FlatExDegiroKauf01.txt": "165d6c6d49c350b7846951b60055cb6c3f2301095ba6034b6c458098ec032db8",
+    "FlatExDegiroKauf02.txt": "b82167ab587e7f8733772d00ffd283a19d44c882da747406909b7140f08a3f9e",
+    "FlatExDegiroKauf03.txt": "49d1b8eba6f29c7fbf815d4096a90b04ce7fb511a7561febaaca6866cb0b3e61",
+    "FlatExDegiroKauf07.txt": "500ec17e177febb43c3dafac1d1eeaa59085e20ce4025a4d61240faae89650e9",
+    "NOTICE.md": "f3182633f0cfa166e9f0372630015817d2314aed3e5fb7506b3e4934e2077697",
+    "existing.pp-0.90.0.json": "01b0ddcfc53eb433ff2f01201d6b9be71262fb0964728affa1087952f9ff6df2",
+    "original.pp-0.90.0.json": "7a163601102a331d56d8f9094465fa15e488078c25e407e3bcab2015d50e2e46"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "pdf/creditsuisseag",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Verkauf01.txt",
+    "Verkauf02.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Dividende02": "Dividende02.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "input/Verkauf02": "Verkauf02.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "creditsuisseag/Dividende01.txt": "input/Dividende01",
+    "creditsuisseag/Dividende02.txt": "input/Dividende02",
+    "creditsuisseag/Kauf01.txt": "input/Kauf01",
+    "creditsuisseag/Kauf02.txt": "input/Kauf02",
+    "creditsuisseag/NOTICE.md": "metadata/NOTICE.md",
+    "creditsuisseag/Verkauf01.txt": "input/Verkauf01",
+    "creditsuisseag/Verkauf02.txt": "input/Verkauf02",
+    "creditsuisseag/native.comparison.json": "comparison/native",
+    "creditsuisseag/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "Dividende01.txt": "3a0483f0b2923777063f85f01368180f15301840454225f0962e1fcf75b2b3be",
+    "Dividende02.txt": "30f1d51ba029972ddbbccf5d9b581c0d38fd638fc032d19f7a5c3800aa068def",
+    "Kauf01.txt": "52ca6a1edc4e431ca15dc2b1caf675db014caf24f096dd7f083abe6b9dabd341",
+    "Kauf02.txt": "45db7e23c61dc8a32f4aa9a2ba96a6fd558e7c232c7385b081089534e33e7268",
+    "NOTICE.md": "5c64bad86250f1575c80b684ec3e8a5e484cf9ffb41157d311d19cba183edb70",
+    "Verkauf01.txt": "985000422c6b0eaa5dbba6fb786cd9b7fd2c874734c86ebeffabd97d8f296b40",
+    "Verkauf02.txt": "5bc8f06d5508a825047ec7921a5ed964990e0b20625d1cd213137ef5e1e2b4cf",
+    "native.comparison.json": "f3966562c5cfdcb3c83a700b9c7924eeea77e158b949e6410e3769e46a054ba3",
+    "original.pp-0.90.0.json": "9784ecc17da0972e790a261f6a568a1409b6dea33f8ce31a1636ae373caf72fe"
+  }
+}

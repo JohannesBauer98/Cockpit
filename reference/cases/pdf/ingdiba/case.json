@@ -1,0 +1,52 @@
+{
+  "id": "pdf/ingdiba",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "ingdiba-Dividende01.txt",
+    "ingdiba-Dividende14.txt",
+    "ingdiba-Dividende15.txt",
+    "ingdiba-Kauf10.txt",
+    "ingdiba-Kauf11.txt",
+    "ingdiba-Kauf12.txt",
+    "ingdiba-Verkauf05.txt",
+    "ingdiba-Verkauf13.txt"
+  ],
+  "oracle": "ingdiba.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/ingdiba-Dividende01": "ingdiba-Dividende01.txt",
+    "input/ingdiba-Dividende14": "ingdiba-Dividende14.txt",
+    "input/ingdiba-Dividende15": "ingdiba-Dividende15.txt",
+    "input/ingdiba-Kauf10": "ingdiba-Kauf10.txt",
+    "input/ingdiba-Kauf11": "ingdiba-Kauf11.txt",
+    "input/ingdiba-Kauf12": "ingdiba-Kauf12.txt",
+    "input/ingdiba-Verkauf05": "ingdiba-Verkauf05.txt",
+    "input/ingdiba-Verkauf13": "ingdiba-Verkauf13.txt",
+    "oracle/ingdiba": "ingdiba.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "importers/ingdiba-Dividende01.txt": "input/ingdiba-Dividende01",
+    "importers/ingdiba-Dividende14.txt": "input/ingdiba-Dividende14",
+    "importers/ingdiba-Dividende15.txt": "input/ingdiba-Dividende15",
+    "importers/ingdiba-Kauf10.txt": "input/ingdiba-Kauf10",
+    "importers/ingdiba-Kauf11.txt": "input/ingdiba-Kauf11",
+    "importers/ingdiba-Kauf12.txt": "input/ingdiba-Kauf12",
+    "importers/ingdiba-Verkauf05.txt": "input/ingdiba-Verkauf05",
+    "importers/ingdiba-Verkauf13.txt": "input/ingdiba-Verkauf13",
+    "ingdiba.pp-0.90.0.json": "oracle/ingdiba"
+  },
+  "sha256": {
+    "ingdiba-Dividende01.txt": "b906523b76578f844bab8c6cba9e9c60cc0d4df1513e49f5410bd0b5b18f6e2b",
+    "ingdiba-Dividende14.txt": "1eec0da92a126b7f8d3467d433ec0fe836de859d141c7e14f93d831aa08c809e",
+    "ingdiba-Dividende15.txt": "605a8bfd832119605bbc95b1c91cbfe6610e58f0a9facd654177c1739449b52b",
+    "ingdiba-Kauf10.txt": "b0df433185aaded3bba941984356601921f2a7dde63d1422d3df19a535ed2b8c",
+    "ingdiba-Kauf11.txt": "425c40331649dcfce2328cbb5c61a87a7ca50319ffe192fab5920c75bd2b6a6a",
+    "ingdiba-Kauf12.txt": "03c7dfa75ff2415381bf9d05306f09934769dccce9c8200e9b4d0545eac7c078",
+    "ingdiba-Verkauf05.txt": "da37a9215c9ac7a07ae2ec7608e1a05ffdf93ed71afc072a18e7187da53a551e",
+    "ingdiba-Verkauf13.txt": "6ebfc3bb1e0367de4bc4b1bbcb5cc97d3e18f769f558338c638f788eee0502b5",
+    "ingdiba.pp-0.90.0.json": "7ff8ac5f2a848e5f5dce2a86a32af83eed0a131521fa187be8cc52af93d3b1e7"
+  }
+}

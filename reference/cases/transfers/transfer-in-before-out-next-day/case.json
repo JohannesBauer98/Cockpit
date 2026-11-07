@@ -1,0 +1,24 @@
+{
+  "id": "transfers/transfer-in-before-out-next-day",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "transfer-in-before-out-next-day.xml"
+  ],
+  "oracle": "transfer-in-before-out-next-day.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/transfer-in-before-out-next-day": "transfer-in-before-out-next-day.pp-0.90.0.json",
+    "input/transfer-in-before-out-next-day": "transfer-in-before-out-next-day.xml"
+  },
+  "legacyPaths": {
+    "transfer-in-before-out-next-day.pp-0.90.0.json": "oracle/transfer-in-before-out-next-day",
+    "transfer-in-before-out-next-day.xml": "input/transfer-in-before-out-next-day"
+  },
+  "sha256": {
+    "transfer-in-before-out-next-day.pp-0.90.0.json": "db95adff40ae666fe3c5f63afdad8bbbac3d21cff0b6a2a4045718d09aaa25fe",
+    "transfer-in-before-out-next-day.xml": "497a27318cec20fcc0c2d99d99c4189560fdf353fe5245a75f2b235b5048ad71"
+  }
+}

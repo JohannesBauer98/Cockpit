@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -44,7 +45,7 @@ func runLibertyVorsorgeChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["LIBERTYVORSORGEAG_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/libertyvorsorgeag")
+    ?? ReferenceCase(id: "pdf/libertyvorsorgeag").directory
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("libertyvorsorgeag.pp-0.90.0.json")))

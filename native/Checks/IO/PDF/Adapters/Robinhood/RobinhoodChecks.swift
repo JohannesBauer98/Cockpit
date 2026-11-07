@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -47,7 +48,7 @@ private struct RobinhoodOracle: Decodable {
 }
 
 func runRobinhoodChecks() throws -> Int {
-    let root = CheckPaths.repository.appendingPathComponent("reference/robinhood")
+    let root = ReferenceCase(id: "pdf/robinhood").directory
     func oracle(_ folder: URL) throws -> (RobinhoodOracle.Case, String) {
         let data = try Data(contentsOf: folder.appendingPathComponent("original.pp-0.90.0.json"))
         let goldens = try JSONDecoder().decode(RobinhoodOracle.self, from: data).cases

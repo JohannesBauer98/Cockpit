@@ -1,3 +1,4 @@
+import ReferenceCases
 @testable import VermoegenApp
 import Foundation
 import PortfolioCore
@@ -29,15 +30,15 @@ private struct MonthlyHeatmapGolden: Decodable {
 func checkDashboardMonthlyHeatmap() throws {
   typealias Config = DashboardMonthlyHeatmapConfiguration
   typealias Shared = DashboardYearlyHeatmapConfiguration
-  let fixture = URL(fileURLWithPath: "reference")
+  
   let golden = try JSONDecoder().decode(
     MonthlyHeatmapGolden.self,
     from: Data(
-      contentsOf: fixture.appendingPathComponent("dashboard-monthly-heatmap.pp-0.90.0.json")))
+      contentsOf: ReferenceCase(id: "dashboards/dashboard-monthly-heatmap").file("oracle/dashboard-monthly-heatmap")))
   let kind = DashboardWidgetKind.monthlyReturnHeatmap
   for sample in golden.cases {
     let document = try parsePortfolioXML(
-      String(contentsOf: fixture.appendingPathComponent(sample.input), encoding: .utf8))
+      String(contentsOf: ReferenceCase.resolve(sample.input), encoding: .utf8))
     let scope: PortfolioReportScope
     if sample.scope == "weighted" {
       let accountIds = Array(document.accounts.prefix(2)).map(\.id)
@@ -91,7 +92,7 @@ func checkDashboardMonthlyHeatmap() throws {
 
   var document = try parsePortfolioXML(
     String(
-      contentsOf: fixture.appendingPathComponent("dashboard-monthly-heatmap.xml"), encoding: .utf8))
+      contentsOf: ReferenceCase(id: "dashboards/dashboard-monthly-heatmap").file("input/dashboard-monthly-heatmap"), encoding: .utf8))
   let active = "Account" + document.accounts[0].id
   let reference = "Account" + document.accounts[1].id
   var widget = DashboardWidget(

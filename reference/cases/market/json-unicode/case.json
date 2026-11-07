@@ -1,0 +1,22 @@
+{
+  "id": "market/json-unicode",
+  "module": "market",
+  "suite": "market.jsonunicode",
+  "inputs": [],
+  "oracle": "json-unicode.pp-0.90.0.json",
+  "comparison": "native-json-unicode.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/json-unicode": "json-unicode.pp-0.90.0.json",
+    "comparison/native-json-unicode": "native-json-unicode.comparison.json"
+  },
+  "legacyPaths": {
+    "json-unicode.pp-0.90.0.json": "oracle/json-unicode",
+    "native-json-unicode.comparison.json": "comparison/native-json-unicode"
+  },
+  "sha256": {
+    "json-unicode.pp-0.90.0.json": "ce8c99df0f0db827dc3eb60efce3f7d56c8bd2808a1fb379c95740585686bb03",
+    "native-json-unicode.comparison.json": "144da53e3db242e87af06cf67cfab1be084bbc376b4ea25b999733165593a56f"
+  }
+}

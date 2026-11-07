@@ -1,0 +1,24 @@
+{
+  "id": "performance/crossing-long-trade",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "crossing-long-trade.xml"
+  ],
+  "oracle": "crossing-long-trade.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/crossing-long-trade": "crossing-long-trade.pp-0.90.0.json",
+    "input/crossing-long-trade": "crossing-long-trade.xml"
+  },
+  "legacyPaths": {
+    "crossing-long-trade.pp-0.90.0.json": "oracle/crossing-long-trade",
+    "crossing-long-trade.xml": "input/crossing-long-trade"
+  },
+  "sha256": {
+    "crossing-long-trade.pp-0.90.0.json": "58fabfc76b8d2ed4a93837d877a639bfaccca9c6146d79661132d5c9d1a00828",
+    "crossing-long-trade.xml": "eb76f75bcd576733983905b05a67c6ba637ca8c2065e87fb668f5f07667520f2"
+  }
+}

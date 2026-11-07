@@ -1,0 +1,22 @@
+{
+  "id": "performance/asset-visibility",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "asset-visibility.pp-0.90.0.json",
+  "comparison": "native-asset-visibility.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/asset-visibility": "asset-visibility.pp-0.90.0.json",
+    "comparison/native-asset-visibility": "native-asset-visibility.comparison.json"
+  },
+  "legacyPaths": {
+    "asset-visibility.pp-0.90.0.json": "oracle/asset-visibility",
+    "native-asset-visibility.comparison.json": "comparison/native-asset-visibility"
+  },
+  "sha256": {
+    "asset-visibility.pp-0.90.0.json": "d512beeb5f0615980a07014757b6025db908f75898c3216938120bd802266bee",
+    "native-asset-visibility.comparison.json": "9d94385613bea9272b50402f655deb9c56b92004be97b8f05cf784f733df8e24"
+  }
+}

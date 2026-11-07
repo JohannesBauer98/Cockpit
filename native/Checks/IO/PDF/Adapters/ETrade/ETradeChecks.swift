@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -31,8 +32,7 @@ func runETradeChecks() throws -> Int {
         let cases: [Fixture]
     }
 
-    let directory = CheckPaths.repository
-        .appendingPathComponent("reference/etrade")
+    let directory = ReferenceCase(id: "pdf/etrade").directory
     func oracle(_ filename: String) throws -> Oracle {
         try JSONDecoder().decode(Oracle.self, from: Data(contentsOf: directory.appendingPathComponent(filename)))
     }

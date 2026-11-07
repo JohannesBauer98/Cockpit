@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -48,7 +49,7 @@ func runSunriseChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["SUNRISE_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/sunrise")
+    ?? ReferenceCase(id: "pdf/sunrise").directory
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("sunrise.pp-0.90.0.json")))

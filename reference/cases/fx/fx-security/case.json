@@ -1,0 +1,24 @@
+{
+  "id": "fx/fx-security",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "fx-security.xml"
+  ],
+  "oracle": "fx-security.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/fx-security": "fx-security.pp-0.90.0.json",
+    "input/fx-security": "fx-security.xml"
+  },
+  "legacyPaths": {
+    "fx-security.pp-0.90.0.json": "oracle/fx-security",
+    "fx-security.xml": "input/fx-security"
+  },
+  "sha256": {
+    "fx-security.pp-0.90.0.json": "99e4b63205d3c98c64a3a5f63257767b2f0520a2e258c3b83d0c91f391f991f4",
+    "fx-security.xml": "c60841418f5572ee2fa879f45096a7bd2a43acacd4395976b2bfe69b01d67c15"
+  }
+}

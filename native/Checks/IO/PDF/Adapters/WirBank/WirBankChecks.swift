@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -52,7 +53,7 @@ func runWirBankChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["WIRBANK_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/wirbank")
+    ?? ReferenceCase(id: "pdf/wirbank").directory
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("wirbank.pp-0.90.0.json")))

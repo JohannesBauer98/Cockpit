@@ -1,0 +1,24 @@
+{
+  "id": "performance/short-trade",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [
+    "short-trade.xml"
+  ],
+  "oracle": "short-trade.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/short-trade": "short-trade.pp-0.90.0.json",
+    "input/short-trade": "short-trade.xml"
+  },
+  "legacyPaths": {
+    "short-trade.pp-0.90.0.json": "oracle/short-trade",
+    "short-trade.xml": "input/short-trade"
+  },
+  "sha256": {
+    "short-trade.pp-0.90.0.json": "7ff22b5f5f6ea6346af95932d28dee0b2ebff95d6272e43a22ab772bd96b99e1",
+    "short-trade.xml": "9bf9b23cda2e77732ac2afd52856409ba3e3bec14b45eafb0b164ab464611448"
+  }
+}

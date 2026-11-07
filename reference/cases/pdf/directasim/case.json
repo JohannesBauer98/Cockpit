@@ -1,0 +1,52 @@
+{
+  "id": "pdf/directasim",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Buy01.txt",
+    "Buy02.txt",
+    "Buy03.txt",
+    "Buy04.txt",
+    "Sell01.txt"
+  ],
+  "oracle": "existing-eur.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/Buy01": "Buy01.txt",
+    "input/Buy02": "Buy02.txt",
+    "input/Buy03": "Buy03.txt",
+    "input/Buy04": "Buy04.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Sell01": "Sell01.txt",
+    "oracle/existing-eur": "existing-eur.pp-0.90.0.json",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "directasim/.gitattributes": "metadata/.gitattributes",
+    "directasim/Buy01.txt": "input/Buy01",
+    "directasim/Buy02.txt": "input/Buy02",
+    "directasim/Buy03.txt": "input/Buy03",
+    "directasim/Buy04.txt": "input/Buy04",
+    "directasim/NOTICE.md": "metadata/NOTICE.md",
+    "directasim/Sell01.txt": "input/Sell01",
+    "directasim/existing-eur.pp-0.90.0.json": "oracle/existing-eur",
+    "directasim/native.comparison.json": "comparison/native",
+    "directasim/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "bcded5feb953ebe264f03dfe849be2f6a01f7421dc8c64d5e4d382f095a2b5df",
+    "Buy01.txt": "e449861dff6b40f242f91dd27dca1795f71d2ca94abdb8ca322624ae992c55b2",
+    "Buy02.txt": "ee4c6f511130d0b07696a614814ef06d1e6020f4f654a0114375df985679a57f",
+    "Buy03.txt": "857691ab7c50f2b06290f273bd51e63329172ab1a412fcdd1e08c490ee3b5774",
+    "Buy04.txt": "0f02588cb62adc0782796505e49a151aca63eae791c8c2ab5158b3ad4f8a1c1d",
+    "NOTICE.md": "c71272f6ca9f04ed723f615a84a1dada9d152048c8494c732930e7c56766275b",
+    "Sell01.txt": "c3c550d6cef4e6a3d48b8f121cae2d90f61791e48122b4c6c25b1aa94472613b",
+    "existing-eur.pp-0.90.0.json": "1fcad9e2f9b6114862f56626a5294a09edb3c87e1dbaf5d5ad754e2e4ec8365b",
+    "native.comparison.json": "d57367151438ae75d864c5b8afeff8de271951c941f32fc4d684d7ab2af11b92",
+    "original.pp-0.90.0.json": "c1d82f9579cb3abd80f66a238f198d91415ef15cef7edb400f703388b4565203"
+  }
+}

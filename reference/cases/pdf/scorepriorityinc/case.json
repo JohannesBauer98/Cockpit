@@ -1,0 +1,49 @@
+{
+  "id": "pdf/scorepriorityinc",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountStatement01.txt",
+    "AccountStatement02.txt",
+    "AccountStatement03.txt",
+    "AccountStatement04.txt",
+    "derived/AccountStatement04WithoutInvalidCUSIP.txt"
+  ],
+  "oracle": "derived/original.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/AccountStatement01": "AccountStatement01.txt",
+    "input/AccountStatement02": "AccountStatement02.txt",
+    "input/AccountStatement03": "AccountStatement03.txt",
+    "input/AccountStatement04": "AccountStatement04.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "metadata/coverage.json": "coverage.json",
+    "input/derived/AccountStatement04WithoutInvalidCUSIP": "derived/AccountStatement04WithoutInvalidCUSIP.txt",
+    "oracle/derived/original": "derived/original.pp-0.90.0.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "scorepriorityinc/AccountStatement01.txt": "input/AccountStatement01",
+    "scorepriorityinc/AccountStatement02.txt": "input/AccountStatement02",
+    "scorepriorityinc/AccountStatement03.txt": "input/AccountStatement03",
+    "scorepriorityinc/AccountStatement04.txt": "input/AccountStatement04",
+    "scorepriorityinc/NOTICE.md": "metadata/NOTICE.md",
+    "scorepriorityinc/coverage.json": "metadata/coverage.json",
+    "scorepriorityinc/derived/AccountStatement04WithoutInvalidCUSIP.txt": "input/derived/AccountStatement04WithoutInvalidCUSIP",
+    "scorepriorityinc/derived/original.pp-0.90.0.json": "oracle/derived/original",
+    "scorepriorityinc/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    "AccountStatement01.txt": "c920e18426c7ab3b9da506b04ca524eefd52a2091ed46ce7d5d695cd088186b4",
+    "AccountStatement02.txt": "97a26c8f81b5d2801b13f620a288f63e3948b241f69032bd14099250d6f5e2aa",
+    "AccountStatement03.txt": "2a342627edd687f311dc47f8058077a59db7f111f709632a53c6828646101dc9",
+    "AccountStatement04.txt": "a87d6626a41f2e5465095ca4f5b5fa83317d407c10446475e68fbc4e6d7cf721",
+    "NOTICE.md": "25ccc105b52141b4bb889b8a8010766e7c285d4324d7fe056b390a9f47cbf997",
+    "coverage.json": "c05611794c6fde9c6f416e8026f87dfe742b2f153387efe9cf9ba0bff1569a76",
+    "derived/AccountStatement04WithoutInvalidCUSIP.txt": "46ec09bafec6a3273af0d69bc4cd483756a44cc8030765f4c75958f32f3e737e",
+    "derived/original.pp-0.90.0.json": "d4e12d532ecab42f69d94c9f9825c8cb1ea44193f4f249627ac7e0ddd1a69742",
+    "original.pp-0.90.0.json": "0339cfd59aefe63b173f5934715b9308be5cec4d92278d0769fbd22fc1f88153"
+  }
+}

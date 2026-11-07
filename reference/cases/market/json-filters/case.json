@@ -1,0 +1,19 @@
+{
+  "id": "market/json-filters",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-json-filters.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-json-filters": "native-json-filters.comparison.json"
+  },
+  "legacyPaths": {
+    "native-json-filters.comparison.json": "comparison/native-json-filters"
+  },
+  "sha256": {
+    "native-json-filters.comparison.json": "706fb8773b5dfe9f16bd4042fafdfa13226dfe7308926eda7afd454f5b797032"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "dashboards/dashboard-opening-series",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "dashboard-opening-series.pp-0.90.0.json",
+  "comparison": "native-dashboard-opening-series.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/dashboard-opening-series": "dashboard-opening-series.pp-0.90.0.json",
+    "comparison/native-dashboard-opening-series": "native-dashboard-opening-series.comparison.json"
+  },
+  "legacyPaths": {
+    "dashboard-opening-series.pp-0.90.0.json": "oracle/dashboard-opening-series",
+    "native-dashboard-opening-series.comparison.json": "comparison/native-dashboard-opening-series"
+  },
+  "sha256": {
+    "dashboard-opening-series.pp-0.90.0.json": "17be6b5158c0b396c6b3e434d4828f9d6325f0dae1e5e8a2fdd16365a029dde0",
+    "native-dashboard-opening-series.comparison.json": "58abc869a0a91eff4c3182faaad893fe9aa1802ea0101f0d0b5aba4ea9606612"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "rebalancing/rebalancing",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "rebalancing.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/rebalancing": "rebalancing.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "rebalancing.pp-0.90.0.json": "oracle/rebalancing"
+  },
+  "sha256": {
+    "rebalancing.pp-0.90.0.json": "4eaadff714bab05ff0d202f06a4f44bc758dfbbfeeffc74850b3331e96142ad7"
+  }
+}

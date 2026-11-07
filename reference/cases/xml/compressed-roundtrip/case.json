@@ -1,0 +1,19 @@
+{
+  "id": "xml/compressed-roundtrip",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-compressed-roundtrip.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-compressed-roundtrip": "native-compressed-roundtrip.comparison.json"
+  },
+  "legacyPaths": {
+    "native-compressed-roundtrip.comparison.json": "comparison/native-compressed-roundtrip"
+  },
+  "sha256": {
+    "native-compressed-roundtrip.comparison.json": "db44fb25b998c3c8adb634334fac4f4dd6aa43b70b6e80c1ffb881b5c6c4e60c"
+  }
+}

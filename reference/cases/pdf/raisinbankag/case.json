@@ -1,0 +1,61 @@
+{
+  "id": "pdf/raisinbankag",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "Dividende01.txt",
+    "Dividende02.txt",
+    "Kauf01.txt",
+    "Kauf02.txt",
+    "Verkauf01.txt",
+    "Vorabpauschale01.txt",
+    "Vorabpauschale02.txt",
+    "probes/VorabpauschaleOhneBelastung.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/Dividende01": "Dividende01.txt",
+    "input/Dividende02": "Dividende02.txt",
+    "input/Kauf01": "Kauf01.txt",
+    "input/Kauf02": "Kauf02.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Verkauf01": "Verkauf01.txt",
+    "input/Vorabpauschale01": "Vorabpauschale01.txt",
+    "input/Vorabpauschale02": "Vorabpauschale02.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/probes/VorabpauschaleOhneBelastung": "probes/VorabpauschaleOhneBelastung.txt",
+    "oracle/probes/original": "probes/original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "raisinbankag/Dividende01.txt": "input/Dividende01",
+    "raisinbankag/Dividende02.txt": "input/Dividende02",
+    "raisinbankag/Kauf01.txt": "input/Kauf01",
+    "raisinbankag/Kauf02.txt": "input/Kauf02",
+    "raisinbankag/NOTICE.md": "metadata/NOTICE.md",
+    "raisinbankag/Verkauf01.txt": "input/Verkauf01",
+    "raisinbankag/Vorabpauschale01.txt": "input/Vorabpauschale01",
+    "raisinbankag/Vorabpauschale02.txt": "input/Vorabpauschale02",
+    "raisinbankag/native.comparison.json": "comparison/native",
+    "raisinbankag/original.pp-0.90.0.json": "oracle/original",
+    "raisinbankag/probes/VorabpauschaleOhneBelastung.txt": "input/probes/VorabpauschaleOhneBelastung",
+    "raisinbankag/probes/original.pp-0.90.0.json": "oracle/probes/original"
+  },
+  "sha256": {
+    "Dividende01.txt": "7af4a8919f1e022f83a6e23aab352bbb1bc2493afe73e057299625205436543a",
+    "Dividende02.txt": "76405358a983d774694fd346bfa39ae6a036acc68afc9255903dd58b67573809",
+    "Kauf01.txt": "886113e302dc86365481b12330e6506a80bf67d13fc87edb76472029e32edc78",
+    "Kauf02.txt": "1a4e3d425ee36f737e2782c060d86a9bee88bb979111f43fe4f1dcd0d5a6b2db",
+    "NOTICE.md": "e311532561a4851a2cdda6f53179694c67091e2b60465df87b24aa03fb2f5162",
+    "Verkauf01.txt": "670f42abe78ad9a7ee45656d02138d23bfe78b579696ece39730d1aa7eb6ebac",
+    "Vorabpauschale01.txt": "9b6d0c33b98a7c200464b3d93892d38ddfb6eed9311c8f48c2d6ada984e52528",
+    "Vorabpauschale02.txt": "64e0217828d0ca4aee7fdc35d878eed37e371c586513535d63a902bb49c01a97",
+    "native.comparison.json": "a84bb3982432098553157b7b0343080dd9c454641ac3ddce1281157407b9f938",
+    "original.pp-0.90.0.json": "07df82d1dccac4ba31fba9d5d50076a6a2c0f6179f4ba44c96138a415ac960e0",
+    "probes/VorabpauschaleOhneBelastung.txt": "d5e5f13e9d5c105a9a2086edb3a6a89ca6bea0ef6408f94d142a200bd6951014",
+    "probes/original.pp-0.90.0.json": "4e74c85ed71a648d3df362eee8a128dd2ae0f09013f90fe52019bdf00ab21907"
+  }
+}

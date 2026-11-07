@@ -1,0 +1,19 @@
+{
+  "id": "market/yahoo-aggregation",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [],
+  "oracle": null,
+  "comparison": "native-yahoo-aggregation.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "comparison/native-yahoo-aggregation": "native-yahoo-aggregation.comparison.json"
+  },
+  "legacyPaths": {
+    "native-yahoo-aggregation.comparison.json": "comparison/native-yahoo-aggregation"
+  },
+  "sha256": {
+    "native-yahoo-aggregation.comparison.json": "81bfae027026a4cb3eb98a64a655e1798e0b0d9f69b22def3e44f168f05431eb"
+  }
+}

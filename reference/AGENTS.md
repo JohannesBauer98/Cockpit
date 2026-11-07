@@ -4,3 +4,9 @@
 - Record original values with the pinned JAR and oracle tools. Keep comparison scope, fixture status, and source, input, and tool provenance in the relevant artifact.
 - Keep native calculations separate from the independent expected results.
 - Keep real portfolio XML, SQLite files, credentials, and private output out of Git. Publish only the intended sanitized results.
+
+## Case manifests
+
+Each `cases/<domain>/<case-id>/case.json` records `id`, owning `module`, registered native `suite`, `inputs`, nullable `oracle` and `comparison`, `status`, `notes`, logical `files`, optional `legacyPaths`, and per-file `sha256`. Include notices, licenses and supporting artifacts in `files`. Use `pending` for incomplete new work and preserve `historical` for moved evidence whose original scope is unchanged.
+
+New cases use `tools/new.py case <domain>/<id> --module <owner> --suite <suite>`. Run `python3 tools/generate-reference-catalog.py` after adding a case, and `--check` before verification. Do not edit the generated catalog by hand. Inputs and expected values remain independent; do not replace an oracle merely to make native checks pass.

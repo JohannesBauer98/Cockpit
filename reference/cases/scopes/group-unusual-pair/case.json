@@ -1,0 +1,19 @@
+{
+  "id": "scopes/group-unusual-pair",
+  "module": "core",
+  "suite": "core.core",
+  "inputs": [],
+  "oracle": "group-unusual-pair.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/group-unusual-pair": "group-unusual-pair.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "group-unusual-pair.pp-0.90.0.json": "oracle/group-unusual-pair"
+  },
+  "sha256": {
+    "group-unusual-pair.pp-0.90.0.json": "82748bfa7ffbf1b8f853bfe99fe42b935d557bc15ee6c7218acaf424fe5b3648"
+  }
+}

@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -45,7 +46,7 @@ func runFindependentChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["FINDEPENDENTAG_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/findependentag")
+    ?? ReferenceCase(id: "pdf/findependentag").directory
   let report = try JSONDecoder().decode(
     Report.self,
     from: Data(contentsOf: root.appendingPathComponent("findependentag.pp-0.90.0.json")))

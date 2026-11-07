@@ -1,3 +1,4 @@
+import ReferenceCases
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -30,7 +31,7 @@ func runFordMoneyChecks() throws -> Int {
   let root =
     ProcessInfo.processInfo.environment["FORDMONEY_REFERENCE_ROOT"]
     .map { URL(fileURLWithPath: $0) }
-    ?? CheckPaths.repository.appendingPathComponent("reference/fordmoney")
+    ?? ReferenceCase(id: "pdf/fordmoney").directory
   let reports = ["fordmoney.pp-0.90.0.json", "fordmoney-kirchensteuer.pp-0.90.0.json"]
   let context = ImportContext(accountId: "ford", accountCurrency: "EUR")
   func fixture(_ name: String) throws -> String {

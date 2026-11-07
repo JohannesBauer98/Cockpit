@@ -1,0 +1,37 @@
+{
+  "id": "pdf/bawagag",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "KreditKontoauszug01.txt",
+    "Synthetisch-Wertstellung.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "metadata/.gitattributes": ".gitattributes",
+    "input/KreditKontoauszug01": "KreditKontoauszug01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "input/Synthetisch-Wertstellung": "Synthetisch-Wertstellung.txt",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "bawagag/.gitattributes": "metadata/.gitattributes",
+    "bawagag/KreditKontoauszug01.txt": "input/KreditKontoauszug01",
+    "bawagag/NOTICE.md": "metadata/NOTICE.md",
+    "bawagag/Synthetisch-Wertstellung.txt": "input/Synthetisch-Wertstellung",
+    "bawagag/native.comparison.json": "comparison/native",
+    "bawagag/original.pp-0.90.0.json": "oracle/original"
+  },
+  "sha256": {
+    ".gitattributes": "3cac5806291bef2866640c0f9ceb133c6111c85e8a90fedea2c968202d2d2360",
+    "KreditKontoauszug01.txt": "08f60d4f42763eb3b1d848021cb46bc9889724166df23f880247cefd8b925f35",
+    "NOTICE.md": "f4405cb6360add96638c4fb18e99f074690ae10ffcf0f1b4a861ec23a8ef247b",
+    "Synthetisch-Wertstellung.txt": "093a2a2879b229db5c91974c9268237cb6329b9dc506f4b7f07567d61a943590",
+    "native.comparison.json": "630909dd5415a03f44b295769c3359249ee811e5a5f76e7e31b2de5a4d89de00",
+    "original.pp-0.90.0.json": "42a8a6d9fcf51f4479ea2b1465e77d9f620a5332cc386c7b0666b0e2d7228b7d"
+  }
+}

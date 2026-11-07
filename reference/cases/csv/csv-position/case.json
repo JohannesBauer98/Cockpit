@@ -1,0 +1,19 @@
+{
+  "id": "csv/csv-position",
+  "module": "io",
+  "suite": "io.csv.positioncsv",
+  "inputs": [],
+  "oracle": "csv-position.pp-0.90.0.json",
+  "comparison": null,
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "oracle/csv-position": "csv-position.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "csv-position.pp-0.90.0.json": "oracle/csv-position"
+  },
+  "sha256": {
+    "csv-position.pp-0.90.0.json": "a8f4de2ed0f296219d44a9f8a568a6bcf0a3b81a86bad36b905e62a7afa0de33"
+  }
+}

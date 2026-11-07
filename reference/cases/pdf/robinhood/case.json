@@ -1,0 +1,37 @@
+{
+  "id": "pdf/robinhood",
+  "module": "io",
+  "suite": "io.io",
+  "inputs": [
+    "AccountStatement01.txt",
+    "probes/AmbiguousWithholding.txt"
+  ],
+  "oracle": "original.pp-0.90.0.json",
+  "comparison": "native.comparison.json",
+  "status": "historical",
+  "notes": "Relocated without changing source bytes or historical verification scope. See artifact provenance and notices.",
+  "files": {
+    "input/AccountStatement01": "AccountStatement01.txt",
+    "metadata/NOTICE.md": "NOTICE.md",
+    "comparison/native": "native.comparison.json",
+    "oracle/original": "original.pp-0.90.0.json",
+    "input/probes/AmbiguousWithholding": "probes/AmbiguousWithholding.txt",
+    "oracle/probes/original": "probes/original.pp-0.90.0.json"
+  },
+  "legacyPaths": {
+    "robinhood/AccountStatement01.txt": "input/AccountStatement01",
+    "robinhood/NOTICE.md": "metadata/NOTICE.md",
+    "robinhood/native.comparison.json": "comparison/native",
+    "robinhood/original.pp-0.90.0.json": "oracle/original",
+    "robinhood/probes/AmbiguousWithholding.txt": "input/probes/AmbiguousWithholding",
+    "robinhood/probes/original.pp-0.90.0.json": "oracle/probes/original"
+  },
+  "sha256": {
+    "AccountStatement01.txt": "90ac206c73c50e7b9e6df33a9ec07cf7e1cdb9fe4b11d672a0b85d04ef335590",
+    "NOTICE.md": "204ce01ff30bbcaa07c68f0c308d1de8230fc5d0d5cc8e4ec71b3efada69b3c4",
+    "native.comparison.json": "45addc7823b5f96504d9c775d255272271c1eaa4dbd3e09bffd70050233b88a3",
+    "original.pp-0.90.0.json": "ebe272b9662928479d210ca849cb13071db33d841ea880b74219b120bee0b99f",
+    "probes/AmbiguousWithholding.txt": "0c202ec4af3cabdb808c2838b62a335ba99aa0a5b9a9c575a59ee637e60e79a0",
+    "probes/original.pp-0.90.0.json": "7e4ddbc529dc9e883cea9abb33cc69091836caadbf65c1fac3f17d69cb934393"
+  }
+}
