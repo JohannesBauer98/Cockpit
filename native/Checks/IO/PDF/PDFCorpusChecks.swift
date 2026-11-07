@@ -52,6 +52,7 @@ func runNativePDFCorpusChecks() throws -> Int {
         let correctionPaths = [
             "cetesdirecto": "reference/cetesdirecto/corrected.upstream.json",
             "fintechgroupbank": "reference/fintechgroupbank-redemptions/corrected.incoming.json",
+            "saxobank": "reference/saxobank/corrected.commission-refund.json",
         ]
         let correctedReference: [String: Any]?
         if let path = correctionPaths[bank] {

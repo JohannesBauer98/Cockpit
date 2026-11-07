@@ -70,12 +70,7 @@ func runSaxoBankChecks() throws -> Int {
       let raw = try fixture(sample.file)
       let preview = parsePDFText(raw, context: context)
       if sample.file == "Verkauf01.txt" {
-        try require(
-          preview.source == "Saxo Bank"
-            && preview.errors.contains(where: { $0.contains("Provisionsgutschrift") })
-            && preview.transactions.isEmpty && preview.securities.isEmpty,
-          "Verkauf mit Provisionsgutschrift: \(preview.source) \(preview.errors)")
-        checks += 1
+        checks += try runSaxoCommissionRefundChecks(raw, root: root)
         continue
       }
       let bookings = preview.transactions.filter {
