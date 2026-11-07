@@ -12,6 +12,7 @@ import subprocess
 import sys
 import uuid
 
+from oracle.upstream import VERSION as PP_VERSION
 from example_fixture import example_xml_path
 from native_release import native_source_hash, parse_native_checks, parse_view_checks, sha256, summarize_pdf_corpus, verification_inputs
 
@@ -88,7 +89,7 @@ def main() -> None:
     prior = json.loads(checkpoint_path.read_text()) if checkpoint_path.exists() else {}
     checkpoint = {
         'checkedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        'runId': run_id, 'target': 'native macOS Swift/SwiftUI', 'baseline': 'Portfolio Performance 0.90.0',
+        'runId': run_id, 'target': 'native macOS Swift/SwiftUI', 'baseline': f'Portfolio Performance {PP_VERSION}',
         'fullParity': False, 'sourceTreeSha256': source_hash,
         'sourceTreeHashAlgorithm': 'SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded',
         'appVersion': bundle_info['CFBundleShortVersionString'],

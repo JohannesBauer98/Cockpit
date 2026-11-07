@@ -8,10 +8,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
+from oracle.upstream import VERSION as PP_VERSION
 
 
 def check_upstream_dashboard_catalog() -> None:
-    source = ROOT / "work/pp-0.90.0/name.abuchen.portfolio.ui/src/name/abuchen/portfolio/ui/views/dashboard/WidgetFactory.java"
+    source = ROOT / f"work/pp-{PP_VERSION}/name.abuchen.portfolio.ui/src/name/abuchen/portfolio/ui/views/dashboard/WidgetFactory.java"
     if not source.is_file():
         return
     upstream = set(re.findall(r"^    ([A-Z][A-Z_0-9]+)\(", source.read_text(), re.MULTILINE))

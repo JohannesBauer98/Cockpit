@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare a candidate Portfolio Performance release with the pinned import baseline."""
 import argparse
+import upstream
 import hashlib
 import json
 import os
@@ -19,7 +20,7 @@ FLEX_FIXTURES = FIXTURES.with_name('ibflex')
 JAVA = Path('name.abuchen.portfolio/src/name/abuchen/portfolio')
 REGISTRY = JAVA / 'datatransfer/pdf/PDFImportAssistant.java'
 EXTRACTOR_NAMES = {'n26bankag': 'n26', 'c24bankgmbh': 'c24'}
-DEFAULT_PLUGINS = '/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins'
+DEFAULT_PLUGINS = str(upstream.PLUGINS)
 CSV_MATRICES = ('csv-explicit-matrix', 'csv-rate-only', 'csv-additional-fx', 'csv-holdings-fx')
 FLEX_REPORTS = ('ibflex', 'ibflex-position-transfer', 'ibflex-trade-categories',
                 'ibflex-multiple-accounts', 'ibflex-protected/original')
@@ -116,7 +117,7 @@ def auxiliary_comparisons(baseline_source, baseline_env, candidate_source, candi
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--baseline-source', type=Path, default=ROOT / 'work/pp-0.90.0')
+    parser.add_argument('--baseline-source', type=Path, default=ROOT / f'work/pp-{upstream.VERSION}')
     parser.add_argument('--baseline-values', type=Path, default=ROOT / '.local/oracle/native-pdf-corpus-values.json')
     parser.add_argument('--baseline-plugins', type=Path, default=Path(DEFAULT_PLUGINS))
     parser.add_argument('--candidate-source', type=Path, required=True)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Read a native synthetic XML export using PP 0.90.0 and its AspectConfig.
+"""Read a native synthetic XML export using pinned PP and its AspectConfig.
 
 Generate the input: PP_DASHBOARD_SELECTION_XML_OUTPUT="$PWD/work/selection.xml" python3 native/UITests/check.py
 """
+import upstream
 
 import hashlib
 import json
@@ -13,14 +14,11 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-PLUGINS = Path(os.environ.get("PP_PLUGINS", "/Applications/PortfolioPerformance.app/Contents/Eclipse/plugins"))
-JAVA_HOME = Path(os.environ.get(
-    "JAVA_HOME",
-    str(PLUGINS / "name.abuchen.zulu.jre.macosx.aarch64_21.0.5/jre/Contents/Home"),
-))
-ECJ = Path(os.environ.get("PP_ECJ", str(ROOT / ".local/oracle/ecj-3.39.0.jar")))
-CORE = PLUGINS / "name.abuchen.portfolio_0.90.0.jar"
-UI = PLUGINS / "name.abuchen.portfolio.ui_0.90.0.jar"
+PLUGINS = upstream.PLUGINS
+JAVA_HOME = upstream.JAVA_HOME
+ECJ = upstream.COMPILER
+CORE = PLUGINS / upstream.PIN["jars"]['name.abuchen.portfolio']["file"]
+UI = PLUGINS / upstream.PIN["jars"]['name.abuchen.portfolio.ui']["file"]
 HARNESS = ROOT / "tools/oracle/DashboardSelectionOracle.java"
 
 
@@ -32,9 +30,9 @@ if len(sys.argv) != 2:
     raise SystemExit(f"Usage: {sys.argv[0]} XML_EXPORT")
 xml = Path(sys.argv[1])
 expected_hashes = {
-    CORE: "0b261b31c829ff4fff9c6fcbfe8bdf0cb93d517e9396684ad891589238c7cec8",
-    UI: "8678e8a1fc738a426ca0d5bdb7db59017df3184621184c9ad81e843c8c886587",
-    ECJ: "01f5a92ac19bb2b3bf85e295a68f2c73c264369109158b566ce9b490af982948",
+    CORE: upstream.PIN["jars"]['name.abuchen.portfolio']["sha256"],
+    UI: upstream.PIN["jars"]['name.abuchen.portfolio.ui']["sha256"],
+    ECJ: upstream.COMPILER_SHA,
 }
 for path, expected in expected_hashes.items():
     if sha256(path) != expected:
@@ -43,7 +41,7 @@ classpath = os.pathsep.join(map(str, [CORE, UI] + sorted(
     path for path in PLUGINS.glob("*.jar")
     if not path.name.startswith(("name.abuchen.portfolio_", "name.abuchen.portfolio.ui_"))
 )))
-java = str(JAVA_HOME / "bin/java")
+java = str(upstream.JAVA)
 with TemporaryDirectory(prefix="pp-dashboard-selection-") as classes:
     subprocess.run(
         [java, "-jar", str(ECJ), "-21", "-cp", classpath, "-d", classes, str(HARNESS)], check=True,
@@ -56,7 +54,7 @@ with TemporaryDirectory(prefix="pp-dashboard-selection-") as classes:
 
 print(json.dumps({
     "provenance": {
-        "engine": "Portfolio Performance", "version": "0.90.0",
+        "engine": "Portfolio Performance", "version": upstream.VERSION,
         "methods": ["ClientFactory.load", "ClientDataSeriesChartWidget.AspectConfig"],
         "coreJarSha256": expected_hashes[CORE], "uiJarSha256": expected_hashes[UI],
         "compilerSha256": expected_hashes[ECJ], "xmlSha256": sha256(xml),

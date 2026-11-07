@@ -1,0 +1,137 @@
+import AppKit
+import AppContracts
+import PortfolioIO
+import PortfolioCore
+import PortfolioPersistence
+import SwiftUI
+
+/// Public-fixture rendering through the same RootView used by the interactive app.
+/// This entry point never opens the portfolio catalog or starts background services.
+@MainActor enum ScreenshotScenes {
+  struct Scene {
+    let id: String
+    let section: AppSection?
+    var size: NSSize { NSSize(width: 1360, height: 900) }
+  }
+
+  static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
+    + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
+    + [Scene(id: "security-detail", section: .securities)]
+
+  static func runIfRequested() -> Bool {
+    let arguments = Array(CommandLine.arguments.dropFirst())
+    if arguments == ["--list-screenshot-scenes"] {
+      print(String(data: try! JSONSerialization.data(withJSONObject: scenes.map(\.id)), encoding: .utf8)!)
+      return true
+    }
+    guard arguments.contains("--screenshot-scene") else { return false }
+    do {
+      guard arguments.count == 8 else { throw CaptureError.invalidArguments }
+      var options: [String: String] = [:]
+      for index in stride(from: 0, to: arguments.count, by: 2) {
+        guard options[arguments[index]] == nil else { throw CaptureError.invalidArguments }
+        options[arguments[index]] = arguments[index + 1]
+      }
+      guard let scene = scenes.first(where: { $0.id == options["--screenshot-scene"] }),
+        let language = options["--language"], ["de", "en"].contains(language),
+        let databasePath = options["--database"], let outputPath = options["--output"],
+        Set(options.keys) == ["--screenshot-scene", "--language", "--database", "--output"]
+      else { throw CaptureError.invalidArguments }
+
+      // Use a volatile argument domain: screenshot launches must not change user preferences.
+      UserDefaults.standard.setVolatileDomain([
+        "interfaceLanguage": language, "AppleLanguages": [language],
+        "AppleLocale": language == "de" ? "de_DE" : "en_GB",
+        "hidesFinancialValues": false, "showsInactiveAssets": false, "costMethod": "fifo",
+      ], forName: UserDefaults.argumentDomain)
+      NSTimeZone.default = TimeZone(secondsFromGMT: 0)!
+      let app = NSApplication.shared
+      app.setActivationPolicy(.accessory)
+      app.appearance = NSAppearance(named: .aqua)
+      NSAnimationContext.current.duration = 0
+      let database = URL(fileURLWithPath: databasePath)
+      let store = try PortfolioStore.createNew(database)
+      let fixture = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("reference/synthetic.xml")
+      var document = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
+      // Presentation-only fixture state: preserve all original financial inputs.
+      if document.watchlists.isEmpty {
+        document.watchlists = [Watchlist(id: "screenshot-watchlist", name: "Cockpit Example",
+          securityIds: document.securities.map(\.id).sorted())]
+      }
+      if document.dashboards.isEmpty {
+        document.dashboards = [Dashboard(id: "screenshot-dashboard", name: "Cockpit Example", columns: [
+          DashboardColumn(widgets: [DashboardWidget(type: "TOTAL_SUM"), DashboardWidget(type: "TTWROR")]),
+          DashboardColumn(widgets: [DashboardWidget(type: "INVESTED_CAPITAL"), DashboardWidget(type: "DELTA")]),
+        ])]
+      }
+      try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
+      let model = scene.section == nil
+        ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
+        : AppModel(store: store)
+      let formatter = ISO8601DateFormatter()
+      model.valuationDate = formatter.date(from: "2025-12-31T12:00:00Z")!
+      model.customStartDate = formatter.date(from: "2025-01-01T12:00:00Z")!
+      model.selection = scene.section ?? .overview
+      if scene.section != nil { model.status = L10n.text("Saved locally") }
+      let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
+      let view = RootView(model: model, hidesFinancialValues: .constant(false), screenshotSecurity: security)
+        .environment(\.colorScheme, .light)
+        .environment(\.controlActiveState, .inactive)
+        .transaction { $0.animation = nil; $0.disablesAnimations = true }
+      let hosting = NSHostingController(rootView: view)
+      let window = CaptureWindow(contentViewController: hosting)
+      window.title = "Cockpit"
+      window.setContentSize(scene.size)
+      window.styleMask = [.titled, .closable, .miniaturizable]
+      window.ignoresMouseEvents = true
+      window.disableCursorRects()
+      window.center()
+      window.orderFrontRegardless()
+      window.makeFirstResponder(nil)
+      let output = URL(fileURLWithPath: outputPath, isDirectory: true)
+      try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+      Task { @MainActor in
+        do {
+          // Wait for the report task, then give SwiftUI two display cycles to settle.
+          for _ in 0..<200 {
+            if !model.busy { break }
+            try await Task.sleep(for: .milliseconds(100))
+          }
+          guard !model.busy, model.error == nil else { throw CaptureError.reportFailed }
+          try await Task.sleep(for: .seconds(2))
+          window.contentView?.layoutSubtreeIfNeeded()
+          window.displayIfNeeded()
+          let content = hosting.view
+          guard let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds)
+          else { throw CaptureError.renderFailed }
+          content.cacheDisplay(in: content.bounds, to: bitmap)
+          guard let png = bitmap.representation(using: .png, properties: [:])
+          else { throw CaptureError.renderFailed }
+          try png.write(to: output.appendingPathComponent("\(scene.id)@\(language).png"), options: .atomic)
+          exit(0)
+        } catch {
+          fputs("Screenshot failed: \(error)\n", stderr)
+          exit(1)
+        }
+      }
+      app.run()
+      withExtendedLifetime((window, hosting, model, store)) {}
+    } catch {
+      fputs("Screenshot failed: \(error)\n", stderr)
+      exit(1)
+    }
+    return true
+  }
+
+  private enum CaptureError: Error {
+    case invalidArguments, reportFailed, renderFailed
+  }
+
+  // Key-window transitions and pointer hover animate native buttons/pickers even
+  // when SwiftUI animations are disabled. Capture a consistently inactive window.
+  private final class CaptureWindow: NSWindow {
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+  }
+}

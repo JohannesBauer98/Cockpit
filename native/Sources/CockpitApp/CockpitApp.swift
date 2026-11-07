@@ -2,6 +2,7 @@ import AppContracts
 import SwiftUI
 
 @MainActor public func runCockpitApp() {
+  if ScreenshotScenes.runIfRequested() { return }
   if Bundle.main.bundleIdentifier == AppIdentity.bundleIdentifier,
     ProcessInfo.processInfo.environment["COCKPIT_DATA_DIR"] == nil,
     Bundle.main.object(forInfoDictionaryKey: "CockpitDataDirectory") == nil

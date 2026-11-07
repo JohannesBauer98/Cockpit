@@ -1,0 +1,28 @@
+name: factory-metrics
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  report:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const items=await github.paginate(github.rest.issues.listForRepo,{...context.repo,state:'all',labels:'factory',per_page:100});
+            const prs=items.filter(x=>x.pull_request);
+            const rows=[];
+            for(const item of prs) {
+              const pr=(await github.rest.pulls.get({...context.repo,pull_number:item.number})).data;
+              const events=await github.paginate(github.rest.issues.listEvents,{...context.repo,issue_number:item.number,per_page:100});
+              const rounds=events.filter(x=>x.event==='labeled' && /^factory:attempt-[12]$/.test(x.label?.name || '')).length;
+              const hours=pr.merged_at?((new Date(pr.merged_at)-new Date(pr.created_at))/3600000).toFixed(1):'open';
+              rows.push([String(pr.number),hours,String(rounds),String(pr.labels.some(x=>x.name==='needs-human'))]);
+            }
+            const handed=prs.filter(x=>x.labels.some(l=>l.name==='needs-human')).length;
+            await core.summary.addHeading('Software factory metrics').addRaw(`PRs: ${prs.length}; needs-human rate: ${prs.length?(100*handed/prs.length).toFixed(1):'0'}%. Lead time is PR creation to merge.\n\n`).addTable([[{data:'PR',header:true},{data:'Lead time (hours)',header:true},{data:'Reserved fix rounds',header:true},{data:'Needs human',header:true}],...rows]).write();

@@ -105,3 +105,5 @@ reference/fintechgroupbank-corporate-income/*.txt -text -whitespace
 # Case migration preserves original fixture bytes.
 reference/cases/**/*.txt -text -whitespace
 reference/cases/**/*.csv -text -whitespace
+
+.github/workflows/*.lock.yml linguist-generated=true

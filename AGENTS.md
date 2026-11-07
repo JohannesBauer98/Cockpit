@@ -1,12 +1,12 @@
 # Cockpit repository guide
 
-Cockpit is a native Swift and SwiftUI application for macOS. Each portfolio lives in a local SQLite database. Portfolio Performance (PP) 0.90.0 XML is an interchange format.
+Cockpit is a native Swift and SwiftUI application for macOS. Each portfolio lives in a local SQLite database. Portfolio Performance (PP) XML is an interchange format. The reference release is pinned in `tools/oracle/upstream.json`.
 
 ## Workflow
 
 1. Run `git status --short` and preserve existing work in the checkout. Divide independent work by module when using multiple agents. Agree on shared interfaces before changing them.
 2. Read the scoped `AGENTS.md`, the [development guide](docs/DEVELOPMENT.md), and relevant [comparison evidence](reference/README.md).
-3. Before changing financial rules or import behavior, consult the pinned PP source under `work/pp-0.90.0` (commit `789cbb149c2d891d9c353dbac467a15f91e5890b`). Use the installed PP 0.90.0 JAR to obtain independent reference values.
+3. Before changing financial rules or import behavior, consult the pinned PP source under `work/pp-<version>` (version and source revision in `tools/oracle/upstream.json`). Use the original JAR identified by the pin to obtain independent reference values.
 4. Run the relevant checks, build the app, and exercise the affected workflow in the running app. Report the changed areas, checks and results, and outstanding findings. Record only the scope actually verified.
 
 ```sh
