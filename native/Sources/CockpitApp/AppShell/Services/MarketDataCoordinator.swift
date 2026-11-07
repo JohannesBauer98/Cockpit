@@ -198,13 +198,15 @@ import UniformTypeIdentifiers
             let result = try await quoteDownloads.historical(
               security, quoteHistoryStart(for: security, asOf: today), token, key)
             histories.append((security, result))
-            messages += result.warnings.map { "\(security.name): \($0)" }
+            messages += result.warnings.map {
+              L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), $0)
+            }
           } catch is CancellationError {
             if identity == documentIdentity { status = L10n.text("Quote retrieval canceled") }
             return
           } catch {
             messages.append(
-              L10n.text("%@, historical quotes: %@", security.name, error.localizedDescription))
+              L10n.text("%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
           }
         }
         guard !Task.isCancelled, identity == documentIdentity else { return }
@@ -216,7 +218,7 @@ import UniformTypeIdentifiers
             {
               latestQuotes.append((security, result))
               messages += result.warnings.map {
-                L10n.text("%@, latest quote: %@", security.name, $0)
+                L10n.text("%@, latest quote: %@", quoteWarningIdentity(security, latest: true), $0)
               }
             }
           } catch is CancellationError {
@@ -224,7 +226,7 @@ import UniformTypeIdentifiers
             return
           } catch {
             messages.append(
-              L10n.text("%@, latest quote: %@", security.name, error.localizedDescription))
+              L10n.text("%@, latest quote: %@", quoteWarningIdentity(security, latest: true), error.localizedDescription))
           }
         }
         guard identity == documentIdentity else { return }
@@ -257,7 +259,10 @@ import UniformTypeIdentifiers
             accepted.insert(security.id)
             latestCount += 1
           }
-        } catch { messages.append("\(security.name): \(error.localizedDescription)") }
+        } catch {
+          messages.append(L10n.text(
+            "%@, latest quote: %@", quoteWarningIdentity(security, latest: true), error.localizedDescription))
+        }
       }
       for (security, result) in histories where !result.prices.isEmpty {
         do {
@@ -270,7 +275,10 @@ import UniformTypeIdentifiers
             accepted.insert(security.id)
             historyCount += result.prices.count
           }
-        } catch { messages.append("\(security.name): \(error.localizedDescription)") }
+        } catch {
+          messages.append(L10n.text(
+            "%@, historical quotes: %@", quoteWarningIdentity(security), error.localizedDescription))
+        }
       }
       var saved = true
       if !accepted.isEmpty {

@@ -47,7 +47,8 @@
     "dashboard",
     "payments",
     "watchlist",
-    "security-detail"
+    "security-detail",
+    "quote-warnings"
   ],
   "native/Sources/CockpitApp/AppShell/*": [
     "overview",
@@ -61,7 +62,8 @@
     "security-detail",
     "classification-editor",
     "classification-editor-assignments",
-    "classification-editor-privacy"
+    "classification-editor-privacy",
+    "quote-warnings"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -82,5 +84,14 @@
     "classification-editor",
     "classification-editor-assignments",
     "classification-editor-privacy"
+  ],
+  "native/Sources/CockpitApp/AppShell/Services/QuoteRefresh.swift": [
+    "quote-warnings"
+  ],
+  "native/Sources/CockpitApp/AppShell/Services/MarketDataCoordinator.swift": [
+    "quote-warnings"
+  ],
+  "native/Sources/CockpitApp/AppShell/Views/RootView.swift": [
+    "quote-warnings"
   ]
 }
