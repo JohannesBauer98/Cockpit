@@ -57,12 +57,12 @@ jobs:
         env:
           PP_CHECK_MODULES: ${{ matrix.module }}
           PP_LOCAL_OAUTH_CHECK: '1'
-          VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
+          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
         run: python3 tools/check-native.py
       - name: Check native report and import view models
         if: matrix.views
         env:
-          VERMOEGEN_EXAMPLE_XML: reference/synthetic.xml
+          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
         run: python3 native/UITests/check.py
       - name: Build and verify the Apple Silicon disk image
         if: matrix.package
@@ -73,20 +73,20 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
             version_args=(--version "${GITHUB_REF_NAME#v}")
           fi
-          python3 tools/build-dmg.py dist/Vermoegen-macOS-arm64.dmg "${version_args[@]}"
+          python3 tools/build-dmg.py dist/Cockpit-macOS-arm64.dmg "${version_args[@]}"
       - name: Archive the matching application sources
         if: matrix.package
         run: |
-          git archive --format=zip --prefix=Vermoegen-Quellcode/ \
-            --output=dist/Vermoegen-Quellcode.zip HEAD \
+          git archive --format=zip --prefix=Cockpit-Quellcode/ \
+            --output=dist/Cockpit-Quellcode.zip HEAD \
             native LICENSE NOTICE tools/build-native.py tools/build-dmg.py tools/native_toolchain.py tools/native_icon.py tools/generate-pdf-registry.py tools/check-app-boundaries.py tools/icon.swift
       - uses: actions/upload-artifact@v7
         if: matrix.package
         with:
-          name: vermoegen-release
+          name: cockpit-release
           path: |
-            dist/Vermoegen-macOS-arm64.dmg
-            dist/Vermoegen-Quellcode.zip
+            dist/Cockpit-macOS-arm64.dmg
+            dist/Cockpit-Quellcode.zip
           if-no-files-found: error
           overwrite: true
           compression-level: 0
@@ -102,7 +102,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: vermoegen-release
+          name: cockpit-release
           path: dist
       - name: Publish the GitHub Release
         shell: bash
@@ -111,7 +111,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           tag="$GITHUB_REF_NAME"
-          files=(dist/Vermoegen-macOS-arm64.dmg dist/Vermoegen-Quellcode.zip)
+          files=(dist/Cockpit-macOS-arm64.dmg dist/Cockpit-Quellcode.zip)
           if release=$(gh release view "$tag" --json assets,isDraft); then
             for file in "${files[@]}"; do
               if ! jq -e --arg name "${file##*/}" 'any(.assets[]; .name == $name)' <<< "$release" >/dev/null; then
@@ -123,6 +123,6 @@ jobs:
             fi
           else
             gh release create "$tag" "${files[@]}" --verify-tag --generate-notes \
-              --title "Vermögen ${tag#v}" \
+              --title "Cockpit ${tag#v}" \
               --notes 'Test build for Apple Silicon on macOS 14 or later. The app uses an ad hoc signature. macOS may block the first launch after download.'
           fi

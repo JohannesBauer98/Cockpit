@@ -1,12 +1,12 @@
 # Architecture
 
-Vermögen is a SwiftUI macOS application with one active local SQLite database per app session. Portfolio Performance (PP) XML is its interchange format. The app links the native Swift package and Apple system frameworks. Python and Java are development tools.
+Cockpit is a SwiftUI macOS application with one active local SQLite database per app session. Portfolio Performance (PP) XML is its interchange format. The app links the native Swift package and Apple system frameworks. Python and Java are development tools.
 
 ## Dependency boundaries
 
 ```mermaid
 flowchart LR
-    Launcher[VermoegenLauncher] --> Shell[VermoegenApp / AppShell]
+    Launcher[CockpitLauncher] --> Shell[CockpitApp / AppShell]
     Shell --> Features[Feature targets: State + Views]
     Shell --> Services[Document / Reports / Market / Account / Dialogs]
     Features --> Design[DesignSystem]
@@ -37,8 +37,8 @@ flowchart LR
 | `AppInterface` | Observable compatibility API; callbacks are bound by AppShell, with no feature dependencies |
 | `DesignSystem` | Shared presentation, reporting adapters, privacy components and split editors |
 | `Feature*` (11 existing targets) | Feature-local State and Views; shared layers only, no peer imports |
-| `VermoegenApp` | SwiftUI scene, navigation and AppShell service composition |
-| `VermoegenLauncher` | Thin executable app entry point |
+| `CockpitApp` | SwiftUI scene, navigation and AppShell service composition |
+| `CockpitLauncher` | Thin executable app entry point |
 | `ReferenceCases` | Manifest-backed reference resolver used only by check executables |
 | `PortfolioCLI` | Developer workflows and provider probes |
 | `PortfolioChecks` | Native domain and adapter check registries |

@@ -271,7 +271,7 @@ package struct DashboardWidgetOptions: View {
         } ?? false
       ).help(
         L10n.text(
-          "This setting is used for PP XML exchange. Vermögen displays shades of green."))
+          "This setting is used for PP XML exchange. Cockpit displays shades of green."))
     }
   }
 

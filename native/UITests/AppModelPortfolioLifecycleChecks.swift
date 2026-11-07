@@ -1,4 +1,4 @@
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioIO
@@ -13,20 +13,20 @@ import PortfolioPersistence
 
   let files = FileManager.default
   let root = URL(fileURLWithPath: files.currentDirectoryPath, isDirectory: true)
-  let fixturePath = ProcessInfo.processInfo.environment["VERMOEGEN_EXAMPLE_XML"]
-    .flatMap { $0.isEmpty ? nil : $0 } ?? ".local/fixtures/Vermoegen_Example.xml"
+  let fixturePath = ProcessInfo.processInfo.environment["COCKPIT_EXAMPLE_XML"]
+    .flatMap { $0.isEmpty ? nil : $0 } ?? ".local/fixtures/Cockpit_Example.xml"
   let fixture = fixturePath.hasPrefix("/")
     ? URL(fileURLWithPath: fixturePath) : root.appendingPathComponent(fixturePath)
   guard files.isReadableFile(atPath: fixture.path) else {
     throw CheckFailure(
-      description: "Example XML is missing. Run python3 tools/prepare-example.py or set VERMOEGEN_EXAMPLE_XML.")
+      description: "Example XML is missing. Run python3 tools/prepare-example.py or set COCKPIT_EXAMPLE_XML.")
   }
   let example = try parsePortfolioXML(String(contentsOf: fixture, encoding: .utf8))
   guard let account = example.accounts.first(where: { $0.retired != true }) else {
     throw CheckFailure(description: "The example XML lacks an active account for the portfolio-switch check.")
   }
 
-  let id = "vermoegen-portfolio-check-\(UUID().uuidString)"
+  let id = "cockpit-portfolio-check-\(UUID().uuidString)"
   let testDirectory = root.appendingPathComponent(".local/\(id)", isDirectory: true)
   let appSupport = testDirectory.appendingPathComponent("Application Support", isDirectory: true)
   let custom = testDirectory.appendingPathComponent("Eigene Vermögen", isDirectory: true)
@@ -115,7 +115,7 @@ import PortfolioPersistence
     "A draft from A cannot overwrite B at the same revision")
 
   let unrelated = custom.appendingPathComponent("Fremde Datei.sqlite")
-  let unrelatedContents = Data("keine Vermögen-Datei".utf8)
+  let unrelatedContents = Data("keine Cockpit-Datei".utf8)
   try unrelatedContents.write(to: unrelated)
   for invalidURL in [missing, unrelated] {
     model.error = nil

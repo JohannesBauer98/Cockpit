@@ -154,7 +154,7 @@ public func downloadDivvyDiaryDividends(
   var request = URLRequest(url: url.url!)
   request.timeoutInterval = 35
   request.setValue(key, forHTTPHeaderField: "X-API-Key")
-  request.setValue("Vermoegen/1.0", forHTTPHeaderField: "User-Agent")
+  request.setValue("Cockpit/1.0", forHTTPHeaderField: "User-Agent")
   let send = transport ?? dividendResponse
   let response: DividendTransportResponse
   do { response = try await send(request) } catch is CancellationError {

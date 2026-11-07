@@ -1,7 +1,7 @@
 import Foundation
 import PortfolioCore
 
-@testable import VermoegenApp
+@testable import CockpitApp
 
 struct CheckGroupMemberListScenario: ViewCheckSuite {
   static let name = "accounts.groupmemberlist"

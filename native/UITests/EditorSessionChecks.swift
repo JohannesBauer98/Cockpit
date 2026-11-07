@@ -1,4 +1,4 @@
-@testable import VermoegenApp
+@testable import CockpitApp
 import Foundation
 import PortfolioCore
 import PortfolioPersistence
@@ -11,7 +11,7 @@ import PortfolioPersistence
   }
 
   let folder = FileManager.default.temporaryDirectory
-    .appendingPathComponent("vermoegen-editor-" + UUID().uuidString, isDirectory: true)
+    .appendingPathComponent("cockpit-editor-" + UUID().uuidString, isDirectory: true)
   defer { try? FileManager.default.removeItem(at: folder) }
   let store = try PortfolioStore.createNew(folder.appendingPathComponent("editor.sqlite"))
   let model = AppModel(store: store)

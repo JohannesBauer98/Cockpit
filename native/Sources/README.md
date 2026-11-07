@@ -7,5 +7,5 @@
 | [PortfolioPersistence](PortfolioPersistence/README.md) | SQLite storage, validation, and undo |
 | [PortfolioMarketData](PortfolioMarketData/README.md) | Market data providers, search, and authentication |
 | [CSQLite](CSQLite/README.md) | System SQLite module map |
-| [VermoegenApp](VermoegenApp/README.md) | App session, presentation, and localization |
-| [VermoegenLauncher](VermoegenLauncher/README.md) | SwiftUI process entry point |
+| [CockpitApp](CockpitApp/README.md) | App session, presentation, and localization |
+| [CockpitLauncher](CockpitLauncher/README.md) | SwiftUI process entry point |

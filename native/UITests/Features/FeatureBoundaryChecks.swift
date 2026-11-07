@@ -10,7 +10,7 @@ import Foundation
 import PortfolioCore
 import PortfolioIO
 
-@testable import VermoegenApp
+@testable import CockpitApp
 
 @MainActor private final class FeatureDocument: DocumentEditing {
   var document: PortfolioDocument

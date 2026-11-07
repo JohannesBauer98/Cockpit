@@ -27,8 +27,8 @@ public enum QuoteAPIProvider: String, CaseIterable, Identifiable, Sendable {
 }
 
 @MainActor public enum QuoteAPIKeyStore {
-  private static func item(_ provider: QuoteAPIProvider) -> KeychainSecret {
-    KeychainSecret(service: "de.johannes.vermoegen.quote-api", account: provider.rawValue)
+  private static func item(_ provider: QuoteAPIProvider) -> MigratingSecret {
+    appKeychainSecret(service: "quote-api", account: provider.rawValue)
   }
   public static func contains(_ provider: QuoteAPIProvider) -> Bool { item(provider).contains() }
   public static func read(_ provider: QuoteAPIProvider) throws -> String? {

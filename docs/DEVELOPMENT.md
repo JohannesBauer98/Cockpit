@@ -8,14 +8,14 @@ Run these commands from the repository root. Use macOS with Swift 6.1 or newer, 
 python3 tools/prepare-example.py
 python3 tools/build-native.py --debug
 test_data="$(mktemp -d "$PWD/.local/smoke.XXXXXX")"
-open -n --env VERMOEGEN_DATA_DIR="$test_data" "$PWD/dist/Vermoegen.app"
+open -n --env COCKPIT_DATA_DIR="$test_data" "$PWD/dist/Cockpit.app"
 ```
 
-The fixture tool copies the unencrypted `Vermoegen_Example.xml` from Downloads into `.local/fixtures/`. Use `--source` to supply it explicitly. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Vermoegen/Portfolios/`.
+The fixture tool copies the unencrypted `Cockpit_Example.xml` from Downloads into `.local/fixtures/`. Use `--source` to supply it explicitly. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
 
 ## Application icon and repeated checks
 
-App builds copy the pre-rendered `native/Resources/Vermoegen.icns` without invoking
+App builds copy the pre-rendered `native/Resources/Cockpit.icns` without invoking
 Swift for the icon. After changing `tools/icon.swift` or `tools/native_icon.py`, run
 `python3 tools/native_icon.py` and commit both generated files under
 `native/Resources/`. The build validates their fingerprints and stops with a
@@ -58,13 +58,13 @@ Keep the source tree and verification inputs stable while the command runs. The 
 Commit the checked tree before packaging the app and tracked sources.
 
 ```sh
-python3 tools/package-native.py dist/Vermoegen-0.3.0
+python3 tools/package-native.py dist/Cockpit-0.3.0
 ```
 
 Packaging requires a clean checkout and verifies the checkpoint and code signature. Build a local Apple Silicon disk image with the following command.
 
 ```sh
-python3 tools/build-dmg.py dist/Vermoegen-macOS-arm64.dmg --version 0.3.0
+python3 tools/build-dmg.py dist/Cockpit-macOS-arm64.dmg --version 0.3.0
 ```
 
 The disk image uses the build host’s architecture. The local signature is ad hoc. GitHub Actions builds the disk image on macOS and publishes the matching app and source archive when a `vMAJOR.MINOR.PATCH` tag is pushed. Tag a checked commit containing the release workflow. Repository access is required for downloads from a private release.
@@ -99,3 +99,17 @@ PP_VIEW_SUITES=view.examplefeature python3 native/UITests/check.py
 The template creates State, Views, a local guide and a smoke suite under UITests/ExampleFeature. SwiftPM discovers the feature target and test dependency without editing Package.swift or AppModel. Compose the screen in AppShell when ready. Pass DocumentReading/DocumentEditing into new state and use a test double for focused checks. Never import another Feature target. Share reusable presentation through DesignSystem and put financial rules in Core. Localization resources live under native/Modules/App/AppContracts/Resources.
 
 Existing screens use AppInterface's compatibility FeatureModel; its callback bindings live in AppShell/AppComposition.swift. Do not put feature behavior into AppModel or grow the compatibility bridge for new features. Source builds and view checks validate application boundaries before compiling.
+
+## Upgrade from Vermögen
+
+Cockpit uses the bundle identifier `de.johannes.cockpit` and copies preferences
+from `de.johannes.vermoegen` once, preserving any existing Cockpit preferences.
+Existing installations continue using `~/Library/Application Support/Vermoegen/`
+so database paths, recent portfolios and retrieval metadata remain intact. New
+installations use `~/Library/Application Support/Cockpit/`. Keychain entries are
+read from the previous services when no Cockpit entry exists; saving credentials
+replaces the previous entry, and signing out removes both services.
+
+The example preparation tool also accepts the original `Vermoegen_Example.xml`
+download and stages it as `.local/fixtures/Cockpit_Example.xml`. Historical
+reference evidence and upstream financial labels retain their recorded names.
