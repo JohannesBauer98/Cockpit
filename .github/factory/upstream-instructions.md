@@ -17,7 +17,7 @@ files, update case manifests/hashes/catalogs and move the central pin. Preserve
 legacy aliases used by existing checks, adding new aliases for renamed files.
 Never copy historical reports and call them regenerated evidence. Add public
 upstream fixtures with source revision and EPL attribution in the case notices.
-Keep NOTICE current; import corresponding translations only for implemented copy.
+Keep the affected case notices current; import corresponding translations only for implemented copy.
 
 Run all root/scoped checks and request affected screenshot scenes in the PR body.
 The Linux agent cannot claim macOS verification. The PR includes every analysis
