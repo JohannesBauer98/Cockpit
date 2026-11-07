@@ -199,32 +199,41 @@ package struct TaxonomyComparison: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
 
   package var body: some View {
-    SortableTable(allocation.items) { sort in
+    // SortableTable pins rows to the bottom; keep category rows below the total.
+    SortableTable(allocation.items, pinned: { $0.depth != 0 }) { sort in
       TableColumn(L10n.text("Category"), sortUsing: sort.text("category", { $0.name })) { row in
         category(row).fontWeight(row.depth == 0 ? .semibold : .regular)
-      }.width(min: 165, ideal: 230)
-      TableColumn(L10n.text("Market Value"), sortUsing: sort.decimal("actual", { $0.actualValue }))
+          .frame(minHeight: 44)
+      }.width(min: 145, ideal: 180)
+      TableColumn(L10n.text("Actual Value"), sortUsing: sort.decimal("actual", { $0.actualValue }))
       { row in
-        FinancialValue(WorkbenchFormat.money(row.actualValue, allocation.currency))
-          .monospacedDigit().lineLimit(1)
-          .frame(maxWidth: .infinity, alignment: .trailing)
-      }.width(min: 105, ideal: 140)
+        value(row.actualValue, percent: row.actualPercent, isTotal: row.depth == 0)
+      }.width(min: 110, ideal: 135)
+      TableColumn(L10n.text("Target Value"), sortUsing: sort.decimal("target", { $0.targetValue }))
+      { row in
+        value(row.targetValue, percent: row.targetPercent, isTotal: row.depth == 0)
+      }.width(min: 110, ideal: 135)
       TableColumn(
-        L10n.text("Actual / Target"),
+        L10n.text("Weighting · Actual / Target"),
         sortUsing: sort.number("weight", financial: true, { $0.actualPercent })
       ) { row in
         weights(row)
-      }.width(min: 270, ideal: 300)
+      }.width(min: 130, ideal: 170)
       TableColumn(
         L10n.text("Deviation"),
         sortUsing: sort.number(
           "deviation", financial: true, { TaxonomyDistribution.percentagePointDifference($0) })
       ) { row in
-        FinancialValue(pointLabel(row)).monospacedDigit().lineLimit(1)
-          .foregroundStyle(deviationColor(row))
-          .frame(maxWidth: .infinity, alignment: .trailing)
-          .help(L10n.text("Deviation in percentage points"))
-      }.width(min: 85, ideal: 110)
+        VStack(alignment: .trailing, spacing: 3) {
+          FinancialValue(pointLabel(row))
+            .foregroundStyle(deviationColor(row))
+            .help(L10n.text("Deviation in percentage points"))
+          FinancialValue(WorkbenchFormat.money(row.difference, allocation.currency))
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        .monospacedDigit().lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+      }.width(min: 110, ideal: 125)
       TableColumn(
         L10n.text("Adjustment to Target"),
         sortUsing: sort.decimal(
@@ -235,14 +244,17 @@ package struct TaxonomyComparison: View {
       ) { row in
         adjustment(row).monospacedDigit().lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .trailing)
-      }.width(min: 180, ideal: 215)
+      }.width(min: 130, ideal: 155)
     }
     .tableStyle(.inset(alternatesRowBackgrounds: true))
-    .frame(height: tableHeight(allocation.items.count, rowHeight: 28, maxHeight: 500))
+    .frame(height: tableHeight(allocation.items.count, rowHeight: 54, maxHeight: 570))
     HStack(spacing: 16) {
       Label(L10n.text("Actual Weight"), systemImage: "minus")
         .foregroundStyle(AllocationStyle.accent)
-      Label(L10n.text("Target Weight"), systemImage: "line.diagonal")
+      HStack(spacing: 6) {
+        Rectangle().fill(.secondary).frame(width: 1, height: 12).accessibilityHidden(true)
+        Text(L10n.text("Target Weight"))
+      }
       Text(L10n.text("Deviation in percentage points"))
     }.font(.caption).foregroundStyle(.secondary).padding(.vertical, 8)
   }
@@ -259,25 +271,30 @@ package struct TaxonomyComparison: View {
     }.padding(.leading, CGFloat(min(max(row.depth - 1, 0), 7) * 12))
   }
 
+  private func value(_ amount: String?, percent: Double?, isTotal: Bool) -> some View {
+    VStack(alignment: .trailing, spacing: 3) {
+      FinancialValue(WorkbenchFormat.money(amount, allocation.currency))
+        .fontWeight(isTotal ? .semibold : .regular)
+      FinancialValue(WorkbenchFormat.percent(percent))
+        .font(.caption).foregroundStyle(.secondary)
+    }
+    .monospacedDigit().lineLimit(1)
+    .frame(maxWidth: .infinity, alignment: .trailing)
+  }
+
   private func weights(_ row: CategoryAllocation) -> some View {
-    HStack(spacing: 12) {
-      HStack(spacing: 4) {
-        FinancialValue(WorkbenchFormat.percent(row.actualPercent))
-          .frame(width: 70, alignment: .trailing)
-        Text("/").foregroundStyle(.tertiary)
-        FinancialValue(WorkbenchFormat.percent(row.targetPercent)).foregroundStyle(.secondary)
-          .frame(width: 70, alignment: .trailing)
-      }.monospacedDigit().lineLimit(1)
-      if !hidesFinancialValues {
+    Group {
+      if hidesFinancialValues {
+        FinancialValue("")
+      } else {
         TaxonomyWeightBar(actual: row.actualPercent, target: row.targetPercent)
-          .frame(width: 100, height: 12).accessibilityHidden(true)
+          .frame(height: 12)
+          .accessibilityLabel(L10n.text("Weighting · Actual / Target"))
+          .accessibilityValue(
+            WorkbenchFormat.percent(row.actualPercent) + " / "
+              + WorkbenchFormat.percent(row.targetPercent))
       }
     }
-    .help(
-      L10n.text("Target Value") + ": "
-        + FinancialVisibility.display(
-          WorkbenchFormat.money(row.targetValue, allocation.currency), hidden: hidesFinancialValues)
-    )
   }
 
   private func pointLabel(_ row: CategoryAllocation) -> String {
@@ -302,8 +319,11 @@ package struct TaxonomyComparison: View {
       let amount = WorkbenchFormat.money(
         NSDecimalNumber(decimal: abs(difference)).stringValue,
         allocation.currency)
-      Text(difference < 0 ? L10n.text("Add: %@", amount) : L10n.text("Reduce: %@", amount))
-        .foregroundStyle(difference < 0 ? WorkbenchStyle.teal : Color.primary)
+      VStack(alignment: .trailing, spacing: 3) {
+        Text(difference < 0 ? L10n.text("Add to target") : L10n.text("Reduce to target"))
+        FinancialValue(amount)
+      }
+      .foregroundStyle(difference < 0 ? WorkbenchStyle.teal : Color.primary)
     } else {
       Text(row.difference == nil ? "—" : L10n.text("No Adjustment")).foregroundStyle(.secondary)
     }

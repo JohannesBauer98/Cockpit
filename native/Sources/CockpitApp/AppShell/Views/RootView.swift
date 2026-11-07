@@ -29,8 +29,13 @@ struct RootView: View {
   @State private var searchDestination: WorkbenchSearchDestination?
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
-  init(model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
-    screenshotQuoteWarnings: Bool = false) {
+  private let screenshotAllocationComparison: Bool
+
+  init(
+    model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
+    screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false
+  ) {
+    self.screenshotAllocationComparison = screenshotAllocationComparison
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
@@ -364,7 +369,9 @@ struct RootView: View {
     case .performance:
       PerformancePage(model: model, onSecurity: openSecurity, edit: editBooking)
     case .allocation:
-      AllocationPage(model: model, onSecurity: openSecurity)
+      AllocationPage(
+        model: model, onSecurity: openSecurity,
+        showsClassifications: screenshotAllocationComparison)
     case .plans:
       PlansPage(model: model)
     case .dashboards:
