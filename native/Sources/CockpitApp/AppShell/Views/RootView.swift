@@ -18,6 +18,7 @@ import SwiftUI
 struct RootView: View {
   @ObservedObject var model: FeatureModel
   @Binding var hidesFinancialValues: Bool
+  private let screenshotQuoteWarnings: Bool
   @State private var editor: NativeEditorPresentation?
   @State private var focusedSecurity: String?
   @State private var ledgerDetail: LedgerDetailTarget?
@@ -32,10 +33,11 @@ struct RootView: View {
 
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
-    screenshotAllocationComparison: Bool = false
+    screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false
   ) {
     self.screenshotAllocationComparison = screenshotAllocationComparison
     self.model = model
+    self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
     _focusedSecurity = State(initialValue: screenshotSecurity)
   }
@@ -166,7 +168,8 @@ struct RootView: View {
         if !model.quoteWarnings.isEmpty {
           VStack(alignment: .leading, spacing: 8) {
             DataWarnings(title: L10n.text("Quote data needs attention"),
-              messages: model.quoteWarnings, maxMessageHeight: 140)
+              messages: model.quoteWarnings, maxMessageHeight: 140,
+              initiallyExpanded: screenshotQuoteWarnings)
             HStack {
               Text(L10n.text("Some quote data may be out of date. Please review the details and quote sources."))
                 .font(.caption).foregroundStyle(.secondary)

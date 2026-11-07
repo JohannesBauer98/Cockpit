@@ -41,6 +41,28 @@ func quoteHistoryStart(for security: Security, asOf today: String) -> String {
   return min(last, overlap)
 }
 
+/// Include the identifiers of the actual listing used for this request. Latest
+/// quotes can use a different ticker from the historical source.
+func quoteWarningIdentity(_ security: Security, latest: Bool = false) -> String {
+  let listing = latest ? configuredLatestSecurity(for: security) : security
+  func nonempty(_ value: String?) -> String? {
+    let value = value?.trimmingCharacters(in: .whitespacesAndNewlines)
+    return value?.isEmpty == false ? value : nil
+  }
+  var identifiers: [String] = []
+  if let isin = nonempty(security.isin) {
+    identifiers.append("ISIN: \(isin)")
+  } else if let wkn = nonempty(security.wkn) {
+    identifiers.append("WKN: \(wkn)")
+  }
+  if let ticker = nonempty(listing.ticker) {
+    identifiers.append("\(L10n.text("Ticker")): \(ticker)")
+  }
+  if identifiers.isEmpty { identifiers.append("ID: \(security.id)") }
+  identifiers.append("\(L10n.text("Currency")): \(security.currency)")
+  return "\(security.name) (\(identifiers.joined(separator: " · ")))"
+}
+
 /// Three calendar days are tolerated: Friday remains current through Monday.
 /// This intentionally does not require a quote for every day or assume that a
 /// successful HTTP response means the stored data is current.
@@ -69,14 +91,14 @@ func quoteFreshnessWarnings(_ securities: [Security], asOf today: String) -> [St
         && Decimal(string: price.value).map { !$0.isNaN && $0 > 0 } == true
     }
     if valid.count != observations.count {
-      warnings.append(L10n.text("%@: quote data contains an invalid date or value. Please review the quote source.", security.name))
+      warnings.append(L10n.text("%@: quote data contains an invalid date or value. Please review the quote source.", quoteWarningIdentity(security)))
     }
     if let last = valid.map(\.date).max(), let date = parsedDate(last) {
       if now.timeIntervalSince(date) > 3 * 86400 {
-        warnings.append(L10n.text("%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes.", security.name, last))
+        warnings.append(L10n.text("%@: the last quote is from %@, more than three days ago. Please check the quote source or add missing quotes.", quoteWarningIdentity(security), last))
       }
     } else {
-      warnings.append(L10n.text("%@: no quote data is available. Please configure a quote source or add quotes.", security.name))
+      warnings.append(L10n.text("%@: no quote data is available. Please configure a quote source or add quotes.", quoteWarningIdentity(security)))
     }
   }
   return warnings
