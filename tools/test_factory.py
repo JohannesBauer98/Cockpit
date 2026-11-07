@@ -80,6 +80,53 @@ class FactoryTests(unittest.TestCase):
             (directory/'Two.swift').write_text((directory/'Two.swift').read_text().replace('priority = 20','priority = 10'))
             with self.assertRaisesRegex(SystemExit,'Duplicate PDF'):generator.generate()
 
+    def test_application_boundaries(self):
+        self.assertTrue({'Currencies','Planning','Dashboards'}.issubset(load('check-app-boundaries').validate()))
+
+    def test_feature_template_creates_independent_smoke(self):
+        import tempfile
+        import shutil
+        generator=load('new')
+        with tempfile.TemporaryDirectory() as temporary:
+            generator.ROOT=Path(temporary)
+            shutil.copytree(ROOT/'factory/templates',generator.ROOT/'factory/templates')
+            target=generator.create('feature','ExampleFeature','app.example','view.example')
+            self.assertTrue((target/'State/ExampleFeatureState.swift').is_file())
+            self.assertTrue((target/'Views/ExampleFeatureView.swift').is_file())
+            self.assertFalse((target/'Smoke.swift.template').exists())
+            smoke=generator.ROOT/'native/UITests/ExampleFeature/ExampleFeatureSmoke.swift'
+            self.assertIn('import FeatureExampleFeature',smoke.read_text())
+            self.assertIn('"view.example"',smoke.read_text())
+            self.assertNotIn('{{',smoke.read_text())
+            with self.assertRaisesRegex(ValueError,'already exists'):
+                generator.create('feature','ExampleFeature','app.example','view.example')
+            with self.assertRaisesRegex(ValueError,'PascalCase'):
+                generator.create('feature','invalid-name','app.example','view.example')
+
+    def test_feature_boundary_rejects_peer_and_ui_state(self):
+        import tempfile
+        validator=load('check-app-boundaries')
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            app=root/'native/Sources/VermoegenApp'
+            feature=app/'Features/Example'
+            for name in ['State','Views']:(feature/name).mkdir(parents=True)
+            (feature/'AGENTS.md').write_text('Feature guide')
+            state=feature/'State/Example.swift'
+            state.write_text('import Foundation\n')
+            (feature/'Views/Example.swift').write_text('import SwiftUI\n')
+            (app/'AppShell').mkdir()
+            (app/'AppShell/AppModel.swift').write_text('class AppModel {}')
+            self.assertEqual(validator.validate(root),['Example'])
+            state.write_text('import FeatureOther\n')
+            with self.assertRaisesRegex(ValueError,'peer or shell'):validator.validate(root)
+            state.write_text('import AppKit\n')
+            with self.assertRaisesRegex(ValueError,'imports UI'):validator.validate(root)
+            state.write_text('import Foundation\n')
+            shared=app/'DesignSystem';shared.mkdir()
+            (shared/'Invalid.swift').write_text('import FeatureExample\n')
+            with self.assertRaisesRegex(ValueError,'Shared layer'):validator.validate(root)
+
 
 if __name__=='__main__':
     unittest.main()
