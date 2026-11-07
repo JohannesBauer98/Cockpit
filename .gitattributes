@@ -98,3 +98,4 @@ reference/fintechgroupbank-crypto/*.txt -text -whitespace
 reference/fintechgroupbank-fund-tax/*.txt -text -whitespace
 reference/fintechgroupbank-fractional-sale/*.txt -text -whitespace
 reference/fintechgroupbank-foreign-income/*.txt -text -whitespace
+reference/fintechgroupbank-negative-distribution/*.txt -text -whitespace

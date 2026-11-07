@@ -139,6 +139,11 @@ func parseFinTechPDF(_ raw: String, context: ImportContext) -> ImportPreview {
             try appendFinTechAccumulationTax(text, context: context, result: &result)
             return result
         }
+        if regexFirst(text, "^Ertragsmitteilung - aussch.ttender/teilthesaurierender Fonds$", options: .anchorsMatchLines) != nil,
+           let net = try finTechMoney(text, label: "Endbetrag"), decimalValue(net.amount) < 0 {
+            try appendFinTechNegativeDistribution(text, context: context, result: &result)
+            return result
+        }
         if regexFirst(text, "^Wertpapierabrechnung Vorabpauschale gem\\. § 18 InvStG$", options: .anchorsMatchLines) != nil {
             try appendFinTechAdvanceTax(text, context: context, result: &result)
             return result
