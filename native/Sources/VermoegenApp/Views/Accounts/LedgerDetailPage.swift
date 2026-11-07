@@ -231,8 +231,19 @@ private struct PortfolioDetailPanel: View {
   }
 }
 
+private extension LedgerReportPosition {
+  var sortShares: Decimal? { WorkbenchFormat.decimal(holding.shares) }
+  var sortValue: Decimal? { WorkbenchFormat.decimal(metrics.value) }
+  var sortCostBasis: Decimal? { WorkbenchFormat.decimal(metrics.costBasis) }
+  var sortGain: Decimal? { WorkbenchFormat.decimal(metrics.gain) }
+}
+
 private struct PortfolioPositionsTable: View {
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
+  @State private var sortOrder = [KeyPathComparator(\LedgerReportPosition.sortValue, order: .reverse)]
+  @State private var privateSortOrder = [
+    KeyPathComparator(\LedgerReportPosition.holding.name, comparator: .localizedStandard)
+  ]
   let positions: [LedgerReportPosition]
   let currency: String
   let document: PortfolioDocument
@@ -242,13 +253,23 @@ private struct PortfolioPositionsTable: View {
     let tickers = Dictionary(
       document.securities.compactMap { security in security.ticker.map { (security.id, $0) } },
       uniquingKeysWith: { first, _ in first })
-    let rows = hidesFinancialValues
-      ? positions.sorted {
-        $0.holding.name.localizedStandardCompare($1.holding.name) == .orderedAscending
-      }
-      : positions
-    Table(rows) {
-      TableColumn(L10n.text("Security")) { position in
+    let nameSort = KeyPathComparator(\LedgerReportPosition.holding.name, comparator: .localizedStandard)
+    let sorting = Binding(
+      get: { hidesFinancialValues ? privateSortOrder : sortOrder },
+      set: { comparators in
+        if hidesFinancialValues {
+          let visibleComparators = comparators.filter {
+            $0.keyPath != \LedgerReportPosition.sortValue
+              && $0.keyPath != \LedgerReportPosition.sortCostBasis
+          }
+          if !visibleComparators.isEmpty { privateSortOrder = visibleComparators }
+        } else {
+          sortOrder = comparators
+        }
+      })
+    let rows = positions.sorted(using: sorting.wrappedValue + [nameSort])
+    Table(rows, sortOrder: sorting) {
+      TableColumn(L10n.text("Security"), sortUsing: nameSort) { position in
         Button {
           onSecurity(position.id)
         } label: {
@@ -258,19 +279,34 @@ private struct PortfolioPositionsTable: View {
           }
         }.buttonStyle(.plain)
       }.width(min: 145, ideal: 205)
-      TableColumn(L10n.text("Shares")) { position in
+      TableColumn(
+        L10n.text("Shares"),
+        sortUsing: KeyPathComparator(\LedgerReportPosition.sortShares)
+      ) { position in
         Text(WorkbenchFormat.number(position.holding.shares)).monospacedDigit()
       }.width(min: 52, ideal: 68)
-      TableColumn(L10n.text("Market value (%@)", currency)) { position in
+      TableColumn(
+        L10n.text("Market value (%@)", currency),
+        sortUsing: KeyPathComparator(\LedgerReportPosition.sortValue)
+      ) { position in
         FinancialValue(WorkbenchFormat.money(position.metrics.value, currency)).monospacedDigit()
       }.width(min: 96, ideal: 118)
-      TableColumn(L10n.text("Cost basis (%@)", currency)) { position in
+      TableColumn(
+        L10n.text("Cost basis (%@)", currency),
+        sortUsing: KeyPathComparator(\LedgerReportPosition.sortCostBasis)
+      ) { position in
         FinancialValue(WorkbenchFormat.money(position.metrics.costBasis, currency)).monospacedDigit()
       }.width(min: 96, ideal: 118)
-      TableColumn(L10n.text("Gain (%@)", currency)) { position in
+      TableColumn(
+        L10n.text("Gain (%@)", currency),
+        sortUsing: KeyPathComparator(\LedgerReportPosition.sortGain)
+      ) { position in
         Text(WorkbenchFormat.money(position.metrics.gain, currency)).monospacedDigit()
       }.width(min: 90, ideal: 112)
-      TableColumn(L10n.text("Gain (%)")) { position in
+      TableColumn(
+        L10n.text("Gain (%)"),
+        sortUsing: KeyPathComparator(\LedgerReportPosition.metrics.gainPercent)
+      ) { position in
         if !hidesFinancialValues, let help = position.gainPercentHelp {
           Text(position.gainPercentText).foregroundStyle(.secondary)
             .help(help).accessibilityLabel(help)
