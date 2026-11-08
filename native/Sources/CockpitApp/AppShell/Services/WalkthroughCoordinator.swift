@@ -94,7 +94,7 @@ import Foundation
     guard !isPresented else { return }
     offered = true
     automatic = false
-    state.show(.welcome)
+    state.restart()
     isPresented = true
   }
 
@@ -108,7 +108,8 @@ import Foundation
   }
 
   func openedDocument() {
-    // Finder/Open With takes precedence even if its URL arrives after the welcome screen.
-    if isPresented { dismiss(.existing) }
+    // A file opened or created during the guide becomes its live document.
+    // Native file-dialog cancellation leaves the current step untouched.
+    if isPresented && [.welcome, .file].contains(state.step) { state.show(.overview) }
   }
 }

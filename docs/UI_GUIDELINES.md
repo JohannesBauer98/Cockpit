@@ -26,6 +26,8 @@ The privacy toggle masks absolute balances and amounts across windows. Relative 
 
 Before implementation, identify the applicable patterns and the expected user-visible outcome. If a new shared pattern is needed, add its rule and reference component here in the same change. Describe necessary deviations and unresolved requirements in the change report or PR description. Open baseline work is to audit existing screens against these standards; record concrete gaps as they are found without claiming coverage of untouched screens.
 
+- **Guided help:** Keep the real workbench mounted and interactive. Use compact contextual cards close to their targets, with short copy and one primary action. Anchor to the actual control, keep it uncovered, and clamp the card to the viewport. Reserve centered cards for the welcome and finish. Use DesignSystem's `guidanceTarget(_:)` with the `guidanceTarget` environment value for layout-neutral highlights; highlights never intercept pointer or accessibility events. Explain the target in text as well as color. Without an open file, show genuine empty states and disable document actions; never generate portfolio data for a tour. File dialogs use their usual confirmation and cancellation behavior.
+
 ## UI change checklist
 
 Copy these five items into the change report or PR description for a UI change. Mark each **Verified**, **Not applicable**, or **Open**, with a short explanation. For verified items, state what was actually checked; for open items, describe the limitation and follow-up.

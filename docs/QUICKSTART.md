@@ -2,6 +2,8 @@
 
 Open the disk image and drag **Cockpit** into **Applications**. If you received an app ZIP, extract it and open `Cockpit.app`. The Apple Silicon build requires macOS 14 or later. The app is ad hoc signed. macOS may block the first launch of a downloaded build. If that happens, dismiss the alert and use **System Settings → Privacy & Security → Open Anyway** for Cockpit, then confirm the launch. On older macOS versions, Control-clicking the app and choosing **Open** may also work. See [Apple’s instructions](https://support.apple.com/en-us/102445).
 
+On a new installation, an optional interactive guide explains the app using your own portfolio. With no file open, it shows empty views. You can create or open a file during the guide and continue with it. Use the real controls while the guide stays visible; changes apply to the open portfolio as usual. Skip or finish at any time, and use **Help → Replay Tour** to start it again.
+
 ## Open an example portfolio
 
 1. Select **New Portfolio File …** and choose a fresh local SQLite file. You can keep the default folder or choose a dedicated test directory.

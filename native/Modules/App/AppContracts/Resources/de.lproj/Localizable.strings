@@ -1852,3 +1852,53 @@
 "Next" = "Weiter";
 "Asset Classes" = "Anlageklassen";
 "Cash" = "Bargeld";
+
+"Explore Cockpit directly in your own portfolio. Use the controls while the guide stays open." = "Lerne Cockpit direkt in deinem eigenen Portfolio kennen. Die Bedienelemente bleiben während der Tour nutzbar.";
+
+"Your portfolio is stored in a local file. Create or open one using the highlighted controls." = "Dein Portfolio liegt in einer lokalen Datei. Erstelle oder öffne sie über die hervorgehobenen Bedienelemente.";
+
+"Try a different period in the highlighted control. With transactions, the chart shows how your own portfolio changed." = "Probiere einen anderen Zeitraum im hervorgehobenen Bedienelement aus. Mit Buchungen zeigt das Diagramm die Entwicklung deines eigenen Portfolios.";
+
+"Choose PP XML, CSV or supported statement PDFs here. Review the preview and duplicates before applying changes to your portfolio." = "Wähle hier PP-XML, CSV oder unterstützte PDF-Abrechnungen. Prüfe die Vorschau und Dubletten, bevor du Änderungen in dein Portfolio übernimmst.";
+
+"Open Allocation in the sidebar to inspect your own asset mix. You can also explore Performance, Payments and Dashboards." = "Öffne die Vermögensaufteilung in der Seitenleiste. Dort siehst du deine eigene Verteilung. Erkunde auch Performance, Zahlungen und Dashboards.";
+
+"Try the eye button to hide amounts. Continue working here, and replay this guide from Help whenever you need it." = "Probiere die Augentaste aus, um Beträge auszublenden. Arbeite hier weiter und starte diese Tour bei Bedarf erneut über Hilfe.";
+
+"No portfolio file is open. Explore the empty views, or create or open your own file to use their actions." = "Es ist keine Portfoliodatei geöffnet. Erkunde die leeren Ansichten oder erstelle bzw. öffne deine eigene Datei, um ihre Funktionen zu nutzen.";
+
+"Show %@" = "%@ anzeigen";
+
+"Get to know your portfolio in a few simple steps. Try the controls as you go." = "Lerne dein Portfolio in wenigen Schritten kennen. Probiere die Funktionen direkt aus.";
+
+"Your portfolio lives in one local file. Create one, or open a file you already have." = "Dein Portfolio liegt in einer lokalen Datei. Erstelle eine neue oder öffne deine vorhandene Datei.";
+
+"See your progress over time. Try another period to explore your own performance." = "Entdecke deine Entwicklung. Wähle einen anderen Zeitraum und vergleiche die Performance deines Portfolios.";
+
+"Bring your transactions together. Choose a format, then review the preview before importing." = "Bringe deine Buchungen zusammen. Wähle ein Format und prüfe die Vorschau vor dem Import.";
+
+"Discover how your assets are distributed. Explore market values and your own classifications." = "Entdecke deine Vermögensaufteilung. Erkunde Marktwerte und deine eigenen Klassifizierungen.";
+
+"Your portfolio, your pace. Hide amounts with the eye button and replay this guide from Help." = "Dein Portfolio, dein Tempo. Blende Beträge über das Auge aus. Die Tour findest du jederzeit unter Hilfe.";
+
+"Your performance will appear here after your first transactions. For now, explore the empty overview." = "Hier siehst du später deine Entwicklung. Bis zu den ersten Buchungen bleibt die Übersicht leer.";
+
+"This is where you bring in your data. Open or create your own file when you are ready." = "Hier importierst du später deine Daten. Erstelle oder öffne deine eigene Datei, sobald du bereit bist.";
+
+"Your asset mix will appear here. No holdings yet? You can still explore the other sections." = "Hier erscheint später deine Vermögensaufteilung. Auch ohne Bestände kannst du die anderen Bereiche erkunden.";
+
+"A quick look around" = "Cockpit kennenlernen";
+
+"About 2 minutes" = "Etwa 2 Minuten";
+
+"At your own pace" = "In deinem Tempo";
+
+"Tried it" = "Ausprobiert";
+
+"Create your portfolio file …" = "Eigene Portfoliodatei erstellen …";
+
+"Not now" = "Später";
+
+"Let's go" = "Los geht’s";
+
+"This is your current portfolio. Use the File menu to open another file or make a backup." = "Du arbeitest in deinem eigenen Portfolio. Über Datei kannst du ein anderes öffnen oder ein Backup anlegen.";

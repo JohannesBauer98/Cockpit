@@ -77,7 +77,7 @@ package struct OverviewPage: View {
               "%@ vs. cost basis",
               String(describing: WorkbenchFormat.percent(overview?.gainPercent, signed: true))),
           symbol: "chart.line.uptrend.xyaxis",
-          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent), masksValue: false)
+          detailColor: WorkbenchFormat.percentColor(overview?.gainPercent))
       }
       if let overview {
         ViewThatFits(in: .horizontal) {

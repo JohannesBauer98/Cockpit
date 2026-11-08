@@ -7,6 +7,7 @@ import SwiftUI
 
 package struct AllocationPage: View {
   @ObservedObject package var model: FeatureModel
+  @Environment(\.guidanceInteraction) private var guidanceInteraction
   @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   package let onSecurity: (String) -> Void
@@ -51,6 +52,8 @@ package struct AllocationPage: View {
       Text(L10n.text("Market Values")).tag("market")
       Text(L10n.text("Classifications")).tag("taxonomy")
     }.pickerStyle(.segmented).labelsHidden().frame(width: 255)
+      .guidanceTarget("allocation-view")
+      .onChange(of: mode) { _, _ in guidanceInteraction("allocation-view") }
   }
 
   private var marketPanel: some View {

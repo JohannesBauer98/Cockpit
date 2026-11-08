@@ -27,6 +27,8 @@ import SwiftUI
     + WalkthroughStep.allCases.map { Scene(id: "walkthrough-" + $0.rawValue, section: nil) }
     + [Scene(id: "walkthrough-overview-month", section: nil),
        Scene(id: "walkthrough-overview-narrow", section: nil),
+       Scene(id: "walkthrough-overview-empty", section: nil),
+       Scene(id: "walkthrough-finish-privacy", section: nil),
        Scene(id: "walkthrough-analysis-dark", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities),
@@ -175,7 +177,7 @@ import SwiftUI
         ]
       }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
-      let model = scene.section == nil
+      let model = ["launch", "walkthrough-welcome", "walkthrough-file", "walkthrough-overview-empty"].contains(scene.id)
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
         : AppModel(store: store)
       let formatter = ISO8601DateFormatter()
@@ -203,13 +205,15 @@ import SwiftUI
       let walkthroughStep = scene.id.hasPrefix("walkthrough-")
         ? WalkthroughStep(rawValue: String(scene.id.split(separator: "-")[1])) : nil
       let walkthroughState = WalkthroughState(step: walkthroughStep ?? .welcome)
-      let walkthroughSample = walkthroughStep == nil ? nil : try WalkthroughSample()
+      if let section = walkthroughStep?.section { model.selection = section }
+      if walkthroughStep == .finish { model.selection = .overview }
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
         screenshotAllocationComparison: scene.id.hasPrefix("allocation-comparison"),
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
-        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"))
+        screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"),
+        showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish)
         .overlay {
           if scene.id == "index-currency-repair" {
             Color.black.opacity(0.18)
@@ -244,15 +248,17 @@ import SwiftUI
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }
         }
-        .overlay {
-          if walkthroughStep != nil {
-            WalkthroughPresentation(state: walkthroughState, sample: walkthroughSample)
-          }
+        .walkthroughGuide(state: walkthroughState, isPresented: walkthroughStep != nil,
+          hasOpenDocument: model.databaseReady)
+        .onChange(of: model.period) { _, _ in
+          if walkthroughStep != nil { walkthroughState.recordInteraction("period") }
         }
         .environment(\.colorScheme, scene.id.hasSuffix("-dark") ? .dark : .light)
         .environment(\.controlActiveState, .inactive)
         .transaction { $0.animation = nil; $0.disablesAnimations = true }
-      let hosting = NSHostingController(rootView: view)
+      // Match the live window's proposed viewport; safe-area guide footers must not
+      // make NSHostingController expand the screenshot to its unconstrained ideal height.
+      let hosting = NSHostingController(rootView: view.frame(width: scene.size.width, height: scene.size.height))
       let window = CaptureWindow(contentViewController: hosting)
       window.title = "Cockpit"
       window.setContentSize(scene.size)
@@ -275,7 +281,11 @@ import SwiftUI
           try await Task.sleep(for: .seconds(2))
           if scene.id == "walkthrough-overview-month" {
             // Change the period after the first frame, matching the interactive regression.
-            walkthroughSample?.model.period = .month
+            model.period = .month
+            for _ in 0..<200 {
+              if !model.busy { break }
+              try await Task.sleep(for: .milliseconds(100))
+            }
             try await Task.sleep(for: .milliseconds(200))
           }
           window.contentView?.layoutSubtreeIfNeeded()

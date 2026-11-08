@@ -18,6 +18,7 @@ import SwiftUI
 struct RootView: View {
   @ObservedObject var model: FeatureModel
   @Binding var hidesFinancialValues: Bool
+  private let showsEmptyWorkbench: Bool
   private let screenshotQuoteWarnings: Bool
   @State private var editor: NativeEditorPresentation?
   @State private var focusedSecurity: String?
@@ -35,8 +36,9 @@ struct RootView: View {
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
     screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false,
-    screenshotPaymentsMatrix: Bool = false
+    screenshotPaymentsMatrix: Bool = false, showsEmptyWorkbench: Bool = false
   ) {
+    self.showsEmptyWorkbench = showsEmptyWorkbench
     self.screenshotAllocationComparison = screenshotAllocationComparison
     self.screenshotPaymentsMatrix = screenshotPaymentsMatrix
     self.model = model
@@ -49,7 +51,7 @@ struct RootView: View {
 
   var body: some View {
     Group {
-      if model.databaseReady {
+      if model.databaseReady || showsEmptyWorkbench {
         workbench
       } else {
         PortfolioSelectionPage(model: model)
@@ -147,6 +149,7 @@ struct RootView: View {
         sidebarSection(L10n.text("Administration"), sections: [.currencies, .settings])
       }
       .listStyle(.sidebar)
+      .guidanceTarget("navigation")
       .navigationSplitViewColumnWidth(min: 182, ideal: 216, max: 260)
       .safeAreaInset(edge: .top, spacing: 0) { sidebarBrand }
     } detail: {
@@ -185,7 +188,9 @@ struct RootView: View {
   }
 
   private var sectionPage: some View {
-    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) { sectionContent }
+    VStack(alignment: .leading, spacing: WorkbenchStyle.pageSpacing) {
+      sectionContent.disabled(!model.databaseReady)
+    }
       .id(model.documentIdentity)
       .frame(maxWidth: 1380, alignment: .leading)
       .padding(.horizontal, 26)
@@ -214,12 +219,13 @@ struct RootView: View {
     Section(name) {
       ForEach(sections) { section in
         Label(section.title, systemImage: section.icon).tag(section)
+          .guidanceTarget("section-" + section.rawValue)
       }
     }
   }
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-    if model.databaseReady {
+    if model.databaseReady || showsEmptyWorkbench {
       ToolbarItemGroup(placement: .automatic) {
         DataFreshnessControl(model: model)
           .id(model.documentIdentity)
@@ -240,6 +246,7 @@ struct RootView: View {
         }
         .help(financialVisibilityAction)
         .accessibilityIdentifier("financial-visibility-toggle")
+        .guidanceTarget("privacy")
         .accessibilityValue(
           hidesFinancialValues ? FinancialVisibility.hiddenLabel : L10n.text("Values visible"))
         sectionToolbar
@@ -295,7 +302,7 @@ struct RootView: View {
           ).lineLimit(1)
         }
       }.font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 13).padding(.vertical, 5)
-    }.background(.bar)
+    }.background(.bar).guidanceTarget("files")
   }
 
   @ViewBuilder private var sectionContent: some View {
