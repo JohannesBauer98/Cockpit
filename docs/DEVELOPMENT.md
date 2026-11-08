@@ -5,10 +5,10 @@ Run these commands from the repository root. Use macOS with Swift 6.1 or newer, 
 ## Build and open an isolated session
 
 ```sh
-python3 tools/build-native.py --debug
-test_data="$(mktemp -d "$PWD/.local/smoke.XXXXXX")"
-open -n --env COCKPIT_DATA_DIR="$test_data" "$PWD/dist/Cockpit.app"
+python3 tools/dev.py open
 ```
+
+`dev.py open` builds a debug app at `.local/dev/Cockpit.app` and opens a new instance with a fresh `.local/smoke.*` data directory, printed on launch. Use `--data-directory "$PWD/.local/<directory>"` to reuse a development session. `dev.py build` only builds. Development output stays separate from release bundles in `dist/`.
 
 Import `reference/synthetic.xml` or another fixture under `reference/`. From **New Portfolio File …**, create a SQLite database in the isolated directory, then choose **File → Import PP XML …** and select that fixture. Keep exported XML and database backups in separate files. The app's live portfolio directory is `~/Library/Application Support/Cockpit/Portfolios/`.
 
@@ -29,14 +29,24 @@ Each launch retains its startup language settings and the shared toolchain envir
 1. Check `git status --short` and read the closest `AGENTS.md`. The Swift package manifest defines target dependencies. The [architecture guide](ARCHITECTURE.md) explains the data boundaries.
 2. For changed financial or format behavior, inspect the pinned PP release source and establish the expected result with the installed JAR.
 3. Extend the owning target. Add or update a focused regression when the available checks would miss the changed behavior. Update scope and evidence paths if the verification changes.
-4. Run the matching module checks, then the integration checks and an app build. Exercise affected workflows visibly with the public example in a separate database. Record the paths and outcomes checked.
+4. During iteration, use ownership-selected checks or explicitly choose affected modules/views. Reuse the same worktree and its caches. Build the debug app when needed to inspect a change; avoid clean builds and optimized builds after every edit.
+5. At feature completion for app/build changes, run `python3 tools/dev.py verify --open` once for full debug integration and a signed debug app. Exercise affected workflows visibly with the public example in a separate database. Record the paths and outcomes checked. Repeat checks only for subsequent changes or unresolved failures. Release candidates retain both build configurations through `release-native.py`.
 
 ```sh
-python3 tools/check-native.py
-PP_CHECK_MODULES=io,persistence python3 tools/check-native.py
-python3 native/UITests/check.py
-python3 -m unittest discover -s tools -p 'test_native_release.py'
+python3 tools/dev.py check --affected
+python3 tools/dev.py check --modules io,persistence
+python3 tools/dev.py check --views
+python3 tools/dev.py check --tooling
+python3 tools/dev.py verify --open
 ```
+
+`check --affected` uses the existing ownership policy for unstaged, staged and untracked edits, runs the selected native modules and complete view suite where required, and always runs Python tooling tests. Use `--affected --base origin/main` to plan committed branch changes instead. A failed planner stops the command; an empty diff retains the policy's full gate. Prose-only exemptions and high-risk changes follow the same rules as CI. This check command does not create an app bundle or disk image.
+
+`check --modules` accepts comma-separated `core`, `io`, `persistence`, `market`, `authentication`, and `private`. Combine it with `--views` or `--tooling` as needed. Plain `check` runs native checks using any existing selectors. `verify` runs all native debug checks, local OAuth checks, all view language modes, all Python tooling tests, and the debug app build. It clears `PP_CHECK_MODULES`, `PP_CHECK_SUITES`, and `PP_VIEW_SUITES` so inherited filters cannot narrow integration coverage. `--open` adds a launch for manual verification. Existing check entry points remain supported.
+
+Each development step prints its elapsed time. SwiftPM still evaluates source changes on every build. The packager reuses an app only when input content, bundle content, permissions and code signature match; otherwise it assembles and signs a fresh staging bundle before replacing the old app. Removed resources disappear, and failed signing preserves the previous app. The tracked icon and one-build language runner described above remain in use.
+
+Build caches live under `.local/swift` per checkout. New worktrees start cold; keep related iterations in the same worktree and do not share writable SwiftPM scratch directories between concurrent worktrees. `build-native.py` still defaults to release for packaging; use `dev.py build` or pass `--debug` during development.
 
 The executable Swift suite and headless view checks work with the local Command Line Tools. The XCTest target requires a full Xcode installation in this environment. The [verification guide](VERIFICATION.md) explains the public fixture, the optional suites, and what each layer establishes.
 
