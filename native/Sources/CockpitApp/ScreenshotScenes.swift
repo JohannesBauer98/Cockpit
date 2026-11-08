@@ -1,6 +1,7 @@
 import AppKit
 import AppContracts
 import DesignSystem
+import FeatureBookings
 import FeatureAccounts
 import FeatureAllocation
 import FeatureWalkthrough
@@ -36,6 +37,9 @@ import SwiftUI
        Scene(id: "quote-warnings", section: .overview),
        Scene(id: "data-check", section: .overview),
        Scene(id: "index-currency-repair", section: .securities)]
+    + ["booking-purchase", "booking-purchase-dark", "booking-purchase-privacy", "booking-sale", "booking-deposit", "transactions-scope"].map {
+      Scene(id: $0, section: .transactions)
+    }
     + ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
       Scene(id: $0, section: .groups)
     }
@@ -225,6 +229,35 @@ import SwiftUI
         screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"),
         showsEmptyWorkbench: walkthroughStep?.isWorkbench == true || walkthroughStep == .finish)
         .overlay {
+          if scene.id.hasPrefix("booking-") {
+            Color.black.opacity(0.18)
+            TransactionEditor(
+              row: nil,
+              context: BookingContext(
+                owner: scene.id == "booking-deposit"
+                  ? document.accounts.first.map { .account($0.id) }
+                  : document.portfolios.first.map { .portfolio($0.id) },
+                type: scene.id == "booking-deposit" ? "DEPOSIT" : scene.id == "booking-sale" ? "SELL" : "BUY",
+                securityId: document.securities.first(where: { $0.currency == "EUR" })?.id),
+              session: EditorSession(document: DocumentStamp(model)), model: model,
+              initialDraft: BookingEditorDraft(date: "2025-06-30", time: "09:30", shares: "10", quote: "17,952", fees: "1,00", taxes: "0,00"))
+              .environment(\.hidesFinancialValues, hidesValues)
+              .tint(WorkbenchStyle.accent)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
+          if scene.id == "transactions-scope" {
+            VStack {
+              HStack {
+                BookingScopeMenu(document: document, scope: .constant(.all))
+                  .background(WorkbenchStyle.panel)
+                  .clipShape(RoundedRectangle(cornerRadius: 14))
+                  .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
+                Spacer()
+              }
+              Spacer()
+            }.padding(.leading, 280).padding(.top, 290)
+          }
           if scene.id == "index-currency-repair" {
             Color.black.opacity(0.18)
             IndexCurrencyRepairSheet(model: model)

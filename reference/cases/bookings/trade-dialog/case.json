@@ -1,0 +1,19 @@
+{
+  "id": "bookings/trade-dialog",
+  "module": "core",
+  "suite": "core.trade-calculation",
+  "inputs": [
+    "oracle.json"
+  ],
+  "oracle": "oracle.json",
+  "comparison": null,
+  "status": "verified",
+  "notes": "Synthetic inputs embedded in the independent PP 0.90.0 BuySellModel output. Covers BUY/SELL, FX, fees/taxes, binary price rounding and the approved UI example. No private data or SWT dialog interactions.",
+  "files": {
+    "oracle/settlements": "oracle.json"
+  },
+  "legacyPaths": {},
+  "sha256": {
+    "oracle.json": "bee2ec68d633633112d654ed4297792d7b6f1882715d347e126c46308d7b3924"
+  }
+}

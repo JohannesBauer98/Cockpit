@@ -85,10 +85,7 @@ package struct BookingPage: View {
             }
           }.disabled(rows.isEmpty)
         }.padding([.top, .horizontal], 14)
-        ViewThatFits(in: .horizontal) {
-          HStack { filters(document) }
-          VStack(alignment: .leading) { filters(document) }
-        }.padding(.horizontal, 14)
+        filters(document).padding(.horizontal, 14)
         if filterDates {
           HStack {
             DatePicker(
@@ -161,57 +158,64 @@ package struct BookingPage: View {
   }
 
   @ViewBuilder private func filters(_ document: PortfolioDocument) -> some View {
-    let labels = BookingImportLabels(document)
-    let retainedPortfolios: Set<String> =
-      if case .portfolio(let id) = scope.target { [id] } else { [] }
-    let portfolios = visibility.portfolios(in: document, retaining: retainedPortfolios)
-    SearchField(
-      placeholder: hidesFinancialValues
-        ? L10n.text("Name or ISIN") : L10n.text("Name, ISIN, note or amount"),
-      value: $search)
-    Picker(L10n.text("Transaction scope"), selection: $scope) {
-      Text(L10n.text("All transactions")).tag(BookingJournalScope.all)
-      if let groups = document.portfolioGroups, !groups.isEmpty {
-        Section(L10n.text("Account Groups")) {
-          ForEach(groups) { Text($0.name).tag(BookingJournalScope.group($0.id)) }
+    VStack(alignment: .leading, spacing: 12) {
+      SearchField(
+        placeholder: hidesFinancialValues
+          ? L10n.text("Name or ISIN") : L10n.text("Search transactions …"),
+        value: $search, maxWidth: .infinity)
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .top, spacing: 16) {
+          scopeFilter(document).frame(minWidth: 280, idealWidth: 420, maxWidth: .infinity)
+          kindFilter(document).frame(width: 220)
+          periodFilter.frame(width: 190)
         }
-      }
-      if !document.accounts.isEmpty {
-        Section(L10n.text("Accounts")) {
-          ForEach(document.accounts) {
-            Text(L10n.text("Account · %@", labels.account($0.id)))
-              .tag(BookingJournalScope.owner(.account($0.id)))
+        VStack(alignment: .leading, spacing: 12) {
+          scopeFilter(document)
+          HStack(alignment: .top, spacing: 16) {
+            kindFilter(document)
+            periodFilter
           }
         }
       }
-      if !portfolios.isEmpty {
-        Section(L10n.text("Portfolios")) {
-          ForEach(portfolios) {
-            Text(
-              L10n.text(
-                "Portfolio · %@", assetStatusLabel(labels.portfolio($0.id), retired: $0.retired))
-            )
-            .tag(BookingJournalScope.owner(.portfolio($0.id)))
+    }
+  }
+
+  private func scopeFilter(_ document: PortfolioDocument) -> some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(L10n.text("Accounts & Portfolios")).font(.caption).foregroundStyle(.secondary)
+      BookingScopePicker(document: document, scope: $scope)
+    }
+  }
+
+  private var periodFilter: some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(L10n.text("Period")).font(.caption).foregroundStyle(.secondary)
+      Picker(L10n.text("Period"), selection: $filterDates) {
+        Text(L10n.text("Entire period")).tag(false)
+        Text(L10n.text("Custom period")).tag(true)
+      }.labelsHidden().controlSize(.large).frame(height: 48)
+    }
+  }
+
+  private func kindFilter(_ document: PortfolioDocument) -> some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(L10n.text("Transaction type")).font(.caption).foregroundStyle(.secondary)
+      Picker(L10n.text("Type"), selection: $type) {
+        Text(L10n.text("All")).tag("")
+        Section(L10n.text("Transaction groups")) {
+          ForEach(BookingKindGroup.allCases) { group in Text(group.title).tag(group.rawValue) }
+        }
+        Section(L10n.text("Individual transaction types")) {
+          let kinds = Set(document.transactions.map(\.type)).sorted {
+            bookingLabel($0) < bookingLabel($1)
           }
+          if bookingCreationType(type) != nil && !kinds.contains(type) {
+            Text(bookingLabel(type)).tag(type)
+          }
+          ForEach(kinds, id: \.self) { Text(bookingLabel($0)).tag($0) }
         }
-      }
-    }.frame(maxWidth: 245)
-    Picker(L10n.text("Type"), selection: $type) {
-      Text(L10n.text("All")).tag("")
-      Section(L10n.text("Transaction groups")) {
-        ForEach(BookingKindGroup.allCases) { group in Text(group.title).tag(group.rawValue) }
-      }
-      Section(L10n.text("Individual transaction types")) {
-        let kinds = Set(document.transactions.map(\.type)).sorted {
-          bookingLabel($0) < bookingLabel($1)
-        }
-        if bookingCreationType(type) != nil && !kinds.contains(type) {
-          Text(bookingLabel(type)).tag(type)
-        }
-        ForEach(kinds, id: \.self) { Text(bookingLabel($0)).tag($0) }
-      }
-    }.frame(maxWidth: 200)
-    Toggle(L10n.text("Period"), isOn: $filterDates)
+      }.labelsHidden().controlSize(.large).frame(height: 48)
+    }
   }
 
   private func selectionBar(
