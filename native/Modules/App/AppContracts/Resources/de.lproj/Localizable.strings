@@ -1805,3 +1805,100 @@
 "The quote contains an invalid date or value. Review the quote history." = "Der Kurs enthält ein ungültiges Datum oder einen ungültigen Wert. Prüfe die Kurshistorie.";
 "This correction requires an unbooked Yahoo S&P 500 or NASDAQ 100 index with matching historical and latest sources." = "Diese Korrektur erfordert einen Yahoo-Index S&P 500 oder NASDAQ 100 ohne Buchungen mit übereinstimmenden Quellen für Historie und aktuellen Kurs.";
 "The replacement quotes do not cover the existing history completely. No changes were saved." = "Die Ersatzkurse decken die vorhandene Historie nicht vollständig ab. Es wurden keine Änderungen gespeichert.";
+
+// First-launch walkthrough
+"Welcome to Cockpit" = "Willkommen bei Cockpit";
+"One file. Your whole portfolio." = "Eine Datei. Dein gesamtes Portfolio.";
+"See what changed." = "Sieh, was sich verändert hat.";
+"Review before importing." = "Vor dem Import prüfen.";
+"Go beyond the balance." = "Mehr als nur der Kontostand.";
+"Make Cockpit yours." = "Starte mit deinem Portfolio.";
+"Understand your portfolio, from your first transaction to your next decision." = "Verstehe dein Portfolio – von der ersten Buchung bis zur nächsten Entscheidung.";
+"Create a local portfolio file, or open one you already have." = "Erstelle eine lokale Portfolio-Datei oder öffne eine vorhandene Datei.";
+"Switch between portfolio value and return. Choose a period to explore your performance." = "Wechsle zwischen Portfoliowert und Rendite. Wähle einen Zeitraum, um die Entwicklung zu untersuchen.";
+"Import PP XML, CSV or supported statement PDFs. Check destinations and duplicates before applying transactions." = "Importiere PP-XML, CSV oder unterstützte PDF-Abrechnungen. Prüfe Zielkonten, Depots und Dubletten, bevor du Buchungen übernimmst.";
+"Compare performance, inspect your asset mix and track payments. Build a dashboard for the views you use most." = "Vergleiche die Wertentwicklung, prüfe die Vermögensaufteilung und verfolge Zahlungen. Stelle häufig genutzte Ansichten in einem Dashboard zusammen.";
+"Create a portfolio file to start fresh, or open an existing Cockpit file." = "Erstelle eine Portfolio-Datei für den Einstieg oder öffne eine vorhandene Cockpit-Datei.";
+"Step %@ of %@" = "Schritt %@ von %@";
+"Explore with sample data. Your own files stay untouched." = "Entdecke die App mit Beispieldaten. Deine eigenen Dateien bleiben unverändert.";
+"About 2½ minutes" = "Etwa 2½ Minuten";
+"Already use Portfolio Performance? Import its XML after creating a file." = "Du nutzt bereits Portfolio Performance? Erstelle zuerst eine Datei und importiere danach die XML-Datei.";
+"Start with an empty file" = "Mit einer leeren Datei beginnen";
+"Continue with a Cockpit file" = "Mit einer Cockpit-Datei fortfahren";
+"To use Portfolio Performance data, create a file first, then import PP XML." = "Um Daten aus Portfolio Performance zu nutzen, erstelle zuerst eine Datei und importiere danach PP-XML.";
+"Hide values with the eye button. Back up your file from the File menu." = "Blende Beträge über das Augensymbol aus. Sichere deine Datei über das Menü „Ablage“.";
+"Replay this tour from Help." = "Du kannst die Tour im Hilfe-Menü erneut starten.";
+"My Portfolio" = "Mein Portfolio";
+"Cash and transactions" = "Guthaben und Buchungen";
+"Securities and holdings" = "Wertpapiere und Bestände";
+"Sample portfolio" = "Beispielportfolio";
+"Read-only sample portfolio" = "Schreibgeschütztes Beispielportfolio";
+"All values shown are sample data." = "Alle angezeigten Werte sind Beispieldaten.";
+"This tour does not import anything." = "Diese Tour importiert keine Daten.";
+"Start with one view. Explore the rest later." = "Beginne mit einer Ansicht. Entdecke die anderen später.";
+"Skip tour" = "Tour überspringen";
+"Start tour" = "Tour starten";
+"Finish tour" = "Tour abschließen";
+"Replay Tour" = "Tour erneut starten";
+"Example Equity Fund" = "Beispiel-Aktienfonds";
+"Example Account" = "Beispielkonto";
+"Example Portfolio" = "Beispieldepot";
+"Preview only" = "Nur Vorschau";
+"Selected" = "Ausgewählt";
+"Potential duplicates are initially deselected. Review their details before importing." = "Mögliche Dubletten sind zunächst abgewählt. Prüfe ihre Details vor dem Import.";
+"Sample preview unavailable" = "Beispielvorschau nicht verfügbar";
+"You can continue the tour or skip it and open your own portfolio." = "Du kannst die Tour fortsetzen oder überspringen und dein eigenes Portfolio öffnen.";
+"Back" = "Zurück";
+"Next" = "Weiter";
+"Asset Classes" = "Anlageklassen";
+"Cash" = "Bargeld";
+
+"Explore Cockpit directly in your own portfolio. Use the controls while the guide stays open." = "Lerne Cockpit direkt in deinem eigenen Portfolio kennen. Die Bedienelemente bleiben während der Tour nutzbar.";
+
+"Your portfolio is stored in a local file. Create or open one using the highlighted controls." = "Dein Portfolio liegt in einer lokalen Datei. Erstelle oder öffne sie über die hervorgehobenen Bedienelemente.";
+
+"Try a different period in the highlighted control. With transactions, the chart shows how your own portfolio changed." = "Probiere einen anderen Zeitraum im hervorgehobenen Bedienelement aus. Mit Buchungen zeigt das Diagramm die Entwicklung deines eigenen Portfolios.";
+
+"Choose PP XML, CSV or supported statement PDFs here. Review the preview and duplicates before applying changes to your portfolio." = "Wähle hier PP-XML, CSV oder unterstützte PDF-Abrechnungen. Prüfe die Vorschau und Dubletten, bevor du Änderungen in dein Portfolio übernimmst.";
+
+"Open Allocation in the sidebar to inspect your own asset mix. You can also explore Performance, Payments and Dashboards." = "Öffne die Vermögensaufteilung in der Seitenleiste. Dort siehst du deine eigene Verteilung. Erkunde auch Performance, Zahlungen und Dashboards.";
+
+"Try the eye button to hide amounts. Continue working here, and replay this guide from Help whenever you need it." = "Probiere die Augentaste aus, um Beträge auszublenden. Arbeite hier weiter und starte diese Tour bei Bedarf erneut über Hilfe.";
+
+"No portfolio file is open. Explore the empty views, or create or open your own file to use their actions." = "Es ist keine Portfoliodatei geöffnet. Erkunde die leeren Ansichten oder erstelle bzw. öffne deine eigene Datei, um ihre Funktionen zu nutzen.";
+
+"Show %@" = "%@ anzeigen";
+
+"Get to know your portfolio in a few simple steps. Try the controls as you go." = "Lerne dein Portfolio in wenigen Schritten kennen. Probiere die Funktionen direkt aus.";
+
+"Your portfolio lives in one local file. Create one, or open a file you already have." = "Dein Portfolio liegt in einer lokalen Datei. Erstelle eine neue oder öffne deine vorhandene Datei.";
+
+"See your progress over time. Try another period to explore your own performance." = "Entdecke deine Entwicklung. Wähle einen anderen Zeitraum und vergleiche die Performance deines Portfolios.";
+
+"Bring your transactions together. Choose a format, then review the preview before importing." = "Bringe deine Buchungen zusammen. Wähle ein Format und prüfe die Vorschau vor dem Import.";
+
+"Discover how your assets are distributed. Explore market values and your own classifications." = "Entdecke deine Vermögensaufteilung. Erkunde Marktwerte und deine eigenen Klassifizierungen.";
+
+"Your portfolio, your pace. Hide amounts with the eye button and replay this guide from Help." = "Dein Portfolio, dein Tempo. Blende Beträge über das Auge aus. Die Tour findest du jederzeit unter Hilfe.";
+
+"Your performance will appear here after your first transactions. For now, explore the empty overview." = "Hier siehst du später deine Entwicklung. Bis zu den ersten Buchungen bleibt die Übersicht leer.";
+
+"This is where you bring in your data. Open or create your own file when you are ready." = "Hier importierst du später deine Daten. Erstelle oder öffne deine eigene Datei, sobald du bereit bist.";
+
+"Your asset mix will appear here. No holdings yet? You can still explore the other sections." = "Hier erscheint später deine Vermögensaufteilung. Auch ohne Bestände kannst du die anderen Bereiche erkunden.";
+
+"A quick look around" = "Cockpit kennenlernen";
+
+"About 2 minutes" = "Etwa 2 Minuten";
+
+"At your own pace" = "In deinem Tempo";
+
+"Tried it" = "Ausprobiert";
+
+"Create your portfolio file …" = "Eigene Portfoliodatei erstellen …";
+
+"Not now" = "Später";
+
+"Let's go" = "Los geht’s";
+
+"This is your current portfolio. Use the File menu to open another file or make a backup." = "Du arbeitest in deinem eigenen Portfolio. Über Datei kannst du ein anderes öffnen oder ein Backup anlegen.";

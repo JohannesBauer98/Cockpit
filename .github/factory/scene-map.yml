@@ -98,7 +98,18 @@
     "allocation-comparison",
     "allocation-comparison-privacy",
     "quote-warnings",
-    "index-currency-repair"
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark",
+    "index-currency-repair",
+    "walkthrough-overview-month",
+    "walkthrough-overview-empty",
+    "walkthrough-finish-privacy"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -123,7 +134,18 @@
     "classification-editor-all",
     "classification-editor-privacy",
     "allocation-comparison",
-    "allocation-comparison-privacy"
+    "allocation-comparison-privacy",
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark",
+    "walkthrough-overview-month",
+    "walkthrough-overview-empty",
+    "walkthrough-finish-privacy"
   ],
   "native/Sources/CockpitApp/AppShell/Services/QuoteRefresh.swift": [
     "quote-warnings"
@@ -136,7 +158,52 @@
     "payments-matrix",
     "payments-matrix-privacy",
     "payments-matrix-narrow",
-    "payments-matrix-short"
+    "payments-matrix-short",
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-overview-empty",
+    "walkthrough-overview-month",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-finish-privacy",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark"
+  ],
+  "native/Sources/CockpitApp/Features/Walkthrough/*": [
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark",
+    "walkthrough-overview-month",
+    "walkthrough-overview-empty",
+    "walkthrough-finish-privacy"
+  ],
+  "native/Sources/CockpitApp/AppShell/Views/WalkthroughPresentation.swift": [
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-overview-empty",
+    "walkthrough-overview-month",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-finish-privacy",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark"
+  ],
+  "native/Sources/CockpitApp/AppShell/Services/WalkthroughCoordinator.swift": [
+    "walkthrough-welcome",
+    "walkthrough-finish"
+  ],
+  "native/Sources/CockpitApp/CockpitApp.swift": [
+    "walkthrough-welcome",
+    "walkthrough-finish"
   ],
   "native/Sources/CockpitApp/DesignSystem/EntityEditor.swift": [
     "index-currency-repair",
@@ -150,5 +217,69 @@
     "data-check",
     "quote-warnings",
     "index-currency-repair"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/Components/GuidanceHighlight.swift": [
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-overview-empty",
+    "walkthrough-overview-month",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-finish-privacy",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark"
+  ],
+  "native/Sources/CockpitApp/AppShell/Views/PortfolioSelectionPage.swift": [
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-overview-empty",
+    "walkthrough-overview-month",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-finish-privacy",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/Components/Analysis/OverviewPage.swift": [
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-overview-empty",
+    "walkthrough-overview-month",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-finish-privacy",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark"
+  ],
+  "native/Sources/CockpitApp/Features/Imports/Views/TransferPage.swift": [
+    "walkthrough-welcome",
+    "walkthrough-file",
+    "walkthrough-overview",
+    "walkthrough-overview-empty",
+    "walkthrough-overview-month",
+    "walkthrough-imports",
+    "walkthrough-analysis",
+    "walkthrough-finish",
+    "walkthrough-finish-privacy",
+    "walkthrough-overview-narrow",
+    "walkthrough-analysis-dark"
+  ],
+  "native/Sources/CockpitApp/Features/Analysis/Views/OverviewPage.swift": [
+    "overview",
+    "walkthrough-overview",
+    "walkthrough-overview-empty",
+    "walkthrough-overview-narrow",
+    "walkthrough-finish-privacy"
+  ],
+  "native/Sources/CockpitApp/Features/Allocation/Views/AllocationPage.swift": [
+    "allocation",
+    "walkthrough-analysis",
+    "walkthrough-analysis-dark"
   ]
 }

@@ -92,6 +92,7 @@ package struct PeriodPicker: View {
         .help(L10n.text("The first day of the custom reporting period"))
       }
     }
+    .guidanceTarget("period")
   }
 
   package init(model: FeatureModel) {

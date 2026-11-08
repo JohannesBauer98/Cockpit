@@ -2,6 +2,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import FeatureWalkthrough
 import PortfolioCore
 import PortfolioIO
 import PortfolioMarketData
@@ -22,6 +23,7 @@ if CommandLine.arguments.contains("--check-fresh-language") {
 }
 
 if CommandLine.arguments.contains("--check-english") {
+  try WalkthroughSmokeSuite.run()
   let quoteListing = Security(id: "listing", name: "NASDAQ 100", currency: "EUR",
     isin: "IE0000000001", ticker: "DEMO.DE")
   try require(quoteWarningIdentity(quoteListing)
