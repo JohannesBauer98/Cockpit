@@ -17,7 +17,11 @@
 
 ## What is Cockpit?
 
-Cockpit is a native Swift and SwiftUI application for tracking investments on macOS. Each portfolio lives in its own local SQLite file; no cloud storage or account is required. Import and export unencrypted Portfolio Performance 0.90.0 XML to move between applications. Financial calculations and import rules are checked against the original implementation within the [documented verification scope](docs/VERIFICATION.md). Cockpit is an independent project and is not affiliated with Portfolio Performance.
+Cockpit is an independent native reimplementation of [Portfolio Performance](https://www.portfolio-performance.info/) 0.90.0 for macOS. It combines a newly built SwiftUI interface with application logic reimplemented in Swift, using PP 0.90.0's functionality, financial rules and import behavior as the reference. Cockpit has been developed further on that foundation with its own interface, architecture and additional features.
+
+Each portfolio lives in its own local SQLite file; no cloud storage or account is required. Import and export unencrypted Portfolio Performance 0.90.0 XML to move between applications.
+
+Financial calculations and import rules are checked against the original PP 0.90.0 implementation within the [documented verification scope](docs/VERIFICATION.md). Full feature parity is not established; see [Coming from Portfolio Performance](#coming-from-portfolio-performance) for compatibility and migration limits. Cockpit is an independent project and is not affiliated with Portfolio Performance.
 
 ## Features
 
