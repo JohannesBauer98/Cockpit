@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Run focused development checks or build and launch an isolated debug app."""
+from __future__ import annotations
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+from native_toolchain import ROOT
+
+APP = ROOT / '.local/dev/Cockpit.app'
+MODULES = {'core', 'io', 'persistence', 'market', 'authentication', 'private'}
+
+
+def modules(value: str) -> str:
+    selected = set(value.split(','))
+    if not selected or not selected.issubset(MODULES):
+        raise argparse.ArgumentTypeError('Choose comma-separated modules: ' + ','.join(sorted(MODULES)))
+    return ','.join(sorted(selected))
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = parser.add_subparsers(dest='action', required=True)
+    check = actions.add_parser('check', help='Run selected checks; default: all native modules')
+    selection = check.add_mutually_exclusive_group()
+    selection.add_argument('--modules', type=modules, help='Native modules, e.g. io,persistence')
+    selection.add_argument('--affected', action='store_true', help='Use the existing ownership policy for changed paths')
+    check.add_argument('--base', help='With --affected, plan committed changes since this base instead of local edits')
+    check.add_argument('--views', action='store_true', help='Run app logic checks in all language modes')
+    check.add_argument('--tooling', action='store_true', help='Run Python build and release tooling tests')
+    actions.add_parser('build', help='Build the debug app without launching it')
+    launch = actions.add_parser('open', help='Build and open the debug app with isolated data')
+    verify = actions.add_parser('verify', help='Run all debug checks and build the app once for feature completion')
+    verify.add_argument('--open', action='store_true', help='Also open the app for a visible smoke test')
+    for command in (launch, verify):
+        command.add_argument('--data-directory', type=Path,
+                             help='Reuse a development data directory under .local (default: a fresh directory)')
+    args = parser.parse_args(argv)
+    if args.action == 'check' and args.base and not args.affected:
+        parser.error('--base requires --affected')
+    if getattr(args, 'data_directory', None) is not None:
+        args.data_directory = args.data_directory.resolve()
+        if not args.data_directory.is_relative_to((ROOT / '.local').resolve()):
+            parser.error('--data-directory must be under this checkout\'s .local directory')
+        if args.action == 'verify' and not args.open:
+            parser.error('--data-directory requires --open')
+    environment = dict(os.environ)
+    if args.action == 'verify' or (args.action == 'check' and args.affected):
+        for selector in ('PP_CHECK_MODULES', 'PP_CHECK_SUITES', 'PP_VIEW_SUITES'):
+            environment.pop(selector, None)
+        environment['PP_LOCAL_OAUTH_CHECK'] = '1'
+    elif args.action == 'check' and args.modules:
+        environment['PP_CHECK_MODULES'] = args.modules
+
+    def run(name: str, arguments: list[str]) -> None:
+        print(name + ' …', flush=True)
+        started = time.perf_counter()
+        try:
+            subprocess.run(arguments, cwd=ROOT, env=environment, check=True)
+        finally:
+            print(f'{name}: {time.perf_counter() - started:.2f}s', flush=True)
+
+    py = sys.executable
+    native = args.action == 'verify'
+    views = args.action == 'verify'
+    tooling = args.action == 'verify'
+    if args.action == 'check':
+        native = bool(args.modules) or not (args.views or args.tooling or args.affected)
+        views, tooling = args.views, args.tooling
+        if args.affected:
+            command = [py, 'tools/affected-checks.py', '--matrix']
+            if args.base:
+                command += ['--base', args.base]
+            plan = json.loads(subprocess.check_output(command, cwd=ROOT, text=True))
+            selected = set()
+            for item in plan['include']:
+                selected.update(filter(None, item['module'].split(',')))
+                views = views or item['views']
+            native, tooling = bool(selected), True
+            if selected:
+                environment['PP_CHECK_MODULES'] = modules(','.join(selected))
+            print(f"Selected modules: {','.join(sorted(selected)) or '(none)'}; views: {views}", flush=True)
+    if native:
+        run('Native checks (debug)', [py, 'tools/check-native.py'])
+    if views:
+        run('View checks (debug)', [py, 'native/UITests/check.py'])
+    if tooling:
+        run('Tooling tests', [py, '-m', 'unittest', 'discover', '-s', 'tools', '-p', 'test_*.py'])
+    if args.action in {'build', 'open', 'verify'}:
+        run('App build (debug)', [py, 'tools/build-native.py', '--debug', '--output', str(APP)])
+    if args.action == 'open' or (args.action == 'verify' and args.open):
+        local = ROOT / '.local'
+        local.mkdir(exist_ok=True)
+        data = args.data_directory or Path(tempfile.mkdtemp(prefix='smoke.', dir=local))
+        data.mkdir(parents=True, exist_ok=True)
+        print(f'Development data: {data}', flush=True)
+        run('Open app', ['open', '-n', '--env', f'COCKPIT_DATA_DIR={data}', str(APP)])
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(error.returncode)
