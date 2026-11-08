@@ -47,9 +47,13 @@ try:
             archive.write(source, 'Cockpit-Quellcode/' + relative)
     shutil.copy2(ReferenceCase('evidence/checkpoint').file('metadata/native-checkpoint.json'), destination / 'Verification.json')
     shutil.copy2(ROOT / 'docs/QUICKSTART.md', destination / 'Quickstart.md')
+    shutil.copy2(ROOT / 'docs/macos-first-launch.txt', destination / 'macOS First Launch.txt')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     (destination / 'Start Here.txt').write_text(
         'Cockpit for macOS\n\n'
+        'This build is ad hoc signed and is not notarized by Apple. '
+        'If macOS blocks the first launch, read macOS First Launch.txt for the explanation '
+        'and Open Anyway instructions.\n\n'
         'Open Cockpit.app and choose a portfolio. The suggested directory for new files is '
         '~/Library/Application Support/Cockpit/Portfolios/\n\n'
         'Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. '
