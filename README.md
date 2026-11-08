@@ -47,11 +47,11 @@ Screenshots use example data in an isolated database. Click an image to inspect 
 
 ## Downloads
 
-Download **Cockpit 0.4.1** from [Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest):
+Download **Cockpit 0.4.2** from [Releases](https://github.com/JohannesBauer98/Cockpit/releases/latest):
 
-- [Apple Silicon DMG](https://github.com/JohannesBauer98/Cockpit/releases/download/0.4.1/Cockpit-macOS-arm64.dmg)
-- [Matching source archive](https://github.com/JohannesBauer98/Cockpit/releases/download/0.4.1/Cockpit-Quellcode.zip)
-- [Release notes](https://github.com/JohannesBauer98/Cockpit/releases/tag/0.4.1)
+- [Apple Silicon DMG](https://github.com/JohannesBauer98/Cockpit/releases/download/0.4.2/Cockpit-macOS-arm64.dmg)
+- [Matching source archive](https://github.com/JohannesBauer98/Cockpit/releases/download/0.4.2/Cockpit-Quellcode.zip)
+- [Release notes](https://github.com/JohannesBauer98/Cockpit/releases/tag/0.4.2)
 
 ## Installation
 

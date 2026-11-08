@@ -10,8 +10,8 @@ import subprocess
 from native_icon import verified_app_icon
 from native_toolchain import ROOT, macos_sdk, swift_environment, swiftpm_command
 
-DEFAULT_VERSION = "0.4.1"
-DEFAULT_BUILD_NUMBER = "0.4.1"
+DEFAULT_VERSION = "0.4.2"
+DEFAULT_BUILD_NUMBER = "0.4.2"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--debug", action="store_true")

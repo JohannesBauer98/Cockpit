@@ -1,15 +1,15 @@
 {
-  "checkedAt": "2026-11-08T10:43:47.908116+00:00",
-  "runId": "20261108T102814Z-3bcfe260",
+  "checkedAt": "2026-11-08T12:05:06.456589+00:00",
+  "runId": "20261108T115146Z-a68f1ef6",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "e1f91aea292f263d90e25375f91bd37424b142044682ad59cccbba30be3ef3d2",
+  "sourceTreeSha256": "d9d646ed7f39dcc01cff8dbfc3f0cbe149e610a0d84b19cb7c666580076b28a3",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded",
-  "appVersion": "0.4.1",
-  "appBuildNumber": "0.4.1",
-  "releaseBinarySha256": "87bdd941ef64f11a2a33ec251e9b35887ca277be93417dd4f2af9d0e5f6fddae",
-  "releaseInfoPlistSha256": "bb743ee2ab4b74f90cd7709119601fab840d6e4dd90051f4f6ad1176ef3dcdd3",
+  "appVersion": "0.4.2",
+  "appBuildNumber": "0.4.2",
+  "releaseBinarySha256": "ce7a2b693f02f5cc571c963e0a88c23df071b05fe600daf0e30ceea3f8085014",
+  "releaseInfoPlistSha256": "61f77955df0023cd35ee095105c3bf26be427329801254677af766d4e829d5ab",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
@@ -21,7 +21,7 @@
     "authentication": 7,
     "privateOriginalComparisons": 0
   },
-  "nativeViewAssertions": 1777,
+  "nativeViewAssertions": 1784,
   "optimizedNativeChecks": {
     "total": 37762,
     "core": 1340,
@@ -36,37 +36,37 @@
   ],
   "logs": {
     "release-tool-tests": {
-      "path": ".local/releases/20261108T102814Z-3bcfe260/release-tool-tests.log",
-      "sha256": "88050142d098c1bb48c7c4bb4a4bee25438c30ee6aa52dc08919f658ca7e522a",
+      "path": ".local/releases/20261108T115146Z-a68f1ef6/release-tool-tests.log",
+      "sha256": "3a1c4cd02a1576f2aafd89a805ce14566da40f26587c010179bb2611fcfbc795",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261108T102814Z-3bcfe260/native-checks.log",
-      "sha256": "3b03e15403d21283905d257cb18b7a9462a0e2bb62a641eabed56500550defaf",
+      "path": ".local/releases/20261108T115146Z-a68f1ef6/native-checks.log",
+      "sha256": "984b365e089aeb1b1036fa7ec358ad7280a1b4c3f035a089685c38bbe0d14fca",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261108T102814Z-3bcfe260/optimized-native-checks.log",
-      "sha256": "eec32d6c45b250e1e38c5b600b59d4bcd75c8caeb1630e755fae25687032535c",
+      "path": ".local/releases/20261108T115146Z-a68f1ef6/optimized-native-checks.log",
+      "sha256": "fb42cd110fa37808245d84c7aa68be2d6c5a4563b9cf54a4f14349a379be4346",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261108T102814Z-3bcfe260/view-checks.log",
-      "sha256": "9799f147af4c72ba1c96b6537b6ab010f829ddd91f38ff62f0d50d05a189968b",
+      "path": ".local/releases/20261108T115146Z-a68f1ef6/view-checks.log",
+      "sha256": "bd6d17e976625629b357fdca9a101913886d2f04e922c5934eba16cd709306b0",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261108T102814Z-3bcfe260/release-build.log",
-      "sha256": "871096cf693286d8cee7c6eba23f99a9590b30126ee3c52f0ceb68258d68a185",
+      "path": ".local/releases/20261108T115146Z-a68f1ef6/release-build.log",
+      "sha256": "78d0dde3b696a429b6cb8856b453426e998cbf42dc754ec4f1b00e91f187857d",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261108T102814Z-3bcfe260/signature.log",
+      "path": ".local/releases/20261108T115146Z-a68f1ef6/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "d93fbc564bb2553db6ee9883847364e06568d5a11621dfa3f6688fe502fa44f4",
+  "verificationInputsSha256": "9380e75e5a0a177320584e4ebca9058fc6bff4e534fbcdabebd6e34905f5a0e2",
   "exampleXmlSha256": "cc9c81fbb9b26ee0c189d15df3d9193c2cf042439ba06d6f74079aa8eca5b547",
   "optionalInputSha256": {},
   "limitations": [
