@@ -42,9 +42,7 @@ The executable Swift suite and headless view checks work with the local Command 
 
 ## Interface conventions
 
-Pass new English display strings through `L10n.text` and add German translations to the app resource catalog. New installations use English. Choose English or German under **Settings → General → Language**, then relaunch to apply the setting. The language setting applies across portfolio files. Preserve file-format tokens, incoming strings, and external-provider values at their original boundaries.
-
-Use the shared `FinancialValue` and `FinancialContent` components when introducing confidential values. The privacy toggle masks absolute balances and amounts across windows. Relative charts can remain visible without amount axes or absolute tooltips. Editors with masked financial inputs cannot save. Exports retain the original values.
+Follow the [UI guidelines](UI_GUIDELINES.md) for shared components, interaction patterns, localization, financial privacy, and the UI change checklist.
 
 ## Build and package a release candidate
 
