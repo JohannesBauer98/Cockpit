@@ -27,6 +27,28 @@ func runMarketDataChecks() throws -> Int {
   try require(
     try parseKrakenQuotes(kraken, pair: "XBTEUR").prices[0].value == "98765.4321",
     "Kraken-Alias und Schlusskursfeld")
+  let krakenQuotes = try parseKrakenQuotes(kraken, pair: "XXBTZEUR")
+  try require(
+    krakenQuotes.warnings.isEmpty,
+    "Successful Kraken updates do not report the provider history limit as a warning")
+  let krakenSecurity = Security(
+    id: "kraken-history", name: "Bitcoin EUR", currency: "EUR", ticker: "XXBTZEUR",
+    feed: "KRAKEN", prices: [.init(date: "2016-01-01", value: "400")])
+  var updatedKraken = krakenSecurity
+  try mergeDownloadedQuotes(
+    krakenQuotes, snapshot: krakenSecurity, into: &updatedKraken, today: "2025-01-02")
+  try require(
+    updatedKraken.prices == [
+      .init(date: "2016-01-01", value: "400"),
+      .init(date: "2025-01-02", value: "98765.4321"),
+    ],
+    "Kraken updates preserve stored history from 2016 and add the returned prices")
+  rejected = false
+  do {
+    _ = try parseKrakenQuotes(
+      Data(#"{"error":["EQuery:Unknown asset pair"],"result":{}}"#.utf8), pair: "XXBTZEUR")
+  } catch { rejected = true }
+  try require(rejected, "Actual Kraken provider errors remain visible")
   let coin = Data(#"{"prices":[[1735812000000,123.45678901]]}"#.utf8)
   try require(
     try parseCoinGeckoQuotes(coin).prices[0].value == "123.45678901",
@@ -260,7 +282,7 @@ func runMarketDataChecks() throws -> Int {
     newHistory.prices == unscale(mergeOracle.quotes),
     "Automatischer Kursabruf bewahrt alte Werte, ersetzt Nullen/letzten Tag und ignoriert Zukunftskurse wie PP"
   )
-  return 46 + (try runECBQuoteChecks()) + (try runEurostatQuoteChecks()) + (try runLatestQuoteChecks())
+  return 49 + (try runECBQuoteChecks()) + (try runEurostatQuoteChecks()) + (try runLatestQuoteChecks())
 }
 
 struct MarketDataCheckSuite: CheckSuite {
