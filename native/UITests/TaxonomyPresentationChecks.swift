@@ -26,15 +26,15 @@ import PortfolioCore
   let distribution = TaxonomyDistribution(balanced)
   try require(
     distribution.canChart && distribution.categoryCount == 7,
-    "The distribution counts zero-value categories without drawing zero-size slices")
+    "The distribution counts zero-value categories for the shared legends")
   try require(
-    distribution.segments.count == 5
+    distribution.segments.count == 7
       && distribution.segments.reduce(Decimal.zero, { $0 + $1.value }) == 100,
-    "The distribution groups small categories and preserves the portfolio total")
+    "The distribution retains every category in tree order and preserves the portfolio total")
   try require(
     distribution.segments.first?.colorIndex == 0
-      && distribution.segments.last?.colorIndex == nil,
-    "Chart category colors stay tied to tree order and Other uses a neutral color")
+      && distribution.segments.last?.colorIndex == 6,
+    "Chart category colors stay tied to tree order, including zero-value categories")
   let overlapping = Classification(
     id: "root", name: "Root",
     children: [
@@ -94,4 +94,54 @@ import PortfolioCore
   try require(
     L10n.text("Current Distribution") == "Aktuelle Verteilung"
       && L10n.text("%@ pp", "−10,00") == "−10,00 PP", "New allocation copy is localized")
+
+  var taxonomy = Taxonomy(
+    id: "tax", name: "Targets",
+    root: Classification(
+      id: "root", name: "Root",
+      children: [
+        Classification(
+          id: "category-0", name: "Equity", weight: "7000",
+          children: [Classification(id: "nested", name: "Nested", weight: "10000")]),
+        Classification(id: "category-1", name: "Cash", weight: "2000"),
+        Classification(id: "category-2", name: "Zero", weight: "0"),
+      ]))
+  let target = TaxonomyDistribution(target: taxonomy)
+  try require(
+    target.canChart && target.total == 100 && target.assignedTargetWeight == 90
+      && target.segments.map(\.value) == [70, 20, 0, 10]
+      && target.warning?.contains("10,00") == true,
+    "A 90% target shows the exact saved top-level weights, zero-weight categories and a gray 10% remainder without normalization"
+  )
+  try require(
+    target.segments.prefix(3).map(\.colorIndex) == distribution.segments.prefix(3).map(\.colorIndex)
+      && target.segments.last?.colorIndex == nil,
+    "Actual and target colors agree and the unallocated target has a neutral color")
+  taxonomy.root.children[1].weight = "3000"
+  let full = TaxonomyDistribution(target: taxonomy)
+  try require(
+    full.canChart && full.assignedTargetWeight == 100 && full.segments.count == 3
+      && full.warning == nil,
+    "A complete target has no artificial remainder or warning")
+  taxonomy.root.children[1].weight = "4000"
+  let excessive = TaxonomyDistribution(target: taxonomy)
+  try require(
+    !excessive.canChart && excessive.assignedTargetWeight == 110
+      && excessive.warning?.contains("100 %,") == true,
+    "Excessive targets are explained instead of silently rescaled")
+  for weight in [nil, "invalid", "-100"] as [String?] {
+    taxonomy.root.children[1].weight = weight
+    let invalid = TaxonomyDistribution(target: taxonomy)
+    try require(
+      !invalid.canChart && invalid.warning != nil,
+      "Missing or invalid target weights have an explicit unavailable state")
+  }
+  taxonomy.root.children = []
+  let empty = TaxonomyDistribution(target: taxonomy)
+  try require(
+    empty.canChart && empty.assignedTargetWeight == 0 && empty.segments.map(\.value) == [100],
+    "An empty classification has a fully unallocated target")
+  try require(
+    L10n.text("Desired Distribution") == "Gewünschte Verteilung",
+    "The desired distribution is localized")
 }

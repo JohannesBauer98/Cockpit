@@ -254,16 +254,17 @@ package struct AllocationPage: View {
       if let selected {
         if completed == AnalysisKey(model, selection: selected.id), let allocation {
           TaxonomySummary(allocation: allocation)
+          classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
           ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: WorkbenchStyle.pageSpacing) {
               TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected).frame(
-                minWidth: 480)
-              classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
-                .frame(minWidth: 430)
+                minWidth: 450)
+              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected, isTarget: true)
+                .frame(minWidth: 450)
             }
             VStack(spacing: WorkbenchStyle.pageSpacing) {
               TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected)
-              classificationPanel(taxonomies, selected: selected, hiddenAssets: hiddenAssets)
+              TaxonomyDistributionPanel(allocation: allocation, taxonomy: selected, isTarget: true)
             }
           }
         } else {
@@ -318,33 +319,25 @@ package struct AllocationPage: View {
   ) -> some View {
     Panel {
       VStack(alignment: .leading, spacing: 10) {
-        PanelTitle(
-          title: L10n.text("Classifications"),
-          subtitle: L10n.text("Categories, target weights and assignments")
-        ) {
-          Button {
-            editor = EditableItem(row: nil)
-          } label: {
-            Label(L10n.text("Add"), systemImage: "plus")
-          }.buttonStyle(.borderedProminent).tint(WorkbenchStyle.teal)
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 16) {
+            if let selected { classificationPicker(taxonomies, selected: selected) }
+            Spacer(minLength: 0)
+            addClassificationButton
+          }
+          VStack(alignment: .leading, spacing: 10) {
+            if let selected { classificationPicker(taxonomies, selected: selected) }
+            addClassificationButton
+          }
         }
         if let selected {
-          HStack {
-            Picker(
-              L10n.text("Classification"),
-              selection: Binding(get: { selected.id }, set: { taxonomyId = $0 })
-            ) {
-              ForEach(taxonomies) { Text($0.name).tag($0.id) }
-            }.frame(maxWidth: 330)
-            Button {
-              editor = EditableItem(row: selected)
-            } label: {
-              Label(L10n.text("Edit"), systemImage: "pencil")
-            }
-          }
-          CategoryBranch(
-            category: selected.root, names: ledgerNames(model.document),
-            hiddenAssets: hiddenAssets, root: true)
+          DisclosureGroup(L10n.text("Categories and Assignments")) {
+            CategoryBranch(
+              category: selected.root, names: ledgerNames(model.document),
+              hiddenAssets: hiddenAssets, root: true
+            )
+            .padding(.top, 8)
+          }.font(.subheadline)
         } else {
           EmptyPanel(
             L10n.text("No Classifications"),
@@ -354,6 +347,30 @@ package struct AllocationPage: View {
           )
         }
       }.padding(WorkbenchStyle.panelInset)
+    }
+  }
+
+  private var addClassificationButton: some View {
+    Button {
+      editor = EditableItem(row: nil)
+    } label: {
+      Label(L10n.text("Add"), systemImage: "plus")
+    }.buttonStyle(.borderedProminent).tint(WorkbenchStyle.teal)
+  }
+
+  private func classificationPicker(_ taxonomies: [Taxonomy], selected: Taxonomy) -> some View {
+    HStack(spacing: 12) {
+      Picker(
+        L10n.text("Classification"),
+        selection: Binding(get: { selected.id }, set: { taxonomyId = $0 })
+      ) {
+        ForEach(taxonomies) { Text($0.name).tag($0.id) }
+      }.frame(maxWidth: 330)
+      Button {
+        editor = EditableItem(row: selected)
+      } label: {
+        Label(L10n.text("Edit Classification"), systemImage: "pencil")
+      }
     }
   }
 
