@@ -14,7 +14,10 @@ def ownership():
     modules = json.loads((ROOT / 'factory/ownership.json').read_text())['modules']
     for module in modules:
         selected = set(filter(None, module['checks']['PP_CHECK_MODULES'].split(',')))
-        if not selected.issubset(ALL) or module['risk'] not in ('normal', 'high'):
+        views = module.get('view_checks', False)
+        empty_gate = not selected and not views and module['risk'] != 'high' and module['id'] != 'docs.prose'
+        if (not selected.issubset(ALL) or module['risk'] not in ('normal', 'high')
+                or type(views) is not bool or empty_gate):
             raise ValueError(f"Invalid check policy for {module['id']}")
     return modules
 
