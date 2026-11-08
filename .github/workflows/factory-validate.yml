@@ -13,8 +13,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Check policy, pin and screenshot tooling
+        # Pull requests run these once in native.yml's Linux tooling gate.
+        if: github.event_name != 'pull_request'
         run: |
-          node --test .github/factory/policy.test.cjs
+          node --test .github/factory/*.test.cjs
           python3 -m unittest discover -s tools -p 'test_software_factory.py'
           python3 -m unittest discover -s tools -p 'test_capture_screenshots.py'
       - name: Compile with the pinned gh-aw release and verify committed locks
