@@ -5,7 +5,7 @@ import Foundation
 import PortfolioCore
 import SwiftUI
 
-/// A chart-only partition of the existing report. Never recomputes valuations or targets.
+/// A chart-only partition of scoped actual values or saved top-level target weights.
 package struct TaxonomyDistribution {
   package struct Segment: Identifiable {
     package let id: String
@@ -29,8 +29,12 @@ package struct TaxonomyDistribution {
   package let total: Decimal?
   package let categoryCount: Int
   package let canChart: Bool
+  package let assignedTargetWeight: Decimal?
+  package let warning: String?
 
   package init(_ allocation: TaxonomyAllocation, hasOverlappingAssignments: Bool = false) {
+    assignedTargetWeight = nil
+    warning = nil
     let categories = allocation.items.filter { $0.depth == 1 }
     categoryCount = categories.count
     total = WorkbenchFormat.decimal(allocation.totalValue)
@@ -42,21 +46,53 @@ package struct TaxonomyDistribution {
       canChart = false
       return
     }
-    var parts = categories.enumerated().compactMap { index, row -> Segment? in
-      guard values[index] > 0 else { return nil }
-      return Segment(id: row.id, name: row.name, value: values[index], colorIndex: index)
-    }.sorted { $0.value == $1.value ? $0.id < $1.id : $0.value > $1.value }
+    var parts = categories.enumerated().map { index, row in
+      Segment(id: row.id, name: row.name, value: values[index], colorIndex: index)
+    }
     let remainder = total - values.reduce(0, +)
-    let grouped = parts.dropFirst(4).reduce(remainder) { $0 + $1.value }
-    parts = Array(parts.prefix(4))
-    if grouped > 0 {
+    if remainder > 0 {
       parts.append(
         Segment(
-          id: "distribution-other", name: L10n.text("Other / Unassigned"), value: grouped,
+          id: "distribution-other", name: L10n.text("Other / Unassigned"), value: remainder,
           colorIndex: nil))
     }
     segments = parts
     canChart = !parts.isEmpty
+  }
+
+  package init(target taxonomy: Taxonomy) {
+    let categories = taxonomy.root.children
+    categoryCount = categories.count
+    total = 100
+    let weights = categories.compactMap { WorkbenchFormat.decimal($0.weight).map { $0 / 100 } }
+    guard weights.count == categories.count, weights.allSatisfy({ $0 >= 0 }) else {
+      segments = []
+      assignedTargetWeight = nil
+      canChart = false
+      warning = L10n.text("Complete the missing or invalid target weights to display the chart.")
+      return
+    }
+    let assigned = weights.reduce(Decimal.zero, +)
+    assignedTargetWeight = assigned
+    var parts = categories.enumerated().map { index, category in
+      Segment(id: category.id, name: category.name, value: weights[index], colorIndex: index)
+    }
+    if assigned < 100 {
+      let remainder = 100 - assigned
+      parts.append(
+        Segment(id: "distribution-other", name: L10n.text("Not Yet Allocated"), value: remainder))
+      warning = L10n.text(
+        "%@ target weight still open",
+        WorkbenchFormat.percent(NSDecimalNumber(decimal: remainder).doubleValue))
+    } else if assigned > 100 {
+      warning = L10n.text(
+        "Target weights total %@. Reduce them to 100%% to display the chart.",
+        WorkbenchFormat.percent(NSDecimalNumber(decimal: assigned).doubleValue))
+    } else {
+      warning = nil
+    }
+    segments = parts
+    canChart = assigned <= 100
   }
 
   package static func hasOverlappingAssignments(_ root: Classification) -> Bool {
@@ -127,21 +163,35 @@ package struct TaxonomySummary: View {
 package struct TaxonomyDistributionPanel: View {
   package let allocation: TaxonomyAllocation
   package let taxonomy: Taxonomy
+  package var isTarget = false
+
+  // Reserve the same legend space in both cards, including a possible target remainder and notice.
+  private var chartAreaHeight: CGFloat {
+    max(244, CGFloat(taxonomy.root.children.count + 1) * 28 + 44)
+  }
 
   package var body: some View {
-    let distribution = TaxonomyDistribution(
-      allocation,
-      hasOverlappingAssignments: TaxonomyDistribution.hasOverlappingAssignments(taxonomy.root))
+    let distribution =
+      isTarget
+      ? TaxonomyDistribution(target: taxonomy)
+      : TaxonomyDistribution(
+        allocation,
+        hasOverlappingAssignments: TaxonomyDistribution.hasOverlappingAssignments(taxonomy.root))
     Panel {
       VStack(alignment: .leading, spacing: 16) {
-        PanelTitle(L10n.text("Current Distribution"))
-        FinancialContent(minHeight: 244) {
+        PanelTitle(
+          isTarget ? L10n.text("Desired Distribution") : L10n.text("Current Distribution"),
+          isTarget
+            ? L10n.text("Your target weights for the top-level categories.")
+            : L10n.text("How your assets are allocated today."))
+        FinancialContent(minHeight: chartAreaHeight) {
           if distribution.canChart {
             ViewThatFits(in: .horizontal) {
               HStack(spacing: 18) {
-                ring(distribution).frame(width: 224)
+                ring(distribution).frame(width: 210)
                 legend(distribution).frame(minWidth: 170)
               }
+              .frame(minHeight: chartAreaHeight)
               VStack(spacing: 16) {
                 ring(distribution).frame(maxWidth: 224)
                 legend(distribution)
@@ -150,11 +200,12 @@ package struct TaxonomyDistributionPanel: View {
           } else {
             EmptyPanel(
               L10n.text("Distribution Unavailable"),
-              L10n.text(
-                "A distribution requires complete, nonnegative category values without overlaps."),
+              distribution.warning
+                ?? L10n.text(
+                  "A distribution requires complete, nonnegative category values without overlaps."),
               symbol: "chart.pie"
             )
-            .frame(minHeight: 244)
+            .frame(minHeight: chartAreaHeight)
           }
         }
       }.padding(WorkbenchStyle.panelInset)
@@ -163,18 +214,23 @@ package struct TaxonomyDistributionPanel: View {
 
   private func ring(_ distribution: TaxonomyDistribution) -> some View {
     AllocationRingChart(
-      slices: distribution.segments.map {
+      slices: distribution.segments.filter { $0.value > 0 }.map {
         AllocationRingChart.Slice(id: $0.id, title: $0.name, amount: $0.value, color: $0.color)
-      }, currency: allocation.currency, title: L10n.text("Current Distribution"),
-      totalLabel: L10n.text("Portfolio Value"), height: 244, emphasizesTotal: true)
+      }, currency: allocation.currency,
+      title: isTarget ? L10n.text("Desired Distribution") : L10n.text("Current Distribution"),
+      totalLabel: isTarget ? L10n.text("Target Weight Assigned") : L10n.text("Portfolio Value"),
+      height: 244, emphasizesTotal: true, displaysPercentages: isTarget,
+      centerValue: distribution.assignedTargetWeight.map {
+        WorkbenchFormat.percent(NSDecimalNumber(decimal: $0).doubleValue)
+      })
   }
 
   private func legend(_ distribution: TaxonomyDistribution) -> some View {
-    VStack(spacing: 14) {
+    VStack(alignment: .leading, spacing: 12) {
       ForEach(distribution.segments) { segment in
         HStack(spacing: 8) {
           Circle().fill(segment.color).frame(width: 9, height: 9).accessibilityHidden(true)
-          Text(segment.name).lineLimit(2)
+          Text(segment.name).lineLimit(2).help(segment.name)
           Spacer(minLength: 8)
           Text(
             WorkbenchFormat.percent(
@@ -182,15 +238,24 @@ package struct TaxonomyDistributionPanel: View {
                 NSDecimalNumber(decimal: segment.value / $0 * 100).doubleValue
               }
             )
-          ).monospacedDigit().lineLimit(1)
+          ).monospacedDigit().fixedSize(horizontal: true, vertical: false)
         }.font(.subheadline).accessibilityElement(children: .combine)
+      }
+      if let warning = distribution.warning {
+        Label(warning, systemImage: "info.circle")
+          .font(.caption).foregroundStyle(WorkbenchStyle.gold)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(8)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .background(WorkbenchStyle.gold.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
       }
     }.frame(maxWidth: .infinity)
   }
 
-  package init(allocation: TaxonomyAllocation, taxonomy: Taxonomy) {
+  package init(allocation: TaxonomyAllocation, taxonomy: Taxonomy, isTarget: Bool = false) {
     self.allocation = allocation
     self.taxonomy = taxonomy
+    self.isTarget = isTarget
   }
 }
 

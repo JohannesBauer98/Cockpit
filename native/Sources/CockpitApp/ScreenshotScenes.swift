@@ -18,7 +18,7 @@ import SwiftUI
     let section: AppSection?
     var size: NSSize {
       NSSize(
-        width: id == "walkthrough-overview-narrow" ? 1080 : id == "payments-matrix-narrow" ? 1060 : 1360,
+        width: id == "walkthrough-overview-narrow" ? 1080 : id == "payments-matrix-narrow" || id == "allocation-comparison-narrow" ? 1060 : 1360,
         height: id == "walkthrough-overview-narrow" ? 700 : id.hasPrefix("allocation-comparison") ? 1300
           : id.hasPrefix("classification-picker") ? 1100 : 900)
     }
@@ -39,7 +39,8 @@ import SwiftUI
     + ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
       Scene(id: $0, section: .groups)
     }
-    + ["allocation-comparison", "allocation-comparison-privacy"].map {
+    + ["allocation-comparison", "allocation-comparison-privacy", "allocation-comparison-dark",
+       "allocation-comparison-narrow", "allocation-comparison-open", "allocation-comparison-excessive"].map {
       Scene(id: $0, section: .allocation)
     }
     + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
@@ -149,6 +150,11 @@ import SwiftUI
         document.taxonomies[0].root.children += (3...8).map { index in
           Classification(id: "screenshot-category-\(index)",
             name: L10n.text("Category") + " \(index)", weight: "0")
+        }
+        if scene.id == "allocation-comparison-open" {
+          document.taxonomies[0].root.children[1].weight = "2000"
+        } else if scene.id == "allocation-comparison-excessive" {
+          document.taxonomies[0].root.children[1].weight = "4000"
         }
       }
       if scene.section == .groups, document.portfolioGroups?.isEmpty != false {
