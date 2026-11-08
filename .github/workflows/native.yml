@@ -69,7 +69,7 @@ jobs:
           node --test .github/factory/*.test.cjs
 
   native:
-    name: Native checks (${{ matrix.module }})
+    name: Native checks (${{ matrix.module || 'presentation' }})
     needs: [plan, tooling]
     if: needs.plan.outputs.native-required == 'true'
     strategy:
@@ -111,6 +111,12 @@ jobs:
       - name: Build and verify the debug application
         if: ${{ !matrix.package }}
         run: python3 tools/build-native.py --debug
+      - name: Check optimized native rules for a release tag
+        if: github.ref_type == 'tag'
+        env:
+          PP_LOCAL_OAUTH_CHECK: '1'
+          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
+        run: python3 tools/check-native.py --configuration release
       - name: Build and verify the Apple Silicon disk image
         if: matrix.package
         shell: bash
@@ -121,12 +127,6 @@ jobs:
             version_args=(--version "${GITHUB_REF_NAME#v}")
           fi
           python3 tools/build-dmg.py "${version_args[@]}"
-      - name: Check optimized native rules for a release tag
-        if: github.ref_type == 'tag'
-        env:
-          PP_LOCAL_OAUTH_CHECK: '1'
-          COCKPIT_EXAMPLE_XML: reference/synthetic.xml
-        run: python3 tools/check-native.py --configuration release
       - name: Archive the matching application sources
         if: matrix.package
         run: |
