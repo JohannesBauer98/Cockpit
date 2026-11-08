@@ -120,7 +120,6 @@ public func parseKrakenQuotes(_ data: Data, pair: String) throws -> QuoteResult 
   }
   return QuoteResult(
     prices: normalizedPrices,
-    warnings: ["Kraken stellt über diese Schnittstelle höchstens 720 Tageskerzen bereit."],
     source: "Kraken", latestQuote: latest)
 }
 public func parseCoinGeckoQuotes(_ data: Data, timeZone: TimeZone = .current) throws -> QuoteResult
