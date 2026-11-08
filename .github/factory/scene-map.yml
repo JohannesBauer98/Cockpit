@@ -91,7 +91,8 @@
     "classification-editor-privacy",
     "allocation-comparison",
     "allocation-comparison-privacy",
-    "quote-warnings"
+    "quote-warnings",
+    "index-currency-repair"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -127,5 +128,18 @@
     "payments-matrix-privacy",
     "payments-matrix-narrow",
     "payments-matrix-short"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/EntityEditor.swift": [
+    "index-currency-repair",
+    "quote-warnings"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/Components/Securities/IndexCurrencyRepairSheet.swift": [
+    "index-currency-repair",
+    "quote-warnings"
+  ],
+  "native/Sources/CockpitApp/AppShell/Views/DataFreshnessControl.swift": [
+    "data-check",
+    "quote-warnings",
+    "index-currency-repair"
   ]
 }

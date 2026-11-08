@@ -9,6 +9,7 @@ import PortfolioPersistence
   var latestCalls = 0
   var response = [Price(date: "2026-11-06", value: "12")]
   var providerFailure = false
+  var currencyConflict = false
   var providerWarnings = false
   var pause: CheckedContinuation<Void, Never>?
   var pauseDownload = false
@@ -95,12 +96,14 @@ import PortfolioPersistence
   downloads.historical = { _, from, _, _ in
     fixture.historyCalls.append(from)
     if fixture.pauseDownload { await withCheckedContinuation { fixture.pause = $0 } }
+    if fixture.currencyConflict { throw QuoteCurrencyConflict(provider: "Yahoo", quoted: "USD", expected: "EUR") }
     if fixture.providerFailure { throw MarketDataError.invalid("Synthetic provider failure") }
     return QuoteResult(prices: fixture.response,
       warnings: fixture.providerWarnings ? ["Synthetic history note"] : [], source: "Offline fixture")
   }
   downloads.latest = { _, _, _ in
     fixture.latestCalls += 1
+    if fixture.currencyConflict { throw QuoteCurrencyConflict(provider: "Yahoo", quoted: "USD", expected: "EUR") }
     if fixture.providerFailure { throw MarketDataError.invalid("Synthetic latest failure") }
     return fixture.providerWarnings
       ? LatestQuote(price: Price(date: "2026-11-06", value: "12"), source: "Offline fixture",
@@ -173,6 +176,17 @@ import PortfolioPersistence
   try await finish()
   try expect(model.quoteWarnings.isEmpty && model.error == nil,
     "A successful retry clears the previous provider support notice")
+  try expect(model.updateDocument { $0.securities[0].feedProperties?["TICKER-SYMBOL-LATEST"] = nil },
+    "Use the same source for both paths in the currency-conflict fixture")
+  fixture.currencyConflict = true
+  let beforeConflict = model.document
+  model.updateAllQuotes()
+  try await finish()
+  try expect(model.quoteWarnings.count == 1 && model.quoteWarnings[0].contains("USD")
+    && model.quoteWarnings[0].contains("EUR") && model.document == beforeConflict
+    && model.marketDataActivity.quotes.failed,
+    "The coordinator bundles history/latest conflicts once and saves no foreign-currency quotes")
+  fixture.currencyConflict = false
   model.endDatabaseSession()
   fixture.response = [Price(date: "2026-11-06", value: "99")]
   fixture.pauseDownload = true
