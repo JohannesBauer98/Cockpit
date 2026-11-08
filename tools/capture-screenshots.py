@@ -33,6 +33,21 @@ def select_scenes(body, changed_files, mapping):
     return sorted(selected)
 
 
+def capture_plan(body, changed_files, mapping):
+    selection = select_scenes(body, changed_files, mapping)
+    # Decide before allocating a Mac. Unknown/root paths retain launch coverage.
+    visual = ['native/**', 'reference/**', 'tools/capture-screenshots.py',
+              'tools/build-native.py', 'tools/native_toolchain.py', 'tools/native_icon.py',
+              'tools/icon.swift', '.github/factory/scene-map.yml',
+              '.github/workflows/pr-screenshots.yml']
+    nonvisual = ['docs/**', 'tools/**', 'factory/**', '.github/**', 'README.md']
+    required = bool(re.search(r'<!--\s*factory:screenshots\s+', body)) or not changed_files
+    for path in changed_files:
+        required = required or any(fnmatch.fnmatchcase(path, pattern) for pattern in [*visual, *mapping])
+        required = required or not any(fnmatch.fnmatchcase(path, pattern) for pattern in nonvisual)
+    return {'required': required, 'selection': selection}
+
+
 def png_info(data):
     """Decode PNG scanlines, rejecting truncated, empty and uniform captures (no Pillow)."""
     if data[:8] != b"\x89PNG\r\n\x1a\n":
@@ -106,10 +121,14 @@ def main():
     parser.add_argument("--selection", type=Path, help="Reuse the head's scene/language selection for the base")
     parser.add_argument("--allow-missing-scenes", action="store_true")
     parser.add_argument("--project-root", type=Path, default=ROOT, help="Fixture/workspace of the app being captured")
+    parser.add_argument("--plan", action="store_true", help="Print capture requirements without building or launching the app")
     args = parser.parse_args()
     executable = args.app.resolve() / "Contents/MacOS/Cockpit"
     body = args.body_file.read_text() if args.body_file else ""
     mapping = json.loads((ROOT / ".github/factory/scene-map.yml").read_text())
+    if args.plan:
+        print(json.dumps(capture_plan(body, args.changed_files, mapping)))
+        return
     selection = json.loads(args.selection.read_text())["selection"] if args.selection else select_scenes(body, args.changed_files, mapping)
     args.output.mkdir(parents=True, exist_ok=True)
     environment = {**os.environ, "TZ": "UTC", "COCKPIT_DATA_DIR": str(ROOT / ".local/ci/screenshots")}

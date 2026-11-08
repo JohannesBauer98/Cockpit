@@ -70,11 +70,23 @@ The local signature is ad hoc. GitHub Actions uses the same naming rule and publ
 
 ## Factory checks and ownership
 
-`factory/ownership.json` maps every tracked path to a module, its guide, checks and risk level. The first matching rule wins. High-risk changes select the complete integrated gate. Pull requests otherwise run the affected module matrix; main and release tags always run the full gate.
+`factory/ownership.json` maps every tracked path to a module, its guide, checks and risk level. The first matching rule wins. High-risk changes select the complete integrated gate. Pull requests combine their selected native modules into one macOS job, sharing compiled dependencies with view checks and the debug app. Main and release tags always run the full gate and package a disk image. Release tags additionally run optimized native assertions and bypass restored Swift build caches.
+
+The `app.presentation` entry is an explicit allowlist of audited styling, chart-height, heading, translation and declarative scene-map files. Changes confined to these files run the **complete** headless view suite (including localization, privacy and app-state checks) and build/sign the debug app; they omit separate native business-rule execution. A changed State file, unaudited view, shared financial component or contract promotes the combined plan to its owning checks. Never add a screen to this allowlist merely because it lives in `Views/`; first check its data mutations, report calculations and imports. New behavior must retain owning native regressions. UI scene updates, both launch languages and an isolated visible smoke test remain required for UI changes.
+
+The `docs.prose` entry allows only the listed README, Quickstart and PNG images to omit macOS verification. Python/Node tooling tests and ownership validation still run on Linux. Contributor instructions, reference cases and unknown paths do not get this exemption. An empty diff selects full verification; an invalid/missing base or unowned path fails planning. Renames are considered as deletion plus addition, so neither side can hide required checks.
+
+Package requirements are independent of test risk. `ci.package_paths` lists manifest, icon, legal, upstream-pin and release/build inputs that require complete verification plus a DMG on PRs. Other high-risk PRs use full checks and a signed debug app without building a release image. Manual **Native macOS quality gate** runs accept `checks` (full assertions/debug app) or `package` (full assertions/DMG). The final required status remains `native`; it accepts a deliberately skipped macOS job only after successful planning and Linux tooling tests.
+
+PR screenshot planning runs on Linux before allocating a Mac. Documentation and unrelated tooling changes omit capture unless a screenshot block explicitly requests it. Native/reference changes, mapped scenes, rendering/build changes and unknown paths retain capture. Head and merge base are still built and captured from their own revisions; compiler cache reuse never substitutes one app or image for the other. Publishing accepts a missing artifact only when GitHub confirms a successful planner and deliberately skipped capture job.
+
+Compatible CI runs restore only `.local/swift/{build,clang,modules,cache}`; portfolios, credentials, security/config stores and app/image artifacts are excluded. Cache keys include the runner OS/architecture, compiler, SDK, OS build, workspace, manifest/toolchain inputs and revision. SwiftPM always runs after restoration and keeps debug/release products in distinct configuration directories. Release tags start without restored build caches. Treat cache transfer time, compilation time and summed macOS runner time as measurements, not assumed savings; workflow step durations, cache-hit output and the selected-plan summary provide the inputs. New local worktrees retain independent writable caches.
 
 ```sh
 python3 tools/affected-checks.py --validate
 python3 tools/affected-checks.py --base origin/main --matrix
+python3 tools/affected-checks.py --full --matrix
+python3 tools/affected-checks.py --package --matrix
 PP_CHECK_SUITES=io.pdf.comdirect python3 tools/check-native.py
 PP_VIEW_SUITES=imports.pdfimportreview python3 native/UITests/check.py
 python3 -m unittest discover -s tools -p 'test_factory.py'
