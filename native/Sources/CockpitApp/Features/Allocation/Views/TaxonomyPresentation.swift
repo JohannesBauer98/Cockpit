@@ -86,7 +86,7 @@ package struct TaxonomyDistribution {
         WorkbenchFormat.percent(NSDecimalNumber(decimal: remainder).doubleValue))
     } else if assigned > 100 {
       warning = L10n.text(
-        "Target weights total %@. Reduce them to 100% to display the chart.",
+        "Target weights total %@. Reduce them to 100%% to display the chart.",
         WorkbenchFormat.percent(NSDecimalNumber(decimal: assigned).doubleValue))
     } else {
       warning = nil

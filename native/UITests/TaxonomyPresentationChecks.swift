@@ -126,7 +126,8 @@ import PortfolioCore
   taxonomy.root.children[1].weight = "4000"
   let excessive = TaxonomyDistribution(target: taxonomy)
   try require(
-    !excessive.canChart && excessive.assignedTargetWeight == 110 && excessive.warning != nil,
+    !excessive.canChart && excessive.assignedTargetWeight == 110
+      && excessive.warning?.contains("100 %,") == true,
     "Excessive targets are explained instead of silently rescaled")
   for weight in [nil, "invalid", "-100"] as [String?] {
     taxonomy.root.children[1].weight = weight
