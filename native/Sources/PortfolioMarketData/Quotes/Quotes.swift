@@ -64,8 +64,7 @@ public func parseYahooQuotes(_ data: Data, currency: String, adjusted: Bool = fa
     let indicators = result["indicators"] as? [String: Any]
   else { throw MarketDataError.invalid("Yahoo hat kein lesbares Kursergebnis geliefert.") }
   guard yahooCurrenciesCompatible(quoteCurrency, currency) else {
-    throw MarketDataError.invalid(
-      "Yahoo liefert \(quoteCurrency), das Wertpapier erwartet \(currency).")
+    throw QuoteCurrencyConflict(provider: "Yahoo", quoted: quoteCurrency, expected: currency)
   }
   let rows =
     adjusted

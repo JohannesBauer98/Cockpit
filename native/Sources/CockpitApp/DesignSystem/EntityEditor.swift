@@ -33,6 +33,7 @@ package struct EntityEditor: View {
   @State private var retired = false
   @State private var error: String?
   @State private var deleting = false
+  @State private var correctingCurrency = false
 
   package init(editor: NativeEditor, session: EditorSession, model: FeatureModel) {
     self.editor = editor
@@ -107,6 +108,9 @@ package struct EntityEditor: View {
         standardEditor
       }
     }
+    .sheet(isPresented: $correctingCurrency) {
+      IndexCurrencyRepairSheet(model: model, securityId: entity.1, onSaved: { dismiss() })
+    }
     .confirmationDialog(
       L10n.text("Delete %@?", L10n.legacyText(entity.0)), isPresented: $deleting,
       titleVisibility: .visible
@@ -135,6 +139,12 @@ package struct EntityEditor: View {
         }
       } else {
         TextField(L10n.text("Currency"), text: $currency)
+        if case .security(let existing?, _) = editor,
+          canRepairYahooIndexCurrency(existing, in: model.document) {
+          Button(L10n.text("Correct index currency …")) { correctingCurrency = true }
+          Text(L10n.text("Review existing values before changing the index quote currency."))
+            .font(.caption).foregroundStyle(.secondary)
+        }
         if case .security(nil, let suggested?) = editor, suggested.currency.isEmpty {
           Menu(L10n.text("Choose Currency")) {
             if let base = discoveryCurrency(model.document.baseCurrency) {
@@ -398,6 +408,13 @@ package struct EntityEditor: View {
             sourceCurrency: suggested.currency, confirmedCurrency: currency)
           row.latest = quote.price
           row.latestDetails = quote.details
+        }
+        if let current, canRepairYahooIndexCurrency(current, in: document), currency != current.currency {
+          throw ViewInputError(L10n.text("Use Correct index currency to review and migrate existing quotes."))
+        }
+        if current == nil, ["^GSPC", "^NDX"].contains(ticker),
+          ["YAHOO", "YAHOO-ADJUSTEDCLOSE"].contains(feed), currency != "USD" {
+          throw ViewInputError(L10n.text("These Yahoo indices require USD as the quote currency. EUR reports convert the values automatically."))
         }
         row.name = name
         row.currency = currency

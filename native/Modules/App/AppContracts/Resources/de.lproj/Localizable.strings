@@ -1779,6 +1779,33 @@
 "%@ active" = "%@ aktiv";
 "%@ inactive selected" = "davon %@ inaktiv";
 
+"Correct index currency" = "Indexwährung korrigieren";
+"Correct index currency …" = "Indexwährung korrigieren …";
+"Apply correction" = "Korrektur anwenden";
+"Index" = "Index";
+"Yahoo supplies these indices in USD. EUR reports use the exchange rate for each valuation date." = "Yahoo liefert diese Indizes in USD. EUR-Auswertungen verwenden den Wechselkurs zum jeweiligen Bewertungsdatum.";
+"Existing quote values" = "Vorhandene Kurswerte";
+"Reload original USD quotes" = "Originalkurse in USD neu laden";
+"Values are already USD" = "Werte sind bereits in USD";
+"Convert from the configured currency" = "Aus der eingestellten Währung umrechnen";
+"Choose the actual currency of the existing values. Reload the series if their currency is uncertain or mixed." = "Wähle die tatsächliche Währung der vorhandenen Werte. Lade die Reihe neu, wenn die Währung unklar oder gemischt ist.";
+"Existing historical quotes" = "Vorhandene historische Kurse";
+"Correction preview" = "Korrekturvorschau";
+"Historical quotes after correction" = "Historische Kurse nach der Korrektur";
+"History coverage" = "Zeitraum der Kurshistorie";
+"A database backup is saved next to the portfolio before applying. You can also undo the correction." = "Vor dem Anwenden wird eine Datenbanksicherung neben der Portfoliodatei gespeichert. Du kannst die Korrektur auch rückgängig machen.";
+"The portfolio changed. Close the correction and create a new preview." = "Das Portfolio wurde geändert. Schließe die Korrektur und erstelle eine neue Vorschau.";
+"The database backup could not be created. No changes were saved." = "Die Datenbanksicherung konnte nicht erstellt werden. Es wurden keine Änderungen gespeichert.";
+"Index quote currency corrected to USD" = "Index-Kurswährung auf USD korrigiert";
+"Review existing values before changing the index quote currency." = "Prüfe die vorhandenen Werte, bevor du die Index-Kurswährung änderst.";
+"Use Correct index currency to review and migrate existing quotes." = "Verwende „Indexwährung korrigieren“, um vorhandene Kurse zu prüfen und zu übernehmen.";
+"These Yahoo indices require USD as the quote currency. EUR reports convert the values automatically." = "Diese Yahoo-Indizes benötigen USD als Kurswährung. EUR-Auswertungen rechnen die Werte automatisch um.";
+"%@: %@ supplies %@, configured currency is %@. Affected: %@." = "%@: %@ liefert %@, eingestellt ist %@. Betroffen: %@.";
+"An exchange rate is missing for an existing quote date. Update exchange rates and retry." = "Für ein vorhandenes Kursdatum fehlt ein Wechselkurs. Aktualisiere die Wechselkurse und versuche es erneut.";
+"The quote contains an invalid date or value. Review the quote history." = "Der Kurs enthält ein ungültiges Datum oder einen ungültigen Wert. Prüfe die Kurshistorie.";
+"This correction requires an unbooked Yahoo S&P 500 or NASDAQ 100 index with matching historical and latest sources." = "Diese Korrektur erfordert einen Yahoo-Index S&P 500 oder NASDAQ 100 ohne Buchungen mit übereinstimmenden Quellen für Historie und aktuellen Kurs.";
+"The replacement quotes do not cover the existing history completely. No changes were saved." = "Die Ersatzkurse decken die vorhandene Historie nicht vollständig ab. Es wurden keine Änderungen gespeichert.";
+
 // First-launch walkthrough
 "Welcome to Cockpit" = "Willkommen bei Cockpit";
 "One file. Your whole portfolio." = "Eine Datei. Dein gesamtes Portfolio.";
