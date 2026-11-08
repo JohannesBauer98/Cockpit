@@ -133,7 +133,7 @@ struct WalkthroughPresentation: View {
       onNewFile: onNewFile, onOpenFile: onOpenFile
     ) { step in
       if let sample {
-        samplePreview(sample, step: step)
+        WalkthroughSamplePreview(model: sample.model, allocation: sample.allocation, step: step)
       } else {
         EmptyPanel(
           L10n.text("Sample preview unavailable"),
@@ -142,33 +142,39 @@ struct WalkthroughPresentation: View {
     }
     .environment(\.hidesFinancialValues, false)
   }
+}
 
-  @ViewBuilder private func samplePreview(_ sample: WalkthroughSample, step: WalkthroughStep)
-    -> some View
-  {
+/// Re-read the injected report when a native chart control changes the sample model.
+/// Observing only the tour step leaves OverviewHistoryPanel's overview argument stale.
+struct WalkthroughSamplePreview: View {
+  @ObservedObject var model: FeatureModel
+  let allocation: TaxonomyAllocation
+  let step: WalkthroughStep
+
+  var body: some View {
     if step == .welcome {
       Panel {
         VStack(alignment: .leading, spacing: 8) {
           Text(L10n.text("Overview")).font(.headline)
           WealthChart(
-            points: sample.model.overview?.timeline ?? [], currency: "EUR", returnSeries: true,
+            points: model.overview?.timeline ?? [], currency: "EUR", returnSeries: true,
             valueLabel: L10n.text("Total Assets"),
             chartLabel: L10n.text("Portfolio Value Over Time"), chartHeight: 150)
         }.padding(18)
       }
     } else if step == .overview {
       VStack(spacing: 12) {
-        OverviewHistoryPanel(model: sample.model, overview: sample.model.overview, currency: "EUR")
+        OverviewHistoryPanel(model: model, overview: model.overview, currency: "EUR")
           .overlay(alignment: .topTrailing) {
             RoundedRectangle(cornerRadius: 9).strokeBorder(WorkbenchStyle.teal, lineWidth: 2)
               .frame(width: 345, height: 68).padding(10).allowsHitTesting(false)
           }
         HStack(spacing: 12) {
           MetricCard(title: L10n.text("Securities"),
-            value: WorkbenchFormat.money(sample.model.overview?.securitiesValue, "EUR"),
+            value: WorkbenchFormat.money(model.overview?.securitiesValue, "EUR"),
             detail: L10n.text("Market Value of Holdings"), symbol: "chart.xyaxis.line")
           MetricCard(title: L10n.text("Accounts"),
-            value: WorkbenchFormat.money(sample.model.overview?.cashValue, "EUR"),
+            value: WorkbenchFormat.money(model.overview?.cashValue, "EUR"),
             detail: L10n.text("Account Balance", key: "dashboard.accountBalance"), symbol: "wallet.bifold")
         }
       }
@@ -177,7 +183,7 @@ struct WalkthroughPresentation: View {
         VStack(alignment: .leading, spacing: 8) {
           PanelTitle(L10n.text("Actual and Target Allocation"),
             L10n.text("Weights and deviations at a glance."))
-          TaxonomyComparison(allocation: sample.allocation)
+          TaxonomyComparison(allocation: allocation)
         }.padding(18)
       }
     }
