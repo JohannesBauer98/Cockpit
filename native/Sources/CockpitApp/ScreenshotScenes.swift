@@ -35,7 +35,8 @@ import SwiftUI
     + ["payments-matrix", "payments-matrix-privacy", "payments-matrix-narrow", "payments-matrix-short"].map {
       Scene(id: $0, section: .payments)
     }
-    + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy"].map {
+    + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
+       "classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].map {
       Scene(id: $0, section: .allocation)
     }
 
@@ -112,6 +113,15 @@ import SwiftUI
         ])]
       }
       if scene.id.hasPrefix("classification-editor") || scene.id.hasPrefix("allocation-comparison") {
+        if scene.id.hasPrefix("classification-editor") {
+          document.accounts += [
+            Account(id: "screenshot-archived-cash", name: "Archived savings", currency: "EUR", retired: true),
+            Account(id: "screenshot-archived-usd", name: "Archived USD", currency: "USD", retired: true),
+          ]
+          document.securities += [
+            Security(id: "screenshot-archived-security", name: "Archived security", currency: "EUR", retired: true),
+          ]
+        }
         document.taxonomies = [Taxonomy(
           id: "screenshot-classification", name: "Cockpit Example",
           root: Classification(id: "screenshot-root", name: "Cockpit Example", weight: "10000", children: [
@@ -207,7 +217,11 @@ import SwiftUI
             Color.black.opacity(0.18)
             TaxonomySheet(
               row: document.taxonomies.first, model: model,
-              selectedCategory: scene.id == "classification-editor-assignments" ? "screenshot-securities" : nil,
+              selectedCategory: scene.id == "classification-editor-assignments" ? "screenshot-securities"
+                : ["classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].contains(scene.id)
+                  ? "screenshot-accounts" : nil,
+              assignmentVisibility: scene.id == "classification-editor-inactive" ? .inactive
+                : scene.id == "classification-editor-all" ? .all : .active,
               onSave: { _ in })
               .environment(\.hidesFinancialValues, scene.id == "classification-editor-privacy")
               .clipShape(RoundedRectangle(cornerRadius: 18))
