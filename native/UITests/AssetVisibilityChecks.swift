@@ -123,6 +123,29 @@ func checkAssetVisibility() throws {
     archiveDocument, context: BookingContext(owner: .portfolio(archive.id), type: "SELL"))
   try require(
     newBooking.ownerType == "portfolio" && newBooking.ownerId.isEmpty && newBooking.type == "SELL"
-      && explicitBooking.ownerId == archive.id,
-    "New transactions skip inactive portfolio defaults and honor an explicit booking context")
+      && explicitBooking.ownerId.isEmpty,
+    "New transactions skip inactive portfolios even with an explicit booking context")
+  let accountBooking = BookingDefaults(
+    accounts, context: BookingContext(owner: .account(cash.id), type: "DEPOSIT"))
+  let emptyAccountBooking = BookingDefaults(
+    PortfolioDocument(accounts: [cash]), context: BookingContext(type: "DEPOSIT"))
+  try require(
+    accountBooking.ownerId == activeAccount.id && emptyAccountBooking.ownerId.isEmpty,
+    "Account defaults skip inactive contexts and remain empty when no active account exists")
+  let activePortfolio = Portfolio(
+    id: "active-portfolio", name: "Active portfolio", referenceAccountId: cash.id)
+  let tradeDocument = PortfolioDocument(
+    accounts: [cash, activeAccount], portfolios: [archive, activePortfolio])
+  let tradeBooking = BookingDefaults(
+    tradeDocument, context: BookingContext(owner: .portfolio(archive.id), type: "BUY"))
+  try require(
+    tradeBooking.ownerId == activePortfolio.id && tradeBooking.peerAccountId.isEmpty,
+    "Trade defaults skip inactive portfolios and leave an inactive reference account unselected")
+  let activeContext = BookingDefaults(
+    tradeDocument, context: BookingContext(owner: .account(activeAccount.id), type: "DEPOSIT"))
+  let legacyContext = BookingDefaults(
+    accounts, context: BookingContext(owner: .account(legacyAccount.id), type: "DEPOSIT"))
+  try require(
+    activeContext.ownerId == activeAccount.id && legacyContext.ownerId == legacyAccount.id,
+    "Active contexts and legacy accounts without a retired flag remain available")
 }
