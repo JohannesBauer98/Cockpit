@@ -1,15 +1,15 @@
 {
-  "checkedAt": "2026-11-07T20:12:51.080631+00:00",
-  "runId": "20261107T195740Z-c9014cdb",
+  "checkedAt": "2026-11-08T10:43:47.908116+00:00",
+  "runId": "20261108T102814Z-3bcfe260",
   "target": "native macOS Swift/SwiftUI",
   "baseline": "Portfolio Performance 0.90.0",
   "fullParity": false,
-  "sourceTreeSha256": "4387ae03bdb9b5ee6c986500ee51f13bd912650c764bd80e7869a155385406b9",
+  "sourceTreeSha256": "e1f91aea292f263d90e25375f91bd37424b142044682ad59cccbba30be3ef3d2",
   "sourceTreeHashAlgorithm": "SHA256 of sorted native Swift/modulemap/shim and resource paths, NUL, bytes, NUL; hidden directories excluded",
-  "appVersion": "0.3.0",
-  "appBuildNumber": "4",
-  "releaseBinarySha256": "56b44f440d833843c7444b41eee0d57597801fe5b9239c5be7fadd0351a9465e",
-  "releaseInfoPlistSha256": "402e89eb0c7b5b54801231dce3614d9fd70b5edfa8fb622e9a8eace3e7ffc25e",
+  "appVersion": "0.4.1",
+  "appBuildNumber": "0.4.1",
+  "releaseBinarySha256": "87bdd941ef64f11a2a33ec251e9b35887ca277be93417dd4f2af9d0e5f6fddae",
+  "releaseInfoPlistSha256": "bb743ee2ab4b74f90cd7709119601fab840d6e4dd90051f4f6ad1176ef3dcdd3",
   "releaseBuild": "passed",
   "adHocSignatureVerification": "passed",
   "nativeChecks": {
@@ -21,7 +21,7 @@
     "authentication": 7,
     "privateOriginalComparisons": 0
   },
-  "nativeViewAssertions": 1764,
+  "nativeViewAssertions": 1777,
   "optimizedNativeChecks": {
     "total": 37762,
     "core": 1340,
@@ -36,38 +36,38 @@
   ],
   "logs": {
     "release-tool-tests": {
-      "path": ".local/releases/20261107T195740Z-c9014cdb/release-tool-tests.log",
-      "sha256": "ca76ae23d74a4f8311220fb98bf9133410292fe2127b0b3238e002043c23db77",
+      "path": ".local/releases/20261108T102814Z-3bcfe260/release-tool-tests.log",
+      "sha256": "88050142d098c1bb48c7c4bb4a4bee25438c30ee6aa52dc08919f658ca7e522a",
       "exitCode": 0
     },
     "native-checks": {
-      "path": ".local/releases/20261107T195740Z-c9014cdb/native-checks.log",
-      "sha256": "3e5f507aff41baeab19a308027c2c16cb8220f28824496c86e28b63d894f2dd6",
+      "path": ".local/releases/20261108T102814Z-3bcfe260/native-checks.log",
+      "sha256": "3b03e15403d21283905d257cb18b7a9462a0e2bb62a641eabed56500550defaf",
       "exitCode": 0
     },
     "optimized-native-checks": {
-      "path": ".local/releases/20261107T195740Z-c9014cdb/optimized-native-checks.log",
-      "sha256": "cbdbc498fc383d1e99fe0e72407c462c9b370ddfc363b917983e021c9b7b75d2",
+      "path": ".local/releases/20261108T102814Z-3bcfe260/optimized-native-checks.log",
+      "sha256": "eec32d6c45b250e1e38c5b600b59d4bcd75c8caeb1630e755fae25687032535c",
       "exitCode": 0
     },
     "view-checks": {
-      "path": ".local/releases/20261107T195740Z-c9014cdb/view-checks.log",
-      "sha256": "a6bafa5b1263ae86a956bf0ee9d35b163bf6cd726e6898a52344172abfdbc5b8",
+      "path": ".local/releases/20261108T102814Z-3bcfe260/view-checks.log",
+      "sha256": "9799f147af4c72ba1c96b6537b6ab010f829ddd91f38ff62f0d50d05a189968b",
       "exitCode": 0
     },
     "release-build": {
-      "path": ".local/releases/20261107T195740Z-c9014cdb/release-build.log",
-      "sha256": "a95cb7b90ef64d03a30872bf560e80d7c90bcfb2fc07012578c858cadc002185",
+      "path": ".local/releases/20261108T102814Z-3bcfe260/release-build.log",
+      "sha256": "871096cf693286d8cee7c6eba23f99a9590b30126ee3c52f0ceb68258d68a185",
       "exitCode": 0
     },
     "signature": {
-      "path": ".local/releases/20261107T195740Z-c9014cdb/signature.log",
+      "path": ".local/releases/20261108T102814Z-3bcfe260/signature.log",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "exitCode": 0
     }
   },
-  "verificationInputsSha256": "3abcd655534e2b7bae263b26780fd48090e8978728d26b59713b44e415ceffac",
-  "exampleXmlSha256": "a8d7677a1fbd7e3d71317b73a232f3f991e872045a53f2d82dc168db6e9eccc2",
+  "verificationInputsSha256": "d93fbc564bb2553db6ee9883847364e06568d5a11621dfa3f6688fe502fa44f4",
+  "exampleXmlSha256": "cc9c81fbb9b26ee0c189d15df3d9193c2cf042439ba06d6f74079aa8eca5b547",
   "optionalInputSha256": {},
   "limitations": [
     "Full product parity is not established.",
