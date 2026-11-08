@@ -65,6 +65,8 @@ Test builds use an **ad hoc signature** and are not notarized. If macOS blocks t
 
 ## Getting started
 
+On a fresh installation, an optional six-step tour introduces local portfolio files, the overview, import review and analysis in about 2½ minutes. The tour uses a read-only sample and can be skipped or replayed from **Help → Replay Tour**.
+
 1. Choose **New Portfolio File …** and create a local SQLite file.
 2. Choose **File → Import PP XML …** and select an unencrypted PP XML file. Import copies the data into the database and preserves the source file.
 3. Explore **Overview**, select a reporting period and scope, and inspect holdings and transactions.
