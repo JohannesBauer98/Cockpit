@@ -10,7 +10,6 @@ package struct TaxonomySheet: View {
   @ObservedObject package var model: FeatureModel
   package let onSave: (String) -> Void
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.assetVisibility) private var visibility
   @Environment(\.hidesFinancialValues) private var hidesFinancialValues
   @FocusState private var focusedField: Field?
   private enum Field: Hashable { case name, category, weight, assignment(String) }
@@ -18,16 +17,19 @@ package struct TaxonomySheet: View {
   @State private var root: Classification
   @State private var selection: String
   @State private var vehicle = ""
+  @State private var assignmentVisibility: AssetVisibility
   @State private var error: String?
   @State private var deleting = false
 
   package init(
     row: Taxonomy?, model: FeatureModel, selectedCategory: String? = nil,
+    assignmentVisibility: AssetVisibility = .active,
     onSave: @escaping (String) -> Void
   ) {
     self.row = row
     self.model = model
     self.onSave = onSave
+    _assignmentVisibility = State(initialValue: assignmentVisibility)
     let root = row?.root ?? Classification(id: UUID().uuidString, name: "Gesamt", weight: "10000")
     _name = State(initialValue: row?.name ?? "")
     _root = State(initialValue: root)
@@ -62,7 +64,7 @@ package struct TaxonomySheet: View {
               .padding(2)
             }
           }
-          .frame(height: 400)
+          .frame(height: 480)
         }
         .padding(24)
       }
@@ -80,6 +82,7 @@ package struct TaxonomySheet: View {
     .tint(WorkbenchStyle.teal)
     .onAppear { if !hidesFinancialValues { focusedField = .name } }
     .onChange(of: selection) { _, _ in vehicle = "" }
+    .onChange(of: assignmentVisibility) { _, _ in vehicle = "" }
     .confirmationDialog(L10n.text("Delete Classification?"), isPresented: $deleting) {
       Button(L10n.text("Delete"), role: .destructive) { remove() }
     }
@@ -177,26 +180,35 @@ package struct TaxonomySheet: View {
   }
 
   private var assignmentFields: some View {
-    let document = model.document
-    let names = ledgerNames(document)
-    let hiddenAssets = visibility.hiddenSecurityIDs(in: document)
-      .union(visibility.hiddenPortfolioIDs(in: document))
-    let options =
-      (visibility.securities(in: document).map {
-        (id: $0.id, name: assetStatusLabel(names[$0.id] ?? $0.name, retired: $0.retired))
-      } + document.accounts.map { (id: $0.id, name: names[$0.id] ?? $0.name) })
-      .filter { option in !selected.assignments.contains { $0.vehicleId == option.id } }
-      .sorted { $0.name < $1.name }
-    let assignments = selected.assignments.enumerated().filter {
-      !hiddenAssets.contains($0.element.vehicleId)
-    }
-    let canAssign = options.contains { $0.id == vehicle }
+    let list = assignmentList
+    let canAssign = list.options.contains { $0.id == vehicle }
     return card {
       HStack {
         Text(L10n.text("Assignments")).font(.headline)
         Spacer()
-        Text(L10n.text("Number of entries: %@", String(assignments.count)))
+        Text(L10n.text("%@ entries · %@ inactive", String(list.totalCount), String(list.inactiveCount)))
           .font(.caption).foregroundStyle(.secondary)
+      }
+      VStack(alignment: .leading, spacing: 6) {
+        Picker(L10n.text("Status"), selection: $assignmentVisibility) {
+          Text(L10n.text("Active")).tag(AssetVisibility.active)
+          Text(L10n.text("Inactive")).tag(AssetVisibility.inactive)
+          Text(L10n.text("All")).tag(AssetVisibility.all)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("classification.status")
+        Text(L10n.text("Filter applies to the list and selection."))
+          .font(.caption).foregroundStyle(.secondary)
+      }
+      if list.hiddenCount > 0 {
+        HStack(spacing: 8) {
+          Text(L10n.text("%@ assignments hidden by status filter.", String(list.hiddenCount)))
+            .font(.caption).foregroundStyle(.secondary)
+          Spacer(minLength: 0)
+          Button(L10n.text("Show all")) { assignmentVisibility = .all }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("classification.showAll")
+        }
       }
       VStack(alignment: .leading, spacing: 8) {
         Text(L10n.text("Security or Account")).font(.subheadline.weight(.medium))
@@ -206,7 +218,11 @@ package struct TaxonomySheet: View {
             selection: Binding(get: { canAssign ? vehicle : "" }, set: { vehicle = $0 })
           ) {
             Text(L10n.text("Please select")).tag("")
-            ForEach(options, id: \.id) { Text($0.name).tag($0.id) }
+            ForEach(list.options) { asset in
+              Text(L10n.text("%@ · %@ · %@", asset.name, assetType(asset),
+                asset.retired == true ? L10n.text("Inactive") : L10n.text("Active")))
+                .tag(asset.id)
+            }
           }
           .labelsHidden().frame(maxWidth: .infinity)
           .accessibilityIdentifier("classification.asset")
@@ -215,39 +231,78 @@ package struct TaxonomySheet: View {
         }
         .controlSize(.large)
       }
-      if assignments.isEmpty {
+      if list.entries.isEmpty {
         VStack(spacing: 8) {
           Image(systemName: "tray").font(.system(size: 28)).foregroundStyle(.tertiary)
             .accessibilityHidden(true)
-          Text(L10n.text("No assignments yet")).font(.subheadline.weight(.medium))
-          Text(L10n.text("Choose a security or account for this category."))
+          Text(list.totalCount == 0 ? L10n.text("No assignments yet")
+            : L10n.text("No assignments match this status."))
+            .font(.subheadline.weight(.medium))
+          Text(list.totalCount == 0 ? L10n.text("Choose a security or account for this category.")
+            : L10n.text("Choose All to see the existing assignments."))
             .font(.caption).foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, minHeight: 100)
       } else {
-        ForEach(assignments, id: \.offset) { index, item in
+        ForEach(list.entries) { entry in
+          let item = entry.assignment
+          let asset = entry.asset
+          let name = asset?.name ?? L10n.text("Unknown Asset")
           Divider()
           HStack(spacing: 10) {
-            Text(names[item.vehicleId] ?? L10n.text("Unknown Asset"))
-              .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-            TextField(L10n.text("Share in %"), text: percentField(assignment: index))
+            VStack(alignment: .leading, spacing: 3) {
+              Text(name).lineLimit(2).help(name)
+                .foregroundStyle(asset?.retired == true ? .secondary : .primary)
+              if let asset {
+                Text(assetType(asset)).font(.caption).foregroundStyle(.secondary)
+              }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            if let asset { statusBadge(asset) }
+            TextField(L10n.text("Share in %"), text: percentField(assignment: entry.index))
               .textFieldStyle(.roundedBorder).monospacedDigit()
               .multilineTextAlignment(.trailing).frame(width: 70)
               .focused($focusedField, equals: .assignment(item.vehicleId))
-              .accessibilityLabel(L10n.text("Weight for %@ in percent", names[item.vehicleId] ?? item.vehicleId))
+              .accessibilityLabel(L10n.text("Weight for %@ in percent", name))
+              .accessibilityIdentifier("classification.assignmentWeight.\(item.vehicleId)")
             Text("%").foregroundStyle(.secondary).accessibilityHidden(true)
             Button(role: .destructive) {
               drafts.removeValue(forKey: draftKey(category: selected.id, vehicle: item.vehicleId))
-              update { $0.assignments.remove(at: index) }
+              update { $0.assignments.remove(at: entry.index) }
             } label: {
               Image(systemName: "trash")
             }
             .buttonStyle(.borderless).accessibilityLabel(L10n.text("Remove Assignment"))
+            .accessibilityIdentifier("classification.removeAssignment.\(item.vehicleId)")
           }
+          .padding(8)
+          .background(asset?.retired == true ? Color.secondary.opacity(0.06) : .clear,
+            in: RoundedRectangle(cornerRadius: 8))
         }
       }
+      Label(L10n.text("Filtering does not change assignments."), systemImage: "eye")
+        .font(.caption).foregroundStyle(.secondary)
     }
+  }
+
+  private var assignmentList: TaxonomyAssignmentList {
+    TaxonomyAssignmentList(document: model.document, assignments: selected.assignments,
+      visibility: assignmentVisibility)
+  }
+
+  private func assetType(_ asset: TaxonomyAssignmentList.Asset) -> String {
+    asset.kind == .account ? L10n.text("Account") : L10n.text("Security")
+  }
+
+  private func statusBadge(_ asset: TaxonomyAssignmentList.Asset) -> some View {
+    let inactive = asset.retired == true
+    return Label(L10n.text(inactive ? "Inactive" : "Active"),
+      systemImage: inactive ? "circle" : "circle.fill")
+      .font(.caption)
+      .foregroundStyle(inactive ? Color.secondary : WorkbenchStyle.teal)
+      .padding(.horizontal, 8).padding(.vertical, 4)
+      .background((inactive ? Color.secondary : WorkbenchStyle.teal).opacity(0.09), in: Capsule())
+      .fixedSize()
   }
 
   private var footer: some View {
@@ -359,7 +414,7 @@ package struct TaxonomySheet: View {
   }
 
   private func addAssignment() {
-    guard !vehicle.isEmpty else { return }
+    guard assignmentList.options.contains(where: { $0.id == vehicle }) else { return }
     let taken = nodes((try? normalized(root)) ?? root).flatMap { $0.0.assignments }.filter {
       $0.vehicleId == vehicle
     }.reduce(Decimal.zero) { $0 + (WorkbenchFormat.decimal($1.weight) ?? 0) }
