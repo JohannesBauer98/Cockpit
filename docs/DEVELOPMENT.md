@@ -61,10 +61,10 @@ python3 tools/package-native.py dist/Cockpit-0.3.0
 Packaging requires a clean checkout and verifies the checkpoint and code signature. Build a local Apple Silicon disk image with the following command.
 
 ```sh
-python3 tools/build-dmg.py --version 0.4.2
+python3 tools/build-dmg.py --version 0.4.3
 ```
 
-Disk images use `Cockpit-<MAJOR.MINOR.PATCH>-macOS-<architecture>.dmg`, for example `dist/Cockpit-0.4.2-macOS-arm64.dmg`. The script derives the version from the built app and the architecture from its executable: `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` for both. The app currently builds for the host architecture. Omit `--version` to use the default in `build-native.py`. An optional destination path must use the same canonical filename; existing files are never replaced.
+Disk images use `Cockpit-<MAJOR.MINOR.PATCH>-macOS-<architecture>.dmg`, for example `dist/Cockpit-0.4.3-macOS-arm64.dmg`. The script derives the version from the built app and the architecture from its executable: `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` for both. The app currently builds for the host architecture. Omit `--version` to use the default in `build-native.py`. An optional destination path must use the same canonical filename; existing files are never replaced.
 
 The local signature is ad hoc. GitHub Actions uses the same naming rule and publishes the disk image and matching source archive when a `vMAJOR.MINOR.PATCH` tag is pushed. The tag without its leading `v`, the app version, and the version in the DMG filename must agree. Tag a checked commit containing the release workflow. Repository access is required for downloads from a private release.
 
