@@ -30,12 +30,15 @@ struct RootView: View {
   @AppStorage("showsInactiveAssets") private var showsInactiveAssets = false
 
   private let screenshotAllocationComparison: Bool
+  private let screenshotPaymentsMatrix: Bool
 
   init(
     model: FeatureModel, hidesFinancialValues: Binding<Bool>, screenshotSecurity: String? = nil,
-    screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false
+    screenshotAllocationComparison: Bool = false, screenshotQuoteWarnings: Bool = false,
+    screenshotPaymentsMatrix: Bool = false
   ) {
     self.screenshotAllocationComparison = screenshotAllocationComparison
+    self.screenshotPaymentsMatrix = screenshotPaymentsMatrix
     self.model = model
     self.screenshotQuoteWarnings = screenshotQuoteWarnings
     _hidesFinancialValues = hidesFinancialValues
@@ -341,7 +344,9 @@ struct RootView: View {
     case .trades:
       TradesPage(model: model, onSecurity: openSecurity)
     case .payments:
-      PaymentsPage(model: model, edit: editBooking, onSecurity: openSecurity)
+      PaymentsPage(
+        model: model, edit: editBooking, onSecurity: openSecurity,
+        showsMatrix: screenshotPaymentsMatrix)
     case .currencies:
       CurrenciesPage(model: model)
     case .transfer:
