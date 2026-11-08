@@ -3,6 +3,7 @@ import AppContracts
 import DesignSystem
 import FeatureAccounts
 import FeatureAllocation
+import FeatureWalkthrough
 import PortfolioIO
 import PortfolioCore
 import PortfolioPersistence
@@ -16,12 +17,15 @@ import SwiftUI
     let section: AppSection?
     var size: NSSize {
       NSSize(
-        width: id == "payments-matrix-narrow" ? 1060 : 1360,
-        height: id.hasPrefix("allocation-comparison") ? 1300 : 900)
+        width: id == "walkthrough-overview-narrow" ? 1080 : id == "payments-matrix-narrow" ? 1060 : 1360,
+        height: id == "walkthrough-overview-narrow" ? 700 : id.hasPrefix("allocation-comparison") ? 1300 : 900)
     }
   }
 
   static let scenes: [Scene] = [Scene(id: "launch", section: nil)]
+    + WalkthroughStep.allCases.map { Scene(id: "walkthrough-" + $0.rawValue, section: nil) }
+    + [Scene(id: "walkthrough-overview-narrow", section: nil),
+       Scene(id: "walkthrough-analysis-dark", section: nil)]
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
@@ -70,7 +74,7 @@ import SwiftUI
       NSTimeZone.default = TimeZone(secondsFromGMT: 0)!
       let app = NSApplication.shared
       app.setActivationPolicy(.accessory)
-      app.appearance = NSAppearance(named: .aqua)
+      app.appearance = NSAppearance(named: scene.id.hasSuffix("-dark") ? .darkAqua : .aqua)
       NSAnimationContext.current.duration = 0
       let database = URL(fileURLWithPath: databasePath)
       let store = try PortfolioStore.createNew(database)
@@ -195,6 +199,10 @@ import SwiftUI
       }
       let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
+      let walkthroughStep = scene.id.hasPrefix("walkthrough-")
+        ? WalkthroughStep(rawValue: String(scene.id.split(separator: "-")[1])) : nil
+      let walkthroughState = WalkthroughState(step: walkthroughStep ?? .welcome)
+      let walkthroughSample = walkthroughStep == nil ? nil : try WalkthroughSample()
       let view = RootView(
         model: model, hidesFinancialValues: .constant(hidesValues),
         screenshotSecurity: security,
@@ -228,7 +236,12 @@ import SwiftUI
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }
         }
-        .environment(\.colorScheme, .light)
+        .overlay {
+          if walkthroughStep != nil {
+            WalkthroughPresentation(state: walkthroughState, sample: walkthroughSample)
+          }
+        }
+        .environment(\.colorScheme, scene.id.hasSuffix("-dark") ? .dark : .light)
         .environment(\.controlActiveState, .inactive)
         .transaction { $0.animation = nil; $0.disablesAnimations = true }
       let hosting = NSHostingController(rootView: view)

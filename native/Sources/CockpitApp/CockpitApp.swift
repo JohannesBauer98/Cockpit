@@ -1,4 +1,5 @@
 import AppContracts
+import FeatureWalkthrough
 import SwiftUI
 
 @MainActor public func runCockpitApp() {
@@ -13,12 +14,22 @@ import SwiftUI
 }
 
 private struct CockpitApp: App {
-  @StateObject private var model = AppModel()
+  @StateObject private var model: AppModel
+  @StateObject private var walkthrough: WalkthroughCoordinator
   @NSApplicationDelegateAdaptor(PortfolioAppDelegate.self) private var appDelegate
   @AppStorage("hidesFinancialValues") private var hidesFinancialValues = false
+
+  init() {
+    // Capture first-install evidence before AppModel initializes the recent-file catalog.
+    let preferences = WalkthroughPreferences.live()
+    _walkthrough = StateObject(wrappedValue: WalkthroughCoordinator(preferences: preferences))
+    _model = StateObject(wrappedValue: AppModel())
+  }
+
   var body: some Scene {
     Window("Cockpit", id: "portfolio") {
-      RootView(model: model, hidesFinancialValues: $hidesFinancialValues)
+      WalkthroughWindow(
+        model: model, walkthrough: walkthrough, hidesFinancialValues: $hidesFinancialValues)
         .frame(minWidth: 1080, minHeight: 700)
         .background {
           PortfolioWindowLifecycle(model: model)
@@ -29,37 +40,47 @@ private struct CockpitApp: App {
     .defaultSize(width: 1360, height: 900)
     .commands {
       CommandGroup(replacing: .newItem) {
-        Button(L10n.text("New Portfolio File …"), action: model.chooseNewDatabase).keyboardShortcut(
-          "n")
-        Button(L10n.text("Open Portfolio File …"), action: model.chooseOpenDatabase)
-          .keyboardShortcut(
-            "o")
-        Button(L10n.text("Close Portfolio File"), action: model.closeDatabase).disabled(
-          !model.databaseReady)
-        Divider()
-        Button(L10n.text("Import PP XML …"), action: model.chooseImport).keyboardShortcut(
-          "i", modifiers: [.command, .shift]
-        ).disabled(!model.databaseReady)
-        Button(L10n.text("Export PP XML …"), action: model.chooseExport).keyboardShortcut(
-          "e", modifiers: [.command, .shift]
-        ).disabled(!model.databaseReady)
-        Button(L10n.text("Back Up Database …"), action: model.chooseBackup).disabled(
-          !model.databaseReady)
+        Group {
+          Button(L10n.text("New Portfolio File …"), action: model.chooseNewDatabase).keyboardShortcut(
+            "n")
+          Button(L10n.text("Open Portfolio File …"), action: model.chooseOpenDatabase)
+            .keyboardShortcut(
+              "o")
+          Button(L10n.text("Close Portfolio File"), action: model.closeDatabase).disabled(
+            !model.databaseReady)
+          Divider()
+          Button(L10n.text("Import PP XML …"), action: model.chooseImport).keyboardShortcut(
+            "i", modifiers: [.command, .shift]
+          ).disabled(!model.databaseReady)
+          Button(L10n.text("Export PP XML …"), action: model.chooseExport).keyboardShortcut(
+            "e", modifiers: [.command, .shift]
+          ).disabled(!model.databaseReady)
+          Button(L10n.text("Back Up Database …"), action: model.chooseBackup).disabled(
+            !model.databaseReady)
+        }.disabled(walkthrough.isPresented)
       }
       CommandGroup(after: .undoRedo) {
-        Button(L10n.text("Undo Last Change"), action: model.undo).disabled(
-          !model.databaseReady || model.history.isEmpty)
-        Button(L10n.text("Redo Change"), action: model.redo).disabled(
-          !model.databaseReady || !model.redoAvailable)
+        Group {
+          Button(L10n.text("Undo Last Change"), action: model.undo).disabled(
+            !model.databaseReady || model.history.isEmpty)
+          Button(L10n.text("Redo Change"), action: model.redo).disabled(
+            !model.databaseReady || !model.redoAvailable)
+        }.disabled(walkthrough.isPresented)
       }
       CommandGroup(after: .toolbar) {
-        Button(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values")) {
-          hidesFinancialValues.toggle()
-        }
-        .keyboardShortcut("h", modifiers: [.command, .shift])
-        Divider()
-        Button(L10n.text("Recalculate"), action: model.refresh).keyboardShortcut("r").disabled(
-          !model.databaseReady)
+        Group {
+          Button(hidesFinancialValues ? L10n.text("Show Values") : L10n.text("Hide Values")) {
+            hidesFinancialValues.toggle()
+          }
+          .keyboardShortcut("h", modifiers: [.command, .shift])
+          Divider()
+          Button(L10n.text("Recalculate"), action: model.refresh).keyboardShortcut("r").disabled(
+            !model.databaseReady)
+        }.disabled(walkthrough.isPresented)
+      }
+      CommandGroup(replacing: .help) {
+        Button(L10n.text("Replay Tour")) { walkthrough.replay() }
+          .disabled(walkthrough.isPresented)
       }
     }
   }
