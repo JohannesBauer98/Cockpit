@@ -5,6 +5,7 @@
     CheckDepotDetailsAgainstOriginalScenario.self,
     CheckGroupMemberListScenario.self,
     CheckLedgerDetailReportsScenario.self,
+    CheckTaxonomyAssignmentListScenario.self,
     CheckRebalancingViewScenario.self,
     CheckBookingCopyDraftScenario.self,
     CheckBookingImportLabelsScenario.self,

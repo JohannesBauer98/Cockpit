@@ -1754,6 +1754,14 @@
 "Edit Category" = "Kategorie bearbeiten";
 "The selected category is the top level." = "Die ausgewählte Kategorie ist die oberste Ebene.";
 "No assignments yet" = "Noch keine Zuordnungen";
+"Show all" = "Alle anzeigen";
+"%@ entries · %@ inactive" = "%@ Einträge · %@ inaktiv";
+"Filter applies to the list and selection." = "Filter gilt für Liste und Auswahl.";
+"%@ assignments hidden by status filter." = "%@ Zuordnungen durch Statusfilter ausgeblendet.";
+"No assignments match this status." = "Keine Zuordnungen mit diesem Status.";
+"Choose All to see the existing assignments." = "Wähle Alle, um die bestehenden Zuordnungen zu sehen.";
+"Filtering does not change assignments." = "Der Filter ändert keine Zuordnungen.";
+"%@ · %@ · %@" = "%@ · %@ · %@";
 "Choose a security or account for this category." = "Wähle ein Wertpapier oder Konto für diese Kategorie.";
 "New Subgroup" = "Neue Untergruppe";
 

@@ -1,0 +1,70 @@
+import DesignSystem
+import PortfolioCore
+
+@testable import CockpitApp
+
+struct CheckTaxonomyAssignmentListScenario: ViewCheckSuite {
+  static let name = "allocation.assignmentlist"
+
+  static func run() throws {
+    let document = PortfolioDocument(
+      baseCurrency: "EUR",
+      securities: [
+        Security(id: "security", name: "Example fund", currency: "EUR"),
+        Security(id: "old-security", name: "Old fund", currency: "EUR", retired: true),
+        Security(id: "available-security", name: "Available fund", currency: "EUR", retired: false),
+      ],
+      accounts: [
+        Account(id: "account", name: "Cash", currency: "EUR", retired: false),
+        Account(id: "old-account", name: "Old cash", currency: "EUR", retired: true),
+        Account(id: "available-account", name: "Available cash", currency: "EUR"),
+        Account(id: "available-old-account", name: "Available old cash", currency: "EUR", retired: true),
+      ],
+      portfolios: [Portfolio(id: "depot", name: "Example depot")], transactions: [])
+    let assignments = [
+      ClassificationAssignment(vehicleId: "old-account", weight: "2500", rank: 3),
+      ClassificationAssignment(vehicleId: "security", weight: "7500"),
+      ClassificationAssignment(vehicleId: "account", weight: "10000"),
+      ClassificationAssignment(vehicleId: "old-security", weight: "3000"),
+      ClassificationAssignment(vehicleId: "missing", weight: "5000"),
+    ]
+    let original = Classification(id: "category", name: "Category", assignments: assignments)
+    let active = TaxonomyAssignmentList(document: document, assignments: assignments)
+    let inactive = TaxonomyAssignmentList(document: document, assignments: assignments, visibility: .inactive)
+    let all = TaxonomyAssignmentList(document: document, assignments: assignments, visibility: .all)
+    try require(
+      active.entries.map(\.assignment.vehicleId) == ["security", "account", "missing"]
+        && inactive.entries.map(\.assignment.vehicleId) == ["old-account", "old-security", "missing"]
+        && all.entries.map(\.assignment) == assignments,
+      "One status filter applies to accounts and securities; unresolved references remain repairable")
+    try require(
+      active.entries.map(\.index) == [1, 2, 4] && inactive.entries.map(\.index) == [0, 3, 4],
+      "Editing and deleting filtered rows uses original draft indices rather than visible offsets")
+    try require(
+      active.totalCount == 5 && active.inactiveCount == 2 && active.hiddenCount == 2
+        && inactive.hiddenCount == 2 && all.hiddenCount == 0,
+      "Counts include hidden assignments so default filtering cannot suggest their removal")
+    try require(
+      active.options.map(\.id) == ["available-account", "available-security"]
+        && inactive.options.map(\.id) == ["available-old-account"]
+        && all.options.map(\.id) == ["available-account", "available-security", "available-old-account"],
+      "The chooser shares the filter, treats missing retired flags as active and excludes already assigned assets")
+    try require(
+      all.options.allSatisfy { $0.id != "depot" }
+        && all.entries.first?.asset?.kind == .account
+        && all.entries[1].asset?.kind == .security
+        && all.entries.last?.asset == nil,
+      "Only supported classification vehicles are offered and missing references have no fabricated status")
+    var edited = original
+    edited.assignments[active.entries[0].index].weight = "6000"
+    edited.assignments.remove(at: inactive.entries[1].index)
+    try require(
+      edited.assignments.map(\.vehicleId) == ["old-account", "security", "account", "missing"]
+        && edited.assignments[0] == assignments[0] && edited.assignments[1].weight == "6000"
+        && original.assignments == assignments,
+      "Editing an active row and removing an inactive row preserves hidden assignments, weights and ranks")
+    let empty = TaxonomyAssignmentList(document: document, assignments: [])
+    try require(empty.entries.isEmpty && empty.totalCount == 0 && empty.hiddenCount == 0,
+      "An empty category is distinct from a category whose assignments are hidden")
+  }
+}
