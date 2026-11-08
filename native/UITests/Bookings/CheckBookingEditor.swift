@@ -1,0 +1,83 @@
+import Foundation
+import PortfolioCore
+
+@testable import DesignSystem
+@testable import FeatureBookings
+import AppContracts
+import AppInterface
+import ReferenceCases
+
+@MainActor func runBookingEditorChecks() throws -> Int {
+  var count = 0
+  func expect(_ condition: @autoclosure () throws -> Bool, _ message: String) throws {
+    guard try condition() else { throw CheckFailure(description: message) }
+    count += 1
+  }
+  let draft = BookingTradeDraft(quote: "17,952")
+  let localized = try draft.calculate(
+    type: "BUY", shares: "10", fees: "1,00", taxes: "0,00", rate: nil)
+  try expect(
+    localized.total == "180.52", "Localized editor inputs match the approved design example")
+  for (shares, quote, fee) in [
+    ("0", "1", "0"), ("1", "-1", "0"), ("1", "1", "1.01"), ("1", "1", "0.001"),
+    ("100000000000000000000", "1", "0"),
+  ] {
+    let invalid = try? TradeCalculation(type: "SELL", shares: shares, quote: quote, fees: fee)
+    try expect(invalid == nil, "Invalid, over-precise and overflowing settlements cannot be saved")
+  }
+  let preservedCharges = [TransactionUnit(type: "FEE", amount: "1.0000", currency: "EUR")]
+  let unchangedCharges = try editedTransactionCharges(
+    preservedCharges, fee: "1.0000", tax: "", currency: "EUR")
+  try expect(
+    unchangedCharges == preservedCharges,
+    "Unchanged imported charge text is preserved without rounding")
+  let invalidCharge = try? editedTransactionCharges([], fee: "1,001", tax: "", currency: "EUR")
+  try expect(invalidCharge == nil, "Charge inputs require cent precision before saving")
+  let security = Security(
+    id: "s", name: "Test", currency: "EUR",
+    prices: [
+      Price(date: "2025-01-01", value: "10"), Price(date: "2025-01-03", value: "12"),
+    ],
+    latest: Price(date: "2025-01-05", value: "15"))
+  try expect(
+    BookingTradeDraft.suggestedPrice(security, date: "2025-01-02")?.value == "10"
+      && BookingTradeDraft.suggestedPrice(security, date: "2024-12-31") == nil,
+    "Price suggestions never use future quotes")
+  let document = PortfolioDocument(
+    securities: [security],
+    accounts: [
+      Account(id: "a", name: "Same", currency: "EUR"),
+      Account(id: "b", name: "Same", currency: "EUR"),
+    ],
+    portfolios: [
+      Portfolio(id: "p", name: "Same", referenceAccountId: "a"),
+      Portfolio(id: "retired", name: "Archived", referenceAccountId: "a", retired: true),
+    ],
+    portfolioGroups: [
+      PortfolioGroup(id: "g", name: "Together", portfolioIds: ["p"], accountIds: ["a"])
+    ])
+  let choices = BookingScopeChoice.choices(
+    in: document, visibility: .active, retaining: .owner(.portfolio("retired")))
+  try expect(
+    choices.count == 6 && Set(choices.map(\.id)).count == 6,
+    "Scope choices retain groups, selected inactive portfolios and distinct owner identities")
+  let accounts = choices.filter { $0.category == .accounts }
+  try expect(Set(accounts.map(\.name)).count == 2, "Identical account names remain disambiguated")
+  try expect(
+    choices.filter { $0.matches("same", category: .portfolios) }.map(\.scope) == [
+      .owner(.portfolio("p"))
+    ], "Search and category filters distinguish account and portfolio names")
+  try expect(
+    choices.contains { $0.scope == .group("g") && $0.matches("Together", category: .groups) },
+    "Account groups remain searchable and selectable")
+  let hidden = BookingScopeChoice.choices(in: document, visibility: .active, retaining: .all)
+  try expect(
+    !hidden.contains { $0.scope == .owner(.portfolio("retired")) },
+    "Unselected inactive portfolios obey the existing visibility filter")
+  return count
+}
+
+struct BookingEditorChecksScenario: ViewCheckSuite {
+  static let name = "bookings.editor"
+  static func run() throws { count += try runBookingEditorChecks() }
+}
