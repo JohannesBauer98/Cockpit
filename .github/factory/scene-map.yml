@@ -59,7 +59,13 @@
     "currencies"
   ],
   "native/Sources/CockpitApp/Features/Bookings/Views/*": [
-    "transactions"
+    "transactions",
+    "transactions-scope",
+    "booking-purchase",
+    "booking-purchase-dark",
+    "booking-purchase-privacy",
+    "booking-sale",
+    "booking-deposit"
   ],
   "native/Sources/CockpitApp/Features/Planning/Views/*": [
     "plans"
@@ -120,7 +126,13 @@
     "index-currency-repair",
     "walkthrough-overview-month",
     "walkthrough-overview-empty",
-    "walkthrough-finish-privacy"
+    "walkthrough-finish-privacy",
+    "transactions-scope",
+    "booking-purchase",
+    "booking-purchase-dark",
+    "booking-purchase-privacy",
+    "booking-sale",
+    "booking-deposit"
   ],
   "native/Sources/CockpitApp/Features/Securities/*": [
     "securities",
@@ -294,5 +306,41 @@
     "allocation",
     "walkthrough-analysis",
     "walkthrough-analysis-dark"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/TransactionEditor.swift": [
+    "transactions",
+    "transactions-scope",
+    "booking-purchase",
+    "booking-purchase-dark",
+    "booking-purchase-privacy",
+    "booking-sale",
+    "booking-deposit"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/BookingEditorLayout.swift": [
+    "transactions",
+    "transactions-scope",
+    "booking-purchase",
+    "booking-purchase-dark",
+    "booking-purchase-privacy",
+    "booking-sale",
+    "booking-deposit"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/BookingTradeDraft.swift": [
+    "transactions",
+    "transactions-scope",
+    "booking-purchase",
+    "booking-purchase-dark",
+    "booking-purchase-privacy",
+    "booking-sale",
+    "booking-deposit"
+  ],
+  "native/Sources/CockpitApp/DesignSystem/TransactionMoneyDraft.swift": [
+    "transactions",
+    "transactions-scope",
+    "booking-purchase",
+    "booking-purchase-dark",
+    "booking-purchase-privacy",
+    "booking-sale",
+    "booking-deposit"
   ]
 }

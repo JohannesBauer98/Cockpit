@@ -28,6 +28,16 @@ Opening a portfolio database automatically fetches historical and latest quotes 
 
 No action is needed when the stored data is recent, even if the provider returns no new quotes over a weekend. Friday quotes remain current through Monday. A notice appears above the current page when a security has no usable quote, its newest quote is more than three calendar days old, or the update reports a problem. Expand the notice for details, then choose **Review quote sources** or **Retry quote update**. Securities with manual sources may need quotes entered by hand. Inactive securities do not trigger this notice.
 
+## Find and record transactions
+
+In **Transactions**, open **Accounts & Portfolios** to search by name and choose an account, portfolio, or account group. The category tabs separate similarly named accounts and portfolios. The journal search, transaction type, and period filters apply together. Select **All accounts & portfolios** to clear the scope filter.
+
+Choose **Record Transaction** and select the scope and transaction type. For a purchase or sale, enter the security, portfolio, reference account, date, shares, and price. **Calculate from price** shows gross value, charges, and the total account debit or credit. A price suggestion uses the most recent available quote on or before the booking date and shows its actual date. Confirm the execution price against your statement.
+
+For different security and account currencies, enter the statement's exchange rate in the displayed direction. To enter an exact statement settlement amount instead, turn off **Calculate from price**; supply the foreign gross and rate where required. Existing transactions start in statement-amount mode so opening the editor does not recalculate their saved amounts. Imported charge details that cannot be edited safely remain preserved.
+
+Correct the displayed validation messages before saving. **Save & New** saves one transaction and clears the amounts, shares, charges, and note for another entry while keeping the selected context. When financial values are hidden, the editor hides its inputs and disables saving.
+
 ## Review a statement before importing
 
 Choose **Import & Export** and open the transaction import form. Select a text-based statement PDF and assign the destination account and securities portfolio where required. Inspect the preview and compare dates, amounts, currencies, fees, taxes, and any matched transactions against the document before applying it. Potential duplicates are initially deselected. A failed file shows its error in the preview and can be excluded from a batch.
