@@ -27,6 +27,17 @@ Historical reference artifacts and their recorded source names remain unchanged.
 
 ## Check layers
 
+CI selects checks from `factory/ownership.json` using `tools/affected-checks.py`.
+Selected native modules share one macOS build. Audited presentation-only PRs keep
+the complete view suite, startup languages, privacy coverage and signed debug app,
+while omitting separate native-rule execution. Only explicitly listed prose/images
+can omit macOS work; Linux tooling tests still run. High-risk or uncertain changes
+keep full native verification. Core/adapter changes also run app integration checks.
+See [Development](DEVELOPMENT.md#factory-checks-and-ownership) for eligibility,
+package inputs and manual full/package modes. Partial runs never establish release
+evidence; release parsers still reject filtered summaries. Main retains the full
+gate, and version tags also run optimized native assertions without restored caches.
+
 | Layer | Command or evidence | Scope |
 | --- | --- | --- |
 | Native assertions | `python3 tools/check-native.py` | Domain calculations, input and output, SQLite, market data, and OAuth protocol behavior |

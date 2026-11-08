@@ -22,6 +22,18 @@ def png(uniform=False):
 
 
 class ScreenshotTests(unittest.TestCase):
+    def test_preflight_skips_nonvisual_changes_but_preserves_explicit_and_unknown_coverage(self):
+        self.assertFalse(capture.capture_plan('', ['docs/QUICKSTART.md', 'tools/test_factory.py'], {})['required'])
+        for paths in [[], ['native/Sources/PortfolioCore/Models.swift'], ['reference/synthetic.xml'],
+                      ['tools/build-native.py'], ['.github/workflows/pr-screenshots.yml'], ['unknown.file']]:
+            self.assertTrue(capture.capture_plan('', paths, {})['required'])
+        plan = capture.capture_plan('<!-- factory:screenshots payments -->', ['README.md'], {})
+        self.assertTrue(plan['required'])
+        self.assertIn(('launch', 'de'), plan['selection'])
+        self.assertIn(('launch', 'en'), plan['selection'])
+        self.assertIn(('payments', 'en'), plan['selection'])
+        self.assertTrue(capture.capture_plan('', ['custom/Scene.swift'], {'custom/*':['payments']})['required'])
+
     def test_explicit_languages_and_launches(self):
         self.assertEqual(capture.select_scenes('<!-- factory:screenshots payments@de dashboard -->',[],{}),
                          [('dashboard','de'),('dashboard','en'),('launch','de'),('launch','en'),('payments','de')])

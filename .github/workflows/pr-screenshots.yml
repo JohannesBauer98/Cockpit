@@ -8,7 +8,39 @@ concurrency:
   group: screenshots-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      required: ${{ steps.plan.outputs.required }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, sys, tempfile
+          changed = subprocess.check_output(['git', 'diff', '--no-renames', '--name-only', '-z',
+              os.environ['BASE_SHA'] + '...' + os.environ['HEAD_SHA']]).decode().split('\0')
+          with tempfile.TemporaryDirectory() as temporary:
+              body = pathlib.Path(temporary) / 'body.txt'
+              body.write_text(os.environ['PR_BODY'])
+              result = json.loads(subprocess.check_output([sys.executable, 'tools/capture-screenshots.py',
+                  '--plan', '--body-file', str(body), '--changed-files', *filter(None, changed)]))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('required=' + str(result['required']).lower() + '\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('### Screenshot plan\n```json\n' + json.dumps(result, indent=2) + '\n```\n')
+          PY
   screenshots:
+    needs: plan
+    if: needs.plan.outputs.required == 'true'
     runs-on: macos-26
     timeout-minutes: 30
     steps:
@@ -17,6 +49,21 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Identify Swift cache compatibility
+        id: swift
+        run: |
+          fingerprint=$(python3 tools/native_toolchain.py)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: |
+            .local/swift/build
+            .local/swift/clang
+            .local/swift/modules
+            .local/swift/cache
+          key: swift-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-${{ github.event.pull_request.head.sha }}
+          restore-keys: |
+            swift-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ hashFiles('native/Package.swift', 'tools/native_toolchain.py') }}-
       - name: Build and capture PR head
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
@@ -26,7 +73,7 @@ jobs:
         run: |
           mkdir -p .local/ci dist/screenshots
           python3 -c 'import os,pathlib; pathlib.Path(".local/ci/pr-body.txt").write_text(os.environ["PR_BODY"])'
-          git diff --name-only -z "$BASE_SHA...$HEAD_SHA" > .local/ci/changed-files
+          git diff --no-renames --name-only -z "$BASE_SHA...$HEAD_SHA" > .local/ci/changed-files
           python3 tools/build-native.py --debug
           python3 - <<'PYCODE'
           import subprocess, pathlib, sys
@@ -38,10 +85,22 @@ jobs:
           import json,os,pathlib
           pathlib.Path('dist/screenshots/context.json').write_text(json.dumps({'pr':int(os.environ['PR_NUMBER']),'head':os.environ['HEAD_SHA'],'base':pathlib.Path('.local/ci/base-sha').read_text().strip()}))
           PYCODE
-      - name: Build and capture merge base
+      - name: Prepare merge base
+        id: base
         run: |
           base=$(cat .local/ci/base-sha)
           git worktree add --detach .local/ci/base "$base"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        with:
+          path: |
+            .local/ci/base/.local/swift/build
+            .local/ci/base/.local/swift/clang
+            .local/ci/base/.local/swift/modules
+            .local/ci/base/.local/swift/cache
+          key: swift-base-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.swift.outputs.fingerprint }}-${{ steps.base.outputs.sha }}
+      - name: Build and capture merge base
+        run: |
           (cd .local/ci/base && python3 tools/build-native.py --debug)
           python3 tools/capture-screenshots.py --phase before --allow-missing-scenes \
             --project-root .local/ci/base --app .local/ci/base/dist/Cockpit.app \

@@ -2,6 +2,7 @@
 import importlib.util
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,7 +18,7 @@ class FactoryTests(unittest.TestCase):
     def test_pdf_is_scoped(self):
         planner=load('affected-checks')
         matrix=planner.plan(['native/Modules/Importers/PDF/NewBank/Parser.swift'])
-        self.assertEqual(matrix, {'include':[{'module':'io','views':False,'package':False}]})
+        self.assertEqual(matrix, {'include':[{'module':'io','views':True,'package':False}]})
 
     def test_high_risk_expands(self):
         planner=load('affected-checks')
@@ -25,7 +26,8 @@ class FactoryTests(unittest.TestCase):
                      'native/Sources/PortfolioPersistence/Migration.swift']:
             item=planner.plan([path])['include'][0]
             self.assertEqual(item['module'].split(','),planner.ALL)
-            self.assertTrue(item['package'])
+            self.assertFalse(item['package'])
+            self.assertTrue(item['views'])
 
     def test_all_tracked_paths_owned(self):
         import subprocess
@@ -38,8 +40,135 @@ class FactoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'No owner'):
             planner.plan(['unregistered/new.file'])
 
+    def test_invalid_module_or_risk_cannot_silently_omit_checks(self):
+        import json
+        import tempfile
+        planner = load('affected-checks')
+        policy = json.loads((ROOT / 'factory/ownership.json').read_text())
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'factory').mkdir()
+            policy['modules'][0]['id'] = 'accidentally-empty'
+            for checks, risk in [('unknown', 'normal'), ('core', 'low'), ('', 'normal')]:
+                policy['modules'][0]['checks']['PP_CHECK_MODULES'] = checks
+                policy['modules'][0]['risk'] = risk
+                (root / 'factory/ownership.json').write_text(json.dumps(policy))
+                with patch.object(planner, 'ROOT', root), self.assertRaisesRegex(ValueError, 'Invalid check policy'):
+                    planner.plan(['README.md'])
+
     def test_empty_diff(self):
-        self.assertEqual(load('affected-checks').plan([]),{'include':[]})
+        planner = load('affected-checks')
+        self.assertEqual(planner.plan([])['include'][0]['module'].split(','), planner.ALL)
+
+    def test_feature_checks_share_one_build_and_keep_their_modules(self):
+        matrix = load('affected-checks').plan([
+            'native/Sources/CockpitApp/Features/Payments/State/PaymentState.swift'])
+        self.assertEqual(matrix, {'include': [dict(module='core,io,persistence', views=True, package=False)]})
+
+    def test_audited_presentation_keeps_all_views_without_native_rule_execution(self):
+        planner = load('affected-checks')
+        paths = [
+            'native/Sources/CockpitApp/Features/Allocation/Views/AllocationCharts.swift',
+            'native/Sources/CockpitApp/DesignSystem/ContextPageTitle.swift',
+            'native/Modules/App/AppContracts/Resources/de.lproj/Localizable.strings',
+            '.github/factory/scene-map.yml', 'README.md']
+        self.assertEqual(planner.plan(paths), {'include': [dict(module='', views=True, package=False)]})
+        # Adding State or an unaudited view must promote the entire plan.
+        for extra in ['native/Sources/CockpitApp/Features/Payments/State/Draft.swift',
+                      'native/Sources/CockpitApp/Features/Payments/Views/PaymentsPage.swift']:
+            self.assertEqual(planner.plan(paths + [extra])['include'][0]['module'], 'core,io,persistence')
+        for extra in ['native/Sources/CockpitApp/DesignSystem/FinancialVisibility.swift',
+                      'native/Modules/App/AppContracts/Document.swift',
+                      'native/Sources/CockpitApp/AppShell/AppModel.swift']:
+            self.assertEqual(planner.plan(paths + [extra])['include'][0]['module'].split(','), planner.ALL)
+
+    def test_docs_only_is_explicit_and_full_mode_overrides_it(self):
+        planner = load('affected-checks')
+        docs = ['README.md', 'docs/QUICKSTART.md', 'docs/images/overview.png']
+        self.assertEqual(planner.plan(docs), {'include': []})
+        self.assertEqual(planner.plan(docs, full=True)['include'][0]['module'].split(','), planner.ALL)
+        # Contributor/policy/evidence changes do not take the prose-only exemption.
+        for path in ['docs/DEVELOPMENT.md', 'AGENTS.md', 'reference/cases/example/case.json']:
+            self.assertEqual(planner.plan([path])['include'][0]['module'].split(','), planner.ALL)
+
+    def test_packaging_is_independent_of_risk_and_mandatory_for_release_inputs(self):
+        planner = load('affected-checks')
+        for path in ['native/Package.swift', 'native/Resources/Cockpit.icns',
+                     'tools/build-native.py', 'tools/oracle/upstream.json', 'LICENSE']:
+            item = planner.plan([path])['include'][0]
+            self.assertTrue(item['package'])
+            self.assertEqual(item['module'].split(','), planner.ALL)
+        item = planner.plan(['README.md'], package=True)['include'][0]
+        self.assertTrue(item['package'])
+        self.assertEqual(item['module'].split(','), planner.ALL)
+
+    def test_native_changes_cover_app_consumers(self):
+        planner = load('affected-checks')
+        for path, expected in [('native/Sources/PortfolioCore/Models.swift', planner.ALL),
+                               ('native/Sources/PortfolioMarketData/Quotes.swift', ['market', 'authentication'])]:
+            item = planner.plan([path])['include'][0]
+            self.assertTrue(item['views'])
+            self.assertEqual(item['module'].split(','), expected)
+
+    def test_deleted_and_renamed_paths_and_missing_history(self):
+        import json
+        import shutil
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'tools').mkdir()
+            (root / 'factory').mkdir()
+            for name in ['affected-checks.py']:
+                shutil.copy2(ROOT / 'tools' / name, root / 'tools' / name)
+            shutil.copy2(ROOT / 'factory/ownership.json', root / 'factory/ownership.json')
+            def git(*args):
+                return subprocess.check_output(['git', *args], cwd=root, stderr=subprocess.PIPE).decode().strip()
+            git('init', '-q')
+            git('config', 'user.email', 'test@example.invalid')
+            git('config', 'user.name', 'Test')
+            document = root / 'README.md'
+            document.write_text('example')
+            git('add', '.')
+            git('commit', '-qm', 'base')
+            base = git('rev-parse', 'HEAD')
+            # A rename into an infrastructure path must include the destination.
+            git('mv', 'README.md', 'AGENTS.md')
+            git('commit', '-qm', 'rename')
+            command = ['python3', str(root / 'tools/affected-checks.py'), '--matrix', '--base']
+            result = json.loads(subprocess.check_output(command + [base], cwd=root))
+            self.assertEqual(result['include'][0]['module'].split(','), load('affected-checks').ALL)
+            git('rm', 'AGENTS.md')
+            git('commit', '-qm', 'delete')
+            result = json.loads(subprocess.check_output(command + ['HEAD^'], cwd=root))
+            self.assertTrue(result['include'][0]['views'])
+            result = subprocess.run(command + ['missing-base'], cwd=root, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_final_status_rejects_missing_failed_cancelled_or_unexpected_work(self):
+        successful = load('ci-result').successful
+        self.assertTrue(successful('success', 'success', 'success', 'true'))
+        self.assertTrue(successful('success', 'success', 'skipped', 'false'))
+        for result in ['failure', 'cancelled', 'skipped', '']:
+            self.assertFalse(successful(result, 'success', 'success', 'true'))
+            self.assertFalse(successful('success', result, 'success', 'true'))
+        for result in ['failure', 'cancelled', 'skipped', '']:
+            self.assertFalse(successful('success', 'success', result, 'true'))
+        self.assertFalse(successful('success', 'success', 'failure', 'false'))
+        self.assertFalse(successful('success', 'success', 'success', ''))
+
+    def test_cache_identity_tracks_compiler_sdk_image_and_workspace(self):
+        import native_toolchain
+        with patch.object(native_toolchain, 'macos_sdk', return_value=Path('/SDK')):
+            def fingerprint(values):
+                with patch.object(native_toolchain.subprocess, 'check_output', side_effect=values):
+                    return native_toolchain.cache_fingerprint()
+            original = fingerprint(['swift 6', '26.5', 'runner A'])
+            for values in [['swift 7', '26.5', 'runner A'], ['swift 6', '27', 'runner A'],
+                           ['swift 6', '26.5', 'runner B']]:
+                self.assertNotEqual(original, fingerprint(values))
+            with patch.object(native_toolchain, 'ROOT', Path('/another-worktree')):
+                self.assertNotEqual(original, fingerprint(['swift 6', '26.5', 'runner A']))
 
     def test_registry_freshness(self):
         load('generate-check-registry').generate(check=True)

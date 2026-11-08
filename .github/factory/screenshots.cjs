@@ -26,6 +26,14 @@ module.exports = async ({github, context, core}) => {
   if (run.event !== 'pull_request' || run.conclusion !== 'success' || run.path !== '.github/workflows/pr-screenshots.yml') return;
   const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{...repo,run_id:run.id,per_page:100});
   const artifact = artifacts.find(x=>x.name==='pr-screenshots' && !x.expired);
+  if (!artifact) {
+    const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,{...repo,run_id:run.id,filter:'latest',per_page:100});
+    if (jobs.some(x=>x.name==='plan' && x.conclusion==='success') &&
+        jobs.some(x=>x.name==='screenshots' && x.conclusion==='skipped')) {
+      core.info('Screenshot planner deliberately skipped capture; no images to publish');
+      return;
+    }
+  }
   if (!artifact || artifact.size_in_bytes > 80*1024*1024) throw Error('Missing or oversized screenshot artifact');
   const zip = await github.rest.actions.downloadArtifact({...repo,artifact_id:artifact.id,archive_format:'zip'});
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(),'factory-images-'));

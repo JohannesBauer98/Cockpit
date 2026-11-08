@@ -11,7 +11,15 @@ ALL = ['core', 'io', 'persistence', 'market', 'authentication', 'private']
 
 
 def ownership():
-    return json.loads((ROOT / 'factory/ownership.json').read_text())['modules']
+    modules = json.loads((ROOT / 'factory/ownership.json').read_text())['modules']
+    for module in modules:
+        selected = set(filter(None, module['checks']['PP_CHECK_MODULES'].split(',')))
+        views = module.get('view_checks', False)
+        empty_gate = not selected and not views and module['risk'] != 'high' and module['id'] != 'docs.prose'
+        if (not selected.issubset(ALL) or module['risk'] not in ('normal', 'high')
+                or type(views) is not bool or empty_gate):
+            raise ValueError(f"Invalid check policy for {module['id']}")
+    return modules
 
 
 def owner(path, modules):
@@ -23,28 +31,38 @@ def owner(path, modules):
     raise ValueError(f'No owner for {path}')
 
 
-def plan(paths, full=False):
+def matches(path, patterns):
+    return any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns)
+
+
+def plan(paths, full=False, package=False):
+    policy = json.loads((ROOT / 'factory/ownership.json').read_text())['ci']
+    paths = sorted(set(paths))
+    # An absent/uncertain diff must never silently pass without verification.
+    full = full or package or not paths
     modules, selected, views = ownership(), set(), False
     for path in paths:
         module = owner(path, modules)
+        package = package or matches(path, policy['package_paths'])
         full = full or module['risk'] == 'high'
-        selected.update(module['checks']['PP_CHECK_MODULES'].split(','))
+        selected.update(filter(None, module['checks']['PP_CHECK_MODULES'].split(',')))
         views = views or module.get('view_checks', False)
-    if full:
+    if full or package:
         selected, views = set(ALL), True
-    if not selected:
+    # Reverse dependencies: native rule/adapter changes also exercise app contracts.
+    views = views or bool(selected)
+    if not selected and not views:
         return {'include': []}
-    # Full runs stay integrated for release count verification and packaging.
-    if full:
-        return {'include': [{'module': ','.join(ALL), 'views': True, 'package': True}]}
-    return {'include': [dict(module=m, views=views and i == 0, package=False)
-                        for i, m in enumerate(ALL) if m in selected]}
+    # Module selection is runtime-only: build the common product once per runner.
+    return {'include': [{'module': ','.join(m for m in ALL if m in selected),
+                         'views': views, 'package': package}]}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base')
     parser.add_argument('--full', action='store_true')
+    parser.add_argument('--package', action='store_true', help='Require full checks and a release disk image')
     parser.add_argument('--matrix', action='store_true')
     parser.add_argument('--validate', action='store_true')
     parser.add_argument('paths', nargs='*')
@@ -66,7 +84,7 @@ def main():
             for command in (['git', 'diff', '--cached', '--no-renames', '--name-only', '-z'],
                             ['git', 'ls-files', '--others', '--exclude-standard', '-z']):
                 paths += list(filter(None, subprocess.check_output(command, cwd=ROOT).decode().split('\0')))
-    result = plan(paths, args.full)
+    result = plan(paths, args.full, args.package)
     if args.matrix:
         print(json.dumps(result, separators=(',', ':')))
     else:

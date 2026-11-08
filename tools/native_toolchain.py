@@ -1,5 +1,6 @@
 """Shared Swift toolchain for the app, checks, and CLI."""
 from pathlib import Path
+import hashlib
 import os
 import subprocess
 
@@ -31,3 +32,20 @@ def swift_environment() -> dict[str, str]:
         CLANG_MODULE_CACHE_PATH=str(CACHE / "clang"),
         SWIFTPM_MODULECACHE_OVERRIDE=str(CACHE / "modules"),
     )
+
+
+def cache_fingerprint() -> str:
+    """Separate build caches across actual runner images, compilers and SDKs."""
+    sdk = macos_sdk().resolve()
+    parts = [str(sdk), str(ROOT.resolve())]
+    settings = sdk / 'SDKSettings.json'
+    if settings.is_file():
+        parts.append(hashlib.sha256(settings.read_bytes()).hexdigest())
+    for command in (["swift", "--version"], ["xcrun", "--sdk", str(sdk), "--show-sdk-version"],
+                    ["sw_vers", "-buildVersion"]):
+        parts.append(subprocess.check_output(command, text=True).strip())
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()
+
+
+if __name__ == '__main__':
+    print(cache_fingerprint())
