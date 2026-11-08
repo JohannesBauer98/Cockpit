@@ -11,6 +11,7 @@
     CheckBookingImportLabelsScenario.self,
     CheckBookingJournalScenario.self,
     CheckContextualBookingImportScenario.self,
+    BookingEditorChecksScenario.self,
     CheckChartProfileStylesScenario.self,
     CheckCommentedChartProfileSaveScenario.self,
     CheckDashboardClientSeriesAgainstOriginalScenario.self,

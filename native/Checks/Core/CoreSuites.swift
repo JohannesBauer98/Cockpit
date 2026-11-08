@@ -6,5 +6,6 @@ enum CoreSuites {
     MarketDataFreshnessCheckSuite.self,
     PaymentsBoundaryCheckSuite.self,
     QuoteCurrencyConversionCheckSuite.self,
+    TradeCalculationChecks.self,
   ]
 }

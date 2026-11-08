@@ -14,7 +14,8 @@ package func editedTransactionCharges(
       if let index { result.remove(at: index) }
       continue
     }
-    let amount = try WorkbenchFormat.localizedDecimal(value, label: label)
+    if let index, result[index].currency == currency, result[index].amount == value { continue }
+    let amount = try WorkbenchFormat.localizedDecimal(value, label: label, fractionDigits: 2)
     if let index, result[index].currency == currency,
       WorkbenchFormat.decimal(result[index].amount) == WorkbenchFormat.decimal(amount)
     {
