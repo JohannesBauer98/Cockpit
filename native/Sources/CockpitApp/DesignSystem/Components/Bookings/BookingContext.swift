@@ -35,14 +35,15 @@ package struct BookingDefaults: Equatable {
     var selectedAccount: Account?
     var selectedPortfolio: Portfolio?
     switch context?.owner?.resolve(in: document) {
-    case .account(let account): selectedAccount = account
-    case .portfolio(let portfolio): selectedPortfolio = portfolio
+    case .account(let account) where account.retired != true: selectedAccount = account
+    case .portfolio(let portfolio) where portfolio.retired != true: selectedPortfolio = portfolio
+    case .account, .portfolio: break
     case nil: break
     }
     let portfolio = selectedPortfolio ?? document.portfolios.first { $0.retired != true }
     let account =
       selectedAccount
-      ?? document.accounts.first { $0.retired != true } ?? document.accounts.first
+      ?? document.accounts.first { $0.retired != true }
     let type = context?.type ?? ""
     let canUseAccount = accountBookingTypes.contains(type)
     let canUsePortfolio = portfolioBookingTypes.contains(type)
@@ -60,7 +61,9 @@ package struct BookingDefaults: Equatable {
     let allowed = usePortfolio ? portfolioBookingTypes : accountBookingTypes
     self.type = allowed.contains(type) ? type : (usePortfolio ? "BUY" : "DEPOSIT")
     let peer =
-      usePortfolio ? document.accounts.first { $0.id == portfolio?.referenceAccountId } : nil
+      usePortfolio
+      ? document.accounts.first { $0.id == portfolio?.referenceAccountId && $0.retired != true }
+      : nil
     peerAccountId = peer?.id ?? ""
     currency = (usePortfolio ? peer?.currency : account?.currency) ?? document.baseCurrency
     securityId = document.securities.first { $0.id == context?.securityId }?.id ?? ""
