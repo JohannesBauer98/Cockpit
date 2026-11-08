@@ -13,6 +13,7 @@ import FeaturePlanning
 import FeatureSecurities
 import FeatureSettings
 import PortfolioCore
+import PortfolioMarketData
 import SwiftUI
 
 enum DataFreshnessStatus: Equatable {
@@ -119,6 +120,7 @@ func quoteAttentionMessages(_ messages: [String]) -> [String] {
 struct DataFreshnessDetails: View {
   @ObservedObject var model: FeatureModel
   var close: () -> Void = {}
+  @State private var correctingCurrency = false
 
   private var status: DataFreshnessStatus {
     DataFreshnessStatus(
@@ -135,6 +137,7 @@ struct DataFreshnessDetails: View {
     }
     .frame(width: 420).frame(maxHeight: 650)
     .accessibilityIdentifier("data-freshness-details")
+    .sheet(isPresented: $correctingCurrency) { IndexCurrencyRepairSheet(model: model) }
   }
 
   private var content: some View {
@@ -194,6 +197,10 @@ struct DataFreshnessDetails: View {
   }
 
   @ViewBuilder private var quoteActions: some View {
+    if model.document.securities.contains(where: { canRepairYahooIndexCurrency($0, in: model.document) }) {
+      Button(L10n.text("Correct index currency …")) { correctingCurrency = true }
+        .disabled(model.busy || model.quoteUpdating)
+    }
     Button(L10n.text("Review quote sources")) {
       close()
       model.selection = .securities

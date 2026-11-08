@@ -9,6 +9,7 @@ enum MarketDataSuites {
     FinnhubQuandlCheckSuite.self,
     GenericQuoteDownloadCheckSuite.self,
     HTMLQuoteCheckSuite.self,
+    IndexCurrencyRepairCheckSuite.self,
     JSONArraySelectorCheckSuite.self,
     JSONFilterCheckSuite.self,
     JSONFilterCancellationCheckSuite.self,

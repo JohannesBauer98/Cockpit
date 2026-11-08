@@ -35,6 +35,7 @@
     AppModelQuoteRefreshScenario.self,
     DocumentReplacementChecksScenario.self,
     EditorSessionChecksScenario.self,
+    IndexCurrencyRepairScenario.self,
     InvestmentHeatmapViewChecksScenario.self,
     PDFImportDetailChecksScenario.self,
     PlanPreviewChecksScenario.self,

@@ -103,3 +103,41 @@ func quoteFreshnessWarnings(_ securities: [Security], asOf today: String) -> [St
   }
   return warnings
 }
+
+/// A currency conflict is one finding per security, actual listing and cause.
+/// Keep the request scopes as data instead of grouping translated strings.
+struct QuoteCurrencyIssues {
+  private struct Issue {
+    let security: Security
+    let listing: Security
+    let conflict: QuoteCurrencyConflict
+    var historical: Bool
+    var latest: Bool
+  }
+  private var issues: [Issue] = []
+
+  mutating func append(_ conflict: QuoteCurrencyConflict, security: Security, latest: Bool) {
+    let listing = latest ? configuredLatestSecurity(for: security) : security
+    if let index = issues.firstIndex(where: {
+      $0.security.id == security.id && $0.listing.ticker == listing.ticker
+        && $0.conflict == conflict
+    }) {
+      issues[index].historical = issues[index].historical || !latest
+      issues[index].latest = issues[index].latest || latest
+    } else {
+      issues.append(Issue(security: security, listing: listing, conflict: conflict,
+        historical: !latest, latest: latest))
+    }
+  }
+
+  var messages: [String] {
+    issues.map { issue in
+      let scope = issue.historical && issue.latest
+        ? L10n.text("Historical and latest quotes")
+        : issue.historical ? L10n.text("Historical quotes") : L10n.text("Latest quote")
+      return L10n.text("%@: %@ supplies %@, configured currency is %@. Affected: %@.",
+        quoteWarningIdentity(issue.listing), issue.conflict.provider, issue.conflict.quoted,
+        issue.conflict.expected, scope)
+    }
+  }
+}

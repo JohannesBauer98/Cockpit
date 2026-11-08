@@ -164,7 +164,7 @@ public func parseYahooLatestQuote(_ data: Data, currency: String) throws -> Late
     let meta = result["meta"] as? [String: Any], let quoted = meta["currency"] as? String
   else { throw MarketDataError.invalid("Yahoo hat keinen lesbaren aktuellen Kurs geliefert.") }
   guard yahooCurrenciesCompatible(quoted, currency) else {
-    throw MarketDataError.invalid("Yahoo liefert \(quoted), das Wertpapier erwartet \(currency).")
+    throw QuoteCurrencyConflict(provider: "Yahoo", quoted: quoted, expected: currency)
   }
   guard let time = quoteDecimal(meta["regularMarketTime"]),
     let value = yahooQuoteValue(meta["regularMarketPrice"], quoted: quoted, currency: currency),

@@ -4,6 +4,7 @@ import DesignSystem
 import FeatureAccounts
 import FeatureAllocation
 import PortfolioIO
+import PortfolioMarketData
 import PortfolioCore
 import PortfolioPersistence
 import SwiftUI
@@ -25,7 +26,8 @@ import SwiftUI
     + AppSection.allCases.map { Scene(id: $0 == .dashboards ? "dashboard" : $0 == .watchlists ? "watchlist" : $0.rawValue, section: $0) }
     + [Scene(id: "security-detail", section: .securities),
        Scene(id: "quote-warnings", section: .overview),
-       Scene(id: "data-check", section: .overview)]
+       Scene(id: "data-check", section: .overview),
+       Scene(id: "index-currency-repair", section: .securities)]
     + ["group-editor", "group-editor-inactive", "group-editor-privacy"].map {
       Scene(id: $0, section: .groups)
     }
@@ -159,6 +161,14 @@ import SwiftUI
           accountIds: ["screenshot-inactive-cash", "screenshot-inactive-usd"],
           accountWeights: ["screenshot-inactive-cash": 2500])]
       }
+      if ["index-currency-repair", "quote-warnings", "data-check"].contains(scene.id) {
+        document.securities += [
+          Security(id: "screenshot-sp500", name: "S&P 500", currency: "EUR", ticker: "^GSPC",
+            feed: "YAHOO", prices: [Price(date: "2025-12-30", value: "6000")]),
+          Security(id: "screenshot-nasdaq", name: "NASDAQ 100", currency: "EUR", ticker: "^NDX",
+            feed: "YAHOO", prices: [Price(date: "2025-12-30", value: "21000")]),
+        ]
+      }
       try store.save(document, name: "Cockpit Example", description: "Public screenshot fixture")
       let model = scene.section == nil
         ? AppModel(dataDirectory: database.deletingLastPathComponent(), catalogDefaults: nil)
@@ -175,23 +185,13 @@ import SwiftUI
       model.selection = scene.section ?? .overview
       if scene.section != nil { model.status = L10n.text("Saved locally") }
       if ["quote-warnings", "data-check"].contains(scene.id) {
-        // Metadata-only examples make same-name listings and an alternate latest
-        // ticker visible without a network request or changes to financial inputs.
-        let listings = [
-          Security(id: "screenshot-nasdaq-a", name: "NASDAQ 100", currency: "EUR",
-            isin: "IE0000000001", ticker: "DEMO.DE", feed: "YAHOO",
-            feedProperties: ["TICKER-SYMBOL-LATEST": "DEMO.F"]),
-          Security(id: "screenshot-nasdaq-b", name: "NASDAQ 100", currency: "EUR",
-            isin: "IE0000000002", ticker: "DEMO.DE", feed: "YAHOO"),
-          Security(id: "screenshot-bitcoin", name: "Bitcoin EUR", currency: "EUR",
-            ticker: "XBTEUR", feed: "KRAKEN"),
-        ]
-        model.quoteWarnings = listings.flatMap { listing in
-          [L10n.text("%@, historical quotes: %@", quoteWarningIdentity(listing),
-            L10n.text("Please review the quote source.")),
-           L10n.text("%@, latest quote: %@", quoteWarningIdentity(listing, latest: true),
-            L10n.text("Please review the quote source."))]
+        var issues = QuoteCurrencyIssues()
+        for listing in document.securities where ["^GSPC", "^NDX"].contains(listing.ticker ?? "") {
+          let conflict = QuoteCurrencyConflict(provider: "Yahoo", quoted: "USD", expected: "EUR")
+          issues.append(conflict, security: listing, latest: false)
+          issues.append(conflict, security: listing, latest: true)
         }
+        model.quoteWarnings = issues.messages
       }
       let security = scene.id == "security-detail" ? document.securities.sorted { $0.id < $1.id }.first?.id : nil
       let hidesValues = scene.id.hasSuffix("-privacy")
@@ -202,6 +202,13 @@ import SwiftUI
         screenshotQuoteWarnings: ["quote-warnings", "data-check"].contains(scene.id),
         screenshotPaymentsMatrix: scene.id.hasPrefix("payments-matrix"))
         .overlay {
+          if scene.id == "index-currency-repair" {
+            Color.black.opacity(0.18)
+            IndexCurrencyRepairSheet(model: model)
+              .background(.background)
+              .clipShape(RoundedRectangle(cornerRadius: 18))
+              .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+          }
           if scene.id.hasPrefix("group-editor") {
             Color.black.opacity(0.18)
             PortfolioGroupEditor(
