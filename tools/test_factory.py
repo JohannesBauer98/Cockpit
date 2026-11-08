@@ -104,9 +104,11 @@ class FactoryTests(unittest.TestCase):
 
     def test_native_changes_cover_app_consumers(self):
         planner = load('affected-checks')
-        for path in ['native/Sources/PortfolioCore/Models.swift',
-                     'native/Sources/PortfolioMarketData/Quotes.swift']:
-            self.assertTrue(planner.plan([path])['include'][0]['views'])
+        for path, expected in [('native/Sources/PortfolioCore/Models.swift', planner.ALL),
+                               ('native/Sources/PortfolioMarketData/Quotes.swift', ['market', 'authentication'])]:
+            item = planner.plan([path])['include'][0]
+            self.assertTrue(item['views'])
+            self.assertEqual(item['module'].split(','), expected)
 
     def test_deleted_and_renamed_paths_and_missing_history(self):
         import json

@@ -94,7 +94,7 @@
         "PP_CHECK_MODULES": "core"
       },
       "guide": "native/Sources/PortfolioCore/AGENTS.md",
-      "risk": "normal",
+      "risk": "high",
       "view_checks": false
     },
     {
@@ -159,7 +159,7 @@
         "native/Checks/MarketData/**"
       ],
       "checks": {
-        "PP_CHECK_MODULES": "market"
+        "PP_CHECK_MODULES": "market,authentication"
       },
       "guide": "native/Sources/PortfolioMarketData/AGENTS.md",
       "risk": "normal",
