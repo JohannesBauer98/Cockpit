@@ -25,6 +25,11 @@ class DiskImageTests(unittest.TestCase):
         self.root = Path(directory.name)
         self.script = self.root / 'tools/build-dmg.py'
         self.script.parent.mkdir()
+        self.first_launch = self.root / 'docs/macos-first-launch.txt'
+        self.first_launch.parent.mkdir()
+        shutil.copy2(Path(__file__).resolve().parents[1] / 'docs/macos-first-launch.txt',
+                     self.first_launch)
+        self.staged_text = {}
         self.commands = []
 
     def build(self, arguments=(), version='0.4.2', architectures='arm64', fail_verify=False):
@@ -38,6 +43,9 @@ class DiskImageTests(unittest.TestCase):
                                    'LSMinimumSystemVersion': '14.0',
                                    'CFBundleExecutable': 'Cockpit'}, handle)
             elif command[:2] == ['hdiutil', 'create']:
+                staging = Path(command[command.index('-srcfolder') + 1])
+                self.staged_text = {path.name: path.read_text(encoding='utf-8')
+                                    for path in staging.glob('*.txt')}
                 Path(command[-1]).write_bytes(b'verified image')
             elif command[:2] == ['hdiutil', 'verify'] and fail_verify:
                 raise subprocess.CalledProcessError(1, command)
@@ -62,6 +70,12 @@ class DiskImageTests(unittest.TestCase):
         self.build([image, '--version', '1.2.3'], version='1.2.3')
         self.assertTrue(image.is_file())
         self.assertEqual(self.commands[0][-2:], ['--version', '1.2.3'])
+
+    def test_image_includes_first_launch_instructions_beside_the_app(self):
+        self.build()
+        self.assertEqual(self.staged_text['macOS First Launch.txt'],
+                         self.first_launch.read_text(encoding='utf-8'))
+        self.assertIn('macOS First Launch.txt', self.staged_text['Start Here.txt'])
 
     def test_misleading_names_and_tag_version_mismatches_are_rejected(self):
         for name in ('Cockpit-macOS-arm64.dmg', 'Cockpit-0.4.1-macOS-arm64.dmg',

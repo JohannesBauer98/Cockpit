@@ -1,0 +1,29 @@
+Cockpit for macOS — First launch
+
+Why does macOS block Cockpit?
+
+This build uses an ad hoc signature. It has no Apple-verified Developer ID
+signature and has not been notarized by Apple. macOS Gatekeeper may therefore
+block the first launch after download with a message such as:
+“Apple could not verify that Cockpit is free of malware.”
+
+How to open this release if you trust it
+
+1. Open the DMG and drag Cockpit into Applications. If you received the app in
+   a build package instead, copy Cockpit.app into Applications.
+2. Open Cockpit from Applications, then dismiss the macOS warning.
+3. Open System Settings → Privacy & Security and scroll to Security.
+4. Click Open Anyway next to the message about Cockpit.
+5. Authenticate with your password or Touch ID if requested, then confirm Open.
+
+macOS saves this exception, so subsequent launches can use the usual double-click.
+
+If the warning says the app is damaged or will damage your computer, report
+the exact wording at the project's issue tracker so it can be investigated:
+https://github.com/JohannesBauer98/Cockpit/issues
+
+Apple's instructions:
+https://support.apple.com/en-us/102445
+
+Release downloads and notes:
+https://github.com/JohannesBauer98/Cockpit/releases

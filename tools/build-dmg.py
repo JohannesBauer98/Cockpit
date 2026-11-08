@@ -5,6 +5,7 @@ import argparse
 import os
 import plistlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,12 +66,15 @@ def main() -> None:
         processors = ", ".join({"arm64": "Apple Silicon", "x86_64": "Intel"}.get(arch, arch) for arch in architectures)
 
         (staging / "Applications").symlink_to("/Applications", target_is_directory=True)
+        shutil.copy2(Path(__file__).resolve().parents[1] / "docs/macos-first-launch.txt",
+                     staging / "macOS First Launch.txt")
         (staging / "Start Here.txt").write_text(
             f"Cockpit {version} – Test Build\n"
             f"macOS {minimum_system} or later · {processors}\n\n"
             "Drag Cockpit onto Applications, then open it from that folder.\n"
             "This test build uses an ad hoc signature. "
-            "macOS may block the first launch after download.\n\n"
+            "It is not notarized by Apple, so macOS may block the first launch after download. "
+            "Read macOS First Launch.txt for the explanation and Open Anyway instructions.\n\n"
             "Choose File → Import PP XML … to import an unencrypted Portfolio Performance XML file. "
             "The source XML stays intact.\n\n"
             "The matching source archive is Cockpit-Quellcode.zip. "
