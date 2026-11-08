@@ -1,4 +1,5 @@
 import DesignSystem
+import Foundation
 import PortfolioCore
 
 /// A presentation-only projection. Indices always refer to the complete category draft.
@@ -9,6 +10,29 @@ package struct TaxonomyAssignmentList {
     package let name: String
     package let kind: Kind
     package let retired: Bool?
+    package var searchDetail: String = ""
+  }
+
+  package enum AssetType: CaseIterable, Hashable {
+    case all, securities, accounts
+
+    package func includes(_ asset: Asset) -> Bool {
+      switch self {
+      case .all: true
+      case .securities: asset.kind == .security
+      case .accounts: asset.kind == .account
+      }
+    }
+  }
+
+  /// Search and type narrow the chooser only; existing assignments keep the status filter.
+  package func matchingOptions(search: String, type: AssetType) -> [Asset] {
+    let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+    return options.filter {
+      type.includes($0) && (query.isEmpty
+        || $0.name.localizedStandardContains(query)
+        || $0.searchDetail.localizedStandardContains(query))
+    }
   }
 
   package struct Entry: Identifiable {
@@ -30,9 +54,11 @@ package struct TaxonomyAssignmentList {
   ) {
     let names = ledgerNames(document)
     let assets = document.securities.map {
-      Asset(id: $0.id, name: names[$0.id] ?? $0.name, kind: .security, retired: $0.retired)
+      Asset(id: $0.id, name: names[$0.id] ?? $0.name, kind: .security, retired: $0.retired,
+        searchDetail: [$0.isin, $0.ticker, $0.wkn].compactMap { $0 }.joined(separator: " · "))
     } + document.accounts.map {
-      Asset(id: $0.id, name: names[$0.id] ?? $0.name, kind: .account, retired: $0.retired)
+      Asset(id: $0.id, name: names[$0.id] ?? $0.name, kind: .account, retired: $0.retired,
+        searchDetail: $0.currency)
     }
     let byID = Dictionary(assets.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     let assigned = Set(assignments.map(\.vehicleId))

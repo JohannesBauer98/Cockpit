@@ -12,7 +12,8 @@ struct CheckTaxonomyAssignmentListScenario: ViewCheckSuite {
       securities: [
         Security(id: "security", name: "Example fund", currency: "EUR"),
         Security(id: "old-security", name: "Old fund", currency: "EUR", retired: true),
-        Security(id: "available-security", name: "Available fund", currency: "EUR", retired: false),
+        Security(id: "available-security", name: "Available fund", currency: "EUR",
+          isin: "DE0000000001", wkn: "ABC123", ticker: "FUND", retired: false),
       ],
       accounts: [
         Account(id: "account", name: "Cash", currency: "EUR", retired: false),
@@ -55,6 +56,23 @@ struct CheckTaxonomyAssignmentListScenario: ViewCheckSuite {
         && all.entries[1].asset?.kind == .security
         && all.entries.last?.asset == nil,
       "Only supported classification vehicles are offered and missing references have no fabricated status")
+    try require(
+      all.matchingOptions(search: "", type: .securities).map(\.id) == ["available-security"]
+        && all.matchingOptions(search: "", type: .accounts).map(\.id)
+          == ["available-account", "available-old-account"]
+        && inactive.matchingOptions(search: "", type: .securities).isEmpty,
+      "Chooser type filters intersect with status without changing existing assignments")
+    for query in [" fund ", "de0000000001", "abc123", "FUND"] {
+      try require(
+        all.matchingOptions(search: query, type: .all).map(\.id) == ["available-security"],
+        "Chooser search finds names, ISINs, WKNs and tickers independently of letter case")
+    }
+    try require(
+      all.matchingOptions(search: "EUR", type: .accounts).count == 2
+        && all.matchingOptions(search: "missing", type: .all).isEmpty
+        && all.matchingOptions(search: "Cash", type: .securities).isEmpty
+        && all.entries.map(\.assignment) == assignments,
+      "Account currency is searchable; empty searches and type mismatches never alter assignments")
     var edited = original
     edited.assignments[active.entries[0].index].weight = "6000"
     edited.assignments.remove(at: inactive.entries[1].index)

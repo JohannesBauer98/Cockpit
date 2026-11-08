@@ -19,7 +19,8 @@ import SwiftUI
     var size: NSSize {
       NSSize(
         width: id == "walkthrough-overview-narrow" ? 1080 : id == "payments-matrix-narrow" ? 1060 : 1360,
-        height: id == "walkthrough-overview-narrow" ? 700 : id.hasPrefix("allocation-comparison") ? 1300 : 900)
+        height: id == "walkthrough-overview-narrow" ? 700 : id.hasPrefix("allocation-comparison") ? 1300
+          : id.hasPrefix("classification-picker") ? 1100 : 900)
     }
   }
 
@@ -46,6 +47,9 @@ import SwiftUI
     }
     + ["classification-editor", "classification-editor-assignments", "classification-editor-privacy",
        "classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].map {
+      Scene(id: $0, section: .allocation)
+    }
+    + ["classification-picker", "classification-picker-dark"].map {
       Scene(id: $0, section: .allocation)
     }
 
@@ -121,8 +125,8 @@ import SwiftUI
           DashboardColumn(widgets: [DashboardWidget(type: "INVESTED_CAPITAL"), DashboardWidget(type: "DELTA")]),
         ])]
       }
-      if scene.id.hasPrefix("classification-editor") || scene.id.hasPrefix("allocation-comparison") {
-        if scene.id.hasPrefix("classification-editor") {
+      if scene.id.hasPrefix("classification-") || scene.id.hasPrefix("allocation-comparison") {
+        if scene.id.hasPrefix("classification-") {
           document.accounts += [
             Account(id: "screenshot-archived-cash", name: "Archived savings", currency: "EUR", retired: true),
             Account(id: "screenshot-archived-usd", name: "Archived USD", currency: "USD", retired: true),
@@ -233,7 +237,7 @@ import SwiftUI
               .clipShape(RoundedRectangle(cornerRadius: 18))
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
           }
-          if scene.id.hasPrefix("classification-editor") {
+          if scene.id.hasPrefix("classification-") {
             Color.black.opacity(0.18)
             TaxonomySheet(
               row: document.taxonomies.first, model: model,
@@ -241,11 +245,25 @@ import SwiftUI
                 : ["classification-editor-accounts", "classification-editor-inactive", "classification-editor-all"].contains(scene.id)
                   ? "screenshot-accounts" : nil,
               assignmentVisibility: scene.id == "classification-editor-inactive" ? .inactive
-                : scene.id == "classification-editor-all" ? .all : .active,
+                : scene.id == "classification-editor-all" || scene.id.hasPrefix("classification-picker") ? .all : .active,
               onSave: { _ in })
               .environment(\.hidesFinancialValues, scene.id == "classification-editor-privacy")
               .clipShape(RoundedRectangle(cornerRadius: 18))
               .shadow(color: .black.opacity(0.20), radius: 24, y: 12)
+              .overlay(alignment: .bottomTrailing) {
+                if scene.id.hasPrefix("classification-picker"), let category = document.taxonomies.first?.root {
+                  // Native popovers are separate windows and absent from cacheDisplay.
+                  // Render the same picker content here; interactive placement is smoke-tested separately.
+                  TaxonomyAssetPicker(
+                    list: TaxonomyAssignmentList(document: document, assignments: [], visibility: .all),
+                    visibility: .constant(.all),
+                    categoryName: category.name, assign: { _ in }, cancel: {})
+                    .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WorkbenchStyle.panelBorder))
+                    .shadow(color: .black.opacity(0.20), radius: 16, y: 6)
+                    .offset(y: 100)
+                }
+              }
           }
         }
         .walkthroughGuide(state: walkthroughState, isPresented: walkthroughStep != nil,

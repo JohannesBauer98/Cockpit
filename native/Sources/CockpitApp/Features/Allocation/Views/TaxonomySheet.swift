@@ -16,7 +16,8 @@ package struct TaxonomySheet: View {
   @State private var name: String
   @State private var root: Classification
   @State private var selection: String
-  @State private var vehicle = ""
+  @State private var pickerPresented = false
+  @State private var pickerSession = UUID()
   @State private var assignmentVisibility: AssetVisibility
   @State private var error: String?
   @State private var deleting = false
@@ -64,7 +65,7 @@ package struct TaxonomySheet: View {
               .padding(2)
             }
           }
-          .frame(height: 480)
+          .frame(height: 540)
         }
         .padding(24)
       }
@@ -81,8 +82,10 @@ package struct TaxonomySheet: View {
     .background(WorkbenchStyle.panel)
     .tint(WorkbenchStyle.teal)
     .onAppear { if !hidesFinancialValues { focusedField = .name } }
-    .onChange(of: selection) { _, _ in vehicle = "" }
-    .onChange(of: assignmentVisibility) { _, _ in vehicle = "" }
+    .onChange(of: selection) { _, _ in pickerPresented = false }
+    .onChange(of: hidesFinancialValues) { _, hidden in
+      if hidden { pickerPresented = false }
+    }
     .confirmationDialog(L10n.text("Delete Classification?"), isPresented: $deleting) {
       Button(L10n.text("Delete"), role: .destructive) { remove() }
     }
@@ -100,7 +103,7 @@ package struct TaxonomySheet: View {
         Text(row == nil ? L10n.text("Add Classification") : L10n.text("Edit Classification"))
           .font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
         if !hidesFinancialValues {
-          Text(L10n.text("Manage categories, target weights and assignments."))
+          Text(L10n.text("Create categories and assign securities or accounts."))
             .font(.subheadline).foregroundStyle(.secondary)
         }
       }
@@ -130,63 +133,85 @@ package struct TaxonomySheet: View {
       .listStyle(.sidebar).scrollContentBackground(.hidden)
       .accessibilityLabel(L10n.text("Categories"))
       Divider().padding(.horizontal, 12)
-      Button(action: addCategory) {
-        Label(L10n.text("Add Subgroup"), systemImage: "plus")
-          .frame(maxWidth: .infinity)
+      VStack(spacing: 8) {
+        Image(systemName: "folder.badge.plus")
+          .font(.title2).foregroundStyle(WorkbenchStyle.teal).accessibilityHidden(true)
+        Button(action: addCategory) {
+          Label(L10n.text("Create Subcategory"), systemImage: "plus")
+            .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .accessibilityIdentifier("classification.addCategory")
+        Text(L10n.text("Under “%@”", selected.name))
+          .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+          .multilineTextAlignment(.center)
       }
-      .controlSize(.large).padding(.horizontal, 12)
-      .accessibilityIdentifier("classification.addCategory")
+      .padding(12)
+      .frame(maxWidth: .infinity)
+      .background(WorkbenchStyle.teal.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+      .padding(.horizontal, 12)
     }
     .padding(.vertical, 14)
     .background(WorkbenchStyle.teal.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
   }
 
   private var categoryFields: some View {
-    card {
-      HStack {
-        Text(L10n.text("Edit Category")).font(.headline)
-        Spacer()
-        if selection != root.id {
-          Button(role: .destructive) {
-            removeCategory(selection, from: &root)
-            selection = root.id
-          } label: {
-            Image(systemName: "trash")
-          }
-          .buttonStyle(.borderless).accessibilityLabel(L10n.text("Remove Subgroup"))
-        }
-      }
-      HStack(alignment: .top, spacing: 16) {
-        labeledField(L10n.text("Category Name")) {
-          TextField(L10n.text("Category Name"), text: field(\.name))
-            .focused($focusedField, equals: .category)
-            .accessibilityIdentifier("classification.categoryName")
-        }
-        labeledField(L10n.text("Target Weight in %")) {
-          HStack {
-            TextField(L10n.text("Target Weight in %"), text: percentField())
-              .monospacedDigit().focused($focusedField, equals: .weight)
-              .accessibilityIdentifier("classification.targetWeight")
-            Text("%").foregroundStyle(.secondary).accessibilityHidden(true)
+    VStack(alignment: .leading, spacing: 12) {
+      Text(categoryPath(root, to: selected.id)?.joined(separator: " › ") ?? selected.name)
+        .font(.subheadline).foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+      card {
+        HStack {
+          Text(L10n.text("Edit Category")).font(.headline)
+          Spacer()
+          if selection != root.id {
+            Button(role: .destructive) {
+              removeCategory(selection, from: &root)
+              selection = root.id
+            } label: {
+              Image(systemName: "trash")
+            }
+            .buttonStyle(.borderless).accessibilityLabel(L10n.text("Remove Subgroup"))
           }
         }
-        .frame(width: 140)
-      }
-      if selection == root.id {
-        Text(L10n.text("The selected category is the top level."))
-          .font(.caption).foregroundStyle(.secondary)
+        HStack(alignment: .top, spacing: 16) {
+          labeledField(L10n.text("Category Name")) {
+            TextField(L10n.text("Category Name"), text: field(\.name))
+              .focused($focusedField, equals: .category)
+              .accessibilityIdentifier("classification.categoryName")
+          }
+          labeledField(L10n.text("Target Weight in %")) {
+            HStack {
+              TextField(L10n.text("Target Weight in %"), text: percentField())
+                .monospacedDigit().focused($focusedField, equals: .weight)
+                .accessibilityIdentifier("classification.targetWeight")
+              Text("%").foregroundStyle(.secondary).accessibilityHidden(true)
+            }
+          }
+          .frame(width: 140)
+        }
+        if selection == root.id {
+          Text(L10n.text("The selected category is the top level."))
+            .font(.caption).foregroundStyle(.secondary)
+        }
       }
     }
   }
 
+  private func categoryPath(_ node: Classification, to id: String) -> [String]? {
+    if node.id == id { return [node.name] }
+    for child in node.children {
+      if let path = categoryPath(child, to: id) { return [node.name] + path }
+    }
+    return nil
+  }
+
   private var assignmentFields: some View {
     let list = assignmentList
-    let canAssign = list.options.contains { $0.id == vehicle }
-    return card {
-      HStack {
-        Text(L10n.text("Assignments")).font(.headline)
-        Spacer()
-        Text(L10n.text("%@ entries · %@ inactive", String(list.totalCount), String(list.inactiveCount)))
+    return card(spacing: 10) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text(L10n.text("Assign Securities & Accounts")).font(.headline)
+        Text(L10n.text("Assign existing entries to “%@”.", selected.name))
           .font(.caption).foregroundStyle(.secondary)
       }
       VStack(alignment: .leading, spacing: 6) {
@@ -202,34 +227,46 @@ package struct TaxonomySheet: View {
       }
       if list.hiddenCount > 0 {
         HStack(spacing: 8) {
-          Text(L10n.text("%@ assignments hidden by status filter.", String(list.hiddenCount)))
+          Label(L10n.text("%@ assignments hidden by status filter.", String(list.hiddenCount)),
+            systemImage: "info.circle")
             .font(.caption).foregroundStyle(.secondary)
           Spacer(minLength: 0)
           Button(L10n.text("Show all")) { assignmentVisibility = .all }
             .buttonStyle(.borderless)
             .accessibilityIdentifier("classification.showAll")
         }
+        .padding(10)
+        .background(Color.secondary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
       }
-      VStack(alignment: .leading, spacing: 8) {
-        Text(L10n.text("Security or Account")).font(.subheadline.weight(.medium))
-        HStack(spacing: 12) {
-          Picker(
-            L10n.text("Security or Account"),
-            selection: Binding(get: { canAssign ? vehicle : "" }, set: { vehicle = $0 })
-          ) {
-            Text(L10n.text("Please select")).tag("")
-            ForEach(list.options) { asset in
-              Text(L10n.text("%@ · %@ · %@", asset.name, assetType(asset),
-                asset.retired == true ? L10n.text("Inactive") : L10n.text("Active")))
-                .tag(asset.id)
-            }
-          }
-          .labelsHidden().frame(maxWidth: .infinity)
-          .accessibilityIdentifier("classification.asset")
-          Button(L10n.text("Assign"), action: addAssignment).disabled(!canAssign)
-            .accessibilityIdentifier("classification.assign")
+      Button {
+        pickerSession = UUID()
+        pickerPresented = true
+      } label: {
+        Label(L10n.text("Assign Security or Account"), systemImage: "plus")
+      }
+      .controlSize(.large)
+      .accessibilityIdentifier("classification.chooseAssets")
+      .popover(isPresented: $pickerPresented, arrowEdge: .top) {
+        TaxonomyAssetPicker(list: assignmentList, visibility: $assignmentVisibility, categoryName: selected.name,
+          assign: { ids in
+            addAssignments(ids)
+            pickerPresented = false
+          }, cancel: { pickerPresented = false })
+          .id(pickerSession)
+      }
+      Divider()
+      HStack(alignment: .bottom, spacing: 12) {
+        VStack(alignment: .leading, spacing: 3) {
+          Text(L10n.text("Already assigned")).font(.subheadline.weight(.semibold))
+          Text(L10n.text("%@ entries · %@ inactive", String(list.totalCount), String(list.inactiveCount)))
+            .font(.caption).foregroundStyle(.secondary)
         }
-        .controlSize(.large)
+        Spacer()
+        if !list.entries.isEmpty {
+          Text(L10n.text("Assignment Share"))
+            .font(.caption).foregroundStyle(.secondary)
+            .padding(.trailing, 26)
+        }
       }
       if list.entries.isEmpty {
         VStack(spacing: 8) {
@@ -245,39 +282,41 @@ package struct TaxonomySheet: View {
         }
         .frame(maxWidth: .infinity, minHeight: 100)
       } else {
-        ForEach(list.entries) { entry in
-          let item = entry.assignment
-          let asset = entry.asset
-          let name = asset?.name ?? L10n.text("Unknown Asset")
-          Divider()
-          HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-              Text(name).lineLimit(2).help(name)
-                .foregroundStyle(asset?.retired == true ? .secondary : .primary)
-              if let asset {
-                Text(assetType(asset)).font(.caption).foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+          ForEach(list.entries) { entry in
+            let item = entry.assignment
+            let asset = entry.asset
+            let name = asset?.name ?? L10n.text("Unknown Asset")
+            Divider()
+            HStack(spacing: 10) {
+              VStack(alignment: .leading, spacing: 3) {
+                Text(name).lineLimit(2).help(name)
+                  .foregroundStyle(asset?.retired == true ? .secondary : .primary)
+                if let asset {
+                  Text(assetType(asset)).font(.caption).foregroundStyle(.secondary)
+                }
+              }.frame(maxWidth: .infinity, alignment: .leading)
+              if let asset { TaxonomyAssetStatusBadge(asset: asset) }
+              TextField(L10n.text("Share in %"), text: percentField(assignment: entry.index))
+                .textFieldStyle(.roundedBorder).monospacedDigit()
+                .multilineTextAlignment(.trailing).frame(width: 70)
+                .focused($focusedField, equals: .assignment(item.vehicleId))
+                .accessibilityLabel(L10n.text("Weight for %@ in percent", name))
+                .accessibilityIdentifier("classification.assignmentWeight.\(item.vehicleId)")
+              Text("%").foregroundStyle(.secondary).accessibilityHidden(true)
+              Button(role: .destructive) {
+                drafts.removeValue(forKey: draftKey(category: selected.id, vehicle: item.vehicleId))
+                update { $0.assignments.remove(at: entry.index) }
+              } label: {
+                Image(systemName: "trash")
               }
-            }.frame(maxWidth: .infinity, alignment: .leading)
-            if let asset { statusBadge(asset) }
-            TextField(L10n.text("Share in %"), text: percentField(assignment: entry.index))
-              .textFieldStyle(.roundedBorder).monospacedDigit()
-              .multilineTextAlignment(.trailing).frame(width: 70)
-              .focused($focusedField, equals: .assignment(item.vehicleId))
-              .accessibilityLabel(L10n.text("Weight for %@ in percent", name))
-              .accessibilityIdentifier("classification.assignmentWeight.\(item.vehicleId)")
-            Text("%").foregroundStyle(.secondary).accessibilityHidden(true)
-            Button(role: .destructive) {
-              drafts.removeValue(forKey: draftKey(category: selected.id, vehicle: item.vehicleId))
-              update { $0.assignments.remove(at: entry.index) }
-            } label: {
-              Image(systemName: "trash")
+              .buttonStyle(.borderless).accessibilityLabel(L10n.text("Remove Assignment"))
+              .accessibilityIdentifier("classification.removeAssignment.\(item.vehicleId)")
             }
-            .buttonStyle(.borderless).accessibilityLabel(L10n.text("Remove Assignment"))
-            .accessibilityIdentifier("classification.removeAssignment.\(item.vehicleId)")
+            .padding(8)
+            .background(asset?.retired == true ? Color.secondary.opacity(0.06) : .clear,
+              in: RoundedRectangle(cornerRadius: 8))
           }
-          .padding(8)
-          .background(asset?.retired == true ? Color.secondary.opacity(0.06) : .clear,
-            in: RoundedRectangle(cornerRadius: 8))
         }
       }
       Label(L10n.text("Filtering does not change assignments."), systemImage: "eye")
@@ -292,17 +331,6 @@ package struct TaxonomySheet: View {
 
   private func assetType(_ asset: TaxonomyAssignmentList.Asset) -> String {
     asset.kind == .account ? L10n.text("Account") : L10n.text("Security")
-  }
-
-  private func statusBadge(_ asset: TaxonomyAssignmentList.Asset) -> some View {
-    let inactive = asset.retired == true
-    return Label(L10n.text(inactive ? "Inactive" : "Active"),
-      systemImage: inactive ? "circle" : "circle.fill")
-      .font(.caption)
-      .foregroundStyle(inactive ? Color.secondary : WorkbenchStyle.teal)
-      .padding(.horizontal, 8).padding(.vertical, 4)
-      .background((inactive ? Color.secondary : WorkbenchStyle.teal).opacity(0.09), in: Capsule())
-      .fixedSize()
   }
 
   private var footer: some View {
@@ -323,8 +351,8 @@ package struct TaxonomySheet: View {
     .controlSize(.large).padding(.horizontal, 24).padding(.vertical, 18)
   }
 
-  private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-    VStack(alignment: .leading, spacing: 16, content: content)
+  private func card<Content: View>(spacing: CGFloat = 16, @ViewBuilder content: () -> Content) -> some View {
+    VStack(alignment: .leading, spacing: spacing, content: content)
       .padding(16).frame(maxWidth: .infinity, alignment: .leading)
       .background(WorkbenchStyle.panel, in: RoundedRectangle(cornerRadius: 12))
       .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WorkbenchStyle.panelBorder.opacity(0.6)))
@@ -413,15 +441,16 @@ package struct TaxonomySheet: View {
     focusedField = .category
   }
 
-  private func addAssignment() {
-    guard assignmentList.options.contains(where: { $0.id == vehicle }) else { return }
-    let taken = nodes((try? normalized(root)) ?? root).flatMap { $0.0.assignments }.filter {
-      $0.vehicleId == vehicle
-    }.reduce(Decimal.zero) { $0 + (WorkbenchFormat.decimal($1.weight) ?? 0) }
-    let remaining = NSDecimalNumber(decimal: max(0, 10000 - taken)).stringValue
-    let id = vehicle
-    update { $0.assignments.append(ClassificationAssignment(vehicleId: id, weight: remaining)) }
-    vehicle = ""
+  private func addAssignments(_ ids: [String]) {
+    guard !hidesFinancialValues else { return }
+    // Revalidate each vehicle against the current draft; the picker never mutates weights.
+    for id in ids where assignmentList.options.contains(where: { $0.id == id }) {
+      let taken = nodes((try? normalized(root)) ?? root).flatMap { $0.0.assignments }.filter {
+        $0.vehicleId == id
+      }.reduce(Decimal.zero) { $0 + (WorkbenchFormat.decimal($1.weight) ?? 0) }
+      let remaining = NSDecimalNumber(decimal: max(0, 10000 - taken)).stringValue
+      update { $0.assignments.append(ClassificationAssignment(vehicleId: id, weight: remaining)) }
+    }
   }
 
   private func removeCategory(_ id: String, from node: inout Classification) {
